@@ -5833,6 +5833,28 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ny-nyc-boe-results
+  kind: adapter
+  name: New York City certified contest recaps
+  publisher: Board of Elections in the City of New York
+  url: https://vote.nyc/page/election-results-summary-2025
+  terms_url: https://vote.nyc/page/election-results-summary-2025
+  terms_read_on: 2026-12-20
+  basis: 'The Board publishes official downloadable recaps. Its results page links no separate terms or licence. Use factual certified vote totals with a link to the city canvass.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  hosts: [vote.nyc]
+  results_host: true
+  state: NY
+  certified_label: 'We certify this statement to be correct'
+  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Certified city election canvass', every_days: 365 }
+
 - id: ny-sboe-results
   kind: adapter
   name: New York certified election results
@@ -7078,6 +7100,78 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: tx-askted-board-members
+  kind: dataset
+  name: 'AskTED district board membership'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile2.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Select only the six district BOARD roles. Read the district and county codes, role, reported month and year, and only the names needed to validate independently documented boards. No contact columns. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
+- id: tx-askted-districts
+  kind: dataset
+  name: 'AskTED school and district data'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Use the independent district code, county, NCES district identifier and district website for cross-checks. Repeated campus records must agree. A reported website is a research lead only. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
+- id: tx-shallowater-isd-trustees
+  kind: crawl_host
+  name: 'Shallowater ISD Board elections'
+  publisher: 'Shallowater Independent School District'
+  url: https://shallowaterisd.net/326929_2
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Shallowater Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The page gives two different counts for May 2027. No number up next is assigned.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-whitney-isd-trustees
+  kind: crawl_host
+  name: 'Whitney ISD Board elections'
+  publisher: 'Whitney Independent School District'
+  url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Whitney Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The annual split in the policy differs from the current term register. No number up next is assigned.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: tx-legis
   kind: crawl_host
   name: 'Texas Constitution and Statutes'
@@ -7566,6 +7660,24 @@
   notes: 'Serves the Supreme Court and Appellate Court pages that the Illinois template cites as roster pages. robots.txt allows every path the template names. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: il-comptroller-local-officers
+  kind: crawl_host
+  name: 'Local government officers and annual financial reports'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://files.illinoiscomptroller.gov/LocGov/UnitData.csv
+  hosts: [files.illinoiscomptroller.gov, illinoiscomptroller.gov]
+  terms_url: https://illinoiscomptroller.gov/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The Comptroller offers the CSV for download and publishes the annual reports. Its terms disclaim accuracy and place no limit on reading those records.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'The latest annual financial and registration reports supply self-reported officer titles. Require a separate match in the fiscal year 2026 table in the Local Government Warehouse. Keep no addresses or contact details.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: il-comptroller
   kind: crawl_host
@@ -8153,6 +8265,38 @@
   mode_checked_on: 2026-12-10
   owner_item: oh-sos-elections-forms-page
   mirror: wayback
+
+- id: oh-hilliard-council
+  kind: crawl_host
+  name: 'Hilliard City Council and charter'
+  publisher: 'City of Hilliard'
+  url: https://hilliardohio.gov/
+  terms_url: https://hilliardohio.gov/privacy-usage-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Hilliard'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Seven at-large seats, overlapping terms and council selection of its president. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-reynoldsburg-council
+  kind: crawl_host
+  name: 'Reynoldsburg City Council and charter'
+  publisher: 'City of Reynoldsburg'
+  url: https://www.reynoldsburg.gov/
+  terms_url: https://www.reynoldsburg.gov/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Reynoldsburg'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'At-large members, four wards, council president and their election years. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: oh-franklin-boe
   kind: crawl_host
@@ -8969,21 +9113,29 @@
   owner_item: co-sos-candidate-lists
 
 - id: ct-sos
-  kind: crawl_host
-  name: 'Connecticut Secretary of the State candidate information'
-  publisher: 'Connecticut Secretary of the State'
+  kind: adapter
+  name: Connecticut Secretary of the State candidate information
+  publisher: Connecticut Secretary of the State
   url: https://portal.ct.gov/sots/election-services/candidate-lists-for-office
+  adapter: none
+  reason: no_list
   terms_url: https://portal.ct.gov/policies/disclaimer
-  terms_read_on: '2026-11-29'
-  basis: 'public records, terms do not restrict automated access or reuse'
+  terms_read_on: '2026-12-16'
+  basis: Public election records. The disclaimer restricts state marks and does not restrict reuse of candidate list data.
   licence_spdx: null
-  attribution: 'Connecticut Secretary of the State'
-  robots_checked_on: '2026-11-29'
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: '2026-12-16'
   ci_status: unknown
-  notes: 'No statewide candidate list on portal.ct.gov on 2026-11-29; the newest list posted is for the November 4, 2014 election, and candidates for municipal office file with the town clerk (C.G.S. 9-462, as the List of Candidates page cites it).'
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - url: https://portal.ct.gov/sots/election-services/candidate-lists-for-office
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: '2026-12-16'
+  notes: The newest file linked from Filed Candidates is for November 4, 2014. Town clerks provide municipal lists. No current statewide candidate file was found.
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { none: No current statewide filing list. }
 
 - id: dc-boe-general
   kind: adapter
@@ -9050,52 +9202,103 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-general
-  kind: crawl_host
+  kind: adapter
   name: 'Filed Candidates by Office, General Election'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/genl_fcddt_2026.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per general election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers U.S. Senator, Representative in Congress, Attorney General, Auditor of Accounts, State Treasurer, State Senate and State Representative districts and elected county offices. Updated periodically; filings received on a day may not be reported until the next business day. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-10-30.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/genl_fcddt_2026.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. General election, federal through county offices and Wilmington when scheduled. Columns are Office, County, Party, Candidate, Status and Filed. Only the main-span name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-primary
-  kind: crawl_host
+  kind: adapter
   name: 'Filed Candidates by Office, Primary Election'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/prim_fcddt_2026.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per primary election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index; candidates move here from the general election list once a primary is created. Covers the offices with a primary that year. Updated periodically. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-09-16.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/prim_fcddt_2026.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. Primaries formed for federal, state and participating local offices. Columns are Office, County, Party, Candidate, Status and Filed. Only the main-span name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-school-board
-  kind: crawl_host
+  kind: adapter
   name: 'Filed School Board Candidates'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per school board election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers school board seats by county and school district. Cadence not stated; the page shows an updated-on line. Columns: Nominating District, Term, Candidate, Status, Date Filed. Personal-data columns: none seen. Class (a). Seen 2026-11-29: 200, the 2027 page with headers and no rows, updated on 11/24/2026.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. One table per school district. Blank rows mark districts without a filing. Columns are Nominating District, Term, Candidate, Status and Date Filed. Only the strong name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: fl-elections
   kind: adapter
@@ -9836,18 +10039,21 @@
     none: 'The search page does not finish loading for the pipeline; no snapshot entry or filing adapter reads this list yet.'
 
 - id: ri-sos
-  kind: crawl_host
+  kind: adapter
   name: Rhode Island Department of State candidate information
   publisher: Rhode Island Department of State
   url: https://vote.sos.ri.gov/Candidates/CandidateSearchSummary
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: '2026-11-29'
-  basis: public records, no terms published
+  basis: Public records. The department home page listed no terms. The candidate search footer could not be checked.
   licence_spdx: null
   attribution: Rhode Island Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Format not seen: a candidate search page on vote.sos.ri.gov. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: vote.sos.ri.gov/robots.txt 404; the candidate search page a 403 to one automated request and a Cloudflare challenge page (403) to another; the www.sos.ri.gov footer links no terms, and the vote.sos.ri.gov footer was not seen.'
+  state: RI
+  notes: The candidate search returned HTTP 403 and a challenge on 2026-11-29. Robots returned 404. Export coverage, layout, contact columns, status labels and update frequency remain unverified.
   cadence: hourly_in_filing_window
   schedule:
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
@@ -9983,36 +10189,62 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: vt-sos
-  kind: crawl_host
+  kind: adapter
   name: 2026 General Election Candidate Listing/Financial Disclosure
   publisher: Vermont Secretary of State
   url: https://sos.vermont.gov/elections/election-info-resources/candidates
   terms_url: https://www.vermont.gov/policies
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Public candidate records. The state portal policies do not restrict automated collection or reuse of list data.
   licence_spdx: null
   attribution: Vermont Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An XLSX file per general election, linked from the candidates page. Covers U.S. Representative, Governor, Lieutenant Governor, Treasurer, Secretary of State, Auditor of Accounts, Attorney General, State Senate, State Representative, Probate Judge, Assistant Judges, State's Attorney, Sheriff, High Bailiff and Justices of the Peace. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404."
+  state: VT
+  robots_decisions:
+    - url: https://sos.vermont.gov/elections/election-info-resources/candidates
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+    - url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_qualified_candidates.xlsx
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+  validators: { etag: true, last_modified: true, checked_on: '2026-11-29' }
+  list_format: xlsx_file
+  notes: 'Adapter class fragmented. Candidate Listing includes town and city justices of the peace. Registered Write-in Candidates has separate name columns and a suffix. Discard Town Of Residence, Address, City, State, Zip, Day Time Phone, Evening Phone, Email, Website and Financial Disclosure. The state file host returned 404 for robots.txt.'
+  hosts: [sos.vermont.gov, outside.vermont.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: vt-sos-primary-election
-  kind: crawl_host
+  kind: adapter
   name: 2026 Primary Election Candidate Listing/Financial Disclosure
   publisher: Vermont Secretary of State
   url: https://sos.vermont.gov/elections/election-info-resources/candidates
   terms_url: https://www.vermont.gov/policies
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Public candidate records. The state portal policies do not restrict automated collection or reuse of list data.
   licence_spdx: null
   attribution: Vermont Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An XLSX file per statewide primary, linked from the candidates page. Covers the major party candidates of the primary for the offices the page lists for the year. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404.'
+  state: VT
+  robots_decisions:
+    - url: https://sos.vermont.gov/elections/election-info-resources/candidates
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+    - url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_statewide_primary_qualified_candidates.xlsx
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+  validators: { etag: true, last_modified: true, checked_on: '2026-11-29' }
+  list_format: xlsx_file
+  notes: 'Adapter class fragmented. Three party worksheets include federal, state, legislative and county candidates. REGISTERED WRITE-IN has separate name columns and no party or suffix. Discard Town Of Residence, Address, City, State, Zip, Day Time Phone, Evening Phone, Email, Website and Financial Disclosure. The state file host returned 404 for robots.txt.'
+  hosts: [sos.vermont.gov, outside.vermont.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wv-sos
   kind: adapter
@@ -10050,36 +10282,70 @@
   mode_checked_on: 2026-12-09
 
 - id: wy-sos
-  kind: crawl_host
+  kind: adapter
   name: General Election Candidates
   publisher: Wyoming Secretary of State
   url: https://sos.wyo.gov/Elections/Default.aspx
   terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-12-16
+  basis: Public candidate filings published by the Secretary of State. The linked privacy policy states no restriction on automated collection or reuse of the list.
   licence_spdx: null
   attribution: Wyoming Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'A CSV file per general election (the page calls it an Excel data file), with a PDF roster beside it, linked from the Elections page. Covers the general election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_WY_General_Election_Candidates.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-11-29 }
+  list_format: csv_file
+  notes: 'Fragmented general candidate list for federal, statewide and legislative offices and judicial retention. County and local filings are separate. The Elections page calls this CSV an Excel data file. The Elections Docs robots exclusions for WYCF files do not cover the list. Contact columns excluded from output are Mailing Address, Mailing City State & Zip, Campaign Telephone, Email Address and Web Address. The parser also drops Ballot Name.'
+  hosts: [sos.wyo.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wy-sos-primary-election
-  kind: crawl_host
+  kind: adapter
   name: Primary Election Candidates
   publisher: Wyoming Secretary of State
   url: https://sos.wyo.gov/Elections/Default.aspx
   terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-12-16
+  basis: Public candidate filings published by the Secretary of State. The linked privacy policy states no restriction on automated collection or reuse of the list.
   licence_spdx: null
   attribution: Wyoming Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'A CSV file per primary election (the page calls it an Excel data file), with a PDF roster and a PDF Withdrawn Primary Election Candidates Roster beside it, linked from the Elections page. Covers the primary election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_WY_Primary_Election_Candidates.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-11-29 }
+  list_format: csv_file
+  notes: 'Fragmented primary candidate list for federal, statewide and legislative offices. County and local filings are separate. The Elections page calls this CSV an Excel data file. The Elections Docs robots exclusions for WYCF files do not cover the list. Contact columns excluded from output are Mailing Address, Mailing City State & Zip, Campaign Telephone, Email Address and Web Address. The parser also drops Ballot Name.'
+  hosts: [sos.wyo.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 # Official lists the crawl registries cite (data/crawl-registries/), and the daily crawl itself.
 
@@ -12702,6 +12968,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: nm-legislative-council-amendments
+  kind: crawl_host
+  name: 'New Mexico Legislative Council Service, Constitutional Amendments 2026'
+  publisher: 'New Mexico Legislature'
+  url: https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf
+  hosts: [www.nmlegis.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative analysis, quoted with a link to the published bulletin.'
+  licence_spdx: null
+  attribution: 'New Mexico Legislative Council Service'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  notes: 'The analysis of Amendment 4 distinguishes per diem and mileage from salary and describes the 2029 transition. PDF read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: nm-sos-site
   kind: crawl_host
   name: 'New Mexico Secretary of State: election proclamations, candidate guides and forms'
@@ -12718,6 +13002,23 @@
   hosts: [www.sos.nm.gov, www.sos.state.nm.us]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-judicial-salaries
+  kind: crawl_host
+  name: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation'
+  publisher: 'New Mexico Judicial Branch'
+  url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Published salary schedule for each judicial classification. Cite the annual rate with a link to the report.'
+  licence_spdx: null
+  attribution: 'New Mexico Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  notes: 'No separate terms page found. The two-page FY2027 schedule was readable through the fetcher. Use regular judicial rates, excluding chief positions, hearing officers and special commissioners.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: nm-courts
   kind: crawl_host
@@ -13094,12 +13395,12 @@
   url: https://legislature.idaho.gov/statutesrules/
   terms_url: https://legislature.idaho.gov/site-disclaimer/
   terms_read_on: 2026-12-10
-  basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
+  basis: 'Public government records: statutes, constitutional sections and the Legislature’s published member salary, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Idaho Legislature'
   robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves the Idaho Code sections and Constitution articles the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...), and the session laws and bills under sessioninfo/ and wp-content/uploads/sessioninfo/: among them the statewide officers' powers (Const. art. IV secs. 10, 13; art. IX sec. 7; Idaho Code 33-102, 34-201, 41-202, 47-314, 59-1304, 61-201, 67-1210, 67-1401, 67-6623, 67-6625), the chambers' qualifications (Const. art. III sec. 6; 34-614) and term starts (Const. art. III sec. 3, art. IV sec. 1), the election statutes of Title 34, and the county, municipal, school, special-district and court sections of Titles 1, 6, 22, 27, 31, 33, 39, 40, 42, 50, 63 and 67 and Const. arts. IV, V and IX. robots.txt of legislature.idaho.gov (200, read 2026-12-10) disallows /wp-admin/ and calendar views for every user agent and names no rule for the product token. The site disclaimer states no restriction on reading or quoting and names the LEXIS edition as the official copy of the Idaho Code."
+  notes: "The Citizen Legislature page lists the annual member salary separately from allowances and leadership pay. Serves the Idaho Code sections and Constitution articles the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...), and the session laws and bills under sessioninfo/ and wp-content/uploads/sessioninfo/: among them the statewide officers' powers (Const. art. IV secs. 10, 13; art. IX sec. 7; Idaho Code 33-102, 34-201, 41-202, 47-314, 59-1304, 61-201, 67-1210, 67-1401, 67-6623, 67-6625), the chambers' qualifications (Const. art. III sec. 6; 34-614) and term starts (Const. art. III sec. 3, art. IV sec. 1), the election statutes of Title 34, and the county, municipal, school, special-district and court sections of Titles 1, 6, 22, 27, 31, 33, 39, 40, 42, 50, 63 and 67 and Const. arts. IV, V and IX. robots.txt of legislature.idaho.gov (200, read 2026-12-10) disallows /wp-admin/ and calendar views for every user agent and names no rule for the product token. The site disclaimer states no restriction on reading or quoting and names the LEXIS edition as the official copy of the Idaho Code."
   hosts: [legislature.idaho.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -13176,6 +13477,42 @@
   ci_status: unknown
   notes: "The council districts page the Idaho template cites for Boise's six council districts. robots.txt and terms page not read by this unit."
   hosts: [www.cityofboise.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mi-hfa-judicial-salaries
+  kind: crawl_host
+  name: 'Michigan House Fiscal Agency, FY 2026-27 judicial compensation'
+  publisher: 'Michigan House Fiscal Agency'
+  url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public judicial salary table in the November 2026 Fiscal Snapshot. Cite the annual rate with a link to the report.'
+  licence_spdx: null
+  attribution: 'Michigan House Fiscal Agency'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  owner_item: mi-hfa-judicial-salaries
+  notes: 'The plain client could not verify the certificate chain on December 20, 2026. A local browser verified the certificate and received HTTP 200 for robots.txt and the report. An indexed copy must match this exact edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: mo-register-elected-salaries
+  owner_item: mo-register-elected-salaries
+  kind: crawl_host
+  name: 'Missouri Register, December 1, 2026, FY27 compensation schedules'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-20
+  basis: 'Public salary schedules published in the Missouri Register under RSMo 476.405 and 105.005, quoted with a link to the issue.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State, Missouri Register'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MO
+  notes: 'Appendices D and E give rates by position for the fiscal year beginning July 1, 2026. The fetcher read the text layer of the published issue on 2026-12-20.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -13401,6 +13738,42 @@
   notes: 'Serves the charter sections of Buffalo, Rochester, Albany and Yonkers the New York template and rules module cite. robots.txt answered 200 on 2026-12-09: a User-agent * group allows / with a Content-Signal line (search=yes, ai-train=no, use=reference), and another disallows administrative and archive paths, which the cited section pages are not. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-nyc-ed-november-2026
+  kind: crawl_host
+  name: 'November 2026 election district reporting units'
+  publisher: 'Board of Elections in the City of New York'
+  url: https://vote.nyc/sites/default/files/pdf/election_results/2026/20261103General%20Election/00000500000Citywide%20Governor%20Lieutenant%20Governor%20Citywide%20EDLevel.csv
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'The Board publishes this citywide, district-level download on its Election Results Summary. No separate terms restricting reuse of the reporting district identifiers found.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'Reconcile the November 3 reporting units against the map index. Preserve combined districts. No candidates, results, seats or incumbency are inferred.'
+  cadence: on_publication
+  publication: { name: 'NYC general election returns', every_days: 365 }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nyc-dcp-ed-2026
+  kind: crawl_host
+  name: 'November 2026 election district map index'
+  publisher: 'New York City Department of City Planning'
+  url: https://data.cityofnewyork.us/resource/wwxk-38u4.json
+  terms_url: https://www.nyc.gov/opendata/get-started/FAQs
+  terms_read_on: 2026-12-20
+  basis: 'NYC Open Data permits unrestricted use. Read only the public election district codes, which combine Assembly and Election District numbers.'
+  licence_spdx: null
+  attribution: 'New York City Department of City Planning'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'The November 2 map edition is paired with the November 3 BOE reporting units. Hold new editions for geographic review.'
+  cadence: on_publication
+  publication: { name: 'NYC quarterly district maps', every_days: 92 }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ny-nyc-boe
   kind: crawl_host
@@ -13903,6 +14276,38 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: "Cited by the Indiana templates, in place of the Indiana Code whose host iga.in.gov serves a script shell: for the county officers' powers, /sboa/political-subdivisions/counties/sheriff, /sboa/political-subdivisions/counties/treasurer/, /sboa/WebReports/B38184.pdf, /sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf, /sboa/files/Rogers_Appropriations_2018.pdf and /dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf; for the township, city and town offices' powers and term starts, the township manual chapters (/sboa/files/TWPCH-02-2021.pdf, TWPCH-04-2021.pdf, TWPCH-05-2021.pdf, Township-Manual-Chapter-2.pdf, Township-Manual-Chapter-6.pdf) and two training decks (/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf, /sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf). robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
+  state: IN
+  link_only: true
+
+- id: in-democratic-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Democratic precinct committee rules'
+  publisher: 'Indiana Democratic Party'
+  url: https://indems.org/wp-content/uploads/2026/04/IDP-Rules-March-2026-1.pdf
+  terms_url: https://indems.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party resources page links its April 2026 rules. Other resources on this host showed an access challenge.'
+  licence_spdx: null
+  attribution: 'Indiana Democratic Party'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Rule 11(c) sets the election interval. Rule 11(m) preserves elected members after boundary changes. Do not request the host automatically.'
+  state: IN
+  link_only: true
+
+- id: in-republican-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Republican precinct committee rules'
+  publisher: 'Indiana Republican State Committee'
+  url: https://indiana.gop/wp-content/uploads/sites/24/2026/08/6.20.26-Rules-of-the-Indiana-Republican-Party.pdf
+  terms_url: https://indiana.gop/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party documents page links its June 2026 rules. The host challenged automated retrieval.'
+  licence_spdx: null
+  attribution: 'Indiana Republican State Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Rule 3-4(b) sets the regular elected term. Rule 3-1 requires registered voters and Rule 3-8 addresses boundary changes.'
   state: IN
   link_only: true
 
@@ -25223,6 +25628,754 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ia-19001-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Adair County, Iowa'
+  publisher: 'Adair County, Iowa'
+  url: https://adaircounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adair County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19001-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Adair County, Iowa'
+  publisher: 'Adair County, Iowa'
+  url: https://adaircounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adair County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19003-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Adams County, Iowa'
+  publisher: 'Adams County, Iowa'
+  url: https://adamscounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adams County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19003-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Adams County, Iowa'
+  publisher: 'Adams County, Iowa'
+  url: https://adamscounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adams County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19005-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Allamakee County, Iowa'
+  publisher: 'Allamakee County, Iowa'
+  url: https://allamakeecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Allamakee County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19005-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Allamakee County, Iowa'
+  publisher: 'Allamakee County, Iowa'
+  url: https://allamakeecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Allamakee County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19013-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Black Hawk County, Iowa'
+  publisher: 'Black Hawk County, Iowa'
+  url: https://blackhawkcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Black Hawk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19013-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Black Hawk County, Iowa'
+  publisher: 'Black Hawk County, Iowa'
+  url: https://blackhawkcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Black Hawk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19015-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Boone County, Iowa'
+  publisher: 'Boone County, Iowa'
+  url: https://boonecounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Boone County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19015-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Boone County, Iowa'
+  publisher: 'Boone County, Iowa'
+  url: https://boonecounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Boone County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19017-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Bremer County, Iowa'
+  publisher: 'Bremer County, Iowa'
+  url: https://bremercountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Bremer County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19017-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Bremer County, Iowa'
+  publisher: 'Bremer County, Iowa'
+  url: https://bremercountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Bremer County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19021-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Buena Vista County, Iowa'
+  publisher: 'Buena Vista County, Iowa'
+  url: https://bvcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Buena Vista County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19021-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Buena Vista County, Iowa'
+  publisher: 'Buena Vista County, Iowa'
+  url: https://bvcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Buena Vista County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19031-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Cedar County, Iowa'
+  publisher: 'Cedar County, Iowa'
+  url: https://elections.cedarcounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cedar County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19031-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Cedar County, Iowa'
+  publisher: 'Cedar County, Iowa'
+  url: https://elections.cedarcounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cedar County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19037-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Chickasaw County, Iowa'
+  publisher: 'Chickasaw County, Iowa'
+  url: https://chickasawcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19037-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Chickasaw County, Iowa'
+  publisher: 'Chickasaw County, Iowa'
+  url: https://chickasawcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19055-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Delaware County, Iowa'
+  publisher: 'Delaware County, Iowa'
+  url: https://delawarecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Delaware County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19055-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Delaware County, Iowa'
+  publisher: 'Delaware County, Iowa'
+  url: https://delawarecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Delaware County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19057-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Des Moines County, Iowa'
+  publisher: 'Des Moines County, Iowa'
+  url: https://dmcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19057-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Des Moines County, Iowa'
+  publisher: 'Des Moines County, Iowa'
+  url: https://dmcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19095-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Iowa County, Iowa'
+  publisher: 'Iowa County, Iowa'
+  url: https://iowacounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Iowa County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19095-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Iowa County, Iowa'
+  publisher: 'Iowa County, Iowa'
+  url: https://iowacounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Iowa County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19097-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Jackson County, Iowa'
+  publisher: 'Jackson County, Iowa'
+  url: https://jacksoncounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jackson County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19097-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Jackson County, Iowa'
+  publisher: 'Jackson County, Iowa'
+  url: https://jacksoncounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jackson County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19099-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Jasper County, Iowa'
+  publisher: 'Jasper County, Iowa'
+  url: https://jaspercountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jasper County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19099-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Jasper County, Iowa'
+  publisher: 'Jasper County, Iowa'
+  url: https://jaspercountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jasper County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19107-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Keokuk County, Iowa'
+  publisher: 'Keokuk County, Iowa'
+  url: https://keokukcounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19107-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Keokuk County, Iowa'
+  publisher: 'Keokuk County, Iowa'
+  url: https://keokukcounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19117-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Lucas County, Iowa'
+  publisher: 'Lucas County, Iowa'
+  url: https://lucascountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lucas County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19117-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Lucas County, Iowa'
+  publisher: 'Lucas County, Iowa'
+  url: https://lucascountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lucas County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19119-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Lyon County, Iowa'
+  publisher: 'Lyon County, Iowa'
+  url: https://lyoncounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lyon County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19119-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Lyon County, Iowa'
+  publisher: 'Lyon County, Iowa'
+  url: https://lyoncounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lyon County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19131-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Mitchell County, Iowa'
+  publisher: 'Mitchell County, Iowa'
+  url: https://mitchellcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19131-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Mitchell County, Iowa'
+  publisher: 'Mitchell County, Iowa'
+  url: https://mitchellcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19157-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Poweshiek County, Iowa'
+  publisher: 'Poweshiek County, Iowa'
+  url: https://poweshiekcounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Poweshiek County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19157-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Poweshiek County, Iowa'
+  publisher: 'Poweshiek County, Iowa'
+  url: https://poweshiekcounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Poweshiek County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19159-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Ringgold County, Iowa'
+  publisher: 'Ringgold County, Iowa'
+  url: https://ringgoldcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Ringgold County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19159-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Ringgold County, Iowa'
+  publisher: 'Ringgold County, Iowa'
+  url: https://ringgoldcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Ringgold County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19179-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Wapello County, Iowa'
+  publisher: 'Wapello County, Iowa'
+  url: https://wapellocounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wapello County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19179-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Wapello County, Iowa'
+  publisher: 'Wapello County, Iowa'
+  url: https://wapellocounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wapello County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19185-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Wayne County, Iowa'
+  publisher: 'Wayne County, Iowa'
+  url: https://waynecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19185-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Wayne County, Iowa'
+  publisher: 'Wayne County, Iowa'
+  url: https://waynecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-black-hawk-county-elections
   kind: crawl_host
   name: 'Black Hawk County elections'
@@ -26294,6 +27447,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pa-philadelphia-current-committee
+  kind: crawl_host
+  name: 'Current Committee People'
+  publisher: 'Philadelphia City Commissioners'
+  url: https://vote.phila.gov/resources-data/election-resources/election-resources/committee-people/
+  terms_url: 'https://metadata.phila.gov/#help/help-faqs/what-are-the-terms-of-use/'
+  terms_read_on: 2026-12-20
+  basis: 'The City open data program directs users to OpenDataPhilly, whose elected committee people dataset links these public rosters. The data terms address use and display and disclaim warranties. Extract only public role, party, division and name facts with attribution. Do not reproduce city pages, files or contact data.'
+  licence_spdx: null
+  attribution: 'Philadelphia City Commissioners'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'https://opendataphilly.org/datasets/elected-committee-people/ links the live Committee People page. Require its explicit Current links and the reviewed 2026 editions. Use the original file dates and a weekly listing review. No inference from results.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-dced-local-officials
   kind: crawl_host
   name: 'Local Government Official Information (Municipal Statistics)'
@@ -26307,7 +27477,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: PA
-  notes: "Every county and municipality's elected and appointed officials with party and the year the term ends, from the report viewer's CSV export one county at a time through the run's browser form session; a run with no browser defers it. The export's address, phone, fax, email and sex columns are never read (D-084)."
+  notes: 'On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -26465,6 +27635,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mi-manual-legislative-salary
+  kind: crawl_host
+  name: 'Michigan Manual 2025–2026, Legislative Branch'
+  publisher: 'Michigan Legislative Service Bureau'
+  url: https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf
+  terms_url: https://www.legislature.mi.gov/Home/AutomatedDataCollectionPolicy
+  terms_read_on: 2026-12-20
+  basis: 'The Legislature permits automated collection subject to a maximum of one request per second and preserving site availability.'
+  licence_spdx: null
+  attribution: 'Michigan Legislative Service Bureau, Michigan Manual 2025–2026'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The salary statement on the second page names the 2025–2026 session. The separate expense allowance and leadership supplements are excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mi-manual-county-winners-2024
   kind: crawl_host
   name: 'Michigan Manual 2025–2026, County Officers Elected in November 2024'
@@ -26484,6 +27671,57 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: mn-27097-townships
+  kind: crawl_host
+  name: 'Morrison County 2026 township officers'
+  publisher: 'Morrison County, Minnesota'
+  url: https://www.morrisoncountymn.gov/DocumentCenter/View/1146/2026-Elected-Officials
+  terms_url: https://www.morrisoncountymn.gov/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The published site policy does not restrict reading these public facts. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Morrison County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27099-townships
+  kind: crawl_host
+  name: 'Mower County 2026 township officers'
+  publisher: 'Mower County, Minnesota'
+  url: https://www.co.mower.mn.us/DocumentCenter/View/4434/Township-Officials-2026
+  terms_url: https://www.co.mower.mn.us/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The published site policy does not restrict reading these public facts. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Mower County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27149-townships
+  kind: crawl_host
+  name: 'Stevens County 2026 township officers'
+  publisher: 'Stevens County, Minnesota'
+  url: https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of township officers. No linked terms of use found. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Stevens County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mn-sos-county-governments
   kind: crawl_host
   name: 'Legislative Manual: county governments'
@@ -26500,6 +27738,23 @@
   notes: 'Terms: "Data scraping and data collection by Users, either with or without the use of bots (automatic tools) is strictly prohibited". No request is made.'
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid automated collection (D-331 rule 6).' }
+
+- id: wa-clallam-democratic-pcos
+  kind: crawl_host
+  name: '2026-2028 Precinct Committee Officers'
+  publisher: 'Clallam County Democrats'
+  url: https://www.clallamdems.org/current-pcos.html
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'The party publishes a public list of current precinct officers. No terms restricting automated collection were found. Read only office, precinct and holder facts.'
+  licence_spdx: null
+  attribution: 'Clallam County Democrats'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Check the public current-term roster weekly. Withhold duplicated and unmatched precincts, vacancies and ambiguous names. Do not assign an individual start date.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wa-mrsc-city-profiles
   kind: crawl_host
@@ -27437,6 +28692,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wi-compensation-plan
+  kind: crawl_host
+  name: 'Wisconsin Compensation Plan, Section B, rates for elected officials'
+  publisher: 'Wisconsin Department of Administration, Division of Personnel Management'
+  url: https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf
+  hosts: [dpm.wi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state compensation schedules, quoted with links to the published plans.'
+  licence_spdx: null
+  attribution: 'Wisconsin Division of Personnel Management'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Both PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: wi-state-agency-pages
   kind: crawl_host
   name: 'Wisconsin state agency pages'
@@ -28179,6 +29452,26 @@
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   fetch_class: crawl
 
+- id: ms-sos-county-officials
+  kind: crawl_host
+  name: '2026 Mississippi State and County Directory, County Elected Officials'
+  publisher: 'Mississippi Secretary of State'
+  url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+  terms_url: https://www.sos.ms.gov/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'The Secretary of State provides this directory for public use, requires lawful use and disclaims accuracy and updates. Cite only the office facts in the dated public register.'
+  licence_spdx: null
+  attribution: 'Mississippi Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MS
+  notes: 'Review applies only to this directory. Keep the host browser rule. Read only names and explicit office labels under the county headings. Withhold combined offices, incomplete districts and ambiguous seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-20
+
 - id: sd-sos-county-officials
   kind: crawl_host
   name: '2025 South Dakota Legislative Manual, County Officials'
@@ -28196,6 +29489,91 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-oca-district-judges
+  kind: crawl_host
+  name: 'Texas district court judges'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/ajrdata.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'The searchable Judicial Directory is updated between editions per https://card.txcourts.gov/directorysearch.aspx. Read only numbered District Court judges, cross-check against the April directory, and discard all contact columns. No terms of service restriction on these facts found.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-district-index
+  kind: crawl_host
+  name: 'Texas judges by judicial district'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462770/district-judges-by-judicial-district.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Pin the reviewed file and require agreement on district number, full name and listed county with the current register. Read both in memory.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-county-officers
+  kind: crawl_host
+  name: 'Texas county court officers'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462771/district-county-and-justice-court-judges-and-personnel-by-county.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Verify the named clerk or constitutional county judge against the current Secretary of State county register or the alphabetical clerk listing. Exclude combined clerk roles. Read in memory and reject changes to the reviewed file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-clerk-index
+  kind: crawl_host
+  name: 'Texas district and county clerks by name'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/media/1462769/district-county-clerks.pdf
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'https://www.txcourts.gov/judicial-directory.aspx dates this file to April 2026. Use the explicit Co Clk and Dist Clk rows only to cross-check the by-county directory. Read in memory and reject changes to the reviewed file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-sos-county-officers
+  kind: crawl_host
+  name: 'Texas county judges and clerks'
+  publisher: 'Texas Secretary of State'
+  url: https://www.sos.texas.gov/elections/election-officials-and-officeholders
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public officeholder directory. The state disclaims accuracy, timeliness and completeness. Require corroboration with the judicial directory.'
+  licence_spdx: null
+  attribution: 'Texas Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Six pages each for the County clerk and County judge filters. Verify the county, exact title and name. Read in memory without retaining any contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
@@ -28210,6 +29588,40 @@
   ci_status: unknown
   state: TX
   notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-kane-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons'
+  publisher: 'Kane County Clerk'
+  url: https://applications.kanecountyil.gov/ElectionWebsite/en-us/PartyInfo/PrecinctCommitteemen
+  terms_url: https://www2.kanecountyil.gov/Pages/webPolicy.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Read only the committee roles and current official names in the public directory. County policy prohibits unauthorized access, modification or use outside the intended purpose. Do not retain contact data.'
+  licence_spdx: null
+  attribution: 'Kane County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Require an explicit clerk listing. Check the same party and office against https://electionresults.kanecountyil.gov/2026-03-17/Contests/ and precinct code against https://electionresults.kanecountyil.gov/2026-11-03/Precincts/. No undated appointments or changed township code sets.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-sangamon-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons (Term 2026-2028)'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/precinct-committeeperson
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-20
+  basis: 'The county expressly links both public committee reports and its maps. Terms limit use to intended routes without overburdening the site. The communication services restrictions apply to interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Check the current-term reports and precinct map index weekly. Omit contacts and temporary download links. Withhold changed townships and never infer a start date from an election.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28246,3 +29658,664 @@
   notes: 'County chairs only. Check each public heading against its popup. Omit contacts and disputed listings. No election or term dates inferred. Review again before the 2027 cycle.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-brattleboro-elections
+  kind: crawl_host
+  name: Brattleboro March election notices
+  publisher: Town of Brattleboro
+  url: https://brattleboro.gov/blog/march-elections-and-rtm-2025
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: Town of Brattleboro
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: The town publishes petition deadlines for its March election and representative town meeting.
+  hosts: [brattleboro.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: vt-efud-meetings
+  kind: crawl_host
+  name: Edward Farrar Utility District meetings
+  publisher: Town of Waterbury
+  url: https://www.waterburyvt.com/boards/utility
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: Town of Waterbury
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: Annual meeting notices, reports and minutes for the utility district.
+  hosts: [www.waterburyvt.com, waterburyvt.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: vt-winooski-calendar
+  kind: crawl_host
+  name: Vermont 2022 primary filing dates
+  publisher: City of Winooski
+  url: https://www.winooskivt.gov/DocumentCenter/View/5755/Consent-of-Candidate-Form-for-Major-Parties-PRIMARY
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: City of Winooski
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: Historical filing deadline on the state consent form published by the city clerk. Used only as calendar evidence.
+  hosts: [www.winooskivt.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-cheyenne-elections
+  kind: crawl_host
+  name: Municipal elections
+  publisher: City of Cheyenne
+  url: https://www.cheyennecity.org/Your-Government/Departments/City-Clerk/Municipal-Elections
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Cheyenne
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.cheyennecity.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-casper-elections
+  kind: crawl_host
+  name: City council elections
+  publisher: City of Casper
+  url: https://www.casperwy.gov/government/city_council/city_council_elections/index.php
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Casper
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.casperwy.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-laramie-county-elections
+  kind: crawl_host
+  name: Campaign Corner
+  publisher: Laramie County
+  url: https://www.laramiecountywy.gov/County-Government/Elected-Officials/County-Clerk/Elections/Campaign-Corner
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: Laramie County
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.laramiecountywy.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-laramie-elections
+  kind: crawl_host
+  name: 2024 Municipal Elections Guide
+  publisher: City of Laramie
+  url: https://cityoflaramie.org/DocumentCenter/View/29003
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Laramie
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: The city guide supplies the 2024 municipal filing dates.
+  hosts: [cityoflaramie.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-pinedale-elections
+  kind: crawl_host
+  name: Town election proclamation
+  publisher: Town of Pinedale
+  url: https://www.townofpinedale.us/post/town-of-pinedale-election-proclamation
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: Town of Pinedale
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.townofpinedale.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-cheyenne-packet-elections
+  kind: crawl_host
+  name: 2024 municipal candidate packet
+  publisher: City of Cheyenne
+  url: https://cheyennecity.org/files/sharedassets/public/v/1/departments/city-clerk/municipal-election/2024-primary-general-candidate-packet.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Cheyenne
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [cheyennecity.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ct-special-acts
+  kind: crawl_host
+  name: Connecticut special acts
+  publisher: Connecticut General Assembly
+  url: https://prdext3.cga.ct.gov/2014/ACT/SA/2014SA-00021-R00SB-00332-SA.htm
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: Connecticut General Assembly
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [prdext3.cga.ct.gov]
+  notes: Special act governing the Metropolitan District.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-hartford-charter
+  kind: crawl_host
+  name: Hartford Charter
+  publisher: City of Hartford
+  url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: City of Hartford
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.hartfordct.gov]
+  notes: Charter provisions for elected municipal and school offices.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-waterbury-charter
+  kind: crawl_host
+  name: Waterbury Charter
+  publisher: City of Waterbury
+  url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: City of Waterbury
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [waterburyct.org]
+  notes: Charter provisions for elected municipal and school offices.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-union-calendar
+  kind: crawl_host
+  name: Union election notices
+  publisher: Town of Union
+  url: https://www.unionconnecticut.org/town-clerk/
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: Town of Union
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.unionconnecticut.org]
+  notes: Town clerk election notices for the May municipal calendar.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-seec-forms
+  kind: crawl_host
+  name: Candidate and exploratory committee registration
+  publisher: Connecticut State Elections Enforcement Commission
+  url: https://seec.ct.gov/Portal/forms/RegForm
+  terms_url: null
+  terms_read_on: null
+  basis: Public candidate registration forms published by the Commission.
+  licence_spdx: null
+  attribution: Connecticut State Elections Enforcement Commission
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: CT
+  hosts: [seec.ct.gov]
+  notes: Forms 1, 1A, 1B and 4 for state and municipal filings. The host answered no robots.txt to the fetcher on 2026-12-20 (absent, so every path is allowed).
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ct-probate-courts
+  kind: crawl_host
+  name: Connecticut probate court directory
+  publisher: Connecticut Probate Courts
+  url: https://www.ctprobate.gov/court-locator
+  terms_url: null
+  terms_read_on: null
+  basis: Public court directory and individual court pages linked from the probate offices.
+  licence_spdx: null
+  attribution: Connecticut Probate Courts
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.ctprobate.gov]
+  notes: Probate court pages provide the roster links for judges of probate.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ct-comptroller
+  kind: crawl_host
+  name: Connecticut Comptroller office page
+  publisher: Connecticut Office of the State Comptroller
+  url: https://osc.ct.gov/about/
+  terms_url: null
+  terms_read_on: null
+  basis: Public office page linked from the statewide Comptroller entry.
+  licence_spdx: null
+  attribution: Connecticut Office of the State Comptroller
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [osc.ct.gov]
+  notes: The Comptroller roster link is unverified. Leave the officeholder unknown until confirmed.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: de-town-charters
+  kind: crawl_host
+  name: Delaware town charters
+  publisher: State of Delaware
+  url: https://charters.delaware.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Official municipal government publications cited for public offices and election rules.
+  licence_spdx: null
+  attribution: State of Delaware
+  robots_checked_on: null
+  ci_status: unknown
+  state: DE
+  notes: Charter text for Dover, Middletown and Milford.
+  hosts: [charters.delaware.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: de-wilmington-council
+  kind: crawl_host
+  name: Wilmington City Council publications
+  publisher: Wilmington City Council
+  url: https://www.wilmingtoncitycouncil.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Official municipal government publications cited for public offices and election rules.
+  licence_spdx: null
+  attribution: Wilmington City Council
+  robots_checked_on: null
+  ci_status: unknown
+  state: DE
+  notes: Charter provisions in council resolutions and the annual financial report.
+  hosts: [www.wilmingtoncitycouncil.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-manchester-elections
+  kind: crawl_host
+  name: Manchester election schedules
+  publisher: City of Manchester
+  url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/Election-Schedules
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: City of Manchester
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: City Clerk election calendar.
+  hosts: [www.manchesternh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-concord-filing
+  kind: crawl_host
+  name: Concord filing for office
+  publisher: City of Concord
+  url: https://concordnh.gov/1088/Filing-for-Office
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: City of Concord
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Candidate filing instructions.
+  hosts: [concordnh.gov, www.concordnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-salem-elections
+  kind: crawl_host
+  name: Salem local and state elections
+  publisher: Town of Salem
+  url: https://salemnh.gov/468/Local-State-Elections
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Salem
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Local election dates and notices.
+  hosts: [salemnh.gov, www.salemnh.gov, news.salemnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-goffstown-board
+  kind: crawl_host
+  name: Goffstown Select Board
+  publisher: Town of Goffstown
+  url: https://goffstownnh.gov/381/Select-Board
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Goffstown
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Select Board information.
+  hosts: [goffstownnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-alton-filing
+  kind: crawl_host
+  name: Alton filing period
+  publisher: Town of Alton
+  url: https://alton.nh.gov/events/filing-period-begins/
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Alton
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Filing period notice.
+  hosts: [alton.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-oyster-river-board
+  kind: crawl_host
+  name: School Board Legal Status
+  publisher: Oyster River Cooperative School District
+  url: https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Oyster River Cooperative School District
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: District school board policy.
+  hosts: [www.orcsd.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-village-districts
+  kind: crawl_host
+  name: Completed Village District Tax Rates (2026)
+  publisher: New Hampshire Department of Revenue Administration
+  url: https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/2026-village-district-tax-rates.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: New Hampshire Department of Revenue Administration
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Village district names by municipality. No boundary geometry.
+  hosts: [www.revenue.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-sos-forms
+  kind: crawl_host
+  name: Rhode Island candidate declaration and calendar
+  publisher: Rhode Island Department of State
+  url: https://vote.sos.ri.gov/Forms/elections/Forms/DecOfCand26.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public candidate forms linked to the issuing authority.
+  licence_spdx: null
+  attribution: Rhode Island Department of State
+  robots_checked_on: '2026-11-29'
+  ci_status: unknown
+  state: RI
+  notes: Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-09
+
+- id: ri-boe-forms
+  kind: crawl_host
+  name: Rhode Island campaign finance forms
+  publisher: Rhode Island Board of Elections
+  url: https://elections.ri.gov/campaign-finance/forms
+  terms_url: null
+  terms_read_on: null
+  basis: Official public candidate forms linked to the issuing authority.
+  licence_spdx: null
+  attribution: Rhode Island Board of Elections
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: RI
+  notes: The Board publishes the CF-1 blank here. The web reader met a challenge on 2026-12-16; the pipeline's own fetcher read robots.txt and the CF-1 PDF with 200 on 2026-12-20, so the row keeps the default http mode and the fetcher's challenge rule applies if one appears.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ri-constitution
+  kind: crawl_host
+  name: Constitution of Rhode Island
+  publisher: Rhode Island General Assembly
+  url: https://rilegislature.gov/riconstitution/Constitution/C04.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Rhode Island General Assembly
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Constitutional provisions governing elections and terms of office.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-municipal-finance
+  kind: crawl_host
+  name: Rhode Island municipal charters and fire districts
+  publisher: Rhode Island Division of Municipal Finance
+  url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Rhode Island Division of Municipal Finance
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Municipal charter summaries and the fire district directory under Financial and Tax Data.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-charter
+  kind: crawl_host
+  name: Providence Home Rule Charter
+  publisher: Providence City Council
+  url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Providence City Council
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: City council wards and terms of office.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-elections
+  kind: crawl_host
+  name: Providence election information
+  publisher: City of Providence
+  url: https://www.providenceri.gov/wp-content/uploads/2026/05/2026ElecCal.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Providence
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: State election calendars and local school board election guidance.
+  hosts: [www.providenceri.gov, providenceri.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-cranston-elections
+  kind: crawl_host
+  name: Cranston candidate guidance
+  publisher: City of Cranston
+  url: https://www.cranstonri.gov/departments/canvassing-department/election-information/for-candidates/
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Cranston
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Election information for municipal candidates.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-tiverton-probate
+  kind: crawl_host
+  name: Tiverton Probate Court
+  publisher: Town of Tiverton
+  url: https://www.tiverton.ri.gov/217/Probate-Court
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Town of Tiverton
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Town probate court information.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-newport-financial-report
+  kind: crawl_host
+  name: Newport annual comprehensive financial report
+  publisher: City of Newport
+  url: https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Newport
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Municipal financial report for the fiscal year ended June 30, 2023.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-wards
+  kind: crawl_host
+  name: 'Providence ward boundaries'
+  publisher: 'City of Providence'
+  url: https://services6.arcgis.com/wv9mHoqblhTsnqdG/ArcGIS/rest/services/PVD_Boundaries/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves from its own ArcGIS Online organisation; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Providence'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: RI
+  notes: 'The ward layer of Providence''s 15 wards (PVD_Boundaries, layer 0, "Wards"), read as GeoJSON by the base load (outFields DISTRICT only). No licence is stated on the layer, its service or its item. services6.arcgis.com answered robots.txt with 403 (no robots file, 2026-12-20).'
+  hosts: [services6.arcgis.com]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: wy-casper-wards
+  kind: crawl_host
+  name: 'Casper ward boundaries'
+  publisher: 'City of Casper'
+  url: https://maps.casperwy.gov/nrgisc/rest/services/Administrative/Casper_Ward_Boundaries/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Casper'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WY
+  notes: "The ward layer of Casper's 3 wards (Administrative/Casper_Ward_Boundaries, layer 0; each feature cites Ordinance No. 3-22), read as GeoJSON by the base load (outFields WARD_ZONE only). No licence is stated on the layer or its service. maps.casperwy.gov answered robots.txt with 404 (2026-12-20)."
+  hosts: [maps.casperwy.gov]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: wy-cheyenne-wards
+  kind: crawl_host
+  name: 'Cheyenne ward boundaries'
+  publisher: 'Cheyenne and Laramie County GIS Cooperative'
+  url: https://maps.laramiecounty.com/arcgis/rest/services/OpenGov/OpenGovData/MapServer/5
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the city and county joint GIS program serves on the county map server; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'Cheyenne and Laramie County GIS Cooperative'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WY
+  notes: 'The ward layer of Cheyenne''s 3 wards (OpenGov/OpenGovData, layer 5, "City Council"), read as GeoJSON by the base load (outFields district only: the layer also carries each council member''s name and email, which are never requested). No licence is stated on the layer or its service. maps.laramiecounty.com answered robots.txt with 404 (2026-12-20).'
+  hosts: [maps.laramiecounty.com]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }

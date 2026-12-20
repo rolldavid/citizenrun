@@ -1,0 +1,49 @@
+form_id: wy-county-major-party
+sha256: b1ae821a0967f328a9383e44180e00b044c65c21870117aef6ec8e40b85498a5
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'Day'
+  - 'Month'
+  - 'Year'
+fields:
+  - {
+      pdf_name: 'Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. Birth date, residence dates, county and gender are left for the candidate.',
+    }
+  - {
+      pdf_name: 'Address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence on the voter roll: house number, street, city, state and ZIP. The mailing address, telephones, e-mail and website are left for the candidate. One field holds both county blanks, so the county is left for the candidate.',
+    }
+  - {
+      pdf_name: 'Political Party',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party the candidate is registered with.',
+    }
+  - {
+      pdf_name: 'Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Ballot Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

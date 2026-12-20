@@ -1,0 +1,25 @@
+form_id: wy-judicial
+sha256: 89e2095efade1a2b65f161a973951bee9c8a7a24ed4808d8e0c0e27f7ff376c8
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'day'
+  - 'month'
+  - 'year'
+fields:
+  - {
+      pdf_name: 'name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the declaration. The court, judicial district and term are left for the judge.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

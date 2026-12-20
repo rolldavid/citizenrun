@@ -9,7 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
-import { stateRecessKeys } from './state-recess.ts';
+import { stateRecessPlan } from './state-recess.ts';
 import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -58,7 +58,7 @@ import {
   serviceWindows,
 } from './build-prior-office.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
-import { buildAttendance, copyCommittees } from './build-service.ts';
+import { buildAttendance, copyCommittees, termFacts } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import {
   assembleExecutiveActionLabels,
@@ -103,7 +103,8 @@ import {
 import type { LabelKind, LabelQueueEntry } from './label-queue.ts';
 import { runBodyFixtures } from './motion-rules.fixtures.ts';
 import { motionRuleSummary } from './motion-rules.ts';
-import { readPeopleFacts } from './own-words-people.ts';
+import { membershipCheck, membershipInputs } from './membership-refresh.ts';
+import { buildPeopleFacts, readPeopleRows } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import type { FormerMembership } from './prior-office.ts';
 import {
@@ -407,18 +408,77 @@ export async function runRecordsBuild(
   scope: string,
   opts: RecordsBuildOptions = {},
 ): Promise<StageResult> {
-  // 1. Inputs.
+  const batch = await prepareBuild(ctx, [scope], opts);
+  return buildScope(ctx, scope, batch);
+}
+
+/** Read the full edition once. Never share mutable per-scope ingest or label state. */
+async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: RecordsBuildOptions) {
   const inputs = opts.inputs ?? (await loadRecordsBuildInputs());
+  const known = new Set(inputs.bodies.map((body) => body.scope));
+  if (
+    scopes.length === 0 ||
+    scopes.length !== new Set(scopes).size ||
+    scopes.some((scope) => !known.has(scope))
+  ) {
+    throw new RecordsScopeError();
+  }
+  const localFiles = opts.localFiles ?? loadRecordsFiles(inputs.fixtureRoot);
+  const rows = await readPeopleRows(ctx);
+  const people = buildPeopleFacts(rows);
+  const terms = termFacts(rows.officeholders, rows.offices);
+  const files: RecordsFiles = {
+    bodies: inputs.bodies,
+    motionRules: inputs.motionRules,
+    screenKeywords: inputs.screenKeywords,
+    labelOverrides: null,
+    corrections: null,
+    audits: inputs.audits,
+    fairness: inputs.fairness,
+    ownWordsSources: null,
+    priorOffice: localFiles.priorOffice,
+  };
+  const earlier = earlierOfficeInputs(files, people, inputs.bodies);
+  const membership = membershipInputs(rows, inputs.bodies);
+  return { inputs, localFiles, people, files, earlier, terms, membership };
+}
+
+/** A single writer in caller order. A failed check stops the batch before another scope starts. */
+export async function runRecordsBatch(
+  ctx: RunContext,
+  scopes: readonly string[],
+  opts: RecordsBuildOptions = {},
+): Promise<StageResult[]> {
+  const prepared = await prepareBuild(ctx, scopes, opts);
+  ctx.log.info('records.batch_start', {
+    version: prepared.people.fullVersion,
+    scopes: scopes.length,
+  });
+  const results: StageResult[] = [];
+  for (const scope of scopes) {
+    const result = await buildScope(ctx, scope, prepared);
+    results.push(result);
+    if (result.checks.some((check) => !check.passed)) break;
+  }
+  ctx.log.info('records.batch_done', {
+    version: prepared.people.fullVersion,
+    processed: results.length,
+    requested: scopes.length,
+  });
+  return results;
+}
+
+async function buildScope(
+  ctx: RunContext,
+  scope: string,
+  prepared: Awaited<ReturnType<typeof prepareBuild>>,
+): Promise<StageResult> {
+  const { inputs, localFiles, people, files, earlier } = prepared;
   const scopeBodies = inputs.bodies
     .filter((body) => body.scope === scope)
     .sort((a, b) => a.sort - b.sort);
-  if (scopeBodies.length === 0) {
-    throw new RecordsScopeError();
-  }
   // Congress and state chambers here; the local bodies after them (buildLocalBodies).
   const bodies = scopeBodies.filter((body) => body.tier !== 'local');
-  const localFiles = opts.localFiles ?? loadRecordsFiles(inputs.fixtureRoot);
-  const people = await readPeopleFacts(ctx);
   const monthly = await readIngestOutput(ctx, scope);
   // A state's daily additions are merged with its last monthly output by roll-call key (D-945).
   const daily = scope === 'US' ? null : await readDailyAdditions(ctx, scope);
@@ -435,18 +495,6 @@ export async function runRecordsBuild(
   }
   const ingest = ingested ?? EMPTY_INGEST;
   const recentStart = recentFrom(ctx.today);
-  const files: RecordsFiles = {
-    bodies: inputs.bodies,
-    motionRules: inputs.motionRules,
-    screenKeywords: inputs.screenKeywords,
-    labelOverrides: null,
-    corrections: null,
-    audits: inputs.audits,
-    fairness: inputs.fairness,
-    ownWordsSources: null,
-    priorOffice: localFiles.priorOffice,
-  };
-  const earlier = earlierOfficeInputs(files, people, inputs.bodies);
   const former: FormerMembership[] = [];
   const linkCounts = { links_applied: 0, person_unknown: 0, moved: 0 };
   const method = createRecordsMethod(files, inputs.rubric);
@@ -628,6 +676,7 @@ export async function runRecordsBuild(
   // every roll call of the ingest output (PIPE-records-committees, PIPE-records-attendance).
   const committees = await copyCommittees(ctx, scope);
   const attendance = await buildAttendance(ctx, scope, {
+    terms: prepared.terms,
     bodies: works.map((work) => ({ entry: work.entry, members: work.members })),
     ingest,
     currentOffices: (body) => people.currentOffices(body),
@@ -779,9 +828,11 @@ export async function runRecordsBuild(
       return row !== undefined && bundleMeasure(row) !== null;
     };
     const versionKnown = (key: string) => versionsByKey.has(key);
-    const retained =
+    const { retained, receipts, eligible } =
       entry.tier === 'state' && work.hold !== 'fixtures_failed'
-        ? stateRecessKeys({
+        ? stateRecessPlan({
+            measures: measuresByKey,
+            sourceVotes: votesByBody.get(entry.key) ?? [],
             today: ctx.today,
             rollCalls: work.rollCalls,
             members: work.members,
@@ -789,7 +840,7 @@ export async function runRecordsBuild(
             measureSent,
             versionKnown,
           })
-        : new Set<string>();
+        : { retained: new Set<string>(), receipts: new Map<string, string>(), eligible: 0 };
     const sent = withRecentRollCalls(
       bodyOutput({
         rollCalls: rollCallsB,
@@ -815,7 +866,11 @@ export async function runRecordsBuild(
     out.versions.push(versionRows(sent.versionKeys));
     out.labels.push(sent.labels);
     out.sponsors.push(sent.sponsors);
-    appendAll(out.rollCalls, sent.rollCalls);
+    // Keep corrected citations out of the classifier, claims and audit inputs.
+    for (const call of sent.rollCalls) {
+      const source = receipts.get(call.source_key);
+      out.rollCalls.push(source ? { ...call, source_url: source } : call);
+    }
     appendAll(out.memberVotes, sent.memberVotes);
     appendAll(out.members, work.members);
     appendAll(out.claims, claims);
@@ -840,6 +895,8 @@ export async function runRecordsBuild(
       roll_calls: work.rollCalls.length,
       published_roll_calls: sent.rollCalls.length,
       published_member_votes: sent.memberVotes.length,
+      eligible_state_calls: eligible,
+      verified_floor_receipts: receipts.size,
       retained_older_state_calls: sent.rollCalls.filter(
         (r) => r.vote_date < recentStart && retained.has(r.source_key),
       ).length,
@@ -988,6 +1045,7 @@ export async function runRecordsBuild(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
+  checks.push(membershipCheck(prepared.membership, scope));
   const result = await writeScopeOutput(
     ctx,
     scope,

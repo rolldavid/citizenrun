@@ -20,6 +20,7 @@ import {
   holder,
   jurisdiction,
   office,
+  payYear,
   person,
   power,
   track,
@@ -253,6 +254,7 @@ function zzSource(): SampleSource {
     rows.offices.push(
       office(slug, { jurisdiction_key: jurisdictionKey, district_key: districtKey }),
     );
+    rows.office_pay_years.push(payYear(slug));
     rows.office_powers.push(power(slug, 'budget'));
     const general = election(slug, '2027-11-02');
     rows.elections.push(general);
@@ -356,6 +358,7 @@ describe('selectSample', () => {
     expect(selection.rows.elections).toHaveLength(officeKeys.size);
     expect(selection.rows.filing_tracks).toHaveLength(officeKeys.size);
     expect(selection.rows.office_powers).toHaveLength(officeKeys.size);
+    expect(selection.rows.office_pay_years).toEqual([...officeKeys].map(payYear));
     expect(selection.rows.given_name_aliases).toHaveLength(1);
     expect(keys(selection.zipCentroids)).toEqual(['zcta:99001', 'zcta:99003']);
   });

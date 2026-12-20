@@ -13,6 +13,8 @@ import type { Logger } from '@citizenrun/shared';
 import { classifyChallenge } from './challenge.ts';
 import type { ChallengeMarker } from './challenge.ts';
 import type { PipelineFetcher, RobotsRecordValue } from './fetcher.ts';
+import { fetchFromPage } from './browser-page.ts';
+import { checkUntrusted } from './untrusted.ts';
 import { DailyCapError } from './rate.ts';
 
 /** Wait for the export's download (rule 10's page limit). */
@@ -288,6 +290,69 @@ export interface BrowserSession {
   close(): Promise<void>;
 }
 
+export type PostBack = {
+  pageUrl: string;
+  state: string;
+  buttonText: string;
+  controlId: string;
+  eventTarget: string;
+  relativeAction: string;
+  maxBytes: number;
+};
+
+/** An export offered by a public WebForms link. Recognize the complete action
+ * without evaluating its script. No typed fields, filters or login forms. */
+export function postBackFields(html: string, opts: PostBack) {
+  const { pageUrl, controlId, eventTarget, buttonText, relativeAction } = opts;
+  const target = URL.parse(relativeAction, pageUrl);
+  if (
+    !target ||
+    target.protocol !== 'https:' ||
+    target.origin !== new URL(pageUrl).origin ||
+    target.username ||
+    target.password ||
+    target.hash ||
+    !/^[a-zA-Z0-9_]+$/.test(controlId)
+  )
+    return null;
+  const $ = load(html),
+    form = $('form'),
+    link = form.find('a#' + controlId);
+  const call =
+    'javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions("' +
+    eventTarget +
+    '", "", false, "", "' +
+    relativeAction +
+    '", false, true))';
+  if (
+    form.length !== 1 ||
+    form.attr('method')?.toLowerCase() !== 'post' ||
+    URL.parse(form.attr('action') ?? pageUrl, pageUrl)?.href !== pageUrl ||
+    form.find('input[type=password]').length ||
+    link.length !== 1 ||
+    link.text().trim() !== buttonText ||
+    link.attr('href')?.replace(/;$/, '') !== call ||
+    link.attr('onclick') !== undefined
+  )
+    return null;
+  const body = new URLSearchParams();
+  for (const el of form.find('input[type=hidden][name]').toArray()) {
+    const key = $(el).attr('name') ?? '';
+    if (
+      !/^__(?:VIEWSTATE(?:GENERATOR|FIELDCOUNT|\d+)?|EVENTVALIDATION|EVENTTARGET|EVENTARGUMENT|LASTFOCUS)$/.test(
+        key,
+      )
+    )
+      continue;
+    if (body.has(key)) return null;
+    body.set(key, $(el).attr('value') ?? '');
+  }
+  if (!body.get('__VIEWSTATE')) return null;
+  body.set('__EVENTTARGET', eventTarget);
+  body.set('__EVENTARGUMENT', '');
+  return { url: target.href, body: body.toString() };
+}
+
 /** One option of a page's select, its label as the page shows it. */
 export type SelectOption = { readonly value: string; readonly label: string };
 /** An option to choose in a select, by its value. */
@@ -324,6 +389,8 @@ export type TablePagesOptions = {
  * by choosing one of its existing options, never by typing (7.1 rule 2).
  */
 export interface FormBrowserSession extends BrowserSession {
+  /** A visible WebForms download link with an explicit same-origin form action. */
+  exportPostBack?(opts: PostBack): Promise<ExportResult>;
   readSelectOptions(opts: {
     pageUrl: string;
     state: string;
@@ -1150,6 +1217,56 @@ export function formSessionOn(
           electionSelect,
           new Date().getUTCFullYear(),
         );
+      } finally {
+        await closePage(page);
+      }
+    },
+
+    async exportPostBack(opts) {
+      const { pageUrl, state, maxBytes } = opts;
+      const page = await loadPage(pageUrl, state);
+      try {
+        const post = postBackFields(await page.content(), opts);
+        if (
+          !post ||
+          page.url() !== pageUrl ||
+          !Number.isSafeInteger(maxBytes) ||
+          maxBytes < 1 ||
+          maxBytes > EXPORT_MAX_BYTES ||
+          !(await page.locator('a#' + opts.controlId).isVisible())
+        )
+          throw new BrowserExportError('error', 'control');
+        gate.begin();
+        const answer = await fetchFromPage(page, {
+          ...post,
+          method: 'POST',
+          headers: { 'content-type': 'application/x-www-form-urlencoded' },
+          maxBytes,
+          postBackTimeout: DOWNLOAD_TIMEOUT_MS,
+        }).catch(() => null);
+        await checkPage(page, state);
+        const refused = gate.refusalOf(post.url);
+        if (refused) throw mainDocumentError(refused);
+        if (!answer || answer.url !== post.url)
+          throw new BrowserExportError('error', 'no_download');
+        const { body, status } = answer;
+        const marker = documentChallenge(
+          {
+            status,
+            bodyHead: Buffer.from(body?.subarray(0, CHALLENGE_SCAN_BYTES) ?? []).toString(),
+            setCookies: [],
+          },
+          { firstToHost: true, reloadLoop: false },
+        );
+        if (marker) {
+          await report(post.url, status, state, marker);
+          throw new BrowserExportError('challenge', 'http_' + String(status), marker);
+        }
+        if (status !== 200) throw new BrowserExportError('error', 'http_' + String(status));
+        if (body === null) throw new BrowserExportError('error', 'too_large');
+        if (checkUntrusted(body, null, maxBytes).action !== 'store')
+          throw new BrowserExportError('error', 'no_download');
+        return { bytes: body, status, suggestedName: '', finalUrl: answer.url };
       } finally {
         await closePage(page);
       }

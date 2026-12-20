@@ -19,6 +19,7 @@ import {
   holder,
   jurisdiction,
   office,
+  payYear,
   person,
   power,
   stageMeta,
@@ -53,6 +54,7 @@ function sound(): AssembledRows {
       },
     ],
     offices: [office('zz-a', { where_to_file: 'Fixture Board of Elections, 123 Main Street' })],
+    office_pay_years: [payYear('zz-a')],
     office_powers: [power('zz-a', 'budget')],
     elections: [election('zz-a', '2027-11-02')],
     filing_tracks: [track('zz-a|2027-11-02|general|')],
@@ -181,6 +183,18 @@ describe('integrityCheck', () => {
       'offices.district_key',
       (r) => {
         r.offices[0] = office('zz-a', { district_key: 'tiger:county:99999' });
+      },
+    ],
+    [
+      'office_pay_years.office_key',
+      (r) => {
+        r.office_pay_years[0] = payYear('zz-b');
+      },
+    ],
+    [
+      'duplicate.office_pay_years',
+      (r) => {
+        r.office_pay_years.push(payYear('zz-a'));
       },
     ],
     [

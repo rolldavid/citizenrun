@@ -16,7 +16,7 @@ import {
   usedHosts,
   usedRegisterDatasets,
 } from './attribution.ts';
-import { district, jurisdiction } from './testing/rows.ts';
+import { district, jurisdiction, payYear } from './testing/rows.ts';
 
 function manifest(datasets: BundleManifest['datasets']): BundleManifest {
   return BundleManifestSchema.parse({
@@ -141,6 +141,22 @@ describe('attribution', () => {
     ).not.toContain(register.name);
   });
 
+  it('credits the exact pay datasets, including a prior Florida edition', async () => {
+    const rows = emptyRows();
+    const sources = await loadSources();
+    rows.office_pay_years = [
+      { ...payYear('zz-a'), source_url: 'https://publicpay.ca.gov/Reports/RawExport.aspx' },
+      {
+        ...payYear('zz-b'),
+        source_url: 'https://edr.state.fl.us/Content/local-government/reports/finsal24.pdf',
+      },
+      { ...payYear('zz-c'), source_url: 'https://data.cambridgema.gov/resource/other.json' },
+    ];
+    expect(usedRegisterDatasets(rows, sources)).toEqual(
+      new Set(['ca-gcc-raw-export', 'fl-edr-county-salaries']),
+    );
+  });
+
   it('the root ATTRIBUTION.md matches data/sources.yaml', async () => {
     const committed = await readFile(join(repoRoot(), 'ATTRIBUTION.md'), 'utf8');
     expect(committed).toBe(renderRootAttribution(await loadSources()));
@@ -248,6 +264,9 @@ describe('attribution', () => {
     const sources = [...(await loadSources()), host];
     const withWard = { ...emptyRows(), districts: [district('ward:9900100:district-2')] };
     const hosts = usedHosts(withWard, [layer]);
+    expect(usedHosts({ ...emptyRows(), office_pay_years: [payYear('zz-a')] }, [])).toEqual(
+      new Set(['pay.example.test']),
+    );
     expect(hosts.has('gis.example.test')).toBe(true);
     const text = renderBundleAttribution(manifest({}), sources, hosts);
     expect(text).toContain(

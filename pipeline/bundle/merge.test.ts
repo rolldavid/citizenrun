@@ -31,6 +31,7 @@ import {
   geometry,
   jurisdiction,
   office,
+  payYear,
   officeRef,
   proof,
   track,
@@ -107,6 +108,64 @@ describe('mergeFacts', () => {
     for (const date of ['2026-07-01', '2027-01-01', '2027-06-30']) {
       expect(on(date)).toEqual(cached);
     }
+  });
+
+  it.each([
+    ['pdf', 7_000_000, '2027-01-05', '2027-01-06'],
+    ['html', 12_500_000, '2027-01-06', '2027-01-05'],
+  ] as const)(
+    'keeps the Maine governor salary from %s only within its period',
+    (ext, amount, valid, invalid) => {
+      const rate = proof({
+        source_url: 'https://legislature.maine.gov/statutes/2/title2sec1.' + ext,
+      });
+      const cached = office(SLUG, {
+        pay_annual_cents: amount,
+        field_meta: { pay_annual_cents: rate },
+      });
+      const rows = rowsWith({ offices: [cached] });
+      const on = (date: string) => mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+      expect(on(valid)?.pay_annual_cents).toBe(amount);
+      expect(on(invalid)?.pay_annual_cents).toBeNull();
+      expect(on(invalid)?.field_meta['pay_annual_cents']).toBeUndefined();
+    },
+  );
+
+  it('invalidates undated and previous-year Ohio county rates without touching independent facts', () => {
+    const on = (date: string, citation: string, source: string) => {
+      const rate = proof({ source_url: source, rule_citation: citation });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_kind: 'salary',
+            pay_period: 'year',
+            pay_annual_cents: 7_841_200,
+            pay_amount_cents: 7_841_200,
+            field_meta: {
+              pay_kind: rate,
+              pay_annual_cents: rate,
+              pay_amount_cents: rate,
+              pay_period: rate,
+              term_years: proof(),
+            },
+          }),
+        ],
+      });
+      return mergeFacts(rows, [], ORIGINS, new Date(date)).rows.offices[0];
+    };
+    const current = 'https://codes.ohio.gov/ohio-revised-code/section-325.18';
+    const old = current + '/12-27-2018';
+    const annual = 'Ohio county base 2026, regular terms only';
+    expect(on('2026-12-31', annual, old)?.pay_annual_cents).toBe(7_841_200);
+    expect(on('2026-12-31', 'R.C. 325.18(B)(2)', current)?.pay_annual_cents).toBeNull();
+    expect(on('2027-01-01', annual, old)).toMatchObject({
+      pay_kind: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+    });
+    expect(on('2027-01-01', annual, old)?.field_meta).toEqual({ term_years: proof() });
+    expect(on('2027-01-01', annual, FIXTURE_URL)?.pay_annual_cents).toBe(7_841_200);
   });
 
   it('drops a cached legislative salary on the day the term changes', () => {
@@ -633,11 +692,13 @@ describe('applyPlausibility', () => {
     const key = `${SLUG}|2027-11-02|general|`;
     const rows = rowsWith({
       offices: [office(SLUG, { seats: 0 }), office('zz-kept')],
+      office_pay_years: [payYear(SLUG), payYear('zz-kept')],
       elections: [election(SLUG, '2027-11-02'), election('zz-kept', '2027-11-02')],
       filing_tracks: [track(key), track('zz-kept|2027-11-02|general|')],
     });
     const out = applyPlausibility(rows, new Map(), TODAY);
     expect(out.rows.offices.map((o) => o.source_key)).toEqual(['zz-kept']);
+    expect(out.rows.office_pay_years).toEqual([payYear('zz-kept')]);
     expect(out.rows.elections.map((e) => e.office_key)).toEqual(['zz-kept']);
     expect(out.rows.filing_tracks.map((t) => t.election_key)).toEqual([
       'zz-kept|2027-11-02|general|',

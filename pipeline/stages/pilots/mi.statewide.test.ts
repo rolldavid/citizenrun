@@ -19,7 +19,7 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { buildKnownBodies } from '../s02-known.ts';
-import { knownInput } from '../s02-known.fixtures.ts';
+import { GROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -323,6 +323,48 @@ describe('MI statewide family', () => {
     ]);
     const lieutenant = electionsOf(run, stateOffice('Lieutenant Governor of Michigan'));
     expect(tracksOf(run, lieutenant[0]?.source_key ?? '')).toEqual([]);
+  });
+
+  it('applies the member rate in both chambers without allowances or leadership supplements', async () => {
+    const districts = refs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('MI', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'MI',
+      stateFips: '26',
+      stateName: 'Michigan',
+      districts,
+      rules,
+    });
+    const grounded = {
+      ...run.template.grounded,
+      'legislature.0.pay': GROUNDED,
+      'legislature.1.pay': GROUNDED,
+    };
+    for (const [today, active] of [
+      ['2024-12-31', false],
+      ['2025-01-01', true],
+      ['2026-12-31', true],
+      ['2027-01-01', false],
+    ] as const) {
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      expect(known.offices.filter((o) => o.office_type_id === 'state-house')).toHaveLength(110);
+      expect(known.offices.filter((o) => o.office_type_id === 'state-senate')).toHaveLength(38);
+      for (const member of known.offices) {
+        expect(member.pay_annual_cents, today).toBe(active ? 7_168_500 : null);
+        expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(
+          active
+            ? 'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf'
+            : undefined,
+        );
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('House and Senate districts elect one member each', async () => {

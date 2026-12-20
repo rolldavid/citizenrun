@@ -84,7 +84,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=386.050'
         quote: 'The commission shall consist of five members who shall be appointed by the governor, with the advice and consent of the senate,'
         citation: 'RSMo 386.050'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14509500
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -160,7 +166,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2010&bid=31822&constit=y'
         quote: 'shall be ex officio president of the senate. In committee of the whole he may debate all questions, and shall cast the deciding vote on equal division in the senate and on joint vote of both houses.'
         citation: 'Mo. Const. art. IV, sec. 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9377000
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095 Lt. Governor $93,770'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Lieutenant Governor'
     pay_range: null
     benefits: null
     eligibility:
@@ -246,7 +258,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.225'
         quote: 'The secretary of state shall promulgate rules and regulations to allow the use of a computerized voting system.'
         citation: 'RSMo 115.225.3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11682300
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095 Lt. Governor $93,770 Attorney General $126,247 Secretary of State $116,823 State Treasurer $116,823 State Auditor $116,823'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Secretary of State'
     pay_range: null
     benefits: null
     eligibility: []
@@ -307,7 +325,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2015&bid=31829&constit=y'
         quote: 'Immediately upon receipt of state or United States funds the state treasurer shall deposit all moneys in the state treasury in banking institutions selected by him and approved by the governor and state auditor,'
         citation: 'Mo. Const. art. IV, sec. 15'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11682300
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095 Lt. Governor $93,770 Attorney General $126,247 Secretary of State $116,823 State Treasurer $116,823 State Auditor $116,823'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 State Auditor'
     pay_range: null
     benefits: null
     eligibility:
@@ -397,7 +421,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
         quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration,'
         citation: 'RSMo 104.450'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11682300
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095 Lt. Governor $93,770 Attorney General $126,247 Secretary of State $116,823 State Treasurer $116,823 State Auditor $116,823'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 State Treasurer'
     pay_range: null
     benefits: null
     eligibility: []
@@ -458,7 +488,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=27.105'
         quote: 'The attorney general shall have a concurrent duty to enforce the provisions of chapter 572.'
         citation: 'RSMo 27.105'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12624700
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Elected Officials Governor $145,095 Lt. Governor $93,770 Attorney General $126,247'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Attorney General'
     pay_range: null
     benefits: null
     eligibility:
@@ -996,7 +1032,13 @@ legislature:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4177000
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'General Assembly Senator $41,770 Representative $42,187'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Senator'
     schedule: 'mo_senate'
     track_set: 'mo_partisan'
     powers: []
@@ -1055,7 +1097,13 @@ legislature:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4218700
+      period: 'year'
+      source_url: 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf'
+      quote: 'General Assembly Senator $41,770 Representative $42,187'
+      citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Representative'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     powers: []

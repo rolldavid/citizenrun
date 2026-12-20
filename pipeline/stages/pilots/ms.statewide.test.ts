@@ -222,7 +222,7 @@ describe('MS statewide family', () => {
     }
   });
 
-  it('the 2027 qualifying window comes from the code', () => {
+  it('the 2027 qualifying window follows the state calendar and code', () => {
     const governor = office('Governor of Mississippi');
     const primary = electionsOf(run, governor.slug).find(
       (e) => e.kind === 'primary' && e.party === 'republican',
@@ -230,8 +230,8 @@ describe('MS statewide family', () => {
     const tracks = run.deadlines.tracks
       .filter((t) => t.election_key === primary?.source_key)
       .map((t) => [t.track, t.opens_on, t.closes_on, t.closes_time]);
-    // 23-15-299(1)(a): not before January 1, by 5:00 p.m. on February 1 (a Monday in 2027).
-    expect(tracks).toEqual([['party_primary', '2027-01-01', '2027-02-01', '17:00']]);
+    // The state calendar opens qualifying January 4. Section 23-15-299 sets the deadline.
+    expect(tracks).toEqual([['party_primary', '2027-01-04', '2027-02-01', '17:00']]);
     const runoff = electionsOf(run, governor.slug).find((e) => e.kind === 'general_runoff');
     expect(run.deadlines.tracks.filter((t) => t.election_key === runoff?.source_key)).toEqual([]);
   });

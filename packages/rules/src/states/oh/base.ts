@@ -35,6 +35,7 @@ import { cycleOf, inCycle } from '../../cycles.ts';
 import { selectRunPlan } from '../run-plan-table.ts';
 import type { RunPlanTable } from '../run-plan-table.ts';
 import { CHARTER_KEY_CYCLES, charterCycle, OH_CITY_CHARTER } from './charter-cities.ts';
+import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 
 const STATE = 'OH';
 
@@ -147,10 +148,11 @@ const WARD_SIGNERS = versions(
   'municipal corporation elected by ward, the petition shall be signed by not less than twenty-five qualified electors',
   R3513_05_SPANS,
 );
+const GUIDE_2027 = 'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf';
 // The guide gives the whole number for the half-minimum on this cycle's ward petition.
 const MINOR_WARD_SIGNERS_2027 = cite(
   'Ohio Secretary of State, 2027 Candidate Requirement Guide, p. 18, minor party (R.C. 3513.05)',
-  'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+  GUIDE_2027,
   'For Ward Representative: 13 valid signatures',
   '2027-01-01',
   '2027-12-31',
@@ -628,6 +630,15 @@ function ohContests(office: OfficeRef, year: number): readonly ContestOut[] {
     case 'oh_committee_gubernatorial':
       return committeeContests(office.schedule, year);
     case 'oh_municipal_primary':
+      // Reynoldsburg Charter §§ 3.01(c)–(d), 3.04(a) and 9.01. The four
+      // ward members and the president alternate with the citywide members.
+      if (
+        office.templateKey === 'reynoldsburg-council-ward' ||
+        office.templateKey === 'reynoldsburg-council-president'
+      )
+        return year % 4 === 3 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
+      if (office.templateKey === 'reynoldsburg-council-at-large')
+        return year % 4 === 1 ? partisanCycle(year, MUNICIPAL_GENERAL) : [];
       return even ? [] : partisanCycle(year, MUNICIPAL_GENERAL);
     case 'oh_municipal_general':
     case 'oh_township':
@@ -699,6 +710,77 @@ const STATUTORY_WARDS = new Set([
   'city-council-14-wards',
 ]);
 
+// The state guide gives the sum of both parts of R.C. 3513.10 for each office.
+// The municipal entries are statutory defaults. Do not extend them to a charter.
+function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
+  return {
+    value: { kind: 'fixed', cents: page === 18 ? 4500 : 3000 },
+    citation: cite(
+      `Ohio Secretary of State, 2027 Candidate Requirement Guide, p. ${String(page)} (R.C. 3513.10)`,
+      GUIDE_2027,
+      page === 14
+        ? 'Filing Fee $30 (R.C. 3513.10).'
+        : page === 18
+          ? 'Filing Fee $45 (R.C. 3513.10, R.C. 3513.261).'
+          : 'Filing Fee $30 (R.C. 3513.10, R.C. 3513.261).',
+      '2027-01-01',
+      '2027-12-31',
+    ),
+  };
+}
+
+const CITY_OFFICES = new Map([
+  ['city-council-at-large', 'city-council'],
+  ['city-council-president', 'city-officer'],
+  ['city-auditor', 'city-officer'],
+  ['city-treasurer', 'city-officer'],
+  ['city-director-of-law', 'city-officer'],
+  ['city-mayor', 'mayor'],
+]);
+const VILLAGE_OFFICES = new Map([
+  ['village-mayor', 'mayor'],
+  ['village-council', 'city-council'],
+  ['village-clerk', 'city-officer'],
+  ['village-treasurer', 'city-officer'],
+]);
+
+function municipalFee2027(office: OfficeRef, contest: ContestRef): TrackOut['fee'] {
+  if (
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'city' ||
+    office.schedule !== 'oh_municipal_primary' ||
+    office.trackSet !== 'oh_partisan' ||
+    // A default schedule alone does not establish a partisan route under local law.
+    office.partisan !== true
+  )
+    return null;
+  const primary =
+    contest.kind === 'primary' &&
+    contest.date === '2027-05-04' &&
+    contest.party !== null &&
+    primaryParties(2027).includes(contest.party);
+  const independent =
+    contest.kind === 'general' && contest.date === '2027-11-02' && contest.party === null;
+  if (!primary && !independent) return null;
+  const { templateKey, officeTypeId } = office;
+  if (
+    CITY_OFFICES.get(templateKey) === officeTypeId ||
+    (officeTypeId === 'city-council' && STATUTORY_WARDS.has(templateKey))
+  ) {
+    return filingFee2027(18);
+  }
+  if (
+    templateKey.startsWith('larger-') &&
+    VILLAGE_OFFICES.get(templateKey.slice('larger-'.length)) === officeTypeId &&
+    office.population !== null &&
+    office.population >= 2000 &&
+    office.population < 5000
+  ) {
+    return filingFee2027(15);
+  }
+  return null;
+}
+
 /** The signers a party candidate's petition needs (R.C. 3513.05); a minor party's need half. */
 function primarySigners(
   office: OfficeRef,
@@ -716,7 +798,10 @@ function primarySigners(
       party === null
     )
       return null;
-    if (STATUTORY_WARDS.has(office.templateKey)) {
+    if (
+      STATUTORY_WARDS.has(office.templateKey) ||
+      (office.partisan === true && office.templateKey === 'reynoldsburg-council-ward')
+    ) {
       if (!minor)
         return { value: { kind: 'fixed', count: 25 }, citation: inForce(WARD_SIGNERS, primary) };
       return yearOf(primary) === 2027
@@ -726,6 +811,11 @@ function primarySigners(
     // An unknown or charter template cannot inherit the at-large minimum.
     if (
       office.templateKey !== 'city-council-at-large' &&
+      !(
+        office.partisan === true &&
+        (office.templateKey === 'hilliard-council-at-large' ||
+          office.templateKey === 'reynoldsburg-council-at-large')
+      ) &&
       office.templateKey !== 'larger-village-council'
     )
       return null;
@@ -743,6 +833,44 @@ function primarySigners(
     : { value: { kind: 'fixed', count: 50 }, citation: inForce(DECLARATION_SIGNERS, primary) };
 }
 
+const COUNTY_COMMITTEE_FEE = cite(
+  'R.C. 3513.10(C) (member of the county central committee of a political party)',
+  `${ORC}/section-3513.10`,
+  'No fee shall be required of candidates filing for the office',
+  '2025-09-30',
+);
+
+function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate): TrackOut['fee'] {
+  if (
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'party' ||
+    office.officeTypeId !== 'party-precinct-committee' ||
+    office.trackSet !== 'oh_precinct_committee' ||
+    office.partisan !== true ||
+    due < COUNTY_COMMITTEE_FEE.validFrom ||
+    contest.kind !== 'primary' ||
+    contest.party === null ||
+    !PRIMARY_PARTIES.some((party) => party === contest.party)
+  )
+    return null;
+  const ordinary =
+    office.templateKey === 'county-central-committee-member' && office.schedule === 'oh_primary';
+  const franklin =
+    office.templateKey === 'franklin-democratic-county-central-committee-member' &&
+    office.schedule === 'oh_committee_presidential' &&
+    contest.party === 'democratic' &&
+    office.countyGeoid === '39049';
+  const year = yearOf(contest.date);
+  if (
+    (!ordinary && !franklin) ||
+    year % 2 !== 0 ||
+    (franklin && !isPresidentialYear(year)) ||
+    primaryDay(year).date !== contest.date
+  )
+    return null;
+  return { value: { kind: 'none' }, citation: COUNTY_COMMITTEE_FEE };
+}
+
 /** The declaration of candidacy and petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
 function partyPrimaryTrack(
   office: OfficeRef,
@@ -758,6 +886,9 @@ function partyPrimaryTrack(
     : primarySigners(office, primary, contestRef.party);
   return {
     ...emptyTrack('party_primary', due),
+    fee: committee
+      ? countyCommitteeFee(office, contestRef, due.value)
+      : municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation },
     // The declaration and the petition are filed together (R.C. 3513.05).
     petitionDue: due,
@@ -772,19 +903,27 @@ function partyPrimaryTrack(
 }
 
 /** The statement of candidacy and petition, due at 4 p.m. the day before the primary (R.C. 3513.257). */
-function independentTrack(office: OfficeRef, election: IsoDate): TrackOut {
+function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
+  const election = contestRef.date;
   const primary = primaryDay(yearOf(election)).date;
   const due = lastDay(daysBefore(primary, 1), INDEPENDENT_DEADLINE, election);
+  // R.C. 3513.257(B) and (C) use the last gubernatorial vote in the
+  // electorate (the ward for a ward race). Population cannot select a branch.
+  const needsVotes =
+    office.jurisdictionKind === 'city' && office.schedule === 'oh_municipal_primary';
   return {
     ...emptyTrack('independent', due),
+    fee: municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation: INDEPENDENT_DEADLINE },
     petitionDue: due,
-    signatures: isStatewide(office)
-      ? { value: { kind: 'fixed', count: 5000 }, citation: INDEPENDENT_STATEWIDE }
-      : {
-          value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
-          citation: INDEPENDENT_ONE_PERCENT,
-        },
+    signatures: needsVotes
+      ? null
+      : isStatewide(office)
+        ? { value: { kind: 'fixed', count: 5000 }, citation: INDEPENDENT_STATEWIDE }
+        : {
+            value: { kind: 'percent_of_votes', percent: 1, base: 'last_governor' },
+            citation: INDEPENDENT_ONE_PERCENT,
+          },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of the county', citation: INDEPENDENT_FILED_WITH_COUNTY }
       : null,
@@ -814,12 +953,28 @@ function schoolSigners(population: number | null): Computed<SignatureRule> | nul
 }
 
 /** Nominating petitions due at 4 p.m. on the 90th day before the general (R.C. 3513.251, .253, .254). */
-function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut | null {
+function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | null {
+  const election = contest.date;
+  const regular2027 =
+    office.state === STATE &&
+    election === '2027-11-02' &&
+    contest.party === null &&
+    office.partisan !== true;
   const unrolled = daysBefore(election, 90);
   if (office.jurisdictionKind === 'township') {
+    // A township can instead use primaries. This is only the ordinary
+    // nonpartisan nominating petition for the two offices listed on p. 22.
+    const township =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_township' &&
+      ((office.templateKey === 'township-trustee' && office.officeTypeId === 'township-board') ||
+        (office.templateKey === 'township-fiscal-officer' &&
+          office.officeTypeId === 'township-officer'));
     const due = lastDay(unrolled, TOWNSHIP_DEADLINE, election);
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: township ? filingFee2027(22) : null,
       closesTime: { value: SIXTEEN, citation: TOWNSHIP_DEADLINE },
       petitionDue: due,
       signatures: { value: { kind: 'fixed', count: 25 }, citation: TOWNSHIP_SIGNERS },
@@ -839,8 +994,28 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate): TrackOut | null
   if (office.jurisdictionKind === 'city') {
     // R.C. 3513.251 reaches a municipal corporation of fewer than two thousand people.
     const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
+    const village =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_municipal_general' &&
+      VILLAGE_OFFICES.get(office.templateKey) === office.officeTypeId &&
+      office.population !== null &&
+      office.population >= 0 &&
+      office.population < 2000;
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: village ? filingFee2027(14) : null,
+      whereToFile: village
+        ? {
+            value: 'the board of elections',
+            citation: cite(
+              'R.C. 3513.251 (filing authority)',
+              ORC_3513_251,
+              'Any nominating petition filed under this section shall be filed with the board of elections',
+              FROM_2010_07_02,
+            ),
+          }
+        : null,
       closesTime: { value: SIXTEEN, citation: VILLAGE_DEADLINE },
       petitionDue: due,
       signatures: { value: { kind: 'fixed', count: 10 }, citation: VILLAGE_SIGNERS },
@@ -860,7 +1035,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
         ];
       }
       if (contestRef.kind === 'general') {
-        return [independentTrack(office, contestRef.date), writeInTrack(office, contestRef.date)];
+        return [independentTrack(office, contestRef), writeInTrack(office, contestRef.date)];
       }
       return [];
     case 'oh_precinct_committee':
@@ -871,7 +1046,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
       if (contestRef.kind !== 'general') {
         return [];
       }
-      const track = nonpartisanTrack(office, contestRef.date);
+      const track = nonpartisanTrack(office, contestRef);
       return track === null
         ? [writeInTrack(office, contestRef.date)]
         : [track, writeInTrack(office, contestRef.date)];
@@ -975,15 +1150,16 @@ export const ohBaseRules: StateRules = {
   runPlan: (officeTypeId, track, on) => selectRunPlan(OH_RUN_PLANS, officeTypeId, track, on),
 };
 
-// --- county pay (D-317): R.C. 325.03, 325.04, 325.09 and 325.10, increased by R.C. 325.18 ---
+// --- county pay (D-317): R.C. 325.03 to 325.10 and R.C. 325.18 ---
 
 const SALARY_TABLES_FROM = '2018-12-27';
 
-/** The largest population of each class, the same in the four sections; null for the last. */
+/** The largest population of each class, the same in these six sections; null for the last. */
 const CLASS_MAX: readonly (number | null)[] = [55_000, 95_000, 200_000, 400_000, 1_000_000, null];
 
 type SalaryTable = {
   readonly templateKey: string;
+  readonly section: string;
   readonly citation: Citation; // the section's calendar year 2020 schedule
   readonly dollars2020: readonly number[]; // by class, in CLASS_MAX's order
 };
@@ -996,6 +1172,7 @@ function salaryTable(
 ): SalaryTable {
   return {
     templateKey,
+    section,
     citation: cite(
       `R.C. ${section}`,
       `${ORC}/section-${section}`,
@@ -1037,7 +1214,7 @@ const SALARY_TABLES: readonly SalaryTable[] = [
 /** The schedules' year, and the last year R.C. 325.18 increases them. */
 const SALARY_BASE_YEAR = 2020;
 const LAST_INCREASE_YEAR = 2029;
-/** The last year of the one and three-quarters per cent increases; five per cent follow. */
+/** The last year before the two schedules diverge. */
 const LAST_SMALL_INCREASE_YEAR = 2025;
 
 const INCREASE_TO_2025 = cite(
@@ -1054,50 +1231,135 @@ const INCREASE_FROM_2026 = cite(
   '2025-09-30',
 );
 
-/**
- * A class's amount in `year`: the 2020 schedule increased by one and three-quarters per cent in
- * each year 2021 to 2025 and by five per cent in each year 2026 to 2029, compounded on the
- * unrounded amount and rounded to the nearest dollar, as the sections' own 2018 to 2020 schedules
- * are. Exact integer arithmetic: 1.0175 is 407/400 and 1.05 is 21/20.
- */
-function increasedDollars(dollars2020: number, year: number): number {
-  const small = BigInt(Math.min(year, LAST_SMALL_INCREASE_YEAR) - SALARY_BASE_YEAR);
-  const large = BigInt(Math.max(0, year - LAST_SMALL_INCREASE_YEAR));
-  const numerator = BigInt(dollars2020) * 407n ** small * 21n ** large;
-  const denominator = 400n ** small * 20n ** large;
-  return Number((2n * numerator + denominator) / (2n * denominator));
+// Ohio Const. art. II, sec. 20 protects salaries during the existing term.
+// CCAO County Advisory Bulletin 2025-14 (October 2025), tables i and ii:
+// https://www.ccao.org/aws/CCAO/asset_manager/get_file/932740?ver=2
+// The regular term determines which schedule applies. An appointee filling
+// a vacancy can receive a different amount. No individual earnings are inferred.
+type CountySchedule = {
+  readonly type: string;
+  readonly table: string;
+  readonly section: string;
+  readonly baseYear: number;
+  readonly base: readonly number[];
+};
+
+function countySchedule(key: string): CountySchedule | null {
+  // Only the county-paid base. R.C. 325.06(B) requires a state appropriation
+  // for the supplement. R.C. 2303.03 separately pays Court of Appeals duties.
+  if (key === 'sheriff')
+    return {
+      type: 'sheriff',
+      table: '9',
+      section: '325.06(A)',
+      baseYear: 2019,
+      base: [64_327, 74_953, 91_322, 102_309, 108_411, 111_553],
+    };
+  if (key === 'clerk-of-courts')
+    return {
+      type: 'county-row-other',
+      table: '10',
+      section: '325.08',
+      baseYear: 2020,
+      base: [54_919, 64_681, 74_446, 82_988, 89_090, 92_209],
+    };
+  const salary = SALARY_TABLES.find((t) => t.templateKey === key);
+  if (!salary) return null;
+  const terms = { section: salary.section, baseYear: 2020, base: salary.dollars2020 };
+  switch (key) {
+    case 'county-auditor':
+      return { ...terms, type: 'county-clerk', table: '2' };
+    case 'county-treasurer':
+      return { ...terms, type: 'county-treasurer', table: '5' };
+    case 'county-recorder':
+      return { ...terms, type: 'county-row-other', table: '4' };
+    case 'county-commissioner':
+      return { ...terms, type: 'county-commission', table: '1a, 1b' };
+    default:
+      return null;
+  }
 }
 
-function payCitation(table: SalaryTable, year: number): Citation {
-  if (year === SALARY_BASE_YEAR) {
-    return table.citation;
+/** One rate only where it applies throughout the year to every regular seat. */
+function regularCountyPay(
+  office: OfficeRef,
+  year: number,
+): Computed<{ amountCents: number; period: 'year' }> | null {
+  const key = office.templateKey;
+  const geoid = office.countyGeoid;
+  if (
+    office.state !== 'OH' ||
+    office.jurisdictionKind !== 'county' ||
+    geoid === null ||
+    geoid === '39035' ||
+    geoid === '39153'
+  )
+    return null;
+  const population = OHIO_COUNTY_CENSUS.get(geoid);
+  const schedule = countySchedule(key);
+  if (population === undefined || schedule === null || schedule.type !== office.officeTypeId)
+    return null;
+  // The three seats have different terms from January 2027 through January
+  // 3, 2029. Auditor and treasurer change terms within the years shown.
+  if (
+    (key === 'county-commissioner' && year !== 2026) ||
+    (key === 'county-auditor' && year === 2027) ||
+    (key === 'county-treasurer' && year === 2029)
+  )
+    return null;
+  const index = CLASS_MAX.findIndex((max) => max === null || population <= max);
+  const initial = schedule.base[index];
+  if (initial === undefined) return null;
+  const newTerm = year === 2029 || (key === 'county-auditor' && year === 2028);
+  // The current schedule compounds each 5% increase since 2026 at the
+  // next term. For protected terms the former 1.75% schedule continues.
+  // Round each year's amount to whole dollars, as in the published tables.
+  let dollars = initial;
+  for (let y = schedule.baseYear + 1; y <= year; y++) {
+    const multiplier = y > LAST_SMALL_INCREASE_YEAR && newTerm ? 420 : 407;
+    dollars = Math.floor((dollars * multiplier + 200) / 400);
   }
-  return year <= LAST_SMALL_INCREASE_YEAR ? INCREASE_TO_2025 : INCREASE_FROM_2026;
+  const sheriff = key === 'sheriff';
+  const table =
+    sheriff || key === 'clerk-of-courts' ? schedule.table + 'abcdef'.charAt(index) : schedule.table;
+  const law = newTerm ? INCREASE_FROM_2026 : INCREASE_TO_2025;
+  const subsection = sheriff ? 'A' : 'B';
+  const quote =
+    sheriff && !newTerm
+      ? 'Beginning in calendar year 2020 and in each calendar year thereafter through calendar year 2028, the salary amounts under sections 325.06 and 325.11 of the Revised Code shall be increased by one and three-quarters per cent.'
+      : law.quote;
+  const yearText = String(year);
+  return {
+    value: { amountCents: dollars * 100, period: 'year' },
+    citation: cite(
+      `Ohio county base ${yearText}, regular terms only, excluding supplements. R.C. ${schedule.section}, 325.18(${subsection})${newTerm ? '(2)' : ' (2018)'}, Ohio Const. II §20. R.C. 1.59(D), 2020 Census ${geoid}, class ${String(index + 1)}. CCAO 2025-14, table ${table}`,
+      law.sourceUrl,
+      quote,
+      yearText + '-01-01',
+      yearText + '-12-31',
+    ),
+  };
 }
 
 function countyPay(
   office: OfficeRef,
   year: number,
 ): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
+  if (!Number.isInteger(year) || year < SALARY_BASE_YEAR || year > LAST_INCREASE_YEAR) return null;
+  if (year > LAST_SMALL_INCREASE_YEAR) return regularCountyPay(office, year);
+  // Retain the original historical calculations through 2025.
   const table = SALARY_TABLES.find((t) => t.templateKey === office.templateKey);
-  // R.C. 325.18 names no increase after 2029, and the schedules before 2020 are not used (D-317).
-  if (
-    table === undefined ||
-    office.population === null ||
-    !Number.isInteger(year) ||
-    year < SALARY_BASE_YEAR ||
-    year > LAST_INCREASE_YEAR
-  ) {
-    return null;
-  }
   const population = office.population;
+  if (table === undefined || population === null) return null;
   const index = CLASS_MAX.findIndex((max) => max === null || population <= max);
   const dollars2020 = table.dollars2020[index];
-  if (dollars2020 === undefined) {
-    return null;
-  }
+  if (dollars2020 === undefined) return null;
+  const steps = BigInt(year - SALARY_BASE_YEAR);
+  const numerator = BigInt(dollars2020) * 407n ** steps;
+  const denominator = 400n ** steps;
+  const dollars = Number((2n * numerator + denominator) / (2n * denominator));
   return {
-    value: { amountCents: increasedDollars(dollars2020, year) * 100, period: 'year' },
-    citation: payCitation(table, year),
+    value: { amountCents: dollars * 100, period: 'year' },
+    citation: year === SALARY_BASE_YEAR ? table.citation : INCREASE_TO_2025,
   };
 }

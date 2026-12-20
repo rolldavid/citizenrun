@@ -126,7 +126,7 @@ const COUNTY_KEYS = [...MOVED_KEYS, ...ADDED_KEYS];
 /**
  * The fields this family completed on a moved entry, each null or empty in the single file: the
  * election years (body_size and stagger, from the Franklin County schedules of 2024 and 2026 and
- * Ohio Attorney General Opinion 2009-051), the county pay of R.C. 325.04, 325.09 and 325.10, and
+ * Ohio Attorney General Opinion 2009-051), the county pay of R.C. 325.04, 325.06, 325.09 and 325.10, and
  * the qualifications of R.C. 309.02 and 311.01(B).
  */
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
@@ -134,7 +134,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-auditor': ['body_size', 'stagger'],
   'county-treasurer': ['body_size', 'stagger', 'pay'],
   'prosecuting-attorney': ['body_size', 'stagger', 'eligibility', 'job_restrictions'],
-  sheriff: ['body_size', 'stagger', 'eligibility'],
+  sheriff: ['body_size', 'stagger', 'eligibility', 'pay'],
   'county-recorder': ['body_size', 'stagger', 'pay'],
 };
 
@@ -461,16 +461,30 @@ describe('Ohio counties fragment', () => {
     ]);
   });
 
-  it('county pay follows the population class', () => {
-    // R.C. 325.04, 325.09 and 325.10, class 1 (1 to 55,000): the 2020 amounts 54,919, 52,478 and
-    // 53,994, times 1.0175 for each year 2021 to 2025 (R.C. 325.18(B)) and 1.05 for 2026
-    // ((B)(2)), rounded to the dollar: 62,890, 60,095 and 61,831.
-    const pay = (title: string) => officeByTitle(MERCER_COUNTY, title).pay_annual_cents;
-    expect(pay('Mercer County Treasurer')).toBe(62_890_00);
-    expect(pay('Mercer County Recorder')).toBe(60_095_00);
-    expect(pay('Mercer County Board of Commissioners')).toBe(61_831_00);
+  it('uses county-paid base rates for regular terms and excludes the charter counties', () => {
+    // Mercer County, class 1. CCAO Bulletin 2025-14, tables 1, 2, 4, 5, 9a and 10a.
+    for (const [title, dollars] of [
+      ['Treasurer', 60_943],
+      ['Recorder', 58_234],
+      ['Board of Commissioners', 59_917],
+      ['Auditor', 78_412],
+      ['Sheriff', 72_633],
+      ['Clerk of the Court of Common Pleas', 60_943],
+    ] as const) {
+      const office = officeByTitle(MERCER_COUNTY, 'Mercer County ' + title);
+      expect(office.pay_annual_cents, title).toBe(dollars * 100);
+      for (const name of ['pay_kind', 'pay_amount_cents', 'pay_period', 'pay_annual_cents']) {
+        const proof = office.field_meta[name];
+        expect(proof?.rule_citation).toContain('Ohio county base 2026, regular terms only');
+        expect(proof?.rule_citation).toContain('2020 Census 39107, class 1');
+        expect(proof?.source_url).toBe(
+          'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
+        );
+      }
+    }
+    expect(officeByTitle(SUMMIT_COUNTY, 'Summit County Sheriff').pay_annual_cents).toBeNull();
     // Sections the module does not compute stay "not known yet"; a charter sets its own pay.
-    expect(pay('Mercer County Engineer')).toBeNull();
+    expect(officeByTitle(MERCER_COUNTY, 'Mercer County Engineer').pay_annual_cents).toBeNull();
     expect(officeByTitle(SUMMIT_COUNTY, 'Summit County Executive').pay_annual_cents).toBeNull();
   });
 });

@@ -477,6 +477,20 @@ describe('Select', () => {
     expect(words.className).not.toContain('whiteSpace');
   });
 
+  it('wraps the chosen label without a line limit when requested', () => {
+    setViewport(...COMPACT);
+    const label = 'Northern Mariana Islands and the other territories';
+    const control = draw({
+      wrapValue: true,
+      value: 'long',
+      options: [{ value: 'long', label }],
+    });
+    const words = within(control).getByText(label);
+    expect(words.style.cssText).not.toContain('line-clamp');
+    expect(words.className).not.toContain('whiteSpace');
+    expect(words.style.maxHeight).toBe('');
+  });
+
   it('placeholder and no choice', () => {
     const onChange = vi.fn();
     for (const width of [EXPANDED, MEDIUM, COMPACT]) {

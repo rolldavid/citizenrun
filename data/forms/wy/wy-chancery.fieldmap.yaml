@@ -1,0 +1,25 @@
+form_id: wy-chancery
+sha256: 882ed4960082f2544cb2de20f351a66c4111b07e0b468afc504a2e947a29d932
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'Day'
+  - 'Month'
+  - 'Year'
+fields:
+  - {
+      pdf_name: 'Full Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the declaration.',
+    }
+  - {
+      pdf_name: 'Printed Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

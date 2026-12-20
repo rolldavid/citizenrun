@@ -48,7 +48,7 @@ const WorkflowSchema = z.looseObject({
         z.string(),
         z.looseObject({
           type: z.string(),
-          default: z.string(),
+          default: z.union([z.string(), z.boolean()]),
           options: z.array(z.string()).optional(),
         }),
       ),
@@ -289,7 +289,17 @@ describe('pipeline-base.yml', () => {
       ...PG_CLIENT,
       'pnpm run pipeline lean --state "${{ matrix.state }}"',
     ]);
-    expect(runs(base, 'known')).toEqual(['pnpm run pipeline known --state "$STATES"']);
+    expect(runs(base, 'known')).toEqual([
+      'pnpm run pipeline templates --state "$STATES"',
+      'pnpm run pipeline known --state "$STATES"',
+    ]);
+    expect(base.on.workflow_dispatch.inputs.refresh_templates).toMatchObject({
+      type: 'boolean',
+      default: false,
+    });
+    expect(
+      job(base, 'known').steps.find((step) => step.run?.includes('pipeline templates'))?.if,
+    ).toBe("github.event_name == 'workflow_dispatch' && inputs.refresh_templates");
     expect(runs(base, 'people')).toEqual([
       'pnpm run pipeline people --state "$STATES"',
       'pnpm run pipeline people --state US',
@@ -3238,10 +3248,10 @@ describe('pipeline-ops.yml', () => {
   });
 });
 
-/** The records workflow, read loosely: its dispatch inputs include a boolean, which WorkflowSchema does not read. */
+/** Records jobs also expose outputs consumed by their publishers. */
 const records = z
   .looseObject({
-    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    on: WorkflowSchema.shape.on,
     jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
   })
   .parse(parse(text('pipeline-records.yml')));
@@ -3350,7 +3360,15 @@ function runDispatchStep(env: Readonly<Record<string, string>>): {
     'dispatch',
     (step) => step.run?.includes('"${args[@]}"') === true,
     [],
-    { COMMAND: '', BODY: '', DRAW: '', CHECK: 'false', SCOPE: '', ...env },
+    {
+      COMMAND: '',
+      BODY: '',
+      DRAW: '',
+      CHECK: 'false',
+      SCOPE: '',
+      BUNDLE_AFTER_BUILD: 'false',
+      ...env,
+    },
   );
   return { status: run.status, calls: run.calls };
 }
@@ -3554,7 +3572,25 @@ describe('the records workflow', () => {
     }
   });
 
-  it('the dispatch job runs records-build and own-words once per listed scope, and records-bundle alone', () => {
+  it('publishes a requested staging replay once and only after the entire build succeeds', () => {
+    expect(records.on.workflow_dispatch.inputs.bundle_after_build).toMatchObject({
+      type: 'boolean',
+      default: false,
+    });
+    const request = { COMMAND: 'records-build', SCOPE: 'VA,DC', BUNDLE_AFTER_BUILD: 'true' };
+    const build = ['run', 'pipeline', 'records-build', '--scope', 'VA,DC'];
+    expect(runDispatchStep(request)).toEqual({
+      status: 0,
+      calls: [build, ['run', 'pipeline', 'records-bundle']],
+    });
+    expect(runDispatchStep({ ...request, STUB_EXIT: '1' })).toEqual({ status: 1, calls: [build] });
+    expect(runDispatchStep({ ...request, SCOPE: 'DC;WA' })).toEqual({ status: 1, calls: [] });
+    expect(runDispatchStep({ ...request, COMMAND: 'records-bundle', SCOPE: '' }).calls).toEqual([
+      ['run', 'pipeline', 'records-bundle'],
+    ]);
+  });
+
+  it('the dispatch job pins a batch for records-build, splits own-words and runs records-bundle alone', () => {
     const dispatch = records.jobs.dispatch;
     if (dispatch === undefined) throw new Error('no dispatch job');
     for (const command of ['records-build', 'records-bundle', 'own-words', 'records-audit']) {
@@ -3564,9 +3600,7 @@ describe('the records workflow', () => {
       ).toBe(true);
     }
     expect(runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA,NY' }).calls).toEqual([
-      ['run', 'pipeline', 'records-build', '--scope', 'US'],
-      ['run', 'pipeline', 'records-build', '--scope', 'WA'],
-      ['run', 'pipeline', 'records-build', '--scope', 'NY'],
+      ['run', 'pipeline', 'records-build', '--scope', 'US,WA,NY'],
     ]);
     expect(runDispatchStep({ COMMAND: 'own-words', SCOPE: 'US,WA' }).calls).toEqual([
       ['run', 'pipeline', 'own-words'],
@@ -3595,7 +3629,7 @@ describe('the records workflow', () => {
     }
     const stopped = runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA', STUB_EXIT: '1' });
     expect(stopped.status).toBe(1);
-    expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US']]);
+    expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US,WA']]);
   });
 
   it('limits a repair to the checked state list and leaves other executive scopes alone', () => {
@@ -3629,6 +3663,10 @@ describe('the records workflow', () => {
       });
     const alaska = ['run', 'pipeline', 'records-build', '--scope', 'AK'];
     expect(build('AK').calls).toEqual([alaska]);
+    expect(build('AK,NC', '["NC","AK"]').calls).toEqual([
+      ['run', 'pipeline', 'records-build', '--scope', 'NC,AK'],
+    ]);
+    expect(build('AK,NC', '["AK","NC;exit"]').calls).toEqual([]);
     expect(build('').calls).toEqual([
       ['run', 'pipeline', 'records-executive', '--scope', 'NC'],
       alaska,
@@ -3636,7 +3674,7 @@ describe('the records workflow', () => {
     expect(build('AK', '').status).not.toBe(0);
   });
 
-  it('requests revision checks only for an explicit single-state reader repair', () => {
+  it('requests per-state revision checks only on an explicit batch comprised of reviewed readers', () => {
     const ingest = (state: string, scope: string) =>
       runRecordsStep(
         'states-ingest',
@@ -3659,7 +3697,7 @@ describe('the records workflow', () => {
       '--scope',
       'IA',
     ]);
-    for (const state of ['MD', 'OK']) {
+    for (const state of ['MD', 'MS', 'NM', 'OK', 'VT']) {
       expect(ingest(state, state)[0]).toEqual([
         'run',
         'pipeline',
@@ -3667,9 +3705,22 @@ describe('the records workflow', () => {
         '--scope',
         state,
       ]);
-      expect(ingest(state, 'MD,OK')[0]).toEqual([...normal, state]);
+      expect(ingest(state, 'MD,MS,NM,OK,VT')[0]).toEqual([
+        'run',
+        'pipeline',
+        'records-openstates',
+        '--scope',
+        state,
+      ]);
+      expect(ingest(state, 'MD,MS,NC,NM,OK,VT')[0]).toEqual([...normal, state]);
     }
-    expect(ingest('IA', 'CA,IA')[0]).toEqual([...normal, 'IA']);
+    expect(ingest('IA', 'CA,IA')[0]).toEqual([
+      'run',
+      'pipeline',
+      'records-openstates',
+      '--scope',
+      'IA',
+    ]);
     expect(ingest('IA', 'CA')[0]).toEqual([...normal, 'IA']);
     expect(ingest('CA', '')[0]).toEqual([...normal, 'CA']);
     expect(ingest('CA', 'CA,NC')[0]).toEqual([...normal, 'CA']);

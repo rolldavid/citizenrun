@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Link } from './link';
 import { Text } from './text';
@@ -15,7 +15,8 @@ export type RecordCoverageProps = {
   testID: string;
 };
 
-// The link keeps a target's height to itself.
+const COVERAGE: ViewStyle = { gap: space.x1 };
+// Keep the full target inside the link so its whole height responds to a press.
 const LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 
 /**
@@ -26,18 +27,22 @@ const LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
  */
 export function RecordCoverage({ text, link, testID }: RecordCoverageProps): JSX.Element {
   return (
-    <View testID={testID}>
+    <View style={COVERAGE} testID={testID}>
       <Text role="body" selectable={true}>
         {text}
       </Text>
       {link === null ? null : (
-        <View style={LINK}>
-          <Text role="caption">
-            <Link external={true} variant="inline" href={link.url} testID={`${testID}-link`}>
-              {link.label}
-            </Link>
-          </Text>
-        </View>
+        <Link
+          external={true}
+          variant="inline"
+          href={link.url}
+          label={link.label}
+          testID={`${testID}-link`}
+        >
+          <View style={LINK}>
+            <Text role="body">{link.label}</Text>
+          </View>
+        </Link>
       )}
     </View>
   );

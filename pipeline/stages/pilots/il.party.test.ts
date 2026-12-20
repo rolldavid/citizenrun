@@ -147,7 +147,7 @@ describe('Illinois party family', () => {
     }
   });
 
-  it('the moved entries are unchanged', async () => {
+  it('the precinct entry preserves its identity and adds a county convention vote', async () => {
     const single = StateTemplateSchema.parse(
       parseYaml(await readFile(SINGLE_FILE, 'utf8'), 'il.yaml'),
     ).party_committee;
@@ -158,7 +158,7 @@ describe('Illinois party family', () => {
       ...singleBlock,
       offices: singleOffices,
     });
-    // The single file's one office, equal but for the two fields the family completed from 7-8.
+    // The single file's office keeps its identity, with added duties under 7-8 and 7-9.
     expect(singleOffices.map((o) => o.key)).toEqual(['precinct-committeeperson']);
     const before = entry(single, 'precinct-committeeperson');
     const after = entry(moved, 'precinct-committeeperson');
@@ -169,7 +169,15 @@ describe('Illinois party family', () => {
       per_precinct: afterPerPrecinct,
       ...afterRest
     } = after;
-    expect(afterRest).toEqual(beforeRest);
+    expect(beforeRest.powers).toEqual([]);
+    expect(afterRest.powers).toMatchObject([
+      {
+        power: 'party-nominations',
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-9.htm',
+        quote: expect.stringContaining('electing from its own number a chair'),
+      },
+    ]);
+    expect({ ...afterRest, powers: [] }).toEqual(beforeRest);
     expect([beforeApplies, beforeEligibility, before.per_precinct]).toEqual([null, [], undefined]);
     // Elected precinct by precinct (D-318's precinct seats).
     expect(afterPerPrecinct).toBe(true);

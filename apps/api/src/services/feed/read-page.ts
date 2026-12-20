@@ -1,4 +1,4 @@
-import { posts, users, visiblePost } from '@citizenrun/db';
+import { posts, users, visiblePost, visibleUser } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
   FEED_CONSTANTS,
@@ -243,6 +243,7 @@ function collect(item: FeedSnapshotItem, ids: WindowIds): void {
 
 const vp = alias(posts, 'vp');
 const vau = alias(users, 'vau');
+const vru = alias(users, 'vru');
 
 /** The ids of the window's posts that still pass visiblePost(viewer). */
 async function visiblePostIds(
@@ -259,6 +260,29 @@ async function visiblePostIds(
         from ${posts} ${vp}
         join ${users} ${vau} on ${vau.id} = ${vp.authorId}
         where ${vp.id} = any(${sql.param([...ids])}::uuid[]) and ${visiblePost(viewerId, vp, vau)}`,
+    'objects',
+  );
+  return rows.map((row) => row.id);
+}
+
+/**
+ * The ids of the reason users the viewer may still see (visibleUser: active, no block either way).
+ * A reason names a user only through a current row that passes the rule (INV-31); any other is
+ * left out, and its reason resolves with no name.
+ */
+async function visibleReasonUserIds(
+  tx: Tx,
+  viewerId: string,
+  ids: ReadonlySet<string>,
+): Promise<string[]> {
+  if (ids.size === 0) {
+    return [];
+  }
+  // index: users_pkey; blocks primary key both ways
+  const rows = await tx.execute<{ id: string }>(
+    sql`select ${vru.id} as id
+        from ${users} ${vru}
+        where ${vru.id} = any(${sql.param([...ids])}::uuid[]) and ${visibleUser(viewerId, vru)}`,
     'objects',
   );
   return rows.map((row) => row.id);
@@ -369,7 +393,8 @@ async function hydrate(
   const suggestions = new Map(
     suggestionViews.map((view) => [targetKey(view.targetType, viewTargetId(view)), view]),
   );
-  const userNames = await loadUserSummaries(tx, viewerId, [...ids.reasonUserIds], {
+  const reasonUserIds = await visibleReasonUserIds(tx, viewerId, ids.reasonUserIds);
+  const userNames = await loadUserSummaries(tx, viewerId, reasonUserIds, {
     media: civic.media,
     now,
   });

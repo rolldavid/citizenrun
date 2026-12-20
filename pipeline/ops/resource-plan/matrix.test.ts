@@ -172,6 +172,24 @@ describe('the conflict matrix', () => {
     expect(widened?.protection).toBe('matrix_parallel');
   });
 
+  it('keeps a staging replay separate from every other records publisher', () => {
+    const manual = fact('pipeline-records.yml', 'dispatch');
+    expect(manual.publishes).toEqual(['records']);
+    expect(manual.dispatch).toEqual([
+      'own-words',
+      'records-audit',
+      'records-build',
+      'records-bundle',
+      'records-congress',
+    ]);
+    for (const name of ['states-build', 'documents-bundle', 'local', 'minutes']) {
+      expect(
+        pair('publish-records', 'pipeline-records.yml#dispatch', 'pipeline-records.yml#' + name)
+          .verdict,
+      ).toBe('serialized');
+    }
+  });
+
   it('shows every unsafe pair today on the FEC key alone, each with its repair', () => {
     const unsafe = matrix.pairs.filter((entry) => entry.verdict === 'unsafe');
     expect([...new Set(unsafe.map((entry) => entry.resource))]).toEqual(['fec-api-key']);

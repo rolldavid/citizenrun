@@ -30,6 +30,7 @@ import {
   toPagedItem,
 } from './feed-check.ts';
 import type { FeedCheckReport, PagedItem } from './feed-check.ts';
+import { PERF_POINTS } from './perf/points.ts';
 
 const STANDIN = ['standin', '--base-url', 'http://localhost:8080'];
 const DB = 'postgresql://u:p@localhost:5432/citizenrun_e2e';
@@ -47,7 +48,7 @@ describe('feed check arguments', () => {
       out: null,
     });
   });
-  it.each(['someone@example.com', 'load_51@example.test', 'PERF_01@example.test'])(
+  it.each(['someone@example.test', 'load_51@example.test', 'PERF_01@example.test'])(
     'refuses another account',
     (email) => {
       const parse = () => parseFeedCheckArgs([...STANDIN, '--email', email]);
@@ -763,5 +764,28 @@ describe('local checks and reporting', () => {
     }
     const safe = report('seed_user_01');
     expect(formatReport(safe, secrets)).toEqual(JSON.stringify(safe, null, 2));
+  });
+  it('a report holds no coordinates', () => {
+    const point = PERF_POINTS[3];
+    if (point === undefined) throw new Error('missing point');
+    const report = (facts: Record<string, unknown>): FeedCheckReport => ({
+      tool: 'feed-check',
+      mode: 'standin',
+      startedAt: '2026-01-01T00:00:00Z',
+      gitSha: 'a'.repeat(40),
+      target: 'local',
+      account: null,
+      checks: [{ name: 'location', ok: true, facts, failures: [] }],
+    });
+    for (const unsafe of [
+      { lat: 1 },
+      { position: { latitude: 1, longitude: 2 } },
+      { point: [point.lat, point.lng] },
+      { near: String(point.lng) },
+    ]) {
+      expect(() => formatReport(report(unsafe), []), JSON.stringify(unsafe)).toThrow();
+    }
+    const safe = report({ pointIndex: point.index, state: point.state, ratio: 0.5, items: 100 });
+    expect(formatReport(safe, [])).toEqual(JSON.stringify(safe, null, 2));
   });
 });

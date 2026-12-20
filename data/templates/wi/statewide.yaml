@@ -478,7 +478,20 @@ legislature:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 6092400
+      period: year
+      source_url: https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf
+      quote: 'Position Incumbent’s October 21, 2023, Pay Rate October 22, 2023 – June 29, 2024 Rate for Office June 30, 2024 Rate for Office Legislative Member $57,408 $59,717 $60,924'
+      citation: 'Wisconsin Compensation Plan 2023–25, Section B 2.02(1)–(2), 2025 Assembly term (Wis. Const. art. IV, sec. 26)'
+    next_pay:
+      kind: salary
+      amount_cents: 6402300
+      period: year
+      source_url: https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf
+      quote: 'Position Incumbent’s August 9, 2025, Pay Rate August 10, 2025 – June 27, 2026 Rate for Office June 28, 2026 Rate for Office Legislative Member $60,924 $62,754 $64,023'
+      citation: 'Wisconsin Compensation Plan 2025–27, Section B 2.02(1)–(2), 2027 Assembly term (Wis. Const. art. IV, sec. 26)'
     schedule: 'wi_senate'
     track_set: 'wi_partisan'
     powers: []
@@ -518,7 +531,20 @@ legislature:
       source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 6092400
+      period: year
+      source_url: https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf
+      quote: 'Position Incumbent’s October 21, 2023, Pay Rate October 22, 2023 – June 29, 2024 Rate for Office June 30, 2024 Rate for Office Legislative Member $57,408 $59,717 $60,924'
+      citation: 'Wisconsin Compensation Plan 2023–25, Section B 2.02(1)–(2), 2025 Assembly term (Wis. Const. art. IV, sec. 26)'
+    next_pay:
+      kind: salary
+      amount_cents: 6402300
+      period: year
+      source_url: https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf
+      quote: 'Position Incumbent’s August 9, 2025, Pay Rate August 10, 2025 – June 27, 2026 Rate for Office June 28, 2026 Rate for Office Legislative Member $60,924 $62,754 $64,023'
+      citation: 'Wisconsin Compensation Plan 2025–27, Section B 2.02(1)–(2), 2027 Assembly term (Wis. Const. art. IV, sec. 26)'
     schedule: 'wi_general'
     track_set: 'wi_partisan'
     powers: []

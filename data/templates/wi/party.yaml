@@ -59,7 +59,12 @@ party_committee:
         source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
         quote: Political parties qualifying for a separate ballot under s. 5.62 (1) (b) or (2) shall elect their party committeemen and committeewomen as provided under sub. (5) (b).
         citation: Wis. Stat. 8.17(1)(a)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/8/17'
+          quote: 'At this meeting, the county committee shall elect the members of the congressional district committee'
+          citation: 'Wis. Stat. § 8.17(5)(a)–(b), combined meeting'
       pay: null
       pay_range: null
       benefits: null

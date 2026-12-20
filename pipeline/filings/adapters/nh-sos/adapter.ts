@@ -15,13 +15,20 @@ import { FilingFetchError } from '../../types.ts';
 import type {
   FilingAdapter,
   MultiPartSource,
+  ParseContext,
   ParseResult,
   ParsedFiling,
   RawSnapshot,
 } from '../../types.ts';
 import { electionOfLabel } from '../election-label.ts';
+import { resolveOffice } from './contest-map.ts';
 import { COLUMN_SLACK, combineNhParts, nhBodyParts } from './layout.ts';
 import type { BodyRow } from './layout.ts';
+import { NH_LIST_STATUS } from './status-map.ts';
+import type { NhList } from './status-map.ts';
+
+export { NH_LIST_STATUS };
+export type { NhList };
 
 export const NH_SOS_SOURCE_ID = 'nh-sos';
 export const NH_STATE = 'NH';
@@ -39,19 +46,6 @@ export const NH_COUNTIES: readonly string[] = [
   'Strafford',
   'Sullivan',
 ];
-
-/** Which list a part is, as its label ends. */
-export type NhList = 'candidate list' | 'cumulative filings' | 'winners';
-
-/**
- * A row's status by its list: the general list names the candidates on the general ballot; the
- * cumulative filings are the primary's declarations of candidacy; the winners won their primary.
- */
-export const NH_LIST_STATUS: Readonly<Record<NhList, CandidacyStatusFromFiling>> = {
-  'candidate list': 'on_ballot',
-  'cumulative filings': 'filed',
-  winners: 'advanced',
-};
 
 /** How an office's rows are scoped: the state, a numbered state district, a county's district, or a county. */
 type Scope = 'state' | 'state_district' | 'county_district' | 'county';
@@ -80,7 +74,7 @@ const OFFICES: ReadonlyMap<string, Office> = new Map<string, Office>([
 const COMMISSIONER: Office = { text: 'County Commissioner', scope: 'county' };
 
 const COUNTY_HEADING = new RegExp(`^(${NH_COUNTIES.join('|')})(?: county)?$`, 'iu');
-const DISTRICT_HEADING = /^district (\d{1,2})(?:(?:st|nd|rd|th) [a-z]+)?$/iu;
+const DISTRICT_HEADING = /^district (\d{1,2})(?:(?:st|nd|rd|th) ([a-z]+))?$/iu;
 const COMMISSIONER_HEADING =
   /^county commissioner(?:,? (\d{1,2})(?:st|nd|rd|th) district| district (\d{1,2}))?$/iu;
 const RUNNING = /^(printed on\b|page \d+ of \d+$)/iu;
@@ -256,12 +250,13 @@ export function mergeCandidacy(
 }
 
 /** Pure: the combined body of the lists' text layers to allow-listed rows. */
-export function parseNhLists(raw: Uint8Array): ParseResult {
+export function parseNhLists(raw: Uint8Array, ctx?: ParseContext): ParseResult {
   const parts = nhBodyParts(raw);
   let errors = 0;
   const partyLabels = new Set<string>();
   const seen = new Map<string, { index: number; label: string }>();
   const rows: ParsedFiling[] = [];
+  const unverified = new Set<number>();
 
   for (const part of parts) {
     const list = nhListOfLabel(part.label);
@@ -275,6 +270,8 @@ export function parseNhLists(raw: Uint8Array): ParseResult {
     let county: string | null = null;
     let district: string | null = null;
     let pending: Pending | null = null;
+    let houseCounty = false;
+    let verified = true;
 
     const flush = (): void => {
       const candidate = pending;
@@ -314,6 +311,8 @@ export function parseNhLists(raw: Uint8Array): ParseResult {
         rawName: row.name.toLowerCase(),
       });
       const before = seen.get(key);
+      // Keep the original fields, but withhold the hint if any list has conflicting headings.
+      if (!verified) unverified.add(before?.index ?? rows.length);
       const earlier = before === undefined ? undefined : rows[before.index];
       if (before === undefined || earlier === undefined) {
         seen.set(key, { index: rows.length, label: candidate.party });
@@ -361,16 +360,35 @@ export function parseNhLists(raw: Uint8Array): ParseResult {
       switch (heading.kind) {
         case 'county':
           county = heading.county;
+          houseCounty = office?.text === 'State Representative';
+          verified = office?.scope !== 'state' && office?.scope !== 'state_district';
           district = null;
           if (office?.scope === 'county') {
             office = null;
           }
           break;
-        case 'district':
+        case 'district': {
           district = heading.district;
+          // A commissioner district can repeat the county, sometimes abbreviated.
+          // A different or unrecognised qualifier cannot confirm the preceding county.
+          const qualifier = DISTRICT_HEADING.exec(name)?.[2]?.toLowerCase();
+          if (qualifier !== undefined) {
+            verified =
+              office === COMMISSIONER &&
+              (qualifier === county?.toLowerCase() ||
+                (qualifier === 'hillsbrgh' && county === 'Hillsborough'));
+          } else {
+            verified =
+              office?.scope === 'county' ||
+              houseCounty ||
+              (office?.scope === 'state_district' && county === null);
+          }
           break;
+        }
         case 'office':
           office = heading.office;
+          houseCounty = false;
+          verified = true;
           district = heading.district;
           if (office.scope === 'state' || office.scope === 'state_district') {
             county = null;
@@ -380,8 +398,17 @@ export function parseNhLists(raw: Uint8Array): ParseResult {
     }
     flush();
   }
+  // Merge nominations first so a dual-party primary never inherits one party's contest.
   return {
-    rows,
+    rows:
+      ctx === undefined
+        ? rows
+        : rows.map((filing, index) => ({
+            ...filing,
+            officeHint: unverified.has(index)
+              ? null
+              : resolveOffice(filing.row, ctx, filing.electionKind),
+          })),
     errors,
     partyLabels: [...partyLabels].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))),
     statusLabels: [],

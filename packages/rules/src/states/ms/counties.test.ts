@@ -157,6 +157,35 @@ describe('Mississippi counties family rules', () => {
     expect(trackOf(SHERIFF, primary2043, 'party_primary').closesOn.value).toBe('2043-02-02');
   });
 
+  it('uses the published first qualifying day for 2027 county candidates only', () => {
+    const primary: ContestRef = { date: '2027-08-03', kind: 'primary', party: 'democratic' };
+    const general: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    for (const office of [SHERIFF, SUPERVISORS]) {
+      const party = trackOf(office, primary, 'party_primary');
+      const independent = trackOf(office, general, 'independent');
+      for (const track of [party, independent]) {
+        expect(track.opensOn).toMatchObject({
+          value: '2027-01-04',
+          citation: {
+            quote: expect.stringContaining('County and County District Offices'),
+            validTo: '2027-12-31',
+          },
+        });
+        expect(track.closesOn.value).toBe('2027-02-01');
+        expect(track.closesOn.citation.quote).toContain(
+          'no such assessments may be paid before January 1',
+        );
+        expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 10000 });
+      }
+      expect(independent.petitionDue?.value).toBe('2027-02-01');
+      expect(party.petitionDue).toBeNull();
+    }
+    expect(trackOf(COMMISSIONER_DISTRICT_2, general, 'nonpartisan').opensOn).toBeNull();
+    expect(trackOf(SHERIFF, { ...general, date: '2031-11-04' }, 'independent').opensOn?.value).toBe(
+      '2031-01-01',
+    );
+  });
+
   it("constables pay the surveyors' fee and have no petition count", () => {
     // 23-15-297(1)(f) and (3)(e) name the constables; which district elects them (19-19-1) was not
     // read, so 23-15-359(1)(f) or (g) is not given.

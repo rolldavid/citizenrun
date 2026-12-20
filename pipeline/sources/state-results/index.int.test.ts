@@ -407,6 +407,7 @@ describe('runStateResults', () => {
       'nh-sos-results',
       'nm-sos-results',
       'nv-sos-results',
+      'ny-nyc-boe-results',
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',

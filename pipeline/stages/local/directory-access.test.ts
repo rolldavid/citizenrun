@@ -1,9 +1,22 @@
 import { expect, it } from 'vitest';
-import { retryDirectoryBatch } from './directory-access.ts';
-it('only transient, nonempty batches are eligible for an earlier retry', () => {
-  expect(retryDirectoryBatch({})).toBe(false);
-  expect(retryDirectoryBatch({ a: 'deferred', b: 'failed', c: 'fetch_error' })).toBe(true);
-  for (const status of [
+import { directorySchedule } from './directory-access.ts';
+import type { RosterRead, StoredDirectories } from './state.ts';
+
+function batch(
+  outcomes: Record<string, string>,
+  extra: Partial<StoredDirectories> = {},
+): RosterRead<StoredDirectories> {
+  return {
+    state: 'MN',
+    source: 'directories',
+    read_on: '2026-12-20',
+    read_at: '2026-12-20T04:00:00.000Z',
+    payload: { rows: [], outcomes, ...extra },
+  };
+}
+it('retries only transient directories on the next day and leaves other sources on their weekly cadence', () => {
+  const next = new Date('2026-12-21T03:00:00Z');
+  const skipped = [
     'ok',
     'ok_partly_refused',
     'refused',
@@ -11,7 +24,68 @@ it('only transient, nonempty batches are eligible for an earlier retry', () => {
     'format',
     'not_found',
     'unexpected',
-  ]) {
-    expect(retryDirectoryBatch({ a: 'failed', b: status }), status).toBe(false);
+  ];
+  const pending = ['deferred', 'failed', 'fetch_error'];
+  const stored = batch(Object.fromEntries([...skipped, ...pending].map((v) => [v, v])));
+  expect(directorySchedule(stored, next, 7)).toEqual({
+    due: true,
+    skip: new Set(skipped),
+    retry: new Set(pending),
+  });
+  expect(directorySchedule(batch({}), next, 7).due).toBe(false);
+  expect(directorySchedule(null, next, 7).due).toBe(true);
+  expect(directorySchedule(stored, new Date('2026-12-27T00:00:01Z'), 7).skip.size).toBe(0);
+});
+it('bounds early retries to a mixed batch with a network failure and keeps the original successful check time', () => {
+  const outcomes = { a: 'ok', b: 'fetch_error', c: 'deferred', d: 'failed', e: 'refused' };
+  const early = new Date('2026-12-20T04:29:00Z'),
+    later = new Date('2026-12-20T04:31:00Z');
+  expect(directorySchedule(batch(outcomes), early, 7).due).toBe(false);
+  expect(directorySchedule(batch(outcomes), later, 7).retry).toEqual(new Set(['b']));
+  expect(directorySchedule(batch({ ...outcomes, a: 'terms_refused' }), later, 7).due).toBe(false);
+  expect(
+    directorySchedule(batch(outcomes, { retried_on: { b: '2026-12-20' } }), later, 7).due,
+  ).toBe(false);
+  const fresh = batch({ a: 'ok', b: 'ok' }, { attempted_at: { a: '2026-12-14T01:15:00.000Z' } });
+  expect(directorySchedule(fresh, new Date('2026-12-21T00:00:00Z'), 7)).toEqual({
+    due: true,
+    skip: new Set(['b']),
+    retry: new Set(),
+  });
+});
+
+it('applies a changed Pennsylvania reader once and never reopens a refusal', () => {
+  const key = 'pa-dced-local-officials';
+  const now = new Date('2026-12-20T04:05:00Z');
+  const prior = (status: string, extra: Partial<StoredDirectories> = {}) => ({
+    ...batch({ [key]: status }, extra),
+    state: 'PA',
+  });
+  for (const status of ['fetch_error', 'format', 'failed', 'not_found']) {
+    expect(directorySchedule(prior(status), now, 7).retry).toEqual(new Set([key]));
+    const read = prior(status, { reader_checks: { [key]: { revision: 1, cloud: true } } });
+    expect(directorySchedule(read, now, 7).due).toBe(false);
   }
+  for (const status of ['ok', 'ok_partly_refused', 'refused', 'terms_refused', 'deferred']) {
+    expect(directorySchedule(prior(status), now, 7, false).due).toBe(false);
+  }
+  expect(directorySchedule(batch({ [key]: 'fetch_error' }), now, 7, false).due).toBe(false);
+});
+it('allows one local attempt after a reviewed cloud failure without touching the rest of a register', () => {
+  const source = 'mn-27097-townships';
+  const now = new Date('2026-12-20T08:00:00Z');
+  const outcomes = { [source]: 'fetch_error', other: 'ok', terms: 'terms_refused' };
+  const old = { retried_on: { [source]: '2026-12-20' } };
+  const prior = batch(outcomes, old);
+  expect(directorySchedule(prior, now, 7).retry.has(source)).toBe(true);
+  expect(directorySchedule(prior, now, 7, false)).toEqual({
+    due: true,
+    retry: new Set([source]),
+    skip: new Set(['other', 'terms']),
+  });
+  const recorded = (cloud: boolean) =>
+    batch(outcomes, { ...old, reader_checks: { [source]: { revision: 1, cloud } } });
+  expect(directorySchedule(recorded(true), now, 7, false).due).toBe(true);
+  expect(directorySchedule(recorded(false), now, 7, false).due).toBe(false);
+  expect(directorySchedule(recorded(false), now, 7, true).due).toBe(false);
 });

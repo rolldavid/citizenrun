@@ -9,7 +9,7 @@ import { writeRecordsState } from './io.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
-const readerRevisions = { CA: 1, IA: 1, MD: 1, OK: 1 } as const;
+const readerRevisions = { CA: 2, IA: 1, MD: 2, MS: 1, NM: 1, OK: 1, VT: 1 } as const;
 export type ReaderScope = keyof typeof readerRevisions;
 export function isReaderScope(scope: string | undefined): scope is ReaderScope {
   return scope !== undefined && Object.hasOwn(readerRevisions, scope);
@@ -23,7 +23,7 @@ const Receipt = DumpCursorSchema.shape.states.valueType.extend({
 });
 type Entry = DumpCursor['states'][string];
 
-/** Only called for an explicit single-state repair of an otherwise unchanged remote dump. */
+/** Each matrix shard evaluates one approved reader against an unchanged remote dump. */
 export async function needsReaderReplay(
   ctx: RunContext,
   state: ReaderScope,
