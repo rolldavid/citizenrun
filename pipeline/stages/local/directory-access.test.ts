@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { directorySchedule } from './directory-access.ts';
+import { directoryDetail, directorySchedule } from './directory-access.ts';
 import type { RosterRead, StoredDirectories } from './state.ts';
 
 function batch(
@@ -88,4 +88,34 @@ it('allows one local attempt after a reviewed cloud failure without touching the
   expect(directorySchedule(recorded(true), now, 7, false).due).toBe(true);
   expect(directorySchedule(recorded(false), now, 7, false).due).toBe(false);
   expect(directorySchedule(recorded(false), now, 7, true).due).toBe(false);
+});
+
+it('summarizes all county outcomes within the stage limit without losing any stored statuses', () => {
+  const county = Array.from(
+    { length: 75 },
+    (_, i) =>
+      [
+        'ar-official-county-profile-' + String(i).padStart(3, '0'),
+        i < 60 ? 'refused' : 'ok',
+      ] as const,
+  );
+  const outcomes = Object.fromEntries(county);
+  const first = directoryDetail(outcomes);
+  expect(first.length).toBeLessThanOrEqual(2000);
+  expect(first).toMatch(
+    /^directories=75 ok=15 refused=60 sample: ar-official-county-profile-000=refused/u,
+  );
+  expect(first).toMatch(/=(?:ok|refused)$/u);
+  expect(first).toBe(directoryDetail(Object.fromEntries([...county].reverse())));
+  expect(outcomes).toEqual(Object.fromEntries(county));
+  expect(directoryDetail({ z: 'ok', a: 'refused' })).toBe('a=refused z=ok');
+  expect(directoryDetail({ ['a'.repeat(1997)]: 'ok' })).toHaveLength(2000);
+  expect(directoryDetail({ ['a'.repeat(1998)]: 'ok' })).toBe('directories=1 ok=1');
+  expect(
+    directoryDetail(
+      Object.fromEntries(
+        Array.from({ length: 500 }, (_, i) => ['key' + String(i), 'x' + String(i)]),
+      ),
+    ),
+  ).toBe('directories=500 outcomes=500');
 });
