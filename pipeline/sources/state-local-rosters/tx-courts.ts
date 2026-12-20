@@ -54,27 +54,26 @@ function equal(a: HolderName | null, b: HolderName | null) {
 export function txCourtQuote(county: string, role: string, name: string) {
   return [county, role, name].join(' … ');
 }
-type ElectedRole = 'County Judge' | 'County Clerk';
+const stateLabels = {
+  'County Judge': 'County judge',
+  'County Clerk': 'County clerk',
+  'Tax Assessor-Collector': 'Tax assessor-collector',
+} as const;
+type ElectedRole = keyof typeof stateLabels;
 export function txElectedPage(role: ElectedRole, page: number) {
-  return (
-    officials +
-    '?role=County%20' +
-    (role === 'County Judge' ? 'judge' : 'clerk') +
-    '&page=' +
-    String(page)
-  );
+  return officials + '?role=' + encodeURIComponent(stateLabels[role]) + '&page=' + String(page);
 }
-export function txElected(html: string, role: ElectedRole, page: number) {
+export function txElected<R extends ElectedRole>(html: string, role: R, page: number) {
   const $ = load(html),
     nodes = $('.election-official-page > .card');
-  const badge = role === 'County Judge' ? 'County judge' : 'County clerk';
+  const badge = stateLabels[role];
   if (
     words($('h1').text()) !== 'Election Officials, Voter Registrars, and Office Holders' ||
     words($('select option[value="' + badge + '"]').text()) !== badge + ' (254)' ||
     nodes.length !== (page === 5 ? 4 : 50)
   )
     return null;
-  const result: RecordLine[] = [];
+  const result: Array<Omit<RecordLine, 'role'> & { role: R }> = [];
   for (const el of nodes.toArray()) {
     const card = $(el),
       county = words(card.children('h3.official-county').text());

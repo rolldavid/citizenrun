@@ -140,6 +140,13 @@ import {
   TX_DISTRICT,
   readTexasDistrictJudges,
 } from '../sources/state-local-rosters/tx-district.ts';
+import { retainTaxCheck, txTaxRotation, txTaxSeats, txTaxTargets } from './local/texas-tax.ts';
+import {
+  isTxTax,
+  readTexasTax,
+  taxDay,
+  type TaxTarget,
+} from '../sources/state-local-rosters/tx-tax.ts';
 import { texasCourtSeats } from './local/texas-courts.ts';
 import {
   TX_COURTS,
@@ -976,6 +983,7 @@ export type LocalRosterDeps = {
     state: string,
     skip?: ReadonlySet<string>,
     units?: readonly BJurisdiction[],
+    taxTargets?: readonly TaxTarget[],
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -1297,6 +1305,7 @@ export function placeDirectoryRows(input: {
   )
     ? texasDistrictSeats(input)
     : null;
+  const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
   const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
     ? texasCourtSeats(input)
     : null;
@@ -1347,7 +1356,10 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
-      ((isSiteKey(row.directory) || row.directory === NJ_DCA || row.directory.startsWith('ky-')) &&
+      ((isSiteKey(row.directory) ||
+        isTxTax(row.directory) ||
+        row.directory === NJ_DCA ||
+        row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
           status === 'refused' ||
           status === 'terms_refused')) ||
@@ -1391,11 +1403,13 @@ export function placeDirectoryRows(input: {
       pa?.get(row) ??
       ms?.get(row) ??
       texasDistricts?.get(row) ??
+      texasTax?.get(row) ??
       texasCourts?.get(row);
     if (
       (row.directory === TX_STATUTORY ||
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
+        isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
@@ -1553,6 +1567,7 @@ export function placeDirectoryRows(input: {
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
+      texasTax?.has(row) === true ||
       texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
@@ -2675,6 +2690,7 @@ async function runRosters(
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'TX' && txTaxRotation(ctx.today, stored?.payload.outcomes).missing) ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
           (stored?.payload.outcomes[TX_COURTS] === undefined ||
@@ -2710,7 +2726,19 @@ async function runRosters(
           }
         }
       }
-      const reads = await deps.directories(ctx, state, skip, units);
+      if (state === 'TX') {
+        for (const key of txTaxRotation(ctx.today, stored?.payload.outcomes).skip) {
+          skip.add(key);
+          retry.delete(key);
+        }
+      }
+      const reads = await deps.directories(
+        ctx,
+        state,
+        skip,
+        units,
+        state === 'TX' ? txTaxTargets({ units, refs: input.refs, records: titles }) : [],
+      );
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
       const readerChecks: NonNullable<StoredDirectories['reader_checks']> = {};
@@ -2719,6 +2747,7 @@ async function runRosters(
       const retainedChecks: Record<string, string> = {};
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
+        if (isTxTax(row.directory) && !retainTaxCheck(ctx.today, row)) continue;
         const list = prior.get(row.directory) ?? [];
         list.push(row);
         prior.set(row.directory, list);
@@ -3270,7 +3299,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     Object.assign(counts, combined.counts);
     return StoredJudgesSchema.parse({ entries: combined.entries, counts, edition });
   },
-  async directories(ctx, state, skip = new Set<string>(), units = []) {
+  async directories(ctx, state, skip = new Set<string>(), units = [], taxTargets = []) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
     for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
@@ -3285,6 +3314,14 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
           errorClass: errorClassOf(error),
         });
         reads.push({ kind: 'failed', directory });
+      }
+    }
+    const tax = state === 'TX' ? taxDay(ctx.today) : undefined;
+    if (tax && !skip.has(tax) && taxTargets.length) {
+      try {
+        reads.push(await readTexasTax(ctx, tax, taxTargets));
+      } catch {
+        reads.push({ kind: 'failed', directory: tax });
       }
     }
     if (sitesFor(state).length && units.length) {

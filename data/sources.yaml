@@ -31936,6 +31936,142 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-sos-tax-assessors
+  kind: crawl_host
+  name: Texas tax assessor-collectors
+  publisher: Texas Secretary of State
+  url: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Tax%20assessor-collector&page=0'
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public officer directory, checked against the dated Comptroller record. Neither source alone establishes the current holder.'
+  licence_spdx: null
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Six public pages under the Tax assessor-collector filter. Read in memory for county, role and name agreement only. Exclude combined offices.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-0
+  kind: crawl_host
+  name: 'Texas county tax notices, Thursday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 0 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-1
+  kind: crawl_host
+  name: 'Texas county tax notices, Friday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 1 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-2
+  kind: crawl_host
+  name: 'Texas county tax notices, Saturday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 2 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-3
+  kind: crawl_host
+  name: 'Texas county tax notices, Sunday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 3 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-4
+  kind: crawl_host
+  name: 'Texas county tax notices, Monday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 4 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-5
+  kind: crawl_host
+  name: 'Texas county tax notices, Tuesday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 5 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-6
+  kind: crawl_host
+  name: 'Texas county tax notices, Wednesday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 6 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
