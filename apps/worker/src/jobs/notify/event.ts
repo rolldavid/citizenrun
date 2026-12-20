@@ -4,6 +4,7 @@ import {
   claimPromptRow,
   commentRow,
   deadlineChangedRow,
+  emitEvent,
   followRow,
   insertNotificationRows,
   likeRow,
@@ -139,6 +140,17 @@ async function recipientBatch(
   );
 }
 
+// Step 5's live event: one `notification` per distinct recipient of the rows a batch inserted, in
+// that batch's transaction (E-13). A batch that inserted nothing sends nothing.
+async function sendNotificationEvents(
+  tx: Tx,
+  created: ReadonlyArray<{ userId: string }>,
+): Promise<void> {
+  for (const userId of new Set(created.map((row) => row.userId))) {
+    await emitEvent(tx, { u: userId, t: 'notification' });
+  }
+}
+
 // Steps 4 and 5 for one batch, in the caller's transaction: the rows, and a debounced push for
 // each inserted row whose recipient has the push on. Returns the rows inserted.
 async function writeDeclarationBatch(
@@ -161,6 +173,7 @@ async function writeDeclarationBatch(
     batch.map((recipient) => [recipient.user_id, recipient.notification_settings]),
   );
   const created = await insertNotificationRows(tx, rows);
+  await sendNotificationEvents(tx, created);
   for (const inserted of created) {
     if (resolveNotificationSetting(settings.get(inserted.userId), 'public_declaration', 'push')) {
       await enqueuePushFor(ctx.enqueue, tx, {
@@ -314,6 +327,7 @@ async function deadlineChanged(
   const settings = subject.notification_settings;
   const inserted = await ctx.db.transaction(async (tx) => {
     const created = await insertNotificationRows(tx, [row]);
+    await sendNotificationEvents(tx, created);
     for (const notification of created) {
       if (resolveNotificationSetting(settings, 'deadline_changed', 'push')) {
         await enqueuePushFor(ctx.enqueue, tx, {
@@ -362,6 +376,7 @@ async function writePlanned(
         tx,
         [...byId].map(([id, plan]) => ({ ...plan.row, id, userId: plan.recipient.userId })),
       );
+      await sendNotificationEvents(tx, created);
       for (const notification of created) {
         const plan = byId.get(notification.id);
         if (plan === undefined) {

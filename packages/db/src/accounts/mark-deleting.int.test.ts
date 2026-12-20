@@ -1,10 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { newId } from '@citizenrun/shared';
+import type { OsEvent } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { authChallenges, sessions, users } from '../schema/accounts.ts';
-import { getTestDb, insertUser } from '../testing/index.ts';
+import { captureOsEvents, getTestDb, insertConversation, insertUser } from '../testing/index.ts';
+import type { OsEventCapture } from '../testing/index.ts';
 import { markAccountDeleting } from './mark-deleting.ts';
 
 const HOUR_MS = 3_600_000;
@@ -128,5 +130,85 @@ describe('markAccountDeleting', () => {
     expect(state?.status).toBe('active');
     expect(state?.deletionRequestedAt).toBeNull();
     expect(await sessionCount(db, user.id)).toBe(2);
+  });
+});
+
+// E-16 and E-12 (L-counterpart-unread): the user's sockets close on every replica and each
+// conversation partner refetches their badges, once, on commit (D-467).
+describe('markAccountDeleting live events', () => {
+  let capture: OsEventCapture;
+
+  beforeEach(async () => {
+    capture = await captureOsEvents(getTestDb());
+  });
+
+  afterEach(async () => {
+    await capture.stop();
+  });
+
+  async function settle(): Promise<void> {
+    await capture.flush();
+    capture.clear();
+  }
+
+  function byUserAndType(events: readonly OsEvent[]): OsEvent[] {
+    return [...events].sort((a, b) => `${a.u}|${a.t}`.localeCompare(`${b.u}|${b.t}`));
+  }
+
+  it('marking an account deleting sends session_ended without s and unread to each partner once', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const p1 = await insertUser(db);
+    const p2 = await insertUser(db);
+    await insertSession(db, user.id);
+    await insertSession(db, user.id);
+    await insertConversation(db, { users: [user.id, p1.id] });
+    await insertConversation(db, { users: [p2.id, user.id], status: 'request' });
+    await settle();
+
+    await db.transaction((tx) => markAccountDeleting(tx, user.id));
+
+    await capture.flush();
+    expect(byUserAndType(capture.events)).toStrictEqual(
+      byUserAndType([
+        { u: user.id, t: 'session_ended' },
+        { u: p1.id, t: 'unread' },
+        { u: p2.id, t: 'unread' },
+      ]),
+    );
+  });
+
+  it('a user with no conversations sends only session_ended', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await insertSession(db, user.id);
+    // A conversation between two other users is not this user's.
+    await insertConversation(db);
+    await settle();
+
+    await db.transaction((tx) => markAccountDeleting(tx, user.id));
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
+  });
+
+  it('a rolled-back call sends nothing', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const partner = await insertUser(db);
+    await insertSession(db, user.id);
+    await insertConversation(db, { users: [user.id, partner.id] });
+    await settle();
+
+    await expect(
+      db.transaction(async (tx) => {
+        await markAccountDeleting(tx, user.id);
+        throw new FixtureRollback('roll back');
+      }),
+    ).rejects.toBeInstanceOf(FixtureRollback);
+
+    await capture.flush();
+    expect(capture.events).toEqual([]);
+    expect(await sessionCount(db, user.id)).toBe(1);
   });
 });

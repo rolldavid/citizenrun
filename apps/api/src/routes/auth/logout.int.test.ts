@@ -1,11 +1,12 @@
 import { pushTokens, sessions } from '@citizenrun/db';
-import { insertPushToken, insertUser } from '@citizenrun/db/testing';
+import { captureOsEvents, insertPushToken, insertUser } from '@citizenrun/db/testing';
+import type { OsEventCapture } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, newId } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -377,5 +378,59 @@ describe('POST /v1/auth/logout', () => {
     for (const line of testApp.logs) {
       expect(line.raw).not.toContain(marker());
     }
+  });
+});
+
+// E-15 for End one: the session's sockets close on every replica (TEST-sessions).
+describe('POST /v1/auth/logout live events', () => {
+  let capture: OsEventCapture;
+
+  beforeEach(async () => {
+    capture = await captureOsEvents(testApp.deps.db);
+  });
+
+  afterEach(async () => {
+    await capture.stop();
+  });
+
+  async function settle(): Promise<void> {
+    await capture.flush();
+    capture.clear();
+  }
+
+  it("logout sends session_ended with the session's id", async () => {
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const sessionId = await sessionIdOf(auth);
+    await settle();
+
+    expect((await logout({ auth })).status).toBe(204);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended', s: sessionId }]);
+  });
+
+  it('logout without a session sends nothing', async () => {
+    await settle();
+
+    expect((await logout()).status).toBe(204);
+
+    await capture.flush();
+    expect(capture.events).toEqual([]);
+  });
+
+  it('another session of the same user gets no event', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const phone = await signIn(testApp.deps.db, user, 'bearer');
+    const web = await signIn(testApp.deps.db, user, 'cookie');
+    const phoneId = await sessionIdOf(phone);
+    const webId = await sessionIdOf(web);
+    await settle();
+
+    expect((await logout({ auth: phone })).status).toBe(204);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended', s: phoneId }]);
+    expect(await sessionIdOf(web)).toBe(webId);
   });
 });

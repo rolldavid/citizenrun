@@ -7,6 +7,7 @@ import {
 } from '@citizenrun/db';
 import type { NotificationRow } from '@citizenrun/db';
 import {
+  captureOsEvents,
   idAt,
   insertDeclaration,
   insertNotification,
@@ -14,6 +15,7 @@ import {
   insertRateCounter,
   insertUser,
 } from '@citizenrun/db/testing';
+import type { OsEventCapture } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
@@ -24,7 +26,7 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { asc, eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -355,5 +357,67 @@ describe('POST /v1/notifications/read', () => {
       .where(eq(notifications.id, ids[1] ?? ''));
     // The row keeps the time it was first read.
     expect(again?.readAt).toEqual(first?.readAt);
+  });
+});
+
+// E-14: the viewer's other devices move their Activity badge (D-234).
+describe('POST /v1/notifications/read live events', () => {
+  let capture: OsEventCapture;
+
+  beforeEach(async () => {
+    capture = await captureOsEvents(db());
+  });
+
+  afterEach(async () => {
+    await capture.stop();
+  });
+
+  async function settle(): Promise<void> {
+    await capture.flush();
+    capture.clear();
+  }
+
+  it('marking read with upTo sends notification to the viewer', async () => {
+    const { viewer, ids } = await threeDays();
+    const bystander = await user();
+    await like(bystander.id, dayAt(1));
+    await settle();
+
+    expect(await unreadOf(await mark(viewer.auth, { upTo: ids[1] }))).toBe(1);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: viewer.id, t: 'notification' }]);
+  });
+
+  it('marking read with ids sends notification to the viewer', async () => {
+    const { viewer, ids } = await threeDays();
+    await settle();
+
+    expect(await unreadOf(await mark(viewer.auth, { ids: [ids[2]] }))).toBe(2);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: viewer.id, t: 'notification' }]);
+  });
+
+  it('a request that changes no row still sends notification', async () => {
+    const viewer = await user();
+    await settle();
+
+    expect(await unreadOf(await mark(viewer.auth, { ids: [newId()] }))).toBe(0);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: viewer.id, t: 'notification' }]);
+  });
+
+  it('an invalid body sends nothing', async () => {
+    const { viewer, ids } = await threeDays();
+    await settle();
+
+    const response = await mark(viewer.auth, { upTo: ids[0], ids: [ids[1]] });
+
+    await expectEnvelope(response, 'invalid_request');
+    await capture.flush();
+    expect(capture.events).toEqual([]);
+    expect(await unreadIds(viewer.id)).toEqual(ids);
   });
 });
