@@ -390,3 +390,14 @@ export function loadEnv(
   }
   return env;
 }
+
+// A public-site review needs the shared fetch limits only. Do not load bucket credentials
+// or API variables for a local review.
+export function publicSitePolicy(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  const cap = PipelineEnvFields.shape.PIPELINE_HOST_DAILY_CAP.parse(
+    source['PIPELINE_HOST_DAILY_CAP'] || undefined,
+  );
+  return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
+}

@@ -25,12 +25,24 @@ export type OfficialSite = {
 };
 export type SiteRules = Pick<BodiesRegisters, 'termsDecisions' | 'excludedHosts'>;
 const domain = (host: string) => host.replace(/^www\./u, '');
-export function officialUnit(source: OfficialSite, units: readonly BJurisdiction[]) {
+export type UnitRecord = Pick<
+  BJurisdiction,
+  'website' | 'census_active' | 'kind' | 'name' | 'state' | 'source_key'
+>;
+export function unitHosts(units: readonly UnitRecord[]) {
+  const byHost = new Map<string, UnitRecord | null>();
+  for (const u of units) {
+    const url = u.website && URL.parse(u.website);
+    if (!url) continue;
+    const key = domain(url.hostname);
+    byHost.set(key, byHost.has(key) ? null : u);
+  }
+  return byHost;
+}
+export function officialUnit(source: OfficialSite, hosts: ReadonlyMap<string, UnitRecord | null>) {
   const site = domain(new URL(source.url).hostname);
-  const matches = units.filter((u) => u.website && domain(new URL(u.website).hostname) === site);
-  const unit = matches[0];
+  const unit = hosts.get(site);
   if (
-    matches.length !== 1 ||
     !unit?.website ||
     unit.census_active !== true ||
     unit.kind !== source.kind ||
@@ -43,7 +55,7 @@ export function officialUnit(source: OfficialSite, units: readonly BJurisdiction
 }
 
 export async function officialPage(
-  ctx: RunContext,
+  ctx: Pick<RunContext, 'fetcher'>,
   source: OfficialSite,
   website: string,
   rules: SiteRules,
@@ -61,8 +73,9 @@ export async function officialPage(
       safeHttpsUrl(raw) === raw &&
       domain(target.hostname) === host &&
       !forbiddenPlatformOf(target.hostname) &&
-      !rules.excludedHosts.has(target.hostname) &&
-      rules.termsDecisions.get(target.hostname) !== 'refuse'
+      [host, 'www.' + host].every(
+        (alias) => !rules.excludedHosts.has(alias) && rules.termsDecisions.get(alias) !== 'refuse',
+      )
     );
   };
   const read = async (
@@ -123,7 +136,7 @@ export async function officialPage(
   if (page.url !== url || !namesUnit(page.html, { kind, name })) return missing;
   const extra = findTermsLink(page.html, page.url);
   if (extra && extra !== terms) return refused;
-  return page;
+  return { ...page, terms: terms ?? null };
 }
 
 // Never carry a label through another officer. A name and its role must be
@@ -149,7 +162,7 @@ export function officerCards(html: string, role: RegExp) {
   )
     return [];
   if (
-    /\b(?:past|prior|historical|former|archived?|incoming|proposed)\s+(?:township\s+)?(?:officials|board|members|officers)|\bas of\b|\blast (?:updated|revised)\b|\b(?:19|20)\d{2}\s*[-–—]\s*(?:19|20)\d{2}\b/iu.test(
+    /\b(?:past|prior|historical|former|archived?|incoming|proposed)\s+(?:(?:township|borough)\s+)?(?:officials|board|members|officers|mayor|council)|\bas of\b|\blast (?:updated|revised)\b|\b(?:19|20)\d{2}\s*[-–—]\s*(?:19|20)\d{2}\b/iu.test(
       text,
     )
   )
