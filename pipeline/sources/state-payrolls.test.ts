@@ -2,6 +2,16 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { writeXlsx } from '../lib/xlsx.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
+import { CCD_LEA, CCD_LEA_HEADER, F33, F33_HEADER } from './nces-edge.ts';
+import {
+  SCHOOL_FINANCE_DATASET,
+  SCHOOL_FINANCE_EDITION,
+  SCHOOL_FINANCE_FILE,
+  SCHOOL_FINANCE_HEADER,
+  SCHOOL_FINANCE_SHEET,
+} from './school-finance.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { isReadSource, loadSources } from '../lib/data-files.ts';
@@ -325,7 +335,7 @@ const UNITS: readonly ParsedListingRow[] = [
 ];
 
 /** A base load of CA naming a listing edition that holds the fixture units. */
-async function seedListing(ctx: RunContext): Promise<void> {
+async function seedListing(ctx: RunContext, district = false): Promise<void> {
   const base: StageModule = {
     id: 's01-base',
     milestone: 2,
@@ -336,6 +346,22 @@ async function seedListing(ctx: RunContext): Promise<void> {
         files: [],
         checks: [],
         datasets: {
+          ...(district
+            ? Object.fromEntries(
+                [
+                  ['school-finance', '2024'],
+                  ['nces-f33', '2023'],
+                  ['nces-ccd-lea', '2024-25'],
+                ].map(([name, edition]) => [
+                  name,
+                  {
+                    edition,
+                    downloaded_on: '2026-11-01',
+                    source_url: 'https://example.test/district.zip',
+                  },
+                ]),
+              )
+            : {}),
           'census-gus': {
             edition: '2026',
             downloaded_on: '2026-11-01',
@@ -353,9 +379,9 @@ async function seedListing(ctx: RunContext): Promise<void> {
 }
 
 /** Runs the pay stage for CA over the module's registers and gives its counters and rows. */
-async function runPay(bucket: DataBucket) {
+async function runPay(bucket: DataBucket, district = false) {
   const ctx = context(bucket);
-  await seedListing(ctx);
+  await seedListing(ctx, district);
   const module = makeS03Pay({
     registers: STATE_PAYROLL_ENTRIES,
     statutesDir: join(dataDir(), 'pay', 'no-statutes'),
@@ -626,6 +652,110 @@ describe('the raw export registers', () => {
       expect(row.source_url).toBe(PAGE);
       expect(row.checked_at).toBe(NOW.toISOString());
     }
+  });
+
+  it('compares the exact CCD district name and keeps the position rate, never the payroll total', async () => {
+    const bucket = createMemoryBucket();
+    const fixture = {
+      type: 'K-12 Education',
+      employer: 'Fixture Regional Unified',
+      position: 'Board Member',
+      wages: '8900',
+    };
+    for (const year of [2024, 2025]) {
+      const member = year === 2025 ? { ...fixture, min: '2400', max: '2400' } : fixture;
+      await seed(bucket, String(year), [
+        {
+          name: 'k12.csv',
+          body: exportCsv(year, [
+            member,
+            member,
+            { ...member, elected: false, min: '1', max: '1' },
+          ]),
+        },
+      ]);
+    }
+    const fields = (header: readonly string[], record: Record<string, string>) =>
+      header.map((name) => record[name] ?? '');
+    const put = async (
+      file: typeof F33 | typeof CCD_LEA,
+      header: readonly string[],
+      cells: Record<string, string>,
+      sep: string,
+    ) => {
+      const csv = [header, fields(header, cells)].map((row) => row.join(sep)).join('\n') + '\n';
+      await bucket.putBytes(
+        bucketKeys.dataset(file.dataset, file.edition, file.file),
+        storedZip([{ name: file.entry, data: Buffer.from(csv) }]),
+        'application/zip',
+      );
+    };
+    const ids = { LEAID: '0699901', FIPST: '06' };
+    await put(
+      F33,
+      F33_HEADER,
+      { ...ids, PID6: '900006', YEAR: '23', UNIT_TYPE: '5', V33: '25' },
+      '\t',
+    );
+    await put(
+      CCD_LEA,
+      CCD_LEA_HEADER,
+      {
+        ...ids,
+        LEA_NAME: fixture.employer,
+        LEA_TYPE: '1',
+        CHARTER_LEA: 'NOTCHR',
+        UPDATED_STATUS: '1',
+      },
+      ',',
+    );
+    const finance = fields(SCHOOL_FINANCE_HEADER, {
+      PID6: '900006',
+      NCESID: ids.LEAID,
+      YRDATA: '2024',
+    });
+    const financeKey = bucketKeys.dataset(
+      SCHOOL_FINANCE_DATASET,
+      SCHOOL_FINANCE_EDITION,
+      SCHOOL_FINANCE_FILE,
+    );
+    const financeFile = async (rows: string[][]) =>
+      bucket.putBytes(
+        financeKey,
+        await writeXlsx([{ name: SCHOOL_FINANCE_SHEET, rows: [SCHOOL_FINANCE_HEADER, ...rows] }]),
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
+    await financeFile([finance]);
+    const result = await runPay(bucket, true);
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]).toMatchObject({
+      year: 2025,
+      jurisdiction_key: 'census:900006',
+      source_url: PAGE,
+      pay: { amount_cents: 240000, period: 'year' },
+      rows_reported: 2,
+      quote: expect.stringContaining('NCES CCD 2024-25 LEAID 0699901'),
+    });
+    expect(result.counts['school_name_records:ca-gcc-raw-export-school']).toBe(4);
+    expect(JSON.stringify(result.rows)).not.toContain(FIXTURE_NAME);
+    await financeFile([finance, finance]);
+    const failed = await runPay(bucket, true);
+    expect(failed.counts['register_failed:ca-gcc-raw-export-school']).toBe(1);
+    expect(failed.rows).toEqual(result.rows);
+    const missing = await runPay(bucket);
+    expect(missing.rows).toEqual(result.rows);
+    await financeFile([finance]);
+    await seed(bucket, '2025', [
+      {
+        name: 'k12.csv',
+        body: exportCsv(2025, [{ ...fixture, min: '2400', max: '2400' }, fixture]),
+      },
+    ]);
+    const changed = await runPay(bucket, true);
+    expect(changed.rows).toHaveLength(0);
+    expect(changed.counts['pay_varies:ca-gcc-raw-export-school']).toBe(1);
+    await seed(bucket, '2025', [{ name: 'k12.csv', body: exportCsv(2024, [fixture]) }]);
+    expect((await runPay(bucket, true)).counts['register_failed:ca-gcc-raw-export-school']).toBe(1);
   });
 
   it('with nothing seeded fetches nothing and keeps each register failed, with no rows', async () => {

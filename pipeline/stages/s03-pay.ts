@@ -27,6 +27,7 @@ import { MI_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
+import { schoolRegisterEvidence, schoolRegisterQuote } from '../pay/school-register.ts';
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
@@ -155,14 +156,24 @@ async function registerRows(
     [`units_ambiguous:${id}`]: 0,
   };
   const titleMap = await registerTitleMap(entry, deps.dataDir, socrata);
+  const schoolMatch = await schoolRegisterEvidence(ctx, id, units, previous);
+  const schoolIds = new Map<string, string>();
   const matched: MatchedRecord[] = [];
   for await (const record of entry.register.rows(ctx, state, units)) {
     let key: string | null;
+    let agency: string | null = null;
     if ('pid6' in record.unit) {
       key = unitByPid6(units, record.unit.pid6)?.key ?? null;
       if (key === null) bump(counts, `units_unmatched:${id}`);
     } else {
-      const found = matchUnit(units, record.unit);
+      const found = schoolMatch
+        ? schoolMatch(record.unit, record.year)
+        : matchUnit(units, record.unit);
+      if (typeof found !== 'string' && 'leaid' in found) {
+        agency = found.leaid;
+        schoolIds.set(found.key + '|' + String(record.year), agency);
+        bump(counts, `school_name_records:${id}`);
+      }
       key = typeof found === 'string' ? null : found.key;
       if (found === 'unmatched') bump(counts, `units_unmatched:${id}`);
       if (found === 'ambiguous') bump(counts, `units_ambiguous:${id}`);
@@ -176,7 +187,9 @@ async function registerRows(
       jurisdiction_key: key,
       position: record.position,
       rate: record.rate,
-      paid_cents: record.paid_cents,
+      // The extra district-name proof permits a stated position rate only.
+      // Keep missing rates in the group, so mixed rows still veto a salary.
+      paid_cents: agency === null ? record.paid_cents : null,
       health_cents: record.health_cents,
       retirement_cents: record.retirement_cents,
       source_url: record.source_url,
@@ -195,7 +208,13 @@ async function registerRows(
     register: id,
     checkedAt: ctx.now.toISOString(),
   });
-  return { rows: grouped.rows, counts: { ...counts, ...grouped.counts } };
+  const rows = !schoolIds.size
+    ? grouped.rows
+    : grouped.rows.map((row) => {
+        const leaid = schoolIds.get(row.jurisdiction_key + '|' + String(row.year));
+        return leaid ? schoolRegisterQuote(row, leaid) : row;
+      });
+  return { rows, counts: { ...counts, ...grouped.counts } };
 }
 
 type PageText = { readonly kind: 'text'; readonly text: string } | { readonly kind: 'none' };
