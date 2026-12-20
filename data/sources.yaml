@@ -28679,15 +28679,17 @@
   name: 'Election officials (county, city and township clerks)'
   publisher: 'Michigan Department of State'
   url: https://www.michigan.gov/sos/elections
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: the Department publishes no list of local officials (clerks are found by an address lookup only).'
+  terms_url: https://www.michigan.gov/som/footer/policies
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The statewide site terms restrict automated access, commercial reuse and redistribution without permission.'
+  hosts: [www.michigan.gov]
+  link_only: true
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: MI
-  notes: 'Its host refuses automated requests. No request is made.'
+  notes: 'No automated document requests. Keep the Bureau of Elections forms as references. A saved copy alone does not establish reuse rights. Independently operated local government websites and the separate legislative host have their own source decisions.'
   cadence: weekly
   schedule: { none: 'Not read: no list of local officials is published.' }
 
