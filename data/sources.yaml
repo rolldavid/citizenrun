@@ -7100,6 +7100,44 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: tx-askted-board-members
+  kind: dataset
+  name: 'AskTED district board membership'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile2.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Select only the six district BOARD roles. Read the district and county codes, role, reported month and year, and only the names needed to validate independently documented boards. No contact columns. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
+- id: tx-askted-districts
+  kind: dataset
+  name: 'AskTED school and district data'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Use the independent district code, county, NCES district identifier and district website for cross-checks. Repeated campus records must agree. A reported website is a research lead only. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
 - id: tx-shallowater-isd-trustees
   kind: crawl_host
   name: 'Shallowater ISD Board elections'
