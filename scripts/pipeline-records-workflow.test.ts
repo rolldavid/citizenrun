@@ -100,7 +100,7 @@ describe('pipeline-records workflow', () => {
       '47 16 * * *',
       '17 6 * * *',
       '29 9 * * *',
-      '43 6 * * *',
+      '17 10 * * *',
       '17 16 * * *',
       '41 9 3 * *',
     ]);
@@ -954,7 +954,7 @@ describe('pipeline-records workflow', () => {
     const dispatched =
       "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')";
     expect(condition(committees)).toBe(
-      `\${{ ${STAGING_READY} && (github.event.schedule == '43 6 * * *' || ${dispatched}) }}`,
+      `\${{ ${STAGING_READY} && (github.event.schedule == '17 10 * * *' || ${dispatched}) }}`,
     );
     expect(committees.environment).toBe('staging');
     expect(committees['timeout-minutes']).toBe(60);
@@ -972,7 +972,7 @@ describe('pipeline-records workflow', () => {
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       if (id === 'committees') continue;
       expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
-      expect(condition(value), id).not.toContain('43 6 * * *');
+      expect(condition(value), id).not.toContain('17 10 * * *');
       if (id === 'dispatch') {
         expect(condition(value), id).toContain("inputs.command != 'records-committees'");
       } else {

@@ -7,7 +7,7 @@ on:
     - cron: '47 16 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
     - cron: '17 6 * * *' # daily: the executive actions' sources, by conditional request; bundled only when one changed
     - cron: '29 9 * * *' # daily: the local bodies (the day's one Legistar process, with the month's discovery), then every planned state's build
-    - cron: '43 6 * * *' # daily: the committees and their members; the next records-build copies them
+    - cron: '17 10 * * *' # Refresh committees against the new full people edition before the afternoon records builds
     - cron: '17 16 * * *' # daily, in the crawl class's business hours: the minutes bodies, then the planned and minutes states' builds
     - cron: '41 9 3 * *' # monthly (the 3rd): the Socrata catalog's council vote sets
   workflow_dispatch:
@@ -772,7 +772,7 @@ jobs:
     # scope. A conditional request makes an unchanged file cost one request. A scope whose source
     # fails keeps its last output and fails the job. A dispatch of records-committees runs it alone;
     # records-bundle reads a scope's committees output itself while its records output holds none.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
