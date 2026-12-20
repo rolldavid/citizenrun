@@ -2365,7 +2365,16 @@ describe('the state, local and lobbying reference files', () => {
   it('the committed state scopes carry 12a keys, false topic lines and their own hosts', () => {
     const { scopes } = loadFundingFiles(repoRoot());
     const states = scopes.filter((scope) => scope.scope !== 'federal');
-    expect(states.map((scope) => scope.scope)).toEqual(['WA', 'TX', 'VA', 'NC']);
+    expect(states.map((scope) => scope.scope)).toEqual([
+      'WA',
+      'TX',
+      'VA',
+      'NC',
+      'CA',
+      'IA',
+      'MA',
+      'MN',
+    ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);
       expect('cycles' in scope).toBe(false);
