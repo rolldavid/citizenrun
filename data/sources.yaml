@@ -9896,6 +9896,23 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
+- id: nj-dca-mayors
+  kind: crawl_host
+  name: 'NJ Mayors Directory'
+  publisher: 'New Jersey Department of Community Affairs'
+  url: https://data.nj.gov/Government-Finance/NJ-Mayors-Directory/gkt3-i954
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
+  basis: 'Section F permits use of state information unless restricted. The open dataset specifies no license. Read only municipal IDs and public office facts.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NJ
+  notes: 'Reviewed borough subset of the July 21, 2026 update. Request selected fields without contact columns. Require an explicit four-year term and the original source update and reviewed cohort.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nj-sos
   kind: adapter
   name: 'Official Candidate Lists'
