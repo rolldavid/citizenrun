@@ -313,10 +313,30 @@ describe('Arizona counties family rules', () => {
     for (const population of [10_000, 1_000_000]) {
       expect(pay(office(MARICOPA_SHERIFF, 'p', { population }))).not.toBeNull();
     }
-    // Pinal County's decennial class was not read; 11-419's new column starts in 2025.
-    expect(
-      pay(office(MARICOPA_SHERIFF, 'pinal', { countyGeoid: '04021', population: 513_862 })),
-    ).toBeNull();
+    // Decennial classification still puts Pinal below the line despite its current listing.
+    const pinal = { countyGeoid: '04021', population: 513_862 };
+    expect(pay(office(MARICOPA_SHERIFF, 'pinal', pinal))).toBe(12_082_400);
+    expect(pay(office(MARICOPA_CLERK, 'pinal', pinal))).toBe(8_380_000);
+    expect(pay(office(MARICOPA_CLERK, 'pinal', pinal), 2022)).toBeNull();
+    expect(pay(office(MARICOPA_CLERK, 'pinal', pinal), 2030)).toBeNull();
+    const superintendent = office(MARICOPA_SHERIFF, 'schools', {
+      ...pinal,
+      officeTypeId: 'school-superintendent',
+      templateKey: 'county-school-superintendent',
+    });
+    expect(pay(superintendent)).toBe(8_380_000);
+    expect(pay({ ...superintendent, countyGeoid: '04019', population: null })).toBe(9_660_000);
+    for (const countyGeoid of [null, '04099', '06021']) {
+      expect(pay({ ...superintendent, countyGeoid })).toBeNull();
+    }
+    expect(pay({ ...superintendent, jurisdictionKind: 'school_district' })).toBeNull();
+    expect(pay({ ...superintendent, templateKey: 'district-superintendent' })).toBeNull();
+    expect(pay({ ...superintendent, state: 'CA' })).toBeNull();
+    expect(pay(superintendent, 2024)).toBeNull();
+    expect(pay(superintendent, 2030)).toBeNull();
+    expect(rules.countyPay({ office: superintendent, year: 2025 })?.citation.citation).toBe(
+      'A.R.S. § 11-419(B)',
+    );
     expect(pay(SHERIFF, 2024)).toBeNull();
     expect(rules.countyPay({ office: SHERIFF, year: 2026 })?.citation.citation).toBe(
       'A.R.S. § 11-419(A)',
