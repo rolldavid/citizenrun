@@ -28462,6 +28462,74 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: la-sos-sheriff
+  kind: crawl_host
+  name: 'Louisiana parish sheriffs'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=225_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-clerk
+  kind: crawl_host
+  name: 'Louisiana parish clerks of court'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=230_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-assessor
+  kind: crawl_host
+  name: 'Louisiana parish assessors'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=235_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-coroner
+  kind: crawl_host
+  name: 'Louisiana parish coroners'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=240_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nd-38049-townships
   kind: crawl_host
   name: 'McHenry County 2026–2027 township officers'

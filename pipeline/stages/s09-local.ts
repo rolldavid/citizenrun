@@ -147,6 +147,12 @@ import {
   taxDay,
   type TaxTarget,
 } from '../sources/state-local-rosters/tx-tax.ts';
+import { louisianaSeats } from './local/louisiana.ts';
+import {
+  laOffices,
+  readLaOfficials,
+  laPeriod,
+} from '../sources/state-local-rosters/la-parishes.ts';
 import { ndSeats } from './local/north-dakota.ts';
 import {
   ndTownships,
@@ -1328,6 +1334,9 @@ export function placeDirectoryRows(input: {
     ? texasDistrictSeats(input)
     : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
+  const louisiana = input.rows.some((row) => row.directory.startsWith('la-sos-'))
+    ? louisianaSeats(input)
+    : null;
   const northDakota = input.rows.some((row) => row.directory.startsWith('nd-'))
     ? ndSeats(input)
     : null;
@@ -1387,6 +1396,7 @@ export function placeDirectoryRows(input: {
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
+        row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
@@ -1435,6 +1445,7 @@ export function placeDirectoryRows(input: {
       ms?.get(row) ??
       texasDistricts?.get(row) ??
       texasTax?.get(row) ??
+      louisiana?.get(row) ??
       northDakota?.get(row) ??
       texasCourts?.get(row);
     if (
@@ -1442,6 +1453,7 @@ export function placeDirectoryRows(input: {
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
+        row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
@@ -1605,6 +1617,7 @@ export function placeDirectoryRows(input: {
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
       texasTax?.has(row) === true ||
+      louisiana?.has(row) === true ||
       northDakota?.has(row) === true ||
       texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
@@ -2711,6 +2724,10 @@ async function runRosters(
         (state === 'MN' &&
           townshipYear(ctx.today) &&
           mnTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'LA' &&
+          laOffices.some(
+            (s) => laPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3221,6 +3238,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   DC: [[DC_ANC.key, readAncDirectory]],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
+  LA: laOffices.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
   MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
   MN: [
