@@ -740,7 +740,8 @@ function municipalFee2027(office: OfficeRef, contest: ContestRef): TrackOut['fee
     office.jurisdictionKind !== 'city' ||
     office.schedule !== 'oh_municipal_primary' ||
     office.trackSet !== 'oh_partisan' ||
-    office.partisan === false
+    // A default schedule alone does not establish a partisan route under local law.
+    office.partisan !== true
   )
     return null;
   const primary =
@@ -977,6 +978,7 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
     const due = lastDay(unrolled, VILLAGE_DEADLINE, election);
     const village =
       regular2027 &&
+      office.partisan === false &&
       office.schedule === 'oh_municipal_general' &&
       VILLAGE_OFFICES.get(office.templateKey) === office.officeTypeId &&
       office.population !== null &&
