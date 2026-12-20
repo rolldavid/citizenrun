@@ -10,7 +10,7 @@ import {
 } from '../messages/constants.ts';
 import { MessageBodyError, normalizeMessageBody } from '../messages/content.ts';
 import { OfficeSummarySchema, PersonSummarySchema } from './civic.ts';
-import { InstantSchema, MediaSchema } from './common.ts';
+import { InstantSchema, MediaSchema, pageSchema } from './common.ts';
 import { PostViewSchema } from './posts.ts';
 import { UserSummarySchema } from './users.ts';
 
@@ -261,3 +261,89 @@ export const ConversationLookupSchema = z
   .meta({ id: 'ConversationLookup' });
 
 export type ConversationLookup = z.infer<typeof ConversationLookupSchema>;
+
+/** One page of E-MSG-01. */
+export const ListConversationsResponseSchema = pageSchema(
+  ConversationViewSchema,
+  'ConversationViewPage',
+);
+
+export type ListConversationsResponse = z.infer<typeof ListConversationsResponseSchema>;
+
+/** One page of E-MSG-04, newest first. */
+export const ListMessagesResponseSchema = pageSchema(MessageViewSchema, 'MessageViewPage');
+
+export type ListMessagesResponse = z.infer<typeof ListMessagesResponseSchema>;
+
+// The path parameters: a conversation id, a message id or a user id.
+const ConversationIdParams = { id: z.uuid() };
+
+/** The path of E-MSG-03. */
+export const GetConversationParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'GetConversationParams' });
+
+export type GetConversationParams = z.infer<typeof GetConversationParamsSchema>;
+
+/** The path of E-MSG-04. */
+export const ListMessagesParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'ListMessagesParams' });
+
+export type ListMessagesParams = z.infer<typeof ListMessagesParamsSchema>;
+
+/** The path of E-MSG-05. */
+export const SendMessageParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'SendMessageParams' });
+
+export type SendMessageParams = z.infer<typeof SendMessageParamsSchema>;
+
+/** The path of E-MSG-07. */
+export const AcceptConversationParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'AcceptConversationParams' });
+
+export type AcceptConversationParams = z.infer<typeof AcceptConversationParamsSchema>;
+
+/** The path of E-MSG-08. */
+export const DeclineConversationParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'DeclineConversationParams' });
+
+export type DeclineConversationParams = z.infer<typeof DeclineConversationParamsSchema>;
+
+/** The path of E-MSG-09. */
+export const MarkConversationReadParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'MarkConversationReadParams' });
+
+export type MarkConversationReadParams = z.infer<typeof MarkConversationReadParamsSchema>;
+
+/** The path of E-MSG-10. */
+export const UpdateConversationParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'UpdateConversationParams' });
+
+export type UpdateConversationParams = z.infer<typeof UpdateConversationParamsSchema>;
+
+/** The path of E-MSG-11. */
+export const DeleteConversationParamsSchema = z
+  .object(ConversationIdParams)
+  .meta({ id: 'DeleteConversationParams' });
+
+export type DeleteConversationParams = z.infer<typeof DeleteConversationParamsSchema>;
+
+/** The path of E-MSG-06: the message. */
+export const RemoveMessageParamsSchema = z
+  .object({ id: z.uuid() })
+  .meta({ id: 'RemoveMessageParams' });
+
+export type RemoveMessageParams = z.infer<typeof RemoveMessageParamsSchema>;
+
+/** The path of E-MSG-13: the other user. */
+export const LookupConversationParamsSchema = z
+  .object({ userId: z.uuid() })
+  .meta({ id: 'LookupConversationParams' });
+
+export type LookupConversationParams = z.infer<typeof LookupConversationParamsSchema>;

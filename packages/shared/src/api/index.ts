@@ -9,6 +9,7 @@ export * from './funding/funding.ts';
 export * from './geo/geo.ts';
 export * from './map/map.ts';
 export * from './me/me.ts';
+export * from './messages/messages.ts';
 export * from './notifications/notifications.ts';
 export * from './offices/offices.ts';
 export * from './people/people.ts';

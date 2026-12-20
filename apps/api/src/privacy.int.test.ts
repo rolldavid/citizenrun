@@ -2042,6 +2042,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listUserFollowers: 'An opaque cursor the server made.',
   listUserFollowing: 'An opaque cursor the server made.',
   listMyBlocks: 'An opaque cursor the server made.',
+  listConversations: 'Ids and enum values only.',
+  listMessages: 'Ids and enum values only.',
   listComments: 'An opaque cursor the server made.',
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',

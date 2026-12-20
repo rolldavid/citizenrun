@@ -2,20 +2,31 @@ import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { userSummaryFixture } from './civic.fixtures.ts';
 import {
+  AcceptConversationParamsSchema,
   ConversationLastMessageSchema,
   ConversationLookupSchema,
   ConversationStateSchema,
   ConversationViewSchema,
+  DeclineConversationParamsSchema,
+  DeleteConversationParamsSchema,
   DmPolicySchema,
+  GetConversationParamsSchema,
   ListConversationsQuerySchema,
+  ListConversationsResponseSchema,
+  ListMessagesParamsSchema,
   ListMessagesQuerySchema,
+  ListMessagesResponseSchema,
+  LookupConversationParamsSchema,
   MarkConversationReadBodySchema,
+  MarkConversationReadParamsSchema,
   MessageIdSchema,
   MessageInputSchema,
   MessagePhotoSchema,
   MessageStatusSchema,
   MessageViewSchema,
+  RemoveMessageParamsSchema,
   SendMessageBodySchema,
+  SendMessageParamsSchema,
   SharedItemSchema,
   SharedTypeSchema,
   StartConversationBodySchema,
@@ -23,6 +34,7 @@ import {
   StartModeSchema,
   UnreadMessageCountsSchema,
   UpdateConversationBodySchema,
+  UpdateConversationParamsSchema,
 } from './messages.ts';
 import type { ConversationView, MessageView } from './messages.ts';
 
@@ -321,5 +333,55 @@ describe('component ids', () => {
   it('the policy enums hold their values', () => {
     expect(DmPolicySchema.options).toEqual(['everyone', 'following', 'none']);
     expect(StartModeSchema.options).toEqual(['active', 'request', 'not_allowed']);
+  });
+});
+
+describe('params and pages', () => {
+  it('a non-uuid path id is refused', () => {
+    const idParams: [string, z.ZodType][] = [
+      ['GetConversationParams', GetConversationParamsSchema],
+      ['ListMessagesParams', ListMessagesParamsSchema],
+      ['SendMessageParams', SendMessageParamsSchema],
+      ['AcceptConversationParams', AcceptConversationParamsSchema],
+      ['DeclineConversationParams', DeclineConversationParamsSchema],
+      ['MarkConversationReadParams', MarkConversationReadParamsSchema],
+      ['UpdateConversationParams', UpdateConversationParamsSchema],
+      ['DeleteConversationParams', DeleteConversationParamsSchema],
+      ['RemoveMessageParams', RemoveMessageParamsSchema],
+    ];
+    for (const [name, schema] of idParams) {
+      expect(schema.safeParse({ id: ID }).success, name).toBe(true);
+      expect(schema.safeParse({ id: 'not-a-uuid' }).success, name).toBe(false);
+      expect(schema.safeParse({ id: `${ID}0` }).success, name).toBe(false);
+      expect(schema.safeParse({}).success, name).toBe(false);
+      expect(z.globalRegistry.get(schema)?.id, name).toBe(name);
+    }
+    expect(LookupConversationParamsSchema.safeParse({ userId: ID }).success).toBe(true);
+    expect(LookupConversationParamsSchema.safeParse({ userId: 'me' }).success).toBe(false);
+    expect(LookupConversationParamsSchema.safeParse({ id: ID }).success).toBe(false);
+  });
+
+  it('a conversation page has items and a nullable cursor', () => {
+    const page = { items: [conversationView], nextCursor: 'abc' };
+    expect(ListConversationsResponseSchema.parse(page)).toEqual(page);
+    expect(ListConversationsResponseSchema.safeParse({ items: [], nextCursor: null }).success).toBe(
+      true,
+    );
+    expect(ListConversationsResponseSchema.safeParse({ items: [] }).success).toBe(false);
+    expect(
+      ListConversationsResponseSchema.safeParse({ items: [messageView], nextCursor: null }).success,
+    ).toBe(false);
+    expect(z.globalRegistry.get(ListConversationsResponseSchema)?.id).toBe('ConversationViewPage');
+  });
+
+  it('a message page has items and a nullable cursor', () => {
+    const page = { items: [messageView], nextCursor: null };
+    expect(ListMessagesResponseSchema.parse(page)).toEqual(page);
+    expect(ListMessagesResponseSchema.safeParse({ items: [], nextCursor: 'x' }).success).toBe(true);
+    expect(ListMessagesResponseSchema.safeParse({ nextCursor: null }).success).toBe(false);
+    expect(
+      ListMessagesResponseSchema.safeParse({ items: [conversationView], nextCursor: null }).success,
+    ).toBe(false);
+    expect(z.globalRegistry.get(ListMessagesResponseSchema)?.id).toBe('MessageViewPage');
   });
 });
