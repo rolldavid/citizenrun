@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { CcdLea, F33Row } from '../sources/nces-edge.ts';
-import { schoolRegisterMatch } from './school-register.ts';
+import { joinSchoolAgencies } from '../sources/school-agencies.ts';
+import { schoolRegisterMatch as matchRegister } from './school-register.ts';
 import type { UnitIndex } from './units.ts';
+
+function schoolRegisterMatch(units: UnitIndex, ...files: Parameters<typeof joinSchoolAgencies>) {
+  return matchRegister(units, joinSchoolAgencies(...files));
+}
 
 const lea: CcdLea = {
   leaid: '0699901',
