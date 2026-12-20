@@ -211,11 +211,16 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+// The commands in this suite all use the same checked-out data. Share the real
+// validation within this file. Cases that modify copies inject their own reader.
+let validatedCheckout: Promise<void> | undefined;
+
 /** The repository's deps with a fixture environment, a kept log and no fetcher. */
 function fixtureDeps(overrides: Partial<CliDeps> = {}) {
   const { log, lines } = captureLogger();
   const deps: CliDeps = {
     ...defaultCliDeps(),
+    validateDataFiles: () => (validatedCheckout ??= validateDataFiles()),
     loadEnv: (envLog) => loadEnv(FIXTURE_ENV, envLog),
     makeLogger: () => log,
     makeFetcher: () => Promise.resolve(null),
