@@ -8,7 +8,8 @@
 // fetcher's own requests do (D-087), and is never left to clear.
 import { load } from 'cheerio';
 import { chromium } from 'playwright';
-import type { Browser, BrowserContext, Locator, Page } from 'playwright';
+import { schoolAsset } from './school-page.ts';
+import type { Browser, BrowserContext, Locator, Page, Route } from 'playwright';
 import type { Logger } from '@citizenrun/shared';
 import { classifyChallenge } from './challenge.ts';
 import type { ChallengeMarker } from './challenge.ts';
@@ -574,6 +575,8 @@ export interface GateRoute {
   request(): GateRequest;
   abort(errorCode?: string): Promise<void>;
   continue(): Promise<void>;
+  fetch?: (...args: Parameters<Route['fetch']>) => ReturnType<Route['fetch']>;
+  fulfill?: Route['fulfill'];
 }
 
 /** Whether the page that made `request` has closed (false when the request has no page). */
@@ -619,7 +622,7 @@ export interface RouteGate {
   /** Gives back every slot: pages are used one at a time, so a closed page holds none. */
   releaseAll(): void;
   /** Starts a page load or a form step: the refusals and the reload count start again. */
-  begin(): void;
+  begin(schoolDocument?: string): void;
   /** Forgets a refused main document once its page has loaded. */
   clearMainAbort(): void;
   /** Why the step's main document was refused, if it was. */
@@ -654,6 +657,7 @@ export function createRouteGate(
   let mainAbort: RouteAbortReason | 'failed' | null = null;
   let pathRefused = false;
   let reload = false;
+  let schoolDocument: string | undefined;
 
   const release = (request: GateRequest): void => {
     const slot = held.get(request);
@@ -691,6 +695,15 @@ export function createRouteGate(
     async handle(route) {
       const request = route.request();
       const main = isMainDocument(request);
+      const school = schoolDocument;
+      if (
+        school &&
+        (request.method() !== 'GET' ||
+          (main ? request.url() !== school : !schoolAsset(request.url(), request.resourceType())))
+      ) {
+        await refuse(route, request, main, main ? 'refused_path' : 'resource_type');
+        return;
+      }
       if (main && request.method() === 'GET') {
         const url = withoutFragment(request.url());
         const seen = (mainGets.get(url) ?? 0) + 1;
@@ -741,9 +754,35 @@ export function createRouteGate(
       timer.unref();
       held.set(request, { give: decision.release, timer });
       try {
-        await route.continue();
+        if (!school) {
+          await route.continue();
+          return;
+        }
+        // Playwright normally follows a redirect without another route
+        // event. Refuse it here, before any request can reach its target.
+        if (!route.fetch || !route.fulfill) {
+          release(request);
+          await refuse(route, request, main, 'failed');
+          return;
+        }
+        const response = await route.fetch({
+          maxRedirects: 0,
+          maxRetries: 0,
+          timeout: PAGE_LOAD_TIMEOUT_MS,
+        });
+        try {
+          if (response.status() >= 300 && response.status() < 400) {
+            release(request);
+            await refuse(route, request, main, 'refused_path');
+            return;
+          }
+          await route.fulfill({ response });
+        } finally {
+          await response.dispose();
+        }
       } catch {
         release(request);
+        if (school) await refuse(route, request, main, 'failed');
       }
     },
     release,
@@ -756,7 +795,8 @@ export function createRouteGate(
         release(request);
       }
     },
-    begin() {
+    begin(document) {
+      schoolDocument = document;
       mainAbort = null;
       pathRefused = false;
       reload = false;

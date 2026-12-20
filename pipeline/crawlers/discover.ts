@@ -212,6 +212,7 @@ export async function fetchPage(
     readonly state: string;
     readonly depth: 0 | 1 | 2;
     readonly anchor: string;
+    readonly schoolShell?: true;
   },
   previous: PageIndexRow | undefined,
 ): Promise<{ readonly page: FetchedPage | null; readonly html: string | null }> {
@@ -227,7 +228,11 @@ export async function fetchPage(
       url: req.url,
       class: 'crawl',
       state: req.state,
-      ...(conditional === undefined ? {} : { conditional }),
+      ...(req.schoolShell
+        ? { schoolShell: true as const }
+        : conditional === undefined
+          ? {}
+          : { conditional }),
     });
   } catch (error) {
     if (error instanceof ForbiddenHostError) {

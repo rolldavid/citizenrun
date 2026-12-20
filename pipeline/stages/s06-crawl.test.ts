@@ -473,3 +473,77 @@ describe('the registered pages of governing bodies', () => {
     expect(h.urls()).toEqual([]);
   });
 });
+
+it('renders only after an eligible HTTP shell, preserving real receipt dates through a failure, a weekly retry and a full run', async () => {
+  const { SCHOOL_ASSETS } = await import('../lib/fetch/school-page.ts');
+  const url = BODY_SITE + 'page/board-members';
+  const shell =
+    '<script>window.clientWorkStateTemp = "Board Members"</script><script src="https://' +
+    SCHOOL_ASSETS[0] +
+    '/app.js"></script>';
+  const h = harness({ [url]: html(shell) }, CRAWL_NOW);
+  await seedBodies(h.bucket);
+  await writeStageOutput(h.bucket, 's04-expand', 'ZZ', {
+    offices: ZZ_OFFICES.map((o) =>
+      o.slug === COUNCIL_1 ? { ...o, office_type_id: 'school-board' } : o,
+    ),
+    elections: ZZ_CRAWL_ELECTIONS,
+    office_refs: ZZ_OFFICE_REFS.map((o) =>
+      o.slug === COUNCIL_1 ? { ...o, office_type_id: 'school-board' } : o,
+    ),
+  });
+  const board: GoverningBodyRow = {
+    ...CITY_COUNCIL,
+    office_type_ids: ['school-board'],
+    platform: 'apptegy',
+    name: 'School Board',
+    pages: [{ url, role: 'members', page_kind: 'roster' }],
+    read_on: h.ctx.today,
+    terms: { ...CITY_COUNCIL.terms, read_on: h.ctx.today },
+  };
+  let renderCount = 0;
+  const visit = (day: number, registeredOnly = true, duplicate = false) => {
+    const now = new Date(CRAWL_NOW.getTime() + day * 86400000);
+    const ctx: Harness['ctx'] = {
+      ...h.ctx,
+      now,
+      today: now.toISOString().slice(0, 10),
+      env: { ...h.ctx.env, PIPELINE_BROWSER: true },
+      fetcher: {
+        ...h.ctx.fetcher,
+        fetch: async (req) => {
+          if (!req.schoolShell) return h.fetcher.fetch(req);
+          renderCount++;
+          if (day < 7) return { kind: 'error', status: null, reason: 'network' };
+          const { fakeFetcher } = await import('../templates/__fixtures__/zz-fake-fetcher.ts');
+          const result = await fakeFetcher(h.bucket, {
+            [url]: html(shell + '<main><h1>Board Members</h1><p>School Board President</p></main>'),
+          }).fetch(req);
+          return result.kind === 'ok' ? { ...result, via: 'browser' } : result;
+        },
+      },
+    };
+    return crawlBodies(
+      { ...h, ctx },
+      duplicate ? [board, { ...board, unit_key: COUNTY_KEY }] : [board],
+      false,
+      () => 0,
+      registeredOnly,
+    );
+  };
+  const first = await visit(0);
+  expect(first.rows.get(url)?.reason).toBe('window_empty');
+  expect(renderCount).toBe(0);
+  expect((await visit(1, true, true)).detail).toContain('school_shell_attempted=0');
+  const failed = await visit(1);
+  expect(failed.rows.get(url)).toEqual(first.rows.get(url));
+  expect(failed.detail).toContain('school_shell_attempted=1');
+  expect((await visit(2)).detail).toContain('body_cooling=1');
+  const passed = await visit(8);
+  expect(passed.detail).toContain('school_shell_read=1');
+  expect(passed.rows.get(url)?.reason).toContain(':rendered');
+  expect((await visit(9, false)).rows.get(url)).toEqual(passed.rows.get(url));
+  expect((await visit(10)).detail).toContain('body_recent=1');
+  expect(renderCount).toBe(2);
+  expect((await visit(16)).detail).toContain('school_shell_read=1');
+});
