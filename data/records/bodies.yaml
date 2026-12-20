@@ -1402,7 +1402,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-02
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2810
@@ -1420,7 +1420,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2017-01-02
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2820
