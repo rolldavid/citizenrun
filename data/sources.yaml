@@ -17180,6 +17180,57 @@
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
 
+- id: vt-sos-selectboard
+  kind: crawl_host
+  name: 'Vermont Selectboard Members'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/town_meeting_local_elections/selectboardinformation.pdf
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 5, 2026 list linked by https://sos.vermont.gov/elections/election-info-resources/town-meeting-local-elections. Withhold larger boards, cities, incomplete groups and uncertain roles. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-town-clerks
+  kind: crawl_host
+  name: 'Vermont Town Clerks'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_clerk_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 12, 2026 register linked by https://sos.vermont.gov/elections/town-clerks. Accept explicit Town Clerk titles only. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-sos-town-treasurers
+  kind: crawl_host
+  name: 'Vermont Town Treasurers'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/voters/vermont_town_treasurer_contact_information.xlsx
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The state portal policies do not restrict automated reading or reuse of these office facts. Retain no contact details.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'The June 12, 2026 register linked by https://sos.vermont.gov/elections/town-clerks. Require explicit Treasurer title and confirm the town and county in the clerk register. Review changed files before reuse and stop before the 2027 annual meetings. No mode of selection or personal term dates inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: vt-finance-calendar
   kind: crawl_host
   name: 'Vermont campaign finance reporting calendar'

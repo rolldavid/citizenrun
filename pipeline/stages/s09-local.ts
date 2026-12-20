@@ -359,6 +359,8 @@ import {
   wiTownPeriod,
   readWiTownBoards,
 } from '../sources/state-local-rosters/wi-towns.ts';
+import { vtBook, vtBooks, vtPeriod, readVtTown } from '../sources/state-local-rosters/vt-towns.ts';
+import { vtHoldings } from './local/vt-towns.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -1447,6 +1449,8 @@ export function placeDirectoryRows(input: {
     }
   }
   for (const row of input.rows) {
+    // Vermont's registers are supplemental only after all current sources.
+    if (vtBook(row.directory)) continue;
     const status = input.outcomes?.[row.directory];
     const carried = status !== undefined && interrupted.has(status);
     const original = input.retainedChecks?.[row.directory];
@@ -2812,6 +2816,9 @@ async function runRosters(
         (state === 'DC' &&
           inAncPeriod(ctx.today) &&
           stored?.payload.outcomes[DC_ANC.key] === undefined) ||
+        (state === 'VT' &&
+          vtPeriod(ctx.today) &&
+          vtBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'WI' &&
           wiTownPeriod(ctx.today) &&
           wiTownBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3248,6 +3255,24 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
+  if (state === 'VT' && directories.read) {
+    const found = vtHoldings({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['vt_town_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'MD' && directories.read) {
     const schools = marylandSchoolHoldings({
       read: directories.read,
@@ -3542,6 +3567,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
   ],
+  VT: vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
