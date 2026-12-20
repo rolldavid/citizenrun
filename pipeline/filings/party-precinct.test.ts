@@ -229,3 +229,38 @@ it('binds Idaho county returns to the exact precinct primary, never a county sta
   ])
     expect(resolve(patch)).toBeNull();
 });
+
+it('accepts a literal Texas digit-letter code only where both labels preserve it', () => {
+  const { parse, row, next, district, base } = setup('TX');
+  const coded = { ...row, office_text: 'ANDERSON - PRECINCT CHAIR FOR PCHR_2B_REP' };
+  expect(tx(coded, parse)).toBeNull();
+  const code = 'tiger:vtd:4800100002B';
+  const context = {
+    ...parse,
+    districts: parse.districts.map((d) =>
+      d === district ? { ...district, key: code, name: 'Precinct 00002B (2020 map)' } : d,
+    ),
+    offices: [{ ...next, districtKey: code, title: next.title.replace('000002', '00002B') }],
+  };
+  expect(tx(coded, context)).toBe('specific');
+  expect(
+    tx(coded, {
+      ...context,
+      districts: [...context.districts, { ...district, name: 'Precinct 2B (2020 map)' }],
+    }),
+  ).toBeNull();
+  expect(tx(coded, { ...context, offices: [next] })).toBeNull();
+  expect(tx({ ...coded, office_text: coded.office_text.replace('2B', '02B') }, context)).toBeNull();
+  expect(
+    tx(
+      { ...coded, office_text: coded.office_text.replace('REP', 'DEM') },
+      { ...parse, offices: [base] },
+    ),
+  ).toBeNull();
+  expect(
+    tx(
+      { ...coded, office_text: coded.office_text.replace('ANDERSON', 'OTHER') },
+      { ...parse, offices: [base] },
+    ),
+  ).toBeNull();
+});
