@@ -906,12 +906,26 @@ describe('RecordIssueScreenView', () => {
     );
     await waitFor(() => {
       expect(readyOf(first.result.current).data.votes.status).toBe('end');
+      expect(first.client.isFetching()).toBe(0);
     });
     first.unmount();
     drawLinkedIssue({ ...input, body: null, focus: { param: 'vote', value: target.rollCallKey } });
     const retry = await screen.findByTestId('record.issue-list-retry-more');
     expect(houseGroups).toEqual(['votes', 'votes']);
+    // Keep the retry in flight until its group has been observed. The stub can
+    // otherwise resolve in the same batch as the cached-error transition.
+    const release = delayReply(votesPath, HOUSE.key);
     fireEvent.click(retry);
+    try {
+      await waitFor(() => {
+        expect(houseGroups).toEqual(['votes', 'votes', 'votes']);
+        expect(screen.getByTestId('record.issue-tabs-votes').getAttribute('aria-selected')).toBe(
+          'true',
+        );
+      });
+    } finally {
+      release();
+    }
     await waitFor(() => {
       const row = screen.getByTestId('record.vote-0');
       expect(row.textContent).toContain(target.measure.identifier);
