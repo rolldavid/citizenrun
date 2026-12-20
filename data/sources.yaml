@@ -13003,6 +13003,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: nm-judicial-salaries
+  kind: crawl_host
+  name: 'New Mexico Judicial Branch, FY2027 Judicial Officer Compensation'
+  publisher: 'New Mexico Judicial Branch'
+  url: https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Published salary schedule for each judicial classification. Cite the annual rate with a link to the report.'
+  licence_spdx: null
+  attribution: 'New Mexico Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  notes: 'No separate terms page found. The two-page FY2027 schedule was readable through the fetcher. Use regular judicial rates, excluding chief positions, hearing officers and special commissioners.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: nm-courts
   kind: crawl_host
   name: 'New Mexico Supreme Court and Court of Appeals'

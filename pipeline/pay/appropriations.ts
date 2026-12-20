@@ -42,6 +42,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  // New Mexico Judicial Branch, FY2027 Judicial Officer Compensation.
+  [
+    'https://humanresources.nmcourts.gov/wp-content/uploads/sites/63/2026/05/Judges-Job-Classification-and-Pay-Schedule-FY2027-1.pdf',
+    { from: '2026-07-04', through: '2027-06-30' },
+  ],
   // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
   // Legislature is seated. Per diem and mileage are separate reimbursements.
   [
