@@ -1,31 +1,10 @@
 # DATA-records-motion-rules
-# Patterns never use named groups. The source writes each House roll call with the short motion
-# line of the House's vote record: "Passage" or "Passage, as amended" for a bill's final passage on
-# its third reading; "Repassage, as amended by the Senate" (or "CONCURRENCE AND REPASSAGE") for
-# the repassage after the House concurs in the Senate's amendments; "Repassage, as amended by
-# Conference" for the repassage after a conference committee's report is adopted; "Amendment" or
-# "Amendment to <member> Amendment" for an amendment; "<member> motion <motion>" for a motion. The
-# House Journal shows that adopting a conference committee report, or concurring in the Senate's
-# amendments, is a motion followed by a separate roll call on the bill's repassage, which is the
-# House's final action, so those motions are procedure. A bare "Adoption" is the adoption of a
-# standing committee's report on a bill. "Lay on the Table" is written alike whether the bill or
-# a pending motion is laid on the table: the texts whose journal entry lays the bill itself on the
-# table are named exactly.
 body: mn-house
 version: '2026.1'
 rules:
-  - id: mn-house-reconsider-amendment-adoption
-    match: { question: 'Schultz motion RECONSIDERATION' }
-    kind: amendment
   - id: mn-house-amendment
     match: { question_pattern: '^"?((first|second) portion )?amendment\b.*$' }
     kind: amendment
-  - id: mn-house-bill-laid-on-table
-    match:
-      {
-        question_pattern: '^(Kresha motion - |Long motion |Demuth motion |Engen motion )Lay on the Table$',
-      }
-    kind: killing
   - id: mn-house-lay-on-table
     match: { question_pattern: '^.*\b(lay on the table|be laid on the table)$' }
     kind: procedure

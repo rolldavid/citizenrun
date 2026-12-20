@@ -1,13 +1,4 @@
 # DATA-records-motion-rules
-# Patterns never use named groups. The source writes each Senate roll call with a short line of
-# the action the Senate Journal records: "Third reading Passed" (or "Passed as amended") for a
-# bill's final passage; "Third Reading Repassed" or "Bill repassed" for the repassage after the
-# Senate adopts a conference committee's report or concurs in the House's amendments; "Adopted"
-# for a resolution; "Laid on table" when the measure itself is laid on the table; "Withdrawn" and
-# "Motion did not prevail to ..." for motions to withdraw a bill from committee or re-refer it.
-# The Senate Journal shows that adopting a conference committee report is a motion followed by a
-# separate roll call on the bill's repassage, which is the Senate's final action, so that motion,
-# and a motion to reject the report, are procedure.
 body: mn-senate
 version: '2026.1'
 rules:

@@ -32,8 +32,8 @@ openstates_ocd-vote_4eae22e8-62ab-43ac-87cd-2f3661a78fd3.json:
   yes_relation: none
   not_counted_reason: motion_kind
 openstates_ocd-vote_5fb17f93-ba40-4bee-a032-a0b447c80059.json:
-  kind: killing
-  yes_relation: stopped_measure
+  kind: procedure
+  yes_relation: none
   not_counted_reason: motion_kind
 openstates_ocd-vote_640a22ba-807e-4b24-be3f-aea321c5d125.json:
   kind: procedure
@@ -60,7 +60,7 @@ openstates_ocd-vote_8747a98e-ccb2-4e84-93c5-4a7e8d51c949.json:
   yes_relation: none
   not_counted_reason: motion_kind
 openstates_ocd-vote_88bb5da8-db56-4b15-beec-2b7afc589fc4.json:
-  kind: amendment
+  kind: procedure
   yes_relation: none
   not_counted_reason: motion_kind
 openstates_ocd-vote_8dcb834a-37b7-4497-b793-0529f8adcc44.json:
