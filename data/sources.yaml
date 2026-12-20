@@ -6774,7 +6774,7 @@
   kind: crawl_host
   name: 'County Officials Directory'
   publisher: 'Kentucky Association of Counties'
-  url: "https://kaco.org/county-information/county-officials-directory/?coId=All&title=All"
+  url: 'https://kaco.org/county-information/county-officials-directory/?coId=All&title=All'
   terms_url: null
   terms_read_on: null
   basis: 'Public county directory. No terms link found on review December 20, 2026. Read in memory for identity corroboration only.'
@@ -6791,7 +6791,7 @@
   kind: crawl_host
   name: 'County Attorneys'
   publisher: 'Kentucky Office of the Attorney General'
-  url: "https://www.ag.ky.gov/Pages/attorneys.aspx"
+  url: 'https://www.ag.ky.gov/Pages/attorneys.aspx'
   terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
   terms_read_on: 2026-12-20
   basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
@@ -6825,7 +6825,7 @@
   kind: crawl_host
   name: 'County Judge Executives'
   publisher: 'Kentucky Energy and Environment Cabinet'
-  url: "https://eec.ky.gov/Environmental-Protection/Waste/recycling-and-local-assistance/Documents/Co.JudgeExecutive109BoardChairs.pdf"
+  url: 'https://eec.ky.gov/Environmental-Protection/Waste/recycling-and-local-assistance/Documents/Co.JudgeExecutive109BoardChairs.pdf'
   terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
   terms_read_on: 2026-12-20
   basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'

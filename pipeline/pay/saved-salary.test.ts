@@ -115,8 +115,15 @@ describe('Missouri FY27 pay schedules', () => {
     const result = await groundStatutes(ctx, 'MO', entries, { rows: [], pages: [] });
     expect(result.pages).toMatchObject([{ checked_at: savedAt, etag: null, last_modified: null }]);
     expect(result.rows.filter((r) => r.grounded.pay?.grounded)).toHaveLength(1);
-    expect(result.rows.every((r) => r.grounded.pay?.checked_at === savedAt)).toBe(true);
-    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 6 });
+    const schedule = result.rows.filter((r) => r.pay?.source_url === url);
+    expect(schedule).toHaveLength(7);
+    expect(schedule.every((r) => r.grounded.pay?.checked_at === savedAt)).toBe(true);
+    // School-board service comes from a separate statute, outside the saved salary issue.
+    const board = result.rows.find((r) => r.key === 'ordinary-school-board-membership');
+    expect(board).toBeDefined();
+    expect(board?.grounded.pay?.checked_at).not.toBe(savedAt);
+    expect(board?.grounded.pay?.grounded).not.toBe(true);
+    expect(result.counts).toMatchObject({ statute_saved: 1, statute_quote_ungrounded: 7 });
   });
 
   it('retains a newer negative check through repeated local-only responses', async () => {
