@@ -13,6 +13,7 @@ import type {
   BRollCall,
 } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
+import type { BodyEvidence } from './vote-feedback.ts';
 
 export const signalSource = {
   currentProof: 'full',
@@ -81,7 +82,13 @@ type Pair = {
   hits: number;
   bodies: Member[];
 };
-type Member = { pair: Pair; first: string; body: string; seen: Set<string> };
+type Member = {
+  pair: Pair;
+  first: string;
+  body: string;
+  seen: Set<string>;
+  evidence: BodyEvidence;
+};
 const key = (a: string, b: string) => JSON.stringify([a, b]);
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const begin = (p: Pair) => (p.starts.size === 1 ? [...p.starts][0] : undefined);
@@ -117,7 +124,7 @@ export function holderSignals(day: string) {
   const labels = new Map<string, boolean>();
   const calls = new Map<
     string,
-    { body: string; date: string; issue: boolean | undefined; counted: boolean }
+    { body: string; date: string; version: boolean; issue: boolean | undefined; counted: boolean }
   >();
   const dates = new Map<string, string[]>();
   const people = new Set<string>();
@@ -174,7 +181,8 @@ export function holderSignals(day: string) {
     m: Pick<
       BRecordBodyMember,
       'is_current' | 'office_key' | 'person_key' | 'first_day' | 'body_key' | 'last_day'
-    >,
+    > &
+      Partial<Pick<BRecordBodyMember, 'roll_calls_in_service' | 'roll_calls_linked'>>,
   ) {
     if (!m.is_current || !m.office_key || m.first_day > day || m.last_day !== null) return;
     const pair = pairs.get(key(m.office_key, m.person_key));
@@ -183,7 +191,40 @@ export function holderSignals(day: string) {
     if (members.has(k)) throw Error('Ambiguous body membership');
     const start = begin(pair);
     const first = start && start > m.first_day ? start : m.first_day;
-    const link: Member = { pair, first, body: m.body_key, seen: new Set() };
+    // Earlier service in the same chamber must not be attributed to this office.
+    // The source counts cannot be clipped after aggregation. Withhold the entire
+    // comparison if its date range could extend before the confirmed term.
+    const source =
+      start &&
+      start <= m.first_day &&
+      m.roll_calls_in_service !== undefined &&
+      m.roll_calls_linked !== undefined
+        ? { expected: m.roll_calls_in_service, linked: m.roll_calls_linked }
+        : null;
+    const link: Member = {
+      pair,
+      first,
+      body: m.body_key,
+      seen: new Set(),
+      evidence: {
+        body: m.body_key,
+        window: !start
+          ? 'unknown-start'
+          : start > m.first_day
+            ? 'prior-service'
+            : !source
+              ? 'no-counts'
+              : 'aligned',
+        source,
+        publicCalls: 0,
+        linked: 0,
+        choices: 0,
+        missingVersion: 0,
+        missingTopic: 0,
+        needsReview: 0,
+        reviewed: 0,
+      },
+    };
     members.set(k, link);
     pair.bodies.push(link);
     pair.hits |= flag('memberLink');
@@ -212,6 +253,7 @@ export function holderSignals(day: string) {
     calls.set(r.source_key, {
       body: r.body_key,
       date: r.vote_date,
+      version: r.version_key !== null,
       issue,
       counted: r.not_counted_reason === null,
     });
@@ -229,6 +271,11 @@ export function holderSignals(day: string) {
     m.pair.hits |= flag('voteLinked');
     if (v.option !== 'yes' && v.option !== 'no') return;
     m.pair.hits |= flag('yesNo');
+    m.evidence.choices++;
+    if (!r.version) m.evidence.missingVersion++;
+    else if (r.issue === undefined) m.evidence.missingTopic++;
+    else if (!r.issue || !r.counted || !begin(m.pair)) m.evidence.needsReview++;
+    else m.evidence.reviewed++;
     if (r.issue !== undefined) m.pair.hits |= flag('issueLinked');
     if (r.issue && r.counted && begin(m.pair)) m.pair.hits |= flag('reviewedIssue');
   }
@@ -307,16 +354,28 @@ export function holderSignals(day: string) {
         if (start) hits |= flag('startDate');
         let expected = 0,
           linked = 0;
-        // Every in-term published call in every matching body counts, including missing votes.
-        // An incomplete upstream archive requires a separate independent denominator.
-        if (start) {
-          for (const m of p.bodies) {
-            for (const date of dates.get(m.body) ?? []) if (date >= m.first) expected++;
-            linked += m.seen.size;
-          }
-          if (expected && linked * 20 >= expected * 19) hits |= flag('publishedCalls95');
-        }
-        return { office: p.office, id: p.id, hits, expected, linked };
+        // Only comparable service intervals feed the public completeness signal.
+        // The private rows preserve date problems separately for collection.
+        const votes = p.bodies
+          .map((m) => {
+            let publicCalls = 0;
+            for (const date of dates.get(m.body) ?? []) if (date >= m.first) publicCalls++;
+            if (start) {
+              expected += publicCalls;
+              linked += m.seen.size;
+            }
+            return { ...m.evidence, publicCalls, linked: m.seen.size };
+          })
+          .sort((a, b) => a.body.localeCompare(b.body));
+        if (expected && linked * 20 >= expected * 19) hits |= flag('publishedCalls95');
+        return {
+          office: p.office,
+          id: p.id,
+          hits,
+          expected,
+          linked,
+          ...(votes.length ? { votes } : {}),
+        };
       })
       .sort((a, b) => a.id.localeCompare(b.id));
   }
