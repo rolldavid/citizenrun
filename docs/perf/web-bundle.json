@@ -25,6 +25,12 @@
       "question": "O-30, server rendering for the public routes",
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
+    "c/[slug]/index": {
+      "bytes": 965000,
+      "date": "2026-12-20",
+      "question": "O-30, server rendering for the public routes",
+      "note": "measured 2026-12-20 at 960098 bytes: +2755 bytes from the generated messages API client in the common chunk (D-1053, ceiling 970000)"
+    },
     "u/[handle]": {
       "bytes": 1012000,
       "date": "2026-12-09",
