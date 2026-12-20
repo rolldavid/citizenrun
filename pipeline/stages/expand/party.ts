@@ -14,6 +14,7 @@ import type {
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { alleghenyPrecincts, alleghenyQuota } from './pa-allegheny.ts';
 import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
@@ -182,6 +183,10 @@ export async function partyCommittees(input: {
       precinctState && vtd.allActualCounties.has(geoid)
         ? countyVtds(state, geoid, vtd.districts)
         : [];
+    const allegheny =
+      state === 'PA' && geoid === '42003'
+        ? alleghenyPrecincts(vtds, input.ctx.today, input.ctx.now)
+        : null;
     const divisions =
       state === 'PA' && geoid === '42101'
         ? philadelphiaDivisions(vtds, input.ctx.today, input.ctx.now)
@@ -278,7 +283,11 @@ export async function partyCommittees(input: {
         });
         for (const precinct of targets) {
           const name20 = vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
-          const quota = divisions ? divisionQuota(entry, precinct, divisions) : null;
+          const quota = divisions
+            ? divisionQuota(entry, precinct, divisions)
+            : allegheny
+              ? alleghenyQuota(entry, precinct, allegheny)
+              : null;
           const one = entryOffices(
             input.template,
             quota?.entry ?? entry,

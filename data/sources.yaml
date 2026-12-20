@@ -28432,6 +28432,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pa-allegheny-democratic-committee
+  kind: crawl_host
+  name: 'Committee Directory'
+  publisher: 'Allegheny County Democratic Committee'
+  url: https://www.alleghenydems.com/committee-directory
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public committee directory linked from the party website. No terms restricting collection of public office facts found. Read the public listing in memory and attribute membership to the committee. Never use the member portal or retain contact data.'
+  licence_spdx: null
+  attribution: 'Allegheny County Democratic Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'Use only dated precinct member entries, excluding officer groups and ambiguous names. Rule III §1 linked at https://www.alleghenydems.com/committee-members and the county 2026 primary export establish seat counts. The page and bylaws disagree on election frequency. No individual term, election method or gender inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-philadelphia-current-committee
   kind: crawl_host
   name: 'Current Committee People'

@@ -274,6 +274,12 @@ import {
   PHILADELPHIA_COMMITTEE,
   readPhiladelphiaCommittee,
 } from '../sources/state-local-rosters/pa-committee.ts';
+import {
+  ALLEGHENY_COMMITTEE,
+  readAlleghenyCommittee,
+} from '../sources/state-local-rosters/pa-allegheny.ts';
+import { alleghenySeats } from './local/pa-allegheny.ts';
+import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
 import { philadelphiaSeats } from './local/pa-committee.ts';
 import { philadelphiaReviewActive } from './expand/pa-divisions.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
@@ -1395,6 +1401,9 @@ export function placeDirectoryRows(input: {
   const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
     ? mississippiSeats(input)
     : null;
+  const allegheny = input.rows.some((row) => row.directory === ALLEGHENY_COMMITTEE.key)
+    ? alleghenySeats(input)
+    : null;
   const divisions = input.rows.some((row) => row.directory === PHILADELPHIA_COMMITTEE.key)
     ? philadelphiaSeats(input)
     : null;
@@ -1488,6 +1497,7 @@ export function placeDirectoryRows(input: {
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
+      allegheny?.get(row) ??
       divisions?.get(row) ??
       kentucky?.get(row) ??
       singleCounty?.get(row) ??
@@ -1517,6 +1527,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
+        row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ky-') ||
@@ -1676,6 +1687,7 @@ export function placeDirectoryRows(input: {
       townships?.has(row) === true ||
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
+      allegheny?.has(row) === true ||
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
@@ -1812,7 +1824,7 @@ export function placeDirectoryRows(input: {
         ? cityTerm
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
-    let rosterParty = nyc || divisions?.has(row) ? row.roster_party : null;
+    let rosterParty = nyc || divisions?.has(row) || allegheny?.has(row) ? row.roster_party : null;
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
@@ -1875,7 +1887,9 @@ export function placeDirectoryRows(input: {
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
-    row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
+    row.directory === NYC_COUNCIL.key ||
+    row.directory === PHILADELPHIA_COMMITTEE.key ||
+    row.directory === ALLEGHENY_COMMITTEE.key
       ? row.party
       : (singleCountyParty(row) ?? officialPartyLabel(row));
   const parsed = DirectoryHolderSchema.safeParse({
@@ -2849,6 +2863,9 @@ async function runRosters(
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'PA' &&
+          alleghenyReviewActive(ctx.today, ctx.now) &&
+          stored?.payload.outcomes[ALLEGHENY_COMMITTEE.key] === undefined) ||
+        (state === 'PA' &&
           philadelphiaReviewActive(ctx.today, ctx.now) &&
           stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
         (state === 'SC' &&
@@ -3480,6 +3497,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ]),
   ],
   PA: [
+    [ALLEGHENY_COMMITTEE.key, readAlleghenyCommittee],
     [
       PHILADELPHIA_COMMITTEE.key,
       (ctx) =>
