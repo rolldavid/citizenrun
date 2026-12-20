@@ -30473,7 +30473,7 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   state: WI
-  notes: "The Commission's calendars of election events that the Wisconsin template cites (calendar_pages) and its candidate forms (data/forms/wi.yaml: EL-162, EL-163, EL-168, EL-169). robots.txt answered 200 on 2026-11-29 and its Disallow lines do not match /sites/default/files/. The host answered its HTML pages (/candidates on 2026-11-29, /elections on 2026-12-14) with a Cloudflare challenge page; its calendar PDFs under /sites/default/files/ answered 200 on 2026-12-14. The forms are listed link only until the owner seeds copies saved in a browser (OI-local-fetches). Terms of use not read."
+  notes: "The Commission's calendars of election events that the Wisconsin template cites (calendar_pages) and its candidate forms (data/forms/wi.yaml: EL-162, EL-162sd, EL-163, EL-168, EL-169). The Cedarburg School District linked the school district declaration EL-162sd from its spring 2027 election notice. robots.txt answered 200 on 2026-11-29 and its Disallow lines do not match /sites/default/files/. The host answered its HTML pages (/candidates on 2026-11-29, /elections on 2026-12-14) with a Cloudflare challenge page; its calendar PDFs under /sites/default/files/ answered 200 on 2026-12-14. The forms are listed link only until the owner seeds copies saved in a browser (OI-local-fetches). Terms of use not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -30591,7 +30591,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: WI
-  notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
+  notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read. Cedarburg’s school election page was read through the fetcher on 2026-12-20."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
