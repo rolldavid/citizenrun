@@ -161,9 +161,17 @@ describe('Michigan party part', () => {
       });
       expect(plan.steps[3]?.note?.quote).toContain('affidavit of identity');
     }
-    // The write-in declaration has no plan of its own (the generic template serves it), and the
-    // part answers no other track, office type or day before the years it serves.
-    for (const track of [...TRACKS.filter((t) => t !== 'party_primary'), null]) {
+    const writeIn = rules.runPlan(PARTY_OFFICE_TYPE, 'write_in', '2026-02-01');
+    const declaration = writeIn?.steps.find((s) => s.id === 'prepare_declaration');
+    expect(declaration?.note?.ruleCitation).toBe('MCL 168.737a(3)');
+    expect(declaration?.note?.quote).toContain('Friday immediately before the election');
+    expect(declaration?.note?.quote).toContain('before the close of the polls on election day');
+    expect(declaration?.note?.quote).not.toContain('second Friday');
+    expect(rules.runPlan(PARTY_OFFICE_TYPE, 'write_in', '2021-12-31')).toBeNull();
+    for (const track of [
+      ...TRACKS.filter((t) => t !== 'party_primary' && t !== 'write_in'),
+      null,
+    ]) {
       expect(rules.runPlan(PARTY_OFFICE_TYPE, track, '2026-02-01')).toBeNull();
     }
     expect(rules.runPlan('party-committee', 'party_primary', '2026-02-01')).toBeNull();

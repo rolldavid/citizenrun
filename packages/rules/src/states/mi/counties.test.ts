@@ -290,8 +290,8 @@ describe('MI counties part', () => {
       expect(rules.runPlan(type, null, '2024-01-01')).toBeNull();
       expect(rules.runPlan(type, 'party_primary', '2021-12-31')).toBeNull();
     }
-    // Seven office types, each with a party-primary and an independent plan.
-    expect(checked).toBe(14);
+    // Seven office types, each with a party-primary, independent and write-in plan.
+    expect(checked).toBe(21);
     expect(rules.runPlan('school-board', 'nonpartisan', '2024-01-01')).toBeNull();
   });
 

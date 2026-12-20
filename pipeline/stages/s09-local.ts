@@ -147,6 +147,9 @@ import {
 import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats } from './local/iowa.ts';
+import { miSites } from '../sources/state-local-rosters/mi-sites.ts';
+import { miDay, readMiSite } from '../sources/state-local-rosters/mi-townships.ts';
+import { miTownshipSeats, sameTownshipSite } from './local/michigan.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
@@ -967,6 +970,7 @@ export type LocalRosterDeps = {
     ctx: RunContext,
     state: string,
     skip?: ReadonlySet<string>,
+    units?: readonly BJurisdiction[],
   ) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
   readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
@@ -1309,6 +1313,9 @@ export function placeDirectoryRows(input: {
   const oklahoma = input.rows.some((row) => row.directory.startsWith('ok-'))
     ? oklahomaSeats(input)
     : null;
+  const michigan = input.rows.some((r) => r.directory.startsWith('mi-township-'))
+    ? miTownshipSeats(input)
+    : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
@@ -1364,6 +1371,7 @@ export function placeDirectoryRows(input: {
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
+      michigan?.get(row) ??
       townships?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
@@ -1379,6 +1387,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
         row.directory.startsWith('ia-') ||
+        row.directory.startsWith('mi-township-') ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
     ) {
@@ -1518,6 +1527,7 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       arkansas?.has(row) === true ||
+      michigan?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
       pa?.has(row) === true ||
@@ -2002,7 +2012,12 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (row === undefined) return;
     const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
     const own = meta['person'];
-    if (own !== undefined && own.source_url !== url && own.confidence !== 'high') {
+    if (
+      own !== undefined &&
+      own.source_url !== url &&
+      own.confidence !== 'high' &&
+      !sameTownshipSite(own.source_url, url)
+    ) {
       meta['person'] = { ...own, confidence: 'high', second_source_url: url };
       bump('roster_high');
     }
@@ -2622,6 +2637,8 @@ async function runRosters(
         (state === 'OK' &&
           okCurrent('County Clerk', ctx.today) &&
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'MI' &&
+          [...miDay(ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined)) ||
         (state === 'IA' &&
           iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IL' &&
@@ -2661,7 +2678,17 @@ async function runRosters(
     async (stored) => {
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
-      const reads = await deps.directories(ctx, state, skip);
+      if (state === 'MI') {
+        const due = miDay(ctx.today);
+        for (const s of miSites) {
+          const status = stored?.payload.outcomes[s.key];
+          if (!due.has(s.key) || status === 'refused' || status === 'terms_refused') {
+            skip.add(s.key);
+            retry.delete(s.key);
+          }
+        }
+      }
+      const reads = await deps.directories(ctx, state, skip, units);
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
       const readerChecks: NonNullable<StoredDirectories['reader_checks']> = {};
@@ -3219,7 +3246,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     Object.assign(counts, combined.counts);
     return StoredJudgesSchema.parse({ entries: combined.entries, counts, edition });
   },
-  async directories(ctx, state, skip = new Set<string>()) {
+  async directories(ctx, state, skip = new Set<string>(), units = []) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
     for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
@@ -3234,6 +3261,18 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
           errorClass: errorClassOf(error),
         });
         reads.push({ kind: 'failed', directory });
+      }
+    }
+    if (state === 'MI' && units.length) {
+      const rules = await loadBodiesRegisters();
+      const due = miDay(ctx.today);
+      for (const site of miSites) {
+        if (!due.has(site.key) || skip.has(site.key)) continue;
+        try {
+          reads.push(await readMiSite(ctx, site, units, rules));
+        } catch {
+          reads.push({ kind: 'failed', directory: site.key });
+        }
       }
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });

@@ -269,14 +269,50 @@ const TRACK_DATE_KEYS = {
 
 const CONFIDENCE_RANK: Readonly<Record<Confidence, number>> = { low: 0, medium: 1, high: 2 };
 
-/** The value of the track when it is known, with its proof; else the office's. */
+/**
+ * A headline can come from just one track of the next election (PIPE-deadlines step 3).
+ * It carries no route ID. Keep the office overview before a line is chosen, but never
+ * turn another route's numbers or address into instructions for a selected line.
+ */
+function canUseOfficeHeadline(ctx: RunPlanContext): boolean {
+  const { ballot, declaration, election, selection } = ctx;
+  if (selection.trackKind === null) {
+    // A saved line can disappear after an update. That is not an undecided candidacy.
+    return (
+      declaration.ballotLine === null && (ballot.partisan === true || !election?.tracks.length)
+    );
+  }
+  // A write-in declaration does not share the ordinary nomination requirements,
+  // even when no ordinary filing route is published for the upcoming election.
+  if (selection.trackKind === 'write_in') return false;
+  const [first, second] = ballot.upcoming;
+  // The ballot loader orders by date. Multiple contests on the first day can have
+  // different parties and filing rules even when both tracks have the same kind.
+  return (
+    election !== null &&
+    first !== undefined &&
+    first.electionDate !== second?.electionDate &&
+    first.id === ballot.nextElectionId &&
+    first.id === selection.electionId &&
+    first.id === election.id &&
+    first.electionDate === election.electionDate &&
+    first.kind === election.kind &&
+    first.party === election.party &&
+    first.trackKinds.length === 1 &&
+    first.trackKinds[0] === selection.trackKind &&
+    election.tracks.length === 1 &&
+    election.tracks[0]?.track === selection.trackKind
+  );
+}
+
+/** Keep value and proof together, including a sourced zero or an unknown. */
 function trackOrOffice<T>(
   trackValue: T | null | undefined,
   trackMeta: FieldMeta | undefined,
-  office: Sourced<T>,
+  office: Sourced<T> | null,
 ): Sourced<T> {
   if (trackValue === null || trackValue === undefined) {
-    return office;
+    return office ?? { value: null, meta: null };
   }
   return { value: trackValue, meta: trackMeta ?? null };
 }
@@ -317,17 +353,22 @@ export function assembleRunPlan(
   const isGeneric = found === null;
   const template = found ?? genericRunPlanTemplate(office.state);
 
-  // 3. Act-on values: the track's, else the office's.
+  // 3. A missing track field stays unknown if the office headline could be from another route.
+  const headline = canUseOfficeHeadline(ctx) ? office : null;
   const signatures = trackOrOffice(
     track?.signatures,
     track?.fieldMeta.signatures,
-    office.signaturesRequired,
+    headline?.signaturesRequired ?? null,
   );
-  const fee = trackOrOffice(track?.feeCents, track?.fieldMeta.feeCents, office.filingFeeCents);
+  const fee = trackOrOffice(
+    track?.feeCents,
+    track?.fieldMeta.feeCents,
+    headline?.filingFeeCents ?? null,
+  );
   const whereToFile = trackOrOffice(
     track?.whereToFile,
     track?.fieldMeta.whereToFile,
-    office.whereToFile,
+    headline?.whereToFile ?? null,
   );
 
   // 4. Steps. The ballot-line step asks the runner to pick a line, so it is kept only where the

@@ -62,7 +62,7 @@ type MetaColumn =
   | 'where_to_file';
 
 function sameCitation(a: Citation, b: Citation): boolean {
-  return a.citation === b.citation && a.sourceUrl === b.sourceUrl;
+  return a.citation === b.citation && a.sourceUrl === b.sourceUrl && a.quote === b.quote;
 }
 
 /** PIPE-confidence over one computed value: its level, check time and proof. */
