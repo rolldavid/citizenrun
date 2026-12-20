@@ -1,3 +1,5 @@
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
@@ -13,6 +15,33 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Missouri Register, December 1, 2026, Appendices D and E, FY27.
+  [
+    'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
+  // Legislature is seated. Per diem and mileage are separate reimbursements.
+  [
+    'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
+    { from: '2026-11-03', through: '2028-12-31' },
+  ],
+  // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
+  // only at the start of the next Assembly term, including returning senators.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf',
+    { from: '2025-01-06', through: '2027-01-03', series: 'wi-legislature' },
+  ],
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf',
+    { from: '2027-01-04', through: '2028-12-31', series: 'wi-legislature' },
+  ],
+  // RCW 43.03.012(3): the commission's July 2027 column is still a proposal.
+  [
+    'https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  [OHIO_JUDICIAL_CHART, { from: '2026-01-01', through: '2029-12-31' }],
   // Texas 2026–27 General Appropriations Act, IV-36, Strategy A.1.1.
   [
     'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
@@ -59,6 +88,18 @@ export function payInForce(source: string | null | undefined, today: string): bo
     period === undefined ||
     (period.from <= today && (period.through === null || today <= period.through))
   );
+}
+
+/** A reused stage may still have last year's amount from a multi-year chart. */
+export function cachedPayInForce(
+  meta: { source_url: string | null; quote: string | null } | undefined,
+  today: string,
+  annual: number | null,
+): boolean {
+  if (meta?.source_url === OHIO_JUDICIAL_CHART) {
+    return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
+  }
+  return payInForce(meta?.source_url, today);
 }
 
 /**

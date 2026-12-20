@@ -1,0 +1,168 @@
+import { BJurisdictionSchema } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { DirectoryHolder } from '../../stages/local/state.ts';
+import {
+  directoryHolderOf,
+  mergeRosterHolders,
+  placeDirectoryRows,
+} from '../../stages/s09-local.ts';
+import { MD_MANUAL } from './md.ts';
+import { PA_DCED_OFFICIALS } from './pa.ts';
+import { directoryRow, holderName } from './types.ts';
+
+const day = '2026-12-20';
+const checkedAt = day + 'T12:00:00.000Z';
+const office = {
+  slug: 'fictional-office',
+  jurisdictionKey: 'census:194805',
+  officeTypeId: 'mayor',
+  seats: 1,
+  label: null,
+};
+const record = { title: 'Sample city Mayor', placeholder: false, partisan: true };
+const manual = 'https://msa.maryland.gov/msa/mdmanual/37mun/sample/html/sample.html';
+function sample(
+  state: 'PA' | 'MD' = 'MD',
+  party = state === 'MD' ? 'D' : 'Republican',
+): DirectoryHolder {
+  const md = state === 'MD';
+  const row = directoryHolderOf(
+    directoryRow({
+      directory: md ? MD_MANUAL.key : PA_DCED_OFFICIALS.key,
+      unit: { name: 'SAMPLE', kind: 'city', state, county: null },
+      officeTitle: md ? 'Mayor' : 'Mayor / Executive',
+      holder: holderName('Alex Example'),
+      party,
+      selection: md ? 'elected' : null,
+      termEnd: '2028',
+      asOf: md ? null : '2026-01-20',
+      sourceUrl: md ? manual : PA_DCED_OFFICIALS.url,
+      quote: md
+        ? 'Alex Example (' + party + '), Mayor, 2028'
+        : 'SAMPLE CITY, Cities, Mayor / Executive, Alex Example, ' + party + ', 2028',
+      readOn: day,
+    }),
+  );
+  if (!row) throw Error('Invalid sample');
+  return row;
+}
+function place(
+  rows: DirectoryHolder[],
+  options: {
+    state?: string;
+    today?: string;
+    at?: string;
+    result?: string;
+    rec?: typeof record;
+  } = {},
+) {
+  const state = options.state ?? 'MD';
+  const unit = BJurisdictionSchema.parse({
+    name: 'Sample city',
+    kind: 'city',
+    state,
+    source_key: office.jurisdictionKey,
+    census_id: '194805',
+    parent_key: null,
+    population: null,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {},
+  });
+  return placeDirectoryRows({
+    rows,
+    units: [unit],
+    offices: [office],
+    records: new Map([[office.slug, options.rec ?? record]]),
+    today: options.today ?? day,
+    checkedAt: options.at ?? checkedAt,
+    outcomes: Object.fromEntries(rows.map((row) => [row.directory, options.result ?? 'ok'])),
+  }).holdings;
+}
+
+describe('party of a local official in a serving roster', () => {
+  it('retains the exact citation on the new person, including earlier Maryland reads', () => {
+    const { roster_party, ...saved } = sample();
+    expect(roster_party).toBe('democratic');
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: place([saved]),
+      seats: new Map([[office.slug, 1]]),
+      derived: [],
+    });
+    expect(merged.people).toMatchObject([
+      {
+        party: 'democratic',
+        field_meta: { party: { source_url: manual, quote: saved.quote, checked_at: checkedAt } },
+      },
+    ]);
+    expect(place([sample('MD', 'R')])[0]?.rosterParty).toBe('republican');
+  });
+  it('requires a unique party marker directly after the exact member name', () => {
+    for (const row of [
+      sample('MD', 'I'),
+      { ...sample(), quote: 'Other Example (D), Mayor, 2028' },
+      { ...sample(), quote: 'Alex Example (D), Other Example (R)' },
+      { ...sample(), quote: 'Alex Example (D), Mayor, 2026' },
+      { ...sample(), quote: 'Alex Example (D), Mayor-elect, 2028' },
+      { ...sample(), roster_party: 'republican' as const },
+    ]) {
+      expect(place([row]).map((h) => h.rosterParty)).toEqual([undefined]);
+    }
+    for (const pair of [
+      [sample(), sample('MD', 'R')],
+      [sample('MD', 'R'), sample()],
+    ])
+      expect(place(pair).map((h) => h.rosterParty)).toEqual([undefined, undefined]);
+  });
+  it('withholds uncertain affiliations without removing a holder', () => {
+    const row = sample();
+    for (const options of [
+      { state: 'PA' },
+      { today: '2026-12-28' },
+      { at: '2026-12-21T00:00:00.000Z' },
+      { result: 'unknown' },
+      { rec: { ...record, partisan: false } },
+      { rec: { ...record, placeholder: true } },
+    ])
+      expect(place([row], options).map((h) => h.rosterParty)).toEqual([undefined]);
+    for (const change of [
+      { term_end: '2026' },
+      { term_end: null },
+      { term_end: '2027-13' },
+      { source_url: manual + '.invalid' },
+      { read_on: '2026-12-21' },
+      { directory: 'unverified' },
+    ])
+      expect(place([{ ...row, ...change }]).map((h) => h.rosterParty)).toEqual([undefined]);
+  });
+  it('checks both the dated DCED affiliation column and the row with the same unit and title', () => {
+    const pa = { state: 'PA' };
+    const row = sample('PA');
+    expect(place([row], pa)[0]?.rosterParty).toBe('republican');
+    expect(place([sample('PA', 'Democrat')], pa)[0]?.rosterParty).toBe('democratic');
+    const undated = { ...row };
+    delete undated.as_of;
+    const unlabelled = { ...row };
+    delete unlabelled.roster_party;
+    for (const changed of [
+      sample('PA', 'Other'),
+      undated,
+      unlabelled,
+      { ...row, quote: row.quote.replace('Cities', 'Counties') },
+      { ...row, quote: row.quote.replace('Republican', 'Democrat') },
+      { ...row, as_of: '2024-02-20' },
+      { ...row, as_of: '2026-12-21' },
+      { ...row, office_title: 'Appointed Mayor' },
+      { ...row, source_url: manual },
+    ]) {
+      expect(place([changed], pa).map((h) => h.rosterParty)).toEqual([undefined]);
+    }
+  });
+});

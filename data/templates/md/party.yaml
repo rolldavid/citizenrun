@@ -67,7 +67,12 @@ party_committee:
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
         quote: 'shall use the primary election to: (i) nominate its candidates for public office; and (ii) elect all members of the local central committees of the political party'
         citation: 'Md. Code, Election Law § 8-202(a)(1)'
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
+          quote: 'the party central committee for each county shall select the chairman of that county’s party central committee.'
+          citation: 'Md. Code, Election Law § 4-202(b)(1), Carroll County'
       pay: null
       pay_range: null
       benefits: null

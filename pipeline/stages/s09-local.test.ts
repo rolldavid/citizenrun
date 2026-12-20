@@ -1248,6 +1248,62 @@ describe('s09-local roster sources (B4)', () => {
       [R_COUNCIL(2), 'Sam Other', 'directory'],
     ]);
   });
+  it('a mixed batch recovers only the failed source without advancing other evidence clocks', async () => {
+    const bucket = createMemoryBucket();
+    await seedRosterInputs(bucket);
+    const calls: string[][] = [];
+    const main = DIRECTORY.directory;
+    const unavailable = 'wa-other';
+    const skipped = 'wa-stop';
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: (c, _state, skip) => {
+          const wanted = [main, unavailable, skipped].filter((k) => !skip?.has(k));
+          calls.push(wanted);
+          const reads: DirectoryRead[] = [];
+          if (wanted.includes(main)) reads.push(DIRECTORY);
+          if (wanted.includes(unavailable))
+            reads.push(
+              c.today === '2026-11-26'
+                ? { kind: 'fetch_error', directory: unavailable, url: R_DIRECTORY }
+                : { ...DIRECTORY, directory: unavailable, rows: [] },
+            );
+          if (wanted.includes(skipped))
+            reads.push({ kind: 'terms_refused', directory: skipped, sentence: 'Fixture policy' });
+          return Promise.resolve(reads);
+        },
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    for (const instant of [
+      R_READ_AT,
+      '2026-11-26T03:25:00.000Z',
+      '2026-11-26T04:30:00.000Z',
+      '2026-11-26T06:30:00.000Z',
+      '2026-11-27T03:17:00.000Z',
+      '2026-11-28T03:17:00.000Z',
+    ]) {
+      const { ctx } = await setup(instant, bucket);
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      const held = await rows(bucket, 'officeholders', BOfficeholderSchema);
+      expect(
+        held.find((h) => h.office_key === R_COUNCIL(4))?.field_meta['person']?.checked_at,
+      ).toBe(R_READ_AT);
+      const stored = await readRosterState(ctx, STATE, 'directories', StoredDirectoriesSchema);
+      expect(stored?.payload.rows.filter((row) => row.directory === main)).toHaveLength(3);
+      expect(stored?.payload.outcomes[skipped]).toBe('terms_refused');
+      expect((await readStageMeta(bucket, 's09-local', STATE))?.datasets[main]?.downloaded_on).toBe(
+        '2026-11-26',
+      );
+    }
+    expect(calls).toEqual([[main, unavailable, skipped], [unavailable], [unavailable]]);
+    const { ctx } = await setup('2026-12-03T03:17:00.000Z', bucket);
+    expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(calls.at(-1)).toEqual([main, skipped]);
+  });
   it('retries a transient directory batch on the next day, then restores normal freshness', async () => {
     const bucket = createMemoryBucket();
     await seedRosterInputs(bucket);

@@ -104,7 +104,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Only fetch states on the source schedule. Rebuild late findings from storage.
+      # Fetch on the source schedule. Rebuild roster changes and late findings from storage.
       - id: plan
         shell: bash
         run: pnpm -s run pipeline records-daily-plan | grep -E '^(states|build)=\[.*\]$' >> "$GITHUB_OUTPUT"

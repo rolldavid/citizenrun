@@ -316,9 +316,10 @@ function payColumns(
   if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today)) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
-  // A later term must have its own grounded quote, even if its predecessor was verified.
+  // A new term needs independent proof. An unpaid chamber also requires an
+  // explicit, verified statement: missing salary evidence cannot establish zero.
   const meta = citedMeta(out, path, pay);
-  if (next !== undefined && out.grounded[path]?.grounded !== true) {
+  if ((next !== undefined || pay.kind === 'none') && out.grounded[path]?.grounded !== true) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   const annual =

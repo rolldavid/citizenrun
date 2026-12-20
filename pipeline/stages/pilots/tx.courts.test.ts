@@ -303,6 +303,7 @@ describe('Texas courts family', () => {
             ? 20_500_000
             : 19_250_000;
       expect(office.pay_annual_cents, office.title).toBe(amount);
+      expect(office.field_meta['pay_annual_cents']?.rule_citation).toContain('state base only');
       expect(office.field_meta['pay_annual_cents']?.source_url).toBe(
         'https://www.txcourts.gov/media/1460947/judicial-salaries-effective-september-2025-updated-7-24-25.pdf',
       );

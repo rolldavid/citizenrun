@@ -357,6 +357,9 @@ export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 
 /** Every directory of the state: its rows, and how each read came out. */
 export const StoredDirectoriesSchema = z.strictObject({
+  // A partial run does not change the last attempted time of a skipped source.
+  attempted_at: z.record(z.string(), IsoInstantSchema).optional(),
+  retried_on: z.record(z.string(), IsoDateSchema).optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),

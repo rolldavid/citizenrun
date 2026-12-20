@@ -37,6 +37,12 @@ const NONE = { kind: 'none', amount_cents: 0, period: 'year' } as const;
 /** Every entry the record lists as written, with the figures its statute states. */
 const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string, Expected>>>> = {
   WA: {
+    'superior-court-judge': {
+      office_types: ['trial-judge'],
+      pay: { kind: 'salary', amount_cents: 24_463_100, period: 'year' },
+      pay_max: null,
+      citation: 'RCW 43.03.012(3)(d)',
+    },
     'school-director-compensation-maximum': {
       office_types: ['school-board'],
       pay: null,
@@ -300,6 +306,38 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
       { ...judge, template_key: 'multicounty-court-at-law-judge-1' },
     ])
       expect(rate(other, '2026-12-01')).toBeNull();
+  });
+
+  it('limits Washington judicial salaries to verified superior court places and the published period', async () => {
+    const file = (await files()).get('WA');
+    if (file === undefined) throw new Error('missing Washington schedules');
+    const statute = groundedRows(file, '2026-12-01T00:00:00.000Z');
+    function rate(template_key: string, date: string) {
+      return officePay({
+        office: {
+          source_key: 'fixture',
+          jurisdiction_key: 'state:WA',
+          jurisdiction_kind: 'state',
+          special_district_function: null,
+          unit_name: 'Washington',
+          population: null,
+          office_type_id: 'trial-judge',
+          template_key,
+          title: 'Judge',
+          placeholder: false,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: new Date(date),
+      }).columns.pay_annual_cents;
+    }
+    expect(rate('superior-court-spokane', '2026-06-30')).toBeNull();
+    expect(rate('superior-court-spokane', '2026-07-01')).toBe(24_463_100);
+    expect(rate('superior-court-benton-franklin', '2027-06-30')).toBe(24_463_100);
+    expect(rate('superior-court-spokane', '2027-07-01')).toBeNull();
+    expect(rate('district-court-judge', '2026-12-20')).toBeNull();
+    expect(rate('municipal-court-judge', '2026-12-20')).toBeNull();
   });
 
   it('the Texas water district limit leaves out units named as authorities', async () => {

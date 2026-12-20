@@ -5833,6 +5833,28 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ny-nyc-boe-results
+  kind: adapter
+  name: New York City certified contest recaps
+  publisher: Board of Elections in the City of New York
+  url: https://vote.nyc/page/election-results-summary-2025
+  terms_url: https://vote.nyc/page/election-results-summary-2025
+  terms_read_on: 2026-12-20
+  basis: 'The Board publishes official downloadable recaps. Its results page links no separate terms or licence. Use factual certified vote totals with a link to the city canvass.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  hosts: [vote.nyc]
+  results_host: true
+  state: NY
+  certified_label: 'We certify this statement to be correct'
+  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Certified city election canvass', every_days: 365 }
+
 - id: ny-sboe-results
   kind: adapter
   name: New York certified election results
@@ -7075,6 +7097,78 @@
   robots_checked_on: 2026-11-27
   ci_status: unknown
   notes: 'Serves the Board of County Commissioners page the Washington template cites.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-askted-board-members
+  kind: dataset
+  name: 'AskTED district board membership'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile2.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Select only the six district BOARD roles. Read the district and county codes, role, reported month and year, and only the names needed to validate independently documented boards. No contact columns. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
+- id: tx-askted-districts
+  kind: dataset
+  name: 'AskTED school and district data'
+  publisher: 'Texas Education Agency'
+  url: https://tealprod.tea.state.tx.us/Tea.AskTed.Web/Forms/DownloadFile.aspx
+  terms_url: https://tea.texas.gov/about-tea/welcome-and-overview/site-policies
+  terms_read_on: 2026-12-20
+  basis: 'The public AskTED forms offer CSV downloads for database use (https://tealprod.tea.state.tx.us/Tea.AskTed.Web/help/Questions_About_Using_the_Data.htm). TEA limits reuse of site material. Validation only pending clarification of republication rights.'
+  licence_spdx: null
+  attribution: 'Texas Education Agency, AskTED'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Public form read and Download File submission, streamed in memory. Use the independent district code, county, NCES district identifier and district website for cross-checks. Repeated campus records must agree. A reported website is a research lead only. No raw files or form fields retained.'
+  cadence: daily
+  schedule: { none: 'Unscheduled Texas district evidence review only. Publication disabled.' }
+  fetch_class: adapter
+  credit: false
+
+- id: tx-shallowater-isd-trustees
+  kind: crawl_host
+  name: 'Shallowater ISD Board elections'
+  publisher: 'Shallowater Independent School District'
+  url: https://shallowaterisd.net/326929_2
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Shallowater Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The page gives two different counts for May 2027. No number up next is assigned.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-whitney-isd-trustees
+  kind: crawl_host
+  name: 'Whitney ISD Board elections'
+  publisher: 'Whitney Independent School District'
+  url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public school district election rules. No terms link found in the published election material.'
+  licence_spdx: null
+  attribution: 'Whitney Independent School District'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Seven trustees elected at large by plurality in May. The annual split in the policy differs from the current term register. No number up next is assigned.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -12752,6 +12846,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: nm-legislative-council-amendments
+  kind: crawl_host
+  name: 'New Mexico Legislative Council Service, Constitutional Amendments 2026'
+  publisher: 'New Mexico Legislature'
+  url: https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf
+  hosts: [www.nmlegis.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative analysis, quoted with a link to the published bulletin.'
+  licence_spdx: null
+  attribution: 'New Mexico Legislative Council Service'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  notes: 'The analysis of Amendment 4 distinguishes per diem and mileage from salary and describes the 2029 transition. PDF read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: nm-sos-site
   kind: crawl_host
   name: 'New Mexico Secretary of State: election proclamations, candidate guides and forms'
@@ -13226,6 +13338,23 @@
   ci_status: unknown
   notes: "The council districts page the Idaho template cites for Boise's six council districts. robots.txt and terms page not read by this unit."
   hosts: [www.cityofboise.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-register-elected-salaries
+  kind: crawl_host
+  name: 'Missouri Register, December 1, 2026, FY27 compensation schedules'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-20
+  basis: 'Public salary schedules published in the Missouri Register under RSMo 476.405 and 105.005, quoted with a link to the issue.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State, Missouri Register'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MO
+  notes: 'Appendices D and E give rates by position for the fiscal year beginning July 1, 2026. The fetcher read the text layer of the published issue on 2026-12-20.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -13989,6 +14118,38 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: "Cited by the Indiana templates, in place of the Indiana Code whose host iga.in.gov serves a script shell: for the county officers' powers, /sboa/political-subdivisions/counties/sheriff, /sboa/political-subdivisions/counties/treasurer/, /sboa/WebReports/B38184.pdf, /sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf, /sboa/files/Rogers_Appropriations_2018.pdf and /dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf; for the township, city and town offices' powers and term starts, the township manual chapters (/sboa/files/TWPCH-02-2021.pdf, TWPCH-04-2021.pdf, TWPCH-05-2021.pdf, Township-Manual-Chapter-2.pdf, Township-Manual-Chapter-6.pdf) and two training decks (/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf, /sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf). robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
+  state: IN
+  link_only: true
+
+- id: in-democratic-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Democratic precinct committee rules'
+  publisher: 'Indiana Democratic Party'
+  url: https://indems.org/wp-content/uploads/2026/04/IDP-Rules-March-2026-1.pdf
+  terms_url: https://indems.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party resources page links its April 2026 rules. Other resources on this host showed an access challenge.'
+  licence_spdx: null
+  attribution: 'Indiana Democratic Party'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Rule 11(c) sets the election interval. Rule 11(m) preserves elected members after boundary changes. Do not request the host automatically.'
+  state: IN
+  link_only: true
+
+- id: in-republican-precinct-rules
+  kind: crawl_host
+  name: 'Indiana Republican precinct committee rules'
+  publisher: 'Indiana Republican State Committee'
+  url: https://indiana.gop/wp-content/uploads/sites/24/2026/08/6.20.26-Rules-of-the-Indiana-Republican-Party.pdf
+  terms_url: https://indiana.gop/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The party documents page links its June 2026 rules. The host challenged automated retrieval.'
+  licence_spdx: null
+  attribution: 'Indiana Republican State Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Rule 3-4(b) sets the regular elected term. Rule 3-1 requires registered voters and Rule 3-8 addresses boundary changes.'
   state: IN
   link_only: true
 
@@ -27386,6 +27547,23 @@
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid automated collection (D-331 rule 6).' }
 
+- id: wa-clallam-democratic-pcos
+  kind: crawl_host
+  name: '2026-2028 Precinct Committee Officers'
+  publisher: 'Clallam County Democrats'
+  url: https://www.clallamdems.org/current-pcos.html
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'The party publishes a public list of current precinct officers. No terms restricting automated collection were found. Read only office, precinct and holder facts.'
+  licence_spdx: null
+  attribution: 'Clallam County Democrats'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Check the public current-term roster weekly. Withhold duplicated and unmatched precincts, vacancies and ambiguous names. Do not assign an individual start date.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-mrsc-city-profiles
   kind: crawl_host
   name: 'Washington City and Town Profiles'
@@ -28322,6 +28500,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wi-compensation-plan
+  kind: crawl_host
+  name: 'Wisconsin Compensation Plan, Section B, rates for elected officials'
+  publisher: 'Wisconsin Department of Administration, Division of Personnel Management'
+  url: https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf
+  hosts: [dpm.wi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state compensation schedules, quoted with links to the published plans.'
+  licence_spdx: null
+  attribution: 'Wisconsin Division of Personnel Management'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Both PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: wi-state-agency-pages
   kind: crawl_host
   name: 'Wisconsin state agency pages'
@@ -29095,6 +29291,23 @@
   ci_status: unknown
   state: TX
   notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-kane-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons'
+  publisher: 'Kane County Clerk'
+  url: https://applications.kanecountyil.gov/ElectionWebsite/en-us/PartyInfo/PrecinctCommitteemen
+  terms_url: https://www2.kanecountyil.gov/Pages/webPolicy.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Read only the committee roles and current official names in the public directory. County policy prohibits unauthorized access, modification or use outside the intended purpose. Do not retain contact data.'
+  licence_spdx: null
+  attribution: 'Kane County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Require an explicit clerk listing. Check the same party and office against https://electionresults.kanecountyil.gov/2026-03-17/Contests/ and precinct code against https://electionresults.kanecountyil.gov/2026-11-03/Precincts/. No undated appointments or changed township code sets.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
