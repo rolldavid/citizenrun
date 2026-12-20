@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orRules } from '@citizenrun/rules/states/or';
 import {
   OR_COUNTY_CHARTER,
   OR_COUNTY_COMMISSION,
@@ -24,7 +25,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -410,5 +411,218 @@ describe('Oregon counties fragment', () => {
     const offices = [MARION, HARNEY, CROOK, MULTNOMAH].flatMap((key) => officesOf(run, key));
     expect(offices).toHaveLength(6 + 7 + 7 + 2);
     expect(offices.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
+  });
+});
+
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'or');
+const ORS = 'https://www.oregonlegislature.gov/bills_laws/ors/';
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Oregon statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: orRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no county entry ${key}`);
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The county governing body's powers (a board of commissioners, a county court, or a charter
+  // board): the comprehensive plan and zoning (ORS 215.050(1)), the request for a strategic
+  // investment exemption (285C.609(1)), the wage floors 653.017(3) leaves local governments, the
+  // jail's inspection (169.040(1)), public health policy (431.415(1)(a)), county road standards
+  // (368.036(1)), the budget and levy (294.456(1)(a)), county pay (204.116(1)) and the pool of the
+  // property value appeals board (309.067(1)(a)).
+  const GOVERNING_BODY: [string, number][] = [
+    ['zoning-land-use', 3],
+    ['tax-abatements', 2],
+    ['local-wage-labor-standards', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['assessment-appeals', 1],
+  ];
+
+  const CASES: [unit: string, title: string, key: string, powers: [string, number][]][] = [
+    [MARION, 'Marion County Board of Commissioners', 'board-of-commissioners', GOVERNING_BODY],
+    [HARNEY, 'Harney County Court, Commissioners', 'county-court-commissioners', GOVERNING_BODY],
+    [HARNEY, 'Harney County Judge', 'county-judge', GOVERNING_BODY],
+    [CROOK, 'Crook County Judge', 'county-judge-ballot-not-known', GOVERNING_BODY],
+    [MARION, 'Marion County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    [
+      MARION,
+      'Marion County Clerk',
+      'county-clerk',
+      [
+        ['election-administration', 3],
+        ['assessment-appeals', 1],
+      ],
+    ],
+    [MARION, 'Marion County Assessor', 'county-assessor', [['property-assessment', 3]]],
+    [MARION, 'Marion County Treasurer', 'county-treasurer', [['public-fund-investment', 2]]],
+    [MARION, 'Marion County District Attorney', 'district-attorney', [['charging-decisions', 3]]],
+    [
+      MULTNOMAH,
+      'Multnomah County District Attorney',
+      'district-attorney',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = entry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(mergedOffice(unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+      // Every power of this family cites the Oregon Revised Statutes on the Legislature's host.
+      for (const power of written.powers) {
+        expect(power.source_url.startsWith(ORS), `${key} ${power.power}`).toBe(true);
+      }
+    }
+    const sheriff = powersOf(mergedOffice(MARION, 'Marion County Sheriff').slug);
+    expect(sheriff.map((r) => [r.quote, r.source_url])).toEqual([
+      [
+        'The sheriff is the chief executive officer and conservator of the peace of the county. In the execution of the office of sheriff, it is the sheriff’s duty to: (1) Arrest and commit to prison all persons who break the peace, or attempt to break it, and all persons guilty of public offenses.',
+        `${ORS}ors206.html`,
+      ],
+    ]);
+    // The governing body's list is one list, quoted the same on each of its four entries.
+    const board = entry('board-of-commissioners').powers;
+    for (const key of [
+      'county-court-commissioners',
+      'county-judge',
+      'county-judge-ballot-not-known',
+    ]) {
+      expect(entry(key).powers, key).toEqual(board);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // ORS 455.040(1) makes the state building code uniform and bars a different county code, so the
+    // commission's building-code default is not carried; every other default is, with its quote.
+    const commission = powersOf(mergedOffice(MARION, 'Marion County Board of Commissioners').slug);
+    const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];
+    expect(commissionDefaults).toContain('building-energy-codes');
+    expect(commission.map((r) => r.power_id)).not.toContain('building-energy-codes');
+    expect(commission.map((r) => r.power_id).sort()).toEqual(
+      [
+        ...commissionDefaults.filter((power) => power !== 'building-energy-codes'),
+        'assessment-appeals',
+      ].sort(),
+    );
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // ORS 246.110 makes the Secretary of State the chief elections officer, so the clerk's
+    // statewide-rules default is not carried.
+    const clerk = powersOf(mergedOffice(MARION, 'Marion County Clerk').slug);
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    expect(clerk.map((r) => r.power_id).sort()).toEqual([
+      'assessment-appeals',
+      'election-administration',
+    ]);
+    // The county judge's type has no national default; its rows are the county court's.
+    expect(defaults.get('county-executive')).toBeUndefined();
+    expect(
+      powersOf(mergedOffice(HARNEY, 'Harney County Judge').slug)
+        .map((r) => [r.power_id, r.relevance, r.quote])
+        .sort(byPower),
+    ).toEqual(
+      powersOf(mergedOffice(HARNEY, 'Harney County Court, Commissioners').slug)
+        .map((r) => [r.power_id, r.relevance, r.quote])
+        .sort(byPower),
+    );
+    // A default the statute grants keeps its relevance where the quote gives the body the decision.
+    for (const [type, title] of [
+      ['sheriff', 'Marion County Sheriff'],
+      ['district-attorney', 'Marion County District Attorney'],
+      ['county-assessor', 'Marion County Assessor'],
+      ['county-treasurer', 'Marion County Treasurer'],
+    ] as const) {
+      expect(
+        powersOf(mergedOffice(MARION, title).slug).map((r) => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([...(defaults.get(type) ?? [])]);
+    }
+    // The charter or ordinance boards: no charter was read, so the entry writes no powers, and its
+    // placeholder office takes none (PIPE-expand step 2).
+    expect(entry('board-of-commissioners-local').powers).toEqual([]);
+    expect(
+      powersOf(mergedOffice(MULTNOMAH, 'Multnomah County Board of Commissioners').slug),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // ORS 204.020(1): the officers ORS 204.005 elects (commissioners, sheriff, clerk, assessor and
+    // treasurer) begin on the first Monday of January after the election.
+    const rule = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    for (const key of [
+      'board-of-commissioners',
+      'county-court-commissioners',
+      'sheriff',
+      'county-clerk',
+      'county-assessor',
+      'county-treasurer',
+    ]) {
+      const start = entry(key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe('ORS 204.020(1)');
+      expect(start?.source_url, key).toBe(`${ORS}ors204.html`);
+    }
+    // Or. Const. Art. II, § 14: every officer but the Governor elected at a general election
+    // assumes office on the first Monday in January after it (the county judge and the district
+    // attorney, whom ORS 204.005 does not elect).
+    for (const key of ['county-judge', 'county-judge-ballot-not-known', 'district-attorney']) {
+      const start = entry(key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe('Or. Const. Art. II, § 14');
+      expect(start?.source_url, key).toBe(
+        'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx',
+      );
+    }
+    // The charter or ordinance boards: their charters were not read, so no rule is written.
+    expect(entry('board-of-commissioners-local').term_start).toBeNull();
   });
 });
