@@ -3,6 +3,7 @@ import { filingWindowState } from '@citizenrun/shared';
 import type {
   FeedItem,
   FeedReasonView,
+  FilingWindowInput,
   LocalDeadline,
   OfficeSummary,
   TFunction,
@@ -11,7 +12,7 @@ import type { OfficeEntry, SuggestionEntry } from '@/lib/view-models/common.type
 import { runStateFor } from '@/lib/view-models/run-state';
 import type { SuggestedFollowsProps } from '@/ui/components/suggested-follows';
 import { deadlineDate } from '@/ui/present/present-deadline-block';
-import type { HomeToast } from '../view-models/home.types';
+import type { HomeData, HomeToast } from '../view-models/home.types';
 
 // A cached page can outlast the filing window in the office's time zone.
 export function feedFilingWindow(office: OfficeSummary, due: LocalDeadline, now: Date) {
@@ -24,6 +25,46 @@ export function feedFilingWindow(office: OfficeSummary, due: LocalDeadline, now:
     },
     now,
   );
+}
+
+/**
+ * Every filing window Home draws (the offices' deadlines, each reminder's election and the aside's
+ * ledger) in the zones the cards and Home count them in, once each, for the Home clock.
+ */
+export function homeFilingWindows(
+  items: HomeData['items'],
+  aside: HomeData['aside'],
+): FilingWindowInput[] {
+  const windows = new Map<string, FilingWindowInput>();
+  const add = (due: LocalDeadline | null, zones: (string | null)[], opensOn: string | null) => {
+    if (due === null) return;
+    for (const zone of zones) {
+      const window = { opensOn, closesOn: due.date, closesTime: due.time, zone };
+      windows.set(JSON.stringify(window), window);
+    }
+  };
+  const office = ({ filingDeadline: due, jurisdiction }: OfficeSummary) => {
+    add(due, [due?.timezone ?? null, due?.timezone ?? jurisdiction.timezone], null);
+  };
+  for (const entry of items) {
+    if (entry.kind === 'office') {
+      office(entry.office.office);
+      if ('office' in entry.item) office(entry.item.office);
+      if (entry.item.type === 'deadline') {
+        const { election } = entry.item;
+        const due = election.filingDeadline;
+        const zone = due?.timezone ?? null;
+        add(due, [zone, zone ?? entry.item.office.jurisdiction.timezone], election.filingOpens);
+        add(due, [zone ?? entry.item.office.jurisdiction.timezone], null);
+      }
+    } else if (entry.kind === 'carousel') {
+      for (const page of entry.offices) office(page.office);
+    }
+  }
+  if (aside !== null && typeof aside.deadlines !== 'string') {
+    for (const { office: listed } of aside.deadlines) office(listed);
+  }
+  return [...windows.values()];
 }
 
 export function currentOfficeEntry(entry: OfficeEntry, now: Date): OfficeEntry {

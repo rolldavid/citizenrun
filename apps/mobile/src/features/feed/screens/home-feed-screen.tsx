@@ -1,11 +1,12 @@
 import { officeSourceLines } from '@citizenrun/cards';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
-import { createRef, useMemo, useState, useEffect, useRef } from 'react';
+import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { useScreenFocused } from '@/lib/navigation';
+import { nextFilingChange } from '@/lib/filing-clock';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
@@ -25,9 +26,9 @@ import type { Row } from '../components/feed-items';
 import { HomeAside } from '../components/home-aside';
 import { HomeOverlays } from '../components/home-overlays';
 import { newSnapshotAction } from '../components/new-snapshot';
-import { presentHomeToast } from '../components/present-home';
+import { homeFilingWindows, presentHomeToast } from '../components/present-home';
 import { UploadRow } from '../components/upload-row';
-import type { HomeViewModel } from '../view-models/home.types';
+import type { HomeData, HomeViewModel } from '../view-models/home.types';
 import { useHomeViewModel } from '../view-models/use-home-view-model';
 const HOME_NAMESPACES = [
   'feed',
@@ -57,13 +58,14 @@ function sourceLabels(t: TFunction): { field: string; label: string }[] {
 type Sources = { office: OfficeSummary; open: boolean };
 function CardSources({
   sources,
+  now,
   onClose,
 }: {
   sources: Sources | null;
+  now: Date;
   onClose: () => void;
 }): JSX.Element {
   const { t, locale } = useHomeT();
-  const now = useNow();
   const office = sources?.office ?? null;
   const entries = useMemo<SourceEntry[]>(() => {
     if (office === null) {
@@ -90,11 +92,20 @@ function CardSources({
   );
 }
 
+// Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
+// minute or a midnight in a window's zone, without waiting for focus (L-filing-window-state).
+function useHomeNow(data: HomeData): Date {
+  const key = JSON.stringify(homeFilingWindows(data.items, data.aside));
+  const windows = useMemo(() => JSON.parse(key) as FilingWindowInput[], [key]);
+  const nextChange = useCallback((at: Date) => nextFilingChange(windows, at), [windows]);
+  return useNow(nextChange);
+}
+
 function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX.Element {
   const { data } = vm;
   const { t, locale } = useHomeT();
   const { breakpoint } = useBreakpoint();
-  const now = useNow();
+  const now = useHomeNow(data);
   const focused = useScreenFocused();
   const ctx = useMemo(() => ({ locale, now }), [locale, now]);
   const canvases = useFeedCanvases(data.items, t, ctx);
@@ -249,6 +260,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
       </View>
       <CardSources
         sources={sources}
+        now={now}
         onClose={() => {
           setSources((last) => (last ? { ...last, open: false } : null));
         }}
@@ -259,6 +271,7 @@ function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX
         offline={vm.stale}
         shareAnchor={shareAnchor}
         anchor={anchors.get(data.openMenuItemId ?? '') ?? fallback}
+        now={now}
         t={t}
       />
     </Screen>

@@ -3,7 +3,6 @@ import type { JSX, RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
-import { useNow } from '@/lib/now';
 import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { Link } from '@/ui/components/link';
@@ -55,6 +54,7 @@ export function HomeOverlays({
   anchor,
   shareAnchor,
   offline,
+  now,
   t,
 }: {
   data: HomeData;
@@ -62,10 +62,10 @@ export function HomeOverlays({
   anchor: RefObject<ViewInstance | null>;
   shareAnchor: RefObject<ViewInstance | null>;
   offline: boolean;
+  now: Date; // Home's clock, shared with the cards
   t: TFunction;
 }): JSX.Element {
   const { t: translate, i18n } = useTranslation(['feed', 'common'] as const);
-  const now = useNow();
   const { why, deletePost } = data;
   const explained = why && data.items.find(({ item }) => item.id === why.itemId);
   const sending = deletePost?.status === 'sending';

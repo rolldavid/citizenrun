@@ -178,6 +178,62 @@ it('closes a cached filing reminder, its explanation and Run at the sourced minu
   expect(sheet.getByText('Filing closed Fri, Nov 20.')).toBeTruthy();
 });
 
+it('closes the reminder, its explanation, the ledger and Run at the sourced minute while mounted', () => {
+  vi.useFakeTimers();
+  try {
+    // 16:59:59 in Chicago; the screen keeps focus and nothing supplies a new time.
+    vi.setSystemTime(new Date('2026-11-20T22:59:59Z'));
+    setViewport(1440, 900);
+    const row = homeItemDeadline.data.items[0];
+    if (row?.kind !== 'office' || row.item.type !== 'deadline') throw new Error('missing deadline');
+    const aside = homeExpandedAside.data.aside;
+    const listed = aside && typeof aside.deadlines !== 'string' ? aside.deadlines[0] : undefined;
+    if (!aside || !listed) throw new Error('missing deadlines');
+    const filingDeadline = { date: '2026-11-20', time: '17:00', timezone: 'America/Chicago' };
+    const summary = { ...row.office.office, filingDeadline };
+    const item = {
+      ...row.item,
+      office: { ...row.item.office, filingDeadline },
+      election: { ...row.item.election, filingDeadline },
+    };
+    const onRun = vi.fn();
+    const office = { ...row.office, office: summary, actions: { ...row.office.actions, onRun } };
+    const why = {
+      itemId: item.id,
+      reason: item.reason,
+      personalizeHref: '/settings/privacy',
+      onHide: vi.fn(),
+    };
+    renderWithProviders(
+      draw({
+        items: [{ ...row, item, office }],
+        why,
+        aside: { ...aside, deadlines: [{ ...listed, office: summary }] },
+      }),
+    );
+    const run = () => screen.getByTestId('feed.item-run');
+    const sheet = () => within(screen.getByTestId('feed.why-sheet'));
+    expect(run().getAttribute('aria-disabled')).not.toBe('true');
+    expect(sheet().queryByText('Filing closed Fri, Nov 20.')).toBeNull();
+    expect(screen.getByTestId('feed.aside-deadlines-live')).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    expect(screen.getByTestId('feed.item-box').getAttribute('aria-label')).toContain(
+      'Filing is closed.',
+    );
+    expect(screen.getByTestId('feed.item-closing').textContent).toBe('Filing closed Fri, Nov 20.');
+    expect(run().getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(run());
+    expect(onRun).not.toHaveBeenCalled();
+    expect(sheet().getByText('Filing closed Fri, Nov 20.')).toBeTruthy();
+    expect(screen.queryByTestId('feed.aside-deadlines-live')).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('keeps Run available through an untimed final day and a running plan reachable afterwards', () => {
   const row = homeFeed.data.items.find((entry) => entry.item.type === 'deadline');
   if (row?.kind !== 'office') throw new Error('missing deadline');
