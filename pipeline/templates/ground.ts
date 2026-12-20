@@ -6,7 +6,7 @@ import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
-import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -123,11 +123,18 @@ async function markText(
   group: readonly GroundItem[],
   text: string,
   checkedAt: string,
+  strict?: ReadonlySet<string>,
+  direct = false,
 ): Promise<void> {
   const sha = await storeText(ctx.bucket, text);
   const keys = textKeys(text);
   for (const { path, node } of group) {
-    marks[path] = isQuoteGrounded(node.quote, keys)
+    // For calendar rules preserve punctuation, decimal points and signs. A manual copy,
+    // a changed address or a carried template value cannot give a new check date.
+    const verified = strict?.has(path)
+      ? direct && keys.tight.includes(tightKey(node.quote))
+      : isQuoteGrounded(node.quote, keys);
+    marks[path] = verified
       ? { grounded: true, checked_at: checkedAt, text_sha256: sha, reason: 'grounded' }
       : { grounded: false, checked_at: checkedAt, text_sha256: sha, reason: 'not_found' };
   }
@@ -141,7 +148,11 @@ async function markText(
 export async function groundCited(
   ctx: RunContext,
   items: readonly GroundItem[],
-  opts: { readonly state: string | null; readonly previous: PreviousMarks | null },
+  opts: {
+    readonly state: string | null;
+    readonly previous: PreviousMarks | null;
+    readonly rulePaths?: ReadonlySet<string>;
+  },
 ): Promise<Record<string, GroundedMark>> {
   const byUrl = new Map<string, GroundItem[]>();
   for (const item of items) {
@@ -161,7 +172,7 @@ export async function groundCited(
     if (isHawaiiReport(url)) {
       const text = report?.get(url);
       if (text !== undefined) {
-        await markText(ctx, marks, group, text, HI_SAVED_AT);
+        await markText(ctx, marks, group, text, HI_SAVED_AT, opts.rulePaths);
       } else {
         // A changed or missing manual source must not carry forward a prior match.
         for (const { path } of group) {
@@ -170,6 +181,7 @@ export async function groundCited(
       }
       continue;
     }
+    const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     try {
       result = await ctx.fetcher.fetch({
@@ -177,6 +189,9 @@ export async function groundCited(
         // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
         class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
         method: 'GET',
+        ...(rulesOnly
+          ? { followRedirect: (next: string) => new URL(next).origin === new URL(url).origin }
+          : {}),
         ...(opts.state === null ? {} : { state: opts.state }),
       });
     } catch (error) {
@@ -218,7 +233,11 @@ export async function groundCited(
       }
     }
     if (page.kind === 'text') {
-      await markText(ctx, marks, group, page.text, checkedAt);
+      const direct =
+        result.kind === 'ok' &&
+        result.status === 200 &&
+        result.finalUrl.split('#')[0] === url.split('#')[0];
+      await markText(ctx, marks, group, page.text, checkedAt, opts.rulePaths, direct);
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {

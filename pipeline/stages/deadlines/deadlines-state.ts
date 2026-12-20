@@ -2,6 +2,8 @@
 // dates for one state. Reads no clock, environment, network or bucket.
 import type { OfficeRef, StateRules } from '@citizenrun/rules';
 import type { BElection, BFilingTrack } from '@citizenrun/shared';
+import { trackCheck } from '../../templates/rule-checks.ts';
+import type { RuleChecks } from '../../templates/rule-checks.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { OfficeRefUnscheduled, toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -22,6 +24,7 @@ export type DeadlinesInput = {
   readonly placeholders: ReadonlySet<string>;
   readonly rules: StateRules | null;
   readonly newestRetrievedOn: string | null;
+  readonly ruleChecks?: RuleChecks;
 };
 
 export type DeadlinesCheck = {
@@ -134,7 +137,9 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
       else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
       else municipal.municipal_confirmed += 1;
     }
-    tracks.push(...result.kept);
+    for (const track of result.kept) {
+      tracks.push(input.ruleChecks ? trackCheck(input.state, track, input.ruleChecks) : track);
+    }
     dropped.push(...result.implausible.map((item) => item.sourceKey));
     const certified = rules.certificationDate({
       office,

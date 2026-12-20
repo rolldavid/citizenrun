@@ -10,6 +10,7 @@ import { datasetEntry } from '../sources/dataset.ts';
 import { applyTemplateChecks, readTemplateChecks } from '../templates/checked.ts';
 import { citedNodes } from '../templates/cited.ts';
 import type { TemplateError } from '../templates/errors.ts';
+import { previousRules, ruleReceipts, RULE_CHECKS_FILE } from '../templates/rule-checks.ts';
 import { groundCited } from '../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../templates/ground.ts';
 import { TEMPLATE_FAMILIES } from '../templates/families.ts';
@@ -179,9 +180,20 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const nodes = citedNodes(template);
       const previous = await previousMarks(ctx, state);
       // PIPE-templates, re-grounding on change: the daily crawl's later re-checks (PIPE-confidence).
+      const probes = await previousRules(ctx, state, nodes);
+      const rulePaths = new Set(probes.map((p) => p.path));
+      const allMarks = await groundCited(ctx, [...nodes, ...probes], {
+        state,
+        previous,
+        rulePaths,
+      });
+      const templateMarks = Object.fromEntries(
+        Object.entries(allMarks).filter(([key]) => !rulePaths.has(key)),
+      );
+      const receipts = ruleReceipts(state, probes, allMarks, ctx.now);
       const { marks } = applyTemplateChecks(
         nodes,
-        await groundCited(ctx, nodes, { state, previous }),
+        templateMarks,
         await readTemplateChecks(ctx, state),
       );
       const output: TemplateOutput = TemplateOutputSchema.parse({
@@ -206,10 +218,24 @@ export function makeS03Templates(deps: S03Deps): StageModule {
         .sort((a, b) => byteOrder(a.path, b.path));
       const templateFile = await opts.out.writeRows(S03_FILES.template, [output]);
       const quotesFile = await opts.out.writeRows(S03_FILES.quotes, rows);
+      const files = [templateFile, quotesFile];
+      if (receipts.length) {
+        files.push(await opts.out.writeRows(RULE_CHECKS_FILE, receipts));
+        const valid = receipts.filter((r) => r.reason === 'grounded');
+        ctx.log.info('templates.calendar_checks', {
+          state,
+          citations: receipts.length,
+          grounded: valid.length,
+          pages: new Set(probes.map((p) => p.node.source_url)).size,
+          elections: valid.reduce((n, r) => n + r.elections, 0),
+          tracks: valid.reduce((n, r) => n + r.tracks, 0),
+          fields: valid.reduce((n, r) => n + r.fields, 0),
+        });
+      }
       const grounded = rows.filter((row) => row.reason === 'grounded').length;
       const carried = rows.filter((row) => row.reason === 'carried').length;
       return {
-        files: [templateFile, quotesFile],
+        files,
         checks: [
           { name: TEMPLATE_VALID, passed: true, detail: 'errors=0' },
           {

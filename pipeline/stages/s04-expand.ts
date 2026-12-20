@@ -28,6 +28,7 @@ import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
+import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
@@ -723,7 +724,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
       });
-      const final = derived.output;
+      const checks = await readRuleChecks(ctx, state);
+      const final = {
+        ...derived.output,
+        elections: derived.output.elections.map((e) => electionCheck(state, e, checks)),
+      };
       const conflicts = acceptedConflicts(final.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
