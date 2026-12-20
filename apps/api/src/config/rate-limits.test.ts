@@ -171,6 +171,7 @@ describe('rate-limit policies', () => {
       'messages.write': [
         { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
       ],
+      'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],
