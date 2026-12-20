@@ -35,6 +35,7 @@ import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
+import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { resolveCtGeneral } from './ct-map.ts';
@@ -312,6 +313,11 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  if (source?.id === 'ny-nyc-boe-results') {
+    return state === 'NY' && source.severalPerDate === true && source.resolver === 'inventory'
+      ? resolveNycRecap(tally, electionDate, sourceUrl, parse)
+      : null;
   }
   const county = resolveEnhancedCounty(
     state,

@@ -513,12 +513,19 @@ describe('the registered sources', () => {
     for (const state of [...CLARITY_COUNTY_STATES, ...ENHANCED_VOTING_STATES]) {
       expect(RESULTS_STATES).toContain(state);
     }
-    // Every county source stores one export per site of a date.
+    expect(STATE_RESULTS_SOURCES.NY?.map((s) => s.id)).toEqual([
+      'ny-sboe-results',
+      'ny-nyc-boe-results',
+    ]);
+    // County sources and city recaps store one export per site or contest of a date.
     for (const list of Object.values(STATE_RESULTS_SOURCES)) {
       for (const s of list) {
-        const county =
-          s.id === 'clarity-enr' || s.id === 'enhanced-voting' || s.id.endsWith('-county-results');
-        expect(s.severalPerDate === true, s.id).toBe(county);
+        const multiple =
+          s.id === 'ny-nyc-boe-results' ||
+          s.id === 'clarity-enr' ||
+          s.id === 'enhanced-voting' ||
+          s.id.endsWith('-county-results');
+        expect(s.severalPerDate === true, s.id).toBe(multiple);
       }
     }
   });

@@ -50,6 +50,7 @@ export type ResultsSourceId =
   | 'pa-dos-results'
   | 'clarity-enr'
   | 'ca-sos-results'
+  | 'ny-nyc-boe-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
   | 'ia-sos-results'
@@ -106,6 +107,8 @@ export interface StateResultsSource {
    * of a date is read. Absent: the newest download of a date is its one export.
    */
   readonly severalPerDate?: boolean;
+  /** For a known set of independent files, resume partial dates even after the due window. */
+  expectedExportUrls?(date: string): readonly string[];
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

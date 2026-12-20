@@ -5833,6 +5833,28 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ny-nyc-boe-results
+  kind: adapter
+  name: New York City certified contest recaps
+  publisher: Board of Elections in the City of New York
+  url: https://vote.nyc/page/election-results-summary-2025
+  terms_url: https://vote.nyc/page/election-results-summary-2025
+  terms_read_on: 2026-12-20
+  basis: 'The Board publishes official downloadable recaps. Its results page links no separate terms or licence. Use factual certified vote totals with a link to the city canvass.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  hosts: [vote.nyc]
+  results_host: true
+  state: NY
+  certified_label: 'We certify this statement to be correct'
+  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'Certified city election canvass', every_days: 365 }
+
 - id: ny-sboe-results
   kind: adapter
   name: New York certified election results
