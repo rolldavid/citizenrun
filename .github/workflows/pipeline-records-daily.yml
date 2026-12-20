@@ -175,12 +175,14 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -237,12 +239,14 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
           pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
       - id: published
         if: ${{ !cancelled() }}

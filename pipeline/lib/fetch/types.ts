@@ -20,6 +20,8 @@ export type FetchRequest = {
   readonly purpose?: string; // 'cache' (the default), 'snapshot:<source id>' or 'fec_raw:<committee id>': how a queued URL is finished by the local fetch (PIPE-host-registry)
   /** A redirect is followed only to a URL this accepts; otherwise the answer is `redirect_refused` and the target is never contacted. Every redirect is followed when absent. */
   readonly followRedirect?: (url: string) => boolean;
+  /** For stream calls only. Never queue the link or enter a browser path which caches its response. */
+  readonly transientStream?: true;
 };
 
 export type FetchResult =

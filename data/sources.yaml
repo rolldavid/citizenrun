@@ -7567,6 +7567,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: il-comptroller-local-officers
+  kind: crawl_host
+  name: 'Local government officers and annual financial reports'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://files.illinoiscomptroller.gov/LocGov/UnitData.csv
+  hosts: [files.illinoiscomptroller.gov, illinoiscomptroller.gov]
+  terms_url: https://illinoiscomptroller.gov/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The Comptroller offers the CSV for download and publishes the annual reports. Its terms disclaim accuracy and place no limit on reading those records.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'The latest annual financial and registration reports supply self-reported officer titles. Require a separate match in the fiscal year 2026 table in the Local Government Warehouse. Keep no addresses or contact details.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-comptroller
   kind: crawl_host
   name: 'Illinois Comptroller office page'
@@ -8153,6 +8171,38 @@
   mode_checked_on: 2026-12-10
   owner_item: oh-sos-elections-forms-page
   mirror: wayback
+
+- id: oh-hilliard-council
+  kind: crawl_host
+  name: 'Hilliard City Council and charter'
+  publisher: 'City of Hilliard'
+  url: https://hilliardohio.gov/
+  terms_url: https://hilliardohio.gov/privacy-usage-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Hilliard'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Seven at-large seats, overlapping terms and council selection of its president. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: oh-reynoldsburg-council
+  kind: crawl_host
+  name: 'Reynoldsburg City Council and charter'
+  publisher: 'City of Reynoldsburg'
+  url: https://www.reynoldsburg.gov/
+  terms_url: https://www.reynoldsburg.gov/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public municipal charter and council structure, quoted with links to the city.'
+  licence_spdx: null
+  attribution: 'City of Reynoldsburg'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'At-large members, four wards, council president and their election years. The fetcher read the council page and charter on 2026-12-20. The city publishes a privacy policy.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: oh-franklin-boe
   kind: crawl_host
@@ -13401,6 +13451,42 @@
   notes: 'Serves the charter sections of Buffalo, Rochester, Albany and Yonkers the New York template and rules module cite. robots.txt answered 200 on 2026-12-09: a User-agent * group allows / with a Content-Signal line (search=yes, ai-train=no, use=reference), and another disallows administrative and archive paths, which the cited section pages are not. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-nyc-ed-november-2026
+  kind: crawl_host
+  name: 'November 2026 election district reporting units'
+  publisher: 'Board of Elections in the City of New York'
+  url: https://vote.nyc/sites/default/files/pdf/election_results/2026/20261103General%20Election/00000500000Citywide%20Governor%20Lieutenant%20Governor%20Citywide%20EDLevel.csv
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'The Board publishes this citywide, district-level download on its Election Results Summary. No separate terms restricting reuse of the reporting district identifiers found.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'Reconcile the November 3 reporting units against the map index. Preserve combined districts. No candidates, results, seats or incumbency are inferred.'
+  cadence: on_publication
+  publication: { name: 'NYC general election returns', every_days: 365 }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nyc-dcp-ed-2026
+  kind: crawl_host
+  name: 'November 2026 election district map index'
+  publisher: 'New York City Department of City Planning'
+  url: https://data.cityofnewyork.us/resource/wwxk-38u4.json
+  terms_url: https://www.nyc.gov/opendata/get-started/FAQs
+  terms_read_on: 2026-12-20
+  basis: 'NYC Open Data permits unrestricted use. Read only the public election district codes, which combine Assembly and Election District numbers.'
+  licence_spdx: null
+  attribution: 'New York City Department of City Planning'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'The November 2 map edition is paired with the November 3 BOE reporting units. Hold new editions for geographic review.'
+  cadence: on_publication
+  publication: { name: 'NYC quarterly district maps', every_days: 92 }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ny-nyc-boe
   kind: crawl_host
@@ -25223,6 +25309,754 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ia-19001-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Adair County, Iowa'
+  publisher: 'Adair County, Iowa'
+  url: https://adaircounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adair County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19001-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Adair County, Iowa'
+  publisher: 'Adair County, Iowa'
+  url: https://adaircounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adair County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19003-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Adams County, Iowa'
+  publisher: 'Adams County, Iowa'
+  url: https://adamscounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adams County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19003-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Adams County, Iowa'
+  publisher: 'Adams County, Iowa'
+  url: https://adamscounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adams County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19005-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Allamakee County, Iowa'
+  publisher: 'Allamakee County, Iowa'
+  url: https://allamakeecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Allamakee County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19005-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Allamakee County, Iowa'
+  publisher: 'Allamakee County, Iowa'
+  url: https://allamakeecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Allamakee County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19013-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Black Hawk County, Iowa'
+  publisher: 'Black Hawk County, Iowa'
+  url: https://blackhawkcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Black Hawk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19013-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Black Hawk County, Iowa'
+  publisher: 'Black Hawk County, Iowa'
+  url: https://blackhawkcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Black Hawk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19015-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Boone County, Iowa'
+  publisher: 'Boone County, Iowa'
+  url: https://boonecounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Boone County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19015-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Boone County, Iowa'
+  publisher: 'Boone County, Iowa'
+  url: https://boonecounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Boone County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19017-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Bremer County, Iowa'
+  publisher: 'Bremer County, Iowa'
+  url: https://bremercountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Bremer County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19017-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Bremer County, Iowa'
+  publisher: 'Bremer County, Iowa'
+  url: https://bremercountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Bremer County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19021-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Buena Vista County, Iowa'
+  publisher: 'Buena Vista County, Iowa'
+  url: https://bvcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Buena Vista County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19021-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Buena Vista County, Iowa'
+  publisher: 'Buena Vista County, Iowa'
+  url: https://bvcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Buena Vista County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19031-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Cedar County, Iowa'
+  publisher: 'Cedar County, Iowa'
+  url: https://elections.cedarcounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cedar County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19031-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Cedar County, Iowa'
+  publisher: 'Cedar County, Iowa'
+  url: https://elections.cedarcounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cedar County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19037-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Chickasaw County, Iowa'
+  publisher: 'Chickasaw County, Iowa'
+  url: https://chickasawcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19037-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Chickasaw County, Iowa'
+  publisher: 'Chickasaw County, Iowa'
+  url: https://chickasawcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19055-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Delaware County, Iowa'
+  publisher: 'Delaware County, Iowa'
+  url: https://delawarecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Delaware County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19055-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Delaware County, Iowa'
+  publisher: 'Delaware County, Iowa'
+  url: https://delawarecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Delaware County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19057-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Des Moines County, Iowa'
+  publisher: 'Des Moines County, Iowa'
+  url: https://dmcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19057-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Des Moines County, Iowa'
+  publisher: 'Des Moines County, Iowa'
+  url: https://dmcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19095-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Iowa County, Iowa'
+  publisher: 'Iowa County, Iowa'
+  url: https://iowacounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Iowa County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19095-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Iowa County, Iowa'
+  publisher: 'Iowa County, Iowa'
+  url: https://iowacounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Iowa County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19097-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Jackson County, Iowa'
+  publisher: 'Jackson County, Iowa'
+  url: https://jacksoncounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jackson County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19097-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Jackson County, Iowa'
+  publisher: 'Jackson County, Iowa'
+  url: https://jacksoncounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jackson County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19099-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Jasper County, Iowa'
+  publisher: 'Jasper County, Iowa'
+  url: https://jaspercountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jasper County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19099-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Jasper County, Iowa'
+  publisher: 'Jasper County, Iowa'
+  url: https://jaspercountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jasper County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19107-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Keokuk County, Iowa'
+  publisher: 'Keokuk County, Iowa'
+  url: https://keokukcounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19107-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Keokuk County, Iowa'
+  publisher: 'Keokuk County, Iowa'
+  url: https://keokukcounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19117-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Lucas County, Iowa'
+  publisher: 'Lucas County, Iowa'
+  url: https://lucascountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lucas County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19117-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Lucas County, Iowa'
+  publisher: 'Lucas County, Iowa'
+  url: https://lucascountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lucas County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19119-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Lyon County, Iowa'
+  publisher: 'Lyon County, Iowa'
+  url: https://lyoncounty.iowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lyon County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19119-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Lyon County, Iowa'
+  publisher: 'Lyon County, Iowa'
+  url: https://lyoncounty.iowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lyon County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19131-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Mitchell County, Iowa'
+  publisher: 'Mitchell County, Iowa'
+  url: https://mitchellcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19131-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Mitchell County, Iowa'
+  publisher: 'Mitchell County, Iowa'
+  url: https://mitchellcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19157-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Poweshiek County, Iowa'
+  publisher: 'Poweshiek County, Iowa'
+  url: https://poweshiekcounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Poweshiek County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19157-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Poweshiek County, Iowa'
+  publisher: 'Poweshiek County, Iowa'
+  url: https://poweshiekcounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Poweshiek County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19159-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Ringgold County, Iowa'
+  publisher: 'Ringgold County, Iowa'
+  url: https://ringgoldcountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Ringgold County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19159-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Ringgold County, Iowa'
+  publisher: 'Ringgold County, Iowa'
+  url: https://ringgoldcountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Ringgold County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19179-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Wapello County, Iowa'
+  publisher: 'Wapello County, Iowa'
+  url: https://wapellocounty.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wapello County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19179-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Wapello County, Iowa'
+  publisher: 'Wapello County, Iowa'
+  url: https://wapellocounty.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wapello County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19185-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Wayne County, Iowa'
+  publisher: 'Wayne County, Iowa'
+  url: https://waynecountyelections.iowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19185-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Wayne County, Iowa'
+  publisher: 'Wayne County, Iowa'
+  url: https://waynecountyelections.iowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-black-hawk-county-elections
   kind: crawl_host
   name: 'Black Hawk County elections'
@@ -26483,6 +27317,57 @@
   fetch_class: adapter
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
+
+- id: mn-27097-townships
+  kind: crawl_host
+  name: 'Morrison County 2026 township officers'
+  publisher: 'Morrison County, Minnesota'
+  url: https://www.morrisoncountymn.gov/DocumentCenter/View/1146/2026-Elected-Officials
+  terms_url: https://www.morrisoncountymn.gov/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The published site policy does not restrict reading these public facts. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Morrison County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27099-townships
+  kind: crawl_host
+  name: 'Mower County 2026 township officers'
+  publisher: 'Mower County, Minnesota'
+  url: https://www.co.mower.mn.us/DocumentCenter/View/4434/Township-Officials-2026
+  terms_url: https://www.co.mower.mn.us/privacy
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The published site policy does not restrict reading these public facts. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Mower County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27149-townships
+  kind: crawl_host
+  name: 'Stevens County 2026 township officers'
+  publisher: 'Stevens County, Minnesota'
+  url: https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of township officers. No linked terms of use found. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Stevens County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mn-sos-county-governments
   kind: crawl_host
@@ -28210,6 +29095,23 @@
   ci_status: unknown
   state: TX
   notes: 'County chair roster, including replacements. Keep only the county and name. Omit contacts and disputed listings. The directory gives no election result or term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-sangamon-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons (Term 2026-2028)'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/precinct-committeeperson
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-20
+  basis: 'The county expressly links both public committee reports and its maps. Terms limit use to intended routes without overburdening the site. The communication services restrictions apply to interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Check the current-term reports and precinct map index weekly. Omit contacts and temporary download links. Withhold changed townships and never infer a start date from an election.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

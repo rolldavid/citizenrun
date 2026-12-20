@@ -16,6 +16,7 @@ const METHOD = { label: 'How this is counted', href: '/how-we-count#money' };
 function partsOf(state: string): FundingSectionProps['partTestIDs'] {
   return {
     method: `gallery.funding-section-${state}-method-link`,
+    scope: `gallery.funding-section-${state}-scope`,
     period: `gallery.funding-section-${state}-period`,
     notShown: `gallery.funding-section-${state}-not-shown`,
     footer: `gallery.funding-section-${state}-footer`,
@@ -35,6 +36,10 @@ function periodOf(state: string, period: FundingPeriodProps): FundingPeriodProps
     })),
     groups: period.groups.map((group) => ({
       ...group,
+      siteLink:
+        group.siteLink === null
+          ? null
+          : { ...group.siteLink, testID: renamed(group.siteLink.testID) },
       rows: group.rows.map((row) => ({ ...row, testID: renamed(row.testID) })),
       partTestIDs: {
         showAll: renamed(group.partTestIDs.showAll),
@@ -50,9 +55,39 @@ function periodOf(state: string, period: FundingPeriodProps): FundingPeriodProps
   };
 }
 
+function scoped(state: string, option: { value: string; label: string }, periodLoading = false) {
+  return {
+    title: 'Funding',
+    method: METHOD,
+    scope: {
+      label: 'Funding',
+      options: [{ value: 'federal', label: 'Federal' }, option],
+      value: option.value,
+      onChange: press,
+    },
+    periodLoading,
+    coverageLine: null,
+    seatLine: null,
+    periods: [{ cycle: 2026, label: '2025-26' }],
+    periodsLabel: 'Funding',
+    selectedCycle: 2026,
+    onSelectCycle: press,
+    period: periodOf(state, PERIODS.stateScope),
+    notShown: null,
+    footer: LIMITS,
+    newerLines: null,
+    partTestIDs: partsOf(state),
+    headingLevel: 2,
+    testID: `gallery.funding-section-${state}`,
+  } satisfies FundingSectionProps;
+}
+
+const WASHINGTON = { value: 'WA', label: 'Washington' };
+
 export const STATES = {
   // A senator: the seat line, two periods side by side, and a line for rows that are not shown.
   covered: {
+    periodLoading: false,
     title: 'Funding',
     method: METHOD,
     coverageLine: null,
@@ -77,6 +112,7 @@ export const STATES = {
   },
   // No covered period: the one line and the footer, and nothing between them.
   notCovered: {
+    periodLoading: false,
     title: 'Funding',
     method: METHOD,
     coverageLine: 'Funding for this office is not covered yet.',
@@ -95,6 +131,7 @@ export const STATES = {
   },
   // One period: no control. A line was left out, so the footer carries its note.
   onePeriod: {
+    periodLoading: false,
     title: 'Funding',
     method: METHOD,
     coverageLine: null,
@@ -113,6 +150,7 @@ export const STATES = {
   },
   // Five periods: the control is a list. The newest is not yet the one shown first.
   manyPeriods: {
+    periodLoading: false,
     title: 'Funding',
     method: METHOD,
     coverageLine: null,
@@ -135,6 +173,9 @@ export const STATES = {
     headingLevel: 2,
     testID: 'gallery.funding-section-many-periods',
   },
+  scoped: scoped('scoped', WASHINGTON),
+  scopeSelect: scoped('scope-select', { value: 'DC', label: 'District of Columbia' }),
+  scopeSwitching: scoped('scope-switching', WASHINGTON, true),
 } satisfies Readonly<Record<string, FundingSectionProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

@@ -1,0 +1,197 @@
+import { describe, expect, it } from 'vitest';
+import { holderSignals, flag, signals } from './holder-signals.ts';
+import type { HolderSignals, Signal } from './holder-signals.ts';
+
+const day = '2026-12-20';
+const person = { source_key: 'fixture:a', website: null, party: null, photo: null };
+const seat = {
+  person_key: person.source_key,
+  office_key: 'fixture-council',
+  since: '2026-01-01',
+  until: null,
+};
+const chamber = {
+  person_key: seat.person_key,
+  office_key: seat.office_key,
+  first_day: '2025-01-01',
+  last_day: null,
+  is_current: true,
+  body_key: 'ky-house',
+};
+const motion = {
+  source_key: 'fixture:one',
+  vote_date: '2026-03-11',
+  body_key: chamber.body_key,
+  measure_key: 'bill',
+  version_key: 'bill@a',
+  not_counted_reason: null,
+};
+const issue = {
+  measure_key: 'bill',
+  version_key: 'bill@a',
+  issue_id: 'economy',
+  method: 'two_pass' as const,
+  status: 'tagged' as const,
+  audited_on: null,
+};
+const yes = {
+  roll_call_key: motion.source_key,
+  person_key: seat.person_key,
+  option: 'yes' as const,
+};
+const proof = { source_url: 'https://state.example.test/roll', checked_at: '2026-12-01T12:00:00Z' };
+const current = { ...seat, field_meta: { person: proof } };
+const has = (data: HolderSignals, name: Signal, office = seat.office_key) =>
+  Boolean((data.rows().find((r) => r.office === office)?.hits ?? 0) & flag(name));
+function body() {
+  const data = holderSignals(day);
+  data.holder(current, 'KY');
+  data.person(person);
+  data.member(chamber);
+  return data;
+}
+describe('current assignment evidence', () => {
+  it('keeps identifiers out of reports, deduplicates overlapping terms and preserves known false and zero values', () => {
+    expect(signals.length).toBeLessThan(31);
+    const data = holderSignals(day);
+    data.holder(
+      {
+        ...current,
+        term_limited: false,
+        not_running: false,
+        seat_up_next: false,
+        cash_on_hand_cents: 0,
+        cash_as_of: day,
+        cash_source_url: proof.source_url,
+      },
+      'KY',
+    );
+    data.holder(current, 'KY');
+    data.holder({ ...seat, office_key: 'later', since: '2027-01-01' }, 'KY');
+    data.holder({ ...seat, office_key: 'former', until: '2026-12-19' }, 'KY');
+    expect(() => data.rows()).toThrow('Unresolved assigned person');
+    data.person(person);
+    expect(() => {
+      data.person(person);
+    }).toThrow('Duplicate');
+    expect(data.rows()).toHaveLength(1);
+    for (const f of [
+      'currentProof',
+      'recentSource',
+      'termLimited',
+      'seatUpNext',
+      'notRunning',
+      'citedCash',
+      'startDate',
+    ] as const)
+      expect(has(data, f)).toBe(true);
+    expect(JSON.stringify(data.rows())).not.toContain(person.source_key);
+    expect(JSON.stringify(data.rows())).not.toContain('https://');
+  });
+  it('keeps expired incumbencies visible without using a future or inferred citation', () => {
+    for (const row of [
+      { ...current, term_end: '2026-12-19' },
+      { ...seat, field_meta: { person: { ...proof, derived: { rule: 'result_winner' } } } },
+      { ...seat, field_meta: { person: { ...proof, checked_at: '2027-01-01' } } },
+    ]) {
+      const data = holderSignals(day);
+      data.holder(row, 'KY');
+      data.person(person);
+      expect(data.rows()).toHaveLength(1);
+      expect(has(data, 'currentProof')).toBe(false);
+      expect(has(data, 'recentSource')).toBe(false);
+    }
+  });
+  it('selects the exact current office, body, term, measure and version without sharing votes between roles', () => {
+    const data = holderSignals(day);
+    data.holder(current, 'KY');
+    data.holder({ ...current, office_key: 'fixture-school' }, 'KY');
+    data.person({ ...person, website: proof.source_url });
+    data.member(chamber);
+    data.label({ ...issue, version_key: 'bill@old', status: 'audited', audited_on: day });
+    data.label(issue);
+    data.call({ ...motion, vote_date: '2025-12-31', source_key: 'past' });
+    data.call({ ...motion, vote_date: '2026-12-21', source_key: 'future' });
+    data.call({ ...motion, source_key: 'wrong', body_key: 'ky-senate' });
+    for (const id of ['past', 'future', 'wrong']) data.vote({ ...yes, roll_call_key: id });
+    expect(has(data, 'voteLinked')).toBe(false);
+    data.call(motion);
+    data.vote(yes);
+    expect(has(data, 'voteLinked')).toBe(true);
+    expect(has(data, 'issueLinked')).toBe(true);
+    expect(has(data, 'reviewedIssue')).toBe(false);
+    expect(has(data, 'voteLinked', 'fixture-school')).toBe(false);
+    expect(has(data, 'website', 'fixture-school')).toBe(true);
+    expect(() => {
+      data.member({ ...chamber, office_key: 'fixture-school' });
+    }).toThrow('Ambiguous');
+    expect(() => {
+      data.vote(yes);
+    }).toThrow('Duplicate');
+    expect(() => {
+      data.call(motion);
+    }).toThrow('Duplicate');
+  });
+  it('requires a nonempty current-term denominator, and distinguishes a member record from a position', () => {
+    const data = body();
+    expect(has(data, 'publishedCalls95')).toBe(false);
+    data.label({ ...issue, status: 'audited', audited_on: day });
+    for (let i = 0; i < 20; i++) {
+      const k = 'roll-' + String(i);
+      data.call({ ...motion, source_key: k });
+      if (i < 18) data.vote({ ...yes, roll_call_key: k, option: 'absent' });
+    }
+    expect(has(data, 'publishedCalls95')).toBe(false);
+    expect(has(data, 'voteLinked')).toBe(true);
+    expect(has(data, 'yesNo')).toBe(false);
+    expect(has(data, 'reviewedIssue')).toBe(false);
+    data.vote({ ...yes, roll_call_key: 'roll-18' });
+    expect(has(data, 'reviewedIssue')).toBe(true);
+    expect(has(data, 'publishedCalls95')).toBe(true);
+    expect(data.rows()[0]).toMatchObject({ linked: 19, expected: 20 });
+  });
+  it('withholds conflicting term histories and never treats undated service as complete', () => {
+    const d = holderSignals(day);
+    d.holder({ ...seat, since: null }, 'KY');
+    d.person(person);
+    d.member(chamber);
+    d.call(motion);
+    d.vote(yes);
+    expect(has(d, 'publishedCalls95')).toBe(false);
+    const other = holderSignals(day);
+    other.holder(current, 'KY');
+    other.holder({ ...current, since: '2026-09-01' }, 'KY');
+    other.person(person);
+    other.member(chamber);
+    expect(has(other, 'memberLink')).toBe(false);
+    expect(has(other, 'startDate')).toBe(false);
+  });
+  it('accepts only successful financing windows tied to a matching officeholder and jurisdiction', () => {
+    const data = body();
+    const cycle = {
+      office_key: seat.office_key,
+      person_key: seat.person_key,
+      role: 'officeholder',
+      scope: 'KY',
+      cycle: 2026,
+      window_from: '2026-01-01',
+      window_to: '2026-12-31',
+      checked_at: proof.checked_at,
+      through: '2026-12-01',
+      coverage: 'covered',
+      linked_committees: [],
+      total_receipts_cents: 0,
+      type_breakdown: null,
+    } satisfies Parameters<HolderSignals['money']>[0];
+    data.money({ ...cycle, role: 'candidate' });
+    data.money({ ...cycle, window_to: '2026-11-29' });
+    data.money({ ...cycle, scope: 'federal' });
+    data.money({ ...cycle, coverage: 'window_gap' });
+    data.money({ ...cycle, office_key: 'fixture-other' });
+    expect(has(data, 'fundingCycle')).toBe(false);
+    data.money(cycle);
+    expect(has(data, 'fundingCycle')).toBe(true);
+    expect(has(data, 'reportedReceipts')).toBe(true);
+    expect(has(data, 'financingMix')).toBe(false);
+  });
+});

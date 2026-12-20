@@ -1,14 +1,17 @@
 import { createI18n } from '@citizenrun/shared';
 import type { PersonMoney } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
+import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { renderHookWithClient } from '@/test/render-hook';
 import { Text } from '@/ui/components/text';
 
 import * as fixtures from '../view-models/funding-section.fixtures';
@@ -17,6 +20,7 @@ import {
   COMMITTEE_A,
   COMMITTEE_B,
   COMMITTEE_C,
+  FIXTURE_LEE,
   FIXTURE_PERSON,
   directRow,
   moneyGroup,
@@ -24,6 +28,7 @@ import {
   personMoney,
   sectionReady,
 } from '../view-models/money-fixture-builders';
+import { useFundingSection } from '../view-models/use-funding-section';
 
 import { FundingSectionBlock, FundingSectionScreenView } from './funding-section-screen';
 
@@ -46,6 +51,14 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 const FIXTURES: Readonly<Record<string, FundingSectionModel>> = fixtures;
+const SCOPE_FIXTURES = [
+  'fundingState',
+  'fundingStateAsFiled',
+  'fundingStateAsFiledNoSummary',
+  'fundingBundled',
+  'fundingPlatformTotal',
+] as const;
+
 const NOW = new Date('2026-11-02T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
 const SMALL = [360, 740] as const;
@@ -95,6 +108,7 @@ function settle(): void {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -180,7 +194,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(33);
+    expect(Object.keys(FIXTURES)).toHaveLength(38);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -204,10 +218,12 @@ describe('FundingSectionScreenView', () => {
         for (const control of [
           ...screen.queryAllByRole('button'),
           ...screen.queryAllByRole('link'),
+          ...screen.queryAllByRole('radio'),
+          ...screen.queryAllByRole('combobox'),
         ]) {
           expect(nameOf(control), name).not.toBe('');
           expect(control.getAttribute('data-testid') ?? '', `${name}: ${nameOf(control)}`).toMatch(
-            /^[a-z0-9-]+\.[a-z0-9-]+$/u,
+            /^(?:[a-z0-9-]+\.[a-z0-9-]+|funding\.scope-WA)$/u,
           );
         }
         if (vm?.status === 'ready') {
@@ -222,6 +238,406 @@ describe('FundingSectionScreenView', () => {
     }
     setViewport(...COMPACT);
     expect(errors).not.toHaveBeenCalled();
+  });
+
+  it('renders every new fixture', () => {
+    for (const name of SCOPE_FIXTURES) {
+      draw(FIXTURES[name] ?? null);
+      const section = screen.getByTestId(SECTION);
+      expect(within(section).getByTestId('funding.section-period'), name).toBeTruthy();
+      expect(within(section).getByTestId('funding.footer').textContent, name).not.toBe('');
+    }
+  });
+
+  it('a Washington section', () => {
+    draw(fixtures.fundingState);
+    const scope = screen.getByTestId('funding.scope');
+    expect(within(scope).getAllByRole('radio')).toHaveLength(2);
+    expect(within(scope).getByRole('radio', { name: 'Washington', checked: true })).toBe(
+      screen.getByTestId('funding.scope-WA'),
+    );
+    expect(within(scope).getByRole('radio', { name: 'Federal', checked: false })).toBe(
+      screen.getByTestId('funding.scope-federal'),
+    );
+    const period = screen.getByTestId('funding.section-period');
+    expect(words(period)[0]?.textContent).toContain(
+      '$184,500 in contributions to the Fixture Disclosure Commission',
+    );
+    expect(screen.queryByTestId('funding.raised')).toBeNull();
+    expect(screen.queryByTestId('funding.group-others')).toBeNull();
+    expect(period.textContent).not.toContain('Totals for this state are shown as filed.');
+    expect(period.textContent).not.toContain('Matched to this person');
+    const state = screen.getByTestId('funding.group-state');
+    const rows = within(state).getAllByRole('listitem');
+    expect(rows.map((row) => words(row)[0]?.textContent)).toEqual([
+      'Fixture Builders Association $12,500 (6 contributions)',
+      'Fixture Growers Council $8,000 (5 contributions)',
+      'Fixture Nurses Union $15,000 (9 contributions)',
+      'Fixture Utility Company $5,500 (5 contributions)',
+      expect.stringContaining(
+        'Fixture Voters Alliance reported spending $25,000 supporting Dana Fixture',
+      ),
+    ]);
+    const link = within(state).getByTestId('funding.state-see-all');
+    expect(link.textContent).toContain('disclosure.example.org');
+    expect(link.getAttribute('href')).toBe('https://disclosure.example.org/search');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer nofollow');
+    fireEvent.click(screen.getByTestId('funding.group-state-row-0-receipt'));
+    const detail = screen.getByTestId(DETAIL);
+    expect(detail.textContent).toContain(
+      'The report as filed with the Fixture Disclosure Commission.',
+    );
+    expect(detail.textContent).toContain('disclosure.example.org');
+  });
+
+  it.each([
+    ['a Louisiana section', 'fundingStateAsFiled'],
+    ['a Louisiana section with no summary', 'fundingStateAsFiledNoSummary'],
+  ] as const)('%s', (_title, name) => {
+    draw(FIXTURES[name] ?? null);
+    const summary = name === 'fundingStateAsFiled';
+    expect(screen.queryByTestId('funding.scope')).toBeNull();
+    const period = screen.getByTestId('funding.section-period');
+    const lines = words(period);
+    expect(lines[summary ? 1 : 0]?.textContent).toBe('Totals for this state are shown as filed.');
+    expect(period.textContent.includes('$98,700 in contributions')).toBe(summary);
+    if (summary) expect(lines[0]?.textContent).toContain('$98,700 in contributions');
+    else expect(period.textContent).not.toContain('by the categories the campaign filed');
+    const rows = within(screen.getByTestId('funding.group-state')).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      expect(words(row).at(-2)?.textContent).toBe(
+        'Matched to this person by name, office and district.',
+      );
+      expect(words(row).at(-1)?.textContent).toContain('Filings');
+    }
+    const site = screen.getByTestId('funding.state-see-all');
+    expect(site.textContent).toContain('ethics.example.org');
+    expect(site.getAttribute('href')).toBe('https://ethics.example.org/search');
+  });
+
+  it('a platform total', () => {
+    draw(fixtures.fundingPlatformTotal);
+    const period = screen.getByTestId('funding.section-period');
+    const total = within(period).getByText(/Fixture Pay Platform/u);
+    expect(total.textContent).toBe(
+      "Donors' contributions passed on through Fixture Pay Platform, a payment platform, as the campaign reported them: $48,150 in 2025-26.",
+    );
+    const individuals = within(period).getByText(/^Individuals gave .*in itemized contributions/u);
+    expect(individuals.compareDocumentPosition(total)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const groups = within(period).getAllByTestId(/^funding\.group-/u);
+    expect(groups[0]).toBe(screen.getByTestId('funding.group-campaign'));
+    for (const group of groups) {
+      expect(total.compareDocumentPosition(group)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(group.textContent).not.toContain('Fixture Pay Platform');
+    }
+  });
+
+  it('Form 3L rows', () => {
+    draw(fixtures.fundingBundled);
+    const campaign = screen.getByTestId('funding.group-campaign');
+    const group = screen.getByTestId('funding.group-bundled');
+    expect(campaign.compareDocumentPosition(group)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(within(group).getByRole('heading', { name: 'Reported on FEC Form 3L' })).toBeTruthy();
+    const rows = within(group).getAllByRole('listitem');
+    expect(rows).toHaveLength(3);
+    rows.forEach((row, index) => {
+      expect(within(row).getByRole('button', { name: /Filings/u })).toBe(
+        screen.getByTestId(`funding.group-bundled-row-${String(index)}-receipt`),
+      );
+    });
+    expect(rows[1]?.textContent).toContain('7 registered lobbyists');
+    expect(rows[2]?.textContent).toContain('fewer than 5 registered lobbyists');
+    expect(rows[2]?.textContent).not.toContain('$');
+    fireEvent.click(screen.getByTestId('funding.group-bundled-row-0-receipt'));
+    const detail = screen.getByTestId(DETAIL);
+    expect(detail.textContent).toContain('The Form 3L');
+    expect(detail.textContent).toContain('docquery.fec.gov');
+  });
+
+  it('a switch keeps the control', () => {
+    const vm = readyOf(fixtures.fundingState);
+    const onSelect = vi.fn<(value: string) => void>();
+    const scope = { value: 'federal', options: vm.data.money.scopes, onSelect };
+    const washington = withData(vm, { scope: { ...scope, value: 'WA' } });
+    const view = renderWithProviders(<FundingSectionScreenView vm={washington} />);
+    const heading = screen.getByRole('heading', { name: 'Funding', level: 2 });
+    const control = screen.getByTestId('funding.scope');
+    const footer = screen.getByTestId('funding.footer');
+    const federal = screen.getByTestId('funding.scope-federal');
+    act(() => {
+      federal.focus();
+    });
+    fireEvent.click(federal);
+    expect(onSelect.mock.calls).toEqual([['federal']]);
+    onSelect.mockClear();
+    view.rerender(<FundingSectionScreenView vm={withData(vm, { scope })} />);
+    expect(screen.getByRole('heading', { name: 'Funding', level: 2 })).toBe(heading);
+    expect(screen.getByTestId('funding.scope')).toBe(control);
+    expect(screen.getByTestId('funding.footer')).toBe(footer);
+    expect(document.activeElement).toBe(federal);
+    expect(within(control).getByRole('radio', { name: 'Federal', checked: true })).toBeTruthy();
+    expect(screen.getAllByRole('progressbar')).toHaveLength(3);
+    expect(screen.queryByTestId('funding.section-period')).toBeNull();
+    expect(screen.queryByTestId('funding.group-state')).toBeNull();
+    fireEvent.click(screen.getByTestId('funding.scope-WA'));
+    expect(onSelect.mock.calls).toEqual([['WA']]);
+    fireEvent.keyDown(screen.getByTestId('funding.scope-federal'), { key: 'ArrowRight' });
+    expect(onSelect.mock.calls).toEqual([['WA'], ['WA']]);
+    expect(document.activeElement).toBe(screen.getByTestId('funding.scope-WA'));
+    onSelect.mockClear();
+    view.rerender(<FundingSectionScreenView vm={washington} />);
+    expect(document.activeElement).toBe(screen.getByTestId('funding.scope-WA'));
+    fireEvent.keyDown(screen.getByTestId('funding.scope-WA'), { key: 'ArrowLeft' });
+    expect(onSelect.mock.calls).toEqual([['federal']]);
+    expect(document.activeElement).toBe(screen.getByTestId('funding.scope-federal'));
+  });
+
+  it('shows cached Federal and Washington rows immediately when switching offline', async () => {
+    const state = fixtures.fundingState.data.money;
+    const federal = { ...readyOf(fixtures.fundingReady).data.money, scopes: state.scopes };
+    configureTestApiClient();
+    const api = installApiStub([
+      {
+        method: 'GET',
+        path: `/v1/people/${state.personId}/money`,
+        reply: ({ query }) => json(200, query.scope === 'WA' ? state : federal),
+      },
+    ]);
+    const { result } = renderHookWithClient(() =>
+      useFundingSection({ personId: state.personId, shown: true, focus: null, cycle: null }),
+    );
+    await waitFor(() => {
+      expect(readyOf(result.current).data.money.scope).toBe('federal');
+    });
+    const frame = () => <FundingSectionScreenView vm={result.current} />;
+    const view = renderWithProviders(frame());
+    const control = screen.getByTestId('funding.scope');
+    const footer = screen.getByTestId('funding.footer');
+    fireEvent.click(screen.getByTestId('funding.scope-WA'));
+    await waitFor(() => {
+      expect(readyOf(result.current).data.money.scope).toBe('WA');
+    });
+    act(() => {
+      queryClientFake.setOnline(false);
+    });
+    view.rerender(frame());
+    const rows = screen.getByTestId('funding.group-state').textContent;
+    expect(rows).toContain('Fixture Builders Association');
+
+    fireEvent.click(screen.getByTestId('funding.scope-federal'));
+    view.rerender(frame());
+    expect(screen.queryByTestId('funding.group-state')).toBeNull();
+    expect(screen.getByTestId('funding.group-campaign')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('funding.scope-WA'));
+    view.rerender(frame());
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByTestId('funding.group-campaign')).toBeNull();
+    expect(screen.getByTestId('funding.group-state').textContent).toBe(rows);
+    expect(screen.getByTestId('funding.scope')).toBe(control);
+    expect(screen.getByTestId('funding.footer')).toBe(footer);
+    expect(api.requests.map(({ query }) => query)).toEqual([{}, { scope: 'WA' }]);
+  });
+
+  it('starts with the short list when switching between cached people in the same cycle', async () => {
+    const { money, all } = readyOf(fixtures.fundingUnderFloor).data;
+    const campaign = all['2026:campaign'];
+    if (campaign === undefined) throw new Error('missing campaign rows');
+    // A shared receipt key makes a leaked detail visible even after the person changes.
+    const shortList = moneyGroup('campaign', campaign.rows.slice(0, 2), {
+      rowCount: campaign.rows.length,
+      showAll: true,
+    });
+    const other = personMoney({
+      personId: FIXTURE_LEE.id,
+      name: FIXTURE_LEE.name,
+      itemUrl: `/c/${FIXTURE_LEE.slug}/funding`,
+      periods: [moneyPeriod({ groups: [shortList] })],
+    });
+    configureTestApiClient();
+    const path = `/v1/people/${money.personId}/money`;
+    const otherPath = `/v1/people/${other.personId}/money`;
+    const api = installApiStub([
+      { method: 'GET', path, reply: json(200, money) },
+      {
+        method: 'GET',
+        path: `${path}/rows`,
+        reply: json(200, { items: campaign.rows, nextCursor: null }),
+      },
+      {
+        method: 'GET',
+        path: otherPath,
+        reply: (_, call) => (call === 0 ? json(200, other) : { kind: 'network_error' }),
+      },
+    ]);
+    const hook = renderHookWithClient(
+      (personId: string) => useFundingSection({ personId, shown: true, focus: null, cycle: null }),
+      { initialProps: other.personId },
+    );
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).data.money).toEqual(other);
+    });
+    hook.rerender(money.personId);
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).data.money).toEqual(money);
+    });
+    const frame = () => <FundingSectionScreenView vm={hook.result.current} />;
+    const view = renderWithProviders(frame());
+    fireEvent.click(screen.getByTestId('funding.show-all-campaign'));
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).data.all['2026:campaign']?.status).toBe('end');
+    });
+    view.rerender(frame());
+    const rows = () =>
+      within(screen.getByTestId('funding.group-campaign')).getAllByRole('listitem');
+    expect(rows()).toHaveLength(7);
+    expect(screen.getByTestId('funding.show-fewer-campaign')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
+    expect(screen.getByTestId(DETAIL)).toBeTruthy();
+
+    hook.rerender(other.personId);
+    expect(readyOf(hook.result.current).refreshing).toBe(true);
+    expect(readyOf(hook.result.current).data).toMatchObject({ money: other, selectedCycle: 2026 });
+    expect(readyOf(hook.result.current).data.all).toEqual({});
+    view.rerender(frame());
+    expect(screen.queryByTestId('funding.show-fewer-campaign')).toBeNull();
+    expect(screen.getByTestId('funding.show-all-campaign')).toBeTruthy();
+    expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    expect(rows()).toHaveLength(2);
+
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).refreshing).toBe(false);
+    });
+    view.rerender(frame());
+    expect(rows()).toHaveLength(2);
+    expect(screen.getByTestId('funding.show-all-campaign')).toBeTruthy();
+    expect(api.requests.map((request) => request.path)).toEqual([
+      otherPath,
+      path,
+      `${path}/rows`,
+      otherPath,
+    ]);
+  });
+
+  it('resets expanded groups and the open detail when a different scope arrives', () => {
+    const federal = readyOf(fixtures.fundingUnderFloor);
+    const view = renderWithProviders(<FundingSectionScreenView vm={federal} />);
+    expect(screen.getByTestId('funding.show-fewer-campaign')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
+    expect(screen.getByTestId(DETAIL)).toBeTruthy();
+    view.rerender(<FundingSectionScreenView vm={fixtures.fundingState} />);
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    view.rerender(<FundingSectionScreenView vm={federal} />);
+    expect(screen.getByTestId('funding.show-all-campaign')).toBeTruthy();
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+  });
+
+  it('restores Show all when returning to Federal before Washington answers', () => {
+    const { money, all } = readyOf(fixtures.fundingUnderFloor).data;
+    const campaign = all['2026:campaign'];
+    if (campaign === undefined) throw new Error('missing campaign rows');
+    const scopes = fixtures.fundingState.data.money.scopes;
+    const onSelect = vi.fn<(value: string) => void>();
+    const onShowAll = vi.fn<FundingSectionData['onShowAll']>();
+    const federal = sectionReady(
+      { ...money, scopes },
+      { scope: { value: 'federal', options: scopes, onSelect }, onShowAll },
+    );
+    const view = renderWithProviders(<FundingSectionScreenView vm={federal} />);
+    fireEvent.click(screen.getByTestId('funding.show-all-campaign'));
+    const expanded = withData(federal, { all: { '2026:campaign': campaign } });
+    view.rerender(<FundingSectionScreenView vm={expanded} />);
+    expect(screen.getByTestId('funding.show-fewer-campaign')).toBeTruthy();
+    expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId('funding.scope-WA'));
+    const pending = withData(federal, { scope: { value: 'WA', options: scopes, onSelect } });
+    view.rerender(<FundingSectionScreenView vm={{ ...pending, refreshing: true }} />);
+    expect(screen.queryByTestId('funding.section-period')).toBeNull();
+    fireEvent.click(screen.getByTestId('funding.scope-federal'));
+    expect(onSelect.mock.calls).toEqual([['WA'], ['federal']]);
+    view.rerender(<FundingSectionScreenView vm={federal} />);
+
+    expect(screen.queryAllByRole('progressbar')).toHaveLength(0);
+    expect(screen.queryByTestId('funding.show-fewer-campaign')).toBeNull();
+    const campaignRows = (): HTMLElement[] =>
+      within(screen.getByTestId('funding.group-campaign')).getAllByRole('listitem');
+    expect(campaignRows()).toHaveLength(5);
+    fireEvent.click(screen.getByTestId('funding.show-all-campaign'));
+    expect(onShowAll.mock.calls).toEqual([
+      [2026, 'campaign'],
+      [2026, 'campaign'],
+    ]);
+    view.rerender(<FundingSectionScreenView vm={expanded} />);
+    expect(campaignRows()).toHaveLength(7);
+  });
+
+  it('keeps keyboard focus on the scope control when returning to a linked receipt', () => {
+    vi.useFakeTimers();
+    setViewport(...COMPACT);
+    const state = fixtures.fundingState.data.money;
+    const row = state.periods[0]?.groups.find((group) => group.group === 'state')?.rows[0];
+    if (row === undefined) throw new Error('missing state receipt');
+    const federal = { ...readyOf(fixtures.fundingReady).data.money, scopes: state.scopes };
+    const onSelect = vi.fn<(value: string) => void>();
+    const frame = (money: PersonMoney, value = money.scope): JSX.Element => (
+      <FundingSectionScreenView
+        vm={sectionReady(
+          money,
+          {
+            focus: { param: 'row', value: row.key },
+            scope: { value, options: state.scopes, onSelect },
+          },
+          { refreshing: value !== money.scope },
+        )}
+      />
+    );
+    const view = renderWithProviders(frame(federal), { reducedMotion: true });
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    view.rerender(frame(federal, 'WA'));
+    view.rerender(frame(state));
+    expect(screen.getByTestId(DETAIL).textContent).toContain(row.committee.name);
+    fireEvent.click(screen.getByTestId(`${DETAIL}-scrim`));
+    settle();
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('funding.group-state-row-0'));
+
+    const washingtonCell = screen.getByTestId('funding.scope-WA');
+    const federalCell = screen.getByTestId('funding.scope-federal');
+    act(() => {
+      washingtonCell.focus();
+    });
+    fireEvent.keyDown(washingtonCell, { key: 'ArrowLeft' });
+    view.rerender(frame(state, 'federal'));
+    view.rerender(frame(federal));
+    expect(document.activeElement).toBe(federalCell);
+    fireEvent.keyDown(federalCell, { key: 'ArrowRight' });
+    expect(onSelect.mock.calls).toEqual([['federal'], ['WA']]);
+    view.rerender(frame(federal, 'WA'));
+    expect(document.activeElement).toBe(washingtonCell);
+    view.rerender(frame(state));
+    expect(screen.getByTestId('funding.group-state-row-0').textContent).toContain(
+      row.committee.name,
+    );
+    expect(screen.queryByTestId(DETAIL)).toBeNull();
+    expect(document.activeElement).toBe(washingtonCell);
+  });
+
+  it('a state period of an odd year', () => {
+    const vm = readyOf(fixtures.fundingState);
+    const { money } = vm.data;
+    const period = money.periods[0];
+    if (period === undefined) throw new Error('missing period');
+    const periods = [2025, 2023].map((cycle) => ({ ...period, cycle, soFar: false }));
+    draw(withData(vm, { selectedCycle: 2025, money: { ...money, periods, defaultCycle: 2025 } }));
+    const control = screen.getByTestId('funding.period');
+    expect(
+      within(control)
+        .getAllByRole('radio')
+        .map((cell) => cell.getAttribute('aria-label')),
+    ).toEqual(['2024-25', '2022-23']);
   });
 
   it('draws nothing for a section that is off', () => {
@@ -284,6 +700,15 @@ describe('FundingSectionScreenView', () => {
         const style = styleOf(node);
         expect(allowed, `${name}: ${node.textContent}`).toContain(style);
         expect(numerals, `${name}: ${node.textContent}`).not.toContain(style);
+        if (style === bodyStrong && SCOPE_FIXTURES.some((fixture) => fixture === name)) {
+          expect(
+            within(section).queryAllByRole('heading', { level: 3 }),
+            `${name}: ${node.textContent}`,
+          ).toContain(node);
+          expect(node.closest('[data-testid]')?.getAttribute('data-testid')).toBe(
+            'funding.group-others',
+          );
+        }
         // The strong weight stands on headings only: never on a sentence or an amount.
         if (style === bodyStrong || /-(?:Bold|ExtraBold)$/u.test(node.style.fontFamily)) {
           expect(
@@ -370,26 +795,38 @@ describe('FundingSectionScreenView', () => {
     expect(idsIn(section).filter((id) => id.startsWith('funding.group-'))).toEqual([]);
   });
 
-  it('a line is never built in the client', () => {
+  it('a line is never built here', () => {
     setViewport(...COMPACT);
     const MARKER = '‹line›';
     const i18n = createI18n();
     const catalog: unknown = i18n.getResourceBundle('en', 'funding');
-    if (typeof catalog !== 'object' || catalog === null || !('money' in catalog)) {
+    if (
+      typeof catalog !== 'object' ||
+      catalog === null ||
+      !('money' in catalog) ||
+      !('ui' in catalog)
+    ) {
       throw new Error('the funding catalog has no money lines');
     }
+    const uiMarker = '‹label›';
     const labels = new Set([
-      ...stringsOf('ui' in catalog ? catalog.ui : null),
+      uiMarker,
       ...stringsOf(i18n.getResourceBundle('en', 'record')),
       ...stringsOf(i18n.getResourceBundle('en', 'common')),
     ]);
     // The catalogs are one object for every instance, so the lines are put back afterwards.
-    const lines: unknown = structuredClone(catalog.money);
-    i18n.addResourceBundle('en', 'funding', { money: marked(catalog.money, MARKER) }, true, true);
+    const saved = structuredClone({ money: catalog.money, ui: catalog.ui });
+    i18n.addResourceBundle(
+      'en',
+      'funding',
+      { money: marked(catalog.money, MARKER), ui: marked(catalog.ui, uiMarker) },
+      true,
+      true,
+    );
     try {
       drawMarked(i18n, MARKER, labels);
     } finally {
-      i18n.addResourceBundle('en', 'funding', { money: lines }, true, true);
+      i18n.addResourceBundle('en', 'funding', saved, true, true);
     }
     draw(fixtures.fundingReady);
     expect(screen.getByTestId(SECTION).textContent).not.toContain(MARKER);
@@ -412,6 +849,7 @@ describe('FundingSectionScreenView', () => {
       'fundingNotShown',
       'fundingNotCovered',
       'fundingSenatorWindow',
+      ...SCOPE_FIXTURES,
     ]) {
       draw(FIXTURES[name] ?? null, { i18n });
       const section = screen.getByTestId(SECTION);
@@ -498,6 +936,7 @@ describe('FundingSectionScreenView', () => {
       'fundingSpending',
       'fundingNoSpending',
       'fundingTwoCampaigns',
+      'fundingState',
     ]) {
       const vm = FIXTURES[name] ?? null;
       draw(vm);
@@ -511,7 +950,7 @@ describe('FundingSectionScreenView', () => {
     }
   });
 
-  it('votes and money never meet', { timeout: 30_000 }, () => {
+  it('money and votes never meet', { timeout: 30_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm);

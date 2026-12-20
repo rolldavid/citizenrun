@@ -1,6 +1,7 @@
 import type { ColorToken } from '@/ui/tokens';
 
 import type { InteractionPreviewState } from './pressable';
+import { STATES as COVERAGE } from './record-coverage.fixtures';
 import type { RecordFootersProps } from './record-footers';
 import type { RecordSectionProps } from './record-section';
 import type { RecordTopicProps } from './record-topic';
@@ -109,6 +110,15 @@ function frame(
 
 const AS_OF_SENATE = 'Votes as of Sunday, November 1, 2026 (Fixture Senate).';
 const AS_OF_HOUSE = 'Votes as of Sunday, November 1, 2026 (Fixture House).';
+const SENATE_COMPOSITION =
+  'Of the 40 measures counted in the Fixture Senate since 2023, 18 were backed by most Republicans and opposed by most Democrats, 15 the reverse, and 7 had majorities of both.';
+const PRIOR_TOPIC = countedTopic(
+  'gallery.record-section-prior-office-topic-0',
+  'A',
+  'Fixture Senate',
+  'for',
+);
+
 /** The fixed footers; the section names them by its own id for them. */
 function footers(slug: string, lines: readonly string[] = FOOTER_LINES): RecordFootersProps {
   return {
@@ -138,9 +148,7 @@ export const STATES = {
           more: null,
           testID: 'gallery.record-section-directed-summary',
         },
-        composition: [
-          'Of the 40 measures counted in the Fixture Senate since 2023, 18 were backed by most Republicans and opposed by most Democrats, 15 the reverse, and 7 had majorities of both.',
-        ],
+        composition: [SENATE_COMPOSITION],
       },
     ],
     topics: [
@@ -234,6 +242,62 @@ export const STATES = {
       countedTopic('gallery.record-section-two-bodies-topic-0', 'A', 'Fixture Senate', 'for'),
     ],
     footers: footers('two-bodies'),
+  },
+  priorOffice: {
+    ...frame('prior-office'),
+    bodies: [
+      {
+        id: 'zz-senate',
+        name: 'Fixture Senate',
+        lines: [AS_OF_SENATE],
+        summary: {
+          lead: '9 votes counted under our rules, of 640 recorded votes cast since 2023 (Fixture Senate).',
+          topics: ['Fixture topic A: 7 of 9 votes on the side of fixture program A.'],
+          more: null,
+          testID: 'gallery.record-section-prior-office-summary',
+        },
+        composition: [SENATE_COMPOSITION],
+      },
+      {
+        id: 'zz-house',
+        name: 'Fixture House',
+        lines: [AS_OF_HOUSE],
+        summary: null,
+        composition: [
+          'Of the 31 measures counted in the Fixture House since 2019, 12 were backed by most Republicans and opposed by most Democrats, 14 the reverse, and 5 had majorities of both.',
+        ],
+      },
+    ],
+    topics: [
+      {
+        ...PRIOR_TOPIC,
+        families: [
+          ...PRIOR_TOPIC.families,
+          {
+            body: 'Fixture House',
+            lines: [
+              'As a Fixture House member (2019 to 2022): voted for 4 of 5 contested measures that would expand fixture program A.',
+            ],
+            sideRule: null,
+            underReview: false,
+            report: REPORT,
+            testID: `${PRIOR_TOPIC.testID}-family-1`,
+          },
+        ],
+        votes: { label: 'See 14 listed votes', href: '/c/dana-fixture/record/topic-a' },
+      },
+    ],
+    footers: footers('prior-office'),
+  },
+  documentsOnly: {
+    ...frame('documents-only'),
+    coverage: {
+      ...COVERAGE.documentsOnly,
+      testID: 'gallery.record-section-documents-only-coverage',
+    },
+    bodies: [],
+    topics: [],
+    footers: footers('documents-only', []),
   },
 } as const satisfies Readonly<Record<string, RecordSectionProps>>;
 

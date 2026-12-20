@@ -1,16 +1,51 @@
 import type { MoneyGroup, MoneyRowPage } from '@citizenrun/shared';
-import { useListPersonMoneyRowsInfinite } from '@citizenrun/shared/api';
+import { listPersonMoneyRows, useListPersonMoneyRowsInfinite } from '@citizenrun/shared/api';
+import type { ListPersonMoneyRowsParams } from '@citizenrun/shared/api';
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 
 import {
+  FEDERAL_SCOPE,
   SHOW_ALL_PAGE_SIZE,
   TOPIC_ROW_GROUPS,
   TOPIC_ROWS_PAGE_SIZE,
 } from '../view-models/constants';
 
+import { holdMoneyRows } from './person-money';
+
 /** undefined, never null, at the end: TanStack reads only undefined as "no next page". */
 function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
   return page.nextCursor ?? undefined;
+}
+
+type Pages = InfiniteData<MoneyRowPage, string | undefined>;
+
+function useRows(
+  id: string,
+  params: ListPersonMoneyRowsParams & { scope: string },
+  enabled: boolean,
+): UseInfiniteQueryResult<Pages> {
+  return useListPersonMoneyRowsInfinite<Pages, Error>(id, params, {
+    query: {
+      enabled,
+      initialPageParam: undefined,
+      getNextPageParam: nextCursorOf,
+      queryFn: async ({ client, queryKey, signal, pageParam }) => {
+        const page = await listPersonMoneyRows(
+          id,
+          pageParam === undefined ? params : { ...params, cursor: pageParam },
+          { signal },
+        );
+        if (!signal.aborted) {
+          const held = new Set<string>();
+          for (const row of page.items) {
+            if (row.underReview) held.add(row.reportTarget.targetKey);
+          }
+          holdMoneyRows(client, id, params.scope, held, { queryKey, params });
+        }
+        return page;
+      },
+    },
+  });
 }
 
 /**
@@ -20,25 +55,21 @@ function nextCursorOf(page: { nextCursor: string | null }): string | undefined {
 export function useMoneyRowsPages(input: {
   personId: string | null;
   cycle: number | null;
+  scope: string;
   showAll: MoneyGroup['showAll'];
   enabled: boolean;
-}): UseInfiniteQueryResult<InfiniteData<MoneyRowPage, string | undefined>> {
+}): UseInfiniteQueryResult<Pages> {
   const { personId, cycle, showAll } = input;
-  return useListPersonMoneyRowsInfinite<InfiniteData<MoneyRowPage, string | undefined>, Error>(
+  return useRows(
     personId ?? '',
     {
       cycle: cycle ?? 0,
+      scope: input.scope,
       channel: showAll === null ? '' : showAll.channels.join(','),
       recipientKind: showAll?.recipientKind ?? 'campaign',
       limit: SHOW_ALL_PAGE_SIZE,
     },
-    {
-      query: {
-        enabled: input.enabled && personId !== null && cycle !== null && showAll !== null,
-        initialPageParam: undefined,
-        getNextPageParam: nextCursorOf,
-      },
-    },
+    input.enabled && personId !== null && cycle !== null && showAll !== null,
   );
 }
 
@@ -52,25 +83,20 @@ export function useTopicRowsPages(input: {
   group: 'campaign' | 'earmarked';
   committees: readonly string[] | null;
   enabled: boolean;
-}): UseInfiniteQueryResult<InfiniteData<MoneyRowPage, string | undefined>> {
+}): UseInfiniteQueryResult<Pages> {
   const { personId, cycle, committees } = input;
   const { channels, recipientKind } = TOPIC_ROW_GROUPS[input.group];
   const keys = committees ?? [];
-  return useListPersonMoneyRowsInfinite<InfiniteData<MoneyRowPage, string | undefined>, Error>(
+  return useRows(
     personId ?? '',
     {
       cycle: cycle ?? 0,
+      scope: FEDERAL_SCOPE,
       channel: channels.join(','),
       recipientKind,
       committee: keys.join(','),
       limit: TOPIC_ROWS_PAGE_SIZE,
     },
-    {
-      query: {
-        enabled: input.enabled && personId !== null && cycle !== null && keys.length > 0,
-        initialPageParam: undefined,
-        getNextPageParam: nextCursorOf,
-      },
-    },
+    input.enabled && personId !== null && cycle !== null && keys.length > 0,
   );
 }

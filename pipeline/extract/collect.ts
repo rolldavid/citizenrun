@@ -31,7 +31,8 @@ import type {
   LedgerObject,
   ReserveEntry,
 } from '@citizenrun/ai';
-import { newId } from '@citizenrun/shared';
+import { newId, StateCodeSchema } from '@citizenrun/shared';
+import { fileGroups } from './parallel-files.ts';
 import { z } from 'zod';
 import type { Logger } from '@citizenrun/shared';
 import { storeText } from '../crawlers/text-store.ts';
@@ -90,7 +91,11 @@ import { appendAll } from '../lib/arrays.ts';
 export type CollectDeps = {
   readonly ai: AiClient;
   readonly budgetUsd: number;
-  readonly rebuildStates: (ctx: RunContext, states: readonly string[]) => Promise<void>;
+  /** Return any states that kept an older stage. A rejected promise aborts collection. */
+  readonly rebuildStates: (
+    ctx: RunContext,
+    states: readonly string[],
+  ) => Promise<void> | Promise<readonly string[]>;
   /** The donor category files a donor batch is grounded under; the data folder's when absent. */
   readonly categoryFiles?: () => Promise<CategoryFiles>;
   /** SUMMARY_BANNED_TERMS for a position summary batch; built from data/parties.yaml when absent. */
@@ -396,6 +401,7 @@ class CollectLedger {
   readonly #objects = new Map<string, readonly LedgerObject[]>();
   readonly #sessions = new Map<string, LedgerSession>();
   readonly #settledNow = new Set<string>();
+  readonly #reservations = new Map<string, FoundReservation>();
   settledMicroUsd = 0;
 
   constructor(ctx: RunContext, budgetUsd: number) {
@@ -408,37 +414,28 @@ class CollectLedger {
     if (objects === undefined) {
       objects = await readLedgerObjects(this.#ctx.bucket, month);
       this.#objects.set(month, objects);
+      // Preserve the first open reservation across loaded months. A settled match
+      // is a fallback only. Index once instead of rescanning a month per result.
+      const settled = new Set<string>();
+      for (const object of objects)
+        for (const entry of object.entries)
+          if (entry.kind === 'settle') settled.add(entry.reservation_id);
+      for (const object of objects)
+        for (const entry of object.entries) {
+          if (entry.kind !== 'reserve') continue;
+          const key = JSON.stringify([entry.batch_id, entry.custom_id]);
+          const previous = this.#reservations.get(key);
+          const closed = settled.has(entry.reservation_id);
+          if (!previous || (previous.settled && !closed))
+            this.#reservations.set(key, { month, entry, settled: closed });
+        }
     }
     return objects;
   }
 
   /** The reservation of a batch item in the loaded months; an open one before a settled one. */
   find(batchId: string, customId: string): FoundReservation | null {
-    let settledOne: FoundReservation | null = null;
-    for (const [month, objects] of this.#objects) {
-      const settled = new Set<string>();
-      for (const object of objects) {
-        for (const entry of object.entries) {
-          if (entry.kind === 'settle') settled.add(entry.reservation_id);
-        }
-      }
-      for (const object of objects) {
-        for (const entry of object.entries) {
-          if (
-            entry.kind !== 'reserve' ||
-            entry.batch_id !== batchId ||
-            entry.custom_id !== customId
-          ) {
-            continue;
-          }
-          if (!settled.has(entry.reservation_id)) {
-            return { month, entry, settled: false };
-          }
-          settledOne ??= { month, entry, settled: true };
-        }
-      }
-    }
-    return settledOne;
+    return this.#reservations.get(JSON.stringify([batchId, customId])) ?? null;
   }
 
   async session(month: string): Promise<LedgerSession> {
@@ -760,17 +757,28 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
 
     if (manifest.purpose === 'labels') {
       // PIPE-ai-label: every label kind is collected here, settled on the `labels` line.
-      for (const item of manifest.items) {
+      // Different texts have disjoint findings. Keep passes on the same
+      // text serial, and preserve submission order for the queue and ledger.
+      const groups = fileGroups(
+        manifest.items,
+        (item) => item.text_sha256,
+        (item) =>
+          collectLabelItem(
+            ctx,
+            manifest,
+            item,
+            byCustomId.get(item.custom_id) ?? {
+              customId: item.custom_id,
+              type: 'errored',
+              errorType: 'missing',
+            },
+          ),
+        8,
+      );
+      for await (const { row: item, result: collected } of groups) {
         items += 1;
         labelItems += 1;
-        const result = byCustomId.get(item.custom_id);
-        if (result === undefined) missingResults += 1;
-        const collected = await collectLabelItem(
-          ctx,
-          manifest,
-          item,
-          result ?? { customId: item.custom_id, type: 'errored', errorType: 'missing' },
-        );
+        if (!byCustomId.has(item.custom_id)) missingResults += 1;
         appendAll(toLabelQueue, collected.requeue);
         await ledger.settle(
           manifest,
@@ -964,9 +972,33 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   if (donors !== null) await donors.finish();
 
   // Collect step 5: facts rebuilt from all findings of the touched and re-checked states.
-  const states = [...new Set([...touched, ...(await recheckedStates(ctx))])].sort(byString);
+  // A concurrent crawl can keep one state's prior output. Retain just its
+  // retry, even when the page index itself has not changed. A failed retry
+  // write leaves batch markers intact. No provider resubmission is needed.
+  const retryKey = 'pipeline-state/ai/extract-retries.json';
+  const retrySchema = z.array(StateCodeSchema);
+  const retries = await bucket.getJson(retryKey, retrySchema);
+  const states = [
+    ...new Set([...touched, ...(retries ?? []), ...(await recheckedStates(ctx))]),
+  ].sort(byString);
+  log.info('ai_collect.rebuild_start', {
+    states: states.length,
+    ended,
+    items,
+    retries: retries?.length ?? 0,
+  });
   if (states.length > 0) {
-    await deps.rebuildStates(ctx, states);
+    const failed = await deps.rebuildStates(ctx, states);
+    if (failed?.length) {
+      const next = [...new Set(failed)].sort(byString);
+      if (next.some((state) => !states.includes(state)))
+        throw Error('Unknown state in extraction retry');
+      await bucket.putJson(retryKey, next, retrySchema);
+      log.warn('ai_collect.rebuild_deferred', { states: next.length });
+      exitCode = 1;
+    } else if (retries?.length) {
+      await bucket.delete([retryKey]);
+    }
   }
 
   // Collect step 4: the ledger objects, then the markers, then each month's total last.

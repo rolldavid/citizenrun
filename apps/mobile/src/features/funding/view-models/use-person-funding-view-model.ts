@@ -32,8 +32,8 @@ export function usePersonFundingViewModel(input: {
     cycle: input.cycle,
     committees: input.committees,
   });
-  // The section's own read, the same cache entry, so a refresh reads it again too.
-  const moneyQuery = usePersonMoneyQuery(personId, shown);
+  // Refresh the person's default scope alongside their profile.
+  const moneyQuery = usePersonMoneyQuery(personId, shown, null);
   const share = useFundingLinkShare();
   const online = useIsOnline();
 

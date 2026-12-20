@@ -2598,7 +2598,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
     expect(help).toContain(
-      '  records-build --scope <US|ST> [--dry-run] [--labels-plan | --label-review empty]\n      ',
+      '  records-build --scope <US|ST>[,...] [--dry-run] [--labels-plan | --label-review empty]\n      ',
     );
     expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
     expect(help).toContain('  own-words [--state <ST>]\n      ');
@@ -2739,6 +2739,16 @@ describe('the records commands', { timeout: 30_000 }, () => {
         }),
     });
     expect(await main(['records-bundle'], deps)).toBe(1);
+  });
+
+  it('validates the entire records batch before opening storage and keeps review modes single-scope', async () => {
+    const { deps } = noEnvDeps();
+    for (const scope of ['WA,ZZ', 'US,WA,WA', 'US,,WA', 'WA,', 'WA,us']) {
+      expect(await main(['records-build', '--scope', scope], deps)).toBe(2);
+    }
+    const batch = ['records-build', '--scope', 'WA,ID'];
+    expect(await main([...batch, '--labels-plan'], deps)).toBe(2);
+    expect(await main([...batch, '--dry-run', '--label-review', 'empty'], deps)).toBe(2);
   });
 
   it('records-build --label-review requires a state, dry run and exclusive mode before the environment', async () => {

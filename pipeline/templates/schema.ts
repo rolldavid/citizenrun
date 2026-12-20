@@ -83,6 +83,13 @@ export const RetentionSchema = z
   .nullable()
   .default(null);
 
+const NextPaySchema = PayEntrySchema.options[0]
+  .extend({
+    kind: z.literal('salary'),
+    period: z.literal('year'),
+  })
+  .optional();
+
 export const OfficeEntrySchema = z.strictObject({
   key: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), // unique in the state; part of the office identity (PIPE-slugs)
   office_type: RefIdSchema,
@@ -119,6 +126,7 @@ export const OfficeEntrySchema = z.strictObject({
   partisan: cited(z.boolean()).nullable(),
   powers: z.array(PowerEntrySchema).max(20), // empty: the national defaults apply (D-319)
   pay: PayEntrySchema.nullable(), // null: not known yet
+  next_pay: NextPaySchema,
   pay_range: z
     .strictObject({
       min_cents: z.int().min(0),
@@ -249,12 +257,7 @@ export const ChamberEntrySchema = z.strictObject({
   term_start: TermStartSchema, // O-D: when a term begins
   partisan: cited(z.boolean()).nullable(),
   pay: PayEntrySchema.nullable(),
-  next_pay: PayEntrySchema.options[0]
-    .extend({
-      kind: z.literal('salary'),
-      period: z.literal('year'),
-    })
-    .optional(),
+  next_pay: NextPaySchema,
   schedule: z.string().regex(/^[a-z0-9_]+$/),
   track_set: z.string().regex(/^[a-z0-9_]+$/),
   powers: z.array(PowerEntrySchema).max(20),
