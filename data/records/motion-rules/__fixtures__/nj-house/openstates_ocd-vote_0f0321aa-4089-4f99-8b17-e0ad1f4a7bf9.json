@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-25 15:49:52.510987+00",
+      "2025-03-25 15:49:52.511013+00",
+      "{}",
+      "ocd-vote/0f0321aa-4089-4f99-8b17-e0ad1f4a7bf9",
+      "",
+      "RECONSIDER",
+      "{passage}",
+      "2025-03-24T04:00:00+00:00",
+      "pass",
+      "ocd-bill/9532f6ad-13c7-4fb9-8fc0-00cb55215c70",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "A4362_lower_RECONSIDER"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a6878206-e90b-4762-8c55-380d1b0fe2f3",
+        "yes",
+        "55",
+        "ocd-vote/0f0321aa-4089-4f99-8b17-e0ad1f4a7bf9"
+      ],
+      [
+        "2b123f57-5e53-4078-9d50-fe5947c4f3be",
+        "no",
+        "15",
+        "ocd-vote/0f0321aa-4089-4f99-8b17-e0ad1f4a7bf9"
+      ],
+      [
+        "96340cc9-7ea1-4cd9-819f-12786c26b2e4",
+        "other",
+        "10",
+        "ocd-vote/0f0321aa-4089-4f99-8b17-e0ad1f4a7bf9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-05-13 20:56:50.109772+00",
+      "2025-03-26 21:43:06.547454+00",
+      "{}",
+      "ocd-bill/9532f6ad-13c7-4fb9-8fc0-00cb55215c70",
+      "A 4362",
+      "Provides for designation and establishment of Public Health Institute in New Jersey.",
+      "{bill}",
+      "{HEALTH,\"HUMAN SVCS\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-05-13T04:00:00+00:00",
+      "2025-03-24T04:00:00+00:00",
+      "Substituted by S3562 (1R)",
+      "2025-03-24T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c098a6ce-2570-4382-883d-47addf590055",
+        "Introduced Version",
+        "",
+        "ocd-bill/9532f6ad-13c7-4fb9-8fc0-00cb55215c70",
+        "{}",
+        ""
+      ],
+      [
+        "e39ac9a6-a970-4416-baf2-8a5446f6ddf1",
+        "Reprint AHE 6/3/24 1R",
+        "",
+        "ocd-bill/9532f6ad-13c7-4fb9-8fc0-00cb55215c70",
+        "{}",
+        ""
+      ],
+      [
+        "11052c42-bd0f-4396-bf47-7ed7cec1165d",
+        "Reprint AAP 3/20/25 2R",
+        "",
+        "ocd-bill/9532f6ad-13c7-4fb9-8fc0-00cb55215c70",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

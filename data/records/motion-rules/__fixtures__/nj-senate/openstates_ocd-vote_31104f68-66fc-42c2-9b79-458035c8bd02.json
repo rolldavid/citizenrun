@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-12-03 15:45:36.08727+00",
+      "2025-12-03 15:45:36.087301+00",
+      "{}",
+      "ocd-vote/31104f68-66fc-42c2-9b79-458035c8bd02",
+      "",
+      "Reported without recommendation out of Senate committee with amendments",
+      "{passage}",
+      "2025-12-01T05:00:00+00:00",
+      "pass",
+      "ocd-bill/12714499-d14b-4ddc-b68c-f3a6dcd69ba3",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S4876_upper_Reported_without_recommendation_out_of_Senate_committee_with_amendments_SEN"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "35a1497a-3a86-4946-9d40-63d8320e5734",
+        "yes",
+        "4",
+        "ocd-vote/31104f68-66fc-42c2-9b79-458035c8bd02"
+      ],
+      [
+        "e0391ccc-724f-466a-afa1-b32e52dfd82a",
+        "no",
+        "1",
+        "ocd-vote/31104f68-66fc-42c2-9b79-458035c8bd02"
+      ],
+      [
+        "902f605d-2c8a-4069-a431-620703e30e4f",
+        "other",
+        "0",
+        "ocd-vote/31104f68-66fc-42c2-9b79-458035c8bd02"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-13 21:26:13.166512+00",
+      "2025-12-04 18:21:48.670228+00",
+      "{}",
+      "ocd-bill/12714499-d14b-4ddc-b68c-f3a6dcd69ba3",
+      "S 4876",
+      "\"New Jersey Energy Reliability and Affordability Act\"; establishes advanced nuclear reactor, distributed energy storage, and demand optimization programs in BPU.",
+      "{bill}",
+      "{ENERGY}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2025-11-17T05:00:00+00:00",
+      "2025-12-01T05:00:00+00:00",
+      "Referred to Senate Budget and Appropriations Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c455f433-6d74-405a-9376-4586abfedbf0",
+        "Introduced Version",
+        "",
+        "ocd-bill/12714499-d14b-4ddc-b68c-f3a6dcd69ba3",
+        "{}",
+        ""
+      ],
+      [
+        "50633571-8819-4d6f-8f46-f0b862ad99b2",
+        "Reprint SEN 12/1/25 1R",
+        "",
+        "ocd-bill/12714499-d14b-4ddc-b68c-f3a6dcd69ba3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

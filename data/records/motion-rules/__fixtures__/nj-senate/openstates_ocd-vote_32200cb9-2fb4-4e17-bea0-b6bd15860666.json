@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-26 15:44:15.136674+00",
+      "2026-01-13 16:09:15.808267+00",
+      "{}",
+      "ocd-vote/32200cb9-2fb4-4e17-bea0-b6bd15860666",
+      "",
+      "SENATE SUBSTITUTE",
+      "{passage}",
+      "2025-02-25T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S2347_upper_SENATE_SUBSTITUTE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d592f355-c567-4070-83f4-9e03adcd66b8",
+        "yes",
+        "35",
+        "ocd-vote/32200cb9-2fb4-4e17-bea0-b6bd15860666"
+      ],
+      [
+        "ee268813-caba-4963-ac86-fbd4c50769d7",
+        "no",
+        "1",
+        "ocd-vote/32200cb9-2fb4-4e17-bea0-b6bd15860666"
+      ],
+      [
+        "b2cd9857-ae4c-4b10-9e35-b7b7ae41f011",
+        "other",
+        "4",
+        "ocd-vote/32200cb9-2fb4-4e17-bea0-b6bd15860666"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-30 16:15:58.830446+00",
+      "2025-06-03 18:51:01.351956+00",
+      "{}",
+      "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+      "S 2347",
+      "Concerns development of accessory dwelling units and related regulations.*",
+      "{bill}",
+      "{\"LAND USE\",MUNICIPALITI}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-01-29T05:00:00+00:00",
+      "2025-06-02T04:00:00+00:00",
+      "Senate Amendment (Voice) (Ruiz)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "420851b7-31cc-4849-bcb0-66ba3e1292f2",
+        "Introduced Version",
+        "",
+        "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+        "{}",
+        ""
+      ],
+      [
+        "27c13faa-e787-4c74-8ab1-78b58901d6e3",
+        "Reprint Senate 6/2/25 1R SS SCS S1106",
+        "",
+        "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+        "{}",
+        ""
+      ],
+      [
+        "7159536c-a0bb-4f0e-bbe7-c6698353d724",
+        "Senate Committee Substitute SCU 2/15/24 SCS S1106",
+        "",
+        "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+        "{}",
+        ""
+      ],
+      [
+        "c270a45a-53f7-4838-9cdf-d2ba83a9206e",
+        "Senate Substitute Senate 2/25/25 SS SCS S1106",
+        "",
+        "ocd-bill/7ca11c66-2861-4db3-bf0e-7b6c2de2a433",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

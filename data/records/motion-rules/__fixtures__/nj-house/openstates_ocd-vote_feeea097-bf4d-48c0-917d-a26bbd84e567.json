@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-29 17:41:10.985587+00",
+      "2026-01-13 16:22:37.761916+00",
+      "{}",
+      "ocd-vote/feeea097-bf4d-48c0-917d-a26bbd84e567",
+      "",
+      "3RDG FINAL PASSAGE",
+      "{passage}",
+      "2024-10-28T04:00:00+00:00",
+      "pass",
+      "ocd-bill/4164c815-b7d8-4e37-b6fa-d65cc327fb88",
+      null,
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "0",
+      "AR131_lower_3RDG_FINAL_PASSAGE"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ce4fb651-41c3-4449-bf78-c6c9818db0f4",
+        "yes",
+        "62",
+        "ocd-vote/feeea097-bf4d-48c0-917d-a26bbd84e567"
+      ],
+      [
+        "8fd262b9-cb63-46b9-9eea-f2bcd551640e",
+        "no",
+        "13",
+        "ocd-vote/feeea097-bf4d-48c0-917d-a26bbd84e567"
+      ],
+      [
+        "d44d15af-6746-4e41-b983-a897190088fd",
+        "other",
+        "5",
+        "ocd-vote/feeea097-bf4d-48c0-917d-a26bbd84e567"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-05-02 21:01:08.699676+00",
+      "2024-10-29 16:51:55.336116+00",
+      "{}",
+      "ocd-bill/4164c815-b7d8-4e37-b6fa-d65cc327fb88",
+      "AR 131",
+      "Urges federal government to raise federal poverty line for public assistance programs.",
+      "{resolution}",
+      "{MEMORIALIZAT,\"PUB ASSIST\"}",
+      "ocd-organization/68d34c4f-e59d-42a2-bcfe-fbf7f8cc8f15",
+      "ad3a91c8-34d8-40ff-97a7-8ec9d77d8bfe",
+      "2024-05-02T04:00:00+00:00",
+      "2024-10-28T04:00:00+00:00",
+      "Filed with Secretary of State",
+      "2024-10-28T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "12e29e37-eb7c-477b-86a2-927f9e4c7748",
+        "Introduced Version",
+        "",
+        "ocd-bill/4164c815-b7d8-4e37-b6fa-d65cc327fb88",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

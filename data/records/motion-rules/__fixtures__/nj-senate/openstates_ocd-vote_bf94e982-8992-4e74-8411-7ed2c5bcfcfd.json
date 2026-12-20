@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-04 08:45:19.17873+00",
+      "2026-11-04 08:45:19.178746+00",
+      "{}",
+      "ocd-vote/bf94e982-8992-4e74-8411-7ed2c5bcfcfd",
+      "",
+      "Reported out of Senate committee as a substitute",
+      "{passage}",
+      "2026-02-19T05:00:00+00:00",
+      "pass",
+      "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+      null,
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0",
+      "S3114_upper_Reported_out_of_Senate_committee_as_a_substitute_SJU_2026-02-19"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "55f637d7-7d7e-4e40-a21d-740260f8fb71",
+        "yes",
+        "8",
+        "ocd-vote/bf94e982-8992-4e74-8411-7ed2c5bcfcfd"
+      ],
+      [
+        "d43cabc8-aab5-4a9e-a271-db182795959b",
+        "no",
+        "3",
+        "ocd-vote/bf94e982-8992-4e74-8411-7ed2c5bcfcfd"
+      ],
+      [
+        "7e027676-6ac0-4d6a-b97b-ec5154606eaf",
+        "other",
+        "0",
+        "ocd-vote/bf94e982-8992-4e74-8411-7ed2c5bcfcfd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 01:28:32.009235+00",
+      "2026-10-31 11:03:39.456044+00",
+      "{}",
+      "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+      "S 3114",
+      "Requires law enforcement officer to reveal facial identity during certain public interactions and to present sufficient identification prior to arresting or detaining person.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0461b3ba-ecad-4ed3-bc89-056dbaa698d1",
+      "0add2fc4-930a-4701-980f-9e54c419e8ae",
+      "2026-01-13T05:00:00+00:00",
+      "2026-03-25T04:00:00+00:00",
+      "Approved P.L.2026, c.3.",
+      "2026-03-23T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c9859e1a-6811-4eaa-a543-3f1d79109bea",
+        "Introduced",
+        "",
+        "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+        "{}",
+        ""
+      ],
+      [
+        "133e1953-9bca-405d-8d3e-2dab52e90f07",
+        "Statement",
+        "",
+        "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+        "{}",
+        ""
+      ],
+      [
+        "aa8197cf-6ea5-417c-a0df-3d94344a06c5",
+        "Senate Committee Substitute",
+        "",
+        "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+        "{}",
+        ""
+      ],
+      [
+        "98257915-386f-4e61-8b06-91d739d37258",
+        "Advance Law",
+        "",
+        "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+        "{}",
+        ""
+      ],
+      [
+        "70ed4eb8-9be9-4884-8be0-c9bfb825bc89",
+        "Pamphlet Law",
+        "",
+        "ocd-bill/52942366-9d91-4dad-9e9f-8c94ef613410",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
