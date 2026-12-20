@@ -13341,6 +13341,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mo-register-elected-salaries
+  kind: crawl_host
+  name: 'Missouri Register, December 1, 2026, FY27 compensation schedules'
+  publisher: 'Missouri Secretary of State'
+  url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+  terms_url: https://www.sos.mo.gov/ipolicy
+  terms_read_on: 2026-12-20
+  basis: 'Public salary schedules published in the Missouri Register under RSMo 476.405 and 105.005, quoted with a link to the issue.'
+  licence_spdx: null
+  attribution: 'Missouri Secretary of State, Missouri Register'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MO
+  notes: 'Appendices D and E give rates by position for the fiscal year beginning July 1, 2026. The fetcher read the text layer of the published issue on 2026-12-20.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mo-revisor
   kind: crawl_host
   name: 'Missouri Revised Statutes and Constitution'

@@ -15,6 +15,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Missouri Register, December 1, 2026, Appendices D and E, FY27.
+  [
+    'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
   // Legislature is seated. Per diem and mileage are separate reimbursements.
   [

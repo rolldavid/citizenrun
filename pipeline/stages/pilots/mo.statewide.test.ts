@@ -18,6 +18,8 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { GROUNDED, district, knownInput } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -230,6 +232,57 @@ describe('MO statewide family', () => {
     expect(
       units.knownRefs.filter((r) => r.office_type_id === 'state-senate').map((r) => r.district_key),
     ).toContain('tiger:sldu:29034');
+  });
+
+  it('uses the FY27 rates for all six executives and the member rate for each chamber', async () => {
+    const url = 'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf';
+    const executives = EXECUTIVES.map(([title]) => office(title));
+    expect(executives.map((o) => o.pay_annual_cents)).toEqual([
+      14_509_500, 9_377_000, 11_682_300, 11_682_300, 11_682_300, 12_624_700,
+    ]);
+    for (const o of executives) expect(o.field_meta['pay_annual_cents']?.source_url).toBe(url);
+    const { knownRefs } = await loadPilotUnits(UNITS);
+    const districts = knownRefs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('MO', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'MO',
+      stateFips: '29',
+      stateName: 'Missouri',
+      districts,
+    });
+    const grounded = {
+      ...run.template.grounded,
+      'legislature.0.pay': GROUNDED,
+      'legislature.1.pay': GROUNDED,
+    };
+    for (const [today, inForce] of [
+      ['2026-06-30', false],
+      ['2026-07-01', true],
+      ['2027-06-30', true],
+      ['2027-07-01', false],
+    ] as const) {
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      for (const [type, count, amount] of [
+        ['state-senate', 34, 4_177_000],
+        ['state-house', 163, 4_218_700],
+      ] as const) {
+        const members = known.offices.filter((o) => o.office_type_id === type);
+        expect(members).toHaveLength(count);
+        for (const member of members) {
+          expect(member.pay_annual_cents, today).toBe(inForce ? amount : null);
+          expect(member.field_meta['pay_annual_cents']?.source_url, today).toBe(
+            inForce ? url : undefined,
+          );
+        }
+      }
+      expect(known.officeRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+    }
   });
 
   it('elections follow the schedules', () => {
