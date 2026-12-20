@@ -1,5 +1,10 @@
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
-import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
+import {
+  IA_ISAC_URL,
+  IA_ISAC_FY27,
+  countyCacheInForce,
+  floridaFiscalPay,
+} from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -57,6 +62,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://content.leg.colorado.gov/sites/default/files/2026-05/r26-190-update-legislator-and-statewide-elected-official-salary-information-on-ga-website-accessible_0.pdf',
     { from: '2027-01-01', through: '2027-12-31', series: 'co-elected' },
   ],
+  // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
+  [IA_ISAC_URL, IA_ISAC_FY27],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [

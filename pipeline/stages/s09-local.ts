@@ -132,6 +132,8 @@ import {
   readTownships,
   townshipYear,
 } from '../sources/state-local-rosters/mn-townships.ts';
+import { IASB_INDEX } from '../sources/state-local-rosters/il-iasb.ts';
+import { checkIasb } from './local/il-iasb.ts';
 import { IL_UNITS } from '../sources/state-local-rosters/il-comptroller.ts';
 import {
   IllinoisState,
@@ -1047,6 +1049,7 @@ export type ElectionInputs = {
 export type LocalRosterDeps = {
   readonly colorado?: typeof coloradoNotices;
   readonly illinois?: typeof checkIllinois;
+  readonly iasb?: typeof checkIasb;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
   readonly directories: (
     ctx: RunContext,
@@ -3258,6 +3261,38 @@ async function runRosters(
     appendAll(holdings, bodyMemberHoldings(supplemental));
   }
 
+  // The district's own member page and any vacancy take precedence over
+  // the Illinois association directory. No retiming of stored member proof.
+  if (state === 'IL' && deps.iasb) {
+    const found = await deps
+      .iasb(
+        ctx,
+        {
+          units: schoolUnits,
+          refs: input.refs,
+          records: titles,
+          blocked: new Set([
+            ...duplicateKeys,
+            ...input.vacancies.map((v) => v.office_key),
+            ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+            ...holdings.map((h) => h.officeKey),
+            ...schoolMembers.map((m) => m.office_key),
+          ]),
+        },
+        dryRun,
+      )
+      .catch((error: unknown) => {
+        ctx.log.warn('local.iasb_unavailable', { state, errorClass: errorClassOf(error) });
+        counts['il_iasb_unavailable'] = 1;
+        return null;
+      });
+    if (found) {
+      appendAll(holdings, found.holdings);
+      add('il_iasb_', found.counts);
+      if (found.index) record('il-iasb-school-boards', { read_on: found.index }, IASB_INDEX);
+    }
+  }
+
   // Results-derived holders, as second sources only.
   const derivedPeople = new Map(
     (await rowsOf(ctx, 's10-derive', state, 'people', BPersonSchema)).map((person) => [
@@ -3543,6 +3578,7 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
 export const LOCAL_ROSTERS: LocalRosterDeps = {
   colorado: coloradoNotices,
   illinois: checkIllinois,
+  iasb: checkIasb,
   async judges(ctx, state) {
     const states = new Set([state]);
     let courtListener: readonly JudgeRecord[] = [];
