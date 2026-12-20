@@ -732,9 +732,23 @@ export type FeedCheckReport = {
   checks: readonly CheckResult[];
 };
 
+// A field named for a coordinate, or one of the measurement points' own values (rule 8).
+const COORDINATE_KEY = /"(?:lat|lng|lon|latitude|longitude|coordinates?)"\s*:/i;
+const POINT_VALUES = PERF_POINTS.flatMap((point) => [point.lat, point.lng]).map(
+  (value) => new RegExp(`(?<![0-9.])${String(value).replace(/[.-]/g, '\\$&')}(?![0-9])`),
+);
+
+function holdsCoordinates(text: string): boolean {
+  return COORDINATE_KEY.test(text) || POINT_VALUES.some((value) => value.test(text));
+}
+
 export function formatReport(report: FeedCheckReport, secrets: readonly string[]): string {
   const text = JSON.stringify(report, null, 2);
-  if (text.includes('@') || secrets.some((s) => s !== '' && text.includes(s)))
+  if (
+    text.includes('@') ||
+    holdsCoordinates(text) ||
+    secrets.some((s) => s !== '' && text.includes(s))
+  )
     throw new Error('Unsafe report');
   return text;
 }
