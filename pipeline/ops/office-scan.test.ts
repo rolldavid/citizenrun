@@ -11,7 +11,7 @@ import {
   editionRows,
   writeBundle,
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
-import { PlanSchema, planKey } from './collection/engine.ts';
+import { bit, PlanSchema, planKey } from './collection/engine.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
   publishPriorities,
@@ -86,6 +86,82 @@ describe('scheduled office evidence', () => {
     expect(states.get('KY')?.needsBasics).toBe(0);
     // A fee on a different filing path cannot fill a gap on the closing track.
     expect(states.get('KY')?.needsThreshold).toBe(1);
+  });
+  it('keeps sourced claims, capacity and filing evidence independent for each office', async () => {
+    const bucket = createMemoryBucket();
+    const base = editionRows('before');
+    const slug = 'ky-fixture-house-1';
+    const source_url = 'https://example.gov/proof';
+    const clerk = 'ky-fixture-clerk-1';
+    await writeBundle(bucket, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: {
+        ...base,
+        offices: (base.offices ?? []).map((o) =>
+          o['slug'] === slug
+            ? {
+                ...o,
+                seats: 2,
+                full_time: false,
+                hours_per_week: 12,
+                pay_kind: 'none',
+                field_meta: { pay_kind: { source_url } },
+              }
+            : o,
+        ),
+        officeholders: [
+          {
+            office_key: slug,
+            person_key: 'fixture-person:a',
+            since: null,
+            until: null,
+            field_meta: { person: { derived: { rule: 'result_winner' } } },
+          },
+          { office_key: slug, person_key: 'fixture-person:b', since: '2028-01-01', until: null },
+        ],
+        office_powers: [
+          { office_key: slug, source_url, quote: 'budget approval' },
+          { office_key: clerk, source_url, quote: ' ' },
+        ],
+        filing_tracks: (base.filing_tracks ?? []).map((t) =>
+          t['track'] === 'independent' && t['fee_cents'] === 5000
+            ? { ...t, fee_cents: 0, closes_time: '16:00' }
+            : t,
+        ),
+        results: [],
+      },
+    });
+    const { observations } = await scanOffices(bucket, version, day);
+    const ky = observations.get('KY');
+    const h = ky?.get(slug)?.hits ?? 0;
+    for (const field of [
+      'sized',
+      'hours',
+      'schedule',
+      'citedPay',
+      'citedAuthority',
+      'withHolder',
+      'holderAndPay',
+      'nearHolder',
+      'track',
+      'filingDestination',
+      'filingBasics',
+      'filingThreshold',
+      'cutoffTime',
+    ] as const)
+      expect(h & bit(field), field).toBeTruthy();
+    for (const field of ['headcountAgrees', 'nonResultHolder', 'sourcedRoster'] as const)
+      expect(h & bit(field), field).toBe(0);
+    const split = ky?.get(clerk)?.hits ?? 0;
+    expect(split & bit('filingBasics')).toBeTruthy();
+    expect(split & (bit('filingThreshold') | bit('citedAuthority'))).toBe(0);
+    expect(ky?.get('ky-fixture-clerk-2')?.hits).toBe(0);
+    const later =
+      (await scanOffices(bucket, version, '2027-06-02')).observations.get('KY')?.get(slug)?.hits ??
+      0;
+    expect(later & bit('track')).toBeTruthy();
+    expect(later & (bit('cutoffTime') | bit('filingThreshold') | bit('nearHolder'))).toBe(0);
   });
   it.each(['body_page_url', 'contact_url'])(
     'recovers a lost %s even with a full roster and no filing deadline',

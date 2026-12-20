@@ -44,7 +44,8 @@ describe('office collection instructions', () => {
     expect(book.programs).toHaveLength(1);
     expect(book.fields).toHaveLength(54);
     expect(book.fields).toEqual(expect.arrayContaining([...fields]));
-    expect(read(book, 'withHolder')).toMatchObject({ status: 'check-applicability' });
+    expect(read(book, 'withHolder')).toMatchObject({ status: 'research' });
+    expect(read(book, 'voteLinked')).toMatchObject({ status: 'check-applicability' });
     expect(read(book, 'sourcedRoster')).toMatchObject({ status: 'research' });
     expect(read(book, 'nearThreshold')).toMatchObject({ status: 'outside-window', checkOn: null });
     expect(
@@ -56,6 +57,27 @@ describe('office collection instructions', () => {
     ).toBeGreaterThan(1);
     expect(ledgerKey('IA')).toBe('reports/collection/v1/offices/IA.json');
     expect(() => ledgerKey('../')).toThrow();
+  });
+  it('upgrades the original signal layout without inventing flat checks or losing prior losses', () => {
+    const old = buildLedger(
+      first,
+      data({ ...office, hits: office.hits | bit('contact') }),
+      null,
+    ).book;
+    old.signals = old.signals.slice(0, 15);
+    for (const row of old.offices) row.flat = row.flat.slice(0, 15);
+    LedgerSchema.parse(old);
+    const next = buildLedger(second, data(), old).book;
+    expect(next.signals).toEqual(fields);
+    expect(read(next, 'contact')?.status).toBe('recover');
+    expect(next.offices[0]?.flat[fields.indexOf('withHolder')]).toBe(0);
+    expect(next.offices[0]?.flat[fields.indexOf('powers')]).toBe(1);
+    expect(buildLedger(second, data(), next).book).toEqual(next);
+    expect(
+      buildLedger(third, data(), next).book.offices[0]?.flat[fields.indexOf('withHolder')],
+    ).toBe(1);
+    old.signals.reverse();
+    expect(() => buildLedger(second, data(), old)).toThrow('Incompatible signal layout');
   });
   it('remembers a lost signal across inventory changes, decides once per edition and clears on recovery', () => {
     const prior = buildLedger(

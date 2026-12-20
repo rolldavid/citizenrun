@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CITY_KEY,
   COUNTY_SITE,
+  COUNTY_KEY,
   CITY_SITE,
   CRAWL_NOW,
   ZZ_CRAWL_ELECTIONS,
@@ -177,6 +178,121 @@ it('a registered catch-up reads the body without rewalking the site or dropping 
   expect(h.urls().slice(previousCount)).toEqual([MEMBERS_URL, MEETINGS_URL]);
   expect(after.rows.get(salary)).toEqual(prior.rows.get(salary));
   expect(after.units).toEqual(expect.arrayContaining(prior.units));
+});
+
+describe('registered follow-up rotation', () => {
+  const pay = BODY_SITE + 'council/pay';
+  const countyMembers = COUNTY_SITE + 'members';
+  const countyPay = COUNTY_SITE + 'pay';
+  const city: GoverningBodyRow = {
+    ...CITY_COUNCIL,
+    pages: [
+      { url: MEETINGS_URL, page_kind: 'site', role: 'meetings' },
+      { url: pay, page_kind: 'site', role: 'compensation' },
+      { url: MEMBERS_URL, page_kind: 'roster', role: 'members' },
+    ],
+  };
+  const county: GoverningBodyRow = {
+    ...CITY_COUNCIL,
+    site: COUNTY_SITE,
+    unit_key: COUNTY_KEY,
+    office_type_ids: ['county-commission'],
+    pages: [
+      { url: countyPay, page_kind: 'site', role: 'compensation' },
+      { url: countyMembers, page_kind: 'roster', role: 'members' },
+      { url: MEETINGS_URL, page_kind: 'site', role: 'meetings' },
+    ],
+  };
+  const answers = {
+    [countyMembers]: { kind: 'disallowed', reason: 'terms_unread' } as const,
+    [countyPay]: html(MEETINGS_HTML),
+    [MEMBERS_URL]: html(MEMBERS_HTML),
+    [pay]: html(MEETINGS_HTML),
+    [MEETINGS_URL]: html(MEETINGS_HTML),
+  };
+
+  it('visits five distinct pages across five one-request budgets, including a refusal and a shared URL', async () => {
+    const h = harness(answers, CRAWL_NOW);
+    await seedBodies(h.bucket);
+    for (let i = 1; i <= 5; i++) {
+      const after = await crawlBodies(
+        h,
+        [city, county],
+        false,
+        () => (h.urls().length >= i ? 1_000_000 : 0),
+        true,
+      );
+      expect(after.detail).toContain('body_unseen=1');
+      if (i === 1) expect(after.detail).toContain('over_budget_bodies=2');
+      if (i === 5) expect(after.detail).toContain('over_budget_bodies=0');
+    }
+    expect(h.urls()).toEqual([countyMembers, MEMBERS_URL, countyPay, pay, MEETINGS_URL]);
+    const done = await crawlBodies(h, [city, county], false, () => 0, true);
+    expect(h.urls()).toHaveLength(5);
+    expect(done.detail).toContain('body_recent=4');
+    expect(done.detail).toContain('body_cooling=1');
+    expect(done.rows.get(countyMembers)?.checked_at).toBeNull();
+    expect(done.rows.get(MEMBERS_URL)?.reason).toBe('body_code:members');
+    expect(done.units.some((unit) => unit.url === MEETINGS_URL)).toBe(true);
+    const retry = await h.bucket.getBytes(bucketKeys.bodyFailures('ZZ'));
+    expect(Buffer.from(retry ?? []).toString()).not.toContain('https:');
+  });
+
+  it('rotates an unvisited smaller body ahead of a second member page from the largest body', async () => {
+    const second = COUNTY_SITE + 'members-2';
+    const bigger: GoverningBodyRow = {
+      ...county,
+      pages: [...county.pages, { url: second, role: 'members', page_kind: 'roster' }],
+    };
+    const h = harness(
+      { ...answers, [countyMembers]: html(MEMBERS_HTML), [second]: html(MEMBERS_HTML) },
+      CRAWL_NOW,
+    );
+    await seedBodies(h.bucket);
+    await crawlBodies(h, [bigger, city], false, () => (h.urls().length >= 1 ? 1_000_000 : 0), true);
+    await crawlBodies(h, [bigger, city], false, () => (h.urls().length >= 2 ? 1_000_000 : 0), true);
+    expect(h.urls()).toEqual([countyMembers, MEMBERS_URL]);
+  });
+
+  it('promotes only offices with matching nonplaceholder references', async () => {
+    const h = harness(answers, CRAWL_NOW);
+    await seedBodies(
+      h.bucket,
+      ZZ_OFFICES.map((office) =>
+        office.jurisdiction_key === COUNTY_KEY ? { ...office, placeholder: true } : office,
+      ),
+    );
+    await crawlBodies(h, [county, city], false, () => (h.urls().length >= 2 ? 1_000_000 : 0), true);
+    expect(h.urls()).toEqual([MEMBERS_URL, pay]);
+  });
+
+  it('retains successful evidence through a failed full refresh, then retries a week later', async () => {
+    const h = harness({ ...answers }, CRAWL_NOW);
+    await seedBodies(h.bucket);
+    const body = { ...CITY_COUNCIL, pages: CITY_COUNCIL.pages.slice(0, 1) };
+    const prior = await crawlBodies(h, [body]);
+    const later = (days: number) => {
+      const now = new Date(CRAWL_NOW.getTime() + days * 86400000);
+      return { ...h, ctx: { ...h.ctx, now, today: now.toISOString().slice(0, 10) } };
+    };
+    const failed = later(8);
+    const blocked = harness(
+      { [MEMBERS_URL]: { kind: 'error', status: 403, reason: 'http_status' } },
+      failed.ctx.now,
+    );
+    const denied = await crawlBodies(
+      { ...failed, ctx: { ...failed.ctx, fetcher: blocked.fetcher } },
+      [body],
+    );
+    expect(denied.detail).toContain('body_refused=1');
+    const held = await crawlBodies(later(9), [body], false, () => 0, true);
+    expect(held.detail).toContain('body_cooling=1');
+    expect(held.rows.get(MEMBERS_URL)).toEqual(prior.rows.get(MEMBERS_URL));
+    expect(h.urls()).toEqual([MEMBERS_URL]);
+    const retried = await crawlBodies(later(15), [body], false, () => 0, true);
+    expect(h.urls()).toEqual([MEMBERS_URL, MEMBERS_URL]);
+    expect(retried.rows.get(MEMBERS_URL)?.checked_at).toBe(later(15).ctx.now.toISOString());
+  });
 });
 
 it('reserves time for an unseen member list even when general discovery never finishes', async () => {

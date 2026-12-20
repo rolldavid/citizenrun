@@ -44,12 +44,16 @@ const linkProof = z
   })
   .nullish();
 const officeSchema = z.object({
-  field_meta: z.object({ body_page_url: linkProof, contact_url: linkProof }).nullish(),
+  field_meta: z
+    .object({ body_page_url: linkProof, contact_url: linkProof, pay_kind: linkProof })
+    .nullish(),
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
   office_type_id: RefIdSchema,
   district_key: SourceKeySchema.nullish(),
   contact_url: z.string().nullish(),
+  hours_per_week: z.number().nullish(),
+  full_time: z.boolean().nullish(),
   term_years: z.number().nullish(),
   partisan: z.boolean().nullish(),
   electorate: z.number().nullish(),
@@ -64,6 +68,10 @@ const officeSchema = z.object({
   eligibility: z.array(z.unknown()).nullable(),
 });
 const officeKey = z.object({ office_key: SlugSchema });
+const powerSchema = officeKey.extend({
+  source_url: z.string().nullish(),
+  quote: z.string().nullish(),
+});
 const electionSchema = officeKey.extend({
   source_key: SourceKeySchema,
   election_date: IsoDateSchema,
@@ -72,6 +80,7 @@ const trackSchema = z.object({
   election_key: SourceKeySchema,
   opens_on: IsoDateSchema.nullable(),
   closes_on: IsoDateSchema.nullable(),
+  closes_time: z.string().nullish(),
   fee_cents: z.number().nullable(),
   signatures: z.number().nullable(),
   where_to_file: z.string().nullable(),
@@ -220,6 +229,12 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       type: o.office_type_id,
       district: o.district_key ?? null,
       attributes:
+        (o.hours_per_week != null ? bit('hours') : 0) |
+        (o.full_time != null ? bit('schedule') : 0) |
+        ((o.pay_kind === 'none' || (o.pay_amount_cents !== null && o.pay_period !== null)) &&
+        /^https?:[/][/]/u.test(o.field_meta?.pay_kind?.source_url ?? '')
+          ? bit('citedPay')
+          : 0) |
         (o.contact_url ? bit('contact') : 0) |
         (o.term_years != null ? bit('termLength') : 0) |
         (o.partisan != null ? bit('partisan') : 0) |
@@ -265,7 +280,12 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     roster.set(h.person_key, sourced || roster.get(h.person_key) === true);
     if (h.field_meta?.person?.derived?.rule !== 'result_winner') independent.add(h.office_key);
   }
-  for await (const p of rows('office_powers', officeKey)) powers.add(p.office_key);
+  for await (const p of rows('office_powers', powerSchema)) {
+    powers.add(p.office_key);
+    const office = offices.get(p.office_key);
+    if (office && /^https?:[/][/]/u.test(p.source_url ?? '') && p.quote?.trim())
+      office.attributes |= bit('citedAuthority');
+  }
   for await (const r of rows('results', resultSchema)) {
     if (
       r.certified &&
@@ -293,23 +313,30 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
     if (!election) throw new Error('Unresolved filing track');
     const { office, date } = election;
     const close = t.closes_on;
-    if (!close || close < today || close > through || close > date) continue;
+    if (date < today) continue;
+    office.attributes |= bit('track');
+    if (!close || close < today || close > date) continue;
+    // Never join fees, deadlines, or destinations across alternative filing paths.
+    const timelyCited =
+      t.opens_on && t.opens_on <= close && (t.source_url?.trim() || t.rule_citation?.trim());
+    const destination = timelyCited && t.where_to_file?.trim();
+    const basics = Boolean(destination && !office.placeholder && office.eligibility);
+    const threshold = t.fee_cents !== null || t.signatures !== null;
+    if (timelyCited && t.closes_time?.trim()) office.attributes |= bit('cutoffTime');
+    if (destination) office.attributes |= bit('filingDestination');
+    if (basics) {
+      office.attributes |= bit('filingBasics');
+      if (threshold) office.attributes |= bit('filingThreshold');
+    }
+    if (close > through) continue;
     if (office.closing === null || close < office.closing) {
       office.closing = close;
       office.basics = false;
       office.threshold = false;
     }
-    if (
-      close === office.closing &&
-      !office.placeholder &&
-      office.eligibility &&
-      t.opens_on &&
-      t.opens_on <= close &&
-      t.where_to_file?.trim() &&
-      (t.source_url?.trim() || t.rule_citation?.trim())
-    ) {
+    if (close === office.closing && basics) {
       office.basics = true;
-      office.threshold ||= t.fee_cents !== null || t.signatures !== null;
+      office.threshold ||= threshold;
     }
   }
   const types = new Map<string, Counts>(),
@@ -336,6 +363,12 @@ export async function scanOffices(bucket: DataBucket, version: string, day: stri
       ? 0
       : o.attributes |
         bit('nonPlaceholder') |
+        bit('sized') |
+        (headcount > 0 ? bit('withHolder') : 0) |
+        (independent.has(slug) ? bit('nonResultHolder') : 0) |
+        (headcount === o.seats ? bit('headcountAgrees') : 0) |
+        (headcount > 0 && o.paid ? bit('holderAndPay') : 0) |
+        (o.closing && headcount > 0 ? bit('nearHolder') : 0) |
         (supported ? bit('sourcedRoster') : 0) |
         (o.paid ? bit('paySignal') : 0) |
         (o.next ? bit('upcoming') : 0) |

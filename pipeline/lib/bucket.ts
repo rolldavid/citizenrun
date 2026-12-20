@@ -319,6 +319,7 @@ export const bucketKeys = Object.freeze({
   hosts: () => 'pipeline-state/hosts.json',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
+  bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
   slugs: (kind: 'offices' | 'people') => `pipeline-state/slugs/${kind}.json.gz`,
   aiQueue: () => 'pipeline-state/ai/queue.ndjson.gz',
   fieldReportsProcessed: () => 'pipeline-state/field-reports/processed.json',

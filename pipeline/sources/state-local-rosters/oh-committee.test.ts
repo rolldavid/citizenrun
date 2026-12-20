@@ -5,6 +5,7 @@ import type { Fetcher, FetchRequest } from '../../lib/fetch/types.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { parseCommittee } from './oh-committee-parser.ts';
 import { committeeRead, ohioCommitteeSource, readOhioCommittee } from './oh-committee.ts';
 
 const day = '2026-12-18',
@@ -118,6 +119,58 @@ describe('county committee membership', () => {
       [{ ...office, officeTypeId: 'party-committee' }],
     ])
       expect(placeDirectoryRows({ ...input, offices }).holdings).toEqual([]);
+  });
+  it('binds the two Delaware County proofs to separate existing precinct office keys', () => {
+    const board = ohioCommitteeSource('oh-delaware-central-committee');
+    if (!board) throw Error('Missing Delaware County directory');
+    expect(board.url).toBe('https://lookup.boe.ohio.gov/vtrapp/delaware/cnm.aspx');
+    const card = (member: string) => `<div class="officeWrap">
+      <div class="officeHeader"><h2><span>MEMBER OF COUNTY CENTRAL COMMITTEE - EXAMPLE A</span>
+      (4 Year Term) Total Seats:1</h2></div>
+      <div class="officeData"><div>${member}</div><div></div><div></div>
+      <div>Commences: 5/1/2026 Expires: 4/30/2030 Next Election: 3/21/2030</div></div></div>`;
+    const html = `<form action="./cnm.aspx" method="post">
+      <p>The Elected Official Information was last updated: 12/17/26 09:00:00 PM</p>
+      <select name="cmbDistrictCat"><option value="21" selected>CENTRAL COMMITTEE MEMBERS</option></select>
+      ${card('Jamie Sample (R)')}${card('Alex Example (D) *Appointed*')}</form>`;
+    const result = committeeRead(board, day, parseCommittee(html, day, board.fips));
+    if (result.kind !== 'ok') throw Error('Missing report');
+    const units = ['Democratic', 'Republican'].map((party) => ({
+      ...jurisdiction,
+      name: 'Delaware County ' + party + ' Party',
+      source_key: 'party:OH:39041:' + party.toLowerCase(),
+    }));
+    const offices = units.map((u, i) => ({
+      ...office,
+      jurisdictionKey: u.source_key,
+      slug: 'fixture-' + String(i),
+    }));
+    const records = new Map(
+      units.map(
+        (u, i) =>
+          [
+            'fixture-' + String(i),
+            {
+              ...record,
+              district_key: 'tiger:vtd:39041001XYZ',
+              title: u.name + ' County Central Committee Member, Precinct EXAMPLE A',
+            },
+          ] as const,
+      ),
+    );
+    const rows = result.rows.map(directoryHolderOf).filter((row) => row !== null);
+    const { holdings } = placeDirectoryRows({
+      rows,
+      units,
+      offices,
+      records,
+      checkedAt,
+      today: day,
+    });
+    expect(holdings).toMatchObject([
+      { officeKey: 'fixture-1', name: 'Jamie Sample', since: '2026-05-01' },
+      { officeKey: 'fixture-0', name: 'Alex Example', since: null },
+    ]);
   });
   it('sends only the public form to the county and never stores the response', async () => {
     const bucket = createMemoryBucket();

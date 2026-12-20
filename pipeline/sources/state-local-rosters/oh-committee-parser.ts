@@ -105,16 +105,35 @@ function office(title: string, fips: string) {
   const board = match ? null : boardLabel(title, fips);
   const precinct = match?.[2] ?? board?.precinct;
   const label = match?.[1] ?? board?.party;
+  return seat(precinct, label);
+}
+
+function seat(precinct?: string, label?: string) {
   if (
     !precinct ||
     !label ||
+    !/^(?:D|R|DEM|REP|DEMOCRAT(?:IC)?|REPUBLICAN)$/u.test(label) ||
     !/^[A-Z0-9][A-Z0-9 .'-]{0,69}$/u.test(precinct) ||
     /\d{5}|\b(?:DEMOCRAT(?:IC)?|REPUBLICAN|COUNTY|WARD|VACANT)\b/u.test(precinct)
   )
     return null;
   const party: CommitteeRow['party'] =
-    label === 'REP' || label === 'REPUBLICAN' ? 'republican' : 'democratic';
+    label === 'R' || label === 'REP' || label === 'REPUBLICAN' ? 'republican' : 'democratic';
   return { party, precinct };
+}
+
+// Delaware prints the same office heading for both parties. Require two independent
+// single-seat cards, one explicit (D) and one (R). Never infer a party from order.
+const delawareTitle = 'MEMBER OF COUNTY CENTRAL COMMITTEE - ';
+function completePair(
+  row: CommitteeRow,
+  counts: ReadonlyMap<string, number>,
+  accepted: ReadonlyMap<string, CommitteeRow>,
+): boolean {
+  const other = row.party === 'democratic' ? 'republican' : 'democratic';
+  const peer = accepted.get(other + ':' + row.precinct);
+  const normalized = (name: string) => name.toUpperCase().replace(/[^\p{L}]/gu, '');
+  return counts.get(row.precinct) === 2 && !!peer && normalized(row.name) !== normalized(peer.name);
 }
 
 export function parseCommittee(html: string, day: string, fips = '') {
@@ -150,11 +169,29 @@ export function parseCommittee(html: string, day: string, fips = '') {
   // Reject all entries for a repeated office, even if one appears vacant or is undated.
   const seen = new Set<string>();
   const accepted = new Map<string, CommitteeRow>();
+  const pairs = fips === '39041' ? new Map<string, number>() : null;
   for (const card of cards.toArray()) {
     const heading = $(card).find('.officeHeader h2');
     const label = heading.find('span');
     const title = words(label.text());
-    const key = office(title, fips);
+    const data = $(card).find('.officeData');
+    const fields = data.children();
+    const person = fields.first();
+    const line = words(person.text());
+    const member = /^([\p{L} .'’-]+) \(([DR])\)( \*Appointed\*)?$/u.exec(line);
+    let key: ReturnType<typeof seat>;
+    if (pairs) {
+      if (heading.length !== 1 || label.length !== 1 || !title.startsWith(delawareTitle)) {
+        counts.invalid = cards.length;
+        return { rows, asOf: null, counts };
+      }
+      // Include extra, vacant and malformed cards before considering the member line.
+      const precinct = title.slice(delawareTitle.length);
+      pairs.set(precinct, (pairs.get(precinct) ?? 0) + 1);
+      key = /\b(?:DEM|REP|LIB)\b/u.test(precinct) ? null : seat(precinct, member?.[2]);
+    } else {
+      key = office(title, fips);
+    }
     if (!key) {
       counts.unsupported++;
       continue;
@@ -171,9 +208,6 @@ export function parseCommittee(html: string, day: string, fips = '') {
       counts.vacant++;
       continue;
     }
-    const data = $(card).find('.officeData');
-    const fields = data.children();
-    const person = fields.first();
     if (
       heading.length !== 1 ||
       label.length !== 1 ||
@@ -186,8 +220,6 @@ export function parseCommittee(html: string, day: string, fips = '') {
       counts.invalid++;
       continue;
     }
-    const line = words(person.text());
-    const member = /^([\p{L} .'’-]+) \(([DR])\)( \*Appointed\*)?$/u.exec(line);
     const name = member?.[1] ?? '';
     const dates =
       /^(Commences: (\d\d?\/\d\d?\/20\d\d) Expires: (\d\d?\/\d\d?\/20\d\d)) Next Election: \d\d?\/\d\d?\/20\d\d$/iu.exec(
@@ -221,7 +253,10 @@ export function parseCommittee(html: string, day: string, fips = '') {
       quote: [title, line, dates[1]].join(' … '),
     });
   }
-  rows.push(...accepted.values());
+  for (const row of accepted.values()) {
+    if (pairs && !completePair(row, pairs, accepted)) counts.invalid++;
+    else rows.push(row);
+  }
   counts.accepted = rows.length;
   return { rows, asOf, counts };
 }

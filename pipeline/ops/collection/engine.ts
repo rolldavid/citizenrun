@@ -27,6 +27,22 @@ export const fields = [
   'certifiedOutcome',
   'nearBasics',
   'nearThreshold',
+  // Keep the original 15 positions stable across saved office ledgers.
+  'sized',
+  'withHolder',
+  'nonResultHolder',
+  'headcountAgrees',
+  'holderAndPay',
+  'nearHolder',
+  'hours',
+  'schedule',
+  'citedPay',
+  'citedAuthority',
+  'track',
+  'filingDestination',
+  'filingBasics',
+  'filingThreshold',
+  'cutoffTime',
 ] as const;
 type Field = (typeof fields)[number];
 export function bit(name: Field) {

@@ -111,7 +111,12 @@ function current(row: Row, prior: Row | undefined, sameEdition: boolean) {
   )
     return;
   for (const [i, field] of fields.entries()) {
-    if (!tracked(row, field) || (field.startsWith('near') && prior.due !== row.due)) continue;
+    if (
+      i >= prior.flat.length ||
+      !tracked(row, field) ||
+      (field.startsWith('near') && prior.due !== row.due)
+    )
+      continue;
     const flag = bit(field);
     if (row.hits & flag) continue;
     if (prior.lost & flag || (!sameEdition && prior.hits & flag)) row.lost |= flag;
@@ -120,13 +125,17 @@ function current(row: Row, prior: Row | undefined, sameEdition: boolean) {
   }
 }
 
-// The signal "sourcedRoster" and the 53 post-load checks are separate. A pre-load
-// roster is stricter than a holder link. Never transfer its count to withHolder.
+// Only the original 15-bit prefix can be upgraded. Newly observed signals have
+// no previous history, even when a scan advances to the next publication.
 function stateMemory(previous: Ledger | null, plan: Plan) {
   if (!previous) return new Map<string, Row>();
   if (previous.state !== plan.state || previous.day > plan.day || previous.version > plan.version)
     throw Error('Superseded office ledger');
-  if (previous.signals.join('|') !== fields.join('|')) throw Error('Incompatible signal layout');
+  if (
+    ![15, fields.length].includes(previous.signals.length) ||
+    previous.signals.some((name, i) => fields[i] !== name)
+  )
+    throw Error('Incompatible signal layout');
   return new Map(previous.offices.map((row) => [row.office, row]));
 }
 

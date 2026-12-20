@@ -165,3 +165,49 @@ describe('county-specific committee headings', () => {
     }
   });
 });
+
+describe('Delaware County paired central committee report', () => {
+  const label = 'MEMBER OF COUNTY CENTRAL COMMITTEE - EXAMPLE A';
+  const dem = card.replace(title, label);
+  const rep = dem.replace('Alex Example (D) *Appointed*', 'Jamie Sample (R)');
+  const read = (cards: string) => parseCommittee(page(cards), day, '39041');
+  it('uses only explicit member markers with two complete, current single-seat cards', () => {
+    const result = read(rep + dem);
+    expect(result.rows).toMatchObject([
+      {
+        party: 'republican',
+        precinct: 'EXAMPLE A',
+        quote: label + ' … Jamie Sample (R) … ' + terms,
+      },
+      {
+        party: 'democratic',
+        precinct: 'EXAMPLE A',
+        quote: label + ' … Alex Example (D) *Appointed* … ' + terms,
+      },
+    ]);
+    expect(result.counts.accepted).toBe(2);
+    expect(JSON.stringify(result)).not.toMatch(/Ignored|Next Election|VIEWSTATE/u);
+    expect(parseCommittee(page(dem + rep), day, '39023').rows).toEqual([]);
+  });
+  it('withholds both on vacancy, extra card, ambiguous party, inactive term or role drift', () => {
+    for (const cards of [
+      dem,
+      dem + dem,
+      dem + rep + dem.replace('(D)', '(L)'),
+      dem + rep + rep.replace('Seats:1', 'Seats:1 Vacancies:1'),
+      dem + rep + card,
+      dem + rep.replace('Seats:1', 'Seats:1 Vacancies:1'),
+      dem + rep.replace('Seats:1', 'Seats:2'),
+      dem + rep.replace('(R)', '(D)'),
+      dem + rep.replace('(R)', ''),
+      dem + rep.replace('Jamie Sample', 'Alex Example'),
+      dem + rep.replace('4/30/2028', '12/18/2026'),
+      dem + rep.replace('5/1/2026', '12/18/2026'),
+      dem + rep.replace('EXAMPLE A', 'EXAMPLE B'),
+      (dem + rep).replaceAll('EXAMPLE A', 'WARD 2'),
+      (dem + rep).replaceAll('EXAMPLE A', 'REP EXAMPLE A'),
+    ])
+      expect(read(cards).rows).toEqual([]);
+    expect(read(dem + rep + dem.replace('EXAMPLE A', 'EXAMPLE B')).counts.accepted).toBe(2);
+  });
+});

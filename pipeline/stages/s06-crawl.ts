@@ -8,6 +8,7 @@ import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
 import { BFilingTrackSchema } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
+import { recentFailures, registeredRotation, saveFailures } from '../crawlers/body-rotation.ts';
 import { discoverSite, fetchPage, refusalOf, refusalReason } from '../crawlers/discover.ts';
 import type { FetchedPage } from '../crawlers/discover.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
@@ -128,6 +129,9 @@ type Counts = {
   body_refused: number;
   body_no_offices: number;
   over_budget_bodies: number;
+  body_recent: number;
+  body_cooling: number;
+  body_unseen: number;
 };
 
 const ALL_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS;
@@ -153,6 +157,7 @@ class CrawlRun {
   readonly units: UnitRow[] = [];
   readonly entries = new Map<string, QueueEntry>();
   readonly built = new Set<string>();
+  readonly refused = new Set<string>();
   readonly counts: Counts;
   readonly stateKey: string;
   readonly ctx: RunContext;
@@ -197,6 +202,9 @@ class CrawlRun {
       body_refused: 0,
       body_no_offices: 0,
       over_budget_bodies: 0,
+      body_recent: 0,
+      body_cooling: 0,
+      body_unseen: 0,
     };
   }
 
@@ -460,7 +468,9 @@ class CrawlRun {
     );
     this.counts.pages_fetched += 1;
     this.counts.body_pages += 1;
+    if (prior === undefined) this.counts.body_unseen++;
     const page = fetched.page;
+    if (page === null || refusalOf(page.result) !== null) this.refused.add(url);
     if (page === null) {
       return;
     }
@@ -665,18 +675,18 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           continue;
         types.add(office.jurisdiction_key + '|' + office.office_type_id);
       }
+      const eligible = new Set(
+        bodies.filter((body) =>
+          body.office_type_ids.some((type) => types.has(body.unit_key + '|' + type)),
+        ),
+      );
       const first = new Map<GoverningBodyRow, { url: string; role: number; checked: string }>();
       const priority = ['members', 'compensation', 'home', 'meetings'];
       const rank = (role: number, checked: string) => role + (checked ? priority.length : 0);
       for (const [url, entry] of run.bodyPages) {
         const role = priority.indexOf(entry.role);
         const body = entry.body;
-        if (
-          role < 0 ||
-          listedUrls.has(url) ||
-          !body.office_type_ids.some((type) => types.has(body.unit_key + '|' + type))
-        )
-          continue;
+        if (role < 0 || listedUrls.has(url) || !eligible.has(body)) continue;
         const prior = inputs.previousIndex.get(url);
         if (
           prior &&
@@ -693,7 +703,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           first.set(body, { url, role, checked });
       }
       const reserveMs = Math.min(Math.floor(deps.budgetMs / 5), first.size * 15000);
-      const refused = new Set<string>();
+      const refused = run.refused;
       const siteBudgetExpired = () => deps.clock.now() >= started + deps.budgetMs - reserveMs;
       // A single browser walk can outlast the entire margin for writing the state's output.
       const overBudget = () => deps.clock.now() >= started + deps.budgetMs;
@@ -779,42 +789,72 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
         available: scheduled.filter((b) => ranks.has(b.unit_key)).length,
       });
       const attempted = new Set<string>();
-      if ((deps.registeredOnly || run.counts.over_budget > 0) && reserveMs > 0) {
-        // Stable ties preserve the same urgency / population interleave. Never
-        // attempt a reserved URL again in this run, even on a failed response.
-        const due = scheduled
-          .flatMap((body) => first.get(body) ?? [])
-          .sort(
-            (a, b) =>
-              rank(a.role, a.checked) - rank(b.role, b.checked) || byString(a.checked, b.checked),
-          );
-        for (const page of due) {
-          if (overBudget()) break;
+      const failures = bodies.length ? await recentFailures(ctx, state) : new Map<string, string>();
+      if (deps.registeredOnly) {
+        const { due, fresh, cooling } = registeredRotation({
+          scheduled,
+          owners: run.bodyPages,
+          listed: listedUrls,
+          eligible,
+          index: inputs.previousIndex,
+          failures,
+          now: ctx.now.getTime(),
+        });
+        run.counts.body_recent = fresh;
+        run.counts.body_cooling = cooling;
+        for (const [i, page] of due.entries()) {
+          if (overBudget()) {
+            run.counts.over_budget_bodies = new Set(due.slice(i).map((p) => p.body.unit_key)).size;
+            break;
+          }
           const entry = run.bodyPages.get(page.url);
-          if (!entry || refused.has(page.url) || run.built.has(page.url) || attempted.has(page.url))
-            continue;
+          if (!entry || run.built.has(page.url) || attempted.has(page.url)) continue;
           attempted.add(page.url);
           await run.bodyPage(page.url, entry);
         }
-        ctx.log.info('crawl.body_reserve', {
-          state,
-          reserveMs,
-          due: due.length,
-          attempted: attempted.size,
-        });
-      }
-      for (const body of scheduled) {
-        for (const page of body.pages) {
-          if (attempted.has(page.url) || refused.has(page.url)) continue;
-          const entry = run.bodyPages.get(page.url);
-          if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
-            continue;
+      } else {
+        if (run.counts.over_budget > 0 && reserveMs > 0) {
+          // Stable ties preserve the same urgency / population interleave. Never
+          // attempt a reserved URL again in this run, even on a failed response.
+          const due = scheduled
+            .flatMap((body) => first.get(body) ?? [])
+            .sort(
+              (a, b) =>
+                rank(a.role, a.checked) - rank(b.role, b.checked) || byString(a.checked, b.checked),
+            );
+          for (const page of due) {
+            if (overBudget()) break;
+            const entry = run.bodyPages.get(page.url);
+            if (
+              !entry ||
+              refused.has(page.url) ||
+              run.built.has(page.url) ||
+              attempted.has(page.url)
+            )
+              continue;
+            attempted.add(page.url);
+            await run.bodyPage(page.url, entry);
           }
-          if (overBudget()) {
-            run.counts.over_budget_bodies += 1;
-            break;
+          ctx.log.info('crawl.body_reserve', {
+            state,
+            reserveMs,
+            due: due.length,
+            attempted: attempted.size,
+          });
+        }
+        for (const body of scheduled) {
+          for (const page of body.pages) {
+            if (attempted.has(page.url) || refused.has(page.url)) continue;
+            const entry = run.bodyPages.get(page.url);
+            if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
+              continue;
+            }
+            if (overBudget()) {
+              run.counts.over_budget_bodies += 1;
+              break;
+            }
+            await run.bodyPage(page.url, entry);
           }
-          await run.bodyPage(page.url, entry);
         }
       }
       for (const row of [...run.rows.values()]) {
@@ -832,6 +872,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
 
       await writePageIndex(ctx.bucket, state, [...run.rows.values()]);
       await writeIncoming(ctx.bucket, state, ctx.runId, entries);
+      await saveFailures(ctx, state, failures, run.bodyPages.keys(), refused);
       const unitsFile = await opts.out.writeRows(S06_CRAWL_FILES.units, unitRows);
       return {
         files: [unitsFile],

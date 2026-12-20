@@ -103,7 +103,7 @@ import {
   sdHolderProof,
   sdSiteCandidates,
 } from '../sources/sd-rosters.ts';
-import type { SdDistrict, SdHolderRow, SdLink } from '../sources/sd-rosters.ts';
+import type { SdDistrict, SdHolderRow, SdLink, SdOffice } from '../sources/sd-rosters.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
@@ -2142,9 +2142,17 @@ async function runRosters(
   const units = (await rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)).filter(
     (unit) => unit.state === state,
   );
-  const titles = new Map(input.officeRows.map((office) => [office.source_key, office]));
+  const duplicateKeys = new Set<string>();
+  const titles = new Map<string, BOffice>();
+  for (const row of input.officeRows) {
+    if (titles.has(row.source_key)) duplicateKeys.add(row.source_key);
+    titles.set(row.source_key, row);
+  }
   const refBySlug = new Map<string, OfficeRefRow>();
-  for (const ref of input.refs) if (!refBySlug.has(ref.slug)) refBySlug.set(ref.slug, ref);
+  for (const ref of input.refs) {
+    if (refBySlug.has(ref.slug)) duplicateKeys.add(ref.slug);
+    else refBySlug.set(ref.slug, ref);
+  }
   const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
     const title = titles.get(ref.slug)?.title ?? null;
     return {
@@ -2236,14 +2244,26 @@ async function runRosters(
     const sdUnits = units
       .filter((unit) => unit.kind === 'special_district')
       .map((unit) => ({ key: unit.source_key, name: unit.name, countyGeoid: countyOf(unit) }));
-    const sdOffices = bodyOffices
-      .filter((office) => sdUnits.some((unit) => unit.key === office.jurisdictionKey))
-      .map((office) => ({
-        slug: office.slug,
-        jurisdictionKey: office.jurisdictionKey,
-        officeTypeId: office.officeTypeId,
-        label: office.label,
-      }));
+    const sdKeys = new Set(sdUnits.map((unit) => unit.key));
+    const sdOffices: SdOffice[] = [];
+    for (const office of bodyOffices) {
+      if (!sdKeys.has(office.jurisdictionKey)) continue;
+      const ref = refBySlug.get(office.slug);
+      const row = titles.get(office.slug);
+      const consistent =
+        !duplicateKeys.has(office.slug) &&
+        ref?.jurisdiction_kind === 'special_district' &&
+        row?.slug === office.slug &&
+        row.jurisdiction_key === office.jurisdictionKey &&
+        row.district_key === ref.district_key &&
+        row.office_type_id === office.officeTypeId &&
+        row.seats === office.seats;
+      sdOffices.push({
+        ...office,
+        countyGeoid: ref?.county_geoid ?? null,
+        inventory: !consistent ? 'conflict' : row.placeholder ? 'placeholder' : 'modeled',
+      });
+    }
     const linked = linkSdHolders({
       districts: districts.read.payload.districts,
       holders: districts.read.payload.holders,
@@ -2266,18 +2286,14 @@ async function runRosters(
     appendAll(holdings, districtHoldings(linked.links, districts.read.read_at));
     for (const miss of linked.unmatched) {
       if (miss.holderName === null) continue;
-      const district = districts.read.payload.districts.find(
-        (row) => row.source === miss.source && row.district_id === miss.districtId,
-      );
-      if (district === undefined) continue;
       listed.push({
         source: 'special_district',
         unit_key: linked.districtUnits.get(`${miss.source}:${miss.districtId}`) ?? null,
-        office_key: null,
+        office_key: miss.officeSlug,
         name: miss.holderName,
-        seat_label: null,
+        seat_label: miss.seat && looksPersonal(miss.seat) ? null : miss.seat,
         reason: miss.reason,
-        source_url: district.source_url,
+        source_url: miss.sourceUrl,
       });
     }
     for (const candidate of sdSiteCandidates(

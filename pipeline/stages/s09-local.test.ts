@@ -71,9 +71,14 @@ import type { HoldersOutput } from './people/holders.ts';
 
 const DAY_1 = '2026-11-26T03:17:00.000Z'; // a Thursday
 
-async function rows<T>(bucket: DataBucket, file: string, schema: z.ZodType<T>) {
+async function rows<T>(
+  bucket: DataBucket,
+  file: string,
+  schema: z.ZodType<T>,
+  state: string = STATE,
+) {
   const out: T[] = [];
-  for await (const row of readStageRows(bucket, 's09-local', STATE, file, schema)) {
+  for await (const row of readStageRows(bucket, 's09-local', state, file, schema)) {
     out.push(row);
   }
   return out;
@@ -694,6 +699,126 @@ function rosterDeps(directoryReads: { count: number }): LocalRosterDeps {
 }
 
 describe('s09-local roster sources (B4)', () => {
+  it('holds unresolved district directors with proof, keeps site discovery and rechecks the inventory on cached reads', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const unit = 'census:990007';
+    const slug = 'tx-fixture-district';
+    const district = {
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: '3007',
+      name: 'Fixture District',
+      kind: null,
+      county_geoids: ['48001', '48003'],
+      website: R_SITE,
+      website_quote: 'Fixture District ' + R_SITE,
+      report_year: 2026,
+      source_url: 'https://fixture.example.gov/districts.csv',
+    } as const;
+    const proofUrl = 'https://fixture.example.gov/board.csv';
+    const holder = {
+      source: district.source,
+      state: district.state,
+      district_id: district.district_id,
+      district_name: district.name,
+      first_name: 'Avery',
+      middle_name: null,
+      last_name: 'Quill',
+      full_name: 'Avery Quill',
+      suffix: null,
+      title: 'Director',
+      seat: null,
+      term_start: null,
+      term_end: null,
+      selection: null,
+      report_year: 2026,
+      read_on: DAY_1.slice(0, 10),
+      quote: 'Fixture District, 2026, BrdMem, Avery Quill',
+      source_url: proofUrl,
+    };
+    await writeStageOutput(bucket, 's01-base', 'TX', {
+      jurisdictions: [
+        rowJurisdiction(unit, { state: 'TX', name: district.name, kind: 'special_district' }),
+      ],
+    });
+    let reads = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([]),
+        specialDistricts: () => {
+          reads++;
+          return Promise.resolve({
+            districts: [{ ...district, county_geoids: [...district.county_geoids] }],
+            holders: [holder],
+          });
+        },
+      },
+    });
+    const fields = {
+      jurisdiction_key: unit,
+      district_key: 'county_approx:' + unit,
+      office_type_id: 'special-district-other',
+    };
+    for (const [day, county, placeholder, seats, reason] of [
+      ['26', '48001', true, 1, 'verify_election_and_seats'],
+      ['27', '48005', true, 1, 'verify_geography'],
+      ['28', '48005', false, 1, 'verify_geography'],
+      ['29', '48003', false, 2, 'verify_inventory'],
+      ['30', '48003', false, 1, 'verify_inventory'],
+      ['01', '48003', false, 1, null],
+    ] as const) {
+      await writeStageOutput(bucket, 's04-expand', 'TX', {
+        [OFFICE_REFS_FILE]: [
+          officeRef(slug, {
+            ...fields,
+            jurisdiction_kind: 'special_district',
+            county_geoid: county,
+          }),
+        ],
+        offices: [
+          ...(day === '30' ? [rowOffice(slug, { ...fields, placeholder: true })] : []),
+          rowOffice(slug, { ...fields, placeholder, seats }),
+        ],
+      });
+      const run = (
+        await setup((day === '01' ? '2026-12-' : '2026-11-') + day + 'T03:17:00.000Z', bucket)
+      ).ctx;
+      expect((await runStage(stage, run, ['TX'], { dryRun: false })).exitCode).toBe(0);
+      const listed = await rows(bucket, 'listed_holders', ListedHolderRowSchema, 'TX');
+      const placed = await rows(bucket, 'officeholders', BOfficeholderSchema, 'TX');
+      const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema, 'TX');
+      expect((await discoveryCandidates(ctx, 'TX')).get(unit)).toEqual([
+        { url: R_SITE, found_via: 'state_directory' },
+      ]);
+      if (reason) {
+        expect(placed).toEqual([]);
+        expect(listed).toMatchObject([
+          {
+            reason,
+            unit_key: unit,
+            office_key: slug,
+            source: 'special_district',
+            source_url: proofUrl,
+          },
+        ]);
+        expect(attempts).toEqual([]);
+      } else {
+        expect(listed).toEqual([]);
+        expect(placed).toMatchObject([
+          { office_key: slug, field_meta: { person: { source_url: proofUrl, checked_at: DAY_1 } } },
+        ]);
+        expect(attempts).toMatchObject([
+          { office: slug, method: 'district-roster', checked: DAY_1, rejected: false },
+        ]);
+      }
+    }
+    expect(reads).toBe(1);
+  });
+
   it.each(['keyless', 'refused'])(
     'a %s replay does not postpone the next charter pass by a week',
     async (reason) => {
