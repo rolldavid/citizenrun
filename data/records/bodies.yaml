@@ -1317,7 +1317,7 @@
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2520
 - key: nv-house
-  name: Nevada Assembly
+  name: Nevada State Assembly
   tier: state
   scope: NV
   state: NV
@@ -1326,7 +1326,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.leg.state.nv.us/assembly/about/contact-us/
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1335,7 +1335,7 @@
   official_hosts: [www.leg.state.nv.us, leg.state.nv.us]
   sort: 2610
 - key: nv-senate
-  name: Nevada Senate
+  name: Nevada State Senate
   tier: state
   scope: NV
   state: NV
@@ -1344,7 +1344,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.leg.state.nv.us/Senate/About
   coverage: votes
   coverage_reason: null
   stage_target: listed
