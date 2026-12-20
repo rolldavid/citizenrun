@@ -146,6 +146,75 @@ function parse(
   }));
 }
 
+// Districts also publish contact cards rather than a list under a single
+// heading. Require an explicit board title in every individual quote. A link
+// caption is only a delimiter, never a name, a source URL or evidence.
+function boardCards(lines: string[], seats: number, today: string, keys: TextKeys): BodyMember[] {
+  const titles = lines.flatMap((line, i) =>
+    /^(?:school )?board (?:president|vice[ -]president|member)$/i.test(line) ? [i] : [],
+  );
+  const first = titles[0];
+  if (!first || titles.length !== seats) return [];
+  const scope = lines.slice(Math.max(0, first - 4), first - 1);
+  if (
+    scope.some(
+      (v) =>
+        status.test(v) ||
+        /\b(?:19|20)\d{2}\b/.test(v.replaceAll(today.slice(0, 4), '')) ||
+        position.test(v),
+    )
+  )
+    return [];
+  const seen = new Set<string>();
+  const members: BodyMember[] = [];
+  let president = 0,
+    vice = 0;
+  let at = first - 1;
+  let contact: boolean | undefined;
+  for (const i of titles) {
+    if (i !== at + 1) return [];
+    const raw = lines[at] ?? '',
+      title = lines[i] ?? '';
+    const name = named(raw.replace(/^(?:Mr|Mrs|Ms|Dr)\. /u, ''));
+    if (!name) return [];
+    const id = nameKey(name.first, name.last);
+    const quote = raw + ' ' + title;
+    if (!id || seen.has(id) || looksPersonal(quote) || !isQuoteGrounded(quote, keys)) return [];
+    seen.add(id);
+    if (/vice/i.test(title)) vice++;
+    else if (/president/i.test(title)) president++;
+    at = i + 1;
+    const caption = lines[at] ?? '';
+    const hasContact =
+      /^e-?mail$/i.test(caption) || caption === 'Email ' + raw || caption === 'Email ' + name.full;
+    if (contact !== undefined && contact !== hasContact) return [];
+    contact = hasContact;
+    if (hasContact) at++;
+    members.push({
+      family: 'school_board',
+      name,
+      role: 'member',
+      title,
+      seat: null,
+      termStart: null,
+      termEnd: null,
+      quote,
+      termQuote: null,
+      memberPage: null,
+    });
+  }
+  const next = lines[at];
+  if (
+    president !== 1 ||
+    vice !== 1 ||
+    (next &&
+      !end.test(next) &&
+      !/^(?:school board|board of education|(?:20\d\d )?board of education meetings)$/i.test(next))
+  )
+    return [];
+  return members;
+}
+
 export function schoolList(
   text: string,
   keys: TextKeys,
@@ -174,6 +243,11 @@ export function schoolList(
     const list = parse(lines, i, seats, today, keys);
     if (list.length) accepted.push(list);
   }
+  const labelledCards = !accepted.length;
+  if (labelledCards) {
+    const cards = boardCards(lines, seats, today, keys);
+    if (cards.length) accepted.push(cards);
+  }
   const roster = accepted[0];
   if (accepted.length !== 1 || !roster) return [];
   const $ = load(html);
@@ -183,6 +257,14 @@ export function schoolList(
     .toArray()
     .map((e) => $(e).text())
     .join(' ');
+  if (
+    labelledCards &&
+    ($('main').length > 1 ||
+      !/\b(?:school board|board of (?:education|school directors|trustees)|boe|board members)\b/i.test(
+        title + ' ' + text,
+      ))
+  )
+    return [];
   if (status.test(title) || /\b(?:19|20)\d{2}\b/.test(title.replaceAll(today.slice(0, 4), '')))
     return [];
   const excluded = $('del,s,strike,[hidden],.hidden,.d-none')

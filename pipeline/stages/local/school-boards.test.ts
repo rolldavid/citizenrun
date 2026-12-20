@@ -274,3 +274,55 @@ describe('complete school boards on the district site', () => {
     expect(unoccupiedSchoolBoards(members.slice(1), seats, [], [], [])).toHaveLength(0);
   });
 });
+
+describe('individually labelled school board cards', () => {
+  const cards = names.map((name, i) => {
+    const n = i === 3 ? 'Dr. ' + name : name;
+    return (
+      '<p>' +
+      n +
+      '</p><p>Board ' +
+      (i === 0 ? 'President' : i === 1 ? 'Vice President' : 'Member') +
+      '</p><p><a href="mailto:omit@example.org">Email ' +
+      n +
+      '</a></p>'
+    );
+  });
+  const html = '<main><p>Welcome to our school board</p>' + cards.join('') + '</main>';
+  it('requires direct title evidence for each seat and discards link text and destinations', () => {
+    const members = read(html);
+    const keys = textKeys(extractHtmlText(html));
+    expect(members.map((r) => r.name).sort()).toEqual([...names].sort());
+    for (const row of members) {
+      expect(row.quote).toContain(row.name + ' Board ');
+      expect(isQuoteGrounded(row.quote, keys)).toBe(true);
+      expect(JSON.stringify(row)).not.toMatch(/email|omit|@/i);
+      expect(row.member_page).toBeNull();
+    }
+    expect(read(html.replaceAll(/<p><a [^>]+>[^<]+<\/a><\/p>/g, ''))).toHaveLength(7);
+  });
+  it('does not infer membership across unrelated headings, seat labels, dates or mixed profiles', () => {
+    for (const bad of [
+      html.replace('Board President', 'President'),
+      html.replace('Board Member', 'Board Secretary'),
+      html.replace('Board Member', 'Board Member Area 1'),
+      html.replace('Board Member', 'Board Vice President'),
+      html.replace('Board Member', 'Student Board Member'),
+      html.replace('Email Avery Sample', 'Email Casey Example'),
+      html.replace('Email Avery Sample', 'Former Member'),
+      html.replace('Avery Sample', 'Lee Fixture'),
+      html.replace('Avery Sample', '2024 Board Member'),
+      html.replace('Welcome to our school board', 'Historical Members'),
+      html.replace('Welcome to our school board', '2023'),
+      html.replace('Welcome to our school board', 'Foundation'),
+      html.replace('Welcome to our school board', 'Governing body'),
+      html.replace('<p>Casey Example', '<p hidden>Casey Example'),
+      html.replace('</main>', '<p>Alta Example</p><p>Board Member</p></main>'),
+      html.replace('</main>', '<p>Term ends 2025</p></main>'),
+      html.replace('</main>', '<p>Vacant</p></main>'),
+      html.replace(cards[1] ?? '', ''),
+      html + html,
+    ])
+      expect(read(bad), bad).toHaveLength(0);
+  });
+});
