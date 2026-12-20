@@ -220,6 +220,7 @@ import {
 } from './local/match.ts';
 import type { LocalOffice } from './local/match.ts';
 import { meetingClasses, meetingTimes } from './local/meetings.ts';
+import { partyInventory, waSchedule } from './local/party-inventory.ts';
 import { localAssetRows, localPhotos, localPhotosDetail } from './local/photos.ts';
 import type { LocalPhotoRequest } from './local/photos.ts';
 import {
@@ -2143,6 +2144,12 @@ async function runRosters(
   const units = (await rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)).filter(
     (unit) => unit.state === state,
   );
+  const inventory = partyInventory(input.officeRows);
+  if (Object.values(inventory).some((n) => n > 0)) add('party_', inventory);
+  if (state === 'WA' && inventory.precinct_vtd > 0) {
+    const parties = await rowsOf(ctx, 's04-expand', state, 'jurisdictions', BJurisdictionSchema);
+    add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
+  }
   const duplicateKeys = new Set<string>();
   const titles = new Map<string, BOffice>();
   for (const row of input.officeRows) {
