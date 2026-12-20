@@ -515,6 +515,8 @@ export const SELECTORS = {
     // The section, inline on a person's page or on its own screen.
     section: 'funding.section',
     methodLink: 'funding.method-link',
+    scope: 'funding.scope',
+    stateSeeAll: 'funding.state-see-all',
     // The period control, and each of its cells by cycle.
     period: 'funding.period',
     periodCell: derived('funding.period', (cycle: string) => `funding.period-${cycle}`),
@@ -569,6 +571,7 @@ export const SELECTORS = {
     reach: 'committee.reach',
     transfers: 'committee.transfers',
     status: 'committee.status',
+    registrant: 'committee.registrant',
     links: 'committee.links',
     changes: 'committee.changes',
     report: 'committee.report',
@@ -631,6 +634,7 @@ export const SELECTORS = {
     section: 'record.section',
     methodLink: 'record.method-link',
     coverage: 'record.coverage',
+    coverageLink: 'record.coverage-link',
     asOf: 'record.as-of',
     summary: 'record.summary',
     composition: 'record.composition',
