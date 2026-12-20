@@ -4,6 +4,7 @@
 // fetcher. A challenge ends the page at once and is reported as the fetcher reports one; a page is
 // never left for a challenge to clear. Every page and file writes one provenance row, and every
 // download is checked as untrusted bytes before it is stored.
+import { saveInlineForm } from './form-download.ts';
 import { fetchFromPage, type PageFetchRequest, type PageFetchAnswer } from './browser-page.ts';
 import type { BrowserContext, Page } from 'playwright';
 import { createHash } from 'node:crypto';
@@ -66,7 +67,7 @@ export interface PathPage {
   content(): Promise<string>;
   url(): string;
   /** Navigates to a file and reads its download into memory, refusing more than `maxBytes`. */
-  navigateForFile(url: string, maxBytes: number): Promise<FileAnswer>;
+  navigateForFile(url: string, maxBytes: number, blankForm?: boolean): Promise<FileAnswer>;
   /** Presses the control by its visible text and reads the download it starts. */
   pressForDownload(text: string, maxBytes: number): Promise<ExportResult>;
   /** A `fetch` made by the page itself, through its routes. Throws when it was refused or failed. */
@@ -121,36 +122,41 @@ function playwrightPage(
     },
     content: () => page.content(),
     url: () => page.url(),
-    async navigateForFile(url, maxBytes) {
-      const downloadWait = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }).then(
-        (download) => download,
-        () => null,
-      );
-      let response: PathResponse | null = null;
-      let failed = false;
+    async navigateForFile(url, maxBytes, blankForm) {
+      const release = blankForm ? await saveInlineForm(page) : undefined;
       try {
-        response = await page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
-      } catch {
-        // A navigation that starts a download ends without a document.
-        failed = true;
+        const downloadWait = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }).then(
+          (download) => download,
+          () => null,
+        );
+        let response: PathResponse | null = null;
+        let failed = false;
+        try {
+          response = await page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
+        } catch {
+          // A navigation that starts a download ends without a document.
+          failed = true;
+        }
+        if (!failed && response !== null) {
+          return { kind: 'document', response };
+        }
+        if (gate.mainAbort() !== null) {
+          return { kind: 'failed' };
+        }
+        const download = await downloadWait;
+        if (download === null) {
+          return { kind: 'failed' };
+        }
+        const bytes = await readCapped(await download.createReadStream(), maxBytes);
+        const finalUrl = download.url();
+        if (bytes === null) {
+          await download.cancel();
+        }
+        await download.delete().catch(() => undefined);
+        return { kind: 'download', bytes, url: finalUrl };
+      } finally {
+        await release?.();
       }
-      if (!failed && response !== null) {
-        return { kind: 'document', response };
-      }
-      if (gate.mainAbort() !== null) {
-        return { kind: 'failed' };
-      }
-      const download = await downloadWait;
-      if (download === null) {
-        return { kind: 'failed' };
-      }
-      const bytes = await readCapped(await download.createReadStream(), maxBytes);
-      const finalUrl = download.url();
-      if (bytes === null) {
-        await download.cancel();
-      }
-      await download.delete().catch(() => undefined);
-      return { kind: 'download', bytes, url: finalUrl };
     },
     pressForDownload: (text, maxBytes) =>
       pressForDownloadOn(page, text, gate, (url) => statuses.get(url), maxBytes),
@@ -655,7 +661,7 @@ export async function openBrowserPath(
     gate.begin();
     const page = await driver.newPage();
     current = page;
-    const answer = await page.navigateForFile(url, maxBytes);
+    const answer = await page.navigateForFile(url, maxBytes, req.formPdf);
     if (gate.reloadLoop()) {
       return record('browser.download', url, started, await refused(req, url, 'reload_loop'));
     }

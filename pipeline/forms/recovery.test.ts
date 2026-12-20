@@ -83,6 +83,22 @@ describe('form recovery routing', () => {
     for (const reason of ['daily_cap', 'host_cap', 'manual', 'terms_unread', 'too_large'])
       expect(eligibleRecovery(receipt(reason), new Date('2026-12-20'))).toBe(false);
   });
+  it('rechecks an empty viewer response once after a reader upgrade but never a changed original', () => {
+    const previous = { ...record, last_result: 'not_pdf' as const };
+    const current = formAccess({
+      ...defaults,
+      record: previous,
+      access: { method: 'browser-local', reason: 'ok', status: 200 },
+    });
+    const legacy = { ...current };
+    delete legacy.pdf_reader;
+    const now = new Date(time);
+    expect(eligibleRecovery(legacy, now, previous)).toBe(true);
+    expect(eligibleRecovery({ ...legacy, pdf_reader: 'original-file' }, now, previous)).toBe(true);
+    expect(eligibleRecovery(current, now, previous)).toBe(false);
+    expect(eligibleRecovery(legacy, now, { ...previous, sha256: 'b'.repeat(64) })).toBe(false);
+    expect(eligibleRecovery({ ...legacy, method: 'http' }, now, previous)).toBe(false);
+  });
   it('confines browser requests to explicitly registered blank form GETs', () => {
     const allow = new Set([url]);
     const request: FetchRequest = { url, class: 'adapter', formPdf: true };

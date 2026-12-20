@@ -28,6 +28,8 @@ export const FormAccessSchema = z.strictObject({
   checked_at: IsoInstantSchema.nullable(),
   attempted_at: IsoInstantSchema,
   cloud: z.boolean(),
+  // Absent on the original browser reader, which could receive the PDF viewer shell.
+  pdf_reader: z.enum(['original-file', 'inline-download']).optional(),
   method: z.enum(['http', 'browser', 'browser-local', 'manual', 'unavailable']),
   route: z.enum([
     'ready',
@@ -118,6 +120,7 @@ export function formAccess(input: {
     checked_at: available ? record.checked_at : null,
     attempted_at: record.last_attempt_at,
     cloud,
+    pdf_reader: 'inline-download',
     method,
     route: route(),
     held: !available,
@@ -125,9 +128,21 @@ export function formAccess(input: {
   });
 }
 
-export function eligibleRecovery(row: FormAccess, now: Date) {
+export function eligibleRecovery(row: FormAccess, now: Date, prior?: FormStateRecord) {
   const ago = now.getTime() - Date.parse(row.attempted_at);
-  if (ago < 0 || !['local-browser', 'retry-local'].includes(row.route)) return false;
+  if (ago < 0) return false;
+  // The old reader sometimes returned a Chrome viewer document instead of inline
+  // PDF bytes. Retry exactly those empty browser reads once after the reader changes.
+  if (
+    row.pdf_reader !== 'inline-download' &&
+    row.held &&
+    row.route === 'review-file' &&
+    (row.method === 'browser' || row.method === 'browser-local') &&
+    prior?.last_result === 'not_pdf' &&
+    prior.sha256 === null
+  )
+    return true;
+  if (!['local-browser', 'retry-local'].includes(row.route)) return false;
   if (!row.held && row.checked_at && now.getTime() - Date.parse(row.checked_at) < 7 * 86400000)
     return false;
   return row.cloud || ago >= 86400000;
@@ -234,7 +249,7 @@ export async function recoveryStates(
         return (
           check.source === createHash('sha256').update(entry.source_url).digest('hex') &&
           check.attempted_at === old.last_attempt_at &&
-          eligibleRecovery(check, ctx.now)
+          eligibleRecovery(check, ctx.now, old)
         );
       // Once per unclassified legacy failure. New receipts govern subsequent attempts.
       return (
