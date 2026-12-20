@@ -45,6 +45,11 @@ export const FormEntrySchema = z.strictObject({
   source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
   // Optional for reviewed statewide blanks without a fill map. A changed file returns to review.
   reviewed_sha256: Hex64Schema.optional(),
+  // Reviewed instructions, portals and election-specific archives are evidence of a
+  // process. None is a downloadable blank for a new election. A stable address may
+  // instead serve an obsolete edition now and a replacement in the future.
+  distribution: z.enum(['online-only', 'issued-on-request', 'past-edition']).optional(),
+  past_sha256: Hex64Schema.optional(),
   field_map: z
     .string()
     .regex(/^data\/forms\/[a-z]{2}\/[a-z0-9-]+\.fieldmap\.yaml$/)
@@ -60,6 +65,16 @@ export const FormsFileSchema = z
     const ids = new Set<string>();
     const urls = new Set<string>();
     entries.forEach((entry, index) => {
+      if (
+        (entry.distribution || entry.past_sha256) &&
+        (entry.field_map || entry.reviewed_sha256 || (entry.distribution && entry.past_sha256))
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [index],
+          message: 'a held edition cannot be active or have two holds',
+        });
+      }
       if (ids.has(entry.id)) {
         ctx.addIssue({ code: 'custom', path: [index, 'id'], message: 'duplicate form id' });
       }
@@ -144,6 +159,7 @@ const FormStateRecordSchema = z.strictObject({
     'not_modified',
     'not_pdf',
     'disallowed',
+    'source_only',
     'challenge',
     'error',
     'seeded',
@@ -389,6 +405,23 @@ export async function collectForm(
   refusal: HostRefusal | null,
   observed?: (response: FetchResult) => void,
 ): Promise<CollectResult> {
+  if (entry.distribution) {
+    // Do not let an old download or even a manual upload convert an instruction
+    // page, online transaction or past election document into an active form.
+    const record: FormStateRecord = {
+      id: entry.id,
+      source_url: entry.source_url,
+      sha256: null,
+      etag: null,
+      last_modified: null,
+      validators: false,
+      checked_at: null,
+      origin: null,
+      last_result: 'source_only',
+      last_attempt_at: ctx.now.toISOString(),
+    };
+    return { record, bytes: null, result: 'source_only', refusal };
+  }
   if (refusal !== null) {
     return fromSeedOnly(ctx, state, entry, refusal);
   }

@@ -105,6 +105,37 @@ function fixture() {
   };
 }
 describe('official form reconciliation', () => {
+  it('distinguishes a refresh from a missing owner copy and flags an obsolete publication', () => {
+    const f = fixture();
+    const check = { ...f.check, retained: true, route: 'owner' as const };
+    expect(assessForm({ ...f, check })).toMatchObject({ next: 'refresh-copy', verifiedAt: null });
+    const online = {
+      ...f,
+      entry: { ...f.entry, distribution: 'online-only' as const },
+      check: { ...check, held: true, route: 'online-only' as const },
+    };
+    expect(assessForm(online)).toMatchObject({ next: 'inspect-stage', staged: 0, published: 0 });
+    expect(assessForm({ ...online, staged: new Map() })).toMatchObject({
+      next: 'publish',
+      published: 0,
+    });
+    expect(assessForm({ ...online, staged: new Map(), published: new Map() })).toMatchObject({
+      next: 'online-only',
+      staged: 0,
+    });
+    const held = {
+      ...f,
+      entry: { ...f.entry, past_sha256: sha },
+      staged: new Map(),
+      published: new Map(),
+      check: { ...check, held: true, route: 'past-edition' as const },
+    };
+    expect(assessForm(held)).toMatchObject({ next: 'past-edition', verifiedAt: null });
+    expect(assessForm({ ...held, check: { ...held.check, route: 'review-file' } })).toMatchObject({
+      next: 'review-file',
+      verifiedAt: null,
+    });
+  });
   it('counts every intended link, excludes placeholders and credits only an identical publication', () => {
     const f = fixture();
     const first = assessForm(f);

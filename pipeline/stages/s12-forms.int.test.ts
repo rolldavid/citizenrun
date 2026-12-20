@@ -208,6 +208,73 @@ function answers(entries: [string, Answer][]): Map<string, Answer> {
 }
 
 describe('stage 12, forms', () => {
+  it('never downloads an issued form, transaction or obsolete election, even with a saved copy', async () => {
+    const items = [
+      entry('zz-old', URL_A, { field_map: null, distribution: 'past-edition' }),
+      entry('zz-transaction', URL_B, { field_map: null, distribution: 'online-only' }),
+      entry('zz-request', URL_R, { field_map: null, distribution: 'issued-on-request' }),
+    ];
+    const file = join(tempDir, 'archived.pdf');
+    await writeFile(file, formA);
+    const seedCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, new Map()),
+      now: new Date(T1),
+    });
+    await seedForm(seedCtx, { file, sourceUrl: URL_A, state: 'ZZ' }, libraryOf(items));
+    const { result, fetcher, ctx } = await run({ answers: answers([]), load: libraryOf(items) });
+    expect(result.exitCode).toBe(0);
+    expect(fetcher.requests).toEqual([]);
+    expect(await rows()).toEqual([]);
+    const held = [];
+    for await (const r of readStageRows(
+      bucket,
+      's12-forms',
+      'ZZ',
+      FORM_CHECKS_FILE,
+      FormAccessSchema,
+    ))
+      held.push([r.route, r.held]);
+    expect(held).toEqual([
+      ['past-edition', true],
+      ['online-only', true],
+      ['issued-on-request', true],
+    ]);
+    const next = await recoveryStates(
+      { ...ctx, isCi: false },
+      ['ZZ'],
+      libraryOf(items),
+      () => null,
+    );
+    expect(next.states).toEqual([]);
+    expect(next.urls.size).toBe(0);
+  });
+  it('rechecks a stable address and holds the next edition for review', async () => {
+    const item = entry('zz-static', URL_A, { field_map: null, past_sha256: sha(formA) });
+    for (const [body, expected] of [
+      [formA, 'past-edition'],
+      [formB, 'review-file'],
+    ] as const) {
+      const { result, fetcher } = await run({
+        answers: answers([[URL_A, { body }]]),
+        load: libraryOf([item]),
+        runId: 'zz-forms-' + expected,
+      });
+      expect(result.exitCode).toBe(0);
+      expect(fetcher.requests).toHaveLength(1);
+      expect(await rows()).toEqual([]);
+      const checks = [];
+      for await (const r of readStageRows(
+        bucket,
+        's12-forms',
+        'ZZ',
+        FORM_CHECKS_FILE,
+        FormAccessSchema,
+      ))
+        checks.push(r);
+      expect(checks).toMatchObject([{ route: expected, held: true }]);
+    }
+  });
   it('holds a changed reviewed original and reports the reason without publishing its bytes', async () => {
     const { result, fetcher } = await run({
       answers: answers([[URL_A, { body: formA }]]),

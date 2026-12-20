@@ -1,3 +1,4 @@
+# The presidential petition names November 5, 2024. Review the next file at its stable address.
 # Iowa's official candidate forms (PIPE-forms, D-334): the Secretary of State's affidavit of candidacy, nomination
 # petitions and convention certificates, at the addresses the Secretary of State's election pages link. The
 # Secretary of State's host refuses automated requests, so every entry is link only until the owner seeds the file.
@@ -87,6 +88,7 @@
   source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetgovernor.pdf
   field_map: null
 - id: ia-nomination-petition-president
+  past_sha256: 35089e914a9f32dad0e6f046c1bf8a344e8d253b25e9538706d3d029df114e2c
   kind: petition
   title: Nomination Petition for President and Vice President
   office_types:

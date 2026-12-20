@@ -37,6 +37,10 @@ import { bit } from './engine.ts';
 const count = z.int().nonnegative();
 const action = z.enum([
   'inspect-stage',
+  'past-edition',
+  'online-only',
+  'issued-on-request',
+  'refresh-copy',
   'collect',
   'retry-cloud',
   'local-browser',
@@ -131,10 +135,15 @@ export function assessForm(input: Input): FormEvidence {
     closing = 0;
   let deadline: string | null = null;
   let disagreement = false;
+  const held =
+    entry.distribution ??
+    (entry.past_sha256 ? (entry.past_sha256 === digest ? 'past-edition' : 'review-file') : null);
+  const withdraw = !!held && scope.some((t) => input.published.has(t.sourceKey));
   for (const target of scope) {
     const row = input.staged.get(target.sourceKey);
     if (!row) continue;
     if (
+      held ||
       !digest ||
       !stamp ||
       row.state !== state ||
@@ -200,7 +209,10 @@ export function assessForm(input: Input): FormEvidence {
   function route(): FormEvidence['next'] {
     if (input.refusal && !staged) return 'source-policy';
     if (inconsistent) return 'inspect-stage';
+    if (withdraw) return 'publish';
+    if (held) return matched && check.route === 'review-file' ? 'review-file' : held;
     if (matched) {
+      if (check.route === 'owner' && staged && check.retained) return 'refresh-copy';
       if (check.route === 'retry-local' || check.route === 'local-browser') return 'local-browser';
       if (check.route !== 'ready' && check.route !== 'field-map') return check.route;
     }

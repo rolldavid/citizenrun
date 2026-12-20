@@ -1,5 +1,7 @@
+# The 2026 form states a June 24, 2026 filing deadline and a November 3, 2026 election.
 # The election authority prepares nomination papers for each candidate (R.I. Gen. Laws § 17-14-4).
 - id: ri-declaration-of-candidacy
+  distribution: past-edition
   kind: declaration
   title: Declaration of Candidacy
   office_types:

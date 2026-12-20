@@ -260,6 +260,15 @@ export async function runForms(
       });
       continue;
     }
+    if (entry.past_sha256) {
+      // Generic URLs can change in place. Fetch and inspect the hash on every
+      // scheduled run. A different edition needs review before it can be used.
+      const current = createHash('sha256').update(bytes).digest('hex');
+      const changed = current !== entry.past_sha256 || record.sha256 !== current;
+      checks.push(receipt(false, false, changed));
+      ctx.log.info('forms.edition_held', { state, formId: entry.id, changed });
+      continue;
+    }
     if (
       entry.reviewed_sha256 &&
       (entry.reviewed_sha256 !== record.sha256 ||

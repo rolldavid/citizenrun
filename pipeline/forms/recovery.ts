@@ -33,6 +33,9 @@ export const FormAccessSchema = z.strictObject({
   method: z.enum(['http', 'browser', 'browser-local', 'manual', 'unavailable']),
   route: z.enum([
     'ready',
+    'online-only',
+    'issued-on-request',
+    'past-edition',
     'field-map',
     'review-file',
     'source-policy',
@@ -92,6 +95,9 @@ export function formAccess(input: {
   const retained = available && access?.reason !== 'ok' && access?.reason !== 'not_modified';
   const reason = access?.reason;
   const route = (): FormAccess['route'] => {
+    if (entry.distribution) return entry.distribution;
+    if (entry.past_sha256 && record.sha256 === entry.past_sha256 && !input.review)
+      return 'past-edition';
     if (input.review) return 'review-file';
     if (refusal !== null) return available ? 'owner' : 'source-policy';
     if (reason === 'terms_unread') return 'review-terms';
@@ -241,7 +247,7 @@ export async function recoveryStates(
     const checks = new Map(rows.map((r) => [r.id, r]));
     const { entries } = await library(state);
     const due = entries.filter((entry) => {
-      if (refusalOf(new URL(entry.source_url).hostname)) return false;
+      if (entry.distribution || refusalOf(new URL(entry.source_url).hostname)) return false;
       const old = prev.forms.find((x) => x.id === entry.id);
       if (!old) return false;
       const check = checks.get(entry.id);
@@ -276,7 +282,8 @@ export async function recoveryStates(
     if (due.length) {
       states.push(state);
       for (const item of entries) {
-        if (!refusalOf(new URL(item.source_url).hostname)) urls.add(item.source_url);
+        if (!item.distribution && !refusalOf(new URL(item.source_url).hostname))
+          urls.add(item.source_url);
       }
       ctx.log.info('forms.local_due', {
         state,
