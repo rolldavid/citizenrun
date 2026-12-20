@@ -1,0 +1,47 @@
+# The election authority prepares nomination papers for each candidate (R.I. Gen. Laws § 17-14-4).
+- id: ri-declaration-of-candidacy
+  kind: declaration
+  title: Declaration of Candidacy
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - mayor
+    - city-council
+    - township-board
+    - township-officer
+    - school-board
+    - trial-judge
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.sos.ri.gov/Forms/elections/Forms/DecOfCand26.pdf
+  field_map: null
+# Party committee candidates fall outside the public office definition in § 17-25-3(21).
+- id: ri-cf-1
+  kind: finance_registration
+  title: Notice of Organization (CF-1)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - mayor
+    - city-council
+    - township-board
+    - township-officer
+    - school-board
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.ri.gov/sites/g/files/xkgbur756/files/publications/Campaign_Finance/CF-1-062220.pdf
+  field_map: null
