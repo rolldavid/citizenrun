@@ -1470,7 +1470,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         });
       }
       log.info('fetch.local_only', { host, mode: effective.mode, ci: deps.isCi });
-      return { kind: 'disallowed', reason: 'local_only' };
+      return {
+        kind: 'disallowed',
+        reason: 'local_only',
+        ...(req.formPdf && effective.mode === 'manual' ? { manualForm: true as const } : {}),
+      };
     }
     if (termsUnread(target.url.href)) {
       // Ruling R2: the browser's first request to a host waits for its terms reading. A mode that

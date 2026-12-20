@@ -74,6 +74,7 @@ import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
+import { localFormsContext, recoveryStates } from './forms/recovery.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import {
@@ -314,7 +315,7 @@ import {
   s09Local,
 } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
-import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
+import { loadFormsLibrary, loadFormsRefusals, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
 import { loadOwnerSaves } from './lib/data-files-owner-saves.ts';
 import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
@@ -1440,8 +1441,10 @@ function crawlCommand(): Command {
   };
 }
 
-const FORMS_USAGE = 'forms [--state <ST,ST|all>] [--weekly] [--dry-run] [--plan-out <path>]';
+const FORMS_USAGE =
+  'forms [--state <ST,ST|all>] [--weekly | --recover-local] [--dry-run] [--plan-out <path>]';
 const WEEKLY = 'weekly';
+const RECOVER_FORMS = 'recover-local';
 
 /**
  * `forms` (PIPE-forms, stage 12): the states with a form list among `--state`; with `--weekly` only
@@ -1452,10 +1455,14 @@ function formsCommand(module: StageModule): Command {
     name: 'forms',
     usage: FORMS_USAGE,
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
-    async run(ctx, args) {
+    async run(ctx, args, fetcher) {
       const weekly = args.flags.get(WEEKLY);
+      const local = args.flags.get(RECOVER_FORMS);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== WEEKLY) ||
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== WEEKLY && flag !== RECOVER_FORMS,
+        ) ||
+        (local !== undefined && (local !== SWITCH_ON || weekly !== undefined || ctx.isCi)) ||
         (weekly !== undefined && weekly !== SWITCH_ON)
       ) {
         console.error(`usage: pnpm run pipeline ${FORMS_USAGE}`);
@@ -1468,6 +1475,28 @@ function formsCommand(module: StageModule): Command {
       if (wanted !== null && wanted !== 'all') {
         for (const state of wanted.filter((st) => !listed.includes(st))) {
           ctx.log.info('forms.not_listed', { state });
+        }
+      }
+      if (local !== undefined) {
+        const { states, urls } = await recoveryStates(
+          ctx,
+          chosen,
+          loadFormsLibrary,
+          await loadFormsRefusals(),
+        );
+        const planOut = args.flags.get(PLAN_OUT);
+        if (planOut !== undefined) {
+          writeFileSync(planOut, JSON.stringify({ states }) + '\n');
+          return 0;
+        }
+        ctx.log.info('forms.recovery_plan', { states, forms: urls.size });
+        if (!states.length || args.dryRun) return 0;
+        const localRun = await localFormsContext(ctx, requireFetcher(fetcher), urls);
+        try {
+          const { exitCode } = await runStage(module, localRun.context, states, { dryRun: false });
+          return exitCode;
+        } finally {
+          await localRun.close();
         }
       }
       const { due, notDue } = statesForFormsRun(chosen, ctx.today, weekly !== undefined);
@@ -6853,7 +6882,8 @@ export async function main(
   const due = check === null ? null : takeSwitch(check.argv, DUE);
   const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
   const weekly = json === null ? null : takeSwitch(json.argv, WEEKLY);
-  const saveFixture = weekly === null ? null : takeSwitch(weekly.argv, SAVE_FIXTURE);
+  const recoverForms = weekly === null ? null : takeSwitch(weekly.argv, RECOVER_FORMS);
+  const saveFixture = recoverForms === null ? null : takeSwitch(recoverForms.argv, SAVE_FIXTURE);
   const linkOnly =
     saveFixture === null ? null : takeSwitch(saveFixture.argv, ALLOW_LINK_ONLY_FORMS);
   const archive = linkOnly === null ? null : takeSwitch(linkOnly.argv, FROM_ARCHIVE);
@@ -6887,6 +6917,7 @@ export async function main(
     due === null ||
     json === null ||
     weekly === null ||
+    recoverForms === null ||
     saveFixture === null ||
     linkOnly === null ||
     archive === null ||
@@ -6940,6 +6971,7 @@ export async function main(
     // commands read them as flags.
     for (const [on, name] of [
       [weekly.on, WEEKLY],
+      [recoverForms.on, RECOVER_FORMS],
       [saveFixture.on, SAVE_FIXTURE],
       [linkOnly.on, ALLOW_LINK_ONLY_FORMS],
       [archive.on, FROM_ARCHIVE],

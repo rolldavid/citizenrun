@@ -8332,14 +8332,14 @@
   name: 'Ohio Secretary of State prescribed forms'
   publisher: 'Ohio Secretary of State'
   url: https://www.ohiosos.gov/assets/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.ohiosos.gov/privacy-statement
+  terms_read_on: 2026-12-20
   basis: 'Public government records: official candidate forms, linked to their source.'
   licence_spdx: null
   attribution: 'Ohio Secretary of State'
   robots_checked_on: null
   ci_status: unknown
-  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so each file is the owner's seed of an Internet Archive capture of its address (OI-local-fetches). Terms not read."
+  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so the initial fallback was an owner seed of an Internet Archive capture of its address (OI-local-fetches). Reviewed the privacy statement for the official blank candidate forms only. Keep the controlled local-browser route, state credit and source links. No form submissions or completed records."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser-local
@@ -11415,14 +11415,14 @@
   name: 'Mississippi Secretary of State publications and forms'
   publisher: 'Mississippi Secretary of State'
   url: https://www.sos.ms.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.sos.ms.gov/disclaimer
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Mississippi Secretary of State'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: "Serves the candidate qualifying guides, election calendars, the constitution (both prints: /sites/default/files/publications/ and /content/documents/ed_pubs/pubs/), the 2026 Campaign Finance Guide (its reprint of 23-15-815), the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the forms wait for the owner's seed (OI-local-fetches). Terms page not read."
+  notes: "Serves the candidate qualifying guides, election calendars, the constitution (both prints: /sites/default/files/publications/ and /content/documents/ed_pubs/pubs/), the 2026 Campaign Finance Guide (its reprint of 23-15-815), the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the initial forms waited for the owner's seed (OI-local-fetches). Read the SOS disclaimer for freely posted candidate documents. Verify publisher, version and file. Any request for an unpublished copy follows the separate state public-records process."
   hosts: [www.sos.ms.gov, sos.ms.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -20418,15 +20418,15 @@
   name: 'Maine Commission on Governmental Ethics and Election Practices'
   publisher: 'The site at www.maine.gov'
   url: https://www.maine.gov/ethics/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www11.maine.gov/portal/policies/disclaimer.html
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: ME
-  notes: 'Registered for browser collection (D-1005). Page: https://www.maine.gov/ethics/. The plain HTTP client was answered a challenge page or a 403. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://www.maine.gov/ethics/. The plain HTTP client was answered a challenge page or a 403. The mode is provisional until the probe settles it. Read the content disclaimer and https://www11.maine.gov/portal/policies/linking.html for published ethics and filing documents. Credit Maine.gov and link to the official document. No framing or endorsement.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
   mode: browser
@@ -24217,15 +24217,15 @@
   name: 'Constitution of the State of Georgia'
   publisher: 'The site at sos.ga.gov'
   url: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://sos.ga.gov/page/privacy-policy
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: GA
-  notes: 'Registered for browser collection (D-1005). Page: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it. Read the SOS privacy policy for public state election documents. Retain official source links, respect individual notices and never extract or reuse the state seal as branding.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -25541,15 +25541,15 @@
   name: 'Iowa Secretary of State election publications and forms'
   publisher: 'Iowa Secretary of State'
   url: https://sos.iowa.gov/nomination-papers-citizen-petitions
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://sos.iowa.gov/disclaimer
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Iowa Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: IA
-  notes: "Serves the candidate's guides, election calendar pages and candidate forms that the Iowa template, rules module, fixtures and data/forms/ia.yaml cite (the form addresses as the Secretary of State's nomination papers page links them in its Wayback Machine capture). robots.txt (200) allows every path for user agents it does not name. The pages and files answered automated requests with a Cloudflare challenge on 2026-11-29, 2026-12-08 and 2026-12-14, so the forms wait for the owner's seed (OI-local-fetches) and past guides are read in their Wayback captures (D-955). Terms page not read."
+  notes: "Serves the candidate's guides, election calendar pages and candidate forms that the Iowa template, rules module, fixtures and data/forms/ia.yaml cite (the form addresses as the Secretary of State's nomination papers page links them in its Wayback Machine capture). robots.txt (200) allows every path for user agents it does not name. The pages and files answered automated requests with a Cloudflare challenge on 2026-11-29, 2026-12-08 and 2026-12-14, so the initial forms waited for the owner's seed (OI-local-fetches) and past guides are read in their Wayback captures (D-955). Read the SOS disclaimer and https://www.iowa.gov/policies for public candidate documents. Preserve attribution, check revisions, and exclude voter and filing records with private fields."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
@@ -32476,15 +32476,15 @@
   name: Rhode Island candidate declaration and calendar
   publisher: Rhode Island Department of State
   url: https://vote.sos.ri.gov/Forms/elections/Forms/DecOfCand26.pdf
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://business.sos.ri.gov/corp/Help/Sec_state_RI_Disclaimer.pdf
+  terms_read_on: 2026-12-20
   basis: Official public candidate forms linked to the issuing authority.
   licence_spdx: null
   attribution: Rhode Island Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: RI
-  notes: Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests.
+  notes: 'Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests. The state disclaimer requests credit and preserves item-specific limits. Use only official blank forms, retain SOS credit and check newer revisions before filling.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
   mode: browser

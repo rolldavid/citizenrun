@@ -43,6 +43,8 @@ export const FormEntrySchema = z.strictObject({
     .nullable(),
   ballot_line: BallotLineSchema.nullable(),
   source_url: SafeUrlSchema.refine((url) => !url.includes('#'), 'a form URL holds no #'),
+  // Optional for reviewed statewide blanks without a fill map. A changed file returns to review.
+  reviewed_sha256: Hex64Schema.optional(),
   field_map: z
     .string()
     .regex(/^data\/forms\/[a-z]{2}\/[a-z0-9-]+\.fieldmap\.yaml$/)
@@ -385,6 +387,7 @@ export async function collectForm(
   entry: FormEntry,
   previous: FormStateRecord | null,
   refusal: HostRefusal | null,
+  observed?: (response: FetchResult) => void,
 ): Promise<CollectResult> {
   if (refusal !== null) {
     return fromSeedOnly(ctx, state, entry, refusal);
@@ -397,6 +400,7 @@ export async function collectForm(
     response = await ctx.fetcher.fetch({
       url: entry.source_url,
       class: 'adapter',
+      formPdf: true,
       ...(fetched === null
         ? {}
         : { conditional: { etag: fetched.etag, lastModified: fetched.last_modified } }),
@@ -410,6 +414,7 @@ export async function collectForm(
     }
     throw error;
   }
+  observed?.(response);
   switch (response.kind) {
     case 'ok': {
       const bytes = await ctx.bucket.getBytes(response.cacheKey);

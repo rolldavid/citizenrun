@@ -1,6 +1,7 @@
 // Stage 12, forms (PIPE-forms): each listed official form collected politely, stored by its hash,
 // inspected, and written as a B-forms row, `fillable` only when a field map written for these
 // exact bytes passes the structural check (D-334); a changed hash drops the form to `link_only`.
+import { createHash } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { BFormSchema } from '@citizenrun/shared';
@@ -24,6 +25,8 @@ import {
 import type { FormEntry, FormStateRecord, FormsRefusals } from '../forms/collect.ts';
 import { checkFieldMap, loadFieldMap, toRowFieldMap } from '../forms/field-map.ts';
 import type { FieldMapFile } from '../forms/field-map.ts';
+import { accessOf, formAccess, FORM_CHECKS_FILE } from '../forms/recovery.ts';
+import type { Access, FormAccess } from '../forms/recovery.ts';
 import { fillableEligible, inspectPdf } from '../forms/inspect.ts';
 import { loadReferenceIds } from './shared/reference.ts';
 
@@ -205,6 +208,7 @@ export async function runForms(
   const hosts = new HostRegistry(ctx.bucket);
   await hosts.load();
   const records: FormStateRecord[] = [];
+  const checks: FormAccess[] = [];
   const rows: BForm[] = [];
   let fillable = 0;
   let refused = 0;
@@ -212,13 +216,29 @@ export async function runForms(
   for (const entry of library.entries) {
     const before = previous?.forms.find((record) => record.id === entry.id) ?? null;
     const host = new URL(entry.source_url).hostname;
+    let access: Access | undefined;
     const { record, bytes, result, refusal } = await collectForm(
       ctx,
       state,
       entry,
       before,
       refusalOf(host),
+      (answer) => {
+        access = accessOf(answer, !ctx.isCi);
+      },
     );
+    const receipt = (available: boolean, needsMap: boolean, review = false) =>
+      formAccess({
+        state,
+        entry,
+        record,
+        refusal,
+        access,
+        cloud: ctx.isCi,
+        available,
+        needsMap,
+        review,
+      });
     records.push(record);
     const wasRefused =
       refusal !== null || result === 'disallowed' || result === 'challenge' || result === 'error';
@@ -226,6 +246,7 @@ export async function runForms(
       refused += 1;
     }
     if (bytes === null || record.sha256 === null || record.checked_at === null) {
+      checks.push(receipt(false, false));
       if (wasRefused) {
         noCopy += 1;
       }
@@ -239,6 +260,19 @@ export async function runForms(
       });
       continue;
     }
+    if (
+      entry.reviewed_sha256 &&
+      (entry.reviewed_sha256 !== record.sha256 ||
+        createHash('sha256').update(bytes).digest('hex') !== entry.reviewed_sha256)
+    ) {
+      checks.push(receipt(false, false, true));
+      ctx.log.warn('forms.blank_review_required', {
+        state,
+        formId: entry.id,
+        fileSha256Prefix: hashPrefix(record.sha256),
+      });
+      continue;
+    }
     const decided = await decideStatus(
       ctx,
       state,
@@ -246,6 +280,14 @@ export async function runForms(
       library.maps.get(entry.id),
       record.sha256,
       bytes,
+    );
+    checks.push(
+      receipt(
+        true,
+        decided.status === 'link_only' && decided.reason === 'no_map',
+        decided.status === 'link_only' &&
+          ['map_hash_mismatch', 'unreadable', 'map_problem'].includes(decided.reason),
+      ),
     );
     ctx.log.info('forms.form_done', {
       state,
@@ -284,6 +326,14 @@ export async function runForms(
   }
   rows.sort((a, b) => compareBytes(a.source_key, b.source_key));
   const file = await opts.out.writeRows(FORMS_FILE, rows);
+  const accessFile = await opts.out.writeRows(FORM_CHECKS_FILE, checks);
+  const routes = new Map<string, number>();
+  for (const action of checks) routes.set(action.route, (routes.get(action.route) ?? 0) + 1);
+  ctx.log.info('forms.next_steps', {
+    state,
+    files: checks.length,
+    byRoute: Object.fromEntries(routes),
+  });
   // The record is written after the output, and it names only hashes already stored as assets.
   await ctx.bucket.putJson(
     bucketKeys.formsState(state),
@@ -299,7 +349,7 @@ export async function runForms(
     noCopy,
   });
   return {
-    files: [file],
+    files: [file, accessFile],
     checks: [
       { name: FORMS_VALID, passed: true, detail: `entries ${String(entries)}` },
       {

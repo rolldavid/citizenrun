@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { BFormSchema, looksPersonal } from '@citizenrun/shared';
 import type { BForm } from '@citizenrun/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { FORM_CHECKS_FILE, FormAccessSchema, recoveryStates } from '../forms/recovery.ts';
 import { FormsSeedError, FormsStateSchema, seedForm } from '../forms/collect.ts';
 import type { FormEntry, FormsRefusals, HostRefusal } from '../forms/collect.ts';
 import type { FieldMapFile } from '../forms/field-map.ts';
@@ -207,6 +208,47 @@ function answers(entries: [string, Answer][]): Map<string, Answer> {
 }
 
 describe('stage 12, forms', () => {
+  it('holds a changed reviewed original and reports the reason without publishing its bytes', async () => {
+    const { result, fetcher } = await run({
+      answers: answers([[URL_A, { body: formA }]]),
+      load: libraryOf([entry('zz-notice', URL_A, { reviewed_sha256: 'a'.repeat(64) })]),
+    });
+    expect(result.exitCode).toBe(0);
+    expect(fetcher.requests).toMatchObject([{ url: URL_A, formPdf: true }]);
+    expect(await rows()).toHaveLength(0);
+    const checks = [];
+    for await (const item of readStageRows(
+      bucket,
+      's12-forms',
+      'ZZ',
+      FORM_CHECKS_FILE,
+      FormAccessSchema,
+    ))
+      checks.push(item);
+    expect(checks).toMatchObject([
+      { id: 'zz-notice', held: true, route: 'review-file', checked_at: null },
+    ]);
+  });
+  it('retries only a due matching URL and never a policy refusal, changed URL or CI attempt', async () => {
+    const library = libraryOf([entry('zz-notice', URL_A), entry('zz-refused', URL_R)]);
+    const { ctx, result } = await run({
+      answers: answers([[URL_A, { kind: 'disallowed', reason: 'local_only' }]]),
+      load: library,
+      refused: 'terms',
+    });
+    expect(result.exitCode).toBe(0);
+    const local = { ...ctx, isCi: false, now: new Date(T2) };
+    const refusal = await refusalsOf('terms')();
+    const plan = await recoveryStates(local, ['ZZ'], library, refusal);
+    expect(plan).toEqual({ states: ['ZZ'], urls: new Set([URL_A]) });
+    expect(
+      (await recoveryStates(local, ['ZZ'], libraryOf([entry('zz-notice', URL_B)]), refusal)).states,
+    ).toEqual([]);
+    expect((await recoveryStates(local, ['ZZ'], library, () => 'link_only')).states).toEqual([]);
+    await expect(recoveryStates({ ...ctx, isCi: true }, ['ZZ'], library, refusal)).rejects.toThrow(
+      /CI/,
+    );
+  });
   it('a new form is stored and a matching map makes it fillable', async () => {
     const { result } = await run({
       answers: answers([[URL_A, { body: formA }]]),
