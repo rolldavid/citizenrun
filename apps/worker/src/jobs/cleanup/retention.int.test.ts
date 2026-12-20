@@ -2580,6 +2580,10 @@ describe('J-cleanup.retention', () => {
     // N3 runs before N18, so the original N18 marks has a recent id and outlives a second run.
     await insertRemovedPostWithMedia(shift(now, -31 * DAY_MS));
     await insertRemovedPostWithMedia(shift(now, -DAY_MS));
+    await insertPhotoMessage(shift(now, -2 * DAY_MS), 'blocked');
+    await insertPhotoMessage(now, 'blocked');
+    await insertRemovedTextMessage(shift(now, -15 * DAY_MS));
+    await insertRemovedTextMessage(shift(now, -DAY_MS));
     await insertReport(getTestDb(), { status: 'dismissed', decidedAt: yearsBefore(now, 2) });
     await insertReport(getTestDb(), { status: 'dismissed', decidedAt: now });
     await insertModerationFlag(getTestDb(), {
