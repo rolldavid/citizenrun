@@ -474,6 +474,47 @@ describe('Ohio rules beyond the fixtures', () => {
     }
   });
 
+  it('cites the 2027 township fee only on regular trustee and fiscal officer petitions', () => {
+    const tracks = (ref: OfficeRef, date = '2027-11-02', party: string | null = null) =>
+      byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'general', party } }));
+    const fiscal = {
+      ...TOWNSHIP_TRUSTEE,
+      templateKey: 'township-fiscal-officer',
+      officeTypeId: 'township-officer',
+    };
+    for (const ref of [TOWNSHIP_TRUSTEE, fiscal]) {
+      expect(tracks(ref)['nonpartisan']).toMatchObject({
+        fee: {
+          value: { kind: 'fixed', cents: 3000 },
+          citation: {
+            sourceUrl: 'https://www.ohiosos.gov/assets/candidate-requirement-guide-2027.pdf',
+            quote: 'Filing Fee $30 (R.C. 3513.10, R.C. 3513.261).',
+            validFrom: '2027-01-01',
+            validTo: '2027-12-31',
+          },
+        },
+        signatures: { value: { kind: 'fixed', count: 25 } },
+        closesOn: { value: '2027-08-04' },
+        closesTime: { value: '16:00' },
+        opensOn: null,
+      });
+      expect(tracks(ref)['write_in']?.fee).toBeNull();
+      for (const override of [
+        { state: 'MO' },
+        { partisan: true },
+        { partisan: null },
+        { templateKey: 'other' },
+        { officeTypeId: 'other' },
+        { schedule: 'oh_school' },
+      ]) {
+        expect(tracks({ ...ref, ...override })['nonpartisan']?.fee).toBeNull();
+      }
+      for (const date of ['2025-11-04', '2027-11-03', '2029-11-06'])
+        expect(tracks(ref, date)['nonpartisan']?.fee).toBeNull();
+      expect(tracks(ref, '2027-11-02', 'republican')['nonpartisan']?.fee).toBeNull();
+    }
+  });
+
   it('the presidential-year primary date', () => {
     const dates = (year: number) =>
       ohRules.contests({ office: COMMISSIONER, year }).map((c) => [c.date, c.kind, c.party]);
@@ -713,6 +754,60 @@ describe('Ohio rules beyond the fixtures', () => {
       trackSet: 'oh_precinct_committee',
     });
     expect(signers(committee, '2028-03-21', 'green')?.value).toEqual({ kind: 'fixed', count: 5 });
+  });
+
+  it('records the statutory absence of a county central committee filing fee only on a matching regular primary', () => {
+    const ref = office({
+      templateKey: 'county-central-committee-member',
+      officeTypeId: 'party-precinct-committee',
+      jurisdictionKind: 'party',
+      partisan: true,
+      schedule: 'oh_primary',
+      trackSet: 'oh_precinct_committee',
+    });
+    const tracks = (o: OfficeRef, date = '2028-03-21', party: string | null = 'democratic') =>
+      byTrack(ohRules.filingTracks({ office: o, contest: { date, party, kind: 'primary' } }));
+    for (const party of ['democratic', 'republican']) {
+      for (const date of ['2026-05-05', '2028-03-21']) {
+        const result = tracks(ref, date, party);
+        expect(result['party_primary']).toMatchObject({
+          fee: {
+            value: { kind: 'none' },
+            citation: {
+              sourceUrl: 'https://codes.ohio.gov/ohio-revised-code/section-3513.10',
+              validFrom: '2025-09-30',
+            },
+          },
+          signatures: date === '2026-05-05' ? null : { value: { kind: 'fixed', count: 5 } },
+          alternatives: [],
+          opensOn: null,
+        });
+        expect(result['write_in']?.fee).toBeNull();
+      }
+    }
+    const franklin = {
+      ...ref,
+      templateKey: 'franklin-democratic-county-central-committee-member',
+      countyGeoid: '39049',
+      schedule: 'oh_committee_presidential',
+    };
+    expect(tracks(franklin)['party_primary']?.fee?.value).toEqual({ kind: 'none' });
+    expect(tracks(franklin, '2028-03-21', 'republican')['party_primary']?.fee).toBeNull();
+    expect(tracks(franklin, '2026-05-05')['party_primary']?.fee).toBeNull();
+    for (const o of [
+      { ...franklin, countyGeoid: '39001' },
+      { ...ref, state: 'MO' },
+      { ...ref, partisan: false },
+      { ...ref, templateKey: 'other' },
+      { ...ref, schedule: 'oh_general' },
+      { ...ref, officeTypeId: 'party-committee' },
+    ]) {
+      expect(tracks(o)['party_primary']?.fee).toBeNull();
+    }
+    for (const date of ['2024-03-19', '2027-05-04', '2028-03-22'])
+      expect(tracks(ref, date)['party_primary']?.fee).toBeNull();
+    for (const party of [null, 'other'])
+      expect(tracks(ref, '2028-03-21', party)['party_primary']?.fee).toBeNull();
   });
 
   it('party committees are elected for their party terms', () => {
