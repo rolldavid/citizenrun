@@ -13880,6 +13880,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mo-dor-candidate-affidavit
+  kind: crawl_host
+  name: 'Missouri Department of Revenue candidate affidavit'
+  publisher: 'Missouri Department of Revenue'
+  url: https://dor.mo.gov/forms/5120.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, official blank Form 5120 for candidates under RSMo 115.306.2(2), linked to the publisher.'
+  licence_spdx: null
+  attribution: 'Missouri Department of Revenue'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Public blank only. The direct PDF returned 200 without a redirect on 2026-12-20. The candidate information page challenged a separate request. No field map, candidate submission, account or electronic filing portal. Terms page not read.'
+  hosts: [dor.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mo-mec-forms
   kind: crawl_host
   name: 'Missouri Ethics Commission forms'
