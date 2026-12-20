@@ -25645,6 +25645,431 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mi-township-2600561820
+  kind: crawl_host
+  name: 'Overisel Township officers'
+  publisher: 'Overisel Township, Michigan'
+  url: https://overiseltownship.org/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Overisel Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2601116240
+  kind: crawl_host
+  name: 'Clayton Township officers'
+  publisher: 'Clayton Township, Michigan'
+  url: https://www.claytontownship.com/board-members
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Clayton Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2601174020
+  kind: crawl_host
+  name: 'Sims Township officers'
+  publisher: 'Sims Township, Michigan'
+  url: https://simstownship.org/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Sims Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2601187080
+  kind: crawl_host
+  name: 'Whitney Township officers'
+  publisher: 'Whitney Township, Michigan'
+  url: https://whitneytownship.gov/township-board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Whitney Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2602111420
+  kind: crawl_host
+  name: 'Buchanan Township officers'
+  publisher: 'Buchanan Township, Michigan'
+  url: https://www.buchanantownship.net/township-board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Buchanan Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2603577580
+  kind: crawl_host
+  name: 'Surrey Township officers'
+  publisher: 'Surrey Township, Michigan'
+  url: https://www.surreytownship.com/government/board_members.php
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Surrey Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2603719620
+  kind: crawl_host
+  name: 'Dallas Township officers'
+  publisher: 'Dallas Township, Michigan'
+  url: https://dallastwp.com/board.htm
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Dallas Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2604327660
+  kind: crawl_host
+  name: 'Felch Township officers'
+  publisher: 'Felch Township, Michigan'
+  url: https://felchtownship.gov/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Felch Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2605351560
+  kind: crawl_host
+  name: 'Marenisco Township officers'
+  publisher: 'Marenisco Township, Michigan'
+  url: https://marenisco.org/town-board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Marenisco Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2605764360
+  kind: crawl_host
+  name: 'Pine River Township officers'
+  publisher: 'Pine River Township, Michigan'
+  url: https://pinerivermi.gov/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Pine River Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2606500800
+  kind: crawl_host
+  name: 'Alaiedon Township officers'
+  publisher: 'Alaiedon Township, Michigan'
+  url: https://www.alaiedontwp.com/board
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Alaiedon Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2606540640
+  kind: crawl_host
+  name: 'Ingham Township officers'
+  publisher: 'Ingham Township, Michigan'
+  url: https://inghamtownship.com/contacts/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Ingham Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2607382000
+  kind: crawl_host
+  name: 'Vernon Township officers'
+  publisher: 'Vernon Township, Michigan'
+  url: https://www.vernontownship.org/board
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Vernon Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2607782840
+  kind: crawl_host
+  name: 'Wakeshma Township officers'
+  publisher: 'Wakeshma Township, Michigan'
+  url: https://wakeshmatownship.com/government/contact.php
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Wakeshma Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2608175560
+  kind: crawl_host
+  name: 'Spencer Township officers'
+  publisher: 'Spencer Township, Michigan'
+  url: https://spencertwpmi.gov/boards-committees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Spencer Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2609127020
+  kind: crawl_host
+  name: 'Fairfield Township officers'
+  publisher: 'Fairfield Township, Michigan'
+  url: https://fairfieldtwplenaweemi.gov/boards-commissions/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Fairfield Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2609188640
+  kind: crawl_host
+  name: 'Woodstock Township officers'
+  publisher: 'Woodstock Township, Michigan'
+  url: https://www.woodstocktownship.com/board.html
+  terms_url: https://www.woodstocktownship.com/policy.html
+  terms_read_on: 2026-12-20
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Woodstock Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2610501980
+  kind: crawl_host
+  name: 'Amber Township officers'
+  publisher: 'Amber Township, Michigan'
+  url: https://ambertwpmi.gov/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Amber Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2611586740
+  kind: crawl_host
+  name: 'Whiteford Township officers'
+  publisher: 'Whiteford Township, Michigan'
+  url: https://whitefordtownshipmi.gov/home/contact/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Whiteford Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2611726520
+  kind: crawl_host
+  name: 'Eureka Township officers'
+  publisher: 'Eureka Township, Michigan'
+  url: https://eurekatownshipmi.gov/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Eureka Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2613761680
+  kind: crawl_host
+  name: 'Otsego Lake Township officers'
+  publisher: 'Otsego Lake Township, Michigan'
+  url: https://otsegolaketownship.org/board-of-trustees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Otsego Lake Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2613988820
+  kind: crawl_host
+  name: 'Wright Township officers'
+  publisher: 'Wright Township, Michigan'
+  url: https://wrighttownshipottawami.gov/boards-committees/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Wright Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2615563720
+  kind: crawl_host
+  name: 'Perry Township officers'
+  publisher: 'Perry Township, Michigan'
+  url: https://perrytownship-mi.us/township-board-staff/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Perry Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2615917440
+  kind: crawl_host
+  name: 'Columbia Township officers'
+  publisher: 'Columbia Township, Michigan'
+  url: https://www.columbiatwp.com/board-of-trustees
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Columbia Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-township-2615964280
+  kind: crawl_host
+  name: 'Pine Grove Township officers'
+  publisher: 'Pine Grove Township, Michigan'
+  url: https://pinegrovetownshipmi.gov/township-board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official township roster. Screen linked terms on the validated site before each read. Stop on restrictions or an unread policy.'
+  licence_spdx: null
+  attribution: 'Pine Grove Township, Michigan'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'Path discovered via CivicPatch open-data (CC0). Read the live township page only, excluding contacts and inferred dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19001-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Adair County, Iowa'
