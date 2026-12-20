@@ -10,6 +10,11 @@ import {
   caCountyFact,
   caCountyPeriod,
 } from '../../sources/state-local-rosters/ca-county.ts';
+import {
+  VA_CIRCUIT,
+  vaCircuitFact,
+  vaCircuitPeriod,
+} from '../../sources/state-local-rosters/va-circuit.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -30,6 +35,13 @@ const rules = [
     type: 'county-row-other',
     period: gaCurrent,
     fact: gaClerk,
+  },
+  {
+    key: VA_CIRCUIT.key,
+    template: 'county-clerk-of-circuit-court',
+    type: 'county-row-other',
+    period: vaCircuitPeriod,
+    fact: vaCircuitFact,
   },
   ...caCountySources.map((s) => ({
     ...s,
@@ -57,13 +69,17 @@ export function singleCountySeats(input: {
   if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
-    if (unit.kind !== 'county' || unit.census_active !== true) continue;
-    const key = unit.state + '|' + unit.name;
+    if ((unit.kind !== 'county' && unit.kind !== 'city') || unit.census_active !== true) continue;
+    const key = unit.state + '|' + unit.kind + '|' + unit.name;
     units.set(key, units.has(key) ? null : unit.source_key);
   }
   const refs = new Map<string, OfficeRefRow | null>();
   for (const ref of input.refs) {
-    if (!ref.template_key || ref.jurisdiction_kind !== 'county') continue;
+    if (
+      !ref.template_key ||
+      (ref.jurisdiction_kind !== 'county' && ref.jurisdiction_kind !== 'city')
+    )
+      continue;
     const id = ref.jurisdiction_key + '|' + ref.template_key;
     refs.set(id, refs.has(id) ? null : ref);
   }
@@ -80,7 +96,9 @@ export function singleCountySeats(input: {
     const fact = rule.fact(row.quote.split(' … '), row.read_on);
     if (
       !fact ||
-      row.unit_kind !== 'county' ||
+      row.unit_kind !== fact.row.unit.kind ||
+      (row.directory === VA_CIRCUIT.key &&
+        (!row.as_of || Date.parse(input.today) - Date.parse(row.as_of) > 7 * 86400000)) ||
       row.unit_name !== fact.row.unit.name ||
       row.office_title !== fact.row.officeTitle ||
       row.source_url !== fact.row.sourceUrl ||
@@ -112,13 +130,20 @@ export function singleCountySeats(input: {
       h.suffix !== row.suffix
     )
       continue;
-    const unit = units.get(fact.row.unit.state + '|' + fact.row.unit.name);
+    // Only the Virginia circuit directory also identifies independent
+    // cities by both county-equivalent code and place boundary.
+    const place = 'place' in fact && typeof fact.place === 'string' ? fact.place : undefined;
+    const kind = place ? 'city' : 'county';
+    if (row.unit_kind !== kind || (place && row.directory !== VA_CIRCUIT.key)) continue;
+    const unit = units.get(fact.row.unit.state + '|' + kind + '|' + fact.row.unit.name);
     if (!unit) continue;
-    const ref = refs.get(unit + '|' + rule.template);
-    const boundary = 'tiger:county:' + fact.fips;
+    const template = place ? 'city-clerk-of-circuit-court' : rule.template;
+    const ref = refs.get(unit + '|' + template);
+    const boundary = place ? 'tiger:place:' + place : 'tiger:county:' + fact.fips;
     if (
       !ref ||
       ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind !== kind ||
       ref.office_type_id !== rule.type ||
       ref.county_geoid !== fact.fips ||
       ref.district_key !== boundary ||

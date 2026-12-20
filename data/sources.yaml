@@ -28408,6 +28408,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: va-circuit-directory
+  kind: crawl_host
+  name: 'Circuit Courts Directory'
+  publisher: 'Virginia Judicial System, Office of the Executive Secretary'
+  url: https://www.vacourts.gov/static/directories/circ.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Current public office facts in the official court directory. No terms link found on the directory or homepage.'
+  licence_spdx: null
+  attribution: 'Virginia Judicial System, Office of the Executive Secretary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'Read the explicit clerk only in the same row as a separately established circuit court. Exclude shared and ambiguous jurisdictions under Virginia Code sections 17.1-500 and 24.2-217. Preserve the report date across pages. Omit contacts and never infer a term.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: va-elect-local-schedules
   kind: crawl_host
   name: 'Election schedules for local offices'
