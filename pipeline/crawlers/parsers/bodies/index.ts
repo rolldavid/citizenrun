@@ -53,6 +53,7 @@ export function readBodyPage(page: {
   readonly html: string;
   readonly role: GoverningBodyRole;
   readonly today: string;
+  readonly districtBoard?: { readonly district: string; readonly recent: boolean };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
   const keys = textKeys(text);
@@ -60,7 +61,14 @@ export function readBodyPage(page: {
   const bump = (name: string, by = 1) => {
     if (by > 0) counts[name] = (counts[name] ?? 0) + by;
   };
-  const list = readMembers(page.html, page.url, keys);
+  const list = readMembers(
+    page.html,
+    page.url,
+    keys,
+    page.role === 'members' && page.districtBoard
+      ? { ...page.districtBoard, today: page.today }
+      : undefined,
+  );
   for (const [reason, n] of Object.entries(list.skipped)) bump(`member_${reason}`, n);
   if (list.tooMany) bump('member_list_too_long');
   const sentences = readSentences(text, {

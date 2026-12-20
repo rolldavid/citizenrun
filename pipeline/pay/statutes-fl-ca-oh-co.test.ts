@@ -198,12 +198,80 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
 
 describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
-    expect(file('FL').entries).toHaveLength(7);
+    expect(file('FL').entries).toHaveLength(9);
     expect(file('OH').entries).toHaveLength(13);
     expect(file('CO').entries).toHaveLength(34);
-    // Every California page is behind a challenge: nothing is written until a saved copy arrives.
-    expect(file('CA').entries).toEqual([]);
+    // Only the five Superior Court scopes documented in the Legislative Analyst's schedule.
+    expect(file('CA').entries.map((row) => row.key)).toEqual([
+      'superior-court-san-francisco',
+      'superior-court-a-k',
+      'superior-court-l-r',
+      'superior-court-sacramento-santa-cruz',
+      'superior-court-shasta-yuba',
+    ]);
   });
+
+  it.each([
+    ['state-attorney', 'district-attorney', 'State Attorneys'],
+    ['public-defender', 'county-row-other', 'Public Defenders'],
+  ] as const)(
+    'limits Florida %s pay to its 20 circuits and the published fiscal year',
+    (key, type, label) => {
+      const item = entry('FL', 'fl-' + key);
+      const schedule = StatutePayRowSchema.parse({
+        ...item,
+        state: 'FL',
+        grounded: {
+          pay: { grounded: true, checked_at: '2026-12-20T00:00:00.000Z', reason: 'grounded' },
+        },
+      });
+      const office: DraftOfficeForPay = {
+        source_key: 'fixture',
+        jurisdiction_key: 'state:FL',
+        jurisdiction_kind: 'state',
+        template_key: key + '-circuit-1',
+        special_district_function: null,
+        unit_name: 'Florida',
+        population: null,
+        office_type_id: type,
+        title: label,
+        placeholder: false,
+      };
+      const rate = (draft: DraftOfficeForPay, date = '2026-12-20', row = schedule) =>
+        officePay({
+          office: draft,
+          template: [],
+          county: null,
+          inputs: { register: [], statute: [row] },
+          now: new Date(date),
+        });
+      for (let circuit = 1; circuit <= 20; circuit++) {
+        const joined = rate({ ...office, template_key: key + '-circuit-' + String(circuit) });
+        expect(joined.columns.pay_annual_cents).toBe(22_331_800);
+        const proof = joined.meta['pay_annual_cents'];
+        expect(proof?.quote).toContain(label);
+        expect(cachedPayInForce(proof, '2027-07-01', 22_331_800)).toBe(false);
+        expect(payForRules(22_331_800, proof?.source_url)).toBeNull();
+      }
+      expect(rate(office, '2026-07-01').columns.pay_annual_cents).toBe(22_331_800);
+      expect(rate(office, '2027-06-30').columns.pay_annual_cents).toBe(22_331_800);
+      expect(rate(office, '2026-06-30').columns.pay_annual_cents).toBeNull();
+      expect(rate(office, '2027-07-01').columns.pay_annual_cents).toBeNull();
+      expect(
+        rate(office, '2026-12-20', { ...schedule, grounded: {} }).columns.pay_annual_cents,
+      ).toBeNull();
+      for (const other of [
+        { ...office, template_key: key + '-circuit-21' },
+        { ...office, template_key: key + '-circuit-1-extra' },
+        { ...office, template_key: 'clerk' },
+        { ...office, office_type_id: 'trial-judge' },
+        { ...office, jurisdiction_key: 'state:GA' },
+        { ...office, jurisdiction_kind: 'county' },
+        { ...office, placeholder: true },
+      ])
+        expect(rate(other).columns.pay_annual_cents).toBeNull();
+    },
+  );
 
   it.each([
     ['oh-chief-justice', 'chief-justice-of-the-supreme-court', [213754, 224442, 235664, 247447]],
@@ -472,7 +540,7 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
         for (const part of parts) {
           if (part === null) continue;
           expect(part.source_url.startsWith('https://'), e.key).toBe(true);
-          expect(part.citation, e.key).toMatch(/^(Fla\. Stat\.|R\.C\.|C\.R\.S\.) /);
+          expect(part.citation, e.key).toMatch(/^(Ch\. 2026-232,|Fla\. Stat\.|R\.C\.|C\.R\.S\.) /);
         }
       }
     }

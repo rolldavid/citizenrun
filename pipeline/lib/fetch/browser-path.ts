@@ -4,9 +4,11 @@
 // fetcher. A challenge ends the page at once and is reported as the fetcher reports one; a page is
 // never left for a challenge to clear. Every page and file writes one provenance row, and every
 // download is checked as untrusted bytes before it is stored.
+import { saveInlineForm } from './form-download.ts';
 import { fetchFromPage, type PageFetchRequest, type PageFetchAnswer } from './browser-page.ts';
-import { createHash } from 'node:crypto';
 import type { BrowserContext, Page } from 'playwright';
+import { createHash } from 'node:crypto';
+import { bucketKeys } from '../bucket.ts';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
 import {
@@ -65,7 +67,7 @@ export interface PathPage {
   content(): Promise<string>;
   url(): string;
   /** Navigates to a file and reads its download into memory, refusing more than `maxBytes`. */
-  navigateForFile(url: string, maxBytes: number): Promise<FileAnswer>;
+  navigateForFile(url: string, maxBytes: number, blankForm?: boolean): Promise<FileAnswer>;
   /** Presses the control by its visible text and reads the download it starts. */
   pressForDownload(text: string, maxBytes: number): Promise<ExportResult>;
   /** A `fetch` made by the page itself, through its routes. Throws when it was refused or failed. */
@@ -120,36 +122,41 @@ function playwrightPage(
     },
     content: () => page.content(),
     url: () => page.url(),
-    async navigateForFile(url, maxBytes) {
-      const downloadWait = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }).then(
-        (download) => download,
-        () => null,
-      );
-      let response: PathResponse | null = null;
-      let failed = false;
+    async navigateForFile(url, maxBytes, blankForm) {
+      const release = blankForm ? await saveInlineForm(page) : undefined;
       try {
-        response = await page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
-      } catch {
-        // A navigation that starts a download ends without a document.
-        failed = true;
+        const downloadWait = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }).then(
+          (download) => download,
+          () => null,
+        );
+        let response: PathResponse | null = null;
+        let failed = false;
+        try {
+          response = await page.goto(url, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
+        } catch {
+          // A navigation that starts a download ends without a document.
+          failed = true;
+        }
+        if (!failed && response !== null) {
+          return { kind: 'document', response };
+        }
+        if (gate.mainAbort() !== null) {
+          return { kind: 'failed' };
+        }
+        const download = await downloadWait;
+        if (download === null) {
+          return { kind: 'failed' };
+        }
+        const bytes = await readCapped(await download.createReadStream(), maxBytes);
+        const finalUrl = download.url();
+        if (bytes === null) {
+          await download.cancel();
+        }
+        await download.delete().catch(() => undefined);
+        return { kind: 'download', bytes, url: finalUrl };
+      } finally {
+        await release?.();
       }
-      if (!failed && response !== null) {
-        return { kind: 'document', response };
-      }
-      if (gate.mainAbort() !== null) {
-        return { kind: 'failed' };
-      }
-      const download = await downloadWait;
-      if (download === null) {
-        return { kind: 'failed' };
-      }
-      const bytes = await readCapped(await download.createReadStream(), maxBytes);
-      const finalUrl = download.url();
-      if (bytes === null) {
-        await download.cancel();
-      }
-      await download.delete().catch(() => undefined);
-      return { kind: 'download', bytes, url: finalUrl };
     },
     pressForDownload: (text, maxBytes) =>
       pressForDownloadOn(page, text, gate, (url) => statuses.get(url), maxBytes),
@@ -401,7 +408,7 @@ export async function openBrowserPath(
   const store = async (
     req: FetchRequest,
     url: string,
-    key: string,
+    key: string | null,
     answer: {
       readonly bytes: Uint8Array;
       readonly contentType: string | null;
@@ -420,7 +427,10 @@ export async function openBrowserPath(
       }
     }
     const stored = await storeUntrusted(opts.bucket, log, {
-      key,
+      // Keyless downloads are candidate forms. Name their raw bodies by content just as
+      // HTTP does. A non-PDF is still screened by storeUntrusted and never becomes an asset.
+      key:
+        key ?? bucketKeys.rawCache(createHash('sha256').update(answer.bytes).digest('hex'), 'pdf'),
       bytes: answer.bytes,
       contentType: answer.contentType,
       host,
@@ -447,6 +457,11 @@ export async function openBrowserPath(
   };
 
   const render = async (req: FetchRequest): Promise<FetchResult> => {
+    if (req.formPdf) {
+      if (req.class !== 'adapter' || (req.method ?? 'GET') !== 'GET' || req.body !== undefined)
+        throw new FetchRequestError('a form needs an adapter GET');
+      return download(req, null);
+    }
     const started = clock.now();
     const url = httpsUrl(req.url);
     const loaded = await loadMain(req, url);
@@ -505,7 +520,7 @@ export async function openBrowserPath(
   const pageRequest = async (
     req: FetchRequest,
     url: string,
-    key: string,
+    key: string | null,
     started: number,
   ): Promise<FetchResult> => {
     const page = current;
@@ -605,11 +620,12 @@ export async function openBrowserPath(
       readonly control?: string;
       readonly from?: 'navigation' | 'page_request';
     },
-    key: string,
+    key: string | null,
   ): Promise<FetchResult> => {
     const started = clock.now();
     const url = httpsUrl(req.url);
     const maxBytes = req.maxBytes ?? UNTRUSTED_FILE_MAX_BYTES;
+    if (key === null && !req.formPdf) throw new FetchRequestError('a download needs a destination');
     if (req.from === 'page_request') {
       return pageRequest(req, url, key, started);
     }
@@ -645,7 +661,7 @@ export async function openBrowserPath(
     gate.begin();
     const page = await driver.newPage();
     current = page;
-    const answer = await page.navigateForFile(url, maxBytes);
+    const answer = await page.navigateForFile(url, maxBytes, req.formPdf);
     if (gate.reloadLoop()) {
       return record('browser.download', url, started, await refused(req, url, 'reload_loop'));
     }

@@ -127,6 +127,31 @@ function isChapter120Board(office: OfficeRef): boolean {
   return office.officeTypeId === SCHOOL_BOARD_TYPE && !MILWAUKEE_KEY.test(office.templateKey);
 }
 
+// The clerk's notice confirms papers for this district and election only. Section 120.06
+// alone does not establish a local requirement or which signature range applies.
+const CEDARBURG_2027: Citation = {
+  citation: 'School District of Cedarburg, April 6, 2027 election notice',
+  sourceUrl: 'https://cedarburg.k12.wi.us/school-board/school-board-election.cfm',
+  quote:
+    'Nomination papers are required. The first day to circulate nomination papers is December 1, 2026, and the final day for filing nomination papers is 5:00 p.m. on Tuesday, January 5, 2027, in the office of the school district clerk.',
+  validFrom: '2026-12-01',
+  validTo: '2027-04-06',
+};
+
+function papersFor(office: OfficeRef, contestDate: IsoDate): Citation | null {
+  if (!isChapter120Board(office)) {
+    return NOMINATION_PAPERS;
+  }
+  return office.state === STATE &&
+    office.schedule === WI_SCHOOL_SPRING &&
+    office.jurisdictionKind === 'school_district' &&
+    office.templateKey === 'school-board' &&
+    office.districtKey === 'tiger:unsd:5502460' &&
+    contestDate === '2027-04-06'
+    ? CEDARBURG_2027
+    : null;
+}
+
 function signaturesFor(office: OfficeRef): Computed<SignatureRule> | null {
   if (office.officeTypeId === SUPERINTENDENT_TYPE) {
     return computed({ kind: 'range', min: 2000, max: 4000 }, STATEWIDE_SIGNATURES);
@@ -154,14 +179,15 @@ function whereToFile(office: OfficeRef): Computed<string> {
 function springTrack(office: OfficeRef, contestDate: IsoDate, holidays: StateHolidays): TrackOut {
   const year = yearOf(contestDate);
   const closes = filingDay(year, holidays);
+  const papers = papersFor(office, contestDate);
   const closing = isChapter120Board(office) ? SCHOOL_DECLARATION : NOMINATION_PAPERS;
   return {
     track: 'nonpartisan',
     opensOn: null,
     closesOn: computed(closes, closing),
     closesTime: computed('17:00', closing),
-    petitionOpens: computed(`${String(year - 1)}-12-01`, NOMINATION_PAPERS),
-    petitionDue: computed(closes, NOMINATION_PAPERS),
+    petitionOpens: papers === null ? null : computed(`${String(year - 1)}-12-01`, papers),
+    petitionDue: papers === null ? null : computed(closes, papers),
     fee: null,
     signatures: signaturesFor(office),
     alternatives: [],
@@ -244,11 +270,18 @@ function plan(eligibility: Note | null, papers: Note | null, declaration: Note):
     steps: [
       step('check_eligibility', 'always', null, [], eligibility),
       step('choose_ballot_line', 'partisan', null, [], null),
-      step('collect_signatures', 'signatures', 'petition_due', ['petition'], papers),
+      step(
+        'collect_signatures',
+        'signatures',
+        'petition_due',
+        ['petition'],
+        note(NOMINATION_PAPERS),
+      ),
       step('prepare_declaration', 'always', 'closes_on', ['declaration'], declaration),
       step('register_committee', 'always', 'closes_on', ['finance_registration'], REGISTRATION),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
-      step('file_paperwork', 'always', 'closes_on', [], null),
+      // A conditional requirement must remain visible even when no count is known.
+      step('file_paperwork', 'always', 'closes_on', [], papers),
       step('confirm_on_ballot', 'always', null, [], null),
     ],
     // No section read sets a notary charge, a paid notice or a child care use of campaign funds.

@@ -90,8 +90,11 @@ jobs:
       - uses: ./.github/actions/setup
       - env:
           GROUP: ${{ matrix.group }}
+          NY_OPENLEG_API_KEY: ${{ github.ref == 'refs/heads/main' && contains(format(',{0},', matrix.group), ',NY,') && secrets.NY_OPENLEG_API_KEY || '' }}
+        run: pnpm run pipeline templates --state "$GROUP"
+      - env:
+          GROUP: ${{ matrix.group }}
         run: |
-          pnpm run pipeline templates --state "$GROUP"
           pnpm run pipeline expand --state "$GROUP"
           pnpm run pipeline deadlines --state "$GROUP"
       # A state whose derivation fails keeps its last good derived output; the bundle goes on (D-945).

@@ -1,3 +1,4 @@
+# These cycle-specific petitions are archived. ELEC D-1 and D-2 are online transactions.
 # New Jersey's official candidate forms (PIPE-forms, D-334): the Division of Elections' nominating
 # petitions for the offices filed with the Secretary of State, each from the newest regular election
 # the Division has published it for, and the Election Law Enforcement Commission's candidate committee
@@ -5,6 +6,7 @@
 # clerks issue the petitions of county and municipal offices; boards of education and fire districts
 # issue their own.
 - id: nj-primary-petition-us-senate
+  distribution: past-edition
   kind: petition
   title: Primary Election Nominating Petition for Member of the United States Senate
   office_types:
@@ -14,6 +16,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2026-primary-election-petition-us-senate.pdf
   field_map: null
 - id: nj-primary-petition-us-house
+  distribution: past-edition
   kind: petition
   title: Primary Election Nominating Petition for Member of the United States House of Representatives
   office_types:
@@ -23,6 +26,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2026-primary-election-petition-us-house.pdf
   field_map: null
 - id: nj-general-petition-us-senate
+  distribution: past-edition
   kind: petition
   title: General Election Nominating Petition for Member of the United States Senate
   office_types:
@@ -32,6 +36,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2026-general-election-petition-us-senate.pdf
   field_map: null
 - id: nj-general-petition-us-house
+  distribution: past-edition
   kind: petition
   title: General Election Nominating Petition for Member of the United States House of Representatives
   office_types:
@@ -41,6 +46,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2026-general-election-petition-us-house.pdf
   field_map: null
 - id: nj-primary-petition-governor
+  distribution: past-edition
   kind: petition
   title: Primary Election Nominating Petition for Governor
   office_types:
@@ -50,6 +56,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2025-primary-election-petition-governor-AMENDED.pdf
   field_map: null
 - id: nj-general-petition-governor
+  distribution: past-edition
   kind: petition
   title: General Election Nominating Petition for Governor
   office_types:
@@ -59,6 +66,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2025-general-election-petition-governor-AMENDED.pdf
   field_map: null
 - id: nj-primary-petition-state-senate
+  distribution: past-edition
   kind: petition
   title: Primary Election Nominating Petition for Member of the New Jersey State Senate
   office_types:
@@ -68,6 +76,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2023-primary-election-petition-state-senate-0110.pdf
   field_map: null
 - id: nj-general-petition-state-senate
+  distribution: past-edition
   kind: petition
   title: General Election Nominating Petition for Member of the New Jersey State Senate
   office_types:
@@ -77,6 +86,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2023-general-election-petition-state-senate.pdf
   field_map: null
 - id: nj-primary-petition-general-assembly
+  distribution: past-edition
   kind: petition
   title: Primary Election Nominating Petition for Member of the New Jersey General Assembly
   office_types:
@@ -86,6 +96,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2025-primary-election-petition-general-assembly-AMENDED.pdf
   field_map: null
 - id: nj-general-petition-general-assembly
+  distribution: past-edition
   kind: petition
   title: General Election Nominating Petition for Member of the New Jersey General Assembly
   office_types:
@@ -95,6 +106,7 @@
   source_url: https://www.nj.gov/state/elections/assets/pdf/candidate/2025-general-election-petition-general-assembly-AMENDED.pdf
   field_map: null
 - id: nj-single-candidate-committee-certificate
+  distribution: online-only
   kind: finance_registration
   title: Single Candidate Committee Certificate of Organization and Designation of Campaign Treasurer and Depository (Form D-1)
   office_types: null
@@ -103,6 +115,7 @@
   source_url: https://www.elec.nj.gov/helpfiles/candidate_forms.htm
   field_map: null
 - id: nj-joint-candidates-committee-certificate
+  distribution: online-only
   kind: finance_registration
   title: Joint Candidates Committee Certificate of Organization and Designation of Campaign Treasurer and Depository (Form D-2)
   office_types: null

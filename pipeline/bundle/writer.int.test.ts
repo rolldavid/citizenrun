@@ -41,7 +41,7 @@ import type {
   BResult,
   BundleManifest,
 } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
 import { ZZ_RULES_IMPLAUSIBLE } from '../__fixtures__/s05/zz-rules-implausible.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -197,6 +197,7 @@ describe('the bundle writer', () => {
     const ctx = await context(bucket, T1);
     // Change the file hash without changing the fixture rows' meaning.
     await rewriteStageOutput(ctx, 's02-known', 'ZZ', { office_refs: (rows) => rows.reverse() });
+    const stream = vi.spyOn(ctx.bucket, 'getStream');
     expect(await runBundle(ctx, NO_RERUN, deps)).toEqual({
       status: 'stopped',
       reason: 'checks_failed',
@@ -205,6 +206,8 @@ describe('the bundle writer', () => {
         'calendar_stale:ZZ:s02-known/s05-deadlines',
       ],
     });
+    expect(stream.mock.calls.some(([key]) => key.endsWith('.ndjson.gz'))).toBe(false);
+    stream.mockRestore();
     await expectNothingPublished(bucket);
     expect((await runBundle(await context(bucket, T2), FULL, deps)).status).toBe('published');
   });

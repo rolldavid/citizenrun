@@ -1,0 +1,264 @@
+import { Readable } from 'node:stream';
+import { describe, it, expect } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { kentuckySeats } from '../../stages/local/kentucky.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  KACO,
+  kySources,
+  kyCounties,
+  kyFact,
+  kyJudges,
+  kyRows,
+  kacoOfficers,
+  readKentucky,
+} from './ky.ts';
+import type { DirectoryRow } from './types.ts';
+
+const [attorney, clerk, judge] = kySources;
+const today = '2026-12-20',
+  checkedAt = today + 'T11:00:00.000Z';
+const name = 'Jamie Q. Example',
+  stamp = '2024-07-10T23:45:00Z';
+const card = (county: string, title: string, holder: string) =>
+  '<div><div class="official-county-name">' +
+  county +
+  ' County</div><div class="official-name"><h3>' +
+  holder +
+  '</h3></div><div class="official-title">' +
+  title +
+  '</div><div>private@example.invalid</div></div>';
+const directory = kyCounties
+  .map((n) => kySources.map((s) => card(n, s.title, name)).join(''))
+  .join('');
+const ag = kyCounties
+  .map(
+    (n) =>
+      '<select><option value="' +
+      n.toLowerCase() +
+      '-21">' +
+      n +
+      '</option></select><div class="circuit"><h2>Commonwealth Attorney</h2><p>Casey Other</p></div><div class="county" id="' +
+      n.toLowerCase() +
+      '"><h2>County Attorney</h2><p>Hon. ' +
+      name +
+      '</p><address>private@example.invalid</address><p>Other Example</p></div>',
+  )
+  .join('');
+const records = kyCounties.map((County) => ({ County, Clerk: name, Modified: stamp }));
+function context(kaco = directory, attorneys = ag, clerks = JSON.stringify({ value: records })) {
+  const bucket = createMemoryBucket(),
+    calls: string[] = [];
+  const fetcher: Fetcher = {
+    ...fakeFetcher(bucket, {}),
+    async stream(req, consume) {
+      expect(req.transientStream).toBe(true);
+      calls.push(req.url);
+      const bytes = Buffer.from(
+        req.url === KACO ? kaco : req.url === attorney.url ? attorneys : clerks,
+      );
+      const r = await consume(Readable.from([bytes]), {
+        status: 200,
+        contentType: 'text/plain',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.length,
+      });
+      return {
+        kind: 'streamed',
+        status: 200,
+        finalUrl: req.url,
+        bytes: bytes.length,
+        aborted: r === 'abort',
+      };
+    },
+  };
+  return { ctx: fixtureContext({ bucket, fetcher, now: new Date(checkedAt) }), calls };
+}
+function model(input: DirectoryRow | undefined) {
+  const row = input && directoryHolderOf(input);
+  if (!row) throw Error();
+  const source = kySources.find((s) => s.key === row.directory);
+  if (!source) throw Error();
+  const unit = jurisdiction('census:100001', {
+    name: 'Adair County',
+    kind: 'county',
+    state: 'KY',
+    census_active: true,
+  });
+  const ref = officeRef('ky-adair-' + source.template, {
+    jurisdiction_kind: 'county',
+    jurisdiction_key: unit.source_key,
+    district_key: 'tiger:county:21001',
+    office_type_id: source.type,
+    seats: 1,
+    county_geoid: '21001',
+    template_key: source.template,
+  });
+  const o = office(ref.slug, {
+    title: 'Adair ' + source.title,
+    office_type_id: ref.office_type_id,
+    jurisdiction_key: unit.source_key,
+    district_key: ref.district_key,
+  });
+  return {
+    today,
+    checkedAt,
+    row,
+    rows: [row],
+    units: [unit],
+    refs: [ref],
+    offices: [bodyOfficeOf(o)],
+    records: new Map([[o.slug, o]]),
+  };
+}
+const item = (str: string, y: number, x = 27) => ({ str, y, x, width: 50 });
+function pdf() {
+  return Array.from({ length: 11 }, (_, i) => [
+    item('Judge Executive', 740),
+    item('Updated 10-22-26', 740),
+    ...kyCounties
+      .slice(i * 11, i * 11 + 11)
+      .flatMap((n, k) => [
+        item(n + ' County', 700 - 50 * k),
+        item('The Honorable ' + name, 685 - 50 * k),
+        item(n + ' County Judge Executive', 671 - 50 * k),
+      ]),
+  ]);
+}
+describe('current Kentucky county officials', () => {
+  it('uses one county association check for the independent agency reads, preserving row dates and no contacts', async () => {
+    const { ctx, calls } = context();
+    for (const source of [attorney, clerk]) {
+      const r = await readKentucky(ctx, source);
+      if (r.kind !== 'ok') throw Error(r.kind);
+      expect(r.rows).toHaveLength(118);
+      expect(r.rows[0]).toMatchObject({
+        officeTitle: source.title,
+        holder: { full: name },
+        sourceUrl: source.url,
+        asOf: source === clerk ? '2024-07-10' : null,
+        readOn: today,
+        termStart: null,
+        termEnd: null,
+      });
+      expect(JSON.stringify(r.rows)).not.toMatch(
+        /@|Casey Other|Other Example|Fayette County|Jefferson County/,
+      );
+      const m = model(r.rows[0]);
+      expect(placeDirectoryRows(m).holdings).toMatchObject([
+        { officeKey: 'ky-adair-' + source.template, since: null, termEnd: null },
+      ]);
+    }
+    expect(calls).toEqual([KACO, attorney.url, clerk.url]);
+    expect(clerk.url).toContain('$select=County,Clerk,Modified');
+  });
+  it('withholds conflicting, duplicate, stale, future and unsafe names and incomplete batches', async () => {
+    const rejected = [
+      'Jamie X. Example',
+      'Casey Example',
+      'Acting Jamie Example',
+      'Jamie Q. Example Jr.',
+      'Jamie Example @',
+    ];
+    const invalidDates = ['2023-01-01T12:00:00Z', '2026-12-21T12:00:00Z', '2025-02-29T12:00:00Z'];
+    const data = records.map((r, i) => ({
+      ...r,
+      Clerk: rejected[i] ?? name,
+      Modified: invalidDates[i - rejected.length] ?? stamp,
+    }));
+    data.push(...data.slice(8, 9));
+    const dup = directory + card('Boyd', clerk.title, name);
+    const { ctx } = context(dup, ag, JSON.stringify({ value: data }));
+    const r = await readKentucky(ctx, clerk);
+    if (r.kind !== 'ok') throw Error(r.kind);
+    expect(r.rows).toHaveLength(108);
+    expect(r.rows[0]?.unit.name).toBe('Boyle County');
+    const missing = context('');
+    expect((await readKentucky(missing.ctx, clerk)).kind).toBe('format');
+    expect(missing.calls).toEqual([KACO]);
+    expect((await readKentucky(context(directory, ag, '{"value":[]}').ctx, clerk)).kind).toBe(
+      'format',
+    );
+    expect(
+      (await readKentucky(context(directory, ag.replace('adair-21', 'allen-21')).ctx, attorney))
+        .kind,
+    ).toBe('format');
+  });
+  it('requires exact county attorney sections, never the neighboring circuit or acting attorney', async () => {
+    const html = ag
+      .replace('<h2>County Attorney</h2>', '<h2>Commonwealth Attorney</h2>')
+      .replace('id="allen"', 'id="unknown"')
+      .replace(
+        'id="anderson"><h2>County Attorney</h2><p>Hon.',
+        'id="anderson"><h2>County Attorney</h2><p>Acting',
+      );
+    const r = await readKentucky(context(directory, html).ctx, attorney);
+    if (r.kind !== 'ok') throw Error(r.kind);
+    expect(r.rows).toHaveLength(115);
+    expect(r.rows[0]?.unit.name).toBe('Ballard County');
+  });
+  it('requires the reviewed revision and aligned, consecutive county, name and judge executive lines', () => {
+    const pages = pdf(),
+      index = kacoOfficers(directory);
+    if (!index) throw Error();
+    const rows = kyRows(judge, kyJudges(pages), index, today);
+    expect(rows).toHaveLength(118);
+    expect(rows?.[0]).toMatchObject({
+      sourceUrl: judge.url + '#page=1',
+      asOf: '2026-10-22',
+      readOn: today,
+    });
+    const m = model(rows?.[0]);
+    expect(placeDirectoryRows(m).holdings).toHaveLength(1);
+    if (!pages[0] || !pages[1]) throw Error();
+    pages[0][3] = item('The Honorable ' + name, 685, 200);
+    pages[0][5] = item('Adair County', 650);
+    expect(kyRows(judge, kyJudges(pages), index, today)).toHaveLength(116);
+    pages[1][1] = item('Updated 10-22-25', 740);
+    expect(kyJudges(pages)).toBeNull();
+    expect(kyJudges(pdf().slice(1))).toBeNull();
+  });
+  it('does not fall through on stale, conflicting, out-of-scope or unverified assignments', async () => {
+    const r = await readKentucky(context().ctx, clerk);
+    if (r.kind !== 'ok') throw Error(r.kind);
+    const m = model(r.rows[0]);
+    for (const change of [
+      { today: '2026-12-28' },
+      { today: '2027-01-04' },
+      { rows: [m.row, m.row] },
+      { units: [...m.units, ...m.units] },
+      { refs: [...m.refs, ...m.refs] },
+      ...[
+        { seats: 2 },
+        { template_key: 'circuit-court-clerk' },
+        { county_geoid: '21003' },
+        { district_key: 'tiger:county:21003' },
+        { office_type_id: 'county-row-other' },
+      ].map((over) => ({ refs: m.refs.map((ref) => ({ ...ref, ...over })) })),
+    ]) {
+      expect(kentuckySeats({ ...m, ...change }).size).toBe(0);
+    }
+    for (const change of [
+      { office_title: 'Circuit Court Clerk' },
+      { quote: m.row.quote.replace(name, 'Other Example') },
+      { as_of: today },
+      { source_url: attorney.url },
+      { first: 'Other' },
+      { term_end: '2027-01-03' },
+      { unit_name: 'Allen County' },
+    ]) {
+      expect(placeDirectoryRows({ ...m, rows: [{ ...m.row, ...change }] }).holdings).toEqual([]);
+    }
+    expect(placeDirectoryRows({ ...m, outcomes: { [clerk.key]: 'refused' } }).holdings).toEqual([]);
+    expect(kyFact(clerk, ['Adair', name, stamp], clerk.url, '2027-01-04')).toBeNull();
+    const { ctx, calls } = context();
+    expect((await readKentucky({ ...ctx, today: '2027-01-04' }, clerk)).kind).toBe('not_found');
+    expect(calls).toHaveLength(0);
+  });
+});

@@ -11,6 +11,8 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
+import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
@@ -638,11 +640,48 @@ export function officePay(input: OfficePayInput): OfficePay {
       if (
         row.applies_to.template_key_pattern !== undefined &&
         (row.grounded.pay?.grounded !== true ||
-          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)))
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
+      )
+        continue;
+      // Membership alone cannot displace a specific district or office rate.
+      if (
+        membershipOnly(row.pay.source_url) &&
+        (row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'none' ||
+          row.pay.amount_cents !== 0 ||
+          row.pay.period !== 'year' ||
+          !ordinaryBoardService(
+            row.pay.source_url,
+            row.state,
+            office.title,
+            now.toISOString().slice(0, 10),
+          ) ||
+          payItems.some((item) => item.stated.amount_cents > 0) ||
+          register.some((item) => (item.pay?.amount_cents ?? 0) > 0) ||
+          statute.some((item) => (item.pay?.amount_cents ?? 0) > 0))
       )
         continue;
       let proof = row.pay;
       let cents = row.pay.amount_cents;
+      if (row.pay.source_url === ARIZONA_PAY) {
+        const fromColumn = (day: string) =>
+          arizonaSalary(row.pay?.quote, day, office.office_type_id, row.key);
+        const current = fromColumn(now.toISOString().slice(0, 10));
+        if (
+          row.state !== 'AZ' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          fromColumn('2026-01-01') !== cents ||
+          current === null
+        )
+          continue;
+        cents = current;
+        proof = {
+          ...row.pay,
+          citation: row.pay.citation + ', January 1, ' + String(now.getUTCFullYear()) + ' column',
+        };
+      }
       if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
         if (
           row.state !== 'OH' ||
@@ -716,7 +755,7 @@ export function officePay(input: OfficePayInput): OfficePay {
         (item) =>
           item.source === 'statute_file' &&
           item.evidence.kind === 'statute' &&
-          item.stated.kind === 'salary' &&
+          (item.stated.kind === 'salary' || membershipOnly(item.evidence.source_url)) &&
           item.evidence.source_url === resolved.meta.source_url &&
           item.evidence.quote === resolved.meta.quote,
       );

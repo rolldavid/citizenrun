@@ -7,8 +7,10 @@ import type { Evidence } from '../lib/confidence.ts';
 import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { MO_BOARD_SERVICE, MI_BOARD_SERVICE } from '../pay/board-service.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
@@ -74,6 +76,59 @@ const ORIGINS: OriginIndex = new Map([
 ]);
 
 describe('mergeFacts', () => {
+  it.each([
+    [MO_BOARD_SERVICE, 'school-board'],
+    [MI_BOARD_SERVICE, 'community-college-board'],
+  ])(
+    'does not mix base membership from %s with evidence of a separate local payment',
+    (url, type) => {
+      const rate = proof({ source_url: url });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            office_type_id: type,
+            pay_kind: 'none',
+            pay_period: 'year',
+            pay_amount_cents: 0,
+            pay_annual_cents: 0,
+            field_meta: {
+              pay_kind: rate,
+              pay_period: rate,
+              pay_amount_cents: rate,
+              pay_annual_cents: rate,
+            },
+          }),
+        ],
+      });
+      const local = fact('pay_amount_cents', 5000, { kind: 'page', quote: '$50 per meeting' });
+      const period = {
+        ...fact('pay_period', 0),
+        value: 'meeting',
+        evidence: { ...local.evidence, value: 'meeting' },
+      };
+      const positive = mergeFacts(rows, [local, period], ORIGINS, NOW).rows.offices[0];
+      expect(positive).toMatchObject({
+        pay_amount_cents: 5000,
+        pay_period: 'meeting',
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      expect(positive?.field_meta['pay_annual_cents']).toBeUndefined();
+      expect(positive?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+      expect(
+        mergeFacts(rows, [fact('filing_fee_cents', 5000)], ORIGINS, NOW).rows.offices[0]?.pay_kind,
+      ).toBe('none');
+      expect(
+        mergeFacts(rows, [fact('pay_annual_cents', 120000)], ORIGINS, NOW).rows.offices[0],
+      ).toMatchObject({
+        pay_amount_cents: null,
+        pay_kind: null,
+        pay_period: null,
+        pay_annual_cents: 120000,
+      });
+    },
+  );
+
   it.each([
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
     'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
@@ -974,6 +1029,39 @@ describe('the precinct ramp', () => {
       for (const seen of forms.values()) expect(seen.size).toBe(1);
     }
   }
+
+  it('admits Idaho from the checked-in rollout while Texas keeps its county form', async () => {
+    const order = (await loadPrecinctRollout()).map((row) => row.state);
+    expect(order[order.indexOf('MT') + 1]).toBe('ID');
+    const input = assembled({
+      ID: rolloutState('ID', '16', 2),
+      TX: rolloutState('TX', '48', 2),
+    });
+    const prior = { offices: 0, states: new Set<string>() };
+    for (const budget of [1, PRECINCT_RAMP_PER_BUNDLE]) {
+      const { assembled: out, ramp } = applyPrecinctRamp(input, order, prior, budget);
+      const admitted = budget >= 2;
+      expect(ramp.admitted).toEqual(admitted ? ['ID'] : []);
+      oneFormPerCounty(out);
+      for (const state of ['ID', 'TX']) {
+        const rows = stateRows(out, state);
+        const prefix = state.toLowerCase();
+        const usePrecincts = state === 'ID' && admitted;
+        const slugs = usePrecincts
+          ? [prefix + '-precinct-0', prefix + '-precinct-1']
+          : [prefix + '-county-precinct'];
+        expect(rows.offices.map((o) => o.slug)).toEqual([...slugs, prefix + '-county-committee']);
+        expect(rows.elections.map((e) => e.office_key)).toEqual([slugs[0]]);
+        expect(rows.filing_tracks.map((t) => t.election_key)).toEqual(
+          rows.elections.map((e) => e.source_key),
+        );
+        expect(rows.districts.some((d) => d.source_key.startsWith('county_approx:'))).toBe(true);
+        expect(out.geometry.get(state)?.some((d) => d.source_key.startsWith('tiger:vtd:'))).toBe(
+          usePrecincts,
+        );
+      }
+    }
+  });
 
   it(
     'the ramp admits states in order',

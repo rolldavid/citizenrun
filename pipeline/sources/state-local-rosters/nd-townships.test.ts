@@ -1,0 +1,222 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { ndTownships, parseNdTownships, readNdTownships } from './nd-townships.ts';
+import type { PdfItem } from './va.ts';
+
+const [stutsman, mchenry] = ndTownships;
+const today = '2026-12-20',
+  checkedAt = today + 'T03:00:00.000Z';
+function line(y: number, columns: Record<number, string>): PdfItem[] {
+  return Object.entries(columns).map(([x, str]) => ({ x: Number(x), y, width: 10, str }));
+}
+const people = ['Taylor Sample', 'River Example', 'Terry Fixture', 'Quinn Test', 'Jordan Fiction'];
+const roles = ['Chairman', 'Supervisor', 'Supervisor', 'Clerk', 'Treasurer'];
+const terms = ['2024-2027', '2025-2028', '2026-2029', '2026-2028', '2025-2027'];
+const city = 'Fixture Township';
+function pdf() {
+  return [
+    ...line(552, { 180: stutsman.heading }),
+    ...line(539, { 33: 'TOWNSHIP', 160: 'FULL NAME & POSITION', 478: 'TERM' }),
+    ...roles.flatMap((role, i) =>
+      line(529 - 9 * i, {
+        8: city,
+        105: (people[i] ?? '') + ', ' + role,
+        315: 'Private',
+        471: terms[i] ?? '',
+        623: 'omit@example.org',
+      }),
+    ),
+  ];
+}
+const tr = (...cells: string[]) =>
+  '<tr>' + cells.map((c) => '<td>' + c + '</td>').join('') + '</tr>';
+function html(combined = false) {
+  return (
+    '<table>' +
+    tr('', mchenry.heading, '') +
+    tr('Fixture', '', '', '', '') +
+    ['Chairman', '', '', ...(combined ? ['Clerk-Treasurer'] : ['Clerk', 'Treasurer'])]
+      .map((title, i) => tr(title, people[i] ?? '', 'Private', 'omit@example.org', 'Office phone'))
+      .join('') +
+    tr('Assessor', 'Robin Example', '', '', '') +
+    '</table>'
+  );
+}
+function rows(data: string | PdfItem[] = pdf()) {
+  const result =
+    typeof data === 'string'
+      ? parseNdTownships(mchenry, data, today)
+      : parseNdTownships(stutsman, [data], today);
+  return result.kind === 'ok' ? result.rows.map(directoryHolderOf).filter((r) => r !== null) : [];
+}
+function fixture(data: string | PdfItem[] = pdf()) {
+  const s = typeof data === 'string' ? mchenry : stutsman;
+  const u = jurisdiction('census:990001', {
+    state: 'ND',
+    kind: 'township',
+    name: 'Fixture township',
+    census_active: true,
+  });
+  const records = ['Board of Supervisors', 'Clerk', 'Treasurer'].map((label, i) =>
+    office('nd-sample-' + String(i), {
+      title: u.name + ' ' + label,
+      jurisdiction_key: u.source_key,
+      district_key: 'tiger:cousub:' + s.fips + '00001',
+      office_type_id: i ? 'township-officer' : 'township-board',
+      seats: i ? 1 : 3,
+    }),
+  );
+  const refs = records.map((r, i) =>
+    officeRef(r.slug, {
+      county_geoid: s.fips,
+      jurisdiction_key: u.source_key,
+      jurisdiction_kind: 'township',
+      office_type_id: r.office_type_id,
+      template_key: ['township-supervisors', 'township-clerk', 'township-treasurer'][i] ?? null,
+      district_key: r.district_key,
+      seats: r.seats,
+    }),
+  );
+  return {
+    today,
+    checkedAt,
+    units: [u],
+    records: new Map(records.map((r) => [r.slug, r])),
+    refs,
+    offices: records.map(bodyOfficeOf),
+    rows: rows(data),
+  };
+}
+
+describe('North Dakota township directories', () => {
+  it('reads name, seat and years across pages, binds the complete staggered board and preserves partial dates', () => {
+    const input = fixture();
+    const split = parseNdTownships(stutsman, [pdf().slice(0, 14), pdf().slice(14)], today);
+    expect(split.kind === 'ok' && split.rows).toHaveLength(5);
+    const out = placeDirectoryRows(input);
+    expect(out.holdings.map((h) => h.officeKey).sort()).toEqual([
+      'nd-sample-0',
+      'nd-sample-0',
+      'nd-sample-0',
+      'nd-sample-1',
+      'nd-sample-2',
+    ]);
+    expect(input.rows[0]).toMatchObject({ term_start: '2024', term_end: '2027' });
+    expect(out.holdings.every((h) => h.since === null && h.termEnd === null)).toBe(true);
+    expect(JSON.stringify(input.rows)).not.toMatch(/Private|omit@example/);
+    expect(out.holdings[0]?.proof).toMatchObject({
+      source_url: stutsman.url,
+      quote: stutsman.heading + ' … Fixture Township … Taylor Sample, Chairman … 2024-2027',
+      checked_at: checkedAt,
+    });
+  });
+  it('keeps only the named chairman and the two separately titled officers from the annual HTML register', () => {
+    const input = fixture(html());
+    expect(input.rows.map((r) => r.office_title)).toEqual(['Chairman', 'Clerk', 'Treasurer']);
+    expect(input.rows.every((r) => !r.term_start && !r.term_end)).toBe(true);
+    expect(placeDirectoryRows(input).holdings.map((h) => h.officeKey)).toEqual([
+      'nd-sample-0',
+      'nd-sample-1',
+      'nd-sample-2',
+    ]);
+    expect(JSON.stringify(input.rows)).not.toMatch(
+      /Private|omit@example|Robin Example|River Example|Terry Fixture/,
+    );
+    expect(rows(html(true)).map((r) => r.office_title)).toEqual(['Chairman']);
+    expect(rows(html().replace('Taylor Sample', 'Vacant Seat'))).toHaveLength(2);
+    expect(rows(html().replace('2026-2027', '2025-2026'))).toEqual([]);
+    expect(rows(html().replace('Chairman', 'Former Chairman'))).toEqual([]);
+  });
+  it('withholds unverified names and years, merged slots, incomplete, expanded and duplicate boards', () => {
+    const change = (from: string, to: string) =>
+      rows(pdf().map((r) => (r.str === from ? { ...r, str: to } : r)));
+    expect(change('2024-2027', '2023-2026')).toHaveLength(2);
+    expect(change('2024-2027', '2025-2028')).toHaveLength(2);
+    expect(change('2024-2027', '2027-2030')).toHaveLength(2);
+    expect(change('Taylor Sample, Chairman', 'Acting Official, Chairman')).toHaveLength(2);
+    expect(change('Taylor Sample, Chairman', 'River Example, Chairman')).toHaveLength(0);
+    expect(change('Quinn Test, Clerk', 'Quinn Test, Clerk/Treasurer')).toHaveLength(0);
+    expect(
+      rows([...pdf(), ...line(390, { 8: city, 105: 'New Example, Supervisor', 471: '2024-2027' })]),
+    ).toHaveLength(0);
+    expect(change('FULL NAME & POSITION', 'POSITION')).toEqual([]);
+    expect(parseNdTownships(stutsman, [pdf()], '2027-03-01').kind).toBe('format');
+  });
+  it('revalidates office identity, source, term evidence and original freshness even on replay', () => {
+    const f = fixture(),
+      board = f.rows.slice(0, 3);
+    for (const override of [
+      { units: f.units.map((u) => ({ ...u, census_active: false })) },
+      { refs: f.refs.concat(f.refs) },
+      { refs: f.refs.map((r) => ({ ...r, county_geoid: mchenry.fips })) },
+      { refs: f.refs.map((r) => ({ ...r, template_key: 'township-clerk' })) },
+      { refs: f.refs.map((r) => ({ ...r, seats: 5 })) },
+      { checkedAt: '2026-12-21T00:00:00.000Z' },
+      { today: '2026-12-28' },
+      { outcomes: { [stutsman.key]: 'refused' } },
+      { rows: board.slice(0, 2) },
+      ...[
+        { quote: 'Different' },
+        { name: 'Another Officer' },
+        { source_url: mchenry.url },
+        { term_end: '2028' },
+        { unit_kind: 'city' as const },
+        { body_size: 5 },
+        { seat: 'District 1' },
+      ].map((o) => ({ rows: board.map((r, i) => (i ? r : { ...r, ...o })) })),
+    ])
+      expect(placeDirectoryRows({ ...f, rows: board, ...override }).holdings).toEqual([]);
+  });
+  it('limits retrieval to reviewed pages, declines redirects and stops before turnover', async () => {
+    const sources = await loadSources();
+    for (const source of ndTownships)
+      expect(sources.find((e) => e.id === source.key)).toMatchObject({
+        state: 'ND',
+        url: source.url,
+        cadence: 'weekly',
+      });
+    const bucket = createMemoryBucket(),
+      calls: string[] = [];
+    let redirect = false;
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        calls.push(req.url);
+        expect(req.followRedirect?.('https://example.org/')).toBe(false);
+        expect(req.transientStream).toBe(true);
+        const bytes = Buffer.from(html());
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: bytes.length,
+          finalUrl: redirect ? 'https://example.org/' : req.url,
+          status: 200,
+          aborted: false,
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    expect((await readNdTownships(ctx, mchenry)).kind).toBe('ok');
+    redirect = true;
+    expect((await readNdTownships(ctx, mchenry)).kind).toBe('fetch_error');
+    expect((await readNdTownships(ctx, { ...mchenry })).kind).toBe('not_found');
+    expect((await readNdTownships({ ...ctx, today: '2027-03-01' }, mchenry)).kind).toBe(
+      'not_found',
+    );
+    expect(calls).toEqual([mchenry.url, mchenry.url]);
+  });
+});

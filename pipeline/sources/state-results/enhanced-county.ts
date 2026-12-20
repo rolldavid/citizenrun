@@ -1,5 +1,7 @@
 // A county site's totals are sufficient only for a contest wholly within that county.
 // Bind the reporting site and calendar before interpreting even an unqualified "Clerk".
+import { precinctContest } from '../../filings/party-precinct.ts';
+import { filingParty } from '../../filings/status-map.ts';
 import type { ParseContext } from '../../filings/types.ts';
 import type {
   InventoryResolveContext,
@@ -47,6 +49,36 @@ const idTitle =
 const waTitle =
   /^(?:County )?(Assessor|Treasurer|Coroner|Clerk|Sheriff|Auditor|Prosecuting Attorney)$/u;
 
+// County ballots use both `101 Precinct Committeeman - Republican` and
+// `Precinct 101 Committeeman - Republican`. Keep the entire precinct name.
+function idCommittee(tally: ContestTally) {
+  const m =
+    /^(?:(.+?) Precinct Committeem[ae]n|Precinct (\d+) Committeeman|Precinct Committeeman (.+?))(?: *- *| )(Republican|Democratic|Libertarian|Constitution|REP|DEM)$/u.exec(
+      tally.contestName,
+    );
+  const label = m?.[1] ?? m?.[2] ?? m?.[3];
+  if (!label || !tally.partyText || !m?.[4]) return null;
+  const party = filingParty(m[4]);
+  if (
+    !party ||
+    party !== filingParty(tally.partyText) ||
+    !tally.candidates.length ||
+    tally.candidates.some((c) => filingParty(c.partyText) !== party)
+  )
+    return null;
+  const totals = tally.candidates.map((c) => c.votes).sort((a, b) => b - a);
+  const top = totals[0];
+  // A grouped write-in count cannot prove a winner.
+  if (
+    !top ||
+    top <= tally.writeInTotal ||
+    top === totals[1] ||
+    tally.candidates.some((c) => c.votes === top && c.writeIn)
+  )
+    return null;
+  return { party, precinct: label.replace(/^Precinct (?=\d+$)/u, '') };
+}
+
 export function resolveEnhancedCounty(
   state: ResultsState,
   tally: ContestTally,
@@ -63,7 +95,8 @@ export function resolveEnhancedCounty(
   const text = prefixed ? tally.contestName.slice(full.length) : tally.contestName;
   if (prefixed && text.startsWith('County ')) return null;
   const match = (state === 'ID' ? idTitle : waTitle).exec(text);
-  if (!match?.[1]) return undefined;
+  const committee = state === 'ID' && /\bcommitteem[ae]n\b/iu.test(text);
+  if (!match?.[1] && !committee) return undefined;
   const ballot = ballots[state].find(
     (b) => b.date === electionDate && b.label === tally.electionLabel,
   );
@@ -84,16 +117,19 @@ export function resolveEnhancedCounty(
   const client = county.toLowerCase().replaceAll(' ', '-') + '-' + state.toLowerCase();
   if (sourceUrl !== `https://${host}/results/public/api/elections/${client}/${ballot.id}/data`)
     return null;
+  if (committee && ballot.kind !== 'primary') return null;
   let party: string | null = null;
-  if (state === 'ID' && ballot.kind === 'primary') {
-    const suffix = match[2] === 'REP' ? 'Republican' : match[2];
-    if (!suffix || tally.partyText !== suffix) return null;
-    party = suffix.toLowerCase();
-  } else if (
-    match[2] ||
-    (tally.partyText !== null && !(state === 'ID' && tally.partyText === 'Nonpartisan'))
-  ) {
-    return null;
+  if (match?.[1]) {
+    if (state === 'ID' && ballot.kind === 'primary') {
+      const suffix = match[2] === 'REP' ? 'Republican' : match[2];
+      if (!suffix || tally.partyText !== suffix) return null;
+      party = suffix.toLowerCase();
+    } else if (
+      match[2] ||
+      (tally.partyText !== null && !(state === 'ID' && tally.partyText === 'Nonpartisan'))
+    ) {
+      return null;
+    }
   }
   const counties = inventory.units.filter(
     (u) => u.kind === 'county' && u.name === county && u.active,
@@ -124,6 +160,26 @@ export function resolveEnhancedCounty(
     districts[0].name !== county
   )
     return null;
+  if (committee) {
+    const parsed = idCommittee(tally);
+    if (!parsed) return null;
+    const found = precinctContest(parse, {
+      ...parsed,
+      state: 'ID',
+      county,
+      date: electionDate,
+      kind: 'primary',
+    });
+    return found
+      ? {
+          officeSlug: found.officeSlug,
+          electionKey: found.key,
+          kind: found.kind,
+          party: found.party,
+        }
+      : null;
+  }
+  if (!match?.[1]) return null;
   const title =
     match[1] === 'County Clerk' ? 'Clerk of the District Court' : match[1].replace(/^County /u, '');
   const type = types.get(title);

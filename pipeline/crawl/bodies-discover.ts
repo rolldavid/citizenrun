@@ -30,10 +30,13 @@ import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { readDiscovery } from '../ops/collection/discovery.ts';
 import { prioritizeBodies } from '../ops/office-priority.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import { DatasetFileMissingError } from '../sources/dataset.ts';
+import { baseSchoolAgencies } from '../sources/school-agencies.ts';
+import type { SchoolAgencies } from '../sources/school-agencies.ts';
 import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { inBounds, isSignInUrl } from './bounds.ts';
 import type { SiteBounds } from './bounds.ts';
@@ -161,6 +164,8 @@ export type SiteCandidate = {
   readonly pages?: readonly CandidatePage[];
 };
 
+type SchoolSite = { readonly name: string; readonly url: string; readonly host: string };
+
 /** A unit to discover. */
 export type BodyUnit = {
   readonly key: string;
@@ -168,6 +173,7 @@ export type BodyUnit = {
   readonly name: string;
   readonly population: number | null;
   readonly officeTypeIds: readonly string[];
+  readonly school?: SchoolSite;
   /** In the order they are tried. */
   readonly candidates: readonly SiteCandidate[];
   /** The pages of the unit's verified Legistar client, joined to any body found. */
@@ -179,6 +185,7 @@ export type ListingFacts = {
   readonly web_address: string | null;
   readonly function_name: string | null;
   readonly school_level_description: string | null;
+  readonly school?: SchoolSite;
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -258,6 +265,48 @@ export function safeHttpsUrl(raw: string): string | null {
   return SafeUrlSchema.safeParse(out).success && personalMatch(out) === null ? out : null;
 }
 
+function schoolHost(url: string): string {
+  return hostOf(url).replace(/^www\./, '');
+}
+
+/** One agency per host across the entire directory, including inactive and charter rows.
+ * Schools sharing a site by path, port or www alias cannot prove an exclusive district site.
+ * A stored CCD address is a lead only, never a validated body or a roster. */
+export function schoolSites(agencies: SchoolAgencies): ReadonlyMap<string, SchoolSite> {
+  const hosts = new Set<string>();
+  const shared = new Set<string>();
+  const sites = new Map<string, SchoolSite>();
+  for (const agency of agencies.directory.values()) {
+    const raw = agency.website && websiteRequestUrl(agency.website);
+    if (!raw) continue;
+    const host = schoolHost(raw);
+    if (hosts.has(host)) shared.add(host);
+    hosts.add(host);
+    const url = safeHttpsUrl(raw);
+    if (!url || isSignInUrl(url)) continue;
+    const parsed = new URL(url);
+    if (
+      parsed.pathname !== '/' ||
+      parsed.search ||
+      parsed.port ||
+      !host.includes('.') ||
+      !/[a-z]/.test(host)
+    )
+      continue;
+    const core = unitNameRule({ name: agency.name, kind: 'school_district' }).core;
+    if (!/[a-z]{3}/.test(core) || !normalise(agency.name).trim().includes(' ')) continue;
+    sites.set(agency.leaid, { name: agency.name, url, host });
+  }
+  const byPid6 = new Map<string, SchoolSite>();
+  for (const [pid6, agency] of agencies.byPid6) {
+    const site = sites.get(agency.leaid);
+    if (site && !shared.has(site.host)) byPid6.set(pid6, site);
+  }
+  return byPid6;
+}
+
+const schoolSiteCache = new WeakMap<SchoolAgencies, ReadonlyMap<string, SchoolSite>>();
+
 /** The public pages of a Legistar client: its people page and its calendar. */
 export function legistarClientPages(client: string): readonly CandidatePage[] {
   return [
@@ -315,12 +364,31 @@ export function planBodyUnits(
       seen.add(identity);
       candidates.push({ ...candidate, url });
     }
+    const officeTypeIds = bodyOfficeTypeIds(unit.kind, unit.name, facts);
+    const school =
+      unit.census_active &&
+      unit.census_id !== null &&
+      unit.source_key === 'census:' + unit.census_id &&
+      officeTypeIds.includes('school-board')
+        ? facts?.school
+        : undefined;
+    // Keep an earlier source's URL and attribution on the same host. Do not
+    // retry a refusal via a www variant or displace an existing candidate.
+    if (
+      school &&
+      candidates.length < TRIES_MAX &&
+      !candidates.some((candidate) => schoolHost(candidate.url) === school.host)
+    ) {
+      candidates.push({ url: school.url, found_via: 'nces' });
+      candidates.sort((a, b) => order(a.found_via) - order(b.found_via));
+    }
     units.push({
       key: unit.source_key,
       kind: unit.kind,
       name: unit.name,
       population: unit.population,
-      officeTypeIds: bodyOfficeTypeIds(unit.kind, unit.name, facts),
+      officeTypeIds,
+      ...(school ? { school } : {}),
       candidates,
       legistarPages,
     });
@@ -419,7 +487,7 @@ export function unitNameRule(unit: {
 }
 
 /** The parts of a home page that name its owner: title, site name, headings, logo text, header and footer. */
-function namingTexts(html: string): readonly string[] {
+function namingTexts(html: string) {
   const $ = load(html);
   const texts: string[] = [];
   const add = (value: string | undefined) => {
@@ -429,13 +497,20 @@ function namingTexts(html: string): readonly string[] {
   $('meta[property="og:site_name"], meta[name="application-name"]').each((_, el) => {
     add($(el).attr('content'));
   });
-  $('h1, h2, header, footer, [class*="logo"], [id*="logo"]').each((_, el) => {
+  add($('h1').first().text());
+  const ownerCount = texts.length;
+  $('h1')
+    .slice(1)
+    .each((_, el) => {
+      add($(el).text());
+    });
+  $('h2, header, footer, [class*="logo"], [id*="logo"]').each((_, el) => {
     add($(el).text());
   });
   $('img[alt]').each((_, el) => {
     add($(el).attr('alt'));
   });
-  return texts;
+  return { texts, ownerCount };
 }
 
 const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
@@ -444,14 +519,32 @@ const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|
 export function namesUnit(
   html: string,
   unit: { readonly kind: BodyUnitKind; readonly name: string },
+  schoolName?: string,
+  requireSchoolName = false,
 ): boolean {
   const rule = unitNameRule(unit);
-  if (rule.core.length < 3) return false;
+  const agency =
+    unit.kind === 'school_district' && schoolName ? normalise(schoolName).trim() : null;
+  if (rule.core.length < 3 && !agency) return false;
   const core = ` ${rule.core} `;
-  return namingTexts(html).some((text) => {
+  const { texts, ownerCount } = namingTexts(html);
+  return texts.some((text, index) => {
     // A host name is not a name: a parked domain's page repeats the domain it sits on.
     const value = normalise(text.replace(HOST_NAME, ' '));
-    return value.includes(core) && (rule.needs === null || rule.needs.test(value));
+    if (rule.needs !== null && !rule.needs.test(value)) return false;
+    if (!requireSchoolName && rule.core.length >= 3 && value.includes(core)) return true;
+    // Match the full agency name, including every district number. An
+    // incidental mention, a different district or a single school isn't enough.
+    if (!agency || index >= ownerCount) return false;
+    const title = value
+      .trim()
+      .replace(/^(?:home|welcome to) /, '')
+      .replace(/ home$/, '');
+    return (
+      title === agency ||
+      title === agency + ' school district' ||
+      title === agency + ' public schools'
+    );
   });
 }
 
@@ -791,10 +884,15 @@ async function readTerms(
   decision: 'allow' | 'refuse' | undefined,
   budget: Budget,
   follow: (url: string) => boolean,
+  sameHostOnly: boolean,
 ): Promise<TermsRead> {
   const link = findTermsLink(home.html, home.url);
   const found = link === null ? null : safeHttpsUrl(link);
   const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
+  // A newly discovered school site must not lead back to another source,
+  // even through a direct off-site terms link before the redirect checks.
+  if (sameHostOnly && link !== null && (!found || !follow(found)))
+    return { kind: 'refused', result: 'terms_held' };
   if (decision === 'allow') {
     return {
       kind: 'read',
@@ -994,17 +1092,36 @@ export async function discoverUnit(
       note(candidate, 'forbidden_platform');
       continue;
     }
-    if (registers.excludedHosts.has(host)) {
+    const schoolSite = unit.school;
+    const fromDirectory =
+      schoolSite !== undefined &&
+      candidate.found_via === 'nces' &&
+      candidate.url === schoolSite.url;
+    const alias = fromDirectory
+      ? host === schoolSite.host
+        ? 'www.' + host
+        : schoolSite.host
+      : null;
+    if (registers.excludedHosts.has(host) || (alias && registers.excludedHosts.has(alias))) {
       note(candidate, 'excluded');
       continue;
     }
-    if (registers.termsDecisions.get(host) === 'refuse') {
+    if (
+      registers.termsDecisions.get(host) === 'refuse' ||
+      (alias && registers.termsDecisions.get(alias) === 'refuse')
+    ) {
       note(candidate, 'terms_refused');
       continue;
     }
     budget.remaining -= 1;
     const homeFollow = (url: string): boolean =>
-      !isSignInUrl(url) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+      !isSignInUrl(url) &&
+      crawlable(url) &&
+      forbiddenPlatformOf(hostOf(url)) === null &&
+      (!fromDirectory ||
+        (schoolHost(url) === schoolSite.host &&
+          !registers.excludedHosts.has(hostOf(url)) &&
+          registers.termsDecisions.get(hostOf(url)) !== 'refuse'));
     const answer = await request(ctx, state, candidate.url, homeFollow);
     if (answer.kind === 'refused') {
       note(candidate, answer.result);
@@ -1025,18 +1142,27 @@ export async function discoverUnit(
       note(candidate, 'terms_refused');
       continue;
     }
-    if (!namesUnit(answer.html, unit)) {
+    const agency =
+      schoolSite &&
+      schoolHost(candidate.url) === schoolSite.host &&
+      safeHttpsUrl(answer.finalUrl) !== null &&
+      schoolHost(finalUrl) === schoolSite.host
+        ? schoolSite.name
+        : undefined;
+    if ((fromDirectory && !agency) || !namesUnit(answer.html, unit, agency, fromDirectory)) {
       note(candidate, 'not_unit');
       continue;
     }
     const bounds: SiteBounds = {
       hosts: new Set([finalHost, host]),
-      domains: new Set([registrableDomain(finalHost), registrableDomain(host)]),
+      domains: new Set(
+        fromDirectory ? [] : [registrableDomain(finalHost), registrableDomain(host)],
+      ),
     };
     const follow = (url: string): boolean =>
       inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
     const home = { url: finalUrl, html: answer.html };
-    const terms = await readTerms(ctx, state, home, decision, budget, follow);
+    const terms = await readTerms(ctx, state, home, decision, budget, follow, fromDirectory);
     if (terms.kind === 'refused') {
       note(candidate, terms.result);
       continue;
@@ -1152,8 +1278,47 @@ function ageDays(today: string, day: string): number {
 }
 
 /**
+ * A recent failure at another address is not an attempt at a newly
+ * identified district site. Never refresh that prior address here. Keep
+ * refused/held sites, challenges, ambiguous histories and domain aliases
+ * on the normal cycle. A saturated try log cannot establish a first visit.
+ */
+function newSchoolSite(unit: BodyUnit, before: BodyUnitRow): BodyUnit | null {
+  const site = unit.school;
+  if (
+    !site ||
+    unit.kind !== 'school_district' ||
+    before.kind !== unit.kind ||
+    !unit.officeTypeIds.includes('school-board') ||
+    before.outcome !== 'no_site' ||
+    !before.tried.length ||
+    before.tried.length >= TRIES_MAX
+  )
+    return null;
+  const candidate = unit.candidates.find((c) => c.found_via === 'nces' && c.url === site.url);
+  if (!candidate) return null;
+  for (const attempt of before.tried) {
+    if (
+      attempt.found_via === 'nces' ||
+      !['not_unit', 'not_html', 'unreachable'].includes(attempt.result)
+    )
+      return null;
+    const host = schoolHost(attempt.url);
+    if (
+      registrableDomain(host) === registrableDomain(site.host) ||
+      host.endsWith('.' + site.host) ||
+      site.host.endsWith('.' + host)
+    )
+      return null;
+  }
+  // Neither a previous candidate nor its ancillary pages can be revisited.
+  return { ...unit, candidates: [{ url: site.url, found_via: 'nces' }], legistarPages: [] };
+}
+
+/**
  * The state's bodies and unit rows. A unit with a verified entry is not read. A unit read within
- * `refreshDays` with a lasting outcome keeps its previous rows; the others are read, those never
+ * `refreshDays` with a lasting outcome keeps its previous rows except that a missing school
+ * site can gain a single first visit to a distinct CCD host. The others are read, those never
  * read first. Each tier alternates evidence gaps with population order. Deferred units and units
  * left unread by the time budget keep their previous rows when available.
  */
@@ -1191,6 +1356,20 @@ export async function discoverBodies(
     });
   };
   const due: BodyUnit[] = [];
+  const supplement = new Map<string, BodyUnitRow>();
+  // A district site may have been tried for a different unit, especially
+  // on a shared county site. Never schedule that host as a new visit.
+  const recentHosts = new Set<string>();
+  for (const row of opts.previous.units) {
+    if (row.read_on !== null && ageDays(ctx.today, row.read_on) > opts.refreshDays) continue;
+    for (const attempt of row.tried) recentHosts.add(schoolHost(attempt.url));
+  }
+  for (const body of opts.previous.bodies) {
+    if (ageDays(ctx.today, body.read_on) > opts.refreshDays) continue;
+    recentHosts.add(schoolHost(body.site));
+    if (body.terms.url) recentHosts.add(schoolHost(body.terms.url));
+    for (const page of body.pages) recentHosts.add(schoolHost(page.url));
+  }
   for (const unit of units) {
     if (opts.registers.verifiedUnits.has(unit.key)) {
       results.set(unit.key, {
@@ -1218,7 +1397,18 @@ export async function discoverBodies(
       !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
-      keep(unit, 'not_reached');
+      const firstSite =
+        unit.school &&
+        !recentHosts.has(unit.school.host) &&
+        !previousBody.has(unit.key) &&
+        before.read_on !== null &&
+        before.read_on <= ctx.today
+          ? newSchoolSite(unit, before)
+          : null;
+      if (firstSite) {
+        supplement.set(unit.key, before);
+        due.push(firstSite);
+      } else keep(unit, 'not_reached');
     } else {
       due.push(unit);
     }
@@ -1242,6 +1432,7 @@ export async function discoverBodies(
       });
   let read = 0;
   let priorityRead = 0;
+  let schoolSitesRead = 0;
   await pool(scheduled, opts.unitsInFlight, async (unit) => {
     if (stopAt !== null && opts.clock() >= stopAt) {
       keep(unit, 'not_reached');
@@ -1250,13 +1441,32 @@ export async function discoverBodies(
     read += 1;
     if (ranks.has(unit.key)) priorityRead++;
     const result = await discoverUnit(ctx, state, unit, opts.registers);
-    if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key)) {
+    const earlier = supplement.get(unit.key);
+    // A rate deferral before a visit retains the prior result. If the new
+    // home page answered but its terms did not, retain no_site and record
+    // terms_unread, so the already requested site cannot re-enter as new.
+    const termsUnread = earlier && result.unit.tried.some((t) => t.result === 'terms_unread');
+    if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key) && !termsUnread) {
       keep(unit, 'deferred');
       return;
     }
-    results.set(unit.key, result);
+    if (earlier) {
+      schoolSitesRead++;
+      // read_on is the day the unit was last checked. The older attempts
+      // remain in the history so even a negative result is not re-requested.
+      results.set(unit.key, {
+        ...result,
+        unit: {
+          ...result.unit,
+          outcome: termsUnread ? earlier.outcome : result.unit.outcome,
+          tried: [...earlier.tried, ...result.unit.tried],
+        },
+      });
+    } else results.set(unit.key, result);
   });
   ctx.log.info('bodies.priority', {
+    new_school_sites_due: supplement.size,
+    new_school_sites_checked: schoolSitesRead,
     state,
     requested: ranks.size,
     due: due.filter((unit) => ranks.has(unit.key)).length,
@@ -1296,13 +1506,41 @@ export async function stateListing(
   const edition = meta?.datasets[LISTING_DATASET]?.edition;
   if (edition === undefined) return out;
   try {
+    const fips = PIPELINE_STATES.find((s) => s.code === state)?.fips;
+    const districts = new Set<string>();
     for await (const row of readParsedListing(ctx, edition)) {
       if (row.state !== state) continue;
+      if (
+        row.active &&
+        row.fips_state === fips &&
+        row.tab === 'School District' &&
+        !out.has(row.pid6)
+      )
+        districts.add(row.pid6);
+      else districts.delete(row.pid6);
       out.set(row.pid6, {
         web_address: row.web_address,
         function_name: row.function_name,
         school_level_description: row.school_level_description,
       });
+    }
+    if (districts.size) {
+      try {
+        const agencies = await baseSchoolAgencies(ctx, meta);
+        if (agencies) {
+          const sites = schoolSiteCache.get(agencies) ?? schoolSites(agencies);
+          schoolSiteCache.set(agencies, sites);
+          for (const pid6 of districts) {
+            const facts = out.get(pid6);
+            const school = sites.get(pid6);
+            if (facts && school && agencies.byPid6.get(pid6)?.fips === fips)
+              out.set(pid6, { ...facts, school });
+          }
+        }
+      } catch {
+        // Optional discovery evidence cannot disable the existing sources.
+        ctx.log.warn('bodies.school_sites_unavailable', { state });
+      }
     }
   } catch (error) {
     if (error instanceof DatasetFileMissingError) return new Map();

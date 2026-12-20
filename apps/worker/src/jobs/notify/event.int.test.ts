@@ -1671,7 +1671,10 @@ describe('J-notify.event new_candidacy', () => {
       timezone: 'America/New_York',
     });
     const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
-    const election = await insertElection(db, { officeId: officeRow.id });
+    const election = await insertElection(db, {
+      officeId: officeRow.id,
+      electionDate: '2027-11-02',
+    });
     const person = await insertPerson(db, { name: 'Fixture Filer' });
     const candidacy = await insertCandidacy(db, {
       personId: person.id,
@@ -1713,6 +1716,36 @@ describe('J-notify.event new_candidacy', () => {
       personId: subject.personId,
     };
   }
+
+  it.each([
+    ['2027-11-03T03:59:59Z', true],
+    ['2027-11-03T04:00:00Z', false],
+  ] as const)(
+    'rechecks the local election date at delivery for both recipients at %s',
+    async (at, current) => {
+      const subject = await filed();
+      const fan = await follower(subject.officeId);
+      const runner = await declarer(subject.officeId);
+      await run(subject.event, at);
+      expect((await rows(fan.id)).map((r) => r.type)).toEqual(current ? ['new_filing'] : []);
+      expect((await rows(runner.id)).map((r) => r.type)).toEqual(current ? ['claim_prompt'] : []);
+      if (!current) {
+        expect(dropReasons()).toEqual(['not_notifiable']);
+        expect(await peekQueue('notify.push')).toEqual([]);
+      }
+    },
+  );
+
+  it('drops a queued filing when the contest has retired', async () => {
+    const subject = await filed();
+    await follower(subject.officeId);
+    await getTestDb().execute(
+      sql`update elections set retired_at = ${NOW}::timestamptz where id = ${subject.electionId}::uuid`,
+    );
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable']);
+  });
 
   it('new filing reaches followers and declarers', async () => {
     const subject = await filed();
@@ -1941,7 +1974,10 @@ describe('J-notify.event new_registration', () => {
       timezone: 'America/New_York',
     });
     const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
-    const election = await insertElection(db, { officeId: officeRow.id });
+    const election = await insertElection(db, {
+      officeId: officeRow.id,
+      electionDate: '2027-11-02',
+    });
     const person = await insertPerson(db, { name: 'Fixture Registrant' });
     const candidacy = await insertCandidacy(db, {
       personId: person.id,
@@ -1955,6 +1991,15 @@ describe('J-notify.event new_registration', () => {
     } satisfies NotifyEvent;
     return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
   }
+
+  it('drops a queued registration after the local election day', async () => {
+    const subject = await registered();
+    await followerOf(subject.officeId);
+    await run(subject.event, '2027-11-03T04:00:00Z');
+    expect(await rows()).toEqual([]);
+    expect(dropReasons()).toEqual(['not_notifiable']);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
 
   it("reaches a follower and a declarer once each, and the candidate's own claimant once", async () => {
     const db = getTestDb();

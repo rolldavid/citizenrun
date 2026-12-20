@@ -602,7 +602,7 @@ describe('the command line', () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  money [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
+    expect(help).toContain('  money [--state <ST,ST|all>] [--due] [--dry-run] [--plan-out <path>]');
     expect(help).toContain('  results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]');
   });
 
@@ -616,6 +616,25 @@ describe('the command line', () => {
     expect(await main(['money', '--state', 'WA,TX', '--plan-out', out], deps)).toBe(0);
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
     expect(stub.runs()).toBe(0);
+  });
+
+  it('money --due takes the deadline-window stage and refuses a value', async () => {
+    const daily = stubStage(['NC', 'TX', 'WA']);
+    const due = stubStage(['WA']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, money: daily.module },
+      moneyDue: due.module,
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan-due.json');
+    expect(await main(['money', '--state', 'all', '--due', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['WA'] });
+    expect(await main(['money', '--state', 'TX,WA', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ states: ['TX', 'WA'] });
+    expect(daily.runs() + due.runs()).toBe(0);
+    // An unknown flag is the usage and exit 2.
+    expect(await main(['money', '--due', '--weekly', '--plan-out', out], deps)).toBe(2);
+    expect(defaultCliDeps().moneyDue).toBeUndefined();
   });
 
   it('lean is registered', async () => {

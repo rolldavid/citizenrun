@@ -288,10 +288,13 @@ describe('Arizona counties fragment', () => {
     expect(pay(COCHISE_COUNTY, 'Cochise County Recorder')).toBe(8_380_000);
     // The placeholder board's entry carries no pay.
     expect(pay(COCHISE_COUNTY, 'Cochise County Board of Supervisors')).toBeNull();
-    // Pinal County: its decennial class was not read.
-    for (const office of officesOf(run, PINAL_COUNTY)) {
-      expect(office.pay_annual_cents, office.title).toBeNull();
-    }
+    // Pinal has five supervisors, but its 2020 Census count is below the distinct salary line.
+    expect(pay(PINAL_COUNTY, 'Pinal County Board of Supervisors, District 1')).toBe(8_380_000);
+    expect(pay(PINAL_COUNTY, 'Pinal County Clerk of the Superior Court')).toBe(8_380_000);
+    expect(pay(PINAL_COUNTY, 'Pinal County Recorder')).toBe(8_380_000);
+    expect(officesOf(run, PINAL_COUNTY).filter((o) => o.pay_annual_cents !== null)).toHaveLength(
+      11,
+    );
   });
 
   it('elections follow the schedules', () => {

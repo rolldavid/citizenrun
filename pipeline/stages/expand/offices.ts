@@ -9,7 +9,7 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
-import { payForRules, payInForce } from '../../pay/appropriations.ts';
+import { HI_EXECUTIVES, payForRules, payInForce } from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -177,7 +177,11 @@ function entryPayEvidence(
   if (!payInForce(pay.source_url, ctx.today)) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   const payPath = path + (useNext ? '.next_pay' : '.pay');
-  if (next !== undefined && ctx.out.grounded[payPath]?.grounded !== true) return null;
+  if (
+    (next !== undefined || pay.source_url === HI_EXECUTIVES) &&
+    ctx.out.grounded[payPath]?.grounded !== true
+  )
+    return null;
   return citedEvidence(ctx.out, payPath, pay, stated);
 }
 

@@ -30,7 +30,7 @@ async function scene(status = 'filed') {
   const db = getTestDb();
   const jurisdiction = await insertJurisdiction(db, { name: 'Fixture County', state: 'ZZ' });
   const office = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
-  const election = await insertElection(db, { officeId: office.id });
+  const election = await insertElection(db, { officeId: office.id, electionDate: '2027-11-02' });
   const person = await insertPerson(db, { name: 'Fixture Filer' });
   const candidacy = await insertCandidacy(db, {
     personId: person.id,
@@ -69,7 +69,7 @@ describe('newCandidacyFanout', () => {
     await insertDeclaration(db, { userId: ended.id, officeId: subject.officeId, endedAt: NOW });
     const fanout = await newCandidacyFanout(
       db,
-      { candidacyId: subject.candidacyId, bundleId: null },
+      { candidacyId: subject.candidacyId, bundleId: null, now: NOW },
       flags(),
     );
     expect(fanout).toEqual({
@@ -90,7 +90,7 @@ describe('newCandidacyFanout', () => {
     await db.execute(sql`update state_rules set candidate_tools = false where state = 'ZZ'`);
     const fanout = await newCandidacyFanout(
       db,
-      { candidacyId: subject.candidacyId, bundleId: null },
+      { candidacyId: subject.candidacyId, bundleId: null, now: NOW },
       flags(),
     );
     expect(fanout?.claimPrompt).toEqual([]);
@@ -102,7 +102,11 @@ describe('newCandidacyFanout', () => {
     for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
       const subject = await scene(status);
       expect(
-        await readNewCandidacy(db, { candidacyId: subject.candidacyId, bundleId: null }, flags()),
+        await readNewCandidacy(
+          db,
+          { candidacyId: subject.candidacyId, bundleId: null, now: NOW },
+          flags(),
+        ),
       ).toEqual({ dropped: 'not_notifiable' });
     }
     const reported = await scene();
@@ -112,21 +116,25 @@ describe('newCandidacyFanout', () => {
       status: 'open',
     });
     expect(
-      await readNewCandidacy(db, { candidacyId: reported.candidacyId, bundleId: null }, flags()),
+      await readNewCandidacy(
+        db,
+        { candidacyId: reported.candidacyId, bundleId: null, now: NOW },
+        flags(),
+      ),
     ).toEqual({ dropped: 'reported' });
     const reverted = await insertDataBundle(db, { status: 'reverted' });
     const subject = await scene();
     expect(
       await newCandidacyFanout(
         db,
-        { candidacyId: subject.candidacyId, bundleId: reverted.id },
+        { candidacyId: subject.candidacyId, bundleId: reverted.id, now: NOW },
         flags(),
       ),
     ).toBeNull();
     expect(
       await readNewCandidacy(
         db,
-        { candidacyId: '0190a000-0000-7000-8000-000000000009', bundleId: null },
+        { candidacyId: '0190a000-0000-7000-8000-000000000009', bundleId: null, now: NOW },
         flags(),
       ),
     ).toEqual({ dropped: 'gone' });

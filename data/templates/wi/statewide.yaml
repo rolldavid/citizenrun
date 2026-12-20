@@ -48,7 +48,20 @@ statewide:
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16556800
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4'
+      quote: 'Governor 10 $165,568 $172,308 $175,802'
+      citation: 'Wisconsin Compensation Plan 2023–25, B 2.03, incumbent column for the term that began January 2, 2023, Wis. Const. art. IV, sec. 26'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 18468400
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'Governor 10 $165,568 $181,064 $184,684'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, June 28, 2026 rate for the term beginning January 4, 2027, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -103,7 +116,20 @@ statewide:
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8742300
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4'
+      quote: 'Lieutenant Governor 4 $87,423 $90,938 $92,789'
+      citation: 'Wisconsin Compensation Plan 2023–25, B 2.03, incumbent column for the term that began January 2, 2023, Wis. Const. art. IV, sec. 26'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 9749000
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'Lieutenant Governor 4 $87,423 $95,576 $97,490'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, June 28, 2026 rate for the term beginning January 4, 2027, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility:
@@ -158,7 +184,20 @@ statewide:
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7858300
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4'
+      quote: 'Secretary of State 1 $78,583 $81,724 $83,367'
+      citation: 'Wisconsin Compensation Plan 2023–25, B 2.03, incumbent column for the term that began January 2, 2023, Wis. Const. art. IV, sec. 26'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 8763100
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'Secretary of State 1 $78,583 $85,904 $87,631'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, June 28, 2026 rate for the term beginning January 4, 2027, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility: []
@@ -203,7 +242,20 @@ statewide:
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7858300
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4'
+      quote: 'State Treasurer 1 $78,583 $81,724 $83,367'
+      citation: 'Wisconsin Compensation Plan 2023–25, B 2.03, incumbent column for the term that began January 2, 2023, Wis. Const. art. IV, sec. 26'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 8763100
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'State Treasurer 1 $78,583 $85,904 $87,631'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, June 28, 2026 rate for the term beginning January 4, 2027, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility: []
@@ -248,7 +300,20 @@ statewide:
       quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
       citation: 'Wis. Stat. 5.02 (5) and (12s)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16068000
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4'
+      quote: 'Attorney General 10 $160,680 $167,212 $170,581'
+      citation: 'Wisconsin Compensation Plan 2023–25, B 2.03, incumbent column for the term that began January 2, 2023, Wis. Const. art. IV, sec. 26'
+    next_pay:
+      kind: 'salary'
+      amount_cents: 17921300
+      period: 'year'
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4'
+      quote: 'Attorney General 10 $160,680 $175,698 $179,213'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.03, June 28, 2026 rate for the term beginning January 4, 2027, Wis. Const. art. IV, sec. 26'
     pay_range: null
     benefits: null
     eligibility: []

@@ -1,0 +1,195 @@
+// The annual municipal review and in-year corrections are described at
+// https://www.masc.sc/uptown/11-2026/its-time-cities-update-contact-information-municipal-association
+// SC Code 5-15-20 elects the mayor at large under all forms. Council
+// representation and a regular election schedule do not prove individual terms.
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  mayorName,
+  municipalPage,
+  municipalProfiles,
+  type LeagueTarget,
+} from './municipal-profiles.ts';
+import { directoryRow, rowCarriesContact, words, type DirectoryRead } from './types.ts';
+
+export const MASC = 'https://www.masc.sc/publications/municipal-online-directory';
+const groups = [[0, 1], [2, 3], [4, 5], [6], [7], [8, 9], [10]];
+export const mascDays = groups.map((_, i) => 'sc-masc-' + String(i));
+export const isMasc = (id: string) => mascDays.includes(id);
+export const mascDay = (day: string) =>
+  day >= '2026-12-20' && day < '2027-11-01'
+    ? mascDays[Math.floor(Date.parse(day) / 86400000) % 7]
+    : undefined;
+const pathFor = (t: LeagueTarget) => '/municipality/' + t.city.toLowerCase().replaceAll(' ', '-');
+const root = 'https://www.masc.sc';
+const schedule =
+  /^(?:1st|2nd|3rd|4th) Tuesday(?: after 1st Monday)? in (January|February|March|April|May|June|July|August|September|October|November|December) of (odd|even) years$/;
+const representation = /^(?:Single member|At large|Combination single member and at large)$/;
+
+export function mascFact(
+  t: LeagueTarget,
+  url: string,
+  name: string,
+  date: string,
+  method: string,
+  day: string,
+  today = day,
+) {
+  const directory = mascDay(day);
+  const timing = schedule.exec(date);
+  if (
+    !directory ||
+    !t.kind ||
+    !/^45\d{5}$/.test(t.place) ||
+    url !== root + pathFor(t) ||
+    !timing ||
+    !representation.test(method)
+  )
+    return null;
+  // Keep November even-year municipalities on hold over the recent transition.
+  // Only the odd-year schedules reviewed here can supply names. End before
+  // that city's election month, regardless of when the mayor's seat comes up.
+  const current =
+    timing[2] === 'odd' &&
+    (timing[1] === 'November' || (timing[1] === 'April' && today < '2027-04-01'));
+  const holder = current ? mayorName(name) : null;
+  const row = directoryRow({
+    directory,
+    unit: { state: 'SC', kind: t.kind, name: t.city, county: t.county },
+    holder,
+    officeTitle: holder ? 'Mayor' : null,
+    sourceUrl: url,
+    readOn: day,
+    electedFrom: method,
+    quote: [
+      (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city,
+      'County',
+      t.county,
+      'Election Date',
+      date,
+      'Method of Representation',
+      method,
+      ...(holder ? ['Municipal Officials', 'Mayor', name] : []),
+    ].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
+export function mascMayor(html: string, t: LeagueTarget, url: string, day: string) {
+  const $ = load(html);
+  const title = $('h1.title');
+  const field = (selector: string, label: string, cls: string) => {
+    const keys = $(selector).filter((_, e) => words($(e).text()) === label);
+    return keys.length === 1 ? words(keys.next(cls).text()) : '';
+  };
+  if (
+    title.length !== 1 ||
+    words(title.text()) !== (t.kind === 'city' ? 'City' : 'Town') + ' of ' + t.city ||
+    field('div.views-label-name', 'County', '.field-content') !== t.county
+  )
+    return null;
+  const date = field(
+    '.field--name-regular-election-date > .field__label',
+    'Election Date',
+    '.field__item',
+  );
+  const method = field(
+    '.field--name-method-of-representation > .field__label',
+    'Method of Representation',
+    '.field__item',
+  );
+  const heading = $('h2').filter((_, e) => words($(e).text()) === 'Municipal Officials');
+  const table = heading.next('div.content').find('table');
+  if (heading.length !== 1 || table.length !== 1) return null;
+  const rows = table
+    .children('tbody')
+    .children('tr')
+    .filter((_, r) => /\bmayor\b/i.test(words($(r).children().first().text())));
+  const cells = rows.children('td');
+  const role = cells.eq(0).children('strong');
+  const member = cells.eq(1);
+  // Empty award icons mark training certificates, not offices or names.
+  const safe =
+    rows.length === 1 &&
+    cells.length === 2 &&
+    role.length === 1 &&
+    words(role.text()) === 'Mayor' &&
+    words(cells.eq(0).text()) === 'Mayor' &&
+    member
+      .children()
+      .toArray()
+      .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
+  return mascFact(t, url, safe ? words(member.text()) : '', date, method, day);
+}
+
+export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
+  const $ = load(html);
+  const table = $('table').filter(
+    (_, el) => $(el).find('td > a[href^="/municipality/"]').length > 0,
+  );
+  const headers = table.find('thead th');
+  if (
+    table.length !== 1 ||
+    headers.length !== 5 ||
+    !words(headers.eq(0).text()).startsWith('Municipality') ||
+    words(headers.eq(2).text()) !== 'County'
+  )
+    return null;
+  const cities = new Map(targets.map((t) => [t.city, t]));
+  if (cities.size !== targets.length) return null;
+  const seen = new Set<string>();
+  const profiles: { target: LeagueTarget; url: string }[] = [];
+  const rows = table.children('tbody').children('tr');
+  if (rows.length > 25) return null;
+  for (const tr of rows) {
+    const cells = $(tr).children('td'),
+      link = cells.eq(0).children('a');
+    const city = words(link.text()),
+      target = cities.get(city);
+    if (cells.length !== 5 || link.length !== 1 || seen.has(city)) return null;
+    seen.add(city);
+    if (
+      !target ||
+      words(cells.eq(2).text()) !== target.county ||
+      link.attr('href') !== pathFor(target) ||
+      !/^\/municipality\/[a-z-]+$/.test(pathFor(target))
+    )
+      continue;
+    profiles.push({ target, url: root + pathFor(target) });
+  }
+  return {
+    profiles,
+    pages: new Set(
+      $('a[href^="?page="]')
+        .toArray()
+        .map((e) => $(e).attr('href')),
+    ),
+  };
+}
+export async function readMasc(
+  ctx: RunContext,
+  targets: readonly LeagueTarget[],
+): Promise<DirectoryRead> {
+  const directory = mascDay(ctx.today);
+  if (!directory) return { kind: 'not_found', directory: 'sc-masc-0', url: MASC };
+  const selected = groups[mascDays.indexOf(directory)] ?? [];
+  const format = { kind: 'format', directory, url: MASC } as const;
+  const pages = new Set<string | undefined>();
+  const profiles: { target: LeagueTarget; url: string }[] = [];
+  // The initial index links to pages 1–8 and 10. Only read page 9 when
+  // the preceding page still links to it. Follow no other query or host.
+  const indexes = new Set([0, ...selected]);
+  for (const n of indexes) {
+    const query = n ? '?page=' + String(n) : '';
+    if (n && !pages.has(query)) return format;
+    const body = await municipalPage('SC', false, ctx, directory, MASC + query);
+    if (typeof body !== 'string') return body ?? format;
+    const index = mascLinks(body, targets);
+    if (!index) return format;
+    for (const p of index.pages) pages.add(p);
+    if (selected.includes(n)) profiles.push(...index.profiles);
+  }
+  if (!profiles.length || new Set(profiles.map((p) => p.url)).size !== profiles.length)
+    return format;
+  return municipalProfiles(ctx, 'SC', directory, profiles, mascMayor, indexes.size, MASC);
+}

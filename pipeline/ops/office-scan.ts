@@ -16,6 +16,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from './office-coverage/report/reader.ts';
+import { publishFormReport } from './collection/form-feedback.ts';
 import { publishAssignments } from './collection/holder-ledger.ts';
 import { holderSignals } from './collection/holder-signals.ts';
 import type { HolderSignals } from './collection/holder-signals.ts';
@@ -547,6 +548,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   ];
   const order: Work[] = [];
   const reports: string[] = [];
+  let reviewOffices = 0,
+    reviewNames = 0;
   let planned = 0,
     paths = 0,
     recovering = 0;
@@ -572,7 +575,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
-          const ledger = await publishLedger(bucket, feedback.plan, offices);
+          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          reviewOffices += feedback.capacity.size;
+          for (const check of feedback.capacity.values()) reviewNames += check.listed;
           planned += ledger.offices;
           paths = ledger.paths;
           recovering += ledger.losses;
@@ -636,6 +641,14 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       String(recovering) +
       ' offices have a previously observed signal to recover. Schedules suggest when to review a source. They do not send messages, authorize spending or confirm a fetch.',
   );
+  if (reviewOffices)
+    lines.push(
+      '',
+      String(reviewOffices) +
+        ' offices need a seat-count or district review. Their pages listed ' +
+        String(reviewNames) +
+        ' names across the affected groups. Each group lists more names than its modeled capacity. None of these signals establishes an assignment or changes the seat count.',
+    );
   if (incomplete.length || unavailable.length)
     lines.push(
       '',
@@ -696,6 +709,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       '',
       'Officeholder evidence unavailable. The last verified report is retained. Check the people, records and money editions before comparing coverage.',
     );
+  }
+  try {
+    lines.push('', await publishFormReport(ctx, version, day, fullDigest, observations));
+  } catch {
+    ctx.log.warn('collection.forms_unavailable');
+    lines.push('', 'Filing form reconciliation unavailable. The last verified report is retained.');
   }
   return { markdown: lines.join('\n') + '\n', missing, unavailable };
 }

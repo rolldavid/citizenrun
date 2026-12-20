@@ -22,6 +22,8 @@ export type FetchRequest = {
   readonly followRedirect?: (url: string) => boolean;
   /** For stream calls only. Never queue the link or enter a browser path which caches its response. */
   readonly transientStream?: true;
+  /** Read the original candidate-form file in a browser, never the HTML PDF viewer. */
+  readonly formPdf?: true;
 };
 
 export type FetchResult =
@@ -41,6 +43,8 @@ export type FetchResult =
   | { readonly kind: 'not_modified'; readonly finalUrl: string }
   | {
       readonly kind: 'disallowed';
+      /** Manual-only form sources go to the owner, never a local browser. */
+      readonly manualForm?: true;
       /**
        * `retry_later`: crawl only, the host asked for a wait over a minute (D-884).
        * `election_night_pace`: a results host read on election night was asked less than 30

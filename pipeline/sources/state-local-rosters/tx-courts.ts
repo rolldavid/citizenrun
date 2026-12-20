@@ -20,12 +20,12 @@ import {
 import { pdfItems, type PdfItem } from './va.ts';
 
 export const TX_COURTS = 'tx-oca-county-officers';
-const personnel =
+export const txPersonnelUrl =
   'https://www.txcourts.gov/media/1462771/district-county-and-justice-court-judges-and-personnel-by-county.pdf';
 const clerks = 'https://www.txcourts.gov/media/1462769/district-county-clerks.pdf';
 const officials = 'https://www.sos.texas.gov/elections/election-officials-and-officeholders';
 const digests = new Map([
-  [personnel, '8f80776f739106ead36130fde28d05038519ad7ec09be08a5f2b9ef3f2df4858'],
+  [txPersonnelUrl, '8f80776f739106ead36130fde28d05038519ad7ec09be08a5f2b9ef3f2df4858'],
   [clerks, '2d2e19573aa1c55065315743053f4c54ba53e7fe8efca8f71bbb33dfe4fef449'],
 ]);
 export function txCourtPeriod(day: string) {
@@ -54,27 +54,26 @@ function equal(a: HolderName | null, b: HolderName | null) {
 export function txCourtQuote(county: string, role: string, name: string) {
   return [county, role, name].join(' … ');
 }
-type ElectedRole = 'County Judge' | 'County Clerk';
+const stateLabels = {
+  'County Judge': 'County judge',
+  'County Clerk': 'County clerk',
+  'Tax Assessor-Collector': 'Tax assessor-collector',
+} as const;
+type ElectedRole = keyof typeof stateLabels;
 export function txElectedPage(role: ElectedRole, page: number) {
-  return (
-    officials +
-    '?role=County%20' +
-    (role === 'County Judge' ? 'judge' : 'clerk') +
-    '&page=' +
-    String(page)
-  );
+  return officials + '?role=' + encodeURIComponent(stateLabels[role]) + '&page=' + String(page);
 }
-export function txElected(html: string, role: ElectedRole, page: number) {
+export function txElected<R extends ElectedRole>(html: string, role: R, page: number) {
   const $ = load(html),
     nodes = $('.election-official-page > .card');
-  const badge = role === 'County Judge' ? 'County judge' : 'County clerk';
+  const badge = stateLabels[role];
   if (
     words($('h1').text()) !== 'Election Officials, Voter Registrars, and Office Holders' ||
     words($('select option[value="' + badge + '"]').text()) !== badge + ' (254)' ||
     nodes.length !== (page === 5 ? 4 : 50)
   )
     return null;
-  const result: RecordLine[] = [];
+  const result: Array<Omit<RecordLine, 'role'> & { role: R }> = [];
   for (const el of nodes.toArray()) {
     const card = $(el),
       county = words(card.children('h3.official-county').text());
@@ -94,24 +93,33 @@ export function txElected(html: string, role: ElectedRole, page: number) {
 
 // The leading name is the judge of the listed court. Never read law
 // courts or numbered District Courts as the constitutional County Court.
-export function txPersonnel(pages: readonly Page[]) {
+export function txPersonnel(pages: readonly Page[], includeCourt?: (title: string) => boolean) {
+  const courts: { county: string; seat: string; holder: HolderName | null }[] = [];
+  let previous: string | null = null;
   const result: RecordLine[] = [];
   const counties = new Set<string>();
   for (const [index, p] of pages.entries()) {
     let county: string | null = null;
+    // A second page of a county repeats its name above the section heading.
+    // Only accept this continuation if the printed header agrees explicitly.
+    const top = p.filter((t) => t.y === 732 && t.x > 190 && t.x < 350);
+    const continued: string | null =
+      includeCourt && top.length === 1 && top[0]?.str === previous ? previous : null;
     for (const i of [...p].sort((a, b) => b.y - a.y)) {
       if (i.str.startsWith('County Seat:')) {
         const names = p.filter((n) => n.x > 190 && n.x < 350 && Math.abs(n.y - i.y - 22) <= 6);
         const name = names[0]?.str;
         if (names.length !== 1 || !name || !/^[A-Za-z .'-]+$/u.test(name)) return null;
         county = name + ' County';
+        previous = name;
         counties.add(county);
         continue;
       }
+      if (i.x !== 35) continue;
+      const court = includeCourt?.(i.str);
       if (
-        !county ||
-        i.x !== 35 ||
-        !['County Court', 'County Clerk', 'District Clerk'].includes(i.str)
+        !court &&
+        (!county || !['County Court', 'County Clerk', 'District Clerk'].includes(i.str))
       )
         continue;
       const values = p.filter(
@@ -124,6 +132,13 @@ export function txPersonnel(pages: readonly Page[]) {
           n.str !== '^',
       );
       const text = values[0];
+      const holder = text?.x === 184 && values.length === 1 ? txCourtName(text.str) : null;
+      if (court) {
+        const location = county?.slice(0, -7) ?? continued;
+        if (location) courts.push({ county: location, seat: i.str, holder });
+        continue;
+      }
+      if (!county) continue;
       const role =
         i.str === 'County Court'
           ? 'County Judge'
@@ -133,12 +148,12 @@ export function txPersonnel(pages: readonly Page[]) {
       result.push({
         county,
         role,
-        holder: text?.x === 184 && values.length === 1 ? txCourtName(text.str) : null,
-        url: personnel + '#page=' + String(index + 1),
+        holder,
+        url: txPersonnelUrl + '#page=' + String(index + 1),
       });
     }
   }
-  return { result, counties };
+  return { result, counties, courts };
 }
 
 // Alphabetical companion listing, two columns per page. In this edition
@@ -258,19 +273,19 @@ export async function txCourtFile(
 export function txCitation(title: string, url: string) {
   if (title === 'District Clerk')
     return (
-      url.startsWith(personnel) &&
-      /^#page=(?:[1-9]|[1-9]\d|1[0-5]\d|16[0-8])$/u.test(url.slice(personnel.length))
+      url.startsWith(txPersonnelUrl) &&
+      /^#page=(?:[1-9]|[1-9]\d|1[0-5]\d|16[0-8])$/u.test(url.slice(txPersonnelUrl.length))
     );
   if (title !== 'County Judge' && title !== 'County Clerk') return false;
   return Array.from({ length: 6 }, (_, n) => txElectedPage(title, n)).includes(url);
 }
 export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryRead> {
   const directory = TX_COURTS;
-  if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url: personnel };
-  const a = await txCourtFile(ctx, personnel);
+  if (!txCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url: txPersonnelUrl };
+  const a = await txCourtFile(ctx, txPersonnelUrl);
   if (a.kind !== 'body') return a;
   const data = txPersonnel(await pdfItems(a.bytes));
-  if (data?.counties.size !== 254) return { kind: 'format', directory, url: personnel };
+  if (data?.counties.size !== 254) return { kind: 'format', directory, url: txPersonnelUrl };
   const b = await txCourtFile(ctx, clerks);
   if (b.kind !== 'body') return b;
   const names = txClerkNames(await pdfItems(b.bytes));
@@ -292,7 +307,7 @@ export async function readTexasCountyCourts(ctx: RunContext): Promise<DirectoryR
     }
   }
   const { rows, droppedContact } = cleanRows(txConfirmed(data.result, names, live, ctx.today));
-  if (!rows.length) return { kind: 'format', directory, url: personnel };
+  if (!rows.length) return { kind: 'format', directory, url: txPersonnelUrl };
   return {
     kind: 'ok',
     directory,

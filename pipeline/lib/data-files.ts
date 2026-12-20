@@ -41,6 +41,13 @@ import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import {
+  allSites,
+  hostOf,
+  spelling,
+  readOfficerSites,
+  type ReviewedSite,
+} from './data-files-officers.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
@@ -986,6 +993,101 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
   });
 });
 
+// --- data/finance-calendars.yaml: the finance states' report due dates (PIPE-data-registers, D-945) ---
+
+/** The file under data/ that holds the finance states' reporting calendars. */
+export const FINANCE_CALENDARS_FILE = 'finance-calendars.yaml';
+
+const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
+
+/**
+ * One reporting calendar page of a finance state: the report due dates it states, the page and the
+ * text that states them. `money --due` runs the state while a date d holds d <= today <= d + 2.
+ */
+export const FinanceCalendarRowSchema = z.strictObject({
+  state: StateCodeSchema,
+  /** The state's finance source in data/sources.yaml. */
+  source_id: RegisterIdSchema,
+  due_dates: z
+    .array(CalendarDateSchema)
+    .min(1)
+    .max(60)
+    .refine(
+      (dates) => dates.every((date, i) => i === 0 || (dates[i - 1] ?? '') < date),
+      'due dates are ascending and unique',
+    ),
+  source_url: SafeUrlSchema,
+  quote: text(4000),
+  retrieved_on: CalendarDateSchema,
+});
+export type FinanceCalendarRow = z.infer<typeof FinanceCalendarRowSchema>;
+
+export const FinanceCalendarsFileSchema = z
+  .array(FinanceCalendarRowSchema)
+  .max(500)
+  .superRefine((rows, ctx) => {
+    const pages = new Set<string>();
+    const sourceOf = new Map<string, string>();
+    rows.forEach((row, i) => {
+      const page = `${row.state} ${row.source_url}`;
+      if (pages.has(page)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_url'],
+          message: 'duplicate calendar page',
+        });
+      }
+      pages.add(page);
+      const named = sourceOf.get(row.state);
+      if (named !== undefined && named !== row.source_id) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_id'],
+          message: "a state's calendars name one source",
+        });
+      }
+      sourceOf.set(row.state, row.source_id);
+    });
+  });
+
+/** The problems of calendar rows whose `source_id` is not a read source of their state. */
+export function financeCalendarProblems(
+  rows: readonly FinanceCalendarRow[],
+  sources: readonly SourceEntry[],
+): readonly string[] {
+  const byId = new Map(sources.map((entry) => [entry.id, entry]));
+  return rows.flatMap((row, i) => {
+    const source = byId.get(row.source_id);
+    if (source === undefined || !isReadSource(source)) {
+      return [
+        `${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: not a read source of sources.yaml`,
+      ];
+    }
+    if (source.state !== row.state) {
+      return [`${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: a source of another state`];
+    }
+    return [];
+  });
+}
+
+/**
+ * The finance calendars, each row's source checked against data/sources.yaml. A data folder without
+ * the file has no calendar, so `money --due` runs no state.
+ */
+export async function loadFinanceCalendars(
+  dir: string = dataDir(),
+): Promise<readonly FinanceCalendarRow[]> {
+  if (!existsSync(join(dir, FINANCE_CALENDARS_FILE))) {
+    return Object.freeze([]);
+  }
+  const rows = await load(dir, FINANCE_CALENDARS_FILE, FinanceCalendarsFileSchema);
+  const problems = financeCalendarProblems(rows, await loadSources(dir));
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+  return rows;
+}
+
 // --- data/training.yaml: the training referrals at the end of a run plan (D-479) ---
 
 export const TrainingLinkSchema = z.strictObject({
@@ -1045,8 +1147,56 @@ async function load<T>(dir: string, file: string, schema: z.ZodType<T>): Promise
   return deepFreeze(await readYamlFile(join(dir, file), schema));
 }
 
-export function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
-  return load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+// The municipal roster registry is independently bounded like governing-bodies.yaml.
+// It cannot override a general source id, host policy, or service mode.
+export function generalSourceIndex(entries: readonly SourceEntry[]) {
+  const ids = new Set(entries.map((e) => e.id));
+  const hosts = new Set(entries.flatMap((e) => [hostOf(e.url), ...sourceHosts(e).map(spelling)]));
+  return (site: Pick<ReviewedSite, 'key' | 'url'>) => {
+    if (ids.has(site.key)) return true;
+    let domain = hostOf(site.url);
+    while (domain.includes('.')) {
+      if (hosts.has(domain)) return true;
+      domain = domain.slice(domain.indexOf('.') + 1);
+    }
+    return false;
+  };
+}
+export function officerSources(entries: readonly SourceEntry[], sites: readonly ReviewedSite[]) {
+  const collision = generalSourceIndex(entries);
+  return sites.map((s) => {
+    if (collision(s))
+      throw new DataFileError([
+        'data/official-sites.json: conflicting source id or host in sources.yaml',
+      ]);
+    const title = s.name.replace(/ township$/u, ' Township').replace(/ borough$/u, ' Borough');
+    const publisher = title + ', ' + (s.state === 'MI' ? 'Michigan' : 'New Jersey');
+    return SourceEntrySchema.parse({
+      id: s.key,
+      kind: 'crawl_host',
+      name: title + ' officers',
+      publisher,
+      url: s.url,
+      terms_url: s.terms,
+      terms_read_on: s.terms ? s.checked : null,
+      basis:
+        'Official municipal roster. Screen linked terms before each read. Stop on restrictions or an unread policy.',
+      licence_spdx: null,
+      attribution: publisher,
+      robots_checked_on: s.checked,
+      ci_status: 'unknown',
+      state: s.state,
+      notes:
+        'Path discovered via CivicPatch open-data (CC0). Read only the live official roster, excluding contacts and inferred dates.',
+      cadence: 'weekly',
+      schedule: { workflow: 'pipeline-local.yml', job: 'local-bodies', cron: '17 3 * * *' },
+    });
+  });
+}
+export async function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
+  const base = await load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+  const sites = dir === dataDir() ? allSites : readOfficerSites(dir);
+  return deepFreeze([...base, ...officerSources(base, sites)]);
 }
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {
@@ -1797,6 +1947,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     parties: loadParties,
     waveDates: loadWaveDates,
     training: loadTraining,
+    financeCalendars: loadFinanceCalendars,
     powers: loadPowers,
     issues: loadIssues,
     powerPhrases: loadPowerPhrases,

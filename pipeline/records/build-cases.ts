@@ -191,6 +191,24 @@ export function recordsBuildCases(make: MakeBucket): void {
     expect(JSON.stringify(wa.position_claims)).not.toContain(WA_VOTES.passageB);
   });
 
+  it('checksums private state evidence and excludes it from the national row files', async () => {
+    const { bucket, inputs } = await home();
+    await runRecordsBuild(buildContext(bucket), 'WA', { inputs });
+    const meta = await readStageMeta(bucket, RECORDS_STAGE, 'WA');
+    const file = meta?.files.find((f) => f.name === 'state_floor_history');
+    expect(file?.rows).toBeGreaterThan(0);
+    const output = await readScopeOutput(buildContext(bucket), 'WA');
+    expect(output).not.toBeNull();
+    expect(output?.rows).not.toHaveProperty('state_floor_history');
+    expect(output?.reports.stateHistory).toBeUndefined();
+    await bucket.putBytes(
+      bucketKeys.stageOut(RECORDS_STAGE, 'WA', 'state_floor_history.ndjson.gz'),
+      Buffer.from('broken'),
+      'application/gzip',
+    );
+    expect(await readScopeOutput(buildContext(bucket), 'WA')).toBeNull();
+  });
+
   it('member votes of those roll calls only', async () => {
     const { bucket, inputs } = await home();
     await runRecordsBuild(buildContext(bucket), 'US', { inputs });

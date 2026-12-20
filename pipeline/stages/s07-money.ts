@@ -1,23 +1,31 @@
 // Stage 7, money (PIPE-results-money, D-324): the ending cash of incumbent members of Congress from
 // the FEC all-candidates files, as facts on their current officeholder rows. Cash is the summary
-// file's COH_COP, never a sum of transactions. A state with a registered finance adapter then
-// adds its officeholders' ending balances (PIPE-state-finance), also never a sum.
+// file's COH_COP, never a sum of transactions. A state with registered finance adapters then adds
+// its officeholders' ending balances, state-level and local (PIPE-state-finance), also never a sum.
+// The stage runs every day (D-945): the FEC files are read on Mondays only (D-324's weekly FEC
+// cadence) and on other days the state's last FEC part is carried; `--due` runs only the finance
+// states inside a report deadline window (data/finance-calendars.yaml) and never reads the FEC files.
 import { BOfficeSchema, BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
 import type { BOfficeholder } from '@citizenrun/shared';
 import { z } from 'zod';
 import { loadParseContext } from '../filings/context.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
+import { loadFinanceCalendars } from '../lib/data-files.ts';
+import type { FinanceCalendarRow } from '../lib/data-files.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
 import { loadLegislators } from '../sources/congress.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
-import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
+import { FINANCE_ADAPTERS, financeAdaptersOf } from '../sources/finance-adapters.ts';
 import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
 import { balanceFacts } from '../sources/finance.ts';
-import type { FinanceBalance, OfficeholderRef } from '../sources/finance.ts';
-import type { TxTecEdition } from '../sources/tx-tec.ts';
+import type { FinanceEdition, OfficeholderRef, SourcedBalance } from '../sources/finance.ts';
 import {
+  FEC_WEBALL_DATASET,
   WeballArchiveError,
   WeballFormatError,
   fecIdsToBioguide,
@@ -43,9 +51,12 @@ const CoverageRowSchema = z.strictObject({
   value: z.int().min(0),
 });
 
+/** The prefix of the FEC's candidate pages, the source of every FEC cash fact. */
+const FEC_CANDIDATE_PAGES = 'https://www.fec.gov/data/candidate/';
+
 /** The FEC's page of a candidate (P8-24). */
 export function candidatePageUrl(candId: string): string {
-  return `https://www.fec.gov/data/candidate/${encodeURIComponent(candId)}/`;
+  return `${FEC_CANDIDATE_PAGES}${encodeURIComponent(candId)}/`;
 }
 
 const BIOGUIDE_KEY = /^bioguide:([A-Z]\d{6})$/;
@@ -200,8 +211,7 @@ export function cashFacts(input: {
   };
 }
 
-/** A finance dataset's stored edition: the edition, the object it is read from and its URL. */
-export type FinanceEdition = Pick<TxTecEdition, 'edition' | 'objectKey' | 'sourceUrl'>;
+export type { FinanceEdition } from '../sources/finance.ts';
 
 export type S07MoneyDeps = {
   readonly loadWeball: typeof loadWeball;
@@ -210,50 +220,152 @@ export type S07MoneyDeps = {
   readonly financeAdapters?: readonly RegisteredFinanceAdapter[];
   /** The stored edition a finance adapter reads, or null when there is none; the entry's own by default. */
   readonly financeEdition?: (ctx: RunContext, adapterId: string) => Promise<FinanceEdition | null>;
+  /** `money --due`: only the finance states inside a report deadline window, and no FEC step. */
+  readonly due?: boolean;
+  /** The finance states' report calendars; data/finance-calendars.yaml by default. */
+  readonly financeCalendars?: () => Promise<readonly FinanceCalendarRow[]>;
 };
 
 const DEFAULT_DEPS: S07MoneyDeps = { loadWeball, loadLegislators };
 
+/** The days after a report due date that its deadline window still holds (D-945: d <= today <= d + 2). */
+export const DUE_WINDOW_DAYS = 2;
+
+/** `iso` plus `days` days, as an ISO date. */
+function addDays(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * The states `money --due` runs on `today`: those with a registered finance adapter whose calendar
+ * holds a due date d with d <= today <= d + 2.
+ */
+export function dueFinanceStates(input: {
+  readonly today: string;
+  readonly calendars: readonly FinanceCalendarRow[];
+  readonly adapters: readonly RegisteredFinanceAdapter[];
+}): ReadonlySet<string> {
+  const finance = new Set<string>(input.adapters.map((entry) => entry.adapter.state));
+  const due = new Set<string>();
+  for (const row of input.calendars) {
+    if (
+      finance.has(row.state) &&
+      row.due_dates.some(
+        (date) => date <= input.today && input.today <= addDays(date, DUE_WINDOW_DAYS),
+      )
+    ) {
+      due.add(row.state);
+    }
+  }
+  return due;
+}
+
+/** True on a Monday in UTC, the day the FEC files are read (D-324). */
+function fecDay(now: Date): boolean {
+  return now.getUTCDay() === 1;
+}
+
 /** Stage 7's money step. */
 export function makeS07Money(deps: S07MoneyDeps = DEFAULT_DEPS): StageModule {
+  const adapters = deps.financeAdapters ?? FINANCE_ADAPTERS;
+  // The due states of a run, read once per run context.
+  const dueByRun = new WeakMap<RunContext, Promise<ReadonlySet<string>>>();
+  const dueStates = (ctx: RunContext): Promise<ReadonlySet<string>> => {
+    let due = dueByRun.get(ctx);
+    if (due === undefined) {
+      due = (deps.financeCalendars ?? loadFinanceCalendars)().then((calendars) =>
+        dueFinanceStates({ today: ctx.today, calendars, adapters }),
+      );
+      dueByRun.set(ctx, due);
+    }
+    return due;
+  };
   return {
     id: 's07-money',
     milestone: 3,
     blockingChecks: [WEBALL_FORMAT_CHECK, FINANCE_EDITION_CHECK],
     async states(ctx) {
-      return listStageStates(ctx, 's02-known');
+      const states = await listStageStates(ctx, 's02-known');
+      if (deps.due !== true) {
+        return states;
+      }
+      const due = await dueStates(ctx);
+      return states.filter((state) => due.has(state));
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      if (deps.due === true && !(await dueStates(ctx)).has(state)) {
+        // Outside every deadline window: the state keeps its last output (PIPE-runner rule 4).
+        ctx.log.info('s07_money.not_due', { state });
+        return { skipped: true, files: [], checks: [], datasets: {} };
+      }
       return runState(ctx, state, opts, deps);
     },
   };
 }
 
-async function runState(
+type DatasetEntry = StageResult['datasets'][string];
+type Check = { name: string; passed: boolean; detail: string };
+
+/** The FEC part of a state's output: its facts, coverage, datasets and format check. */
+type FecPart = {
+  facts: readonly Fact[];
+  coverage: readonly z.infer<typeof CoverageRowSchema>[];
+  datasets: Record<string, DatasetEntry>;
+  check: Check | null;
+};
+
+/** True when a state's last output holds an FEC part: its weball_format check passed. */
+function hasFecPart(previous: StageMeta | null): boolean {
+  return (
+    previous?.checks.some((check) => check.name === WEBALL_FORMAT_CHECK && check.passed) ?? false
+  );
+}
+
+/**
+ * The FEC part of the state's last output, kept on a day the FEC files are not read: its FEC facts
+ * (those whose source is an FEC candidate page), its coverage rows, its FEC dataset entries and its
+ * weball_format check. Empty when the state has no output yet.
+ */
+async function carriedFecPart(
   ctx: RunContext,
   state: string,
-  opts: Parameters<StageModule['run']>[2],
+  previous: StageMeta | null,
+): Promise<FecPart> {
+  if (previous === null) {
+    return { facts: [], coverage: [], datasets: {}, check: null };
+  }
+  const facts = (
+    (await loadStageRows(ctx, 's07-money', state, S07_MONEY_FILES.facts, FactSchema)) ?? []
+  ).filter((fact) => fact.evidence.source_url?.startsWith(FEC_CANDIDATE_PAGES) === true);
+  const coverage =
+    (await loadStageRows(ctx, 's07-money', state, S07_MONEY_FILES.coverage, CoverageRowSchema)) ??
+    [];
+  const datasets = Object.fromEntries(
+    Object.entries(previous.datasets).filter(([key]) => key.startsWith(`${FEC_WEBALL_DATASET}:`)),
+  );
+  const check = previous.checks.find((entry) => entry.name === WEBALL_FORMAT_CHECK) ?? null;
+  return { facts, coverage, datasets, check };
+}
+
+/** The FEC part read from the FEC files, or the failed weball_format check of a file of the wrong shape. */
+async function readFecPart(
+  ctx: RunContext,
+  state: string,
   deps: S07MoneyDeps,
-): Promise<StageResult> {
+): Promise<FecPart | Check> {
   let weball;
   try {
     weball = await deps.loadWeball(ctx);
   } catch (error) {
     if (error instanceof WeballFormatError) {
       const detail = `line ${String(error.lineNumber)}: ${String(error.fieldCount)} fields`;
-      return {
-        files: [],
-        checks: [{ name: WEBALL_FORMAT_CHECK, passed: false, detail }],
-        datasets: {},
-      };
+      return { name: WEBALL_FORMAT_CHECK, passed: false, detail };
     }
     if (error instanceof WeballArchiveError) {
       const detail = `${String(error.members)} text members`;
-      return {
-        files: [],
-        checks: [{ name: WEBALL_FORMAT_CHECK, passed: false, detail }],
-        datasets: {},
-      };
+      return { name: WEBALL_FORMAT_CHECK, passed: false, detail };
     }
     throw error;
   }
@@ -273,34 +385,81 @@ async function runState(
     .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
     .sort((a, b) => byteOrder(a.name, b.name));
   ctx.log.info('s07_money.state', { state, ...counts });
-  const checks = [
-    { name: WEBALL_FORMAT_CHECK, passed: true, detail: `rows=${String(weball.rows.length)}` },
-  ];
-  const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> = {
-    ...weball.datasets,
+  return {
+    facts,
+    coverage,
+    datasets: { ...weball.datasets },
+    check: {
+      name: WEBALL_FORMAT_CHECK,
+      passed: true,
+      detail: `rows=${String(weball.rows.length)}`,
+    },
   };
-  const registered = (deps.financeAdapters ?? FINANCE_ADAPTERS).find(
-    (entry) => entry.adapter.state === state,
-  );
+}
+
+async function runState(
+  ctx: RunContext,
+  state: string,
+  opts: Parameters<StageModule['run']>[2],
+  deps: S07MoneyDeps,
+): Promise<StageResult> {
+  // The FEC files are read on Mondays, and on any day the state has no FEC part yet; never by
+  // `--due`. Otherwise the last output's FEC part is kept as it is.
+  const previous = await readStageMeta(ctx.bucket, 's07-money', state);
+  let fec: FecPart;
+  if (deps.due !== true && (fecDay(ctx.now) || !hasFecPart(previous))) {
+    const read = await readFecPart(ctx, state, deps);
+    if (!('facts' in read)) {
+      return { files: [], checks: [read], datasets: {} };
+    }
+    fec = read;
+  } else {
+    fec = await carriedFecPart(ctx, state, previous);
+    ctx.log.info('s07_money.fec_carried', { state, facts: fec.facts.length });
+  }
+  const checks: Check[] = fec.check === null ? [] : [fec.check];
+  const datasets: Record<string, DatasetEntry> = { ...fec.datasets };
+  const registered = financeAdaptersOf(state, deps.financeAdapters ?? FINANCE_ADAPTERS);
   let financeFacts: readonly Fact[] = [];
-  if (registered !== undefined) {
+  if (registered.length > 0) {
     const finance = await financeStep(ctx, state, registered, deps);
     checks.push(...finance.checks);
-    if (finance.dataset !== null) {
-      datasets[registered.adapter.id] = finance.dataset;
-    }
+    Object.assign(datasets, finance.datasets);
     if (finance.facts === null) {
       // No edition: the blocking check keeps the state's last good output.
       return { files: [], checks, datasets };
     }
     financeFacts = finance.facts;
+    await writeCashConflicts(ctx, state, finance.conflicts, opts.dryRun);
   }
   const files = [
     // The FEC facts, then the finance facts: federal and state officeholders have different keys.
-    await opts.out.writeRows(S07_MONEY_FILES.facts, [...facts, ...financeFacts]),
-    await opts.out.writeRows(S07_MONEY_FILES.coverage, coverage),
+    await opts.out.writeRows(S07_MONEY_FILES.facts, [...fec.facts, ...financeFacts]),
+    await opts.out.writeRows(S07_MONEY_FILES.coverage, fec.coverage),
   ];
   return { files, checks, datasets };
+}
+
+/**
+ * Replaces the state's cash conflicts (`reports/conflicts/s07-money/<ST>.ndjson.gz`) when the run
+ * has any, or when an earlier run wrote some, so a settled conflict leaves the list. A dry run
+ * writes nothing.
+ */
+async function writeCashConflicts(
+  ctx: RunContext,
+  state: string,
+  rows: readonly ConflictRow[],
+  dryRun: boolean,
+): Promise<void> {
+  if (dryRun) {
+    return;
+  }
+  if (
+    rows.length > 0 ||
+    (await ctx.bucket.head(bucketKeys.conflictsReport('s07-money', state))) !== null
+  ) {
+    await writeConflicts(ctx, 's07-money', state, rows);
+  }
 }
 
 const PersonNameFields = z.object({
@@ -325,49 +484,86 @@ async function downloadedOn(ctx: RunContext, dataset: string, edition: string): 
 }
 
 /**
- * A finance state's step (PIPE-state-finance): the adapter's balances matched to the state's current
- * officeholders by name key and office. `facts` is null when the dataset has no edition, with the
- * blocking `finance_edition:<ST>` check failed. Logs counts only, never a name or an amount.
+ * A finance state's step (PIPE-state-finance): the balances of every registered adapter of the
+ * state, each tagged with its adapter id, matched to the state's current officeholders, state-level
+ * and local, by name key and office (two sources per holder, D-944). `facts` is null when an
+ * adapter's dataset has no edition, with the blocking `finance_edition:<ST>` check failed. Logs
+ * counts only, never a name or an amount.
  */
 async function financeStep(
   ctx: RunContext,
   state: string,
-  registered: RegisteredFinanceAdapter,
+  registered: readonly RegisteredFinanceAdapter[],
   deps: S07MoneyDeps,
 ): Promise<{
   facts: readonly Fact[] | null;
-  checks: { name: string; passed: boolean; detail: string }[];
-  dataset: { edition: string; downloaded_on: string; source_url: string } | null;
+  conflicts: readonly ConflictRow[];
+  checks: Check[];
+  datasets: Record<string, DatasetEntry>;
 }> {
-  const { adapter } = registered;
-  const edition =
-    deps.financeEdition === undefined
-      ? await registered.ensureEdition(ctx)
-      : await deps.financeEdition(ctx, adapter.id);
-  if (edition === null) {
-    ctx.log.warn('finance.no_edition', { adapter: adapter.id, state });
+  const datasets: Record<string, DatasetEntry> = {};
+  const editions: string[] = [];
+  const missing: string[] = [];
+  for (const entry of registered) {
+    const { adapter } = entry;
+    const edition =
+      deps.financeEdition === undefined
+        ? await entry.ensureEdition(ctx)
+        : await deps.financeEdition(ctx, adapter.id);
+    if (edition === null) {
+      ctx.log.warn('finance.no_edition', { adapter: adapter.id, state });
+      missing.push(adapter.id);
+      continue;
+    }
+    datasets[adapter.id] = {
+      edition: edition.edition,
+      downloaded_on: await downloadedOn(ctx, adapter.id, edition.edition),
+      source_url: edition.sourceUrl,
+    };
+    editions.push(
+      registered.length === 1 ? `edition ${edition.edition}` : `${adapter.id} ${edition.edition}`,
+    );
+  }
+  const editionCheck = `${FINANCE_EDITION_CHECK}:${state}`;
+  if (missing.length > 0) {
+    const detail = registered.length === 1 ? 'no edition' : `no edition: ${missing.join(', ')}`;
     return {
       facts: null,
-      checks: [{ name: `${FINANCE_EDITION_CHECK}:${state}`, passed: false, detail: 'no edition' }],
-      dataset: null,
+      conflicts: [],
+      checks: [{ name: editionCheck, passed: false, detail }],
+      datasets,
     };
   }
-  const dataset = {
-    edition: edition.edition,
-    downloaded_on: await downloadedOn(ctx, adapter.id, edition.edition),
-    source_url: edition.sourceUrl,
-  };
 
   // The state's offices and current holders: the expanded and the known offices of stage 4 and
-  // stage 2 (legislators' seats among them, D-1048), and stage 9's holders, then stage 2's (the
-  // legislators), the first row of each key kept.
+  // stage 2 (legislators' seats among them, D-1048), and the holders of the local bodies stage,
+  // then stage 9's, then stage 2's (the legislators), the first row of each key kept, as the
+  // bundle keeps a local body's holder over an earlier row of the same key.
   const parse = await loadParseContext(ctx, state, ctx.today);
-  const holders = new Map<string, { officeSlug: string; personKey: string; until: string | null }>(
-    parse.officeholders.map((h) => [
-      h.key,
-      { officeSlug: h.officeSlug, personKey: h.personKey, until: h.until },
-    ]),
-  );
+  const holders = new Map<
+    string,
+    { officeSlug: string; personKey: string; until: string | null }
+  >();
+  const localHolders =
+    (await loadStageRows(ctx, 's09-local', state, 'officeholders', OfficeholderFields)) ?? [];
+  for (const row of localHolders) {
+    if (!holders.has(row.source_key)) {
+      holders.set(row.source_key, {
+        officeSlug: row.office_key,
+        personKey: row.person_key,
+        until: row.until,
+      });
+    }
+  }
+  for (const holder of parse.officeholders) {
+    if (!holders.has(holder.key)) {
+      holders.set(holder.key, {
+        officeSlug: holder.officeSlug,
+        personKey: holder.personKey,
+        until: holder.until,
+      });
+    }
+  }
   const knownHolders =
     (await loadStageRows(ctx, 's02-known', state, 'officeholders', OfficeholderFields)) ?? [];
   for (const row of knownHolders) {
@@ -380,7 +576,7 @@ async function financeStep(
     }
   }
   const names = new Map<string, { first: string | null; last: string | null }>();
-  for (const stage of ['s09-people', 's02-known'] as const) {
+  for (const stage of ['s09-local', 's09-people', 's02-known'] as const) {
     for (const person of (await loadStageRows(ctx, stage, state, 'people', PersonNameFields)) ??
       []) {
       if (!names.has(person.source_key)) {
@@ -398,42 +594,63 @@ async function financeStep(
       current: holder.until === null,
     }));
 
-  const balances: FinanceBalance[] = [];
-  for await (const balance of adapter.balances(ctx)) {
-    balances.push(balance);
+  const balances: SourcedBalance[] = [];
+  const perSource: Record<string, number> = {};
+  for (const entry of registered) {
+    let read = 0;
+    for await (const balance of entry.adapter.balances(ctx)) {
+      balances.push({ ...balance, sourceId: entry.adapter.id });
+      read += 1;
+    }
+    perSource[entry.adapter.id] = read;
   }
-  const officeList = parse.offices;
+  const offices = parse.offices;
+  const jurisdictions = parse.jurisdictions;
+  const resolvers = new Map(registered.map((entry) => [entry.adapter.id, entry.resolveOffice]));
+  const stateKey = `state:${state}`;
+  const officeUnits = new Map(offices.map((office) => [office.slug, office.jurisdictionKey]));
   const result = balanceFacts({
     balances,
     officeholders: refs,
-    resolveOffice: (text) => registered.resolveOffice(text, officeList),
+    resolveOffice: (text, sourceId) =>
+      resolvers.get(sourceId)?.(text, offices, jurisdictions) ?? null,
+    // Every registered adapter reads a state authority's own file, in registry order.
+    authority: registered.map((entry) => entry.adapter.id),
+    // A local office: one of a county, city, township, school or special district, never the state's.
+    isLocalOffice: (slug) => {
+      const unit = officeUnits.get(slug);
+      return unit !== undefined && unit !== stateKey;
+    },
     checkedAt: ctx.now.toISOString(),
   });
   const counts = {
     matched: result.matched,
+    matchedLocal: result.matchedLocal,
     unmatchedOffice: result.unmatchedOffice,
     unmatchedName: result.unmatchedName,
     ambiguous: result.ambiguous,
+    conflicts: result.conflicts.length,
   };
   ctx.log.info('finance.done', {
-    adapter: adapter.id,
+    adapter: registered.map((entry) => entry.adapter.id).join(','),
     state,
     balances: balances.length,
+    ...(registered.length > 1 ? { perSource } : {}),
     ...counts,
   });
   return {
     facts: result.facts,
+    conflicts: result.conflicts,
     checks: [
-      {
-        name: `${FINANCE_EDITION_CHECK}:${state}`,
-        passed: true,
-        detail: `edition ${edition.edition}`,
-      },
+      { name: editionCheck, passed: true, detail: editions.join(', ') },
       { name: `${FINANCE_BALANCES_CHECK}:${state}`, passed: true, detail: JSON.stringify(counts) },
     ],
-    dataset,
+    datasets,
   };
 }
 
 /** Stage 7's money step with the FEC files and the legislators file. */
 export const s07Money: StageModule = makeS07Money();
+
+/** `money --due`: the finance states inside a report deadline window, with no FEC step. */
+export const s07MoneyDue: StageModule = makeS07Money({ ...DEFAULT_DEPS, due: true });

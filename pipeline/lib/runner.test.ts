@@ -14,6 +14,8 @@ import {
   readStageRows,
   runStage,
   verifyStageOutput,
+  verifiedStageMeta,
+  StageOutputMismatchError,
 } from './runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from './runner.ts';
 
@@ -242,6 +244,31 @@ describe('stage 13 in the runner', () => {
       ),
     ).not.toBeNull();
     expect(await verifyStageOutput(bucket, 's13-records-congress', 'US')).toBe(true);
+  });
+
+  it('pins the verified manifest while reading, rejecting a later rewrite or different scope', async () => {
+    const bucket = createMemoryBucket();
+    const scope = 's13-records-congress';
+    const schema = z.strictObject({ key: z.string(), value: z.int() });
+    const run = async (value: number) => {
+      const { ctx } = context(bucket, 'revision-' + String(value));
+      expect((await runStage(stage({ value }, []), ctx, 'all', { dryRun: false })).exitCode).toBe(
+        0,
+      );
+    };
+    await run(1);
+    const snapshot = await verifiedStageMeta(bucket, scope, 'US');
+    if (!snapshot) throw new Error('missing fixture');
+    await run(2);
+    const read = async (state: string) => {
+      const output = [];
+      for await (const row of readStageRows(bucket, scope, state, 'roll_calls', schema, snapshot))
+        output.push(row);
+      return output;
+    };
+    await expect(read('US')).rejects.toThrow(StageOutputMismatchError);
+    await expect(read('ZZ')).rejects.toThrow(StageOutputMismatchError);
+    expect(await verifyStageOutput(bucket, scope, 'US')).toBe(true);
   });
 
   it('destroys the underlying bucket stream when readStageRows breaks early', async () => {

@@ -43,6 +43,40 @@ const CYCLE: DerivedCycleRow = {
 };
 
 describe('office reference rows', () => {
+  it('exposes the office district only for Wisconsin rules that check it', () => {
+    const school = { ...ROW, template_key: 'school-board', district_key: 'tiger:unsd:5502460' };
+    const council = {
+      ...ROW,
+      template_key: 'wi-muni-city-alderpersons',
+      district_key: 'ward:5501234:district-1',
+    };
+    for (const row of [school, council]) {
+      expect(toRulesOfficeRef(row, 'WI').districtKey).toBe(row.district_key);
+      expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
+    }
+    expect(toRulesOfficeRef(ROW, 'WI')).not.toHaveProperty('districtKey');
+  });
+
+  it('passes the exact village district to New York without changing unrelated references', () => {
+    const row = {
+      ...ROW,
+      track_set: 'ny_muni_village',
+      template_key: 'village-mayor',
+      district_key: 'tiger:place:3620500',
+    };
+    expect(toRulesOfficeRef(row, 'NY').districtKey).toBe(row.district_key);
+    expect(toRulesOfficeRef({ ...row, template_key: 'village-trustees' }, 'NY').districtKey).toBe(
+      row.district_key,
+    );
+    expect(toRulesOfficeRef({ ...row, track_set: 'ny_muni_partisan' }, 'NY')).not.toHaveProperty(
+      'districtKey',
+    );
+    expect(toRulesOfficeRef({ ...row, template_key: 'nyc-mayor' }, 'NY')).not.toHaveProperty(
+      'districtKey',
+    );
+    expect(toRulesOfficeRef(row, 'WI')).not.toHaveProperty('districtKey');
+  });
+
   it('hold up to 1,000 seats and a body of up to 1,000, as B-offices does', () => {
     const seats = OfficeRefRowSchema.shape.seats;
     const bodySize = OfficeRefRowSchema.shape.body_size;
@@ -112,4 +146,25 @@ describe('office reference rows', () => {
       citation: CYCLE.citation,
     });
   });
+});
+
+it('exposes known NY legislative district identifiers only for their partisan rules', () => {
+  const row: OfficeRefRow = {
+    ...ROW,
+    origin: 's02-known',
+    template_key: null,
+    jurisdiction_kind: 'state',
+    track_set: 'ny_partisan',
+    office_type_id: 'state-house',
+    district_key: 'tiger:sldl:36101',
+  };
+  expect(toRulesOfficeRef(row, 'NY').districtKey).toBe(row.district_key);
+  for (const change of [
+    { origin: 's04-expand' as const },
+    { track_set: 'ny_muni_partisan' },
+    { office_type_id: 'us-senate' },
+    { template_key: 'other' },
+  ])
+    expect(toRulesOfficeRef({ ...row, ...change }, 'NY')).not.toHaveProperty('districtKey');
+  expect(toRulesOfficeRef(row, 'VT')).not.toHaveProperty('districtKey');
 });

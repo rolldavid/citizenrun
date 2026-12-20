@@ -2,6 +2,7 @@
 // This selects existing rows only. It never changes motion kinds, label eligibility or claims.
 import type { BMemberVote, BRecordBodyMember } from '@citizenrun/shared/kinds';
 import { byteOrder } from './build-rows.ts';
+import { keepStateHistory } from './state-history.ts';
 import { floorReceipt } from './floor-receipts.ts';
 import type { RecordsMeasureRow, RecordsRollCallRow } from './rows.ts';
 
@@ -52,6 +53,9 @@ const CHAMBER_SEATS = new Map([
 ]);
 
 type RecessInput = {
+  // Supplying keys already going to the edition enables the private history and
+  // the extra, bounded publication pass without paying again for the same votes.
+  existing?: ReadonlySet<string>;
   measures?: ReadonlyMap<string, RecordsMeasureRow>;
   // Before person resolution. These corroborate totals only, never assignments.
   sourceVotes?: readonly BMemberVote[];
@@ -149,6 +153,22 @@ export function stateRecessPlan(i: RecessInput) {
     (a, b) => byteOrder(b.vote_date, a.vote_date) || byteOrder(a.source_key, b.source_key),
   );
   const retained = new Set(calls.slice(0, STATE_RECESS_CALLS).map((r) => r.source_key));
-  for (const key of receipts.keys()) if (!retained.has(key)) receipts.delete(key);
-  return { retained, receipts, eligible: calls.length };
+  const history =
+    i.existing === undefined
+      ? undefined
+      : keepStateHistory({
+          calls,
+          receipts,
+          members,
+          memberVotes: i.memberVotes,
+          retained,
+          existing: i.existing,
+        });
+  const publishable = new Set(
+    calls
+      .filter((r) => retained.has(r.source_key) || i.existing?.has(r.source_key))
+      .map((r) => r.source_key),
+  );
+  for (const key of receipts.keys()) if (!publishable.has(key)) receipts.delete(key);
+  return { retained, receipts, eligible: calls.length, history };
 }

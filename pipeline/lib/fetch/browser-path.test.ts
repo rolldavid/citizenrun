@@ -474,6 +474,50 @@ describe('download', () => {
     expect(await bucket.head(key)).toBeNull();
   });
 
+  it.each([true, false])(
+    'keeps the original candidate PDF rather than a viewer (attachment %s)',
+    async (attachment) => {
+      const bytes = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+      const { path, bucket } = await open({
+        site: () =>
+          attachment
+            ? { status: 200, download: bytes }
+            : {
+                status: 200,
+                body: bytes.toString(),
+                contentType: 'application/pdf',
+                dom: '<p>Viewer only</p>',
+              },
+      });
+      const result = await path.render({ url: PAGE, class: 'adapter', formPdf: true });
+      if (result.kind !== 'ok') throw new Error('form lost');
+      expect(result.cacheKey).toBe(bucketKeys.rawCache(result.sha256, 'pdf'));
+      expect(Buffer.from((await bucket.getBytes(result.cacheKey)) ?? [])).toEqual(bytes);
+      expect(result.via).toBe('browser');
+    },
+  );
+
+  it('retains the browser size, voter file and challenge gates on candidate PDF requests', async () => {
+    for (const [body, expected] of [
+      ['%PDF-1.7\n' + 'x'.repeat(400), 'error'],
+      ['Name,Voter ID\nFixture,1\n', 'disallowed'],
+    ] as const) {
+      const { path } = await open({ site: () => ({ status: 200, download: Buffer.from(body) }) });
+      const response = await path.render({
+        url: PAGE,
+        class: 'adapter',
+        formPdf: true,
+        maxBytes: 160,
+      });
+      expect(response.kind).toBe(expected);
+    }
+    const { path } = await open({ site: () => ({ status: 403, body: 'Access denied' }) });
+    expect((await path.render({ url: PAGE, class: 'adapter', formPdf: true })).kind).not.toBe('ok');
+    await expect(
+      path.render({ url: PAGE, class: 'adapter', formPdf: true, method: 'POST' }),
+    ).rejects.toThrow('adapter GET');
+  });
+
   it('a navigation download goes only to its key, never to the raw cache', async () => {
     const { path, bucket } = await open({
       site: () => ({ status: 200, download: new Uint8Array(Buffer.from('name,office\nA,B\n')) }),

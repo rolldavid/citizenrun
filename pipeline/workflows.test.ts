@@ -20,6 +20,9 @@ import { DOCUMENT_SCOPES } from './records/documents.ts';
 import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { CANVASS_HOUR, resultsDue } from './stages/s07-results-plan.ts';
 
+const OPENLEG_GUARD =
+  "${{ github.ref == 'refs/heads/main' && contains(format(',{0},', matrix.group), ',NY,') && secrets.NY_OPENLEG_API_KEY || '' }}";
+
 const StepSchema = z.looseObject({
   uses: z.string().optional(),
   run: z.string().optional(),
@@ -770,9 +773,18 @@ describe('pipeline-bundle.yml', () => {
       'max-parallel': 20,
       'fail-fast': false,
     });
+    expect(stages.steps.filter((step) => step.env?.NY_OPENLEG_API_KEY)).toEqual([
+      expect.objectContaining({
+        run: 'pnpm run pipeline templates --state "$GROUP"',
+        env: {
+          GROUP: '${{ matrix.group }}',
+          NY_OPENLEG_API_KEY: OPENLEG_GUARD,
+        },
+      }),
+    ]);
     expect(runs(bundle, 'stages')).toEqual([
+      'pnpm run pipeline templates --state "$GROUP"',
       [
-        'pnpm run pipeline templates --state "$GROUP"',
         'pnpm run pipeline expand --state "$GROUP"',
         'pnpm run pipeline deadlines --state "$GROUP"',
       ].join('\n'),
@@ -968,6 +980,10 @@ describe('both pipeline workflows', () => {
       expect(body, file).not.toContain('pull_request_target');
       // Every secret is read from the Environment by name; no value is written in the file.
       for (const line of body.split('\n').filter((row) => /secret|token|password/i.test(row))) {
+        if (file === 'pipeline-bundle.yml' && line.trim().startsWith('NY_OPENLEG_API_KEY:')) {
+          expect(line.trim()).toBe('NY_OPENLEG_API_KEY: ' + OPENLEG_GUARD);
+          continue;
+        }
         expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}|POSTGRES_PASSWORD: citizenrun/);
       }
     }
@@ -2106,6 +2122,15 @@ function runResultsPlan(
   };
 }
 
+/** The money job's one command step: `money --due` in a deadline-window run, else `money`. */
+const MONEY_STEP = [
+  'if [ "$DUE" = "true" ]; then',
+  '  pnpm run pipeline money --state "$STATES" --due',
+  'else',
+  '  pnpm run pipeline money --state "$STATES"',
+  'fi',
+].join('\n');
+
 /** A step of the results job by its name. */
 function resultsStep(name: string) {
   const found = job(results, 'results').steps.find((step) => step['name'] === name);
@@ -2287,7 +2312,7 @@ describe('pipeline-results.yml', () => {
     for (const step of job(results, 'results').steps) {
       expect(step.run ?? '').not.toContain('${{');
     }
-    expect(runs(results, 'money')).toEqual(['pnpm run pipeline money --state "$STATES"']);
+    expect(runs(results, 'money')).toEqual([MONEY_STEP]);
   });
 
   it('each mode runs its commands', () => {
@@ -2388,10 +2413,11 @@ describe('pipeline-results.yml', () => {
     }
   });
 
-  it('a scheduled run plans the states of its modes and money on the Monday run; a dispatch picks its command', () => {
+  it('a scheduled run plans the states of its modes and money at 11 UTC every day; a dispatch picks its command', () => {
     expect(job(results, 'plan').outputs).toEqual({
       run_results: '${{ steps.plan.outputs.run_results }}',
       run_money: '${{ steps.plan.outputs.run_money }}',
+      money_due: '${{ steps.plan.outputs.money_due }}',
       run_history: '${{ steps.plan.outputs.run_history }}',
       matrix: '${{ steps.plan.outputs.matrix }}',
       browser_matrix: '${{ steps.plan.outputs.browser_matrix }}',
@@ -2417,18 +2443,22 @@ describe('pipeline-results.yml', () => {
       '[.[] | select(.state == "ND")]',
     ]);
     expect(monday.output).toBe(
-      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\n`,
+      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
+    );
+    // 11 UTC on any day: money for every finance state, the FEC files left to the stage's Monday.
+    expect(runResultsPlan('schedule', '', 'all', '3-11', planned).output).toBe(
+      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
     );
     // Another hour: the planned states only, and no money.
     expect(runResultsPlan('schedule', '', 'all', '3-04', planned).output).toBe(
-      `run_results=true\nrun_money=false\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\n`,
+      `run_results=true\nrun_money=false\nrun_history=false\nmatrix=${planned}\nbrowser_matrix=[]\nmoney_due=false\n`,
     );
     expect(runResultsPlan('schedule', '', 'all', '1-12', planned).output).toMatch(
       /^run_results=true\nrun_money=false\n/,
     );
     // An hour that plans no state runs no results job.
     expect(runResultsPlan('schedule', '', 'all', '3-04').output).toBe(
-      'run_results=false\nrun_money=false\nrun_history=false\nmatrix=[]\nbrowser_matrix=[]\n',
+      'run_results=false\nrun_money=false\nrun_history=false\nmatrix=[]\nbrowser_matrix=[]\nmoney_due=false\n',
     );
     // A dispatch runs on any day, each named state in full.
     const all = runResultsPlan('workflow_dispatch', 'all', 'NC', '3-04');
@@ -2437,7 +2467,7 @@ describe('pipeline-results.yml', () => {
       '[.[] | select(.state == "ND")]',
     ]);
     expect(all.output).toBe(
-      'run_results=true\nrun_money=true\nrun_history=false\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\n',
+      'run_results=true\nrun_money=true\nrun_history=false\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',
     );
     expect(runResultsPlan('workflow_dispatch', 'results', 'NC', '1-11').output).toMatch(
       /^run_results=true\nrun_money=false\n/,
@@ -2457,6 +2487,59 @@ describe('pipeline-results.yml', () => {
       expect(step.run ?? '').not.toContain('${{');
     }
   });
+  it('money runs daily and in deadline windows', () => {
+    // The two money schedules are hours of the hourly cron, so the results job keeps every hour.
+    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
+    const body = text('pipeline-results.yml');
+    expect(body).toContain('(37 11 * * *)');
+    expect(body).toContain('(37 2,5,8,14,17,20,23 * * *)');
+    const planned = '[{"state":"NC","mode":"canvass"}]';
+    const daily: string[] = [];
+    const due: string[] = [];
+    for (let hour = 0; hour < 24; hour += 1) {
+      const hh = String(hour).padStart(2, '0');
+      for (const day of ['1', '3', '7']) {
+        const { output } = runResultsPlan('schedule', '', 'all', `${day}-${hh}`, planned);
+        const money = /\nrun_money=(true|false)\n/.exec(output)?.[1];
+        const isDue = /\nmoney_due=(true|false)\n$/.exec(output)?.[1];
+        // The results job is planned as every hour plans it, whatever the money schedule.
+        expect(output.startsWith('run_results=true\n'), `${day}-${hh}`).toBe(true);
+        if (day !== '3') continue;
+        if (money === 'true' && isDue === 'false') daily.push(hh);
+        if (money === 'true' && isDue === 'true') due.push(hh);
+        if (money === 'false') expect(isDue, hh).toBe('false');
+      }
+    }
+    expect(daily).toEqual(['11']);
+    expect(due).toEqual(['02', '05', '08', '14', '17', '20', '23']);
+    // A dispatch of money or all is never a deadline-window run.
+    for (const command of ['all', 'money']) {
+      expect(runResultsPlan('workflow_dispatch', command, 'NC', '3-14').output, command).toMatch(
+        /\nrun_money=true\n[\s\S]*\nmoney_due=false\n$/,
+      );
+    }
+    // The money job reads the plan's money_due and runs `money --due` only then.
+    expect(job(results, 'money').env?.DUE).toBe('${{ needs.plan.outputs.money_due }}');
+    const runMoney = (dueValue: string): string[] => {
+      const dir = mkdtempSync(join(tmpdir(), 'results-money-'));
+      const calls = join(dir, 'calls.txt');
+      const bin = join(dir, 'bin');
+      mkdirSync(bin);
+      writeFileSync(
+        join(bin, 'pnpm'),
+        ['#!/usr/bin/env bash', 'echo "$*" >> "$STUB_CALLS"', ''].join('\n'),
+      );
+      chmodSync(join(bin, 'pnpm'), 0o755);
+      execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', MONEY_STEP], {
+        env: { PATH: `${bin}:/usr/bin:/bin`, STATES: 'all', DUE: dueValue, STUB_CALLS: calls },
+      });
+      return readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+    };
+    expect(runMoney('true')).toEqual(['run pipeline money --state all --due']);
+    expect(runMoney('false')).toEqual(['run pipeline money --state all']);
+    expect(runMoney('')).toEqual(['run pipeline money --state all']);
+  });
+
   it('pipeline-results offers spike-fec-selftest, whose job runs only when dispatched with it and skips results and money', () => {
     expect(results.on.workflow_dispatch.inputs['command']?.options).toContain('spike-fec-selftest');
     const selftest = job(results, 'spike-fec-selftest');
@@ -2573,7 +2656,7 @@ describe('the browser-exports job of pipeline-results.yml (D-1005)', () => {
     expect(
       runResultsPlan('workflow_dispatch', 'history', 'ND', '3-04', '[]', '2018', nd).output,
     ).toBe(
-      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[{"state":"ND","mode":"weekly"}]\n',
+      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[{"state":"ND","mode":"weekly"}]\nmoney_due=false\n',
     );
   });
 });
@@ -2733,7 +2816,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
       '[.[] | select(.state == "ND")]',
     ]);
     expect(planned.output).toBe(
-      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\n',
+      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\nbrowser_matrix=[]\nmoney_due=false\n',
     );
     // Even on the Monday hour, history reads no money.
     expect(runResultsPlan('workflow_dispatch', 'history', 'NC', '1-11').output).toMatch(
@@ -3697,7 +3780,7 @@ describe('the records workflow', () => {
       '--scope',
       'IA',
     ]);
-    for (const state of ['MD', 'MS', 'NM', 'OK', 'VT']) {
+    for (const state of ['GA', 'MA', 'MD', 'MS', 'NH', 'NM', 'OK', 'VT']) {
       expect(ingest(state, state)[0]).toEqual([
         'run',
         'pipeline',
@@ -3705,14 +3788,14 @@ describe('the records workflow', () => {
         '--scope',
         state,
       ]);
-      expect(ingest(state, 'MD,MS,NM,OK,VT')[0]).toEqual([
+      expect(ingest(state, 'GA,MA,MD,MS,NH,NM,OK,VT')[0]).toEqual([
         'run',
         'pipeline',
         'records-openstates',
         '--scope',
         state,
       ]);
-      expect(ingest(state, 'MD,MS,NC,NM,OK,VT')[0]).toEqual([...normal, state]);
+      expect(ingest(state, 'GA,MA,MD,MS,NC,NH,NM,OK,VT')[0]).toEqual([...normal, state]);
     }
     expect(ingest('IA', 'CA,IA')[0]).toEqual([
       'run',

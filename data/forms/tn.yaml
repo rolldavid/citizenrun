@@ -34,4 +34,4 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://www.tn.gov/content/dam/tn/tref/documents/Candidate%20AOPT%20rev%209.25.pdf
-  field_map: null
+  field_map: data/forms/tn/tn-appointment-of-political-treasurer.fieldmap.yaml

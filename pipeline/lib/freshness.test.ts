@@ -176,6 +176,12 @@ describe('sourceStatus', () => {
     expect(scheduleBelowTarget({ cadence: 'weekly', schedule: DAILY_JOB })).toBe(false);
     expect(scheduleBelowTarget({ cadence: 'yearly', schedule: YEARLY_JOB })).toBe(false);
     expect(scheduleBelowTarget({ cadence: 'monthly', schedule: YEARLY_JOB })).toBe(true);
+    // The money job reads its finance states every day (D-945): a daily source on it meets target.
+    const money: Entry = {
+      cadence: 'daily',
+      schedule: { workflow: 'pipeline-results.yml', job: 'money', cron: '37 * * * *' },
+    };
+    expect(scheduleBelowTarget(money)).toBe(false);
   });
 
   it('never fetched', () => {
@@ -740,5 +746,18 @@ describe('field families', () => {
     await expect(
       runFreshness(ctx, { check: false, sources: ['not-a-source'], states: 'all', out: null }),
     ).rejects.toThrow(/not a read source/);
+  });
+
+  it('a source recorded with no adapter is checked for its record only', async () => {
+    const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
+    const result = await runFreshness(ctx, {
+      check: true,
+      sources: ['fl-dos'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources).toEqual([]);
+    expect(result.lines).toEqual(['recorded only: fl-dos (adapter none, terms)']);
+    expect(result.exitCode).toBe(0);
   });
 });

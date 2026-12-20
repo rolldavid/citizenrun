@@ -26,6 +26,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { districtPetitionBoard } from './district-petitions.ts';
 import { NY_COMPUTATION_OF_TIME } from './holidays.ts';
 
 const STATE = 'NY';
@@ -374,10 +375,29 @@ function signersOf(
 }
 
 /** Where a statewide office's petitions go; a district office's depend on its district (§ 6-144). */
-function whereToFile(office: OfficeRef): Computed<string> | null {
-  return STATEWIDE_TYPES.has(office.officeTypeId)
-    ? computed(STATE_BOARD, FILED_WITH_STATE_BOARD)
-    : null;
+function whereToFile(office: OfficeRef, contest: ContestRef): Computed<string> | null {
+  if (STATEWIDE_TYPES.has(office.officeTypeId))
+    return computed(STATE_BOARD, FILED_WITH_STATE_BOARD);
+  const year = yearOf(contest.date);
+  if (
+    (year !== 2026 && year !== 2028) ||
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'state' ||
+    office.templateKey !== office.officeTypeId ||
+    office.schedule !== NY_PRIMARY_GENERAL ||
+    office.trackSet !== NY_PARTISAN ||
+    office.partisan !== true
+  )
+    return null;
+  if (
+    contest.kind === 'primary'
+      ? contest.date !== primaryDay(year) || !PRIMARY_PARTIES.some((p) => p === contest.party)
+      : contest.kind !== 'general' ||
+        contest.date !== novemberElectionDay(year) ||
+        contest.party !== null
+  )
+    return null;
+  return districtPetitionBoard(office);
 }
 
 /** The filing hour at the State Board (§ 1-106(1)); a county board's hours differ by county. */
@@ -420,7 +440,7 @@ function designating(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     fee: null,
     signatures: signersOf(DESIGNATING_SIGNERS, office),
     alternatives: [],
-    whereToFile: whereToFile(office),
+    whereToFile: whereToFile(office, contest),
     withdrawalDeadline: lastDay(addDays(closes.value, 4), holidays, DESIGNATION_DECLINED),
   };
 }
@@ -453,7 +473,7 @@ function opportunityToBallot(
             quote: `${OTB_SIGNERS.quote} … ${signers.citation.quote}`,
           }),
     alternatives: [],
-    whereToFile: whereToFile(office),
+    whereToFile: whereToFile(office, contest),
     withdrawalDeadline: null,
   };
 }
@@ -473,7 +493,7 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     fee: null,
     signatures: signersOf(INDEPENDENT_SIGNERS, office),
     alternatives: [],
-    whereToFile: whereToFile(office),
+    whereToFile: whereToFile(office, contest),
     withdrawalDeadline: lastDay(
       addDays(daysBefore(general, 23 * 7), 3),
       holidays,

@@ -387,6 +387,27 @@ describe('a refused host', () => {
     expect(refusalOf('elections.fixture.example')).toBeNull();
   });
 
+  it('keeps all Michigan.gov candidate forms out of automated collection', async () => {
+    const refusalOf = await loadFormsRefusals();
+    const { entries } = await loadFormsLibrary('MI');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(new Set(entries.map((e) => refusalOf(new URL(e.source_url).hostname)))).toEqual(
+      new Set(['link_only']),
+    );
+    expect(refusalOf('www.example-city.test')).toBeNull();
+  });
+
+  it('keeps the separate Indiana forms catalog under the portal decision', async () => {
+    const refusalOf = await loadFormsRefusals();
+    const { entries } = await loadFormsLibrary('IN');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(refusalOf('www.in.gov')).toBe('link_only');
+    expect(refusalOf('forms.in.gov')).toBe('link_only');
+    for (const entry of entries) {
+      expect(refusalOf(new URL(entry.source_url).hostname)).toBe('link_only');
+    }
+  });
+
   it('every Nebraska form host is refused by the repository registers', async () => {
     const refusalOf = await loadFormsRefusals();
     const { entries } = await loadFormsLibrary('NE');

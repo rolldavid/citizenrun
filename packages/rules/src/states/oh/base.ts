@@ -871,7 +871,77 @@ function countyCommitteeFee(office: OfficeRef, contest: ContestRef, due: IsoDate
   return { value: { kind: 'none' }, citation: COUNTY_COMMITTEE_FEE };
 }
 
-/** The declaration of candidacy and petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
+// R.C. 3513.051(A)–(B): a county party may waive the petition and later reinstate it.
+// Never carry a decision to a different county, party or primary. These schedules
+// explicitly list Form 2-L for the major parties up that year. The 2020 Libertarian
+// Form 2-M row covers a different, countywide office absent from the inventory.
+const FRANKLIN_PETITIONS = new Map([
+  [
+    '2020-03-17',
+    {
+      url: 'https://vote.franklincountyohio.gov/getmedia/bd32ef13-7216-4e64-9c07-3af86862165f/2020-Election-Schedule',
+      page: 4,
+      filing: '2019-12-18',
+    },
+  ],
+  [
+    '2024-03-19',
+    {
+      url: 'https://www.vote.franklincountyohio.gov/getmedia/f2033e28-b791-4516-8b39-bc7df5ff4eb2/2024-Election-Schedule',
+      page: 5,
+      filing: '2023-12-20',
+    },
+  ],
+  [
+    '2026-05-05',
+    {
+      url: 'https://www.vote.franklincountyohio.gov/getmedia/5a24ba93-6eaa-4cfe-ad8c-77c5aed0e496/2026-Election-Schedule-with-Candidate-Requirements-6',
+      page: 5,
+      filing: '2026-02-04',
+    },
+  ],
+]);
+
+function committeePetition(
+  office: OfficeRef,
+  contest: ContestRef,
+  filing: IsoDate,
+): TrackOut['signatures'] {
+  if (office.state !== STATE || office.jurisdictionKind !== 'party' || office.partisan !== true)
+    return null;
+  if (office.officeTypeId === 'party-committee') {
+    return contest.date < COMMITTEE_SIGNERS.validFrom ||
+      office.templateKey !== 'state-central-committee-member'
+      ? null
+      : { value: { kind: 'fixed', count: 5 }, citation: COMMITTEE_SIGNERS };
+  }
+  if (office.officeTypeId !== 'party-precinct-committee' || office.countyGeoid !== '39049')
+    return null;
+  const schedule = FRANKLIN_PETITIONS.get(contest.date);
+  if (schedule === undefined || schedule.filing !== filing) return null;
+  const republican =
+    contest.party === 'republican' &&
+    office.templateKey === 'county-central-committee-member' &&
+    office.schedule === 'oh_primary';
+  const democratic =
+    contest.party === 'democratic' &&
+    office.templateKey === 'franklin-democratic-county-central-committee-member' &&
+    office.schedule === 'oh_committee_presidential' &&
+    isPresidentialYear(yearOf(contest.date));
+  if (!republican && !democratic) return null;
+  return {
+    value: { kind: 'range', min: 5, max: 15 },
+    citation: cite(
+      `Franklin County Board of Elections, ${contest.date} primary, p. ${String(schedule.page)}, County Central Committee, major party Form 2-L`,
+      schedule.url,
+      'Min. 5 – Max. 15',
+      filing,
+      contest.date,
+    ),
+  };
+}
+
+/** The declaration of candidacy and any required petition, due at 4 p.m. on the 90th day before the primary (R.C. 3513.05). */
 function partyPrimaryTrack(
   office: OfficeRef,
   contestRef: ContestRef,
@@ -880,9 +950,8 @@ function partyPrimaryTrack(
   const primary = contestRef.date;
   const citation = inForce(DECLARATION_DEADLINE, primary);
   const due = lastDay(daysBefore(primary, 90), citation, primary);
-  // A committee candidate of a minor party needs as many signers as a major party's (R.C. 3513.05).
   const signers: Computed<SignatureRule> | null = committee
-    ? { value: { kind: 'fixed', count: 5 }, citation: COMMITTEE_SIGNERS }
+    ? committeePetition(office, contestRef, due.value)
     : primarySigners(office, primary, contestRef.party);
   return {
     ...emptyTrack('party_primary', due),
@@ -890,9 +959,12 @@ function partyPrimaryTrack(
       ? countyCommitteeFee(office, contestRef, due.value)
       : municipalFee2027(office, contestRef),
     closesTime: { value: SIXTEEN, citation },
-    // The declaration and the petition are filed together (R.C. 3513.05).
-    petitionDue: due,
-    signatures: committee && primary < COMMITTEE_SIGNERS.validFrom ? null : signers,
+    // A declaration is still due where the petition has been waived (R.C. 3513.051).
+    petitionDue:
+      committee && office.officeTypeId === 'party-precinct-committee' && signers === null
+        ? null
+        : due,
+    signatures: signers,
     whereToFile: filesWithCounty(office)
       ? {
           value: 'the board of elections of the county',
@@ -1038,10 +1110,15 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
         return [independentTrack(office, contestRef), writeInTrack(office, contestRef.date)];
       }
       return [];
-    case 'oh_precinct_committee':
-      return contestRef.kind === 'primary'
-        ? [partyPrimaryTrack(office, contestRef, true), writeInTrack(office, contestRef.date)]
-        : [];
+    case 'oh_precinct_committee': {
+      if (contestRef.kind !== 'primary') return [];
+      const primary = partyPrimaryTrack(office, contestRef, true);
+      // Ohio Election Official Manual, ch. 15, pp. 15-511–512: the county
+      // exception (1970 Ohio Atty.Gen.Ops. No. 1970-11) does not extend to state seats.
+      return office.officeTypeId === 'party-precinct-committee'
+        ? [primary, writeInTrack(office, contestRef.date)]
+        : [primary];
+    }
     case 'oh_nonpartisan': {
       if (contestRef.kind !== 'general') {
         return [];
@@ -1130,7 +1207,132 @@ function template(): RunPlanTemplate {
   };
 }
 
+// These are declaration-of-intent routes, separate from party nominating petitions.
+// The county committee can receive write-ins. The state central committee cannot.
+const WRITE_IN_TYPES = [
+  'us-house',
+  'us-senate',
+  'governor',
+  'attorney-general',
+  'statewide-executive-other',
+  'secretary-of-state',
+  'state-treasurer',
+  'state-senate',
+  'state-house',
+  'state-appellate-judge',
+  'trial-judge',
+  'county-commission',
+  'county-clerk',
+  'county-row-other',
+  'sheriff',
+  'county-executive',
+  'district-attorney',
+  'county-treasurer',
+  'mayor',
+  'city-council',
+  'city-officer',
+  'township-board',
+  'township-officer',
+  'school-board',
+];
+
+function writeInPlan(countyCommittee: boolean): RunPlanTemplate {
+  return {
+    ...template(),
+    steps: GENERIC_RUN_PLAN_STEPS.map((step) => {
+      const base = { ...step, formKinds: [...step.formKinds] };
+      if (step.id === 'prepare_declaration') {
+        return {
+          ...base,
+          note: {
+            quote:
+              'Any candidate shall file a declaration of intent to be a write-in candidate before four p.m. of the seventy-second day preceding the election',
+            sourceUrl: ORC_3513_041,
+            ruleCitation: 'R.C. 3513.041',
+          },
+        };
+      }
+      if (countyCommittee && step.id === 'check_eligibility') {
+        return {
+          ...base,
+          note: {
+            quote:
+              'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.',
+            sourceUrl: `${ORC}/section-3517.02`,
+            ruleCitation: 'R.C. 3517.02',
+          },
+        };
+      }
+      return base;
+    }),
+  };
+}
+
+// Use the reviewed directive on the plans served from the review day. A ballot line
+// alone cannot select 2-L or 2-M. Keep both paths visible on unconditional steps.
+const COMMITTEE_REVIEW_FROM = '2026-12-20';
+function countyCommitteePlan(): RunPlanTemplate {
+  const ordinary = template();
+  return {
+    ...ordinary,
+    validFrom: COMMITTEE_REVIEW_FROM,
+    steps: ordinary.steps.map((step) => {
+      switch (step.id) {
+        case 'check_eligibility':
+          return {
+            ...step,
+            note: {
+              quote: 'County central committee may determine no need for petition.',
+              sourceUrl: `${ORC}/section-3513.051`,
+              ruleCitation:
+                'R.C. 3513.051(A)–(B) (county party decision or reversal for this primary)',
+            },
+          };
+        case 'prepare_declaration':
+          return {
+            ...step,
+            note: {
+              quote:
+                'Use Form 2-L for county central committee candidates who need petitions, and Form 2-M for those who don’t.',
+              sourceUrl: 'https://www.ohiosos.gov/assets/dir2026-42-eom-chapter-15.pdf',
+              ruleCitation: 'Ohio Secretary of State, Directive 2026-42, ch. 15, p. 15-511',
+            },
+          };
+        case 'file_paperwork':
+          return {
+            ...step,
+            note: {
+              quote: COMMITTEE_SIGNERS.quote,
+              sourceUrl: COMMITTEE_SIGNERS.sourceUrl,
+              ruleCitation: 'R.C. 3513.05 (only when a petition is required)',
+            },
+          };
+        default:
+          return step;
+      }
+    }),
+  };
+}
+
 const OH_RUN_PLANS: RunPlanTable = [
+  {
+    officeTypes: ['party-precinct-committee'],
+    tracks: ['party_primary'],
+    versions: [
+      { validFrom: RUN_PLAN_FROM, validTo: '2026-12-19', rule: template() },
+      { validFrom: COMMITTEE_REVIEW_FROM, validTo: null, rule: countyCommitteePlan() },
+    ],
+  },
+  {
+    officeTypes: WRITE_IN_TYPES,
+    tracks: ['write_in'],
+    versions: [{ validFrom: RUN_PLAN_FROM, validTo: null, rule: writeInPlan(false) }],
+  },
+  {
+    officeTypes: ['party-precinct-committee'],
+    tracks: ['write_in'],
+    versions: [{ validFrom: RUN_PLAN_FROM, validTo: null, rule: writeInPlan(true) }],
+  },
   {
     officeTypes: 'all',
     tracks: ['party_primary', 'independent', 'nonpartisan'],

@@ -1656,10 +1656,7 @@
   notes: 'The members of Congress who no longer serve (D-1024), one static file of about 9 MB (200, Last-Modified 2026-12-02 when checked on 2026-12-14), read by a conditional request and stored beside legislators-current.yaml under congress-legislators-terms. Only the members with a term that ends on or after 2017-01-03 are kept, with those terms only; biographies, the other ids, social accounts and every contact key of a term (address, phone, office, URL, contact form) are dropped as the file is parsed (D-084). unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy under congress-legislators.'
   cadence: daily
   fetch_class: dataset
-  schedule:
-    {
-      none: 'Read by the past holders of the people stage and by the records inputs; no scheduled stage downloads it yet.',
-    }
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
   fields:
     - id.bioguide
     - id.lis
@@ -4404,7 +4401,7 @@
         rule: null,
         checked_on: 2026-12-05,
       }
-  validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   files:
     - name: CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV
       columns:
@@ -4499,10 +4496,224 @@
     - name: CalAccess/DATA/SMRY_CD.TSV
       columns:
         [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
-  notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line, 1,610,750,011 bytes on 2026-12-04. Only the two files listed are opened, for the ending cash balance (Form 460 line 16) of state candidates and their controlled committees. The cover file carries filers'', candidates'' and treasurers'' cities, states, ZIP codes, phones, faxes and emails (FILER_CITY to FILE_EMAIL, MAIL_*, TRES_*, CAND_CITY to CAND_EMAIL) and employer columns; none of them is read. The documentation is calaccess-documentation.zip on the same host. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov disallows every path, and no page of it is requested or linked.'
-  cadence: weekly
+  notes: 'The Secretary of State''s CAL-ACCESS export, linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says the extracts are updated once per day: one zip of tab-separated files with a header line (1,612,168,355 bytes, Last-Modified 2026-12-20). Only the two files listed are opened. Ending balance (D-324): SMRY_CD.TSV rows with FORM_TYPE F460 and LINE_ITEM 16, AMOUNT_A, Form 460 summary line 16 "Ending cash balance"; its period end is the cover''s THRU_DATE of the same FILING_ID and AMEND_ID, and the highest AMEND_ID of a filing replaces the lower. Filer types read: ENTITY_CD CAO (candidate or officeholder) and CTL (controlled committee); office columns OFFICE_CD, DIST_NO, JURIS_CD, JURIS_DSCR. On 2026-12-20 both members were re-read through the host lock by range requests: the headers equal the recorded columns. The cover file carries filers'', candidates'' and treasurers'' cities, phones and emails and employer columns; none is read. Robots: campaignfinance.cdn.sos.ca.gov has no robots.txt; cal-access.sos.ca.gov, the host of the per-filing pages (PDFGen/pdfgen.prg?filingid=<id>&amendid=<n>), answered an Incapsula challenge on 2026-12-20, so balances cite the raw data page. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due).'
+  cadence: daily
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+
+- id: wa-pdc
+  kind: dataset
+  name: 'Washington PDC campaign finance reporting history (7qr9-q2c9), read for C-4 cash on hand'
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/7qr9-q2c9.json
+  terms_url: https://data.wa.gov/d/7qr9-q2c9
+  terms_read_on: 2026-12-20
+  basis: "Public Domain (the dataset's licence in the portal's metadata). The description carries the condition of release that the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9)), which a non-commercial service meets."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/7qr9-q2c9.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-20,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
+  fields:
+    - report_number
+    - amends_report
+    - amended_by_report
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - election_year
+    - type
+    - filer_name
+    - office
+    - legislative_district
+    - position
+    - party
+    - ballot_number
+    - for_or_against
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - receipt_date
+    - filing_method
+    - report_from
+    - report_through
+    - url
+    - user_data
+    - metadata
+    - version
+    - attachments
+    - total_cycle
+    - row_checksum
+    - metadata.sums.cash_summary.cash_on_hand.amount
+    - metadata.sums.cash_summary.cash_on_hand.date
+  notes: 'SoQL over https://data.wa.gov/resource/7qr9-q2c9.json, paged with $limit and $offset, no app token. Rows read: origin C4 and type Candidate (C-4 rows on 2026-12-20: Statewide 4,607, Legislative 48,265, Local 82,443, Judicial 8,262); Political Committee rows are skipped. Ending balance (D-324): metadata.sums.cash_summary.cash_on_hand, C-4 summary line 18 "cash on hand", with its date, the report period end (report_through); line 20 "balance" (cash on hand less line 19 liabilities) is never read. The metadata column is the PDC''s total of the report''s own summary lines, computed at submission. An amendment is a new report_number naming amends_report; a superseded row carries amended_by_report. Office: office, legislative_district, position; jurisdiction: jurisdiction, jurisdiction_county, jurisdiction_type. The request names only these columns, the report and filer ids, the dates, filer_name, url and metadata; user_data, attachments and committee contact data are never requested. Per-report page: the url column, https://my.pdc.wa.gov/campaign/public/-/#/public/campaign-finance-report/<report_number>. Schedule: pipeline-results.yml 37 11 * * * daily; 37 2,5,8,14,17,20,23 * * * in report deadline windows (money --due). robots.txt of data.wa.gov disallows only browse and search paths.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+  credit: false
+
+- id: ny-boe
+  kind: adapter
+  name: New York State Board of Elections campaign finance disclosure downloads
+  publisher: New York State Board of Elections
+  url: https://publicreporting.elections.ny.gov/DownloadCampaignFinanceData/DownloadCampaignFinanceData
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host answered a challenge.'
+  licence_spdx: null
+  attribution: New York State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NY
+  notes: 'finance: none, reason: refused. publicreporting.elections.ny.gov answered robots.txt with a Cloudflare challenge ("Just a moment...", 403) on 2026-12-20, as on 2026-11-29 and 2026-12-09; the layout host uatefspublicreporting.elections.ny.gov answered the same challenge. The bulk zip and its file format reference were not read, so whether a file states a closing balance is not known yet; the hand download waits on OI-local-fetches. The copy on data.ny.gov ("Campaign Finance Disclosure Reports Data: Beginning 1999", e9ss-239a; columns read from its metadata on 2026-12-20) is one row per transaction and holds no report balance.'
+
+- id: fl-dos
+  kind: adapter
+  name: Florida Division of Elections campaign finance database
+  publisher: Florida Department of State, Division of Elections
+  url: https://dos.elections.myflorida.com/campaign-finance/
+  adapter: none
+  reason: terms
+  terms_url: https://dos.fl.gov/copyright/
+  terms_read_on: 2026-12-15
+  basis: 'Terms forbid copying or republishing: the Department of State''s Copyright | Terms of Use say "No material from this site or any Web site owned, operated, licensed or controlled by THE STATE OF FLORIDA or DOS may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way", except a download for personal, non-commercial use.'
+  licence_spdx: null
+  attribution: Florida Department of State, Division of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: FL
+  notes: "finance: none, reason: terms. The Division's database is under the Department's terms above. On 2026-12-20 robots.txt of dos.elections.myflorida.com answered 404 and the campaign finance page answered 403 to the fetcher's user agent. Its query downloads (contributions, expenditures, transfers) are transactions; no report balance file was seen."
+
+- id: co-tracer
+  kind: adapter
+  name: Colorado TRACER bulk campaign finance files, read for ending balances
+  publisher: Colorado Secretary of State
+  url: https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/
+  adapter: none
+  reason: no_list
+  terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
+  terms_read_on: 2026-12-06
+  basis: 'Terms forbid automated collection ("Use of computerized robots or data mining of the information and images presented here is prohibited"); the yearly files are read only from copies the owner saved, as co-tracer-bulk.'
+  licence_spdx: null
+  attribution: Colorado Secretary of State
+  robots_checked_on: 2026-12-06
+  ci_status: unknown
+  state: CO
+  notes: 'finance: none, reason: no_ending_balance (and terms). TRACER''s bulk files are yearly contribution, expenditure and loan files (co-tracer-bulk); their published layout, the "DOWNLOAD DATA FILE KEY" (owner''s saved copy), has no report ending cash balance, only a loan''s principal balance. A balance would have to be summed from transactions (D-324). No request was made to the host.'
+
+- id: mn-cfb-finance
+  kind: adapter
+  name: Minnesota Campaign Finance Board data downloads, read for ending balances
+  publisher: Minnesota Campaign Finance and Public Disclosure Board
+  url: https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/
+  adapter: none
+  reason: no_list
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; the Board publishes no web site terms of use.'
+  licence_spdx: null
+  attribution: Minnesota Campaign Finance and Public Disclosure Board
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: "finance: none, reason: no_ending_balance. Read through the fetcher on 2026-12-20 (200): the page's 23 downloads are itemized contributions received over $200, itemized general expenditures and contributions made over $200, and itemized independent expenditures over $200, each by filer group, 2015 to present; none states a report's ending cash balance. The Board's per-candidate viewers are pages, not a bulk file. robots.txt disallows every path; recorded only (D-982). The Board's host row is mn-cfb."
+
+- id: va-elect
+  kind: adapter
+  name: Virginia Department of Elections campaign finance report files (Report.csv)
+  publisher: Virginia Department of Elections
+  url: https://apps.elections.virginia.gov/SBE_CSV/CF/
+  adapter: none
+  reason: blocked
+  terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
+  terms_read_on: 2026-12-10
+  basis: "Public records; the department's policies page states no reuse terms."
+  licence_spdx: null
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VA
+  notes: 'finance: none, reason: refused. apps.elections.virginia.gov answered an Akamai "Access Denied" page with a Reference number (403) to robots.txt and to /SBE_CSV/CF/ on 2026-12-20, as on 2026-12-07 and 2026-12-10, so Report.csv''s header was not read; the hand download of the newest month folder waits on OI-local-fetches. The department''s per-report pages on cfreports.elections.virginia.gov answered 200: a report''s XML (Report/ReportXML/<id>) states EndingBalance and BalanceLastReportingPeriod, so the balance is published per report; whether Report.csv carries it is not known yet.'
+
+- id: nc-sbe-finance
+  kind: adapter
+  name: North Carolina State Board of Elections campaign finance data, read for ending balances
+  publisher: North Carolina State Board of Elections
+  url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
+  adapter: none
+  reason: no_list
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-10
+  basis: "Non-commercial copying permitted without alteration and citing the source (the State's website terms)."
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NC
+  notes: "finance: none, reason: no_ending_balance. The Board's only bulk campaign finance data is the transaction search export (nc-sbe-cf), one row per transaction; a balance would have to be summed (D-324). The Board's public bucket (dl.ncsbe.gov, Campaign_Finance/ listed on 2026-12-20) holds manuals, forms, training and reporting schedules and no report data. A report's cash on hand appears only on its report pages. cf.ncsbe.gov has no robots.txt (404, 2026-12-20)."
+
+- id: mi-sos-finance
+  kind: adapter
+  name: Michigan Department of State campaign finance candidate summary page download
+  publisher: Michigan Department of State
+  url: https://www.michigan.gov/sos/elections/disclosure/cfr/committee-search/download-and-statistics/information-about-the-candidate-summary-page-download
+  adapter: none
+  reason: blocked
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; terms not read: the host refused the fetcher.'
+  licence_spdx: null
+  attribution: Michigan Department of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'finance: none, reason: refused. www.michigan.gov answered robots.txt with an Akamai "Access Denied" page with a Reference number (403) on 2026-12-20, as on 2026-11-29 and 2026-12-06, and the summary page download''s documentation page answered 403 to the research tool. A search index describes one daily CSV of all electronically filed summary page data, amendments included; its columns, and whether it states an ending cash balance, are not known yet. The documentation page and one day''s file wait on OI-local-fetches. The candidate list row is mi-sos.'
+
+- id: pa-dos-finance
+  kind: adapter
+  name: Pennsylvania Department of State full campaign finance report export
+  publisher: Pennsylvania Department of State
+  url: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data
+  adapter: none
+  reason: no_list
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-11-29
+  basis: 'Public records; the terms do not restrict automated access or reuse.'
+  licence_spdx: null
+  attribution: Pennsylvania Department of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'finance: none, reason: no_ending_balance. The page (200 on 2026-12-20) links one "Full Campaign Finance Report Export" zip a year and its read-me, https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/readme-cf-data.txt (read 2026-12-20). The filer file''s header is CampaignfinanceID, FILERID, EYEAR, SubmittedDate, CYCLE, AMMEND, TERMINATE, FILERTYPE, FILERNAME, OFFICE, DISTRICT, PARTY, ADDRESS1, ADDRESS2, CITY, STATE, ZIPCODE, COUNTY, PHONE, BEGINNING, MONETARY, INKIND: the beginning cash balance and the period''s receipts, and no ending balance. The other four files are contributions, expenses, debts and receipts. An ending balance would have to be computed (D-324). The candidate database row is pa-dos.'
+
+- id: il-sbe-finance
+  kind: adapter
+  name: Illinois State Board of Elections downloadable campaign disclosure data
+  publisher: Illinois State Board of Elections
+  url: https://www.elections.il.gov/CampaignDisclosure/DownloadCDDataFiles.aspx
+  adapter: none
+  reason: robots
+  terms_url: https://www.elections.il.gov/abouttheboard/privacy.aspx
+  terms_read_on: 2026-12-05
+  basis: 'Public records of the State Board of Elections (5 ILCS 140); its Privacy Notice places no limit on automated reading.'
+  licence_spdx: null
+  attribution: Illinois State Board of Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'finance: none, reason: robots. robots.txt of www.elections.il.gov reads User-agent * Disallow / (2026-12-20); under D-982 it no longer limits a request, and the page answered 200 that day, listing the data files CampaignDisclosureDataDictionary, Candidates, CanElections, CmteCandidateLinks, CmteOfficerLinks, Committees, D2Totals, Expenditures, FiledDocs, Investments, Officers, PrevOfficers and Receipts. Their columns were not read. No finance adapter reads Illinois in this register; the Board host row is il-sbe.'
 
 - id: ma-ocpf
   kind: dataset
@@ -6773,6 +6984,74 @@
   mode_checked_on: 2026-12-08
   owner_item: pa-dos-candidate-database
 
+- id: ky-kaco-officers
+  kind: crawl_host
+  name: 'County Officials Directory'
+  publisher: 'Kentucky Association of Counties'
+  url: 'https://kaco.org/county-information/county-officials-directory/?coId=All&title=All'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory. No terms link found on review December 20, 2026. Read in memory for identity corroboration only.'
+  licence_spdx: null
+  attribution: 'Kentucky Association of Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Public All Counties and All Titles form. Use only to cross-check the three agency rosters. No contacts retained.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-ag-attorneys
+  kind: crawl_host
+  name: 'County Attorneys'
+  publisher: 'Kentucky Office of the Attorney General'
+  url: 'https://www.ag.ky.gov/Pages/attorneys.aspx'
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: 'Kentucky Office of the Attorney General'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'County Attorney sections only, keyed by county selector and confirmed against the county association. Omit circuit prosecutors.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-election-clerks
+  kind: crawl_host
+  name: 'County Clerks'
+  publisher: 'Kentucky State Board of Elections'
+  url: "https://elect.ky.gov/_api/web/lists/getbytitle('County%20Clerks')/items?$select=County,Clerk,Modified&$top=150"
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: 'Kentucky State Board of Elections'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Public county clerks list, selected office columns only. Preserve modification dates. Omit duplicate counties and require current county association agreement.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-executives
+  kind: crawl_host
+  name: 'County Judge Executives'
+  publisher: 'Kentucky Energy and Environment Cabinet'
+  url: 'https://eec.ky.gov/Environmental-Protection/Waste/recycling-and-local-assistance/Documents/Co.JudgeExecutive109BoardChairs.pdf'
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: 'Kentucky Energy and Environment Cabinet'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'October 22, 2026 directory. Only aligned judge executive records independently confirmed by the county association. Omit all contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ky-sos
   kind: adapter
   name: Candidate Filings with the County Clerk
@@ -7852,17 +8131,34 @@
   name: New York State Senate Open Legislation API
   publisher: New York State Senate
   url: https://legislation.nysenate.gov/static/docs/html/bills.html
-  terms_url: null
-  terms_read_on: null
-  basis: "The Senate's public legislative data service: bills with their actions and the Senate's floor and committee votes with each member's vote."
+  terms_url: https://legislation.nysenate.gov/static/docs/html/getting_started.html
+  terms_read_on: 2026-12-20
+  basis: 'The Senate permits reuse, including commercial use, of republished legislative data. Attribute the Senate and use the public law section as the readable citation. The API is not an official or independent second source.'
   licence_spdx: null
   attribution: New York State Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser ny-openleg once a key is configured: every /api/3/ request needs a key (the key query parameter) and answered 401 without one on 2026-12-16. The documentation (/static/docs/html/bills.html, read through the fetcher on 2026-12-16) gives a bill's answer /api/3/bills/<session>/<printNo> with votes.items (version, voteType FLOOR or COMMITTEE, voteDate, memberVotes by code) and the updates list /api/3/bills/updates/<from>/<to>?filter=vote. robots.txt has a User-agent * group with no Disallow line. Terms not read."
+  notes: 'Templates compare current public section PDFs with the law document endpoint documented at https://legislation.nysenate.gov/static/docs/html/laws.html. One request per section, sequentially through the host limiter with the staging credential. No key in public links. A mismatch holds the new check. The native roll-call parser ny-openleg reads bill votes separately. It does not participate in this check.'
   hosts: [legislation.nysenate.gov]
   cadence: daily
-  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ca-lao-trial-court-salaries
+  kind: crawl_host
+  name: 'New Judgeships, Trial Court Judges’ Salaries, and Court Facility Projects'
+  publisher: 'California Legislative Analyst’s Office'
+  url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+  terms_url: https://lao.ca.gov/PrivacyPolicy
+  terms_read_on: 2026-12-20
+  basis: 'Public legislative hearing handout. The privacy policy states no restriction on reading the salary chart. Cite the public base rate and link to the chart.'
+  licence_spdx: null
+  attribution: 'California Legislative Analyst’s Office'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'Page 3 of the October 21, 2026 handout labels the first and last bars of the trial court salary chart. The last bar is 2026-27. Separate benefits and local supplements are excluded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: ca-courts
   kind: crawl_host
@@ -8250,14 +8546,14 @@
   name: 'Ohio Secretary of State prescribed forms'
   publisher: 'Ohio Secretary of State'
   url: https://www.ohiosos.gov/assets/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.ohiosos.gov/privacy-statement
+  terms_read_on: 2026-12-20
   basis: 'Public government records: official candidate forms, linked to their source.'
   licence_spdx: null
   attribution: 'Ohio Secretary of State'
   robots_checked_on: null
   ci_status: unknown
-  notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so each file is the owner's seed of an Internet Archive capture of its address (OI-local-fetches). Terms not read."
+  notes: 'Official blank candidate forms at https://www.ohiosos.gov/assets/. The browser recovered 25 originals on 2026-12-20. Form 10-Y is now at https://www.ohiosos.gov/assets/10-y.pdf in place of the former sos.state.oh.us address. Keep the controlled local route, state credit and direct links. No submissions or completed records.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser-local
@@ -9879,6 +10175,23 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
+- id: nj-dca-mayors
+  kind: crawl_host
+  name: 'NJ Mayors Directory'
+  publisher: 'New Jersey Department of Community Affairs'
+  url: https://data.nj.gov/Government-Finance/NJ-Mayors-Directory/gkt3-i954
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
+  basis: 'Section F permits use of state information unless restricted. The open dataset specifies no license. Read only municipal IDs and public office facts.'
+  licence_spdx: null
+  attribution: 'New Jersey Department of Community Affairs'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NJ
+  notes: 'Reviewed borough subset of the July 21, 2026 update. Request selected fields without contact columns. Require an explicit four-year term and the original source update and reviewed cohort.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nj-sos
   kind: adapter
   name: 'Official Candidate Lists'
@@ -11316,14 +11629,14 @@
   name: 'Mississippi Secretary of State publications and forms'
   publisher: 'Mississippi Secretary of State'
   url: https://www.sos.ms.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.sos.ms.gov/disclaimer
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Mississippi Secretary of State'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: "Serves the candidate qualifying guides, election calendars, the constitution (both prints: /sites/default/files/publications/ and /content/documents/ed_pubs/pubs/), the 2026 Campaign Finance Guide (its reprint of 23-15-815), the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the forms wait for the owner's seed (OI-local-fetches). Terms page not read."
+  notes: "Serves the candidate qualifying guides, election calendars, the constitution (both prints: /sites/default/files/publications/ and /content/documents/ed_pubs/pubs/), the 2026 Campaign Finance Guide (its reprint of 23-15-815), the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the initial forms waited for the owner's seed (OI-local-fetches). Read the SOS disclaimer for freely posted candidate documents. Verify publisher, version and file. Any request for an unpublished copy follows the separate state public-records process."
   hosts: [www.sos.ms.gov, sos.ms.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -11640,14 +11953,14 @@
   name: 'Tennessee Registry of Election Finance forms'
   publisher: 'Tennessee Bureau of Ethics and Campaign Finance'
   url: https://www.tn.gov/tref/tref-candidates/tref-candidate-forms-and-publications.html
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.tn.gov/web-policies.html
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Tennessee Bureau of Ethics and Campaign Finance'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: 'Serves the Appointment of Political Treasurer form of data/forms/tn.yaml. robots.txt answered 403 and then reset the connection on 2026-12-04, so the form is link only until it is seeded by hand (OI-local-fetches). Terms page not read.'
+  notes: 'Serves the Appointment of Political Treasurer form of data/forms/tn.yaml. robots.txt answered 403 and then reset the connection on 2026-12-04, so the form is link only until it is seeded by hand (OI-local-fetches). Read the public web policies index and the linking policy. Use the Registry of Election Finance blank appointment document only. Maintain attribution, no endorsement or submissions, and honor robots and individual access restrictions.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
@@ -13480,6 +13793,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: az-jlbc-elected-salaries
+  kind: crawl_host
+  name: 'Arizona FY 2027 Appropriations Report, Salary Adjustments for Elected Officials'
+  publisher: 'Arizona Joint Legislative Budget Committee'
+  url: https://www.azjlbc.gov/27AR/425.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative budget report. Quote the row of annual rates with the report link and page number.'
+  licence_spdx: null
+  attribution: 'Arizona Joint Legislative Budget Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AZ
+  notes: 'Page 426 lists January 1 salaries in separate columns for 2024 through 2027. The pipeline fetcher read the two-page extract on December 20, 2026.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mi-hfa-judicial-salaries
   kind: crawl_host
   name: 'Michigan House Fiscal Agency, FY 2026-27 judicial compensation'
@@ -14316,6 +14646,8 @@
   name: 'Election Division calendars, candidate guides and legislation summaries'
   publisher: 'Indiana Election Division'
   url: https://www.in.gov/sos/elections/
+  # State Forms Online Catalog shares the portal terms but lives on a sibling host.
+  hosts: [www.in.gov, forms.in.gov]
   terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: 2026-11-29
   basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row.'
@@ -14449,7 +14781,7 @@
   ci_status: unknown
   state: HI
   link_only: true
-  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. Statewide pay uses only the verified local 2025 Commission on Salaries report, PDF pages 18, 23 and 101."
   credit: false
   mode: manual
   mode_reason: terms_forbid
@@ -20319,15 +20651,15 @@
   name: 'Maine Commission on Governmental Ethics and Election Practices'
   publisher: 'The site at www.maine.gov'
   url: https://www.maine.gov/ethics/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www11.maine.gov/portal/policies/disclaimer.html
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: ME
-  notes: 'Registered for browser collection (D-1005). Page: https://www.maine.gov/ethics/. The plain HTTP client was answered a challenge page or a 403. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://www.maine.gov/ethics/. The plain HTTP client was answered a challenge page or a 403. The mode is provisional until the probe settles it. Read the content disclaimer and https://www11.maine.gov/portal/policies/linking.html for published ethics and filing documents. Credit Maine.gov and link to the official document. No framing or endorsement.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
   mode: browser
@@ -22112,15 +22444,15 @@
   name: "New Jersey ELEC's reporting calendar and data"
   publisher: 'The site at www.elec.nj.gov'
   url: https://www.elec.nj.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: NJ
-  notes: 'Registered for browser collection (D-1005). Page: https://www.elec.nj.gov/. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://www.elec.nj.gov/. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it. Reviewed the state legal notice sections D through F. Only public candidate registration guidance, with attribution and any document restrictions. An online workflow is not a fillable PDF.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -24118,15 +24450,15 @@
   name: 'Constitution of the State of Georgia'
   publisher: 'The site at sos.ga.gov'
   url: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://sos.ga.gov/page/privacy-policy
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: GA
-  notes: 'Registered for browser collection (D-1005). Page: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it. Read the SOS privacy policy for public state election documents. Retain official source links, respect individual notices and never extract or reuse the state seal as branding.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -25442,15 +25774,15 @@
   name: 'Iowa Secretary of State election publications and forms'
   publisher: 'Iowa Secretary of State'
   url: https://sos.iowa.gov/nomination-papers-citizen-petitions
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://sos.iowa.gov/disclaimer
+  terms_read_on: 2026-12-20
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Iowa Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: IA
-  notes: "Serves the candidate's guides, election calendar pages and candidate forms that the Iowa template, rules module, fixtures and data/forms/ia.yaml cite (the form addresses as the Secretary of State's nomination papers page links them in its Wayback Machine capture). robots.txt (200) allows every path for user agents it does not name. The pages and files answered automated requests with a Cloudflare challenge on 2026-11-29, 2026-12-08 and 2026-12-14, so the forms wait for the owner's seed (OI-local-fetches) and past guides are read in their Wayback captures (D-955). Terms page not read."
+  notes: "Serves the candidate's guides, election calendar pages and candidate forms that the Iowa template, rules module, fixtures and data/forms/ia.yaml cite (the form addresses as the Secretary of State's nomination papers page links them in its Wayback Machine capture). robots.txt (200) allows every path for user agents it does not name. The pages and files answered automated requests with a Cloudflare challenge on 2026-11-29, 2026-12-08 and 2026-12-14, so the initial forms waited for the owner's seed (OI-local-fetches) and past guides are read in their Wayback captures (D-955). Read the SOS disclaimer and https://www.iowa.gov/policies for public candidate documents. Preserve attribution, check revisions, and exclude voter and filing records with private fields."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
@@ -25627,6 +25959,125 @@
   notes: "Serves the supervisor districts page and the election pages (city and school 2021 and 2025, general 2026) that the Iowa template, rules module and fixtures cite. robots.txt (200) disallows only the site software's folders and administration paths. Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ia-league-0
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Thursday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 0 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-1
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Friday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 1 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-2
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Saturday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 2 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-3
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Sunday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 3 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-4
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Monday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 4 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-5
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Tuesday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 5 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-league-6
+  kind: crawl_host
+  name: 'Iowa municipal mayors, Wednesday group'
+  publisher: Iowa League of Cities
+  url: https://iowaleague.org/cities-in-iowa/
+  terms_url: https://iowaleague.org/wp-content/uploads/ILOCMembershipInformationUsageStatement.pdf
+  terms_read_on: 2026-12-20
+  basis: 'Public city official and jurisdiction facts only. The membership usage statement addresses access to member data and mailings. No contact lists, addresses, or member portal.'
+  licence_spdx: null
+  attribution: Iowa League of Cities
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'City clerks supply updates after elections and can submit changes year round. Read the mayor only for a single matching mayor-council city and county outside existing county directories. Place code remainder 6 modulo seven. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ia-19001-city-officials
   kind: crawl_host
@@ -25900,6 +26351,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-19033-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Cerro Gordo County, Iowa'
+  publisher: 'Cerro Gordo County, Iowa'
+  url: https://cerrogordo.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cerro Gordo County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19033-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Cerro Gordo County, Iowa'
+  publisher: 'Cerro Gordo County, Iowa'
+  url: https://cerrogordo.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cerro Gordo County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19037-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Chickasaw County, Iowa'
@@ -25927,6 +26412,40 @@
   basis: 'Public county directory of elected officials. No terms link found on the directory page.'
   licence_spdx: null
   attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19043-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Clayton County, Iowa'
+  publisher: 'Clayton County, Iowa'
+  url: https://elections.claytoncountyia.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Clayton County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19043-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Clayton County, Iowa'
+  publisher: 'Clayton County, Iowa'
+  url: https://elections.claytoncountyia.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Clayton County, Iowa'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: IA
@@ -25995,6 +26514,57 @@
   basis: 'Public county directory of elected officials. No terms link found on the directory page.'
   licence_spdx: null
   attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19069-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Franklin County, Iowa'
+  publisher: 'Franklin County, Iowa'
+  url: https://elections.franklincountyia.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Franklin County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19069-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Franklin County, Iowa'
+  publisher: 'Franklin County, Iowa'
+  url: https://elections.franklincountyia.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Franklin County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19081-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Hancock County, Iowa'
+  publisher: 'Hancock County, Iowa'
+  url: https://elections.hancockcountyia.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Hancock County, Iowa'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: IA
@@ -26104,6 +26674,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-19105-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Jones County, Iowa'
+  publisher: 'Jones County, Iowa'
+  url: https://www.jonescountyiowaelections.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jones County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19105-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Jones County, Iowa'
+  publisher: 'Jones County, Iowa'
+  url: https://www.jonescountyiowaelections.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jones County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19107-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Keokuk County, Iowa'
@@ -26131,6 +26735,40 @@
   basis: 'Public county directory of elected officials. No terms link found on the directory page.'
   licence_spdx: null
   attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19115-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Louisa County, Iowa'
+  publisher: 'Louisa County, Iowa'
+  url: https://elections.louisacountyia.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Louisa County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19115-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Louisa County, Iowa'
+  publisher: 'Louisa County, Iowa'
+  url: https://elections.louisacountyia.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Louisa County, Iowa'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: IA
@@ -26206,6 +26844,74 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-19125-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Marion County, Iowa'
+  publisher: 'Marion County, Iowa'
+  url: https://www.marioncountyiowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marion County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19125-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Marion County, Iowa'
+  publisher: 'Marion County, Iowa'
+  url: https://www.marioncountyiowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marion County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19127-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Marshall County, Iowa'
+  publisher: 'Marshall County, Iowa'
+  url: https://elections.marshallcountyia.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marshall County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19127-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Marshall County, Iowa'
+  publisher: 'Marshall County, Iowa'
+  url: https://elections.marshallcountyia.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marshall County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19131-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Mitchell County, Iowa'
@@ -26233,6 +26939,74 @@
   basis: 'Public county directory of elected officials. No terms link found on the directory page.'
   licence_spdx: null
   attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19139-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Muscatine County, Iowa'
+  publisher: 'Muscatine County, Iowa'
+  url: https://www.muscatinecountyiowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Muscatine County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19139-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Muscatine County, Iowa'
+  publisher: 'Muscatine County, Iowa'
+  url: https://www.muscatinecountyiowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Muscatine County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19155-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Pottawattamie County, Iowa'
+  publisher: 'Pottawattamie County, Iowa'
+  url: https://www.pottcounty-ia.gov/about/elected_officials/city/
+  terms_url: https://www.pottcounty-ia.gov/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public county directory of elected officials. The county website policy addresses privacy, public disclosure and links. No restriction on reuse of public office facts found.'
+  licence_spdx: null
+  attribution: 'Pottawattamie County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19155-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Pottawattamie County, Iowa'
+  publisher: 'Pottawattamie County, Iowa'
+  url: https://www.pottcounty-ia.gov/about/elected_officials/school_board/
+  terms_url: https://www.pottcounty-ia.gov/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public county directory of elected officials. The county website policy addresses privacy, public disclosure and links. No restriction on reuse of public office facts found.'
+  licence_spdx: null
+  attribution: 'Pottawattamie County, Iowa'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: IA
@@ -26308,6 +27082,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-19161-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Sac County, Iowa'
+  publisher: 'Sac County, Iowa'
+  url: https://www.saccountyiowa.gov/about/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Sac County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19161-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Sac County, Iowa'
+  publisher: 'Sac County, Iowa'
+  url: https://www.saccountyiowa.gov/about/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Sac County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19179-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Wapello County, Iowa'
@@ -26369,6 +27177,74 @@
   basis: 'Public county directory of elected officials. No terms link found on the directory page.'
   licence_spdx: null
   attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19193-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Woodbury County, Iowa'
+  publisher: 'Woodbury County, Iowa'
+  url: https://elections.woodburycountyiowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Woodbury County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19193-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Woodbury County, Iowa'
+  publisher: 'Woodbury County, Iowa'
+  url: https://elections.woodburycountyiowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Woodbury County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19195-city-officials
+  kind: crawl_host
+  name: 'City Elected Officials in Worth County, Iowa'
+  publisher: 'Worth County, Iowa'
+  url: https://elections.worthcountyiowa.gov/elected_officials/city/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Worth County, Iowa'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IA
+  notes: 'Read only the governing unit, office, name and stated term year. Omit contact details and unverified seat assignments.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19195-school-officials
+  kind: crawl_host
+  name: 'School District Elected Officials in Worth County, Iowa'
+  publisher: 'Worth County, Iowa'
+  url: https://elections.worthcountyiowa.gov/elected_officials/school_board/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Worth County, Iowa'
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: IA
@@ -27126,15 +28002,15 @@
   name: "New Jersey ELEC's electronic forms"
   publisher: 'The site at wwwdnet-elec.nj.gov'
   url: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.nj.gov/nj/legal.shtml
+  terms_read_on: 2026-12-20
   basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: NJ
-  notes: 'Registered for browser collection (D-1005). Page: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx (Form D-2). The plain HTTP client was answered a challenge page (403, Incapsula) on 2026-12-13. The mode is provisional until the probe settles it.'
+  notes: 'Registered for browser collection (D-1005). Page: https://wwwdnet-elec.nj.gov/ELEC_SFORMS/sform_d2.aspx (Form D-2). The plain HTTP client was answered a challenge page (403, Incapsula) on 2026-12-13. The mode is provisional until the probe settles it. Reviewed the state legal notice sections D through F. Public registration instructions only. No submission, login or retrieval of completed candidate records.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
   mode: browser
@@ -27532,6 +28408,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-55053-town-boards
+  kind: crawl_host
+  name: 'Jackson County 2026-27 town boards'
+  publisher: 'Jackson County, Wisconsin'
+  url: https://co.jackson.wi.us/vertical/sites/%7B4C09F8F2-A8A2-4929-9E2A-A836851B00CC%7D/uploads/2026-2027_County_Directory.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of town officials. No restrictive terms found. Read only town, board role and holder facts, excluding all contact fields.'
+  licence_spdx: null
+  attribution: 'Jackson County, Wisconsin'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'The county directory at https://www.co.jackson.wi.us/index.asp?SEC=5CCDEB9F-A8EC-4A17-8884-B218BD89D70A links this edition. Check 21 towns and exact page continuation labels. Withhold the board with ambiguous name order. Review any changed edition and stop before the spring 2027 election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-55083-town-boards
+  kind: crawl_host
+  name: 'Oconto County 2026-27 town boards'
+  publisher: 'Oconto County, Wisconsin'
+  url: https://www.ocontocountywi.gov/DocumentCenter/View/278/2026-to-2027-Oconto-County-Directory-PDF
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of town officials. No restrictive terms found. Read only town, board role and holder facts, excluding all contact fields.'
+  licence_spdx: null
+  attribution: 'Oconto County, Wisconsin'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WI
+  notes: 'Directory updated November 23, 2026. Read only complete three-member boards. Skip five-member and numbered boards and incomplete name cells. Review any changed edition and stop before the spring 2027 election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wi-wec-clerks
   kind: crawl_host
   name: 'Directory of Wisconsin Clerks'
@@ -27671,6 +28581,176 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: ga-superior-clerks
+  kind: crawl_host
+  name: 'Find My Clerk'
+  publisher: 'Superior Court Clerks of Georgia'
+  url: https://gaclerks.org/Clerks/FindMyClerk.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public office facts only. No terms link found on the official directory. Copyright remains with Superior Court Clerks of Georgia.'
+  licence_spdx: null
+  attribution: 'Superior Court Clerks of Georgia'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: GA
+  notes: 'The directory loads https://gaclerks.org/data/clerks.json via /js/clerks_logic.js. Read the dated public file transiently. Keep only current clerk evidence including explicit Political Party labels. Drop contacts, photos and deputies. Year First Elected does not identify the present term. Review by February 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-gsa-sheriffs
+  kind: crawl_host
+  name: 'Sheriffs by County'
+  publisher: 'Georgia Sheriffs’ Association'
+  url: https://georgiasheriffs.org/resources/sheriffs-by-county/
+  terms_url: https://georgiasheriffs.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. No restriction on reading these facts found on the directory or in its privacy policy.'
+  licence_spdx: null
+  attribution: 'Georgia Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: GA
+  notes: 'Match serving names to the same publisher’s 2025–2028 term profiles in https://georgiasheriffs.org/wp-content/uploads/2026/01/2026-directory.pdf. Treat both as one source. Exclude contacts, consolidated counties and disputed or suspended officers. Review the next annual edition before February 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-dpec
+  kind: crawl_host
+  name: 'Louisiana Democratic parish executive committee members at large'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=054_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Retain only named members with explicit at-large description, party, parish and regular term expiration. Exclude district and division seats, exceptional parish rules, contacts and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-rpec
+  kind: crawl_host
+  name: 'Louisiana Republican parish executive committee members at large'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=064_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Retain only named members with explicit at-large description, party, parish and regular term expiration. Exclude district and division seats, exceptional parish rules, contacts and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-sheriff
+  kind: crawl_host
+  name: 'Louisiana parish sheriffs'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=225_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-clerk
+  kind: crawl_host
+  name: 'Louisiana parish clerks of court'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=230_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-assessor
+  kind: crawl_host
+  name: 'Louisiana parish assessors'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=235_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: la-sos-coroner
+  kind: crawl_host
+  name: 'Louisiana parish coroners'
+  publisher: Louisiana Secretary of State
+  url: https://voterportal.sos.la.gov/ElectedOfficials/Office/Export?officeId=240_0
+  terms_url: https://voterportal.sos.la.gov/Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the Elected Officials register. The portal disclaimer states no reuse terms.'
+  licence_spdx: null
+  attribution: Louisiana Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: LA
+  notes: 'Elected Officials, Office tab, Export to CSV. Read in memory. Keep only official names, parish, office and stated regular term expirations. Omit personal contacts, party and demographics.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-38049-townships
+  kind: crawl_host
+  name: 'McHenry County 2026–2027 township officers'
+  publisher: 'McHenry County, North Dakota'
+  url: https://www.mchenrycountynd.gov/boards/township-boards/
+  terms_url: https://www.mchenrycountynd.gov/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public township office facts from the county register. No restriction on reading public office facts found in the privacy policy.'
+  licence_spdx: null
+  attribution: 'McHenry County, North Dakota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ND
+  notes: 'Read in memory. Retain the named chairman and separate clerk and treasurer roles. Exclude contacts, merged titles, unlabeled names and assessors. Stop before the March 2027 township meeting.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nd-38093-townships
+  kind: crawl_host
+  name: 'Stutsman County 2026–2027 township officers'
+  publisher: 'Stutsman County, North Dakota'
+  url: https://www.stutsmancounty.gov/files/township-officers.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public township office facts from the county register. No terms link found on review December 20, 2026.'
+  licence_spdx: null
+  attribution: 'Stutsman County, North Dakota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ND
+  notes: 'Read in memory. Retain current township names, officer names, roles and stated years. Exclude contacts, merged titles, oversized boards and assessors. Stop before the March 2027 township meeting.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mn-27097-townships
   kind: crawl_host
   name: 'Morrison County 2026 township officers'
@@ -27702,6 +28782,40 @@
   ci_status: unknown
   state: MN
   notes: 'Read the township, office, holder and term or election columns in memory. Exclude contact details and unresolved seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27107-townships
+  kind: crawl_host
+  name: 'Norman County 2026 township officers'
+  publisher: 'Norman County, Minnesota'
+  url: https://cms8.revize.com/revize/normancounty/Documents%20Center/Department/Township%20Officers.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of township officers. No linked terms of use found. Use only the officeholder facts from the county-linked report on Revize.'
+  licence_spdx: null
+  attribution: 'Norman County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'The county auditor links the 2026 township and city officers register at https://www.co.norman.mn.us/departments/auditor-treasurer/index.php. Read only the six township pages. Require the March term labels. Keep only complete officer groups without contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27119-townships
+  kind: crawl_host
+  name: 'Polk County 2026 township officers'
+  publisher: 'Polk County, Minnesota'
+  url: https://www.polkcountymn.gov/DocumentCenter/View/3712/Township-Officers-2026
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county register of township officers. No linked terms of use found. Copyright notice reviewed. Use the officeholder facts only.'
+  licence_spdx: null
+  attribution: 'Polk County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'The county links Township Officers 2026 at https://www.polkcountymn.gov/456/Cities-Townships. Exclude November elections. The adjacent year is a consistency check only. Keep only complete officer groups without contact details.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27756,6 +28870,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wa-clark-republican-pcos
+  kind: crawl_host
+  name: 'Clark County Republican Central Committee PCO List'
+  publisher: 'Clark County Elections and Clark County Republican Party'
+  url: https://clark.wa.gov/elections/precinct-committee-officers
+  terms_url: https://clark.wa.gov/terms-of-use
+  terms_read_on: 2026-12-20
+  basis: 'The county links the party roster as current. The county terms cover disclaimers and third-party sites. The party privacy policy covers site visitors. Neither restricts this factual read.'
+  licence_spdx: null
+  attribution: 'Clark County Elections and Clark County Republican Party'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Read all 18 pages linked from https://clarkrepublicans.org/pco-list in order. Cross-check the name and precinct against the reviewed county 2026 primary list. Never use an election alone, carry contact fields or infer a personal service date. RCW 29A.80.051 limits the office term to two years from December 1.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-clark-democratic-pcos
+  kind: crawl_host
+  name: "Clark County Democratic Central Committee's PCO List"
+  publisher: 'Clark County Elections and Clark County Democratic Central Committee'
+  url: https://clark.wa.gov/elections/precinct-committee-officers
+  terms_url: https://clark.wa.gov/terms-of-use
+  terms_read_on: 2026-12-20
+  basis: 'The county identifies this party spreadsheet as current. County terms contain disclaimers. Google terms at https://policies.google.com/terms require respecting machine-readable restrictions. Both public spreadsheet paths were allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Clark County Elections and Clark County Democratic Central Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Read the complete name and office columns per https://developers.google.com/chart/interactive/docs/spreadsheets for a publicly shared list. Require the matching public preview, its 2026-2027 title and exact corroboration in the reviewed 2026 county primary records. Stop on any refusal. Do not infer service from an election alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-mrsc-city-profiles
   kind: crawl_host
   name: 'Washington City and Town Profiles'
@@ -27773,20 +28921,141 @@
   cadence: weekly
   schedule: { none: 'Not read: the terms forbid use without written permission (D-331 rule 6).' }
 
+- id: mi-mta-0
+  kind: crawl_host
+  name: 'Michigan township officials, Thursday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 0 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-1
+  kind: crawl_host
+  name: 'Michigan township officials, Friday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 1 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-2
+  kind: crawl_host
+  name: 'Michigan township officials, Saturday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 2 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-3
+  kind: crawl_host
+  name: 'Michigan township officials, Sunday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 3 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-4
+  kind: crawl_host
+  name: 'Michigan township officials, Monday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 4 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-5
+  kind: crawl_host
+  name: 'Michigan township officials, Tuesday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 5 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mi-mta-6
+  kind: crawl_host
+  name: 'Michigan township officials, Wednesday group'
+  publisher: Michigan Townships Association
+  url: https://michigantownships.org/find-a-township/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public elected-official directory. No linked terms of use found. Read only the town, county, name and role, without contact information.'
+  licence_spdx: null
+  attribution: Michigan Townships Association
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  notes: 'The association says it updates elected officials daily. Read only active township FIPS codes with remainder 6 modulo seven. Require the matching town and county. All groups stop on a refusal.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-sos-local-officials
   kind: crawl_host
   name: 'Election officials (county, city and township clerks)'
   publisher: 'Michigan Department of State'
   url: https://www.michigan.gov/sos/elections
-  terms_url: null
-  terms_read_on: null
-  basis: 'Not read: the Department publishes no list of local officials (clerks are found by an address lookup only).'
+  terms_url: https://www.michigan.gov/som/footer/policies
+  terms_read_on: 2026-12-20
+  basis: 'Link only. The statewide site terms restrict automated access, commercial reuse and redistribution without permission.'
+  hosts: [www.michigan.gov]
+  link_only: true
   licence_spdx: null
   attribution: null
   robots_checked_on: null
   ci_status: unknown
   state: MI
-  notes: 'Its host refuses automated requests. No request is made.'
+  notes: 'No automated document requests. Keep the Bureau of Elections forms as references. A saved copy alone does not establish reuse rights. Independently operated local government websites and the separate legislative host have their own source decisions.'
   cadence: weekly
   schedule: { none: 'Not read: no list of local officials is published.' }
 
@@ -28368,6 +29637,1315 @@
     job: bundle
     cron: 7 9 * * *
 
+- id: ar-court-county-judges
+  kind: crawl_host
+  name: 'County Judges and County Clerks'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/county-judge-clerk
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official state court directory. No use terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Use only Judge rows to corroborate a county profile. A Clerk row cannot establish a Circuit Clerk.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-court-circuit-clerks
+  kind: crawl_host
+  name: 'Circuit Clerks'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/circuit-clerks
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official state court directory. No use terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Use a single clerk in a named county table to corroborate a county profile. Exclude duplicate names, multi-clerk counties and combined titles.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05001-officials
+  kind: crawl_host
+  name: 'Arkansas County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/arkansas/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05003-officials
+  kind: crawl_host
+  name: 'Ashley County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/ashley/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05005-officials
+  kind: crawl_host
+  name: 'Baxter County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/baxter/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05007-officials
+  kind: crawl_host
+  name: 'Benton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/benton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05009-officials
+  kind: crawl_host
+  name: 'Boone County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/boone/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05011-officials
+  kind: crawl_host
+  name: 'Bradley County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/bradley/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05013-officials
+  kind: crawl_host
+  name: 'Calhoun County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/calhoun/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05015-officials
+  kind: crawl_host
+  name: 'Carroll County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/carroll/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05017-officials
+  kind: crawl_host
+  name: 'Chicot County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/chicot/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05019-officials
+  kind: crawl_host
+  name: 'Clark County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/clark/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05021-officials
+  kind: crawl_host
+  name: 'Clay County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/clay/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05023-officials
+  kind: crawl_host
+  name: 'Cleburne County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cleburne/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05025-officials
+  kind: crawl_host
+  name: 'Cleveland County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cleveland/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05027-officials
+  kind: crawl_host
+  name: 'Columbia County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/columbia/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05029-officials
+  kind: crawl_host
+  name: 'Conway County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/conway/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05031-officials
+  kind: crawl_host
+  name: 'Craighead County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/craighead/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05033-officials
+  kind: crawl_host
+  name: 'Crawford County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/crawford/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05035-officials
+  kind: crawl_host
+  name: 'Crittenden County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/crittenden/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05037-officials
+  kind: crawl_host
+  name: 'Cross County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/cross/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05039-officials
+  kind: crawl_host
+  name: 'Dallas County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/dallas/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05041-officials
+  kind: crawl_host
+  name: 'Desha County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/desha/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05043-officials
+  kind: crawl_host
+  name: 'Drew County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/drew/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05045-officials
+  kind: crawl_host
+  name: 'Faulkner County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/faulkner/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05047-officials
+  kind: crawl_host
+  name: 'Franklin County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/franklin/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05049-officials
+  kind: crawl_host
+  name: 'Fulton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/fulton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05051-officials
+  kind: crawl_host
+  name: 'Garland County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/garland/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05053-officials
+  kind: crawl_host
+  name: 'Grant County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/grant/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05055-officials
+  kind: crawl_host
+  name: 'Greene County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/greene/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05057-officials
+  kind: crawl_host
+  name: 'Hempstead County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/hempstead/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05059-officials
+  kind: crawl_host
+  name: 'Hot Spring County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/hot-spring/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05061-officials
+  kind: crawl_host
+  name: 'Howard County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/howard/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05063-officials
+  kind: crawl_host
+  name: 'Independence County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/independence/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05065-officials
+  kind: crawl_host
+  name: 'Izard County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/izard/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05067-officials
+  kind: crawl_host
+  name: 'Jackson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/jackson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05069-officials
+  kind: crawl_host
+  name: 'Jefferson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/jefferson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05071-officials
+  kind: crawl_host
+  name: 'Johnson County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/johnson/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05073-officials
+  kind: crawl_host
+  name: 'Lafayette County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lafayette/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05075-officials
+  kind: crawl_host
+  name: 'Lawrence County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lawrence/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05077-officials
+  kind: crawl_host
+  name: 'Lee County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lee/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05079-officials
+  kind: crawl_host
+  name: 'Lincoln County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lincoln/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05081-officials
+  kind: crawl_host
+  name: 'Little River County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/little-river/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05083-officials
+  kind: crawl_host
+  name: 'Logan County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/logan/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05085-officials
+  kind: crawl_host
+  name: 'Lonoke County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/lonoke/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05087-officials
+  kind: crawl_host
+  name: 'Madison County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/madison/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05089-officials
+  kind: crawl_host
+  name: 'Marion County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/marion/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05091-officials
+  kind: crawl_host
+  name: 'Miller County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/miller/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05093-officials
+  kind: crawl_host
+  name: 'Mississippi County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/mississippi/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05095-officials
+  kind: crawl_host
+  name: 'Monroe County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/monroe/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05097-officials
+  kind: crawl_host
+  name: 'Montgomery County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/montgomery/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05099-officials
+  kind: crawl_host
+  name: 'Nevada County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/nevada/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05101-officials
+  kind: crawl_host
+  name: 'Newton County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/newton/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05103-officials
+  kind: crawl_host
+  name: 'Ouachita County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/ouachita/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05105-officials
+  kind: crawl_host
+  name: 'Perry County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/perry/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05107-officials
+  kind: crawl_host
+  name: 'Phillips County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/phillips/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05109-officials
+  kind: crawl_host
+  name: 'Pike County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pike/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05111-officials
+  kind: crawl_host
+  name: 'Poinsett County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/poinsett/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05113-officials
+  kind: crawl_host
+  name: 'Polk County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/polk/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05115-officials
+  kind: crawl_host
+  name: 'Pope County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pope/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05117-officials
+  kind: crawl_host
+  name: 'Prairie County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/prairie/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05119-officials
+  kind: crawl_host
+  name: 'Pulaski County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/pulaski/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05121-officials
+  kind: crawl_host
+  name: 'Randolph County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/randolph/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05125-officials
+  kind: crawl_host
+  name: 'Saline County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/saline/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05127-officials
+  kind: crawl_host
+  name: 'Scott County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/scott/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05129-officials
+  kind: crawl_host
+  name: 'Searcy County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/searcy/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05131-officials
+  kind: crawl_host
+  name: 'Sebastian County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sebastian/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05133-officials
+  kind: crawl_host
+  name: 'Sevier County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sevier/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05135-officials
+  kind: crawl_host
+  name: 'Sharp County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/sharp/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05123-officials
+  kind: crawl_host
+  name: 'St. Francis County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/st-francis/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05137-officials
+  kind: crawl_host
+  name: 'Stone County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/stone/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05139-officials
+  kind: crawl_host
+  name: 'Union County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/union/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05141-officials
+  kind: crawl_host
+  name: 'Van Buren County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/van-buren/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05143-officials
+  kind: crawl_host
+  name: 'Washington County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/washington/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05145-officials
+  kind: crawl_host
+  name: 'White County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/white/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05147-officials
+  kind: crawl_host
+  name: 'Woodruff County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/woodruff/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-05149-officials
+  kind: crawl_host
+  name: 'Yell County, Arkansas'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/counties/yell/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county profile linked by the Secretary of State. No terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Require the Arkansas Judiciary directory to confirm county, role and full name. Omit contacts and do not infer terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ar-courts
   kind: crawl_host
   name: Arkansas Judiciary court pages
@@ -28688,7 +31266,7 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   state: WI
-  notes: "The Commission's calendars of election events that the Wisconsin template cites (calendar_pages) and its candidate forms (data/forms/wi.yaml: EL-162, EL-163, EL-168, EL-169). robots.txt answered 200 on 2026-11-29 and its Disallow lines do not match /sites/default/files/. The host answered its HTML pages (/candidates on 2026-11-29, /elections on 2026-12-14) with a Cloudflare challenge page; its calendar PDFs under /sites/default/files/ answered 200 on 2026-12-14. The forms are listed link only until the owner seeds copies saved in a browser (OI-local-fetches). Terms of use not read."
+  notes: "The Commission's calendars of election events that the Wisconsin template cites (calendar_pages) and its candidate forms (data/forms/wi.yaml: EL-162, EL-162sd, EL-163, EL-168, EL-169). The Cedarburg School District linked the school district declaration EL-162sd from its spring 2027 election notice. robots.txt answered 200 on 2026-11-29 and its Disallow lines do not match /sites/default/files/. The host answered its HTML pages (/candidates on 2026-11-29, /elections on 2026-12-14) with a Cloudflare challenge page; its calendar PDFs under /sites/default/files/ answered 200 on 2026-12-14. The forms are listed link only until the owner seeds copies saved in a browser (OI-local-fetches). Terms of use not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -28706,7 +31284,7 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: WI
-  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Both PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
+  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Section B 2.01 lists judicial rates and 2.03 lists the incumbents and new terms of constitutional officers. Section 2.04 supplies district attorney rates for the term beginning January 2025 by district size in the October 2024 final Wisconsin county estimates (https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf). Both compensation plan PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -28806,7 +31384,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: WI
-  notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
+  notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read. Cedarburg’s school election page was read through the fetcher on 2026-12-20."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -29489,6 +32067,482 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ok-election-board-officers
+  kind: crawl_host
+  name: '2024 Roster of Oklahoma State and County Officers'
+  publisher: 'Oklahoma State Election Board'
+  url: https://oklahoma.gov/content/dam/ok/en/elections/rosters/officer-roster-2024.pdf
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-12-20
+  basis: 'Published State Election Board office facts. The policy disclaimers contain no automated access or reuse restriction on these facts.'
+  licence_spdx: null
+  attribution: 'Oklahoma State Election Board'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Review the pinned roster only to corroborate current county directory entries. Exclude contact details and political affiliations. Do not infer current service from the election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40003-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Alfalfa County, Oklahoma'
+  publisher: 'Alfalfa County, Oklahoma'
+  url: https://alfalfa.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Alfalfa County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40007-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Beaver County, Oklahoma'
+  publisher: 'Beaver County, Oklahoma'
+  url: https://beaver.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Beaver County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40009-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Beckham County, Oklahoma'
+  publisher: 'Beckham County, Oklahoma'
+  url: https://beckham.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Beckham County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40011-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Blaine County, Oklahoma'
+  publisher: 'Blaine County, Oklahoma'
+  url: https://blaine.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Blaine County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40013-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Bryan County, Oklahoma'
+  publisher: 'Bryan County, Oklahoma'
+  url: https://bryan.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Bryan County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40021-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Cherokee County, Oklahoma'
+  publisher: 'Cherokee County, Oklahoma'
+  url: https://cherokee.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Cherokee County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40029-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Coal County, Oklahoma'
+  publisher: 'Coal County, Oklahoma'
+  url: https://coal.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Coal County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40039-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Custer County, Oklahoma'
+  publisher: 'Custer County, Oklahoma'
+  url: https://custer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Custer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40041-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Delaware County, Oklahoma'
+  publisher: 'Delaware County, Oklahoma'
+  url: https://delaware.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Delaware County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40053-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Grant County, Oklahoma'
+  publisher: 'Grant County, Oklahoma'
+  url: https://grant.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Grant County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40055-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Greer County, Oklahoma'
+  publisher: 'Greer County, Oklahoma'
+  url: https://greer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Greer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40067-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Jefferson County, Oklahoma'
+  publisher: 'Jefferson County, Oklahoma'
+  url: https://jefferson.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Jefferson County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40069-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Johnston County, Oklahoma'
+  publisher: 'Johnston County, Oklahoma'
+  url: https://johnston.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Johnston County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40073-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Kingfisher County, Oklahoma'
+  publisher: 'Kingfisher County, Oklahoma'
+  url: https://kingfisher.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Kingfisher County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40077-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Latimer County, Oklahoma'
+  publisher: 'Latimer County, Oklahoma'
+  url: https://latimer.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Latimer County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40085-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Love County, Oklahoma'
+  publisher: 'Love County, Oklahoma'
+  url: https://love.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Love County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40089-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in McCurtain County, Oklahoma'
+  publisher: 'McCurtain County, Oklahoma'
+  url: https://mccurtain.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'McCurtain County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40091-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in McIntosh County, Oklahoma'
+  publisher: 'McIntosh County, Oklahoma'
+  url: https://mcintosh.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'McIntosh County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40095-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Marshall County, Oklahoma'
+  publisher: 'Marshall County, Oklahoma'
+  url: https://marshall.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Marshall County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40097-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Mayes County, Oklahoma'
+  publisher: 'Mayes County, Oklahoma'
+  url: https://mayes.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Mayes County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40101-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Muskogee County, Oklahoma'
+  publisher: 'Muskogee County, Oklahoma'
+  url: https://muskogee.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Muskogee County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40113-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Osage County, Oklahoma'
+  publisher: 'Osage County, Oklahoma'
+  url: https://osage.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Osage County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40121-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Pittsburg County, Oklahoma'
+  publisher: 'Pittsburg County, Oklahoma'
+  url: https://pittsburg.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Pittsburg County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40135-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Sequoyah County, Oklahoma'
+  publisher: 'Sequoyah County, Oklahoma'
+  url: https://sequoyah.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Sequoyah County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40139-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Texas County, Oklahoma'
+  publisher: 'Texas County, Oklahoma'
+  url: https://texas.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Texas County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40141-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Tillman County, Oklahoma'
+  publisher: 'Tillman County, Oklahoma'
+  url: https://tillman.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Tillman County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ok-40153-officials
+  kind: crawl_host
+  name: 'Meet the County Officials in Woodward County, Oklahoma'
+  publisher: 'Woodward County, Oklahoma'
+  url: https://woodward.okcounties.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'County government roster. No terms link found on the public directory.'
+  licence_spdx: null
+  attribution: 'Woodward County, Oklahoma'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OK
+  notes: 'Only the current office, district and officer name. Require agreement with the State Election Board roster. Discard contacts and images.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-oca-district-judges
   kind: crawl_host
   name: 'Texas district court judges'
@@ -29503,6 +32557,23 @@
   ci_status: unknown
   state: TX
   notes: 'The searchable Judicial Directory is updated between editions per https://card.txcourts.gov/directorysearch.aspx. Read only numbered District Court judges, cross-check against the April directory, and discard all contact columns. No terms of service restriction on these facts found.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-oca-statutory-judges
+  kind: crawl_host
+  name: 'Texas statutory county court judges'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/directorysearch.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'The current register https://card.txcourts.gov/ajrdata.aspx and the April 2026 by-county directory must agree on full name, county and court label for every seat. Read only the regular and civil County Courts at Law and Probate Courts. Stream in memory and discard contact columns.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -29574,6 +32645,142 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-sos-tax-assessors
+  kind: crawl_host
+  name: Texas tax assessor-collectors
+  publisher: Texas Secretary of State
+  url: 'https://www.sos.texas.gov/elections/election-officials-and-officeholders?role=Tax%20assessor-collector&page=0'
+  terms_url: https://www.sos.texas.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public officer directory, checked against the dated Comptroller record. Neither source alone establishes the current holder.'
+  licence_spdx: null
+  attribution: Texas Secretary of State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Six public pages under the Tax assessor-collector filter. Read in memory for county, role and name agreement only. Exclude combined offices.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-0
+  kind: crawl_host
+  name: 'Texas county tax notices, Thursday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 0 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-1
+  kind: crawl_host
+  name: 'Texas county tax notices, Friday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 1 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-2
+  kind: crawl_host
+  name: 'Texas county tax notices, Saturday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 2 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-3
+  kind: crawl_host
+  name: 'Texas county tax notices, Sunday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 3 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-4
+  kind: crawl_host
+  name: 'Texas county tax notices, Monday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 4 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-5
+  kind: crawl_host
+  name: 'Texas county tax notices, Tuesday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 5 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-cpa-tax-6
+  kind: crawl_host
+  name: 'Texas county tax notices, Wednesday counties'
+  publisher: Texas Comptroller of Public Accounts
+  url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
+  terms_url: https://comptroller.texas.gov/about/policies/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The site policies and privacy statement describe no access restriction for this use.'
+  licence_spdx: null
+  attribution: Texas Comptroller of Public Accounts
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'Read county FIPS modulo seven equal to 6 only. Keep the date in the tax section. Require matching Secretary of State title, county and name. Never store contact information.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
@@ -29639,6 +32846,125 @@
   ci_status: unknown
   state: IL
   notes: 'Read only the county heading and the circuit court clerk name immediately below it. Omit addresses, phone numbers and other contact lines. The county clerk is a separate office.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-0
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Thursday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 0 and 1. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-1
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Friday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 2 and 3. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-2
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Saturday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 4 and 5. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-3
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Sunday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 6. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-4
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Monday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 7. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-5
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Tuesday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 8 and 9. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-masc-6
+  kind: crawl_host
+  name: 'South Carolina municipal profiles, Wednesday group'
+  publisher: Municipal Association of South Carolina
+  url: https://www.masc.sc/publications/municipal-online-directory
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public directory of municipal officials. No terms of use found for this public site. Read elected roles and municipal facts only, without personal contacts or the member portal.'
+  licence_spdx: null
+  attribution: Municipal Association of South Carolina
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: SC
+  notes: 'Municipalities update their own records, reviewed annually and throughout the year. Read only verified linked profiles from zero-based index page group 10. Retain election cadence and representation. Require an odd-year regular April or November schedule before naming a serving mayor. A refusal stops every group.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -30114,15 +33440,15 @@
   name: Rhode Island candidate declaration and calendar
   publisher: Rhode Island Department of State
   url: https://vote.sos.ri.gov/Forms/elections/Forms/DecOfCand26.pdf
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://business.sos.ri.gov/corp/Help/Sec_state_RI_Disclaimer.pdf
+  terms_read_on: 2026-12-20
   basis: Official public candidate forms linked to the issuing authority.
   licence_spdx: null
   attribution: Rhode Island Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: RI
-  notes: Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests.
+  notes: 'Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests. The state disclaimer requests credit and preserves item-specific limits. Use only official blank forms, retain SOS credit and check newer revisions before filling.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
   mode: browser

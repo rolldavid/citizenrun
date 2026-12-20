@@ -4,6 +4,8 @@
 // Where a state's plan at an election differs from that year's TIGER layer (PLAN_CHANGES), the
 // plan's official shape is read in its place or, with none, the layer is redrawn and P8-23 maps
 // none of its districts.
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import type { Readable } from 'node:stream';
 import mapshaper from 'mapshaper';
 import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
@@ -46,6 +48,8 @@ export type PastLayerResult =
   | {
       status: 'ok';
       features: readonly PastFeature[];
+      /** The bytes actually read, rechecked against the edition when S07 seals the crosswalk. */
+      sha256: string;
       file: string;
       /** The dataset and edition the shapes were read from: an official plan's, or the layer's. */
       dataset?: string;
@@ -452,6 +456,12 @@ export async function readPlanLayer(
   }));
 }
 
+async function archiveHash(path: string): Promise<string> {
+  const hash = createHash('sha256');
+  for await (const chunk of createReadStream(path)) hash.update(chunk as Uint8Array);
+  return hash.digest('hex');
+}
+
 /** A change's official plan, downloaded through the fetcher into `datasets/<plan dataset>/<year>/`. */
 async function loadPlan(
   ctx: RunContext,
@@ -476,7 +486,14 @@ async function loadPlan(
   const temp = await datasetTempFile(ctx, got.key, '.zip');
   try {
     const features = await readPlanLayer(temp.path, plan, change.layer, change.stateFips);
-    return { status: 'ok', file: plan.file, features, dataset: plan.dataset, edition };
+    return {
+      status: 'ok',
+      file: plan.file,
+      features,
+      dataset: plan.dataset,
+      edition,
+      sha256: await archiveHash(temp.path),
+    };
   } catch (error) {
     if (
       error instanceof PlanShapeError ||
@@ -572,6 +589,7 @@ export async function loadPastLayer(
     return {
       status: 'ok',
       file,
+      sha256: await archiveHash(temp.path),
       dataset: pastDataset(layer),
       edition: String(year),
       features: features.map((feature) => ({

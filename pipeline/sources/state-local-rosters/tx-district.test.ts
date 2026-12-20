@@ -1,3 +1,5 @@
+import { txPersonnel } from './tx-courts.ts';
+import { readTexasStatutoryJudges, txStatutoryRows, txStatutorySeat } from './tx-statutory.ts';
 import { expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -163,4 +165,89 @@ it('stops before fetching after year end and refuses a changed printed file', as
     },
   } as unknown as RunContext;
   expect((await readTexasDistrictJudges(ctx)).kind).toBe('format');
+});
+
+const lawOne =
+  'County|County Court at Law No. 1|Harris|Jordan Sample|Judge|private@example.org|private|1';
+const lawTwo =
+  'County|County Court at Law No. 2|Harris|Morgan Example|Judge|private@example.org|private|1';
+function indexed(county = 'Harris') {
+  return (
+    txPersonnel(
+      [
+        [
+          line(285, 732, 'Harris'),
+          line(254, 710, 'County Seat: Example'),
+          line(35, 670, 'County Court at Law No. 1'),
+          line(184, 670, 'Jordan Sample'),
+        ],
+        [
+          line(287, 732, county),
+          line(35, 653, 'County Court at Law No. 2'),
+          line(184, 653, 'Morgan Example'),
+        ],
+      ],
+      (s) => txStatutorySeat(s) !== null,
+    )?.courts ?? []
+  );
+}
+it('requires the same county, regular judge, court label and full name for each seat in the two directories', async () => {
+  const data = txStatutoryRows(table(lawOne, lawTwo), indexed(), today);
+  expect(data?.rows).toHaveLength(2);
+  expect(JSON.stringify(data)).not.toContain('private');
+  expect(indexed('Other')).toHaveLength(1);
+  expect(txStatutoryRows(table(lawOne, lawTwo), indexed('Other'), today)?.rows).toEqual([]);
+  for (const second of [
+    lawOne,
+    lawTwo.replace('Harris', 'Dallas'),
+    lawTwo.replace('Morgan', 'Avery'),
+    lawTwo.replace('Judge', 'Associate Judge'),
+    lawTwo.replace('County Court at Law', 'County Court'),
+    lawTwo.replace('No. 2', 'No. 2 & Probate Court'),
+  ]) {
+    expect(txStatutoryRows(table(lawOne, second), indexed(), today)?.rows).toEqual([]);
+  }
+  expect((await readTexasStatutoryJudges({ today: '2027-01-01' } as RunContext)).kind).toBe(
+    'not_found',
+  );
+});
+it('binds only complete sets of distinct statutory seats on a matching county-wide trial office', () => {
+  const data = txStatutoryRows(table(lawOne, lawTwo), indexed(), today);
+  const rows = (data?.rows ?? []).map(directoryHolderOf).filter((r) => r !== null);
+  const o = office('test-law', {
+    jurisdiction_key: 'state:TX',
+    title: 'Harris County Court at Law Judge',
+    office_type_id: 'trial-judge',
+    seats: 2,
+    district_key: 'county_union:TX:harris-county',
+  });
+  const ref = officeRef(o.slug, {
+    jurisdiction_key: o.jurisdiction_key,
+    office_type_id: o.office_type_id,
+    district_key: o.district_key,
+    seats: o.seats,
+    template_key: 'county-court-at-law-harris',
+  });
+  const m = {
+    ...model(),
+    rows,
+    offices: [bodyOfficeOf(o)],
+    refs: [ref],
+    records: new Map([[o.slug, o]]),
+  };
+  expect(placeDirectoryRows(m).holdings.map((h) => h.seatLabel)).toEqual([
+    'County Court at Law No. 1',
+    'County Court at Law No. 2',
+  ]);
+  for (const input of [
+    { rows: rows.slice(0, 1) },
+    { rows: rows.slice(0, 1).concat(rows.slice(0, 1)) },
+    { refs: [{ ...ref, seats: 1 }] },
+    { refs: [{ ...ref, district_key: 'county_union:TX:dallas-county' }] },
+    { refs: [{ ...ref, template_key: 'probate-court-harris' }] },
+    { refs: [ref, ref] },
+    { records: new Map([[o.slug, { ...o, placeholder: true }]]) },
+  ]) {
+    expect(placeDirectoryRows({ ...m, ...input }).holdings).toEqual([]);
+  }
 });

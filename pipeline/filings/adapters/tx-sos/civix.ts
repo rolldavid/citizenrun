@@ -252,7 +252,17 @@ function readLine(
     election_date: date,
     source_url: TX_SOS_LIST_URL,
   };
-  return { row: draft, electionKind: label.kind, officeHint: resolveOffice(draft, parse) };
+  return {
+    row: draft,
+    electionKind: label.kind,
+    officeHint:
+      /\bprecinct chair\b/iu.test(office) &&
+      ((label.party !== null && label.party !== draft.party) ||
+        (label.date !== null && label.date !== date) ||
+        label.year !== Number(date.slice(0, 4)))
+        ? null
+        : resolveOffice(draft, parse, label.kind),
+  };
 }
 
 /** Pure: the combined body to allow-listed rows. */

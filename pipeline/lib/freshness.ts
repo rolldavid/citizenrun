@@ -128,12 +128,13 @@ const META_STAGES = [
 ] as const satisfies readonly StageId[];
 
 /**
- * Jobs whose cron fires more often than the job reads its sources: the results and money jobs work
- * on Mondays only, and the crawl reaches each state once a week (PIPE-wf-results, PIPE-wf-crawl).
+ * Jobs whose cron fires more often than the job reads its sources: the results job works on
+ * Mondays only outside its election windows, the money job every day (D-945), and the crawl
+ * reaches each state once a week (PIPE-wf-results, PIPE-wf-crawl).
  */
 export const JOB_RUN_PERIOD: Readonly<Record<string, CronPeriod>> = Object.freeze({
   'pipeline-results.yml#results': 'week',
-  'pipeline-results.yml#money': 'week',
+  'pipeline-results.yml#money': 'day',
   'pipeline-crawl.yml#crawl': 'week',
 });
 
@@ -746,6 +747,18 @@ export async function readSources(): Promise<
   );
 }
 
+/**
+ * The register's entries recorded with no adapter (`adapter: none` and its reason): a `--source`
+ * id naming one is checked for its record only, never for a fetch.
+ */
+export async function recordedOnlySources(): Promise<ReadonlyMap<string, string>> {
+  return new Map(
+    (await loadSources())
+      .filter((entry) => entry.adapter === 'none')
+      .map((entry) => [entry.id, entry.reason ?? 'no reason recorded']),
+  );
+}
+
 /** Builds the report, writes it to `reports/freshness/<today>.json` (and `out`), and decides the exit. */
 export async function runFreshness(
   ctx: RunContext,
@@ -753,11 +766,13 @@ export async function runFreshness(
 ): Promise<FreshnessResult> {
   const register = await readSources();
   const known = new Set(register.map((entry) => entry.id));
-  const unknown = (opts.sources ?? []).filter((id) => !known.has(id));
+  const recordedOnly = await recordedOnlySources();
+  const unknown = (opts.sources ?? []).filter((id) => !known.has(id) && !recordedOnly.has(id));
   if (unknown.length > 0) {
     throw new FreshnessUsageError(`not a read source of data/sources.yaml: ${unknown.join(', ')}`);
   }
-  const named = opts.sources === null ? null : new Set(opts.sources);
+  const recorded = (opts.sources ?? []).filter((id) => !known.has(id));
+  const named = opts.sources === null ? null : new Set(opts.sources.filter((id) => known.has(id)));
   const entries = register.filter((entry) => named === null || named.has(entry.id));
   const snapshots = await loadSnapshotSources();
   const evidence = await collectFetchEvidence(ctx);
@@ -822,6 +837,9 @@ export async function runFreshness(
   const lines: string[] = [];
   let failed = false;
   if (opts.check) {
+    for (const id of recorded) {
+      lines.push(`recorded only: ${id} (adapter none, ${recordedOnly.get(id) ?? ''})`);
+    }
     for (const row of report.sources) {
       if (row.status === 'unscheduled') {
         lines.push(`unscheduled: ${row.id} (${row.cadence})`);

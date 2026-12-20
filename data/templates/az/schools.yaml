@@ -729,7 +729,8 @@ government_types:
             source_url: 'https://www.azleg.gov/ars/15/00302.htm'
             quote: 'Be responsible, in cooperation with the school district governing boards and the board of supervisors, for all special school district elections.'
             citation: 'A.R.S. § 15-302(A)(8)'
-        pay: null
+        pay:
+          rule: 'county_pay'
         pay_range: null
         benefits: null
         eligibility:

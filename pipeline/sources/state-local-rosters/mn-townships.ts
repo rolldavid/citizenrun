@@ -10,6 +10,7 @@ import {
   readFailure,
   rowCarriesContact,
 } from './types.ts';
+import { norman, polk, registerYear } from './mn-registers.ts';
 import { pdfItems, type PdfItem, type PdfItemsReader } from './va.ts';
 
 function townshipSource<F extends string>(fips: F) {
@@ -33,6 +34,18 @@ export const mnTownships = [
     county: 'Stevens',
     fips: '27149',
     url: 'https://www.stevenscountymn.gov/DocumentCenter/View/5016/2026-Township-and-City-Officers-list-PDF',
+  },
+  {
+    key: townshipSource('27107'),
+    county: 'Norman',
+    fips: '27107',
+    url: 'https://cms8.revize.com/revize/normancounty/Documents%20Center/Department/Township%20Officers.pdf',
+  },
+  {
+    key: townshipSource('27119'),
+    county: 'Polk',
+    fips: '27119',
+    url: 'https://www.polkcountymn.gov/DocumentCenter/View/3712/Township-Officers-2026',
   },
 ] as const;
 type Source = (typeof mnTownships)[number];
@@ -165,10 +178,14 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
   if (!/^[A-Z][a-zA-Z .'-]*$/.test(unit)) return null;
   const term = years.split('-');
   const election = s.county === 'Mower';
+  const register = s.county === 'Norman' || s.county === 'Polk';
+  const year = register ? registerYear(s.county, title, years) : null;
   if (
-    election
-      ? !/^(?:3\/2026 … 3\/2028|3\/2025 … 3\/2027|11\/2024 … 11\/2028)$/.test(years)
-      : !(s.county === 'Morrison' ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
+    register
+      ? !year || day < '2026-12-20'
+      : election
+        ? !/^(?:3\/2026 … 3\/2028|3\/2025 … 3\/2027|11\/2024 … 11\/2028)$/.test(years)
+        : !(s.county === 'Morrison' ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
   )
     return null;
   if (
@@ -182,7 +199,7 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
     officeTitle: title,
     holder,
     termStart: s.county === 'Morrison' ? (term[0] ?? null) : null,
-    termEnd: election ? null : (term.at(-1) ?? null),
+    termEnd: election || s.county === 'Polk' ? null : (year ?? term.at(-1) ?? null),
     asOf: election ? '2026-09-29' : null,
     readOn: day,
     sourceUrl: s.url,
@@ -195,12 +212,13 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
   const { key: directory, url } = s;
   const invalid = { kind: 'format', directory, url } as const;
   if (!townshipYear(day)) return invalid;
-  const entries =
-    s.county === 'Morrison'
-      ? morrison(pages)
-      : s.county === 'Stevens'
-        ? stevens(pages)
-        : mower(pages);
+  const entries = {
+    Morrison: morrison,
+    Mower: mower,
+    Stevens: stevens,
+    Norman: norman,
+    Polk: polk,
+  }[s.county](pages);
   if (!entries?.length) return invalid;
   const groups = new Map<string, Entry[]>();
   for (const entry of entries) {
@@ -212,6 +230,13 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
     const officers = group.map((e) => townshipOfficer(e, s, day));
+    if (s.county === 'Norman' || s.county === 'Polk') {
+      const years = group
+        .filter((e) => e.title !== 'Clerk' && e.title !== 'Treasurer')
+        .map((e) => e.years.slice(-4))
+        .sort();
+      if (years.join(',') !== '2027,2028,2029' || officers.some((r) => !r)) continue;
+    }
     const names = new Set(officers.map((x) => x?.holder?.full.toLowerCase()).filter(Boolean));
     if (names.size !== officers.filter(Boolean).length) continue;
     const titles = group
@@ -225,7 +250,7 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
       // Require one chair, two supervisors and two separate town officers.
       if (
         titles !==
-        (s.county === 'Morrison' ? 'Chairperson' : 'Chairman') +
+        (s.county === 'Morrison' || s.county === 'Polk' ? 'Chairperson' : 'Chairman') +
           '|Clerk|Supervisor|Supervisor|Treasurer'
       )
         continue;
@@ -240,6 +265,7 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
       )
         rows.push(row);
   }
+  if ((s.county === 'Norman' || s.county === 'Polk') && !rows.length) return invalid;
   return {
     kind: 'ok',
     directory,
@@ -269,6 +295,7 @@ export async function readTownships(
       class: 'adapter',
       state: 'MN',
       maxBytes: 3_000_000,
+      ...(s.county === 'Norman' || s.county === 'Polk' ? { transientStream: true } : {}),
       followRedirect: (next) => {
         if (s.county !== 'Morrison' || redirected || next !== url) return false;
         redirected = true;

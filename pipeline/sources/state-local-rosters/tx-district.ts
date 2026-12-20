@@ -68,15 +68,11 @@ export function txPrintedJudges(pages: readonly (readonly PdfItem[])[]) {
   return index;
 }
 const norm = (s: string) => words(s).replaceAll('’', "'").toLowerCase();
-export function txCurrentJudges(
-  html: string,
-  book: ReadonlyMap<string, Judge | null>,
-  today: string,
-) {
+export function txJudgeTable(html: string) {
   const $ = load(html),
     tables = $('[id="tblSearchResults"]');
   if (tables.length !== 1) return null;
-  const rows = new Map<string, DirectoryRow | null>();
+  const rows: string[][] = [];
   for (const [i, tr] of tables.find('tr').toArray().entries()) {
     const cells = $(tr).children('td');
     if (cells.length !== 8) return null;
@@ -88,6 +84,19 @@ export function txCurrentJudges(
       if (fields.join('|') !== 'Court Type|Court|County|Name|Title') return null;
       continue;
     }
+    rows.push(fields);
+  }
+  return rows;
+}
+export function txCurrentJudges(
+  html: string,
+  book: ReadonlyMap<string, Judge | null>,
+  today: string,
+) {
+  const source = txJudgeTable(html);
+  if (!source) return null;
+  const rows = new Map<string, DirectoryRow | null>();
+  for (const fields of source) {
     const [type, seat, county, value, title] = fields;
     if (type !== 'District' || title !== 'Judge' || !seat) continue;
     const id = txDistrictId(seat);

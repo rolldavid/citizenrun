@@ -1,5 +1,14 @@
+import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
+
+export const HI_SALARY_REPORT =
+  'https://dhrd.hawaii.gov/wp-content/uploads/2025/03/2025-0313-COS-FINAL-Report-Appendices-1.pdf';
+export const HI_EXECUTIVES = HI_SALARY_REPORT + '#page=18';
+export const HI_LEGISLATURE = HI_SALARY_REPORT + '#page=101';
+export const HI_LEGISLATURE_2027 = HI_SALARY_REPORT + '#page=23';
+
+const GA_FY27 = 'https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download';
 
 export const MI_SALARY_ISSUE =
   'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
@@ -9,6 +18,22 @@ export const MI_SALARY_ISSUE =
 // two years on the Wednesday following the first Monday of January.
 type PayPeriod = { from: string; through: string | null; series?: string };
 const SCHEDULES = new Map<string, PayPeriod>([
+  // JLBC reports the January rates, not fiscal-year averages. The series
+  // flag also requires current quote proof for the two legislative chambers.
+  [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
+  // Georgia HB 974 § 53. The January district attorney adjustment uses
+  // the same page as the judicial rates. Require the office below.
+  [GA_FY27, { from: '2026-07-01', through: '2027-06-30' }],
+  // Hawaii Commission on Salaries, 2025 report, figures 1 and 3. Legislative
+  // adjustments start two years later than the executive schedule.
+  [HI_EXECUTIVES, { from: '2026-07-01', through: '2027-06-30' }],
+  [HI_LEGISLATURE, { from: '2024-01-01', through: '2026-12-31', series: 'hi-legislature' }],
+  [HI_LEGISLATURE_2027, { from: '2027-01-01', through: '2027-12-31', series: 'hi-legislature' }],
+  // The California Legislative Analyst's Office labels the last bar 2026-27.
+  [
+    'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
   // 2027. The two editions of the statute supply distinct cached citations.
   [
@@ -62,6 +87,52 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [
     'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
     { from: '2026-11-03', through: '2028-12-31' },
+  ],
+  // NC S.L. 2026-41 §§ 41.6–41.7. Recheck at the next fiscal year.
+  // The executive schedule in § 41.4 uses the HTML edition separately.
+  [
+    'https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
+  // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
+  // Require the salary clause, and recheck before the next general election.
+  [
+    'https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf',
+    { from: '2026-12-02', through: '2028-11-06', series: 'nh-legislature' },
+  ],
+  // N.D.C.C. § 54-03-20(7)(a). Require grounded monthly compensation,
+  // and recheck the amount at the next biennial appropriation boundary.
+  [
+    'https://ndlegis.gov/cencode/t54c03.pdf',
+    { from: '2026-07-01', through: '2027-06-30', series: 'nd-legislature' },
+  ],
+  // New York UCS-360, April 1, 2026 column. Review at the next fiscal year.
+  [
+    'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city',
+    { from: '2026-04-01', through: '2027-03-31' },
+  ],
+  // Wisconsin Compensation Plan B 2.01. The June 28, 2026 judicial rates
+  // apply across the courts when a new justice takes office (Wis. Const.
+  // art. IV, sec. 26). The new Supreme Court term began on August 1.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3',
+    { from: '2026-08-01', through: '2027-06-30' },
+  ],
+  // B 2.04. The rate is fixed before the four-year DA term and survives
+  // a vacancy (Wis. Stat. 978.01(1), 978.12(1)(a)).
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5',
+    { from: '2025-01-06', through: '2028-12-31' },
+  ],
+  // B 2.03. Constitutional officers retain the rate for their term. The
+  // superintendent has a different term and is outside this series.
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section_B_23-25.pdf#page=4',
+    { from: '2023-01-02', through: '2027-01-03', series: 'wi-constitutional' },
+  ],
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=4',
+    { from: '2027-01-04', through: '2031-01-05', series: 'wi-constitutional' },
   ],
   // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
   // only at the start of the next Assembly term, including returning senators.
@@ -125,7 +196,16 @@ export function hasSalarySeries(source: string): boolean {
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
-export function payInForce(source: string | null | undefined, today: string): boolean {
+export function payInForce(
+  source: string | null | undefined,
+  today: string,
+  officeType?: string,
+): boolean {
+  if (source === GA_FY27) {
+    if (officeType === 'district-attorney') {
+      if (today < '2027-01-01') return false;
+    } else if (officeType !== 'trial-judge' && officeType !== 'state-appellate-judge') return false;
+  }
   const period = source ? SCHEDULES.get(source) : undefined;
   return (
     period === undefined ||
@@ -159,10 +239,13 @@ export function cachedPayInForce(
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
   }
+  if (meta?.source_url === ARIZONA_PAY) {
+    return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
+  }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);
   }
-  return payInForce(meta?.source_url, today);
+  return payInForce(meta?.source_url, today, officeType);
 }
 
 /**

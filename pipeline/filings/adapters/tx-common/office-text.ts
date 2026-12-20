@@ -240,7 +240,20 @@ function placeOffices(
         return [];
       }
       const partyKey = `party:TX:${geoid}:${row.party}`;
-      return ofType.filter((office) => office.jurisdictionKey === partyKey);
+      // A finance title or an unrecognised ballot format cannot select a
+      // precinct by elimination when a county has only one expanded office.
+      const offices = ofType.filter((office) => office.jurisdictionKey === partyKey);
+      if (
+        rule.officeTypeId === 'party-precinct-committee' &&
+        parse.offices.some(
+          (o) =>
+            o.officeTypeId === rule.officeTypeId &&
+            o.jurisdictionKey === partyKey &&
+            o.districtKey !== 'county_approx:' + partyKey,
+        )
+      )
+        return [];
+      return offices;
     }
   }
 }

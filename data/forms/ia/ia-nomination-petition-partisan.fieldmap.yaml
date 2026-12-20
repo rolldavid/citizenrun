@@ -1,0 +1,48 @@
+form_id: 'ia-nomination-petition-partisan'
+sha256: 'b00c0eed60ef5bda8d25d50ef40de8291d2e94309689603a8a01ce5d758412ed'
+flatten: true
+rows_per_sheet: 15
+never_fill:
+  [
+    'Candidates County of Residence',
+    'General on',
+    'undefined',
+    'undefined_2',
+    'Type and Date of Election',
+    'undefined_3',
+    'Special on',
+    'undefined_4',
+    'undefined_5',
+    'Is the candidate running to fill a vacancy due to the death resignation removal or temporary appointment of an office holder',
+    'Name of NonParty Political Organization',
+    'Text1',
+    'Not Affiliated with any organizatino check box',
+    'Name of Non-Party Political Organization Check Box',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Candidates Name',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'Office Sought',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+    {
+      'pdf_name': 'Office District if any',
+      'type': 'text',
+      'source': 'district',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. District or ward, when applicable.',
+    },
+  ]

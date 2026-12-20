@@ -1,0 +1,289 @@
+import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { ZZ_ELECTIONS } from '../__fixtures__/s05/zz-elections.ts';
+import { runStage } from '../lib/runner.ts';
+import type { RunContext, StageModule } from '../lib/runner.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
+import { groundCited } from './ground.ts';
+import type { GroundItem } from './ground.ts';
+import {
+  electionCheck,
+  previousRules,
+  readRuleChecks,
+  RULE_CHECKS_FILE,
+  ruleReceipts,
+  trackCheck,
+} from './rule-checks.ts';
+
+const now = new Date('2026-12-20T10:00:00.000Z');
+const source = 'https://example.test/zz/code';
+const sentence = 'The filing fee is $10.50 for a regular election.';
+const original = '2026-10-01T00:00:00.000Z';
+const citation = 'ZZ Fixture Code 24';
+const p: FieldMetaRow = {
+  source_url: source,
+  quote: sentence,
+  rule_citation: citation,
+  confidence: 'medium',
+  checked_at: original,
+};
+const template: GroundItem = {
+  path: 'fixture',
+  node: { source_url: source, citation, quote: sentence },
+};
+const row = (val: FieldMetaRow = p): BElection => {
+  const election = ZZ_ELECTIONS[0];
+  if (!election) throw Error('No election');
+  return { ...election, field_meta: { election_date: val } };
+};
+const track: BFilingTrack = {
+  source_key: 'zz-track',
+  election_key: 'zz-election',
+  track: 'nonpartisan',
+  basis: 'computed',
+  opens_on: null,
+  closes_on: '2027-01-12',
+  closes_time: null,
+  petition_due: null,
+  petition_opens: null,
+  fee_cents: 1050,
+  signatures: null,
+  where_to_file: null,
+  source_url: source,
+  rule_citation: 'ZZ Fixture Code 10',
+  confidence: 'medium',
+  checked_at: original,
+  quote: 'A candidate files on the third Tuesday before the election.',
+  field_meta: { fee_cents: p },
+};
+
+async function table(
+  ctx: RunContext,
+  id: StageModule['id'],
+  name: string,
+  rows: ReadonlyArray<Record<string, unknown>>,
+  state = 'ZZ',
+) {
+  const module: StageModule = {
+    id,
+    milestone: 2,
+    states: () => Promise.resolve([state]),
+    blockingChecks: [],
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(name, rows);
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+  const result = await runStage(module, ctx, [state], { dryRun: false });
+  expect(result.exitCode).toBe(0);
+}
+
+async function setup(body: string | null = sentence) {
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(
+    bucket,
+    body === null ? {} : { [source]: { body, contentType: 'text/plain' } },
+  );
+  const ctx = fixtureContext({ bucket, fetcher, now });
+  await table(ctx, 's04-expand', 'elections', [row(), row()]);
+  await table(ctx, 's05-deadlines', 'filing_tracks', [track]);
+  const items = await previousRules(ctx, 'ZZ', [template]);
+  return { ctx, fetcher, items };
+}
+
+describe('rechecking exact calendar citations', () => {
+  it('checks a page once and applies only the verified quote to all its uses', async () => {
+    const { ctx, fetcher, items } = await setup();
+    expect(items).toHaveLength(2);
+    const marks = await groundCited(ctx, [template, ...items], {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((t) => t.path)),
+    });
+    expect(fetcher.requests).toHaveLength(1);
+    expect(marks.fixture?.grounded).toBe(true);
+    const receipts = ruleReceipts('ZZ', items, marks, now);
+    expect(receipts.find((r) => r.reason === 'grounded')).toMatchObject({
+      elections: 2,
+      tracks: 0,
+      fields: 1,
+      checked_at: now.toISOString(),
+    });
+    expect(receipts.find((r) => r.reason === 'not_found')).toMatchObject({
+      elections: 0,
+      tracks: 1,
+      fields: 0,
+      checked_at: null,
+    });
+    expect(JSON.stringify(receipts)).not.toContain(sentence);
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, receipts);
+    const checks = await readRuleChecks(ctx, 'ZZ');
+    expect(checks.size).toBe(1);
+    expect(electionCheck('ZZ', row(), checks)).toEqual(
+      row({ ...p, checked_at: now.toISOString() }),
+    );
+    expect(electionCheck('YY', row(), checks)).toEqual(row());
+    expect(trackCheck('ZZ', track, checks)).toEqual({
+      ...track,
+      field_meta: { fee_cents: { ...p, checked_at: now.toISOString() } },
+    });
+    expect(trackCheck('ZZ', { ...track, basis: 'scraped' }, checks).field_meta).toEqual(
+      track.field_meta,
+    );
+    for (const diff of [
+      { rule_citation: 'Another law' },
+      { quote: sentence + ' Changed.' },
+      { source_url: source + '/other' },
+      { checked_at: '2026-12-21T12:00:00.000Z' },
+      { second_source_url: 'https://another.test' },
+    ]) {
+      const unchanged = row({ ...p, ...diff });
+      expect(electionCheck('ZZ', unchanged, checks)).toBe(unchanged);
+    }
+  });
+  it('never refreshes the field proof from a fresh closing date', async () => {
+    const { ctx, items } = await setup(track.quote);
+    const marks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((t) => t.path)),
+    });
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, ruleReceipts('ZZ', items, marks, now));
+    const checks = await readRuleChecks(ctx, 'ZZ');
+    expect(trackCheck('ZZ', track, checks)).toEqual({ ...track, checked_at: now.toISOString() });
+    expect(electionCheck('ZZ', row(), checks)).toEqual(row());
+  });
+  it('excludes off-host, past editions, low confidence, derived and partial citations', async () => {
+    const { ctx } = await setup();
+    const invalid = [
+      { source_url: 'https://somewhere.test/zz/code' },
+      { source_url: 'https://example.test/law/2024/zz' },
+      { source_url: 'https://example.test/archive/zz' },
+      { source_url: 'https://other@example.test/zz' },
+      { source_url: 'http://example.test/zz' },
+      { confidence: 'low' },
+      { quote: 'Five days.' },
+      { derived: { rule: 'result_cycle' } },
+      { conflict: [] },
+      { quote: null },
+      { rule_citation: 'a (deadline). b (signatures)' },
+    ];
+    await table(
+      ctx,
+      's04-expand',
+      'elections',
+      invalid.map((diff) => ({ field_meta: { election_date: { ...p, ...diff } } })),
+    );
+    await table(ctx, 's05-deadlines', 'filing_tracks', [{ ...track, basis: 'scraped' }]);
+    expect(await previousRules(ctx, 'ZZ', [template])).toEqual([]);
+  });
+  it.each([
+    null,
+    'The filing fee is $1050 for a regular election.',
+    'The filing fee is $10.51 for a regular election.',
+  ])('keeps the original check when a page fails or its amount changed', async (body) => {
+    const { ctx, items } = await setup(body);
+    const marks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((t) => t.path)),
+    });
+    expect(ruleReceipts('ZZ', items, marks, now).every((r) => r.checked_at === null)).toBe(true);
+  });
+  it('rejects duplicate, wrong-state, future and carried timestamps', async () => {
+    const { ctx, items } = await setup();
+    expect((await readRuleChecks(ctx, 'ZZ')).size).toBe(0);
+    const marks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((t) => t.path)),
+    });
+    const receipt = ruleReceipts('ZZ', items, marks, now).find((r) => r.reason === 'grounded');
+    if (!receipt) throw Error('No checked date');
+    for (const rows of [
+      [receipt, receipt],
+      [{ ...receipt, state: 'YY' }],
+      [{ ...receipt, checked_at: '2026-12-21T12:00:00.000Z' }],
+      [{ ...receipt, reason: 'carried' }],
+    ]) {
+      await table(ctx, 's03-templates', RULE_CHECKS_FILE, rows);
+      expect((await readRuleChecks(ctx, 'ZZ')).size).toBe(0);
+    }
+  });
+});
+
+it('dates an exact Senate PDF check only when in the template group and shows the reviewed link on each replay', async () => {
+  const html = 'https://www.nysenate.gov/legislation/laws/ELN/8-100';
+  const url = 'https://legislation.nysenate.gov/pdf/laws/ELN8-100/';
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, { [url]: { contentType: 'text/plain', body: sentence } });
+  const ctx = fixtureContext({ bucket, fetcher, now });
+  const old = { ...p, source_url: html, confidence: 'high' as const };
+  const input = row(old);
+  await table(ctx, 's04-expand', 'elections', [input], 'NY');
+  expect(await previousRules(ctx, 'NY', [template])).toEqual([]);
+  const templates = [{ ...template, node: { ...template.node, source_url: url } }];
+  const probes = await previousRules(ctx, 'NY', templates);
+  expect(probes.map((t) => t.node.source_url)).toEqual([url]);
+  const marks = await groundCited(ctx, probes, {
+    state: 'NY',
+    previous: null,
+    rulePaths: new Set(probes.map((t) => t.path)),
+  });
+  const receipts = ruleReceipts('NY', probes, marks, now);
+  await table(ctx, 's03-templates', RULE_CHECKS_FILE, receipts, 'NY');
+  const checks = await readRuleChecks(ctx, 'NY');
+  const revised = electionCheck('NY', input, checks);
+  expect(revised.field_meta.election_date).toMatchObject({
+    source_url: url,
+    checked_at: now.toISOString(),
+    confidence: 'medium',
+  });
+  for (const other of [
+    html + '?year=2021',
+    html + '/history',
+    html.replace('8-100', '8-101'),
+    html.replace('/ELN/', '/TWN/'),
+  ]) {
+    const different = row({ ...old, source_url: other });
+    expect(electionCheck('NY', different, checks)).toBe(different);
+  }
+  expect(electionCheck('NJ', input, checks)).toBe(input);
+  await table(ctx, 's04-expand', 'elections', [revised], 'NY');
+  expect(await previousRules(ctx, 'NY', templates)).toEqual(probes);
+});
+
+describe('Illinois statute continuation lines', () => {
+  const url = 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm';
+  const page =
+    '<table width="500"><tr><td>A candidate files</td></tr>' +
+    '<tr><td><table width="100%" border="0" cellspacing="0" cellpadding="0"><tr>' +
+    '<td width="1"><code><font size="2" face="Courier New">&nbsp;&nbsp;</font></code></td>' +
+    '<td><div align="justify"><code><font size="2" face="Courier New">on day 134.</font></code></div></td>' +
+    '</tr></table></td></tr></table>';
+  async function verify(sourceUrl: string, body: string) {
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, { [sourceUrl]: { body, contentType: 'text/html' } });
+    const ctx = fixtureContext({ bucket, fetcher, now });
+    const item = {
+      path: 'law',
+      node: { source_url: sourceUrl, quote: 'A candidate files on day 134.', citation: 'fixture' },
+    };
+    const marks = await groundCited(ctx, [item], {
+      state: 'IL',
+      previous: null,
+      rulePaths: new Set(['law']),
+    });
+    return marks['law']?.grounded;
+  }
+  it('removes only the printed indent without loosening the exact quote comparison', async () => {
+    expect(await verify(url, page)).toBe(true);
+    expect(await verify(url, page.replace('134', '135'))).toBe(false);
+    expect(await verify(url, page.replace('day 134', 'day | 134'))).toBe(false);
+    expect(await verify(url, page.replace('&nbsp;', 'unless'))).toBe(false);
+    expect(await verify(url, page.replace('width="1"', 'width="10"'))).toBe(false);
+    expect(await verify(url, page.replace('width="500"', 'width="600"'))).toBe(false);
+    expect(await verify(url.replace('ilga.gov', 'example.test'), page)).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { washingtonIngest } from './__fixtures__/build/zz-world.ts';
-import { stateRecessKeys, STATE_RECESS_CALLS } from './state-recess.ts';
+import { keepStateHistory } from './state-history.ts';
+import { stateRecessKeys, stateRecessPlan, STATE_RECESS_CALLS } from './state-recess.ts';
 import type { RecordsRollCallRow } from './rows.ts';
 
 function example() {
@@ -189,5 +190,108 @@ describe('unclassified state floor receipts', () => {
     expect(check({ motion_text: 'SB 428   SB 560   SB 563' })).toBe(0);
     expect(check({ session: '2026s1' })).toBe(0);
     expect(check({ session: '2026' })).toBe(0);
+  });
+});
+
+describe('private state floor history', () => {
+  it('archives every eligible vote and serves an uncovered holder ahead of the next newest call', () => {
+    const { call, member, vote, options } = example();
+    const other = { ...member, person_key: 'second' };
+    const members = new Map([member, other].map((m) => [m.person_key, m]));
+    const calls = ['a', 'b', 'c', 'd'].map((source_key) => ({ ...call, source_key }));
+    const memberVotes = calls.map((c) => ({
+      ...vote,
+      roll_call_key: c.source_key,
+      person_key: c.source_key === 'd' ? 'second' : vote.person_key,
+    }));
+    const retained = new Set(['a']);
+    const history = keepStateHistory({
+      calls,
+      members,
+      memberVotes,
+      retained,
+      existing: new Set(['b']),
+      receipts: new Map([['c', 'https://official.example/roll']]),
+      budget: { votes: 1, calls: 1 },
+    });
+    expect([...retained]).toEqual(['a', 'd']);
+    expect(history.calls.map((c) => c.in_edition)).toEqual([true, true, false, true]);
+    expect(history.calls[2]).toMatchObject({
+      source_url: 'https://official.example/roll',
+      positions: { [vote.option]: [vote.person_key] },
+    });
+    expect(history.counts).toMatchObject({
+      eligible_state_member_slots: 8,
+      eligible_state_member_votes: 4,
+      eligible_state_calls_in_edition: 3,
+      eligible_state_votes_in_edition: 3,
+      state_holders_eligible_choice: 2,
+      state_holders_in_edition_choice: 2,
+      state_additional_calls: 1,
+      state_additional_member_votes: 1,
+    });
+    const plan = stateRecessPlan({
+      ...options,
+      existing: new Set(),
+      rollCalls: [...calls, { ...call, source_key: 'held', tally_only: true }],
+      memberVotes: [...memberVotes, { ...vote, roll_call_key: 'held' }],
+      members: [member, other],
+    });
+    expect(plan.history?.calls.map((c) => c.source_key)).toEqual(['a', 'b', 'c', 'd']);
+  });
+  it('accounts for former voters in the publication cost, never assigning them or votes before service to current offices', () => {
+    const { call, member, vote } = example();
+    const later = { ...member, person_key: 'later', first_day: '2026-12-19' };
+    const members = new Map([member, later].map((m) => [m.person_key, m]));
+    const retained = new Set<string>();
+    const memberVotes = [vote, { ...vote, person_key: 'later' }, { ...vote, person_key: 'former' }];
+    const input = {
+      calls: [call],
+      members,
+      memberVotes,
+      retained,
+      existing: new Set<string>(),
+      receipts: new Map<string, string>(),
+      budget: { votes: 2, calls: 1 },
+    };
+    const history = keepStateHistory(input);
+    expect(retained.size).toBe(0);
+    expect(history.calls[0]?.positions).toEqual({ [vote.option]: [member.person_key] });
+    expect(history.counts.eligible_state_member_slots).toBe(1);
+    expect(() => keepStateHistory({ ...input, memberVotes: [...memberVotes, vote] })).toThrow(
+      'duplicate state member position',
+    );
+  });
+  it('keeps absences explicit, preserves the guaranteed set and respects a whole-call ceiling', () => {
+    const { call, options, member, vote } = example();
+    const rollCalls = Array.from({ length: 200 }, (_, i) => ({
+      ...call,
+      source_key: 'roll-' + String(1000 + i),
+    }));
+    const memberVotes = rollCalls.flatMap((c) => [
+      { ...vote, roll_call_key: c.source_key },
+      { ...vote, roll_call_key: c.source_key, option: 'excused' as const, person_key: 'excused' },
+    ]);
+    const members = [member, { ...member, person_key: 'excused' }];
+    const build = () =>
+      stateRecessPlan({
+        ...options,
+        existing: new Set(['roll-1198']),
+        rollCalls,
+        memberVotes,
+        members,
+      });
+    const first = build();
+    expect(first.retained.size).toBe(180);
+    expect(first.history?.counts).toMatchObject({
+      eligible_state_member_votes: 400,
+      eligible_state_calls_in_edition: 181,
+      state_holders_eligible_choice: 1,
+      state_additional_member_votes: 300,
+    });
+    expect(first.history?.calls[0]?.positions.excused).toEqual(['excused']);
+    rollCalls.reverse();
+    memberVotes.reverse();
+    expect(build().history).toEqual(first.history);
   });
 });

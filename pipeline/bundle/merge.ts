@@ -34,6 +34,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { membershipOnly } from '../pay/board-service.ts';
 import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
@@ -232,11 +233,22 @@ export function mergeFacts(
   // A successful stage can be reused after its fiscal year has closed. Remove its
   // expired rates before resolving any independent evidence for those fields.
   const today = now.toISOString().slice(0, 10);
+  const grouped = groupFacts(facts);
   const currentOffices = rows.offices.map((office) => {
+    // A district-specific payment may be for additional duties. Withhold the
+    // membership-only default as a group, even for a nonannual local payment.
+    const paidLocally =
+      membershipOnly(office.field_meta['pay_amount_cents']?.source_url) &&
+      ['pay_amount_cents', 'pay_annual_cents'].some((field) =>
+        grouped
+          .get(factKey({ table: 'offices', key: office.source_key, field }))
+          ?.some((e) => typeof e.value === 'number' && e.value > 0 && isHttps(e.source_url)),
+      );
     const expired = (
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
     ).filter(
       (field) =>
+        (paidLocally && membershipOnly(office.field_meta[field]?.source_url)) ||
         !cachedPayInForce(
           office.field_meta[field],
           today,
@@ -249,7 +261,6 @@ export function mergeFacts(
     for (const field of expired) current[field] = null;
     return current;
   });
-  const grouped = groupFacts(facts);
   let conflicts = 0;
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
