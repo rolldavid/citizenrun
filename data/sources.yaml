@@ -27790,6 +27790,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wa-clark-democratic-pcos
+  kind: crawl_host
+  name: "Clark County Democratic Central Committee's PCO List"
+  publisher: 'Clark County Elections and Clark County Democratic Central Committee'
+  url: https://clark.wa.gov/elections/precinct-committee-officers
+  terms_url: https://clark.wa.gov/terms-of-use
+  terms_read_on: 2026-12-20
+  basis: 'The county identifies this party spreadsheet as current. County terms contain disclaimers. Google terms at https://policies.google.com/terms require respecting machine-readable restrictions. Both public spreadsheet paths were allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Clark County Elections and Clark County Democratic Central Committee'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  notes: 'Read the complete name and office columns per https://developers.google.com/chart/interactive/docs/spreadsheets for a publicly shared list. Require the matching public preview, its 2026-2027 title and exact corroboration in the reviewed 2026 county primary records. Stop on any refusal. Do not infer service from an election alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-mrsc-city-profiles
   kind: crawl_host
   name: 'Washington City and Town Profiles'

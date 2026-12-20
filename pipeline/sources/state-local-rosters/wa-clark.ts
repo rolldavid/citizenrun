@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import {
@@ -27,8 +28,16 @@ const election = '2026 Primary Precinct Committee Officers elected and deemed el
 const book =
   'https://clark.wa.gov/sites/default/files/media/document/2026-08/2026-primary-precinct-committee-officers-elected-and-deemed-elected.xlsx';
 const directory = 'wa-clark-republican-pcos';
-const unit = 'Clark County Republican Party';
-const key = 'party:WA:53011:republican';
+const demDirectory = 'wa-clark-democratic-pcos';
+const sheetLink = "Clark County Democratic Central Committee's PCO List";
+const publicDocument =
+  'https://docs.google.com/spreadsheets/d/16SzJ1VnDPZYuuRbtCNZXgm2DSF_wtyl-CHh1tDuWbq8';
+const publicSheet = publicDocument + '/edit?usp=sharing';
+const publicTitle = 'Public PCO List 2026 - 2027';
+const sheetRole = 'Democratic Precinct Committee Officer - Precinct ';
+type Party = 'Democratic' | 'Republican';
+const unitName = (party: Party) => 'Clark County ' + party + ' Party';
+const demInvalid = { kind: 'format', directory: demDirectory, url: county } as const;
 const office = 'Precinct Committee Officer, Precinct ';
 const invalid = { kind: 'format', directory, url: county } as const;
 export const CLARK_PCOS: DirectorySource = {
@@ -50,11 +59,22 @@ export const CLARK_PCOS: DirectorySource = {
   notes:
     'Only current roster names with an independent exact match on the reviewed 2026 county election list. A full list and one existing matching precinct are mandatory. No inference of personal tenure or boundary continuity.',
 };
-export function currentClarkLinks(html: string) {
+export const CLARK_DEMOCRATIC_PCOS: DirectorySource = {
+  ...CLARK_PCOS,
+  key: demDirectory,
+  name: sheetLink,
+  publisher: 'Clark County Elections and Clark County Democratic Central Committee',
+  hosts: ['clark.wa.gov', 'docs.google.com'],
+  form: 'csv',
+  notes:
+    'Read the public roster and its full name and office columns through the documented public spreadsheet interface. Require an identical preview, dated heading and exact corroboration in the county list.',
+};
+export function currentClarkLinks(html: string, party: Party = 'Republican') {
   const $ = load(html);
   const links = $('a').toArray();
   const find = (text: string) => links.filter((a) => words($(a).text()) === text);
-  const officers = find(list),
+  const dem = party === 'Democratic';
+  const officers = find(dem ? sheetLink : list),
     official = find(election);
   const a = officers[0],
     b = official[0];
@@ -63,8 +83,13 @@ export function currentClarkLinks(html: string) {
     !b ||
     officers.length !== 1 ||
     official.length !== 1 ||
-    $(a).attr('href') !== roster ||
-    words($(a).parent().prev().text()) !== current
+    $(a).attr('href') !== (dem ? publicSheet : roster) ||
+    (words($(a).parent().prev().text()) !== current &&
+      !(
+        dem &&
+        words($(a).parent().prev().text()) === list &&
+        words($(a).parent().prev().prev().text()) === current
+      ))
   )
     return false;
   const href = $(b).attr('href');
@@ -91,17 +116,18 @@ async function corroboration(bytes: Buffer) {
     sheet.getCell('B1').text !== 'Office Name'
   )
     return null;
-  const matches = new Map<string, string>();
+  const matches = { Democratic: new Map<string, string>(), Republican: new Map<string, string>() };
   for (let i = 2; i <= sheet.rowCount; i++) {
     const row = sheet.getRow(i);
-    const seat = /^Republican Precinct Committee Officer - Precinct ([1-9]\d{2})$/u.exec(
-      row.getCell(2).text,
-    )?.[1];
-    if (!seat) continue;
-    if (matches.has(seat)) return null;
-    matches.set(seat, words(row.getCell(1).text));
+    const [, party, seat] =
+      /^(Democratic|Republican) Precinct Committee Officer - Precinct ([1-9]\d{2})$/u.exec(
+        row.getCell(2).text,
+      ) ?? [];
+    if (!seat || (party !== 'Democratic' && party !== 'Republican')) continue;
+    if (matches[party].has(seat)) return null;
+    matches[party].set(seat, words(row.getCell(1).text));
   }
-  return matches.size === 122 ? matches : null;
+  return matches.Republican.size === 122 && matches.Democratic.size === 94 ? matches : null;
 }
 const pageCount = 18;
 function pageUrl(index: number) {
@@ -157,19 +183,86 @@ export function clarkPage(html: string, index: number): Entry[] | null {
   }
   return rows;
 }
-const quote = (seat: string, name: string) => [heading, 'PCO ' + seat, name].join(' … ');
+// The HTML preview stops at row 100 including the heading. The documented
+// public Sheets query below reads exactly the same two columns to the end.
+function isPublicTitle(title: string) {
+  return [publicTitle + ' - Google Sheets', publicTitle + ' - Google SheetsLoading...'].includes(
+    words(title),
+  );
+}
+export function clarkSheet(html: string, csv: string): Entry[] | null {
+  const $ = load(html);
+  if (!isPublicTitle($('title').text())) return null;
+  const preview = $('table')
+    .first()
+    .find('tr')
+    .toArray()
+    .slice(1)
+    .map((tr) =>
+      $(tr)
+        .find('td')
+        .toArray()
+        .slice(0, 2)
+        .map((td) => words($(td).text())),
+    );
+  let rows: string[][];
+  try {
+    rows = parse(csv, { bom: true, skip_empty_lines: true });
+  } catch {
+    return null;
+  }
+  if (
+    preview.length !== 100 ||
+    rows.length !== 101 ||
+    rows[0]?.join('|') !== 'Ballot Name|Office Name' ||
+    preview.some(
+      (row, i) => row.length !== 2 || row.some((cell, j) => cell !== words(rows[i]?.[j] ?? '')),
+    )
+  )
+    return null;
+  const entries: Entry[] = [];
+  for (const line of rows.slice(1)) {
+    const [name, role] = line;
+    const seat = /^Democratic Precinct Committee Officer - Precinct ([1-9]\d{2})$/u.exec(
+      role ?? '',
+    )?.[1];
+    if (!name || !seat || line.length !== 2) return null;
+    entries.push({ name: words(name), seat, page: publicSheet });
+  }
+  return entries;
+}
+const quote = (seat: string, name: string, dem: boolean) =>
+  dem
+    ? [publicTitle, name, sheetRole + seat].join(' … ')
+    : [heading, 'PCO ' + seat, name].join(' … ');
 export function clarkRoster(
   entries: readonly Entry[],
   matches: ReadonlyMap<string, string>,
   today: string,
+  party: Party = 'Republican',
 ): DirectoryRead {
-  if (entries.length !== 357 || !inClallamTerm(today)) return invalid;
+  const dem = party === 'Democratic';
+  const failed = dem ? demInvalid : invalid;
+  const source = dem ? demDirectory : directory;
+  if (
+    entries.length !== (dem ? 100 : 357) ||
+    !inClallamTerm(today) ||
+    (dem && today >= '2028-01-01')
+  )
+    return failed;
+  const seats = new Set<string>();
   const seen = new Set<string>(),
     repeated = new Set<string>();
   let last = '';
   for (const [i, { seat, page, name }] of entries.entries()) {
-    if (!/^[1-9]\d{2}$/u.test(seat) || seat <= last || page !== pageUrl(Math.floor(i / 20)))
-      return invalid;
+    if (
+      !/^[1-9]\d{2}$/u.test(seat) ||
+      seats.has(seat) ||
+      (!dem && seat <= last) ||
+      page !== (dem ? publicSheet : pageUrl(Math.floor(i / 20)))
+    )
+      return failed;
+    seats.add(seat);
     last = seat;
     const lower = name.toLowerCase();
     if (seen.has(lower)) repeated.add(lower);
@@ -191,14 +284,14 @@ export function clarkRoster(
     }
     keep.push(
       directoryRow({
-        directory,
-        unit: { name: unit, state: 'WA', kind: null, county: 'Clark County' },
-        party: 'Republican',
+        directory: source,
+        unit: { name: unitName(party), state: 'WA', kind: null, county: 'Clark County' },
+        party,
         seat,
         officeTitle: office + seat,
         sourceUrl: page,
         bodyPage: county,
-        quote: quote(seat, name),
+        quote: quote(seat, name, dem),
         readOn: today,
         holder,
       }),
@@ -208,18 +301,22 @@ export function clarkRoster(
   return rows.length
     ? {
         kind: 'ok',
-        directory,
+        directory: source,
         rows,
-        counts: countsOf(rows, pageCount + 2, droppedContact, unread),
+        counts: countsOf(rows, dem ? 4 : pageCount + 2, droppedContact, unread),
         failed: [],
         refused: [],
         unreadLines: [],
       }
-    : invalid;
+    : failed;
 }
 
 export function clarkTitle(name: string, title: string, seat: string | null) {
-  return name === unit && seat && title === office + seat ? name + ' ' + title : null;
+  return (name === unitName('Democratic') || name === unitName('Republican')) &&
+    seat &&
+    title === office + seat
+    ? name + ' ' + title
+    : null;
 }
 const pages = new Set(Array.from({ length: pageCount }, (_, i) => pageUrl(i)));
 export function clarkDistrict(row: DirectoryHolder) {
@@ -228,7 +325,7 @@ export function clarkDistrict(row: DirectoryHolder) {
     seat &&
     /^[1-9]\d{2}$/u.test(seat) &&
     row.office_title === office + seat &&
-    row.quote === quote(seat, name) &&
+    row.quote === quote(seat, name, row.directory === demDirectory) &&
     holderName(name)?.full === name
     ? 'tiger:vtd:53011000' + seat
     : null;
@@ -238,9 +335,14 @@ export function clarkUnit(
   units: readonly Pick<BJurisdiction, 'kind' | 'name' | 'state' | 'source_key'>[],
   today: string,
 ) {
+  const dem = row.directory === demDirectory;
+  const party = dem ? 'Democratic' : 'Republican';
+  const key = 'party:WA:53011:' + party.toLowerCase();
+  const unit = unitName(party);
   if (
-    row.directory !== directory ||
-    !pages.has(row.source_url) ||
+    (dem
+      ? row.source_url !== publicSheet || today >= '2028-01-01'
+      : row.directory !== directory || !pages.has(row.source_url)) ||
     row.body_page !== county ||
     row.unit_kind !== null ||
     row.unit_name !== unit ||
@@ -284,15 +386,53 @@ async function get(ctx: RunContext, url: string) {
   return Buffer.concat(chunks);
 }
 
-export async function readClark(ctx: RunContext): Promise<DirectoryRead> {
-  if (!inClallamTerm(ctx.today)) return invalid;
+async function readCounty(ctx: RunContext) {
   const landing = await get(ctx, county);
   if (!Buffer.isBuffer(landing)) return landing;
-  if (!currentClarkLinks(landing.toString('utf8'))) return invalid;
+  const html = landing.toString('utf8');
+  const republican = currentClarkLinks(html),
+    democratic = currentClarkLinks(html, 'Democratic');
+  if (!republican && !democratic) return invalid;
   const bytes = await get(ctx, book);
   if (!Buffer.isBuffer(bytes)) return bytes;
   const matches = await corroboration(bytes);
   if (!matches) return invalid;
+  return { republican, democratic, matches };
+}
+// One per-run read of the two county documents, even if the host refuses.
+// Keep only the election cross-checks, never the workbook or any contacts.
+const countyReads = new WeakMap<RunContext, ReturnType<typeof readCounty>>();
+function sharedCounty(ctx: RunContext) {
+  let read = countyReads.get(ctx);
+  if (!read) {
+    read = readCounty(ctx);
+    countyReads.set(ctx, read);
+  }
+  return read;
+}
+
+export async function readClarkDemocratic(ctx: RunContext): Promise<DirectoryRead> {
+  if (!inClallamTerm(ctx.today) || ctx.today >= '2028-01-01') return demInvalid;
+  const shared = await sharedCounty(ctx);
+  if ('kind' in shared) return { ...shared, directory: demDirectory };
+  if (!shared.democratic) return demInvalid;
+  const page = await get(ctx, publicSheet);
+  if (!Buffer.isBuffer(page)) return { ...page, directory: demDirectory };
+  const html = page.toString('utf8');
+  if (!isPublicTitle(load(html)('title').text())) return demInvalid;
+  const bytes = await get(ctx, publicDocument + '/gviz/tq?headers=1&range=A:B&tqx=out:csv');
+  if (!Buffer.isBuffer(bytes)) return { ...bytes, directory: demDirectory };
+  const entries = clarkSheet(html, bytes.toString('utf8'));
+  return entries
+    ? clarkRoster(entries, shared.matches.Democratic, ctx.today, 'Democratic')
+    : demInvalid;
+}
+
+export async function readClark(ctx: RunContext): Promise<DirectoryRead> {
+  if (!inClallamTerm(ctx.today)) return invalid;
+  const shared = await sharedCounty(ctx);
+  if ('kind' in shared) return shared;
+  if (!shared.republican) return invalid;
   const entries: Entry[] = [];
   for (let i = 0; i < pageCount; i++) {
     const html = await get(ctx, pageUrl(i));
@@ -301,5 +441,5 @@ export async function readClark(ctx: RunContext): Promise<DirectoryRead> {
     if (!batch) return invalid;
     entries.push(...batch);
   }
-  return clarkRoster(entries, matches, ctx.today);
+  return clarkRoster(entries, shared.matches.Republican, ctx.today);
 }

@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
-import { clarkPage, clarkRoster, currentClarkLinks, readClark } from './wa-clark.ts';
+import {
+  clarkPage,
+  clarkRoster,
+  clarkSheet,
+  clarkUnit,
+  currentClarkLinks,
+  readClark,
+  readClarkDemocratic,
+} from './wa-clark.ts';
 
 const today = '2026-12-20';
 const base = 'https://clarkrepublicans.org/pco-list';
@@ -140,6 +148,71 @@ describe('Clark County public party directory', () => {
     ])
       expect(placeDirectoryRows({ ...input, ...change }).holdings).toHaveLength(0);
   });
+  it('requires the full public sheet including the row beyond its matching preview', () => {
+    const data = [
+      ['Ballot Name', 'Office Name'],
+      ...Array.from({ length: 100 }, (_, i) => [
+        i === 0 ? 'Alex Example' : i === 99 ? 'Casey Sample' : 'Example ' + String(i),
+        'Democratic Precinct Committee Officer - Precinct ' + String(100 + i),
+      ]),
+    ];
+    const csv = data.map((r) => r.join(',')).join('\n');
+    const preview =
+      '<title>Public PCO List 2026 - 2027 - Google Sheets</title><table><tr></tr>' +
+      data
+        .slice(0, 100)
+        .map((r) => '<tr><td>' + r.join('</td><td>') + '</td></tr>')
+        .join('') +
+      '</table>';
+    for (const [html, body] of [
+      [preview.replace('2027', '2025'), csv],
+      [preview, csv.slice(0, csv.lastIndexOf('\n'))],
+      [preview, csv.replace('Alex', 'Another')],
+      [preview, csv.replace('Democratic', 'Republican')],
+      [preview, csv + '\nAnother Example,Democratic Precinct Committee Officer - Precinct 200'],
+    ] as const)
+      expect(clarkSheet(html, body)).toBeNull();
+    const entries = clarkSheet(preview, csv);
+    if (!entries) throw Error('Expected complete sheet');
+    const corroborated = new Map([
+      ['100', 'Alex Example'],
+      ['199', 'Casey Sample'],
+    ]);
+    const result = clarkRoster(entries, corroborated, today, 'Democratic');
+    if (result.kind !== 'ok') throw Error('Expected corroborated roster');
+    expect(result.rows.map((r) => r.seat)).toEqual(['100', '199']);
+    expect(clarkRoster(entries, corroborated, '2028-01-01', 'Democratic').kind).toBe('format');
+    expect(clarkRoster(entries, corroborated, today, 'Republican').kind).toBe('format');
+    expect(
+      clarkRoster(
+        entries.map((r) => (r.seat === '199' ? { ...r, seat: '100' } : r)),
+        corroborated,
+        today,
+        'Democratic',
+      ).kind,
+    ).toBe('format');
+    const row = result.rows[1];
+    const saved = row && directoryHolderOf(row);
+    if (!saved) throw Error('Expected stored member');
+    const unit = {
+      kind: 'party' as const,
+      state: 'WA',
+      name: saved.unit_name,
+      source_key: 'party:WA:53011:democratic',
+    };
+    expect(clarkUnit(saved, [unit], today)).toBe(unit.source_key);
+    expect(
+      clarkUnit(saved, [{ ...unit, source_key: 'party:WA:53011:republican' }], today),
+    ).toBeNull();
+    expect(clarkUnit({ ...saved, source_url: base }, [unit], today)).toBeNull();
+    const demLink =
+      '<p><a href="' +
+      saved.source_url +
+      '">Clark County Democratic Central Committee\'s PCO List</a></p>';
+    const county = listing.replace('</p>\n<a href="/sites', '</p>' + demLink + '<a href="/sites');
+    expect(currentClarkLinks(county, 'Democratic')).toBe(true);
+    expect(currentClarkLinks(county.replace('current', 'historical'), 'Democratic')).toBe(false);
+  });
   it('stops on a refusal without caching contacts or reading the election workbook', async () => {
     const bucket = createMemoryBucket();
     let calls = 0;
@@ -156,6 +229,7 @@ describe('Clark County public party directory', () => {
     };
     const ctx = fixtureContext({ bucket, fetcher, now: new Date(today) });
     expect((await readClark(ctx)).kind).toBe('refused');
+    expect((await readClarkDemocratic(ctx)).kind).toBe('refused');
     expect(calls).toBe(1);
     expect(bucket.keys()).toEqual([]);
   });
