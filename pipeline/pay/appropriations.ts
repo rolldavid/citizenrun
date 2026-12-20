@@ -88,6 +88,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
     { from: '2026-11-03', through: '2028-12-31' },
   ],
+  // N.H. Const. pt. II, art. 15. The two-year term begins on Organization Day.
+  // Require the salary clause, and recheck before the next general election.
+  [
+    'https://gc.nh.gov/orientation/documents/Legislator%20Mileage%20Reimbursement%20Policy.pdf',
+    { from: '2026-12-02', through: '2028-11-06', series: 'nh-legislature' },
+  ],
   // N.D.C.C. § 54-03-20(7)(a). Require grounded monthly compensation,
   // and recheck the amount at the next biennial appropriation boundary.
   [
