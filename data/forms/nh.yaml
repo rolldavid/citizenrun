@@ -19,14 +19,32 @@
   ballot_line: null
   source_url: https://www.sos.nh.gov/elections/running-office
   field_map: null
-# The election page lists the three nomination papers together.
-- id: nh-nomination-papers
+# The 2026 election page links three blank nomination papers (RSA 655:40 to 655:43). None
+# has AcroForm fields, so each is link-only.
+- id: nh-nomination-paper-individual
   kind: petition
-  title: Nomination Papers (Individual, Multi Candidates, Political Organization)
+  title: Nomination Paper, Individual (State General Election)
   office_types: *state_election
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.nh.gov/2026-election-details
+  source_url: https://mm.nh.gov/files/uploads/sos/docs/nomination-paper-individual-2026.pdf
+  field_map: null
+- id: nh-nomination-paper-multi
+  kind: petition
+  title: Nomination Paper, Multi Candidates (State General Election)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://mm.nh.gov/files/uploads/sos/docs/nomination-paper-multi-2026.pdf
+  field_map: null
+# Nominates a political organization itself (RSA 655:40-a), not a candidate.
+- id: nh-nomination-paper-political-organization
+  kind: other
+  title: Nomination Paper, Political Organization (State General Election)
+  office_types: *state_election
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://mm.nh.gov/files/uploads/sos/docs/nomination-paper-political-organization-2026.pdf
   field_map: null
 - id: nh-political-committee-registration
   kind: finance_registration
