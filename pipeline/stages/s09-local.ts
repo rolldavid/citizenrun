@@ -201,6 +201,12 @@ import {
   officialPartyLabel,
   verifiedOfficialParty,
 } from '../sources/state-local-rosters/official-affiliation.ts';
+import {
+  PHILADELPHIA_COMMITTEE,
+  readPhiladelphiaCommittee,
+} from '../sources/state-local-rosters/pa-committee.ts';
+import { philadelphiaSeats } from './local/pa-committee.ts';
+import { philadelphiaReviewActive } from './expand/pa-divisions.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
 import {
@@ -1263,6 +1269,9 @@ export function placeDirectoryRows(input: {
   const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
     ? mississippiSeats(input)
     : null;
+  const divisions = input.rows.some((row) => row.directory === PHILADELPHIA_COMMITTEE.key)
+    ? philadelphiaSeats(input)
+    : null;
   const pa = input.rows.some((row) => row.directory === PA_DCED_OFFICIALS.key)
     ? pennsylvaniaSeats(input)
     : null;
@@ -1320,6 +1329,7 @@ export function placeDirectoryRows(input: {
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
+      divisions?.get(row) ??
       iowa?.get(row) ??
       townships?.get(row) ??
       pa?.get(row) ??
@@ -1330,6 +1340,7 @@ export function placeDirectoryRows(input: {
       (row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory === MS_DIRECTORY.key ||
+        row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ia-') ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
@@ -1472,6 +1483,7 @@ export function placeDirectoryRows(input: {
       titleFor !== undefined ||
       townships?.has(row) === true ||
       pa?.has(row) === true ||
+      divisions?.has(row) === true ||
       ms?.has(row) === true ||
       texasDistricts?.has(row) === true ||
       texasCourts?.has(row) === true;
@@ -1604,7 +1616,7 @@ export function placeDirectoryRows(input: {
         ? cityTerm
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
-    let rosterParty = nyc ? row.roster_party : null;
+    let rosterParty = nyc || divisions?.has(row) ? row.roster_party : null;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -1661,7 +1673,10 @@ export function placeDirectoryRows(input: {
 
 /** A directory row as the stored read keeps it: only the fields matching reads. */
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
-  const party = row.directory === NYC_COUNCIL.key ? row.party : officialPartyLabel(row);
+  const party =
+    row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
+      ? row.party
+      : officialPartyLabel(row);
   const parsed = DirectoryHolderSchema.safeParse({
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
@@ -2563,6 +2578,9 @@ async function runRosters(
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'PA' &&
+          philadelphiaReviewActive(ctx.today, ctx.now) &&
+          stored?.payload.outcomes[PHILADELPHIA_COMMITTEE.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' &&
@@ -2695,7 +2713,12 @@ async function runRosters(
   if (directories.read !== null) {
     // Party jurisdictions belong to expansion. Keep them out of government discovery.
     const directoryUnits =
-      state === 'TX' || state === 'SC' || state === 'OH' || state === 'IL' || state === 'WA'
+      state === 'PA' ||
+      state === 'TX' ||
+      state === 'SC' ||
+      state === 'OH' ||
+      state === 'IL' ||
+      state === 'WA'
         ? [
             ...units,
             ...(
@@ -3028,6 +3051,17 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ]),
   ],
   PA: [
+    [
+      PHILADELPHIA_COMMITTEE.key,
+      (ctx) =>
+        philadelphiaReviewActive(ctx.today, ctx.now)
+          ? readPhiladelphiaCommittee(ctx)
+          : Promise.resolve({
+              kind: 'not_found',
+              directory: PHILADELPHIA_COMMITTEE.key,
+              url: PHILADELPHIA_COMMITTEE.url,
+            }),
+    ],
     [
       PA_DCED_OFFICIALS.key,
       (ctx, browser) =>

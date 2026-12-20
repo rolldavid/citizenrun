@@ -27429,6 +27429,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pa-philadelphia-current-committee
+  kind: crawl_host
+  name: 'Current Committee People'
+  publisher: 'Philadelphia City Commissioners'
+  url: https://vote.phila.gov/resources-data/election-resources/election-resources/committee-people/
+  terms_url: 'https://metadata.phila.gov/#help/help-faqs/what-are-the-terms-of-use/'
+  terms_read_on: 2026-12-20
+  basis: 'The City open data program directs users to OpenDataPhilly, whose elected committee people dataset links these public rosters. The data terms address use and display and disclaim warranties. Extract only public role, party, division and name facts with attribution. Do not reproduce city pages, files or contact data.'
+  licence_spdx: null
+  attribution: 'Philadelphia City Commissioners'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'https://opendataphilly.org/datasets/elected-committee-people/ links the live Committee People page. Require its explicit Current links and the reviewed 2026 editions. Use the original file dates and a weekly listing review. No inference from results.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-dced-local-officials
   kind: crawl_host
   name: 'Local Government Official Information (Municipal Statistics)'
