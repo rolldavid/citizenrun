@@ -53,7 +53,7 @@ export function readBodyPage(page: {
   readonly html: string;
   readonly role: GoverningBodyRole;
   readonly today: string;
-  readonly districtBoard?: string;
+  readonly districtBoard?: { readonly district: string; readonly recent: boolean };
 }): BodyPageRead {
   const text = extractHtmlText(page.html);
   const keys = textKeys(text);
@@ -66,7 +66,7 @@ export function readBodyPage(page: {
     page.url,
     keys,
     page.role === 'members' && page.districtBoard
-      ? { district: page.districtBoard, today: page.today }
+      ? { ...page.districtBoard, today: page.today }
       : undefined,
   );
   for (const [reason, n] of Object.entries(list.skipped)) bump(`member_${reason}`, n);

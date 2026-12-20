@@ -919,11 +919,32 @@ function emptySkips(): Record<MemberSkip, number> {
   return Object.fromEntries(MEMBER_SKIPS.map((skip) => [skip, 0])) as Record<MemberSkip, number>;
 }
 
-type DistrictBoard = { readonly district: string; readonly today: string };
+type DistrictBoard = {
+  readonly district: string;
+  readonly today: string;
+  readonly recent: boolean;
+};
 const BOARD_POSITION =
   /^(?:director|board member|(?:vice[- ])?(?:president|chair(?:man|woman|person)?))(?: (?:&|and) (?:director|secretary|treasurer))?$/i;
 const BOARD_TERM =
   /^(?:(?:term )?(?:expires|ends):? (?:May,? )?20\d{2}|(?:May,? )?20\d{2}\s*[-–—]\s*(?:May,? )?20\d{2})$/i;
+
+// On a current board list, “Term: May 2029” does not tell us whether this
+// date starts or ends a term. Use only the roster observation, and only when
+// the entire group shows two consistent staggered cohorts still in the future.
+function observedBoard(board: DistrictBoard, terms: readonly string[]): boolean {
+  if (!board.recent || terms.length < 3) return false;
+  const year = Number(board.today.slice(0, 4));
+  const labels = new Set<number>();
+  for (const text of terms) {
+    const match = /^(?:may,? )?(20\d{2})$/i.exec(text);
+    if (!match) return false;
+    const label = Number(match[1]);
+    if (label % 2 !== 1 || label <= year || label > year + 4) return false;
+    labels.add(label);
+  }
+  return labels.size === 2;
+}
 
 function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
   const group = streamlineCards($);
@@ -934,6 +955,10 @@ function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
     group.cards.length > 5
   )
     return [];
+  const observed = observedBoard(
+    board,
+    group.cards.map((card) => card.term),
+  );
   const seen = new Set<string>();
   const out: Found[] = [];
   for (const card of group.cards) {
@@ -956,18 +981,19 @@ function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
     if (!key) continue;
     if (seen.has(key)) return [];
     seen.add(key);
-    if (!BOARD_POSITION.test(card.position) || !BOARD_TERM.test(card.term)) continue;
+    if (!BOARD_POSITION.test(card.position) || (!observed && !BOARD_TERM.test(card.term))) continue;
     // Use only explicit expirations or complete ranges. The annual or monthly
     // precision cannot establish service during that turnover year or month.
-    const term = termFromText(card.term.replace(/^ends /i, 'Term ends '));
+    const term = observed ? null : termFromText(card.term.replace(/^ends /i, 'Term ends '));
     const endYear = Number(term?.end?.slice(0, 4));
     if (
-      !term?.end ||
-      term.end <= board.today.slice(0, term.end.length) ||
-      (term.start && term.start >= board.today.slice(0, term.start.length)) ||
-      endYear % 2 !== 1 ||
-      endYear > Number(board.today.slice(0, 4)) + 4 ||
-      (term.start && endYear - Number(term.start.slice(0, 4)) > 4)
+      !observed &&
+      (!term?.end ||
+        term.end <= board.today.slice(0, term.end.length) ||
+        (term.start && term.start >= board.today.slice(0, term.start.length)) ||
+        endYear % 2 !== 1 ||
+        endYear > Number(board.today.slice(0, 4)) + 4 ||
+        (term.start && endYear - Number(term.start.slice(0, 4)) > 4))
     )
       continue;
     const quote = card.name + ' Position: ' + card.position + ' Term: ' + card.term;
@@ -979,7 +1005,7 @@ function districtMembers($: CheerioAPI, board: DistrictBoard): Found[] {
       term,
       memberPage: null,
       quote,
-      termQuote: quote,
+      termQuote: term ? quote : null,
     });
   }
   return out;

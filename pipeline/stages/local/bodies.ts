@@ -494,7 +494,9 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
           ? only.districtBoard
           : undefined;
       const read = readBodyPage({
-        ...(districtBoard ? { districtBoard } : {}),
+        ...(districtBoard
+          ? { districtBoard: { district: districtBoard, recent: age <= 7 * 86400000 } }
+          : {}),
         url: page.url,
         html: stored.html,
         role: page.role,

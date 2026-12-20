@@ -178,6 +178,28 @@ describe('Streamline board profiles', () => {
       expect(read(PAGE.replace(SECOND, other)).map((r) => r.name)).toEqual(['Rin Ash']);
     }
   });
+  it('observes fresh listed directors without turning an ambiguous term label into an end date', () => {
+    const page =
+      INTRO +
+      card('Rin Ash', 'President', 'May 2027') +
+      card('Quill Rivers', 'Director', '2029') +
+      card('Kit Cedar', 'Board Member', 'May 2029') +
+      '</main>';
+    const members = read(page);
+    expect(members).toHaveLength(3);
+    for (const member of members) {
+      expect(member).toMatchObject({
+        term_end: null,
+        since: null,
+        term_quote: null,
+        checked_at: CHECKED,
+      });
+      expect(member.quote).toMatch(/Term: (?:May )?202[79]$/);
+    }
+    expect(read(page, { checkedAt: '2026-12-12T12:00:00.000Z' })).toEqual([]);
+    for (const bad of ['May 2025', '2026', 'May 2028', 'May 2029', '2031', 'Starts 2027', ''])
+      expect(read(page.replace('May 2027', bad))).toEqual([]);
+  });
   it('leaves navigation, hidden content, unlabelled cards and unrelated article headers out of extracted text', () => {
     const unrelated = '<article><header><h3>Unrelated</h3></header><p>Article.</p></article>';
     expect(extractHtmlText(unrelated)).toEqual('Article.');
