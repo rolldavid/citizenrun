@@ -2,9 +2,45 @@ import type { MeasureDetail, RecordVoteRow, RecordVoteRowPage } from '@citizenru
 import { getGetMeasureQueryKey, getGetPersonRecordQueryKey } from '@citizenrun/shared/api';
 import type { ReportTarget } from '@citizenrun/shared/api';
 import { parseLocalMemberVoteKey, parseMemberVoteKey } from '@citizenrun/shared/record';
-import type { InfiniteData, QueryClient } from '@tanstack/react-query';
+import type { InfiniteData, Query, QueryClient } from '@tanstack/react-query';
 
 import { holdQuery } from './hold-query';
+
+// A held vote leaves its member's counts and a held measure leaves every member's
+// counts at once (L-record-recompute, L-record-hold). Only the server can count, so
+// each hold seen for the first time raises a mark: every summary it touches is read
+// again, and a summary read that started under an older mark repeats itself.
+type Ledger = { mark: number; all: number; people: Map<string, number>; seen: Set<string> };
+const ledgers = new WeakMap<QueryClient, Ledger>();
+
+function ledgerOf(client: QueryClient): Ledger {
+  let ledger = ledgers.get(client);
+  if (!ledger) {
+    ledger = { mark: 0, all: 0, people: new Map(), seen: new Set() };
+    ledgers.set(client, ledger);
+  }
+  return ledger;
+}
+
+function holdKey({ targetType, targetKey }: ReportTarget): string {
+  return `${targetType}|${targetKey}`;
+}
+
+/** The mark of the last hold that changes this person's counts (E-REC-01). */
+export function recordHoldMark(client: QueryClient, personId: string): number {
+  const ledger = ledgerOf(client);
+  return Math.max(ledger.all, ledger.people.get(personId) ?? 0);
+}
+
+/** Targets a page shows without a hold: a later hold on them counts as new again. */
+export function forgetRecordHolds(client: QueryClient, targets: readonly ReportTarget[]): void {
+  const { seen } = ledgerOf(client);
+  for (const target of targets) seen.delete(holdKey(target));
+}
+
+function isSummary({ queryKey: [path] }: Query): boolean {
+  return typeof path === 'string' && /^\/v1\/people\/[^/]+\/record$/u.test(path);
+}
 
 /** Reconcile one server response across all offices, groups, topics and measure pages. */
 export function holdRecordVotes(
@@ -26,17 +62,17 @@ export function holdRecordVotes(
     }
   }
 
-  const summaries = new Set<string>();
-  const invalidateSummary = (id: string) => {
-    if (summaries.has(id)) return;
-    summaries.add(id);
-    const summary = { queryKey: getGetPersonRecordQueryKey(id), exact: true };
-    // Only the reporting person's own refresh is known to start after the hold.
-    // Cancel explicitly because cancelRefetch alone reuses a pending first read.
-    if (source === 'read' || id !== personId) void client.cancelQueries(summary);
-    void client.invalidateQueries(summary, { cancelRefetch: false });
-  };
-  if (personId && source === 'report') invalidateSummary(personId);
+  // A report always confirms a new hold. A read counts only the holds it is first to see.
+  const ledger = ledgerOf(client);
+  let everyone = false;
+  const people = new Set<string>();
+  for (const target of targets) {
+    const key = holdKey(target);
+    if (source === 'read' && ledger.seen.has(key)) continue;
+    ledger.seen.add(key);
+    if (target.targetType === 'measure_label') everyone = true;
+    else if (target.targetType === 'member_vote' && personId) people.add(personId);
+  }
   const [prefix] = getGetMeasureQueryKey('');
   for (const query of client.getQueryCache().getAll()) {
     const [kind, path] = query.queryKey;
@@ -120,8 +156,22 @@ export function holdRecordVotes(
         return { ...page, items };
       });
       if (pages.every((page, index) => page === data.pages[index])) return data;
-      invalidateSummary(owner);
+      people.add(owner);
       return { ...data, pages };
     });
   }
+
+  if (!everyone && people.size === 0) return;
+  ledger.mark += 1;
+  if (everyone) ledger.all = ledger.mark;
+  for (const id of people) ledger.people.set(id, ledger.mark);
+  // Active summaries are read again. One already in flight keeps its request and
+  // repeats it on arrival (person-record.ts), so no refresh is cancelled or doubled.
+  const paths = new Set<unknown>([...people].map((id) => getGetPersonRecordQueryKey(id)[0]));
+  void client.invalidateQueries(
+    {
+      predicate: (query) => (everyone ? isSummary(query) : paths.has(query.queryKey[0])),
+    },
+    { cancelRefetch: false },
+  );
 }

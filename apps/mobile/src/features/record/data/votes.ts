@@ -11,7 +11,7 @@ import type { InfiniteData, QueryKey, UseInfiniteQueryResult } from '@tanstack/r
 import { RECORD_VOTES_PAGE_SIZE } from '../view-models/constants';
 
 import { useRecordSharing } from './hold-query';
-import { holdRecordVotes } from './vote-holds';
+import { forgetRecordHolds, holdRecordVotes } from './vote-holds';
 
 type VotePages = InfiniteData<RecordVoteRowPage, string | undefined>;
 
@@ -62,8 +62,12 @@ export function usePersonRecordVotesPages(input: {
           );
           if (!signal.aborted && personId !== null) {
             const targets: ReportTarget[] = [];
+            const open: ReportTarget[] = [];
             for (const row of page.items) {
-              if (!row.underReview) continue;
+              if (!row.underReview) {
+                open.push(...row.reportTargets);
+                continue;
+              }
               // Only a held member vote loses its option. A held measure loses
               // its label target, so identify it by the measure key on the row.
               if (row.option === null) {
@@ -73,6 +77,7 @@ export function usePersonRecordVotesPages(input: {
                 targets.push({ targetType: 'measure_label', targetKey: row.measure.key });
               }
             }
+            forgetRecordHolds(client, open);
             holdRecordVotes(client, personId, targets, 'read');
           }
           return page;

@@ -60,7 +60,7 @@ export function useRecordSection(input: {
   const report = useRecordReportFlow({
     personId,
     refetch: () => {
-      refetchRecord();
+      void refetchRecordQuery({ cancelRefetch: false });
       refetchHistory();
     },
   });

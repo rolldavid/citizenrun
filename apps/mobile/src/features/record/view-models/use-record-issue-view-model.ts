@@ -193,7 +193,7 @@ export function useRecordIssueViewModel(
       }
     },
     refetch: () => {
-      refetchRecord();
+      void refetchRecordQuery({ cancelRefetch: false });
       refetchHistory();
     },
   });

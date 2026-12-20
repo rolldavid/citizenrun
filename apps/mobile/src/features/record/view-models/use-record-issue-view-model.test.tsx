@@ -7,6 +7,7 @@ import type {
 } from '@citizenrun/shared';
 import {
   getGetMeasureQueryKey,
+  getGetPersonRecordQueryKey,
   getListPersonRecordVotesInfiniteQueryKey,
 } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
@@ -39,6 +40,7 @@ import type { RecordIssueReadyData, RecordIssueViewModel } from './record-issue.
 import type { ItemFocus } from './shared.types';
 import { useMeasureViewModel } from './use-measure-view-model';
 import { useRecordIssueViewModel } from './use-record-issue-view-model';
+import { useRecordSection } from './use-record-section';
 import { dayBefore, measureDetail, measureLabel, rollCall, voteRow } from './vote-fixture-builders';
 
 vi.mock('expo-constants', () => ({
@@ -973,7 +975,7 @@ describe('useRecordIssueViewModel', () => {
     },
   );
 
-  function voteSummary(count: number, heldCount: number) {
+  function voteSummary(count: number, heldCount: number, bodies = [body({ body: SENATE })]) {
     const claim = family({
       topic: CLIMATE,
       reverses: { for: count, of: count },
@@ -991,10 +993,163 @@ describe('useRecordIssueViewModel', () => {
       ],
     });
     return record({
-      bodies: [body({ body: SENATE })],
+      bodies,
       topics: [topic({ topic: CLIMATE, listedCount: 4, families: [claim] })],
     });
   }
+
+  function heldVote(targetType: 'member_vote' | 'measure_label', bodyOf = SENATE): RecordVoteRow {
+    return voteRow({
+      topic: CLIMATE,
+      body: bodyOf,
+      option: targetType === 'member_vote' ? null : 'yes',
+      underReview: true,
+      label: null,
+      counted: null,
+    });
+  }
+
+  it.each(['member_vote', 'measure_label'] as const)(
+    'recounts the summary when another office first shows a %s hold',
+    async (targetType) => {
+      const bodies = [body({ body: SENATE }), body({ body: HOUSE })];
+      const held = heldVote(targetType, HOUSE);
+      const others = rows(300, 3);
+      stub.use([
+        { method: 'GET', path: PERSON_PATH, reply: json(200, PERSON) },
+        {
+          method: 'GET',
+          path: RECORD_PATH,
+          reply: (_, index) =>
+            json(200, index === 0 ? voteSummary(4, 0, bodies) : voteSummary(3, 1, bodies)),
+        },
+        {
+          method: 'GET',
+          path: VOTES_PATH,
+          reply: ({ query }) =>
+            json(200, { items: query.bodyKey === HOUSE.key ? [held] : others, nextCursor: null }),
+        },
+      ]);
+      const hook = await renderReady({ body: SENATE.key });
+      const current = () => readyOf(hook.result.current);
+      expect(current().topic.families[0]).toMatchObject({ mCounted: 4, heldCount: 0 });
+      act(() => {
+        current().onSelectBody(HOUSE.key);
+      });
+      await waitFor(() => {
+        expect(current().votes.items).toEqual([held]);
+        expect(hook.client.isFetching()).toBe(0);
+      });
+      await settle();
+      expect(current().topic.families[0]).toMatchObject({ mCounted: 3, heldCount: 1 });
+      // A hold already counted is not read again on the next page.
+      const reads = gets(RECORD_PATH).length;
+      act(() => {
+        current().onSelectBody(SENATE.key);
+      });
+      act(() => {
+        current().onSelectBody(HOUSE.key);
+      });
+      await settle();
+      expect(gets(RECORD_PATH)).toHaveLength(reads);
+    },
+  );
+
+  it.each(['member_vote', 'measure_label'] as const)(
+    'recounts a summary refreshed before a %s hold when the reporter has moved on',
+    async (targetType) => {
+      setSessionPresence('present');
+      const first = voteRow({ topic: CLIMATE });
+      const others = rows(300, 3);
+      let held = false;
+      stub.use([
+        { method: 'GET', path: PERSON_PATH, reply: json(200, PERSON) },
+        {
+          method: 'GET',
+          path: RECORD_PATH,
+          reply: () => json(200, held ? voteSummary(3, 1) : voteSummary(4, 0)),
+        },
+        {
+          method: 'GET',
+          path: VOTES_PATH,
+          reply: json(200, { items: [first, ...others], nextCursor: null }),
+        },
+        ...leeRoutes(json(200, { items: rows(500, 1), nextCursor: null })),
+        { method: 'POST', path: REPORTS_PATH, reply: HELD },
+      ]);
+      const hook = await renderReady();
+      const current = () => readyOf(hook.result.current);
+      // Another reader of the same person's Record section.
+      const reader = renderHookWithClient(() =>
+        useRecordSection({
+          personId: ID,
+          slug: DANA.slug,
+          personName: DANA.name,
+          shown: true,
+          focus: null,
+          isOwner: false,
+        }),
+      );
+      const counts = () => {
+        const section = reader.result.current;
+        if (section?.status !== 'ready') throw new Error('expected the section');
+        return section.data.record.topics[0]?.families[0];
+      };
+      await waitFor(() => {
+        expect(hook.client.isFetching()).toBe(0);
+        expect(counts()).toMatchObject({ mCounted: 4, heldCount: 0 });
+      });
+      const before = gets(RECORD_PATH).length;
+      const target = first.reportTargets.find((item) => item.targetType === targetType);
+      if (!target) throw new Error('missing vote report target');
+      const confirm = delayReport();
+      act(() => {
+        current().section.report.onOpen({ ...target, subject: first.measure.identifier });
+      });
+      act(() => {
+        current().section.report.onSubmit(FORM);
+      });
+      await waitFor(() => {
+        expect(stub.requests.at(-1)?.method).toBe('POST');
+      });
+      // The reader's refresh reaches the server before the hold and answers after it.
+      const answered = delayResponse(
+        (url) => url.pathname === RECORD_PATH && gets(RECORD_PATH).length === before + 1,
+      );
+      const refresh = hook.client.refetchQueries({
+        queryKey: getGetPersonRecordQueryKey(ID),
+        exact: true,
+      });
+      await waitFor(() => {
+        expect(gets(RECORD_PATH)).toHaveLength(before + 1);
+      });
+      held = true;
+      hook.rerender({ slug: LEE.slug, issueId: CLIMATE.issueId });
+      await waitFor(() => {
+        expect(current().person.id).toBe(LEE.id);
+        expect(current().votes.items).toHaveLength(1);
+      });
+      confirm();
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      answered();
+      await refresh;
+      await waitFor(() => {
+        expect(hook.client.isFetching()).toBe(0);
+      });
+      await settle();
+      expect(counts()).toMatchObject({ mCounted: 3, heldCount: 1 });
+      expect(gets(RECORD_PATH)).toHaveLength(before + 2);
+      act(() => {
+        queryClientFake.setOnline(false);
+      });
+      hook.rerender({ slug: DANA.slug, issueId: CLIMATE.issueId });
+      expect(current().topic.families[0]).toMatchObject({ mCounted: 3, heldCount: 1 });
+      reader.unmount();
+    },
+  );
+
   it('restarts a first summary when another member finds a measure hold on a cached vote', async () => {
     const first = voteRow({ topic: CLIMATE });
     const others = rows(300, 3);

@@ -33,7 +33,8 @@ const NO_REASONS: readonly RecordReportReason[] = [];
 
 /**
  * "Report a problem" on any item (E-REC-05). The host passes `refetch`, which refetches its own
- * queries after a hold if the same person is still on screen. The original owner's
+ * queries after a hold if the same person is still on screen; a read already in flight is
+ * kept, not cancelled, since a vote hold has already been marked. The original owner's
  * `onHeld` runs even if the reader has moved on.
  * The cited link is never opened or fetched, and nothing here is logged.
  */
@@ -103,13 +104,16 @@ export function useRecordReportFlow(
         if (answer.ok && answer.created.held) {
           // The submitted item still belongs to its original page if the reader moved on.
           const samePerson = latest.current.origin.personId === personId;
+          // A vote hold changes counts: mark it before any refresh starts, so that
+          // only reads begun earlier repeat (vote-holds.ts).
+          if (target.targetType === 'measure_label' || target.targetType === 'member_vote') {
+            holdRecordVotes(client, personId, [target], 'report');
+          }
           owner?.onHeld?.(target, samePerson);
           if (samePerson) latest.current.refetch();
           // Include the reads just started by this report as well as earlier snapshots.
           if (target.targetType === 'person_quote' && personId) {
             holdRecordQuote(client, personId, target.targetKey);
-          } else if (target.targetType === 'measure_label' || target.targetType === 'member_vote') {
-            holdRecordVotes(client, personId, [target], 'report');
           }
         }
         const next: FlowState = answer.ok
