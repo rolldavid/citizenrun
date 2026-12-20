@@ -28,12 +28,14 @@ import type {
   ErrorEnvelope,
   ListConversationsParams,
   ListMessagesParams,
+  MarkConversationReadBody,
   MessageView,
   MessageViewPage,
   SendMessageBody,
   StartConversationBody,
   StartConversationResponse,
   UnreadMessageCounts,
+  UpdateConversationBody,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -704,6 +706,321 @@ export function useGetConversation<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getUpdateConversationUrl = (id: string) => {
+  return `/v1/conversations/${id}`;
+};
+
+export const updateConversation = async (
+  id: string,
+  updateConversationBody: UpdateConversationBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ConversationView> => {
+  return apiFetch<ConversationView>(getUpdateConversationUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateConversationBody),
+  });
+};
+
+export const getUpdateConversationMutationKey = () => ['updateConversation'] as const;
+
+export const getUpdateConversationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateConversation>>,
+    TError,
+    UpdateConversationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateConversation>>,
+  TError,
+  UpdateConversationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateConversationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateConversation>>,
+    UpdateConversationMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateConversation(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateConversation>>
+>;
+export type UpdateConversationMutationBody = UpdateConversationBody;
+export type UpdateConversationMutationError = ErrorType<ErrorEnvelope>;
+export type UpdateConversationMutationVariables = { id: string; data: UpdateConversationBody };
+
+export const useUpdateConversation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateConversation>>,
+      TError,
+      UpdateConversationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateConversation>>,
+  TError,
+  UpdateConversationMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateConversationMutationOptions(options), queryClient);
+};
+export const getDeleteConversationUrl = (id: string) => {
+  return `/v1/conversations/${id}`;
+};
+
+export const deleteConversation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getDeleteConversationUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteConversationMutationKey = () => ['deleteConversation'] as const;
+
+export const getDeleteConversationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteConversation>>,
+    TError,
+    DeleteConversationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteConversation>>,
+  TError,
+  DeleteConversationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteConversationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteConversation>>,
+    DeleteConversationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteConversation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteConversation>>
+>;
+
+export type DeleteConversationMutationError = ErrorType<ErrorEnvelope>;
+export type DeleteConversationMutationVariables = { id: string };
+
+export const useDeleteConversation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteConversation>>,
+      TError,
+      DeleteConversationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteConversation>>,
+  TError,
+  DeleteConversationMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteConversationMutationOptions(options), queryClient);
+};
+export const getAcceptConversationUrl = (id: string) => {
+  return `/v1/conversations/${id}/accept`;
+};
+
+export const acceptConversation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ConversationView> => {
+  return apiFetch<ConversationView>(getAcceptConversationUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getAcceptConversationMutationKey = () => ['acceptConversation'] as const;
+
+export const getAcceptConversationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptConversation>>,
+    TError,
+    AcceptConversationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof acceptConversation>>,
+  TError,
+  AcceptConversationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAcceptConversationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof acceptConversation>>,
+    AcceptConversationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return acceptConversation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AcceptConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof acceptConversation>>
+>;
+
+export type AcceptConversationMutationError = ErrorType<ErrorEnvelope>;
+export type AcceptConversationMutationVariables = { id: string };
+
+export const useAcceptConversation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof acceptConversation>>,
+      TError,
+      AcceptConversationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof acceptConversation>>,
+  TError,
+  AcceptConversationMutationVariables,
+  TContext
+> => {
+  return useMutation(getAcceptConversationMutationOptions(options), queryClient);
+};
+export const getDeclineConversationUrl = (id: string) => {
+  return `/v1/conversations/${id}/decline`;
+};
+
+export const declineConversation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getDeclineConversationUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDeclineConversationMutationKey = () => ['declineConversation'] as const;
+
+export const getDeclineConversationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof declineConversation>>,
+    TError,
+    DeclineConversationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof declineConversation>>,
+  TError,
+  DeclineConversationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeclineConversationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof declineConversation>>,
+    DeclineConversationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return declineConversation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeclineConversationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof declineConversation>>
+>;
+
+export type DeclineConversationMutationError = ErrorType<ErrorEnvelope>;
+export type DeclineConversationMutationVariables = { id: string };
+
+export const useDeclineConversation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof declineConversation>>,
+      TError,
+      DeclineConversationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof declineConversation>>,
+  TError,
+  DeclineConversationMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeclineConversationMutationOptions(options), queryClient);
+};
 export const getListMessagesUrl = (id: string, params?: ListMessagesParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -1081,6 +1398,87 @@ export const useSendMessage = <TError = ErrorType<ErrorEnvelope>, TContext = unk
 > => {
   return useMutation(getSendMessageMutationOptions(options), queryClient);
 };
+export const getMarkConversationReadUrl = (id: string) => {
+  return `/v1/conversations/${id}/read`;
+};
+
+export const markConversationRead = async (
+  id: string,
+  markConversationReadBody: MarkConversationReadBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getMarkConversationReadUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(markConversationReadBody),
+  });
+};
+
+export const getMarkConversationReadMutationKey = () => ['markConversationRead'] as const;
+
+export const getMarkConversationReadMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markConversationRead>>,
+    TError,
+    MarkConversationReadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markConversationRead>>,
+  TError,
+  MarkConversationReadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMarkConversationReadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markConversationRead>>,
+    MarkConversationReadMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return markConversationRead(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkConversationReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markConversationRead>>
+>;
+export type MarkConversationReadMutationBody = MarkConversationReadBody;
+export type MarkConversationReadMutationError = ErrorType<ErrorEnvelope>;
+export type MarkConversationReadMutationVariables = { id: string; data: MarkConversationReadBody };
+
+export const useMarkConversationRead = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markConversationRead>>,
+      TError,
+      MarkConversationReadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof markConversationRead>>,
+  TError,
+  MarkConversationReadMutationVariables,
+  TContext
+> => {
+  return useMutation(getMarkConversationReadMutationOptions(options), queryClient);
+};
 export const getGetUnreadMessageCountsUrl = () => {
   return `/v1/messages/unread-count`;
 };
@@ -1198,3 +1596,80 @@ export function useGetUnreadMessageCounts<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getRemoveMessageUrl = (id: string) => {
+  return `/v1/messages/${id}`;
+};
+
+export const removeMessage = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemoveMessageUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRemoveMessageMutationKey = () => ['removeMessage'] as const;
+
+export const getRemoveMessageMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeMessage>>,
+    TError,
+    RemoveMessageMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeMessage>>,
+  TError,
+  RemoveMessageMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveMessageMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeMessage>>,
+    RemoveMessageMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return removeMessage(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveMessageMutationResult = NonNullable<Awaited<ReturnType<typeof removeMessage>>>;
+
+export type RemoveMessageMutationError = ErrorType<ErrorEnvelope>;
+export type RemoveMessageMutationVariables = { id: string };
+
+export const useRemoveMessage = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeMessage>>,
+      TError,
+      RemoveMessageMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeMessage>>,
+  TError,
+  RemoveMessageMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveMessageMutationOptions(options), queryClient);
+};

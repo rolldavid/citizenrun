@@ -2171,6 +2171,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listMyBlocks: 'An opaque cursor the server made.',
   listConversations: 'Ids and enum values only.',
   listMessages: 'Ids and enum values only.',
+  markConversationRead: 'An id only.',
   listComments: 'An opaque cursor the server made.',
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',
