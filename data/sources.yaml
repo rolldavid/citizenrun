@@ -33781,3 +33781,21 @@
   notes: 'Require exact office and name agreement between the March 26 print edition and the live county page. Treat as one source and stop before 2027. No contact data or inferred service dates.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-sda-transparency
+  kind: crawl_host
+  name: 'Colorado special district public transparency notices'
+  publisher: 'Special District Association of Colorado, for the filing districts'
+  url: https://www.sdaco.org/find-your-district
+  terms_url: https://www.sdaco.org/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'Districts publish these reports for public inspection under C.R.S. 32-1-809. The public notices and posted privacy policy disclose no restriction on reporting public office facts. Only the dated government facts are used.'
+  licence_spdx: null
+  attribution: 'Individual special district, through the Special District Association of Colorado'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CO
+  notes: 'Public notices only. Require a named active district with one matching elected board, county, notice date, regular election date and board size. Never save contact, tax, payment or meeting details. A page heading or list position is not a seat number. Weekly rotation with per-notice timestamps and incremental checkpoints.'
+  hosts: [www.sdaco.org]
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -186,6 +186,7 @@ export const ROSTER_SOURCES = [
   'directories',
   'il_comptroller',
   'special_districts',
+  'co_notices',
   'charters',
   'elections',
   'site_candidates',

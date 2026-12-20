@@ -364,6 +364,8 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { coloradoNotices } from './local/co-notices.ts';
+import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
@@ -1043,6 +1045,7 @@ export type ElectionInputs = {
  * Legistar and Wikidata only.
  */
 export type LocalRosterDeps = {
+  readonly colorado?: typeof coloradoNotices;
   readonly illinois?: typeof checkIllinois;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
   readonly directories: (
@@ -1084,6 +1087,8 @@ export type ListedHolderRow = z.infer<typeof ListedHolderRowSchema>;
 
 /** A holder a roster names for one office, before the merge (B4). */
 export type RosterHolding = {
+  /** Explicit statement about this member's seat in the cited roster. */
+  readonly seatUpNext?: boolean;
   readonly carried?: true;
   readonly rosterParty?: 'democratic' | 'republican';
   readonly kind: RosterKind;
@@ -2073,6 +2078,13 @@ export function withoutContactData(holding: RosterHolding): RosterHolding | null
   if (names.some((value) => value !== null && looksPersonal(value))) return null;
   const proof = contactFreeProof(holding.proof, holding.name);
   if (proof === null) return null;
+  // The person citation also carries the exact ballot statement. Field metadata
+  // does not admit a separate key for this flag. Never keep a trimmed citation.
+  if (
+    holding.seatUpNext !== undefined &&
+    (proof !== holding.proof || !proof.quote || !proof.source_url)
+  )
+    return null;
   const sinceProof =
     holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
   const termEndProof =
@@ -2250,7 +2262,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         since: holding.since,
         until: null,
         term_end: holding.termEnd,
-        seat_up_next: null,
+        seat_up_next: holding.seatUpNext ?? null,
         term_limited: null,
         not_running: null,
         cash_on_hand_cents: null,
@@ -3194,6 +3206,28 @@ async function runRosters(
     }
   }
 
+  if (state === 'CO' && deps.colorado) {
+    const notices = await deps.colorado(
+      ctx,
+      {
+        units,
+        refs: input.refs,
+        offices: input.officeRows,
+        blocked: new Set([
+          ...duplicateKeys,
+          ...input.vacancies.map((v) => v.office_key),
+          ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+          ...holdings.map((h) => h.officeKey),
+        ]),
+      },
+      dryRun,
+    );
+    add('co_notices_', notices.counts);
+    appendAll(holdings, notices.holdings);
+    if (notices.counts.checked > 0)
+      record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
+  }
+
   if (state === 'MD' && directories.read) {
     const schools = marylandSchoolHoldings({
       read: directories.read,
@@ -3507,6 +3541,7 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
 
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
+  colorado: coloradoNotices,
   illinois: checkIllinois,
   async judges(ctx, state) {
     const states = new Set([state]);
