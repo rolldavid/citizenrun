@@ -123,6 +123,8 @@ import {
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
+import { mississippiSeats } from './local/mississippi.ts';
+import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats } from './local/iowa.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
@@ -1241,6 +1243,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
+    ? mississippiSeats(input)
+    : null;
   const pa = input.rows.some((row) => row.directory === PA_DCED_OFFICIALS.key)
     ? pennsylvaniaSeats(input)
     : null;
@@ -1297,9 +1302,10 @@ export function placeDirectoryRows(input: {
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
-    const countySeat = iowa?.get(row) ?? townships?.get(row) ?? pa?.get(row);
+    const countySeat = iowa?.get(row) ?? townships?.get(row) ?? pa?.get(row) ?? ms?.get(row);
     if (
-      (row.directory === PA_DCED_OFFICIALS.key ||
+      (row.directory === MS_DIRECTORY.key ||
+        row.directory === PA_DCED_OFFICIALS.key ||
         row.directory.startsWith('ia-') ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
@@ -1437,7 +1443,11 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const titleFor = exactTitles.get(row.directory);
-    const exact = titleFor !== undefined || townships?.has(row) === true || pa?.has(row) === true;
+    const exact =
+      titleFor !== undefined ||
+      townships?.has(row) === true ||
+      pa?.has(row) === true ||
+      ms?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
     // or city council seat, nor may the board's facts transfer to that body.
@@ -2515,6 +2525,9 @@ async function runRosters(
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
           stored.payload.outcomes[CLALLAM_PCOS.key] === undefined) ||
+        (state === 'MS' &&
+          msCurrent(ctx.today) &&
+          stored?.payload.outcomes[MS_DIRECTORY.key] === undefined) ||
         (state === 'SD' &&
           inSouthDakotaManualPeriod(ctx.today) &&
           stored?.payload.outcomes[SD_MANUAL.key] === undefined) ||
@@ -2953,6 +2966,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...mnTownships.map((s): DirectoryReader => [s.key, (ctx) => readTownships(ctx, s)]),
   ],
   MO: [[MO_MANUAL.key, readMissouriManual]],
+  MS: [[MS_DIRECTORY.key, readMississippi]],
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],

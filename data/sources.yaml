@@ -29277,6 +29277,26 @@
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   fetch_class: crawl
 
+- id: ms-sos-county-officials
+  kind: crawl_host
+  name: '2026 Mississippi State and County Directory, County Elected Officials'
+  publisher: 'Mississippi Secretary of State'
+  url: https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf
+  terms_url: https://www.sos.ms.gov/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'The Secretary of State provides this directory for public use, requires lawful use and disclaims accuracy and updates. Cite only the office facts in the dated public register.'
+  licence_spdx: null
+  attribution: 'Mississippi Secretary of State'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MS
+  notes: 'Review applies only to this directory. Keep the host browser rule. Read only names and explicit office labels under the county headings. Withhold combined offices, incomplete districts and ambiguous seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-20
+
 - id: sd-sos-county-officials
   kind: crawl_host
   name: '2025 South Dakota Legislative Manual, County Officials'
