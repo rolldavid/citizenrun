@@ -1,0 +1,267 @@
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  caCounties,
+  caCountyFact,
+  caCountySources,
+  parseCaCounty,
+  readCaCounty,
+  type CaCountySource,
+} from './ca-county.ts';
+
+const [sheriff, assessor] = caCountySources;
+const today = '2026-12-20',
+  checkedAt = today + 'T11:00:00.000Z';
+const lastModified = 'Tue, 01 Sep 2026 23:17:04 GMT';
+const article = '2026-10-30T17:06:26+00:00';
+const name = 'Taylor Sample';
+function cards() {
+  const map = Object.fromEntries(
+    caCounties
+      .slice(0, 57)
+      .map((county, i) => [
+        String(i + 1),
+        { county, name: i === 0 ? name : 'Vacant Position', position: 'Sheriff', phone: 'Private' },
+      ]),
+  );
+  return (
+    '<meta property="article:modified_time" content="' +
+    article +
+    '"><script>\nconst sheriffData = ' +
+    JSON.stringify(map) +
+    ';\n</script>' +
+    Object.entries(map)
+      .map(
+        ([id, entry]) =>
+          '<div class="sheriff-card" data-id="' +
+          id +
+          '"><div class="info-sheriff"><h3>' +
+          entry.name +
+          '</h3><p class="info-position"><span>' +
+          entry.position +
+          '</span></p><p>contact@example.org</p></div></div>',
+      )
+      .join('')
+  );
+}
+function contacts() {
+  const headings = [
+    'County',
+    'Assessor',
+    'Auditor-Controller',
+    'Clerk of the Board',
+    'Tax Collector',
+    'Board Member',
+  ];
+  return (
+    '<h1>Listing of County Assessors, Auditors and Auditor-Controllers, Clerks of the Board, and Tax Collectors</h1><table><tr>' +
+    headings.map((s) => '<th>' + s + '</th>').join('') +
+    '</tr>' +
+    caCounties
+      .map(
+        (county, i) =>
+          '<tr><td>' +
+          String(i + 1) +
+          '. ' +
+          county +
+          '</td><td><a href="https://example.org/">' +
+          (i === 0 ? name : 'Vacant Position') +
+          '</a><br>555-0101</td><td>Private Contact</td><td>Different Sample</td><td>Someone Else</td><td>contact@example.org</td></tr>',
+      )
+      .join('') +
+    '</table>'
+  );
+}
+function fixture(s: CaCountySource) {
+  const u = jurisdiction('census:123083', {
+    state: 'CA',
+    kind: 'county',
+    name: 'Alameda County',
+    census_active: true,
+  });
+  const o = office('ca-sample', {
+    title: u.name + ' ' + s.title,
+    jurisdiction_key: u.source_key,
+    district_key: 'tiger:county:06001',
+    office_type_id: s.type,
+    seats: 1,
+    partisan: false,
+  });
+  const ref = officeRef(o.slug, {
+    county_geoid: '06001',
+    jurisdiction_key: u.source_key,
+    jurisdiction_kind: 'county',
+    office_type_id: s.type,
+    template_key: s.template,
+    district_key: o.district_key,
+    seats: 1,
+  });
+  const data = parseCaCounty(s, s === sheriff ? cards() : contacts(), lastModified, today);
+  if (data.kind !== 'ok' || data.rows.length !== 1 || !data.rows[0])
+    throw Error('Fixture not parsed');
+  const r = directoryHolderOf(data.rows[0]);
+  if (!r) throw Error('Fixture not stored');
+  const input = {
+    today,
+    checkedAt,
+    rows: [r],
+    records: new Map([[o.slug, o]]),
+    offices: [bodyOfficeOf(o)],
+    refs: [ref],
+    units: [u],
+    outcomes: { [s.key]: 'ok' } as const,
+  };
+  return { input, r, u, o, ref };
+}
+
+describe('California single county offices', () => {
+  it('joins the exact office to a dated public page without inheriting dates, party or contacts', () => {
+    for (const s of caCountySources) {
+      const { input, r } = fixture(s);
+      const data = placeDirectoryRows(input);
+      expect(data.holdings).toHaveLength(1);
+      expect(data.holdings[0]).toMatchObject({
+        name,
+        officeKey: 'ca-sample',
+        since: null,
+        termEnd: null,
+        proof: { source_url: s.url, checked_at: checkedAt, quote: r.quote },
+      });
+      expect(data.holdings[0]?.rosterParty).toBeUndefined();
+      expect(r.as_of).toBe(s.earliest);
+      expect(JSON.stringify([r, data])).not.toMatch(/Private|Different|Someone|@example|555-0101/);
+    }
+  });
+  it('requires unique county and card IDs and exact name and position agreement with the map', () => {
+    const html = cards();
+    for (const [from, to] of [
+      ['"county":"Alameda"', '"county":"Amador"'],
+      ['data-id="1"', 'data-id="2"'],
+      ['"county":"Alameda"', '"county":"Amador","county":"Alameda"'],
+      ['data-id="1"', 'data-id="999"'],
+      ['<h3>Taylor Sample', '<h3>Another Sample'],
+      ['<span>Sheriff', '<span>Deputy Sheriff'],
+      ['const sheriffData = ', 'const sheriffData = someFunction() + '],
+      [article, '2025-10-30T17:06:26+00:00'],
+      [article, '2026-12-30T17:06:26+00:00'],
+    ] as const)
+      expect(parseCaCounty(sheriff, html.replace(from, to), lastModified, today).kind).toBe(
+        'format',
+      );
+  });
+  it('withholds footnoted, reshaped, stale or duplicate assessor entries', () => {
+    const html = contacts();
+    for (const [from, to] of [
+      ['1. Alameda', '1. Amador'],
+      ['1. Alameda', '2. Alameda'],
+      ['<th>Assessor', '<th>Clerk'],
+      ['</a><br>', '</a><a href="#note3">1</a><br>'],
+      ['</a><br>', '</a> (Acting)<br>'],
+      ['Taylor Sample', 'Unknown Officer'],
+    ] as const)
+      expect(parseCaCounty(assessor, html.replace(from, to), lastModified, today).kind).toBe(
+        'format',
+      );
+    expect(
+      parseCaCounty(
+        assessor,
+        html.replace(
+          '3. Amador</td><td><a href="https://example.org/">Vacant Position',
+          '3. Amador</td><td><a href="https://example.org/">Taylor Sample',
+        ),
+        lastModified,
+        today,
+      ).kind,
+    ).toBe('format');
+    for (const modified of [
+      null,
+      '',
+      'Wed, 09 Dec 2020 19:40:10 GMT',
+      'Mon, 21 Dec 2026 19:40:10 GMT',
+    ])
+      expect(parseCaCounty(assessor, html, modified, today).kind).toBe('format');
+  });
+  it('rejects ambiguous or changed evidence when reusing stored rows', () => {
+    for (const s of caCountySources) {
+      const { input, r, u, o, ref } = fixture(s);
+      for (const override of [
+        { rows: [r, r] },
+        { units: [u, u] },
+        { units: [{ ...u, state: 'GA' }] },
+        { refs: [ref, ref] },
+        { outcomes: { [s.key]: 'refused' } as const },
+        { checkedAt: '2026-12-19T11:00:00.000Z' },
+        { today: '2026-12-28' },
+        ...[
+          { term_start: '2023-01-01' },
+          { office_title: 'Treasurer' },
+          { as_of: '2026-12-19' },
+          { name: 'Other Example' },
+          { source_url: 'https://example.org/' },
+          { roster_party: 'democratic' as const },
+        ].map((p) => ({ rows: [{ ...r, ...p }] })),
+        ...[
+          { template_key: 'county-tax-collector' },
+          { county_geoid: '06003' },
+          { seats: 2 },
+          { district_key: 'tiger:county:06003' },
+          { office_type_id: 'county-clerk' },
+        ].map((p) => ({ refs: [{ ...ref, ...p }] })),
+        { records: new Map([[o.slug, { ...o, title: 'Alameda County Clerk' }]]) },
+      ])
+        expect(placeDirectoryRows({ ...input, ...override }).holdings).toEqual([]);
+      expect(caCountyFact(s, r.quote.split(' … '), s.stop)).toBeNull();
+    }
+    expect(caCountyFact(sheriff, [article, 'El Dorado', 'Sheriff', name], today)).toBeNull();
+    expect(
+      caCountyFact(assessor, [lastModified, '38. San Francisco', 'Assessor', name], today),
+    ).toBeNull();
+  });
+  it('reads each registered page transiently and stops at the date of review', async () => {
+    const sources = await loadSources(),
+      bucket = createMemoryBucket(),
+      calls: string[] = [];
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        calls.push(req.url);
+        expect(req.transientStream).toBe(true);
+        expect(req.followRedirect?.('https://example.org')).toBe(false);
+        const bytes = Buffer.from(req.url === sheriff.url ? cards() : contacts());
+        await consume(Readable.from([bytes]), {
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified,
+          contentRange: null,
+          contentLength: bytes.length,
+        });
+        return {
+          kind: 'streamed',
+          bytes: bytes.length,
+          finalUrl: req.url,
+          status: 200,
+          aborted: false,
+        };
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+    for (const s of caCountySources) {
+      expect(sources.find((e) => e.id === s.key)).toMatchObject({
+        state: 'CA',
+        url: s.url,
+        cadence: 'weekly',
+      });
+      expect((await readCaCounty(ctx, s)).kind).toBe('ok');
+      expect((await readCaCounty({ ...ctx, today: s.stop }, s)).kind).toBe('not_found');
+    }
+    expect(calls).toEqual([sheriff.url, assessor.url]);
+  });
+});

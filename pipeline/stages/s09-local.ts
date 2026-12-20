@@ -191,7 +191,12 @@ import {
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
 import { GA_CLERKS, readGaClerks, gaClerkParty } from '../sources/state-local-rosters/ga-clerks.ts';
-import { georgiaSeats } from './local/georgia.ts';
+import { singleCountySeats, singleCountySource } from './local/single-county.ts';
+import {
+  caCountySources,
+  readCaCounty,
+  caCountyPeriod,
+} from '../sources/state-local-rosters/ca-county.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
@@ -1378,10 +1383,8 @@ export function placeDirectoryRows(input: {
   const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
     ? kentuckySeats(input)
     : null;
-  const georgia = input.rows.some(
-    (row) => row.directory === GA_SHERIFFS.key || row.directory === GA_CLERKS.key,
-  )
-    ? georgiaSeats(input)
+  const singleCounty = input.rows.some((row) => singleCountySource(row.directory))
+    ? singleCountySeats(input)
     : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
@@ -1424,8 +1427,7 @@ export function placeDirectoryRows(input: {
         isMta(row.directory) ||
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
@@ -1463,7 +1465,7 @@ export function placeDirectoryRows(input: {
     const countySeat =
       divisions?.get(row) ??
       kentucky?.get(row) ??
-      georgia?.get(row) ??
+      singleCounty?.get(row) ??
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
@@ -1485,8 +1487,7 @@ export function placeDirectoryRows(input: {
         row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
-        row.directory === GA_SHERIFFS.key ||
-        row.directory === GA_CLERKS.key ||
+        singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
@@ -1640,7 +1641,7 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
-      georgia?.has(row) === true ||
+      singleCounty?.has(row) === true ||
       arkansas?.has(row) === true ||
       njMayors?.has(row) === true ||
       directSites?.has(row) === true ||
@@ -1790,7 +1791,7 @@ export function placeDirectoryRows(input: {
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
-    const clerkParty = georgia?.get(row)?.party;
+    const clerkParty = singleCounty?.get(row)?.party;
     if (status === 'ok' && clerkParty) rosterParty = clerkParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
@@ -2775,6 +2776,10 @@ async function runRosters(
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'CA' &&
+          caCountySources.some(
+            (s) => caCountyPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'GA' &&
           gaCurrent(ctx.today) &&
           (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
@@ -3298,7 +3303,10 @@ type DirectoryReader = readonly [
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
-  CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  CA: [
+    [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
+    ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
+  ],
   DC: [[DC_ANC.key, readAncDirectory]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],

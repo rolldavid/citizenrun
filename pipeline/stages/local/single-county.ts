@@ -5,10 +5,42 @@ import {
   gaSheriff,
 } from '../../sources/state-local-rosters/ga-sheriffs.ts';
 import { GA_CLERKS, gaClerk, gaClerkParty } from '../../sources/state-local-rosters/ga-clerks.ts';
+import {
+  caCountySources,
+  caCountyFact,
+  caCountyPeriod,
+} from '../../sources/state-local-rosters/ca-county.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-export function georgiaSeats(input: {
+// Single-seat county offices where the public directory states the current
+// holder but gives no personal service dates. Rebuild each observation from
+// its source-specific quote before joining on county name, GEOID and office.
+const rules = [
+  {
+    key: GA_SHERIFFS.key,
+    template: 'sheriff',
+    type: 'sheriff',
+    period: gaCurrent,
+    fact: gaSheriff,
+  },
+  {
+    key: GA_CLERKS.key,
+    template: 'clerk-of-superior-court',
+    type: 'county-row-other',
+    period: gaCurrent,
+    fact: gaClerk,
+  },
+  ...caCountySources.map((s) => ({
+    ...s,
+    period: (day: string) => caCountyPeriod(s, day),
+    fact: (parts: readonly string[], day: string) => caCountyFact(s, parts, day),
+  })),
+];
+const known = new Map(rules.map((s) => [s.key, s]));
+export const singleCountySource = (key: string) => known.has(key);
+
+export function singleCountySeats(input: {
   readonly today: string;
   readonly rows: readonly DirectoryHolder[];
   readonly units: readonly BJurisdiction[];
@@ -22,11 +54,12 @@ export function georgiaSeats(input: {
     DirectoryHolder,
     { unit: string; slug: string; party?: 'democratic' | 'republican' }
   >();
-  if (!input.refs || !input.records || !gaCurrent(input.today)) return result;
+  if (!input.refs || !input.records) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
-    if (unit.state === 'GA' && unit.kind === 'county' && unit.census_active === true)
-      units.set(unit.name, units.has(unit.name) ? null : unit.source_key);
+    if (unit.kind !== 'county' || unit.census_active !== true) continue;
+    const key = unit.state + '|' + unit.name;
+    units.set(key, units.has(key) ? null : unit.source_key);
   }
   const refs = new Map<string, OfficeRefRow | null>();
   for (const ref of input.refs) {
@@ -36,14 +69,15 @@ export function georgiaSeats(input: {
   }
   const unique = new Map<string, DirectoryHolder | null>();
   for (const r of input.rows) {
-    if (r.directory !== GA_SHERIFFS.key && r.directory !== GA_CLERKS.key) continue;
+    if (!singleCountySource(r.directory)) continue;
     const id = r.directory + '|' + r.unit_name;
     unique.set(id, unique.has(id) ? null : r);
   }
   for (const row of unique.values()) {
     if (!row?.name || !row.office_title) continue;
-    const clerk = row.directory === GA_CLERKS.key;
-    const fact = (clerk ? gaClerk : gaSheriff)(row.quote.split(' … '), row.read_on);
+    const rule = known.get(row.directory);
+    if (!rule || !rule.period(input.today)) continue;
+    const fact = rule.fact(row.quote.split(' … '), row.read_on);
     if (
       !fact ||
       row.unit_kind !== 'county' ||
@@ -64,7 +98,7 @@ export function georgiaSeats(input: {
       row.term_end !== null ||
       row.saved_at !== undefined ||
       row.seat !== null ||
-      !gaCurrent(row.read_on) ||
+      !rule.period(row.read_on) ||
       row.read_on > input.today ||
       !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
     )
@@ -78,14 +112,14 @@ export function georgiaSeats(input: {
       h.suffix !== row.suffix
     )
       continue;
-    const unit = units.get(fact.row.unit.name);
+    const unit = units.get(fact.row.unit.state + '|' + fact.row.unit.name);
     if (!unit) continue;
-    const ref = refs.get(unit + (clerk ? '|clerk-of-superior-court' : '|sheriff'));
+    const ref = refs.get(unit + '|' + rule.template);
     const boundary = 'tiger:county:' + fact.fips;
     if (
       !ref ||
       ref.origin !== 's04-expand' ||
-      ref.office_type_id !== (clerk ? 'county-row-other' : 'sheriff') ||
+      ref.office_type_id !== rule.type ||
       ref.county_geoid !== fact.fips ||
       ref.district_key !== boundary ||
       ref.seats !== 1
@@ -98,7 +132,8 @@ export function georgiaSeats(input: {
       office.title === fact.row.unit.name + ' ' + row.office_title &&
       office.district_key === boundary
     ) {
-      const party = office.partisan === true && clerk ? row.roster_party : null;
+      const party =
+        office.partisan === true && row.directory === GA_CLERKS.key ? row.roster_party : null;
       result.set(row, { unit, slug: ref.slug, ...(party ? { party } : {}) });
     }
   }

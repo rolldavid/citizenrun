@@ -28253,6 +28253,40 @@
   hosts: [municodemeetings.com, meetings.municode.com]
   forbidden: true
 
+- id: ca-cssa-sheriffs
+  kind: crawl_host
+  name: 'California Sheriffs Directory'
+  publisher: 'California State Sheriffs’ Association'
+  url: https://www.calsheriffs.org/sheriffs-directory/
+  terms_url: https://www.calsheriffs.org/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts from the statewide association. No restriction on reading these facts found on the directory or in its privacy policy.'
+  licence_spdx: null
+  attribution: 'California State Sheriffs’ Association'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'The county map and visible cards are one source. Use exact ID and name agreement on the dated page. No office address, contact information, photo, or term inference. Hold counties with unresolved transitions.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ca-boe-assessors
+  kind: crawl_host
+  name: 'County Contacts, Assessors'
+  publisher: 'California State Board of Equalization'
+  url: https://www.boe.ca.gov/proptaxes/countycontacts.htm
+  terms_url: https://www.boe.ca.gov/info/conditofuse.htm
+  terms_read_on: 2026-12-20
+  basis: 'The Board describes its website information as generally public domain. Only current office and name facts from the Board’s county table.'
+  licence_spdx: null
+  attribution: 'California State Board of Equalization'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CA
+  notes: 'Observe only the dated Assessor column. Exclude combined titles marked by footnotes. Do not retain contacts or infer term dates. Stop before the January 2027 transition.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ca-roster
   kind: crawl_host
   name: 'California Roster'
