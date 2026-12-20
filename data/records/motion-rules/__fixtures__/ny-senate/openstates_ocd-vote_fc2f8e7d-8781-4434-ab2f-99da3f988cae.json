@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-13 01:42:45.083186+00",
+      "2026-03-13 01:42:45.083213+00",
+      "{}",
+      "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2026-03-12",
+      "pass",
+      "ocd-bill/9276acac-c8b8-4ecb-a1fa-2ccadd0969a2",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6b7eab47-7b47-4e3b-bc82-9b8bd9ba062e",
+        "yes",
+        "38",
+        "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae"
+      ],
+      [
+        "502587ec-427b-4972-b350-fd7dfa1f4ced",
+        "no",
+        "22",
+        "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae"
+      ],
+      [
+        "67a37703-e91b-462e-aa9e-0a3100472809",
+        "excused",
+        "3",
+        "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae"
+      ],
+      [
+        "7c6ea0e0-e563-4f64-ac1a-e96236d8d980",
+        "absent",
+        "0",
+        "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae"
+      ],
+      [
+        "bc8e2e18-3485-45d1-9871-58244397dfdb",
+        "other",
+        "0",
+        "ocd-vote/fc2f8e7d-8781-4434-ab2f-99da3f988cae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-10 15:11:42.121867+00",
+      "2026-11-26 12:35:07.600824+00",
+      "{}",
+      "ocd-bill/9276acac-c8b8-4ecb-a1fa-2ccadd0969a2",
+      "R 1722",
+      "Senate budget resolution in response to the 2026-2027 Executive Budget submission",
+      "{resolution}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2026-03-09",
+      "2026-03-12",
+      "ADOPTED",
+      "2026-03-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "33e2f6cc-21e7-4069-9381-79cdf4570a90",
+        "R1722",
+        "",
+        "ocd-bill/9276acac-c8b8-4ecb-a1fa-2ccadd0969a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

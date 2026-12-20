@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-23 09:51:36.967406+00",
+      "2026-11-01 03:15:31.825913+00",
+      "{}",
+      "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f",
+      "",
+      "MOTION:SLATER; To discharge committee",
+      "{passage}",
+      "2026-04-21T00:00:00-04:00",
+      "fail",
+      "ocd-bill/e56dd857-988f-4f0d-9619-9af224ce2b19",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "0",
+      "https://nyassembly.gov/leg/?bn=A02017&term=2025&Floor%26nbspVotes=Y&default_fld=&leg_video=MOTION:SLATER; To discharge committee04/21/2026"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "548d08ff-fa14-4422-b926-017c1cfcbb52",
+        "yes",
+        "47",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ],
+      [
+        "8edcd138-3563-4c02-8965-898773bef6d4",
+        "no",
+        "91",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ],
+      [
+        "1ca3d004-b565-4a95-b73a-1eb9889aceb2",
+        "absent",
+        "0",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ],
+      [
+        "ca0e4f5e-79fb-4711-8ec8-01d769c896bd",
+        "excused",
+        "12",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ],
+      [
+        "48763ff0-dc74-4e35-ace5-05e2e35d634d",
+        "not voting",
+        "0",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ],
+      [
+        "4eb2431b-adcb-4812-9f92-3f050d8130fe",
+        "other",
+        "0",
+        "ocd-vote/b795f249-686f-405d-9e13-f8a364532d7f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 22:40:45.479542+00",
+      "2026-11-26 12:52:01.572799+00",
+      "{}",
+      "ocd-bill/e56dd857-988f-4f0d-9619-9af224ce2b19",
+      "A 2017",
+      "Includes retirement plans in the exemption for pensions and annuities for certain persons and increases such exemption",
+      "{bill}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2025-01-14",
+      "2026-06-04",
+      "HELD FOR CONSIDERATION IN WAYS AND MEANS",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "70c241b3-ad76-49f6-bb65-489a5886e4ae",
+        "A2017",
+        "",
+        "ocd-bill/e56dd857-988f-4f0d-9619-9af224ce2b19",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

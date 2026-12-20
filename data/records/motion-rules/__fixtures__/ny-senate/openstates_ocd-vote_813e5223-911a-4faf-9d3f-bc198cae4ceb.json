@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-26 04:36:08.98226+00",
+      "2026-02-26 04:36:08.982284+00",
+      "{}",
+      "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2026-02-25",
+      "pass",
+      "ocd-bill/d53bc7b3-382f-4522-963b-3a712c23d804",
+      null,
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ea8b9ffa-e080-457b-956e-722db0b24bc0",
+        "yes",
+        "40",
+        "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb"
+      ],
+      [
+        "9615a958-74e8-44a9-bf7e-e0cc697bf910",
+        "no",
+        "18",
+        "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb"
+      ],
+      [
+        "d526fc92-81b4-44ca-ada9-3f646f9f346e",
+        "excused",
+        "5",
+        "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb"
+      ],
+      [
+        "4fa496e0-a553-4804-b507-60891dc7bc4f",
+        "absent",
+        "0",
+        "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb"
+      ],
+      [
+        "cd557461-7ade-4030-a6d7-20c8521844d3",
+        "other",
+        "0",
+        "ocd-vote/813e5223-911a-4faf-9d3f-bc198cae4ceb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-24 22:06:37.008464+00",
+      "2026-03-18 11:26:31.995267+00",
+      "{}",
+      "ocd-bill/d53bc7b3-382f-4522-963b-3a712c23d804",
+      "C 978",
+      "Provides for the election of two Regents of the University of the State of New York",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/26bb6306-85f0-4d10-bff7-d1cd5bdc0865",
+      "b09ce969-742a-4cf8-9d21-e88914ab8a12",
+      "2026-02-24",
+      "2026-02-25",
+      "RETURNED TO ASSEMBLY",
+      "2026-02-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "116092fa-3db4-4ad5-9dd7-4d5998513a4d",
+        "C978",
+        "",
+        "ocd-bill/d53bc7b3-382f-4522-963b-3a712c23d804",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

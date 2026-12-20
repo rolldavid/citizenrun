@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 03:47:20.58906+00",
+      "2024-03-19 01:40:17.478308+00",
+      "{}",
+      "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06",
+      "",
+      "Floor Vote",
+      "{passage}",
+      "2023-06-01",
+      "pass",
+      "ocd-bill/5c443b12-63bd-4af9-ad02-4c48296420f6",
+      null,
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "028b5db3-4570-4ed8-a68a-9bb2860ab167",
+        "yes",
+        "47",
+        "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06"
+      ],
+      [
+        "ebabc562-e877-48c7-be19-da44da7dcbad",
+        "no",
+        "11",
+        "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06"
+      ],
+      [
+        "5ba3076b-1e5b-432b-8185-e144534a1851",
+        "excused",
+        "5",
+        "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06"
+      ],
+      [
+        "ee730fec-576f-406f-a664-8bd989d151bd",
+        "absent",
+        "0",
+        "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06"
+      ],
+      [
+        "ca609d62-b276-488e-988b-fe6b08acbcae",
+        "other",
+        "0",
+        "ocd-vote/0575393c-3ee4-4dd3-812c-9c1ac072df06"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 19:34:41.147259+00",
+      "2024-05-24 00:44:07.525158+00",
+      "{}",
+      "ocd-bill/5c443b12-63bd-4af9-ad02-4c48296420f6",
+      "S 1110",
+      "Requires an X gender marker to be included in certain documents utilized by state agencies, public authorities and municipalities",
+      "{bill}",
+      "{}",
+      "ocd-organization/8291a233-623d-40e8-882d-21ec2d382c87",
+      "71c1bb8a-6c23-4c37-baa3-9e0e8c8b76ef",
+      "2023-01-10",
+      "2024-05-20",
+      "REFERRED TO GOVERNMENTAL OPERATIONS",
+      "2024-05-20",
+      "[{\"url\": \"https://www.nysenate.gov/legislation/laws/EXC/\", \"expires\": null, \"citation\": \"EXC § 170-G\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/GMU/\", \"expires\": null, \"citation\": \"GMU § 99-Z\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/EXC/\", \"expires\": null, \"citation\": \"EXC § 170-H\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}, {\"url\": \"https://www.nysenate.gov/legislation/laws/GMU/\", \"expires\": null, \"citation\": \"GMU § 99-AA\", \"effective\": null, \"publication\": \"New York Laws\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7ff62e0b-1dad-4c01-92e5-788cdd63106a",
+        "S1110",
+        "",
+        "ocd-bill/5c443b12-63bd-4af9-ad02-4c48296420f6",
+        "{}",
+        ""
+      ],
+      [
+        "c5dabbf2-5a22-4370-bdab-d95d9e43ace4",
+        "S1110A",
+        "",
+        "ocd-bill/5c443b12-63bd-4af9-ad02-4c48296420f6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
