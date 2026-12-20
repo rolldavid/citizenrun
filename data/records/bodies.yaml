@@ -1254,13 +1254,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.njleg.state.nj.us/assembly-clerk
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
+  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us, pub.njleg.state.nj.us]
   sort: 2410
 - key: nj-senate
   name: New Jersey Senate
@@ -1272,13 +1272,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.njleg.state.nj.us/senate-secretary
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-01
   minutes_url: null
-  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
+  official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us, pub.njleg.state.nj.us]
   sort: 2420
 - key: nm-house
   name: New Mexico House of Representatives
