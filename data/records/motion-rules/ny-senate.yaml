@@ -1,0 +1,19 @@
+# DATA-records-motion-rules
+# The source writes each Senate roll call as the Senate's Open Legislation service records it: a
+# floor vote as "Floor Vote", and a vote taken in a standing committee as "<committee> Vote" ("Rules
+# Vote", "Health Vote"), each with " - Version: <letter>" when the vote was on an amended version.
+# The committee form is one anchored pattern, not a list of committees.
+body: ny-senate
+version: '2026.1'
+rules:
+  - id: ny-senate-committee-vote
+    match:
+      question_pattern: "^(?!Floor Vote)[a-z][a-z0-9 ,'&-]* Vote(?: - Version: [a-z])?$"
+    kind: committee
+  - id: ny-senate-floor-vote
+    match: { question: 'Floor Vote' }
+    kind: passage
+  - id: ny-senate-floor-vote-amended-version
+    match: { question_pattern: '^Floor Vote - Version: [a-z]$' }
+    kind: passage
+default: unknown

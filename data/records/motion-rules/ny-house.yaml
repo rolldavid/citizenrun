@@ -1,0 +1,28 @@
+# DATA-records-motion-rules
+# The source writes each Assembly floor roll call as the Assembly's bill page lists it under "Floor
+# Votes": "Assembly Vote" for the vote on the measure itself, numbered "- Vote 2" and on when the
+# measure is passed again (a bill passed in the first year of the session and passed again in the
+# second, or passed again after its passage was reconsidered), and "MOTION:<member>; To <motion>"
+# for a floor motion on the measure. The source holds no committee vote of the Assembly.
+body: ny-house
+version: '2026.1'
+rules:
+  - id: ny-house-motion-to-amend
+    match: { question_pattern: '^MOTION: ?[^;]+; To amend(?: - Vote [0-9]+)?$' }
+    kind: amendment
+  - id: ny-house-motion-to-reconsider
+    match: { question_pattern: '^MOTION: ?[^;]+; To reconsider(?: - Vote [0-9]+)?$' }
+    kind: procedure
+  - id: ny-house-motion-to-discharge-committee
+    match: { question_pattern: '^MOTION: ?[^;]+; To discharge committee(?: - Vote [0-9]+)?$' }
+    kind: procedure
+  - id: ny-house-motion-to-appeal-decision-of-the-chair
+    match: { question_pattern: '^MOTION: ?[^;]+; To appeal decision of the chair(?: - Vote [0-9]+)?$' }
+    kind: procedure
+  - id: ny-house-assembly-vote
+    match: { question: 'Assembly Vote' }
+    kind: passage
+  - id: ny-house-assembly-vote-again
+    match: { question_pattern: '^Assembly Vote - Vote [0-9]+$' }
+    kind: passage
+default: unknown
