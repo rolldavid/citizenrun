@@ -7,7 +7,7 @@ import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { filingKey } from '../../filing-key.ts';
 import { UnmappedStatusError } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import { deParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { deParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import {
   deElectionsGeneral as general,
   deElectionsPrimary as primary,

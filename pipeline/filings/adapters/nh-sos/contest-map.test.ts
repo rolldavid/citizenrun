@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fixtureFilingRow } from '../../../testing/filings.ts';
 import type { ParseContext } from '../../types.ts';
-import { nhParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { nhParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { resolveOffice } from './contest-map.ts';
 
 function general(text: string) {

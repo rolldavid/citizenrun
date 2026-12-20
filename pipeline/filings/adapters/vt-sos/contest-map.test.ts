@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
-import { vtParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { vtParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { vtSos, vtSosPrimaryElection } from './adapter.ts';
 import { legislativeKey, resolveOffice } from './contest-map.ts';
 

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadPilotUnits } from '../../../stages/pilots/harness.ts';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
-import { deParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { deParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { deElectionsGeneral, deElectionsSchoolBoard } from './adapter.ts';
 import { resolveOffice } from './contest-map.ts';
 

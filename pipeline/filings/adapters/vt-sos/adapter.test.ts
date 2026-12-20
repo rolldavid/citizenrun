@@ -9,7 +9,7 @@ import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { filingKey } from '../../filing-key.ts';
 import { mapStatus, UnmappedStatusError } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
-import { vtParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { vtParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { VT_LIST_PAGE, vtSos, vtSosPrimaryElection } from './adapter.ts';
 import { fullCheck } from './check-full.ts';
 import { VT_SOS_STATUS } from './status-map.ts';

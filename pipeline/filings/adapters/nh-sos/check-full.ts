@@ -54,7 +54,7 @@ export function fullCheck(bytes: Uint8Array, ctx: ParseContext) {
 }
 
 async function context(offline: boolean) {
-  if (offline) return (await import('./__fixtures__/parse-context.fixtures.ts')).nhParseContext;
+  if (offline) return (await import('./__fixtures__/zz-parse-context.fixtures.ts')).nhParseContext;
   const env = loadEnv();
   const log = createLogger({ service: 'pipeline', level: 'warn' });
   const bucket = createDataBucket(dataBucketConfig(env), { dryRun: true, log });

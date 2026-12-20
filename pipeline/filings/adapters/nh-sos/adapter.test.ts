@@ -15,7 +15,7 @@ import {
 import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { loadParseContext } from '../../context.ts';
 import { filingKey } from '../../filing-key.ts';
-import { nhParseContext } from './__fixtures__/parse-context.fixtures.ts';
+import { nhParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { fullCheck } from './check-full.ts';
 import { FilingFormatError } from '../../types.ts';
 import type { RawPart } from '../../types.ts';

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadPilotUnits } from '../../../stages/pilots/harness.ts';
 import { fixtureFilingRow } from '../../../testing/filings.ts';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
-import { wyParseContext as ctx } from './__fixtures__/parse-context.fixtures.ts';
+import { wyParseContext as ctx } from './__fixtures__/zz-parse-context.fixtures.ts';
 import { wySos, wySosPrimaryElection } from './adapter.ts';
 import { contestOf, resolveOffice } from './contest-map.ts';
 

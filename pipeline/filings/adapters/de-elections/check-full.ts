@@ -63,7 +63,7 @@ export function fullCheck(adapter: FilingAdapter, bytes: Uint8Array, ctx: ParseC
 }
 
 async function context(offline: boolean) {
-  if (offline) return (await import('./__fixtures__/parse-context.fixtures.ts')).deParseContext;
+  if (offline) return (await import('./__fixtures__/zz-parse-context.fixtures.ts')).deParseContext;
   const env = loadEnv();
   const log = createLogger({ service: 'pipeline', level: 'warn' });
   const bucket = createDataBucket(dataBucketConfig(env), { dryRun: true, log });
