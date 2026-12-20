@@ -15,6 +15,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // N.M. Const. art. IV, sec. 10: revisit pay in 2029, when the Fifty-Ninth
+  // Legislature is seated. Per diem and mileage are separate reimbursements.
+  [
+    'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
+    { from: '2026-11-03', through: '2028-12-31' },
+  ],
   // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
   // only at the start of the next Assembly term, including returning senators.
   [

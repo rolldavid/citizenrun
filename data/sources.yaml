@@ -12846,6 +12846,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: nm-legislative-council-amendments
+  kind: crawl_host
+  name: 'New Mexico Legislative Council Service, Constitutional Amendments 2026'
+  publisher: 'New Mexico Legislature'
+  url: https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf
+  hosts: [www.nmlegis.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public legislative analysis, quoted with a link to the published bulletin.'
+  licence_spdx: null
+  attribution: 'New Mexico Legislative Council Service'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NM
+  notes: 'The analysis of Amendment 4 distinguishes per diem and mileage from salary and describes the 2029 transition. PDF read through the fetcher on 2026-12-20. Terms of use not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: nm-sos-site
   kind: crawl_host
   name: 'New Mexico Secretary of State: election proclamations, candidate guides and forms'

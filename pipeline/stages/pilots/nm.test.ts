@@ -173,8 +173,8 @@ describe('New Mexico, the merged template', () => {
     for (const entry of template.statewide.filter((e) => e.district !== null)) {
       expect(entry.wikidata_position, entry.key).toBeNull();
     }
-    // Art. IV, sec. 4: the Senate for four years from 2024, the House for two; pay is set by law
-    // from the fifty-ninth legislature (art. IV, sec. 10), not a stated amount.
+    // No salary through the 2028 session. The Fifty-Ninth Legislature needs a new source.
+    const unpaid = expect.objectContaining({ kind: 'none', amount_cents: 0, period: 'year' });
     expect(
       template.legislature.map((c) => [
         c.office_type,
@@ -185,8 +185,8 @@ describe('New Mexico, the merged template', () => {
         c.district_groups.map((g) => [g.group, g.every, g.first]),
       ]),
     ).toEqual([
-      ['state-senate', 'nm_legislature', 'nm_partisan', 4, null, [['A', 4, 2024]]],
-      ['state-house', 'nm_legislature', 'nm_partisan', 2, null, [['A', 2, 2026]]],
+      ['state-senate', 'nm_legislature', 'nm_partisan', 4, unpaid, [['A', 4, 2024]]],
+      ['state-house', 'nm_legislature', 'nm_partisan', 2, unpaid, [['A', 2, 2026]]],
     ]);
     expect(template.government_types.map((t) => [t.key, t.kind])).toEqual([
       ['county', 'county'],
