@@ -13480,6 +13480,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mi-hfa-judicial-salaries
+  kind: crawl_host
+  name: 'Michigan House Fiscal Agency, FY 2026-27 judicial compensation'
+  publisher: 'Michigan House Fiscal Agency'
+  url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public judicial salary table in the November 2026 Fiscal Snapshot. Cite the annual rate with a link to the report.'
+  licence_spdx: null
+  attribution: 'Michigan House Fiscal Agency'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MI
+  owner_item: mi-hfa-judicial-salaries
+  notes: 'The plain client could not verify the certificate chain on December 20, 2026. A local browser verified the certificate and received HTTP 200 for robots.txt and the report. An indexed copy must match this exact edition.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: mo-register-elected-salaries
   owner_item: mo-register-elected-salaries
   kind: crawl_host

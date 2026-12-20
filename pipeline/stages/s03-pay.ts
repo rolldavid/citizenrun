@@ -23,6 +23,7 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import { MI_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
@@ -374,7 +375,11 @@ export async function groundStatutes(
       }
     } else {
       const saved =
-        result.kind === 'disallowed' && result.reason === 'local_only'
+        (result.kind === 'disallowed' && result.reason === 'local_only') ||
+        (url === MI_SALARY_ISSUE &&
+          result.kind === 'error' &&
+          result.reason === 'network' &&
+          result.status === null)
           ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
           : null;
       if (saved === null) {

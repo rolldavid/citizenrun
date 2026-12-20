@@ -1,6 +1,9 @@
 import { countyCacheInForce, floridaFiscalPay } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
+export const MI_SALARY_ISSUE =
+  'https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf';
+
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
 // apply for one fiscal year. Conn. Gen. Stat. § 2-9c adjusts salaries every
 // two years on the Wednesday following the first Monday of January.
@@ -32,6 +35,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/resources/citizenlegislature/',
     { from: '2026-12-01', through: '2027-11-30' },
   ],
+  // Michigan House Fiscal Agency, November 2026 Fiscal Snapshot.
+  [MI_SALARY_ISSUE, { from: '2026-10-01', through: '2027-09-30' }],
   // The Michigan Manual states a rate for the 2025–2026 session only.
   [
     'https://www.legislature.mi.gov/documents/2025-2026/michiganmanual/2025-MM-P0129-p0137.pdf',

@@ -254,6 +254,18 @@
     kind: none
   consumer: null
   closed: true
+- id: mi-hfa-judicial-salaries
+  state: MI
+  title: 'Michigan House Fiscal Agency, judicial compensation, November 2026'
+  url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+  folder: mi
+  save_as: 'judicial-salaries-nov-2026.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-base.yml, job: pay }
+  closed: false
 - id: mo-register-elected-salaries
   state: MO
   title: 'Missouri Secretary of State, December 1, 2026, FY27 salary schedules'
