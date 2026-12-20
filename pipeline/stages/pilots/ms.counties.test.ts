@@ -254,10 +254,10 @@ describe('Mississippi counties fragment', () => {
     const primary = electionsOf(run, sheriff.slug).find(
       (e) => e.kind === 'primary' && e.party === 'republican',
     );
-    // 23-15-299(2)(a): not before January 1, by 5:00 p.m. on February 1 (a Monday in 2027).
+    // The state calendar opens qualifying January 4. Section 23-15-299 sets the deadline.
     expect(
       tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
-    ).toEqual([['party_primary', '2027-01-01', '2027-02-01']]);
+    ).toEqual([['party_primary', '2027-01-04', '2027-02-01']]);
     const general = electionsOf(run, sheriff.slug).find((e) => e.kind === 'general');
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.petition_due]),
