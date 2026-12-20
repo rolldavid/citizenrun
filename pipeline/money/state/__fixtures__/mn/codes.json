@@ -1,0 +1,79 @@
+{
+  "rows": 309013,
+  "bytes": 43407624,
+  "malformedLines": 0,
+  "csvErrors": 0,
+  "recipientTypes": {
+    "PCC": 309013
+  },
+  "recipientOfficeWords": {
+    "Aud": 17,
+    "Court": 69,
+    "Gen": 18,
+    "Gov": 65,
+    "House": 1075,
+    "Senate": 465,
+    "State": 11
+  },
+  "contribTypes": {
+    "": 656,
+    "Candidate Committee": 1710,
+    "Individual": 257931,
+    "Lobbyist": 8722,
+    "Other": 626,
+    "Party Unit": 7698,
+    "Political Committee/Fund": 27315,
+    "Registered with Hennepin County": 5,
+    "Self": 4350
+  },
+  "receiptTypes": {
+    "Contribution": 307738,
+    "Loan Payable": 436,
+    "Loan Receivable": 2,
+    "Miscellaneous": 392,
+    "Miscellaneous Income": 443,
+    "MiscellaneousIncome": 2
+  },
+  "inKind": {
+    "No": 301807,
+    "Yes": 7206
+  },
+  "years": {
+    "2015": 5196,
+    "2016": 14384,
+    "2017": 9509,
+    "2018": 32641,
+    "2019": 9530,
+    "2020": 19621,
+    "2021": 20524,
+    "2022": 64971,
+    "2023": 10215,
+    "2024": 21022,
+    "2025": 33069,
+    "2026": 68331
+  },
+  "amounts": {
+    "positive": 309005,
+    "unreadable": 8
+  },
+  "dates": {
+    "readable": 309013
+  },
+  "chamberPeriodContribTypes": {
+    "": 318,
+    "Candidate Committee": 151,
+    "Individual": 13953,
+    "Lobbyist": 1146,
+    "Other": 54,
+    "Party Unit": 923,
+    "Political Committee/Fund": 3748,
+    "Self": 242
+  },
+  "chamberPeriodReceiptTypes": {
+    "Contribution": 20412,
+    "Loan Payable": 48,
+    "Loan Receivable": 2,
+    "Miscellaneous": 12,
+    "Miscellaneous Income": 61
+  }
+}

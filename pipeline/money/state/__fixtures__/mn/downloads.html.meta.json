@@ -1,0 +1,11 @@
+{
+  "url": "https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/",
+  "fetchedAt": "2026-12-20T23:04:15.728Z",
+  "sha256": "8a4fc2418fa1068fb02a48a33559dc270d04cce9ac06ae86e76f1dd8edce743b",
+  "contentType": "text/html",
+  "originalSha256": "72d3eb83e74adf3b65651fd8906c661b9a360ef70514211bcf743f8befbf0c31",
+  "transformations": [
+    "cut to the heading \"Itemized contributions received of over $200\" and its table, as served",
+    "redacted: replaced by fixture values: each link's download number, by the link's place in the table"
+  ]
+}
