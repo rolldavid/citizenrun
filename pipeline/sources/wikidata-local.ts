@@ -66,25 +66,26 @@ const FILE_PATH = /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/
 const PLACE_CODE = /^\d{7}$/;
 const COUNTY_CODE = /^\d{5}$/;
 
-/** The unit, position and statement clauses both local queries share, for `stateFips`. */
+/** Test the two-digit prefix before normalizing the place code. Only traverse the position
+ * class hierarchy for items actually held, keeping the full code and statement tests. */
 function unitPositionClauses(stateFips: string): readonly string[] {
   return [
     '  hint:Query hint:optimizer "None" .',
     '  {',
-    `    ?unit wdt:${PLACE_FIPS_PROPERTY} ?raw . BIND("place" AS ?kind) BIND(REPLACE(?raw, "-", "") AS ?code)`,
+    `    ?unit wdt:${PLACE_FIPS_PROPERTY} ?raw . FILTER(STRSTARTS(?raw, "${stateFips}")) BIND("place" AS ?kind) BIND(REPLACE(?raw, "-", "") AS ?code)`,
     `    FILTER(REGEX(?code, "^${stateFips}[0-9]{5}$"))`,
     '  } UNION {',
-    `    ?unit wdt:${COUNTY_FIPS_PROPERTY} ?raw . BIND("county" AS ?kind) BIND(?raw AS ?code)`,
+    `    ?unit wdt:${COUNTY_FIPS_PROPERTY} ?raw . FILTER(STRSTARTS(?raw, "${stateFips}")) BIND("county" AS ?kind) BIND(?raw AS ?code)`,
     `    FILTER(REGEX(?code, "^${stateFips}[0-9]{3}$"))`,
     '  }',
     '  ?position wdt:P1001 ?unit .',
+    '  ?st ps:P39 ?position .',
+    '  ?person p:P39 ?st .',
     '  {',
     `    ?position wdt:P279* wd:${MAYOR_CLASS} . hint:Prior hint:gearing "forward" . BIND("mayor" AS ?role)`,
     '  } UNION {',
     `    ?position wdt:P279* wd:${COUNTY_EXECUTIVE_CLASS} . hint:Prior hint:gearing "forward" . BIND("county_executive" AS ?role)`,
     '  }',
-    '  ?st ps:P39 ?position .',
-    '  ?person p:P39 ?st .',
   ];
 }
 
