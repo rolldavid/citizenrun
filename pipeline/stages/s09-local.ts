@@ -161,6 +161,13 @@ import {
   sangamonTitle,
   sangamonUnit,
 } from '../sources/state-local-rosters/il-committee.ts';
+import {
+  KANE_COMMITTEE,
+  kaneTitle,
+  kaneUnit,
+  kaneDistrict,
+  readKane,
+} from '../sources/state-local-rosters/il-kane.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import {
   NYC_BOE_ED,
@@ -1135,10 +1142,17 @@ const exactTitles = new Map<
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
   [CLALLAM_PCOS.key, clallamTitle],
+  [KANE_COMMITTEE.key, kaneTitle],
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
 ]);
 
+// Numbered rosters have an independent VTD key as well as a printed name.
+// Uniqueness is per party since the precincts are shared across parties.
+const numberedPrecincts = new Map([
+  [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
+  [KANE_COMMITTEE.key, { fips: '17089', district: kaneDistrict, unit: kaneUnit }],
+]);
 function exactDirectorySeat(
   target: string | null,
   offices: readonly BodyOffice[],
@@ -1234,9 +1248,10 @@ export function placeDirectoryRows(input: {
   for (const row of input.rows) {
     if (row.directory === NYC_COUNCIL.key && row.seat)
       districtCounts.set(row.seat, 1 + (districtCounts.get(row.seat) ?? 0));
-    if (row.directory === CLALLAM_PCOS.key) {
-      const district = clallamDistrict(row);
-      if (district) districtCounts.set(district, 1 + (districtCounts.get(district) ?? 0));
+    const district = numberedPrecincts.get(row.directory)?.district(row);
+    if (district) {
+      const key = row.unit_name + '|' + district;
+      districtCounts.set(key, 1 + (districtCounts.get(key) ?? 0));
     }
   }
   for (const row of input.rows) {
@@ -1285,17 +1300,17 @@ export function placeDirectoryRows(input: {
       bump('directory_out_of_scope');
       continue;
     }
-    const clallam = row.directory === CLALLAM_PCOS.key;
-    const precinctCounty = clallam ? '53009' : sangamon ? '17167' : committee?.fips;
-    const districtKey = clallam ? clallamDistrict(row) : null;
-    if (clallam && (!districtKey || districtCounts.get(districtKey) !== 1)) {
+    const numbered = numberedPrecincts.get(row.directory);
+    const precinctCounty = numbered?.fips ?? (sangamon ? '17167' : committee?.fips);
+    const districtKey = numbered?.district(row);
+    if (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)) {
       bump('directory_out_of_scope');
       continue;
     }
     const unitKey = countySeat
       ? countySeat.unit
-      : clallam
-        ? clallamUnit(row, input.units, input.today)
+      : numbered
+        ? numbered.unit(row, input.units, input.today)
         : sangamon
           ? sangamonUnit(row, input.units, input.today)
           : committee
@@ -1500,7 +1515,7 @@ export function placeDirectoryRows(input: {
                 ? unitOffices.filter(
                     (o) =>
                       o.officeTypeId === 'party-precinct-committee' &&
-                      (!clallam || input.records?.get(o.slug)?.district_key === districtKey) &&
+                      (!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
                       input.records
                         ?.get(o.slug)
                         ?.district_key?.startsWith('tiger:vtd:' + precinctCounty),
@@ -2482,7 +2497,8 @@ async function runRosters(
           iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IL' &&
           (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
-            stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined)) ||
+            stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
+            stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -2948,6 +2964,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   IL: [
     [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
     [SANGAMON_COMMITTEE.key, readSangamon],
+    [KANE_COMMITTEE.key, readKane],
   ],
   SC: [[SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs]],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],

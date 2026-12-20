@@ -29294,6 +29294,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-kane-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons'
+  publisher: 'Kane County Clerk'
+  url: https://applications.kanecountyil.gov/ElectionWebsite/en-us/PartyInfo/PrecinctCommitteemen
+  terms_url: https://www2.kanecountyil.gov/Pages/webPolicy.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Read only the committee roles and current official names in the public directory. County policy prohibits unauthorized access, modification or use outside the intended purpose. Do not retain contact data.'
+  licence_spdx: null
+  attribution: 'Kane County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Require an explicit clerk listing. Check the same party and office against https://electionresults.kanecountyil.gov/2026-03-17/Contests/ and precinct code against https://electionresults.kanecountyil.gov/2026-11-03/Precincts/. No undated appointments or changed township code sets.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-sangamon-precinct-committeepersons
   kind: crawl_host
   name: 'Precinct Committeepersons (Term 2026-2028)'
