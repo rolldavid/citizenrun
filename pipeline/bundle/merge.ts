@@ -236,7 +236,13 @@ export function mergeFacts(
     const expired = (
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
     ).filter(
-      (field) => !cachedPayInForce(office.field_meta[field], today, office.pay_annual_cents),
+      (field) =>
+        !cachedPayInForce(
+          office.field_meta[field],
+          today,
+          office.pay_annual_cents,
+          office.office_type_id,
+        ),
     );
     if (expired.length === 0) return office;
     const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };

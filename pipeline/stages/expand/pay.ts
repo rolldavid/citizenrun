@@ -11,6 +11,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { registerPayInForce } from '../../pay/county-period.ts';
 import { payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
@@ -335,10 +336,11 @@ function matchedRegisterRows(
 
 /** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
 function registerRowsFor(
+  today: string,
   rows: readonly PayRegisterRow[],
   office: DraftOfficeForPay,
 ): PayRegisterRow[] {
-  const matched = matchedRegisterRows(rows, office);
+  const matched = matchedRegisterRows(rows, office).filter((row) => registerPayInForce(row, today));
   const newest = new Map<string, number>();
   for (const row of matched) {
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
@@ -606,7 +608,7 @@ export function officePay(input: OfficePayInput): OfficePay {
         office.jurisdiction_key === `state:${row.state}`) &&
       statuteApplies(row.applies_to, office),
   );
-  const register = registerRowsFor(inputs.register, office);
+  const register = registerRowsFor(now.toISOString().slice(0, 10), inputs.register, office);
   const columns: { -readonly [K in keyof PayColumns]: PayColumns[K] } = { ...NO_COLUMNS };
   // The pay columns' proof is kept apart so a dropped pay takes it along, and comes first.
   let payMeta: FieldMetaMap = {};

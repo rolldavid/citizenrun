@@ -8,6 +8,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
+import { countyPayOn } from '../../pay/county-period.ts';
 import { payForRules, payInForce } from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
@@ -194,7 +195,7 @@ function countyPayEvidence(
   }
   // The slug is not part of the rules' office reference.
   const office = toRulesOfficeRef({ ...ref, slug: '' }, ctx.state);
-  const computed = ctx.rules.countyPay({ office, year: Number(ctx.today.slice(0, 4)) });
+  const computed = countyPayOn(ctx.rules, office, ctx.today);
   if (computed === null) {
     return null;
   }

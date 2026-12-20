@@ -1,0 +1,82 @@
+// The rules take a year, but a fiscal rate can start midyear and continue into the next.
+// Keep the effective window with its citation so a reused stage cannot extend it.
+import type { OfficeRef, StateRules } from '@citizenrun/rules';
+import { FL_1001_47_URL, FL_CHAPTER_145_URL } from '@citizenrun/rules/states/fl-county-pay';
+import type { PayRegisterRow } from './schema.ts';
+
+const VA_ACT = 'https://budget.lis.virginia.gov/get/budget/5311/HB30/';
+const NV_CODE = 'https://www.leg.state.nv.us/NRS/NRS-245.html';
+const FL_REPORT = 'https://edr.state.fl.us/Content/local-government/reports/finsal';
+
+function fiscalStart(today: string, month: string): number {
+  return Number(today.slice(0, 4)) - (today.slice(5, 7) < month ? 1 : 0);
+}
+
+function floridaYear(today: string, type: string): number {
+  return fiscalStart(today, type === 'school-superintendent' ? '07' : '10');
+}
+
+export function countyPayOn(
+  rules: StateRules,
+  office: OfficeRef,
+  today: string,
+): ReturnType<StateRules['countyPay']> {
+  const year =
+    office.state === 'FL'
+      ? floridaYear(today, office.officeTypeId)
+      : office.state === 'VA'
+        ? fiscalStart(today, '07')
+        : Number(today.slice(0, 4));
+  const answer = rules.countyPay({ office, year });
+  if (!answer) return null;
+  const { validFrom, validTo, citation } = answer.citation;
+  if (today < validFrom || (validTo !== null && today > validTo)) return null;
+  // Keep the existing FY 2026-27 citation stable. Subsequent terms sharing the same
+  // URL need an explicit window to distinguish the later column in cached evidence.
+  if (validTo === null || year === 2026 || (office.state !== 'VA' && office.state !== 'FL'))
+    return answer;
+  return {
+    ...answer,
+    citation: {
+      ...answer.citation,
+      citation: citation + ' (' + validFrom + ' through ' + validTo + ')',
+    },
+  };
+}
+
+function currentFloridaReport(source: string, type: string, today: string): boolean {
+  const year = floridaYear(today, type);
+  return source === FL_REPORT + String(year).slice(-2) + '.pdf';
+}
+
+// Filter only the current display. Every edition still goes to office_pay_years.
+export function registerPayInForce(row: PayRegisterRow, today: string): boolean {
+  return (
+    row.register !== 'fl-edr-county-salaries' ||
+    (row.year === floridaYear(today, row.office_type_id) &&
+      currentFloridaReport(row.source_url, row.office_type_id, today))
+  );
+}
+
+export function countyCacheInForce(
+  source: string,
+  citation: string | undefined,
+  officeType: string | undefined,
+  today: string,
+): boolean {
+  if (source.startsWith(FL_REPORT))
+    return officeType !== undefined && currentFloridaReport(source, officeType, today);
+  if (source === NV_CODE && citation?.startsWith('NRS 245.043(6)'))
+    return today >= '2025-07-01' && today <= '2026-06-30';
+  // Other items of the same Virginia Act cover statewide offices.
+  const virginia =
+    source === VA_ACT && /, Item (?:63 A|65 A\.1|66 A\.1)(?: |$)/.test(citation ?? '');
+  if (!virginia && source !== FL_1001_47_URL && source !== FL_CHAPTER_145_URL) return true;
+  const dates = /\((\d{4}-\d{2}-\d{2}) through (\d{4}-\d{2}-\d{2})\)$/.exec(citation ?? '');
+  if (dates?.[1] && dates[2]) return dates[1] <= today && today <= dates[2];
+  // Only the first fiscal year was live when the old undated citations were produced.
+  if (virginia) return today >= '2026-08-01' && today <= '2027-06-30';
+  return (
+    floridaYear(today, source === FL_1001_47_URL ? 'school-superintendent' : 'county') === 2026
+  );
+}

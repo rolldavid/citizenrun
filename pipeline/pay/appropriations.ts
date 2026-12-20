@@ -1,3 +1,4 @@
+import { countyCacheInForce } from './county-period.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 // Fla. ch. 2026-232 § 8(1) and S.C. Act 259 of 2026, Part IA §§ 91A and 91B
@@ -129,7 +130,13 @@ export function cachedPayInForce(
     | undefined,
   today: string,
   annual: number | null,
+  officeType?: string,
 ): boolean {
+  if (
+    meta?.source_url &&
+    !countyCacheInForce(meta.source_url, meta.rule_citation, officeType, today)
+  )
+    return false;
   // Reject pre-correction rows that had no salary year as well as prior terms.
   if (meta?.source_url && OHIO_COUNTY_PAY.has(meta.source_url) && today >= '2026-01-01') {
     return (
