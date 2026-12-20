@@ -1,0 +1,18 @@
+# DATA-records-daily (New Jersey). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2024-2025 and 2026-2027 Regular Sessions, read
+# 2026-12-20. Own source: the Legislature's vote downloads, one zip of comma-delimited text per
+# chamber and year with every member's vote by bill, date and action, rebuilt each morning, read
+# 2026-12-20.
+state: NJ
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nj/government'
+  sessions:
+    - { id: '221', name: '2024-2025 Regular Session', start: 2024-01-09, end: 2025-12-31 }
+    - { id: '222', name: '2026-2027 Regular Session', start: 2026-01-13, end: 2027-12-31 }
+own_source:
+  host: pub.njleg.state.nj.us
+  listing_url: 'https://pub.njleg.state.nj.us/votes/'
+  format: html
+  parser: null
+  reason: 'no parser yet: the listing links one zip per chamber and year (A2026.zip, S2026.zip) of comma-delimited text, one row per member vote with the bill, session date and action; no format of this file names zipped text'
+chambers: [nj-house, nj-senate]
