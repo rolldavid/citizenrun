@@ -113,6 +113,14 @@ import {
   readTownships,
   townshipYear,
 } from '../sources/state-local-rosters/mn-townships.ts';
+import { IL_UNITS } from '../sources/state-local-rosters/il-comptroller.ts';
+import {
+  IllinoisState,
+  checkIllinois,
+  illinoisTargets,
+  illinoisHoldings,
+  inIllinoisPeriod,
+} from './local/illinois.ts';
 import { townshipSeats } from './local/minnesota.ts';
 import { iowaSeats } from './local/iowa.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
@@ -894,6 +902,7 @@ export type ElectionInputs = {
  * Legistar and Wikidata only.
  */
 export type LocalRosterDeps = {
+  readonly illinois?: typeof checkIllinois;
   readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
   readonly directories: (ctx: RunContext, state: string) => Promise<readonly DirectoryRead[]>;
   readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
@@ -2626,6 +2635,40 @@ async function runRosters(
   add('', pages.counts);
   appendAll(holdings, pages.holdings);
 
+  // A separate daily queue keeps the paced fiscal-year reads from rerunning
+  // the other Illinois registers. Stronger live evidence and vacancies win.
+  const verifyIllinois = deps.illinois;
+  if (state === 'IL' && verifyIllinois && inIllinoisPeriod(ctx.today)) {
+    const target = illinoisTargets({ units, refs: input.refs, records: titles });
+    const blocked = new Set([
+      ...input.vacancies.map((v) => v.office_key),
+      ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+      ...holdings.map((h) => h.officeKey),
+    ]);
+    const register = await refreshed(
+      ctx,
+      state,
+      'il_comptroller',
+      IllinoisState,
+      (stored) => rosterDue(stored?.read_on ?? null, ctx.today, 1),
+      (stored) =>
+        verifyIllinois(ctx, target, stored?.payload ?? null).catch((error: unknown) => {
+          ctx.log.warn('local.illinois_unavailable', { state, errorClass: errorClassOf(error) });
+          return null;
+        }),
+      dryRun,
+    );
+    if (register.read) {
+      const { payload, read_at: checkedAt } = register.read;
+      const found = illinoisHoldings(payload, target, checkedAt, ctx.now.toISOString(), blocked);
+      appendAll(holdings, found);
+      counts['il_comptroller_leads'] = payload.leads.length;
+      counts['il_comptroller_placed'] = found.length;
+      counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
+      record('il-comptroller-local-officers', register.read, IL_UNITS);
+    }
+  }
+
   // Results-derived holders, as second sources only.
   const derivedPeople = new Map(
     (await rowsOf(ctx, 's10-derive', state, 'people', BPersonSchema)).map((person) => [
@@ -2863,6 +2906,7 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
 
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
+  illinois: checkIllinois,
   async judges(ctx, state) {
     const states = new Set([state]);
     let courtListener: readonly JudgeRecord[] = [];

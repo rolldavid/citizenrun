@@ -7567,6 +7567,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: il-comptroller-local-officers
+  kind: crawl_host
+  name: 'Local government officers and annual financial reports'
+  publisher: 'Illinois Office of the Comptroller'
+  url: https://files.illinoiscomptroller.gov/LocGov/UnitData.csv
+  hosts: [files.illinoiscomptroller.gov, illinoiscomptroller.gov]
+  terms_url: https://illinoiscomptroller.gov/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: 'Public government records. The Comptroller offers the CSV for download and publishes the annual reports. Its terms disclaim accuracy and place no limit on reading those records.'
+  licence_spdx: null
+  attribution: 'Illinois Office of the Comptroller'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'The latest annual financial and registration reports supply self-reported officer titles. Require a separate match in the fiscal year 2026 table in the Local Government Warehouse. Keep no addresses or contact details.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-comptroller
   kind: crawl_host
   name: 'Illinois Comptroller office page'
