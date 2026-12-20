@@ -28213,6 +28213,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-sangamon-precinct-committeepersons
+  kind: crawl_host
+  name: 'Precinct Committeepersons (Term 2026-2028)'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/precinct-committeeperson
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-20
+  basis: 'The county expressly links both public committee reports and its maps. Terms limit use to intended routes without overburdening the site. The communication services restrictions apply to interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: IL
+  notes: 'Check the current-term reports and precinct map index weekly. Omit contacts and temporary download links. Withhold changed townships and never infer a start date from an election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-courts-circuit-clerks
   kind: crawl_host
   name: 'Circuit Court Clerks'
