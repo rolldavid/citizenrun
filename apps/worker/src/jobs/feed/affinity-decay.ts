@@ -23,13 +23,15 @@ async function claimDay(db: Db, day: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-// The next users holding weights after `afterId`, in id order.
+// The next personalised users holding weights after `afterId`, in id order. An opted-out
+// user's weights are neither read nor written (INV-20).
 async function usersWithWeights(db: Db, afterId: string | null): Promise<string[]> {
-  // index: user_affinities_pkey
+  // index: user_affinities_pkey, users_pkey
   const rows = await db.execute<{ user_id: string }>(
-    sql`select distinct user_id from user_affinities
-        where (${afterId}::uuid is null or user_id > ${afterId}::uuid)
-        order by user_id
+    sql`select distinct a.user_id from user_affinities a
+        join users u on u.id = a.user_id and u.personalize
+        where (${afterId}::uuid is null or a.user_id > ${afterId}::uuid)
+        order by a.user_id
         limit ${AFFINITY_DECAY_BATCH}::int`,
     'objects',
   );
@@ -37,32 +39,56 @@ async function usersWithWeights(db: Db, afterId: string | null): Promise<string[
 }
 
 // One batch in one transaction: decays the weights of its personalised users by the daily factor,
-// deletes the weights left under the threshold, and adds the rows decayed to today's marker.
+// deletes those of the rows just decayed that are left under the threshold, and adds the rows
+// decayed to today's marker. Only rows this transaction decayed (and so holds locked) are deleted,
+// so a user who turned personalisation off keeps every weight, however small.
 async function decayBatch(
   db: Db,
   userIds: readonly string[],
   day: string,
 ): Promise<{ updated: number; deleted: number }> {
   return db.transaction(async (tx) => {
-    const updated = await tx.execute<{ user_id: string }>(
-      sql`update user_affinities a set weight = (a.weight * ${AFFINITY_DAILY_DECAY}::float8)::real
-          from users u
-          where u.id = a.user_id and u.personalize and a.user_id = any(${sql.param(userIds)}::uuid[])
-          returning a.user_id`,
+    const [decayed] = await tx.execute<{
+      updated: number;
+      user_ids: string[];
+      kinds: string[];
+      keys: string[];
+    }>(
+      sql`with decayed as (
+            update user_affinities a set weight = (a.weight * ${AFFINITY_DAILY_DECAY}::float8)::real
+            from users u
+            where u.id = a.user_id and u.personalize and a.user_id = any(${sql.param(userIds)}::uuid[])
+            returning a.user_id, a.kind, a.key, a.weight
+          )
+          select (select count(*)::int from decayed) as updated,
+                 coalesce(s.user_ids, '{}') as user_ids,
+                 coalesce(s.kinds, '{}') as kinds,
+                 coalesce(s.keys, '{}') as keys
+          from (select array_agg(user_id::text order by user_id, kind, key) as user_ids,
+                       array_agg(kind order by user_id, kind, key) as kinds,
+                       array_agg(key order by user_id, kind, key) as keys
+                from decayed
+                where abs(weight) < ${AFFINITY_DELETE_BELOW}::float8) s`,
       'objects',
     );
-    const deleted = await tx.execute<{ user_id: string }>(
-      sql`delete from user_affinities
-          where user_id = any(${sql.param(userIds)}::uuid[])
-            and abs(weight) < ${AFFINITY_DELETE_BELOW}::float8
-          returning user_id`,
-      'objects',
-    );
+    const updated = decayed?.updated ?? 0;
+    const small = decayed?.user_ids ?? [];
+    const deleted =
+      small.length === 0
+        ? []
+        : await tx.execute<{ user_id: string }>(
+            sql`delete from user_affinities a
+                using unnest(${sql.param(small)}::uuid[], ${sql.param(decayed?.kinds ?? [])}::text[],
+                             ${sql.param(decayed?.keys ?? [])}::text[]) as d(user_id, kind, key)
+                where a.user_id = d.user_id and a.kind = d.kind and a.key = d.key
+                returning a.user_id`,
+            'objects',
+          );
     await tx.execute(
-      sql`update usage_counters set count = count + ${updated.length}::bigint
+      sql`update usage_counters set count = count + ${updated}::bigint
           where name = ${AFFINITY_DECAY_MARKER} and period = ${day}::date`,
     );
-    return { updated: updated.length, deleted: deleted.length };
+    return { updated, deleted: deleted.length };
   });
 }
 

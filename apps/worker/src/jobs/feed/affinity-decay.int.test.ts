@@ -82,6 +82,27 @@ describe('J-affinity.decay', () => {
     expect(await weightOf(db, on.id, 'schools')).toBeCloseTo(0.49, 6);
   });
 
+  it("an opted-out user's zero and sub-threshold weights stay", async () => {
+    const db = getTestDb();
+    const off = await insertUser(db, { personalize: false });
+    // 5.96e-9 is what the run, share and hide nudges leave in real precision.
+    const small = { zero: 0, tiny: 5.96e-9, low: 0.0009, negative: -0.0009 };
+    for (const [key, weight] of Object.entries(small)) {
+      await insertUserAffinity(db, { userId: off.id, kind: 'issue', key, weight });
+    }
+    const on = await insertUser(db);
+    await insertUserAffinity(db, { userId: on.id, kind: 'issue', key: 'low', weight: 0.0009 });
+    await insertUserAffinity(db, { userId: on.id, kind: 'issue', key: 'zero', weight: 0 });
+
+    await decay();
+    for (const [key, weight] of Object.entries(small)) {
+      expect(await weightOf(db, off.id, key), key).toBeCloseTo(weight, 12);
+    }
+    expect(await weightOf(db, on.id, 'low')).toBeNull();
+    expect(await weightOf(db, on.id, 'zero')).toBeNull();
+    expect(lastLine('affinity.decay.done')).toMatchObject({ users: 1, updated: 2, deleted: 2 });
+  });
+
   it('is idempotent', async () => {
     // Running twice on one day decays once.
     const db = getTestDb();
