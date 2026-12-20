@@ -9,6 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+import type { StateHistory } from './state-history.ts';
 import { stateRecessPlan } from './state-recess.ts';
 import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
@@ -738,6 +739,7 @@ async function buildScope(
   const coalition: ScopeReports['coalition']['pairs'] = [];
   const classes: ScopeReports['motionClasses']['bodies'] = [];
   const bodyCounts: Record<string, unknown>[] = [];
+  const stateHistory: StateHistory['calls'] = [];
   for (const work of works) {
     const { entry } = work;
     const bodyLabels = (work.labelWork?.labels ?? []).map(
@@ -828,7 +830,13 @@ async function buildScope(
       return row !== undefined && bundleMeasure(row) !== null;
     };
     const versionKnown = (key: string) => versionsByKey.has(key);
-    const { retained, receipts, eligible } =
+    const base = bodyOutput({
+      rollCalls: rollCallsB,
+      memberVotes: work.keptVotes,
+      labels: bodyLabels,
+      sponsors: keptSponsors,
+    });
+    const { retained, receipts, eligible, history } =
       entry.tier === 'state' && work.hold !== 'fixtures_failed'
         ? stateRecessPlan({
             measures: measuresByKey,
@@ -839,25 +847,35 @@ async function buildScope(
             memberVotes: work.keptVotes,
             measureSent,
             versionKnown,
+            existing: new Set([
+              ...base.rollCalls.map((call) => call.source_key),
+              ...rollCallsB
+                .filter((call) => call.vote_date >= recentStart)
+                .map((call) => call.source_key),
+            ]),
           })
-        : { retained: new Set<string>(), receipts: new Map<string, string>(), eligible: 0 };
-    const sent = withRecentRollCalls(
-      bodyOutput({
-        rollCalls: rollCallsB,
-        memberVotes: work.keptVotes,
-        labels: bodyLabels,
-        sponsors: keptSponsors,
-      }),
-      {
-        from: recentStart,
-        rollCalls: rollCallsB,
-        memberVotes: work.keptVotes,
-        sponsors: keptSponsors,
-        retained,
-        measureSent,
-        versionKnown,
-      },
-    );
+        : {
+            retained: new Set<string>(),
+            receipts: new Map<string, string>(),
+            eligible: 0,
+            history: undefined,
+          };
+    const sent = withRecentRollCalls(base, {
+      from: recentStart,
+      rollCalls: rollCallsB,
+      memberVotes: work.keptVotes,
+      sponsors: keptSponsors,
+      retained,
+      measureSent,
+      versionKnown,
+    });
+    if (history) {
+      const published = new Set(sent.rollCalls.map((call) => call.source_key));
+      if (history.calls.some((call) => call.in_edition !== published.has(call.source_key))) {
+        throw new Error('state history selection disagrees with published roll calls');
+      }
+      appendAll(stateHistory, history.calls);
+    }
     out.bodies.push(row);
     for (const key of sent.measureKeys) {
       const source = measuresByKey.get(key);
@@ -896,6 +914,7 @@ async function buildScope(
       published_roll_calls: sent.rollCalls.length,
       published_member_votes: sent.memberVotes.length,
       eligible_state_calls: eligible,
+      ...history?.counts,
       verified_floor_receipts: receipts.size,
       retained_older_state_calls: sent.rollCalls.filter(
         (r) => r.vote_date < recentStart && retained.has(r.source_key),
@@ -1005,6 +1024,7 @@ async function buildScope(
   // 3. Reports.
   const scopeLabels = distinctByKey(out.labels);
   const reports: ScopeReports = {
+    stateHistory,
     composition: { bodies: compositions },
     unlabelled: unlabelledReport({
       pool: out.recallPool,
