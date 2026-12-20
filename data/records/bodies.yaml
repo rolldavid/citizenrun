@@ -1440,7 +1440,7 @@
   stage_target: listed
   window_from: 2017-02-06
   minutes_url: null
-  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2830
 - key: ok-senate
   name: Oklahoma State Senate
@@ -1458,7 +1458,7 @@
   stage_target: listed
   window_from: 2017-02-06
   minutes_url: null
-  official_hosts: [www.oklegislature.gov, www.okhouse.gov]
+  official_hosts: [www.oklegislature.gov, www.okhouse.gov, webserver1.lsb.state.ok.us]
   sort: 2840
 - key: or-house
   name: Oregon House of Representatives
