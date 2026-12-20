@@ -1,0 +1,24 @@
+# DATA-records-daily (North Dakota). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 69th Legislative Assembly, the active one, and the
+# 70th, whose regular session convenes in January 2027, read 2026-12-20. Own source: the Legislative
+# Assembly's static JSON roll calls per assembly (no key), with each member's vote, the vote's time
+# and its division, read 2026-12-20.
+state: ND
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nd/government'
+  sessions:
+    - id: '69'
+      name: '69th Legislative Assembly (2025-26)'
+      start: 2025-01-07
+      end: 2025-05-02
+    - id: '70'
+      name: '70th Legislative Assembly (2027-28)'
+      start: 2027-01-07
+      end: 2028-05-02
+own_source:
+  host: ndlegis.gov
+  listing_url: 'https://ndlegis.gov/api/assembly/70-2027/data/roll_call.json'
+  format: json
+  parser: null
+  reason: "no parser yet: the Legislative Assembly's roll_call.json for each assembly lists every House and Senate roll call with each member's vote, its time and its division, with no key"
+chambers: [nd-house, nd-senate]
