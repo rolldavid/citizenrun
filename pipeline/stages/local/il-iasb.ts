@@ -66,10 +66,17 @@ function unique<T>(items: Iterable<T>, key: (r: T) => string) {
 export function iasbTargets(input: Input, agencies: SchoolAgencies, districts: readonly string[]) {
   const sites = schoolSites(agencies);
   const menu = unique(districts, iasbKey);
-  const labels = unique(
-    [...agencies.directory.values()].filter((a) => a.fips === '17'),
-    (a) => iasbKey(a.name),
-  );
+  // Census may spell out what CCD abbreviates. An alias belongs only
+  // to its crosswalk LEA, even when another board is outside the queue.
+  const labels = new Map<string, string | null>();
+  function note(name: string, lea: string | null) {
+    const k = iasbKey(name);
+    labels.set(k, labels.has(k) && labels.get(k) !== lea ? null : lea);
+  }
+  for (const a of agencies.directory.values()) if (a.fips === '17') note(a.name, a.leaid);
+  for (const u of input.units.values())
+    if (u?.kind === 'school_district' && u.state === 'IL')
+      note(u.name, u.census_id ? (agencies.byPid6.get(u.census_id)?.leaid ?? null) : null);
   const boards = input.refs.filter((r) => r.office_type_id === 'school-board');
   const byUnit = unique(boards, (r) => r.jurisdiction_key);
   const byGeo = unique(boards, (r) => r.district_key.slice(-7));
@@ -89,15 +96,17 @@ export function iasbTargets(input: Input, agencies: SchoolAgencies, districts: r
       continue;
     const site = sites.get(u.census_id);
     const agency = agencies.byPid6.get(u.census_id);
-    if (
-      !site ||
-      !agency ||
-      byGeo.get(agency.leaid) !== r ||
-      labels.get(iasbKey(site.name))?.leaid !== agency.leaid
-    )
-      continue;
-    const district = menu.get(iasbKey(site.name));
-    if (!district) continue;
+    if (!site || !agency || byGeo.get(agency.leaid) !== r) continue;
+    const keys = [...new Set([iasbKey(site.name), iasbKey(u.name)])];
+    if (keys.some((k) => labels.get(k) !== agency.leaid || menu.get(k) === null)) continue;
+    const names = keys.map((k) => menu.get(k)).filter((s) => !!s);
+    const district = names[0];
+    if (names.length !== 1 || !district) continue;
+    const number = (s: string) =>
+      iasbKey(s)
+        .match(/\d+(?:[.]\d+)?[a-z]?/g)
+        ?.join('|');
+    if ([site.name, u.name].some((n) => number(n) && number(n) !== number(district))) continue;
     targets.push({ slug: r.slug, district, lea: agency.leaid, host: site.host });
   }
   return targets;

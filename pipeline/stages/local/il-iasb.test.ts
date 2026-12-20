@@ -4,6 +4,7 @@ import { harness } from '../../crawlers/discover.fixtures.ts';
 import {
   iasbBoard,
   iasbIndex,
+  iasbKey,
   iasbUrl,
   readIasbPage,
 } from '../../sources/state-local-rosters/il-iasb.ts';
@@ -210,6 +211,22 @@ describe('IASB membership directory', () => {
         ),
       ).toEqual([]);
     }
+  });
+  it('requires a unique Census or CCD alias and retains all qualifiers and number suffixes', () => {
+    expect(iasbKey('Example THSD 123')).toBe(iasbKey('Example Township High School District 123'));
+    expect(iasbKey('Example SD 123-U')).toBe(iasbKey('Example SD 123U'));
+    expect(iasbKey('Example SD 123-U')).not.toBe(iasbKey('Example SD 123'));
+    expect(iasbKey('Example SD 12.3')).not.toBe(iasbKey('Example SD 123'));
+    expect(iasbKey('Example CCSD 123')).not.toBe(iasbKey('Example CUSD 123'));
+    const renamed = (name: string) => {
+      const a = { ...lea, name };
+      return { directory: new Map([[a.leaid, a]]), byPid6: new Map([['990107', a]]) };
+    };
+    const alt = renamed('Exmple SD 123');
+    expect(iasbTargets(input, alt, [district])).toEqual(targets);
+    expect(iasbTargets(input, alt, [district, 'Exmple SD 123'])).toEqual([]);
+    expect(iasbTargets(input, renamed('Exmple SD 123B'), [district])).toEqual([]);
+    expect(iasbTargets(input, renamed('Exmple SD 124'), [district])).toEqual([]);
   });
   it('preserves proof day across temporary errors, defers to local sources, and withdraws changed lists', async () => {
     const { state } = await rotateIasb(options);

@@ -27,9 +27,21 @@ export function iasbKey(s: string) {
   // Keep qualifiers, district numbers and letter suffixes.
   return s
     .toLowerCase()
-    .replace(/[.'#]/g, '')
+    .replace(/(\d)-([a-z])$/, '$1$2')
+    .replace(/\.(?!\d)|['#]/g, '')
     .replace(/[-\s]+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/\btwp\b/g, 'township')
+    .replace(/\bco\b/g, 'county')
+    .replace(/\bcons\b/g, 'consolidated')
+    .replace(/\bmt\b/g, 'mount')
+    .replace(/\bschool district\b/g, 'sd')
+    .replace(/\bcommunity consolidated sd\b/g, 'ccsd')
+    .replace(/\bcommunity unit sd\b/g, 'cusd')
+    .replace(/\bcommunity high sd\b/g, 'chsd')
+    .replace(/\belementary sd\b/g, 'esd')
+    .replace(/\bhigh sd\b/g, 'hsd')
+    .replace(/\btownship hsd\b/g, 'thsd');
 }
 
 function visiblePage(html: string) {
