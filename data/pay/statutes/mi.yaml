@@ -193,3 +193,24 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: community-college-trustees
+    office_types: ['community-college-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^(?:wayne-county-)?community-college-trustees$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legislature.mi.gov/documents/mcl/pdf/mcl-389-112.pdf
+      quote: 'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.'
+      citation: 'Michigan Community College Act of 1966, MCL 389.112. Ordinary trustee service only, excluding secretary and treasurer.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Effective October 1, 1966. Expenses may be reimbursed when authorized. Excludes K–12 districts and university boards.'

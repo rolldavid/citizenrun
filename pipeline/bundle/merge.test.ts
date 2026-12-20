@@ -10,7 +10,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
-import { MO_BOARD_SERVICE } from '../pay/mo-school.ts';
+import { MO_BOARD_SERVICE, MI_BOARD_SERVICE } from '../pay/board-service.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
 import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
@@ -76,52 +76,58 @@ const ORIGINS: OriginIndex = new Map([
 ]);
 
 describe('mergeFacts', () => {
-  it('does not mix Missouri base membership with evidence of a separate local payment', () => {
-    const rate = proof({ source_url: MO_BOARD_SERVICE });
-    const rows = rowsWith({
-      offices: [
-        office(SLUG, {
-          office_type_id: 'school-board',
-          pay_kind: 'none',
-          pay_period: 'year',
-          pay_amount_cents: 0,
-          pay_annual_cents: 0,
-          field_meta: {
-            pay_kind: rate,
-            pay_period: rate,
-            pay_amount_cents: rate,
-            pay_annual_cents: rate,
-          },
-        }),
-      ],
-    });
-    const local = fact('pay_amount_cents', 5000, { kind: 'page', quote: '$50 per meeting' });
-    const period = {
-      ...fact('pay_period', 0),
-      value: 'meeting',
-      evidence: { ...local.evidence, value: 'meeting' },
-    };
-    const positive = mergeFacts(rows, [local, period], ORIGINS, NOW).rows.offices[0];
-    expect(positive).toMatchObject({
-      pay_amount_cents: 5000,
-      pay_period: 'meeting',
-      pay_kind: null,
-      pay_annual_cents: null,
-    });
-    expect(positive?.field_meta['pay_annual_cents']).toBeUndefined();
-    expect(positive?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
-    expect(
-      mergeFacts(rows, [fact('filing_fee_cents', 5000)], ORIGINS, NOW).rows.offices[0]?.pay_kind,
-    ).toBe('none');
-    expect(
-      mergeFacts(rows, [fact('pay_annual_cents', 120000)], ORIGINS, NOW).rows.offices[0],
-    ).toMatchObject({
-      pay_amount_cents: null,
-      pay_kind: null,
-      pay_period: null,
-      pay_annual_cents: 120000,
-    });
-  });
+  it.each([
+    [MO_BOARD_SERVICE, 'school-board'],
+    [MI_BOARD_SERVICE, 'community-college-board'],
+  ])(
+    'does not mix base membership from %s with evidence of a separate local payment',
+    (url, type) => {
+      const rate = proof({ source_url: url });
+      const rows = rowsWith({
+        offices: [
+          office(SLUG, {
+            office_type_id: type,
+            pay_kind: 'none',
+            pay_period: 'year',
+            pay_amount_cents: 0,
+            pay_annual_cents: 0,
+            field_meta: {
+              pay_kind: rate,
+              pay_period: rate,
+              pay_amount_cents: rate,
+              pay_annual_cents: rate,
+            },
+          }),
+        ],
+      });
+      const local = fact('pay_amount_cents', 5000, { kind: 'page', quote: '$50 per meeting' });
+      const period = {
+        ...fact('pay_period', 0),
+        value: 'meeting',
+        evidence: { ...local.evidence, value: 'meeting' },
+      };
+      const positive = mergeFacts(rows, [local, period], ORIGINS, NOW).rows.offices[0];
+      expect(positive).toMatchObject({
+        pay_amount_cents: 5000,
+        pay_period: 'meeting',
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      expect(positive?.field_meta['pay_annual_cents']).toBeUndefined();
+      expect(positive?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+      expect(
+        mergeFacts(rows, [fact('filing_fee_cents', 5000)], ORIGINS, NOW).rows.offices[0]?.pay_kind,
+      ).toBe('none');
+      expect(
+        mergeFacts(rows, [fact('pay_annual_cents', 120000)], ORIGINS, NOW).rows.offices[0],
+      ).toMatchObject({
+        pay_amount_cents: null,
+        pay_kind: null,
+        pay_period: null,
+        pay_annual_cents: 120000,
+      });
+    },
+  );
 
   it.each([
     'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',

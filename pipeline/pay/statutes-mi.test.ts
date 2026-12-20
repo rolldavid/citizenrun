@@ -103,7 +103,10 @@ describe('Michigan House Fiscal Agency judicial schedule', () => {
     const read = vi
       .spyOn(salary, 'savedSalaryText')
       .mockResolvedValue({ text: 'Supreme Court 7 $181,483.00', savedAt });
-    const entries = (await loadStatutePayFile('MI'))?.entries ?? [];
+    const entries = ((await loadStatutePayFile('MI'))?.entries ?? []).filter(
+      (row) => row.pay?.source_url === MI_SALARY_ISSUE,
+    );
+    expect(entries).toHaveLength(9);
     for (const answer of [
       { kind: 'error', reason: 'http_status', status: 404 },
       { kind: 'disallowed', reason: 'blocked_host' },
@@ -122,5 +125,77 @@ describe('Michigan House Fiscal Agency judicial schedule', () => {
         });
       } else expect(read).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('MCL 389.112, ordinary community college trustees', () => {
+  function board(
+    template = 'community-college-trustees',
+    suffix = '',
+    statute = rows,
+    today = '2026-12-20',
+  ) {
+    return officePay({
+      office: {
+        source_key: 'fixture',
+        template_key: template,
+        office_type_id: 'community-college-board',
+        title: 'Fixture Community College Board of Trustees' + suffix,
+        placeholder: false,
+        jurisdiction_key: 'census:123456',
+        jurisdiction_kind: 'school_district',
+        special_district_function: null,
+        unit_name: 'Fixture Community College',
+        population: null,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute },
+      now: new Date(today),
+    });
+  }
+  it('includes at-large and Wayne district trustees and excludes compensated roles', () => {
+    expect(board().columns).toMatchObject({
+      pay_kind: 'none',
+      pay_annual_cents: 0,
+      benefits: null,
+    });
+    const wayne = board('wayne-county-community-college-trustees', ', Trustee District 9');
+    expect(wayne.columns.pay_kind).toBe('none');
+    expect(wayne.meta['pay_amount_cents']?.rule_citation).toContain(
+      'excluding secretary and treasurer',
+    );
+    for (const suffix of [' Secretary', ' Treasurer', ', Trustee District 10', ' Chair'])
+      expect(board(undefined, suffix).columns.pay_kind).toBeNull();
+    expect(board('university-trustees').columns.pay_kind).toBeNull();
+    expect(
+      board(
+        undefined,
+        '',
+        rows.map((r) => ({ ...r, grounded: {} })),
+      ).columns.pay_kind,
+    ).toBeNull();
+    expect(board(undefined, '', rows, '1966-09-30').columns.pay_kind).toBeNull();
+  });
+  it('keeps a separately supported positive rate', () => {
+    const base = rows.find((row) => row.key === 'community-college-trustees');
+    if (!base?.pay) throw Error('Missing trustee evidence');
+    const specific: StatutePayRow = {
+      ...base,
+      key: 'fixture',
+      pay: {
+        ...base.pay,
+        kind: 'stipend',
+        amount_cents: 10000,
+        source_url: 'https://example.test/rate',
+        citation: 'Fixture',
+        quote: 'Fixture member $100',
+      },
+    };
+    for (const list of [
+      [specific, base],
+      [base, specific],
+    ])
+      expect(board(undefined, '', list).columns.pay_annual_cents).toBe(10000);
   });
 });

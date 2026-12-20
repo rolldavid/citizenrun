@@ -34,7 +34,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
-import { MO_BOARD_SERVICE } from '../pay/mo-school.ts';
+import { membershipOnly } from '../pay/board-service.ts';
 import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
@@ -238,7 +238,7 @@ export function mergeFacts(
     // A district-specific payment may be for additional duties. Withhold the
     // membership-only default as a group, even for a nonannual local payment.
     const paidLocally =
-      office.field_meta['pay_amount_cents']?.source_url === MO_BOARD_SERVICE &&
+      membershipOnly(office.field_meta['pay_amount_cents']?.source_url) &&
       ['pay_amount_cents', 'pay_annual_cents'].some((field) =>
         grouped
           .get(factKey({ table: 'offices', key: office.source_key, field }))
@@ -248,7 +248,7 @@ export function mergeFacts(
       ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
     ).filter(
       (field) =>
-        (paidLocally && office.field_meta[field]?.source_url === MO_BOARD_SERVICE) ||
+        (paidLocally && membershipOnly(office.field_meta[field]?.source_url)) ||
         !cachedPayInForce(
           office.field_meta[field],
           today,
