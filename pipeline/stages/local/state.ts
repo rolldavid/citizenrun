@@ -360,6 +360,16 @@ export const StoredDirectoriesSchema = z.strictObject({
   // A partial run does not change the last attempted time of a skipped source.
   attempted_at: z.record(z.string(), IsoInstantSchema).optional(),
   retried_on: z.record(z.string(), IsoDateSchema).optional(),
+  // Only readers with a reviewed recovery path write this. Absent on legacy data.
+  reader_checks: z
+    .record(
+      z.string(),
+      z.strictObject({
+        revision: z.int().nonnegative(),
+        cloud: z.boolean(),
+      }),
+    )
+    .optional(),
   // Original successful checks for sources interrupted during this batch. Never reset on retry.
   retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),

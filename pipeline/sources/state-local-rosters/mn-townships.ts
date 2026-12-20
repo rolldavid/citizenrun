@@ -260,8 +260,21 @@ export async function readTownships(
   if (!mnTownships.includes(s) || !townshipYear(ctx.today))
     return { kind: 'not_found', directory, url };
   const chunks: Uint8Array[] = [];
+  // Morrison's published file sometimes answers 302 back to the same URL.
+  // Allow that exact hop once. Keep the final URL and 2026 document checks.
+  let redirected = false;
   const response = await ctx.fetcher.stream(
-    { url, class: 'adapter', state: 'MN', maxBytes: 3_000_000, followRedirect: () => false },
+    {
+      url,
+      class: 'adapter',
+      state: 'MN',
+      maxBytes: 3_000_000,
+      followRedirect: (next) => {
+        if (s.county !== 'Morrison' || redirected || next !== url) return false;
+        redirected = true;
+        return true;
+      },
+    },
     async (body) => {
       for await (const chunk of body) {
         if (!(chunk instanceof Uint8Array)) return 'abort';

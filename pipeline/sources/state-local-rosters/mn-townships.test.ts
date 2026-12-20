@@ -220,6 +220,10 @@ describe('Minnesota county township registers', () => {
       async stream(req, consume) {
         calls.push(req.url);
         expect(req.followRedirect?.('https://example.org/')).toBe(false);
+        expect(req.followRedirect?.(req.url + '?elsewhere=1')).toBe(false);
+        expect(req.followRedirect?.(mower.url)).toBe(false);
+        expect(req.followRedirect?.(req.url)).toBe(true);
+        expect(req.followRedirect?.(req.url)).toBe(false);
         const bytes = Buffer.from('%PDF-test');
         await consume(Readable.from([bytes]), {
           status: 200,

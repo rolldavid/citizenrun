@@ -9,7 +9,7 @@
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
 import { wikidataReceipts } from './local/wikidata-retention.ts';
-import { directorySchedule } from './local/directory-access.ts';
+import { directoryCheck, directorySchedule } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
   BOfficeSchema,
@@ -294,6 +294,7 @@ import type {
   LegistarClientState,
   RosterRead,
   RosterSource,
+  StoredDirectories,
   SiteCandidates,
   StoredJudges,
 } from './local/state.ts';
@@ -2488,7 +2489,7 @@ async function runRosters(
       manualAvailable =
         state === 'MO' && (await missouriManualDue(ctx, stored?.payload.outcomes[MO_MANUAL.key]));
       return (
-        directorySchedule(stored, ctx.now, days).due ||
+        directorySchedule(stored, ctx.now, days, ctx.isCi).due ||
         manualAvailable ||
         (state === 'DC' &&
           inAncPeriod(ctx.today) &&
@@ -2522,11 +2523,12 @@ async function runRosters(
       );
     },
     async (stored) => {
-      const { skip, retry } = directorySchedule(stored, ctx.now, days);
+      const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       const reads = await deps.directories(ctx, state, skip);
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
+      const readerChecks: NonNullable<StoredDirectories['reader_checks']> = {};
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       const retainedChecks: Record<string, string> = {};
@@ -2541,6 +2543,8 @@ async function runRosters(
           const status = stored.payload.outcomes[key];
           if (status === undefined) continue;
           outcomes[key] = status;
+          const check = stored.payload.reader_checks?.[key];
+          if (check) readerChecks[key] = check;
           attemptedAt[key] = stored.payload.attempted_at?.[key] ?? stored.read_at;
           const previous = stored.payload.retained_checks?.[key];
           if (previous) retainedChecks[key] = previous;
@@ -2553,6 +2557,8 @@ async function runRosters(
         const key = read.directory;
         if (skip.has(key)) continue;
         if (retry.has(key)) retriedOn[key] = ctx.today;
+        const check = directoryCheck(state, key, ctx.isCi);
+        if (check) readerChecks[key] = check;
         attemptedAt[key] = ctx.now.toISOString();
         outcomes[key] = outcomeOf(read);
         const previous = prior.get(key) ?? [];
@@ -2619,6 +2625,7 @@ async function runRosters(
         outcomes,
         ...(skip.size ? { attempted_at: attemptedAt } : {}),
         ...(Object.keys(retriedOn).length ? { retried_on: retriedOn } : {}),
+        ...(Object.keys(readerChecks).length ? { reader_checks: readerChecks } : {}),
         ...(Object.keys(retainedChecks).length ? { retained_checks: retainedChecks } : {}),
       };
     },

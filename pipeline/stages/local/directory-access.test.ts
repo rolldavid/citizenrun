@@ -53,3 +53,39 @@ it('bounds early retries to a mixed batch with a network failure and keeps the o
     retry: new Set(),
   });
 });
+
+it('applies a changed Pennsylvania reader once and never reopens a refusal', () => {
+  const key = 'pa-dced-local-officials';
+  const now = new Date('2026-12-20T04:05:00Z');
+  const prior = (status: string, extra: Partial<StoredDirectories> = {}) => ({
+    ...batch({ [key]: status }, extra),
+    state: 'PA',
+  });
+  for (const status of ['fetch_error', 'format', 'failed', 'not_found']) {
+    expect(directorySchedule(prior(status), now, 7).retry).toEqual(new Set([key]));
+    const read = prior(status, { reader_checks: { [key]: { revision: 1, cloud: true } } });
+    expect(directorySchedule(read, now, 7).due).toBe(false);
+  }
+  for (const status of ['ok', 'ok_partly_refused', 'refused', 'terms_refused', 'deferred']) {
+    expect(directorySchedule(prior(status), now, 7, false).due).toBe(false);
+  }
+  expect(directorySchedule(batch({ [key]: 'fetch_error' }), now, 7, false).due).toBe(false);
+});
+it('allows one local attempt after a reviewed cloud failure without touching the rest of a register', () => {
+  const source = 'mn-27097-townships';
+  const now = new Date('2026-12-20T08:00:00Z');
+  const outcomes = { [source]: 'fetch_error', other: 'ok', terms: 'terms_refused' };
+  const old = { retried_on: { [source]: '2026-12-20' } };
+  const prior = batch(outcomes, old);
+  expect(directorySchedule(prior, now, 7).retry.has(source)).toBe(true);
+  expect(directorySchedule(prior, now, 7, false)).toEqual({
+    due: true,
+    retry: new Set([source]),
+    skip: new Set(['other', 'terms']),
+  });
+  const recorded = (cloud: boolean) =>
+    batch(outcomes, { ...old, reader_checks: { [source]: { revision: 1, cloud } } });
+  expect(directorySchedule(recorded(true), now, 7, false).due).toBe(true);
+  expect(directorySchedule(recorded(false), now, 7, false).due).toBe(false);
+  expect(directorySchedule(recorded(false), now, 7, true).due).toBe(false);
+});
