@@ -63,6 +63,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf',
     { from: '2026-11-03', through: '2028-12-31' },
   ],
+  // New York UCS-360, April 1, 2026 column. Review at the next fiscal year.
+  [
+    'https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city',
+    { from: '2026-04-01', through: '2027-03-31' },
+  ],
   // Wisconsin Compensation Plan B 2.02(1): a raise applies to both chambers
   // only at the start of the next Assembly term, including returning senators.
   [
