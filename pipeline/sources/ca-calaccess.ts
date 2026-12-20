@@ -1,7 +1,9 @@
 // The California Secretary of State's CAL-ACCESS raw data export (PIPE-state-finance, D-324): the
-// ending cash balance of each state-level candidate's newest Form 460 as officeholder cash. Cash is
-// the balance the filer reported on the summary page (Form 460 line 16, "Ending cash balance"), for
-// the period the cover page closes (THRU_DATE); nothing here adds amounts.
+// ending cash balance of each candidate's newest Form 460 as officeholder cash, for the state's
+// elected offices and for the local offices whose committees file with the Secretary of State (a
+// committee that files only with its county or city is not in the export, and its holder's cash stays
+// not known). Cash is the balance the filer reported on the summary page (Form 460 line 16, "Ending
+// cash balance"), for the period the cover page closes (THRU_DATE); nothing here adds amounts.
 //
 // The export is one zip of tab-separated files, about 1.6 GB, updated daily. Only two members are
 // opened, each streamed line by line and never held whole: the campaign disclosure cover pages and
@@ -14,7 +16,7 @@ import { addDays } from '@citizenrun/rules';
 import { IsoDateSchema, nameKey, normaliseOfficeText } from '@citizenrun/shared';
 import { joinNameColumns, nameParts } from '../filings/name-parts.ts';
 import { FilingFormatError } from '../filings/types.ts';
-import type { ContestOffice } from '../filings/types.ts';
+import type { ContestJurisdiction, ContestOffice } from '../filings/types.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { ZipEntryMissingError, openZipEntry } from '../lib/zip.ts';
@@ -52,8 +54,11 @@ export const CA_CALACCESS_SOURCE_PAGE =
 /** The largest export the download accepts (the export was 1,610,750,011 bytes on 2026-12-04). */
 export const CA_CALACCESS_MAX_BYTES = 3_000_000_000;
 
-/** An edition at most this many days old is read without a request. */
-export const CA_CALACCESS_FRESH_DAYS = 6;
+/** An edition at most this many days old is read without a request (money runs daily, D-945). */
+export const CA_CALACCESS_FRESH_DAYS = 1;
+
+/** The editions of the export kept in the bucket after a download (PIPE-housekeeping's two). */
+export const CA_CALACCESS_KEEP_EDITIONS = 2;
 
 /** The zip member of the campaign disclosure cover pages. */
 export const CA_CALACCESS_COVER_MEMBER = 'CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV';
@@ -204,8 +209,91 @@ export const CA_CALACCESS_OFFICES: Readonly<Record<string, CaCalaccessOffice>> =
   ASM: { kind: 'district', layer: 'sldl', max: 80 },
 });
 
+/** An office the local office rules may place: its office type and, when given, a test of its normalised title. */
+type LocalOfficeRule = { readonly officeType: string; readonly title?: RegExp };
+
+/**
+ * A local office code's family: the kinds of jurisdiction its jurisdiction text may name and the
+ * offices of that jurisdiction it may be.
+ */
+export type CaCalaccessLocalOffice = {
+  readonly kinds: readonly string[];
+  readonly offices: readonly LocalOfficeRule[];
+};
+
+const SUPERVISOR = /\bsupervisor\b/u;
+
+/**
+ * The Cal Format's office codes of elected local offices, each with its family. Judicial (SCJ),
+ * appointed (COU county counsel, PLN planning commissioner) and other (OTH) codes have no entry: their
+ * balances are not read. A city and a county of one name (San Francisco) both qualify where the family
+ * allows both; the office rules then decide.
+ */
+export const CA_CALACCESS_LOCAL_OFFICES: Readonly<Record<string, CaCalaccessLocalOffice>> =
+  Object.freeze({
+    CCM: { kinds: ['city'], offices: [{ officeType: 'city-council' }] },
+    MAY: { kinds: ['city'], offices: [{ officeType: 'mayor' }] },
+    CAT: {
+      kinds: ['city'],
+      offices: [{ officeType: 'city-officer', title: /\bcity attorney\b/u }],
+    },
+    CSU: {
+      kinds: ['county', 'city'],
+      offices: [
+        { officeType: 'county-commission', title: SUPERVISOR },
+        { officeType: 'city-council', title: SUPERVISOR },
+      ],
+    },
+    BSU: {
+      kinds: ['county', 'city'],
+      offices: [
+        { officeType: 'county-commission', title: SUPERVISOR },
+        { officeType: 'city-council', title: SUPERVISOR },
+      ],
+    },
+    SHC: { kinds: ['county'], offices: [{ officeType: 'sheriff' }] },
+    DAT: { kinds: ['county'], offices: [{ officeType: 'district-attorney' }] },
+    ASR: { kinds: ['county'], offices: [{ officeType: 'county-assessor' }] },
+    TRS: {
+      kinds: ['county', 'city'],
+      offices: [
+        { officeType: 'county-treasurer' },
+        { officeType: 'city-officer', title: /\btreasurer\b/u },
+      ],
+    },
+    CTR: {
+      kinds: ['county', 'city'],
+      offices: [
+        { officeType: 'county-row-other', title: /\bcontroller\b/u },
+        { officeType: 'city-officer', title: /\bcontroller\b/u },
+      ],
+    },
+    PDR: {
+      kinds: ['county', 'city'],
+      offices: [
+        { officeType: 'county-row-other', title: /\bpublic defender\b/u },
+        { officeType: 'city-officer', title: /\bpublic defender\b/u },
+      ],
+    },
+    BED: { kinds: ['school_district', 'county'], offices: [{ officeType: 'school-board' }] },
+    CCB: { kinds: ['school_district'], offices: [{ officeType: 'community-college-board' }] },
+  });
+
+/** The largest district, division or ward number a local office text may carry. */
+const LOCAL_MAX_DISTRICT = 99;
+
 const STATE_KEY = 'state:CA';
 const STATE_FIPS = '06';
+
+function stateOffice(code: string): CaCalaccessOffice | undefined {
+  return Object.hasOwn(CA_CALACCESS_OFFICES, code) ? CA_CALACCESS_OFFICES[code] : undefined;
+}
+
+function localOffice(code: string): CaCalaccessLocalOffice | undefined {
+  return Object.hasOwn(CA_CALACCESS_LOCAL_OFFICES, code)
+    ? CA_CALACCESS_LOCAL_OFFICES[code]
+    : undefined;
+}
 
 /** The district number of a cell without leading zeros, when it is a number from 1 to `max`; else null. */
 function districtNumber(cell: string, max: number): number | null {
@@ -214,31 +302,133 @@ function districtNumber(cell: string, max: number): number | null {
   return number !== null && number >= 1 && number <= max ? number : null;
 }
 
-/** The office text of a cover page: `<office code>|<district number>`, the district empty for a statewide office. */
-function officeTextOf(code: string, district: string): string | null {
-  const office = Object.hasOwn(CA_CALACCESS_OFFICES, code) ? CA_CALACCESS_OFFICES[code] : undefined;
-  if (office === undefined) {
-    return null;
-  }
-  if (office.kind === 'statewide') {
-    return `${code}|`;
-  }
-  const number = districtNumber(district, office.max);
-  return number === null ? null : `${code}|${String(number)}`;
+/** A cell's text with its whitespace collapsed and trimmed. */
+function collapse(cell: string): string {
+  return cell.replace(/\s+/gu, ' ').trim();
 }
 
 /**
- * Office text of a balance, `<office code>|<district number>` as this module writes it (`SEN|2`,
- * `TRE|`), to the slug of the one office of the state it names; null for any other text, for no
- * such office, or for several.
+ * The office text of a cover page, `<office code>|<district number>|<jurisdiction>`: a state office's
+ * jurisdiction is empty and a statewide office's district too (`TRE||`, `SEN|2|`); a local office
+ * keeps the cover's jurisdiction text and its district when it has one (`CCM|2|Los Angeles`,
+ * `SHC||Fresno`). Null for a code with no entry or a district that is not a number.
+ */
+function officeTextOf(code: string, district: string, jurisdiction: string): string | null {
+  const office = stateOffice(code);
+  if (office !== undefined) {
+    if (office.kind === 'statewide') {
+      return `${code}||`;
+    }
+    const number = districtNumber(district, office.max);
+    return number === null ? null : `${code}|${String(number)}|`;
+  }
+  const place = collapse(jurisdiction);
+  if (localOffice(code) === undefined || place === '' || place.includes('|')) {
+    return null;
+  }
+  if (/^0*$/u.test(district.trim())) {
+    return `${code}||${place}`;
+  }
+  const number = districtNumber(district, LOCAL_MAX_DISTRICT);
+  return number === null ? null : `${code}|${String(number)}|${place}`;
+}
+
+/** The names a jurisdiction text may give a unit: its name, and for a city or county the listing's name and its usual forms. */
+function unitNames(unit: ContestJurisdiction): ReadonlySet<string> {
+  const name = normaliseOfficeText(unit.name);
+  const names = new Set([name]);
+  if (unit.kind === 'city') {
+    const base = name.replace(/ (?:city|town)$/u, '');
+    for (const form of [base, `city of ${base}`, `town of ${base}`, `city and county of ${base}`]) {
+      names.add(form);
+    }
+  }
+  if (unit.kind === 'county') {
+    const base = name.replace(/ county$/u, '');
+    for (const form of [
+      base,
+      `${base} county`,
+      `county of ${base}`,
+      `city and county of ${base}`,
+    ]) {
+      names.add(form);
+    }
+  }
+  return names;
+}
+
+/** The district, division, ward or seat number a local office's normalised title ends with, or null. */
+function titleSeat(title: string): string | null {
+  const match = /, (?:district|division|ward|seat) 0*(\d{1,3})$/u.exec(title);
+  return match?.[1] ?? null;
+}
+
+/**
+ * A local office text to the one office it names: the jurisdiction by exact name within the state
+ * among the units the family allows (the unit's TIGER name or the listing's, with the usual "City
+ * of" and "County" forms), then among those units' offices the family's, by the district number
+ * when the text has one and with no numbered label when it has none. Null for none or several.
+ */
+function resolveLocalOffice(
+  family: CaCalaccessLocalOffice,
+  district: string,
+  place: string,
+  offices: readonly ContestOffice[],
+  jurisdictions: readonly ContestJurisdiction[],
+): string | null {
+  const wanted = normaliseOfficeText(place);
+  if (wanted === '') {
+    return null;
+  }
+  const units = new Set(
+    jurisdictions
+      .filter((unit) => family.kinds.includes(unit.kind) && unitNames(unit).has(wanted))
+      .map((unit) => unit.key),
+  );
+  if (units.size === 0) {
+    return null;
+  }
+  const number = district === '' ? null : districtNumber(district, LOCAL_MAX_DISTRICT);
+  if (district !== '' && number === null) {
+    return null;
+  }
+  const seat = number === null ? null : String(number);
+  const matches = offices.filter((candidate) => {
+    if (candidate.placeholder || !units.has(candidate.jurisdictionKey)) {
+      return false;
+    }
+    const title = normaliseOfficeText(candidate.title);
+    const ruled = family.offices.some(
+      (rule) => rule.officeType === candidate.officeTypeId && (rule.title?.test(title) ?? true),
+    );
+    return ruled && titleSeat(title) === seat;
+  });
+  return matches.length === 1 ? (matches[0]?.slug ?? null) : null;
+}
+
+/**
+ * Office text of a balance, `<office code>|<district number>|<jurisdiction>` as this module writes
+ * it (`SEN|2|`, `TRE||`, `CCM|2|Los Angeles`), to the slug of the one office it names; null for any
+ * other text, for no such office, or for several. A local office resolves only through the state's
+ * jurisdictions; without them it resolves to none.
  */
 export function resolveCaCalaccessOffice(
   officeText: string,
   offices: readonly ContestOffice[],
+  jurisdictions: readonly ContestJurisdiction[] = [],
 ): string | null {
-  const [code = '', district = ''] = officeText.split('|');
-  const office = Object.hasOwn(CA_CALACCESS_OFFICES, code) ? CA_CALACCESS_OFFICES[code] : undefined;
+  const [code = '', district = '', place = '', ...rest] = officeText.split('|');
+  if (rest.length > 0) {
+    return null;
+  }
+  const office = stateOffice(code);
   if (office === undefined) {
+    const family = localOffice(code);
+    return family === undefined
+      ? null
+      : resolveLocalOffice(family, district, place, offices, jurisdictions);
+  }
+  if (place !== '') {
     return null;
   }
   let matches: readonly ContestOffice[];
@@ -327,7 +517,7 @@ function cellAt(record: readonly string[], index: number): string {
 export type CaCalaccessCounts = {
   /** Lines whose field count is not the header's (a text field broken over lines). */
   malformedLines: number;
-  /** Candidate Form 460 filings of a state office, latest amendment, before the balance is read. */
+  /** Candidate Form 460 filings of a state or local office, latest amendment, before the balance is read. */
   filings: number;
   /** Filings with a date and no readable line 16 for their latest amendment (a negative one is counted apart). */
   noBalance: number;
@@ -339,6 +529,8 @@ export type CaCalaccessCounts = {
   ambiguous: number;
   /** Balances yielded. */
   balances: number;
+  /** Of the balances, those of a local office. */
+  local: number;
 };
 
 export function emptyCaCalaccessCounts(): CaCalaccessCounts {
@@ -350,10 +542,11 @@ export function emptyCaCalaccessCounts(): CaCalaccessCounts {
     badPeriodEnd: 0,
     ambiguous: 0,
     balances: 0,
+    local: 0,
   };
 }
 
-/** The cover of a filing's latest amendment, or null when that amendment is not a candidate's state Form 460. */
+/** The cover of a filing's latest amendment, or null when that amendment is not a candidate's Form 460 for an office read. */
 type Cover = {
   readonly filerId: string;
   readonly filerName: string;
@@ -387,7 +580,7 @@ function candidateName(record: readonly string[], column: (name: string) => numb
   return null;
 }
 
-/** Each Form 460 filing's latest amendment, with its cover when it is a candidate's for a state office. */
+/** Each Form 460 filing's latest amendment, with its cover when it is a candidate's for an office read. */
 async function readCovers(
   bytes: AsyncIterable<Uint8Array>,
   today: string,
@@ -442,14 +635,17 @@ function coverOf(
     return null;
   }
   const code = cellAt(record, column('OFFICE_CD')).toUpperCase();
-  const office = Object.hasOwn(CA_CALACCESS_OFFICES, code) ? CA_CALACCESS_OFFICES[code] : undefined;
   if (
-    office?.kind === 'statewide' &&
+    stateOffice(code)?.kind === 'statewide' &&
     LOCAL_JURISDICTIONS.has(cellAt(record, column('JURIS_CD')).toUpperCase())
   ) {
     return null;
   }
-  const officeText = officeTextOf(code, cellAt(record, column('DIST_NO')));
+  const officeText = officeTextOf(
+    code,
+    cellAt(record, column('DIST_NO')),
+    cellAt(record, column('JURIS_DSCR')),
+  );
   const filerName = candidateName(record, column);
   const filerId = cellAt(record, column('FILER_ID'));
   if (officeText === null || filerName === null || filerId === '') {
@@ -530,10 +726,29 @@ function newer(a: Report, b: Report): boolean {
   return Number(a.filingId) > Number(b.filingId);
 }
 
-/** The candidate and office a committee's report belongs to: the name key of its candidate and its office text. */
+/** The report of a non-empty list that no other is `before`: the first such in list order. */
+function pick(reports: readonly Report[], before: (a: Report, b: Report) => boolean): Report {
+  let chosen = reports[0];
+  if (chosen === undefined) {
+    throw new RangeError('no report to pick from');
+  }
+  for (const report of reports) {
+    if (before(report, chosen)) {
+      chosen = report;
+    }
+  }
+  return chosen;
+}
+
+/** The candidate and office a committee's report belongs to: the name key of its candidate and its office text, case aside. */
 function candidateKey(cover: Cover): string {
   const parts = nameParts(cover.filerName, 'last_first');
-  return `${nameKey(parts.first_name, parts.last_name) ?? cover.filerName}|${cover.officeText}`;
+  return `${nameKey(parts.first_name, parts.last_name) ?? cover.filerName}|${normaliseOfficeText(cover.officeText)}`;
+}
+
+/** True when an office text is a local office's (its jurisdiction part is not empty). */
+function isLocalText(officeText: string): boolean {
+  return (officeText.split('|')[2] ?? '') !== '';
 }
 
 /**
@@ -583,13 +798,17 @@ export async function* readCaCalaccessBalances(input: {
   }
   const out: FinanceBalance[] = [];
   for (const reports of byCandidate.values()) {
-    const latest = reports.reduce((a, b) => (b.cover.periodEnd > a.cover.periodEnd ? b : a));
+    const latest = pick(reports, (a, b) => a.cover.periodEnd > b.cover.periodEnd);
     const sameEnd = reports.filter((report) => report.cover.periodEnd === latest.cover.periodEnd);
     if (new Set(sameEnd.map((report) => report.cents)).size > 1) {
       counts.ambiguous++;
       continue;
     }
-    const chosen = sameEnd.reduce((a, b) => (newer(b, a) ? b : a));
+    const chosen = pick(sameEnd, newer);
+    counts.balances++;
+    if (isLocalText(chosen.cover.officeText)) {
+      counts.local++;
+    }
     out.push({
       filerName: chosen.cover.filerName,
       officeText: chosen.cover.officeText,
@@ -599,7 +818,6 @@ export async function* readCaCalaccessBalances(input: {
     });
   }
   out.sort((a, b) => byteOrder(a.filerName, b.filerName) || byteOrder(a.officeText, b.officeText));
-  counts.balances += out.length;
   yield* out;
 }
 
@@ -656,10 +874,10 @@ function asEdition(stored: StoredEdition | null): CaCalaccessEdition | null {
 const HTML = /^text\/html\b/i;
 
 /**
- * Newest edition under datasets/ca-calaccess/ when it is at most 6 days old; otherwise a conditional
+ * Newest edition under datasets/ca-calaccess/ when it is at most a day old; otherwise a conditional
  * download (dataset class, maxBytes 3_000_000_000, streamed to the bucket with fetcher.download) to
- * datasets/ca-calaccess/<ctx.today>/dbwebexport.zip. On not_modified, refusal, challenge or error:
- * the newest existing edition, else null.
+ * datasets/ca-calaccess/<ctx.today>/dbwebexport.zip, after which editions beyond the newest two are
+ * deleted. On not_modified, refusal, challenge or error: the newest existing edition, else null.
  */
 export async function ensureCaCalaccessEdition(
   ctx: RunContext,
@@ -738,8 +956,55 @@ export async function ensureCaCalaccessEdition(
     record,
     EditionRecordSchema,
   );
-  ctx.log.info('ca_calaccess.edition', { edition: ctx.today, outcome: 'downloaded' });
+  const pruned = await pruneCaCalaccessEditions(ctx);
+  ctx.log.info('ca_calaccess.edition', { edition: ctx.today, outcome: 'downloaded', pruned });
   return { edition: ctx.today, objectKey, sourceUrl: CA_CALACCESS_ZIP_URL };
+}
+
+/**
+ * True when an edition must be kept whatever its age: its record says `datasets seed` stored it, or a
+ * record is there and cannot be read (PIPE-housekeeping, D-1033). An edition with no record is not.
+ */
+async function keptWhateverItsAge(ctx: RunContext, edition: string): Promise<boolean> {
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.dataset(CA_CALACCESS_DATASET, edition, EDITION_RECORD_FILE),
+  );
+  if (bytes === null) {
+    return false;
+  }
+  try {
+    const parsed = EditionRecordSchema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+    return !parsed.success || parsed.data.seeded;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Deletes the export's editions beyond the newest two (by their bytes, as PIPE-housekeeping orders
+ * them), except one `datasets seed` stored or whose record cannot be read: the export is about
+ * 1.6 GB and money downloads it daily, so it is not left for the weekly housekeeping. Returns the
+ * number of editions deleted.
+ */
+export async function pruneCaCalaccessEditions(ctx: RunContext): Promise<number> {
+  const prefix = `datasets/${CA_CALACCESS_DATASET}/`;
+  const keys = new Map<string, string[]>();
+  for await (const info of ctx.bucket.list(prefix)) {
+    const edition = info.key.slice(prefix.length).split('/')[0];
+    if (edition !== undefined && edition !== '') {
+      keys.set(edition, [...(keys.get(edition) ?? []), info.key]);
+    }
+  }
+  const older = [...keys.keys()].sort(byteOrder).slice(0, -CA_CALACCESS_KEEP_EDITIONS);
+  let deleted = 0;
+  for (const edition of older) {
+    if (await keptWhateverItsAge(ctx, edition)) {
+      continue;
+    }
+    await ctx.bucket.delete(keys.get(edition) ?? []);
+    deleted++;
+  }
+  return deleted;
 }
 
 /** A member of the stored zip, opened as a stream; a missing member is a format error. */
