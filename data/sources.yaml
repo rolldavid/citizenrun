@@ -30066,7 +30066,7 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: WI
-  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Section B 2.01 lists judicial rates and 2.03 lists the incumbents and new terms of constitutional officers. Both PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
+  notes: 'Section B 2.02 of the 2023–25 and 2025–27 plans sets the legislative rates for the 2025 and 2027 Assembly terms. Section B 2.01 lists judicial rates and 2.03 lists the incumbents and new terms of constitutional officers. Section 2.04 supplies district attorney rates for the term beginning January 2025 by district size in the October 2024 final Wisconsin county estimates (https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf). Both compensation plan PDFs were read through the fetcher on 2026-12-20. Terms of use not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 

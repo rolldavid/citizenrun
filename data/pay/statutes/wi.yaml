@@ -129,3 +129,198 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  # District attorneys are paid the July 9, 2024 rate throughout the term
+  # beginning January 6, 2025, including replacements (Wis. Stat. 978.12).
+  # The 2025–27 plan confirms that rate in the incumbent column. Classify
+  # using the October 2024 DOA county estimates under 16.96, never the live
+  # population of the unit. Shawano and Menominee share one district.
+  - key: district-attorney-up-to-20000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Ashland|Bayfield|Buffalo|Burnett|Crawford|Florence|Forest|Green Lake|Iron|Lafayette|Langlade|Marquette|Pepin|Price|Richland|Rusk|Sawyer|Washburn) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14911600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'Not more than 20,000 $149,116 $153,608 $156,687'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-20000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Adams|Door|Iowa|Jackson|Juneau|Kewaunee|Lincoln|Taylor|Trempealeau|Vernon|Vilas|Waushara) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14911600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 20,000 but not more than 35,000 $149,116 $153,608 $156,687'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-35000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Barron|Clark|Douglas|Dunn|Green|Marinette|Monroe|Oconto|Oneida|Pierce|Polk) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14911600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 35,000 but not more than 50,000 $149,116 $153,608 $156,687'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-50000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Calumet|Chippewa|Columbia|Grant|Portage|Sauk|Waupaca|Wood) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14911600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 50,000 but not more than 75,000 $149,116 $153,608 $156,687'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-75000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Dodge|Jefferson|Manitowoc|Ozaukee|St[.] Croix) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16246900
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 75,000 but not more than 100,000 $162,469 $167,357 $170,706'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-100000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Eau Claire|Fond du Lac|Kenosha|La Crosse|Marathon|Outagamie|Racine|Rock|Sheboygan|Walworth|Washington|Winnebago) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16246900
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 100,000 but not more than 250,000 $162,469 $167,357 $170,706'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-250000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Brown|Dane|Waukesha) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16246900
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 250,000 but not more than 750,000 $162,469 $167,357 $170,706'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-over-750000
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Milwaukee) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14528800
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 750,000 $145,288 $173,285 $176,759'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Use the October 2024 county estimate for the 2025 term.'
+  - key: district-attorney-shawano-menominee
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-shawano-menominee$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14911600
+      period: year
+      source_url: 'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5'
+      quote: 'More than 35,000 but not more than 50,000 $149,116 $153,608 $156,687'
+      citation: 'Wisconsin Compensation Plan 2025–27, B 2.04, incumbent column for the 2025 term, Wis. Stat. 978.12(1)(a), October 2024 population by prosecutorial unit, https://doa.wi.gov/DIR/Final_Ests_Co_2024.pdf'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Shawano 41,109 plus Menominee 4,272 gives 45,381 in the combined unit under Wis. Stat. 978.01(1).'

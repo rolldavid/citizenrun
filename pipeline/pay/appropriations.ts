@@ -91,6 +91,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=3',
     { from: '2026-08-01', through: '2027-06-30' },
   ],
+  // B 2.04. The rate is fixed before the four-year DA term and survives
+  // a vacancy (Wis. Stat. 978.01(1), 978.12(1)(a)).
+  [
+    'https://dpm.wi.gov/Documents/BCER/Compensation/Section%20B.pdf#page=5',
+    { from: '2025-01-06', through: '2028-12-31' },
+  ],
   // B 2.03. Constitutional officers retain the rate for their term. The
   // superintendent has a different term and is outside this series.
   [
