@@ -1,0 +1,48 @@
+form_id: ri-cf-1
+sha256: 5b9dab71b8cf1ea6fae94f7ac6cdc4e33f22f41a27dc0d117a7e56bcccb4f7f3
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'Date11_af_date'
+  - 'day of'
+  - 'Month1'
+  - 'Year'
+  - 'Date2_af_date'
+  - 'day of_2'
+  - 'Month2'
+  - 'Date14_af_date'
+  - 'day of_3'
+  - 'Month3'
+fields:
+  - {
+      pdf_name: 'Full Name of Candidate Officeholder Political Party Committee or Political Action Committee PAC',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Street Address',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's street address; city, state and ZIP code have their own box, left for the candidate.",
+    }
+  - {
+      pdf_name: 'Candidate Office Required',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'AFFIDAVIT',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the affidavit on page 2.',
+    }

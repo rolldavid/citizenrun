@@ -44,4 +44,4 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://elections.ri.gov/sites/g/files/xkgbur756/files/publications/Campaign_Finance/CF-1-062220.pdf
-  field_map: null
+  field_map: data/forms/ri/ri-cf-1.fieldmap.yaml
