@@ -14,6 +14,7 @@ import type {
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
@@ -181,6 +182,10 @@ export async function partyCommittees(input: {
       precinctState && vtd.allActualCounties.has(geoid)
         ? countyVtds(state, geoid, vtd.districts)
         : [];
+    const divisions =
+      state === 'PA' && geoid === '42101'
+        ? philadelphiaDivisions(vtds, input.ctx.today, input.ctx.now)
+        : null;
     const vtdNames = new Map(vtds.map((d) => [d.source_key, d.name]));
     for (const party of committee.parties) {
       const jurisdictionKey = `party:${state}:${geoid}:${party}`;
@@ -273,10 +278,20 @@ export async function partyCommittees(input: {
         });
         for (const precinct of targets) {
           const name20 = vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
-          const one = entryOffices(input.template, entry, path, precinct, input.ctx, {
-            atLargeOnly: true,
-          });
-          out.drafts.push(...one.drafts.map((d) => precinctDraft(d, name20, seats)));
+          const quota = divisions ? divisionQuota(entry, precinct, divisions) : null;
+          const one = entryOffices(
+            input.template,
+            quota?.entry ?? entry,
+            path,
+            precinct,
+            input.ctx,
+            {
+              atLargeOnly: true,
+            },
+          );
+          out.drafts.push(
+            ...one.drafts.map((d) => precinctDraft(d, name20, quota?.seats ?? seats)),
+          );
         }
       });
     }
