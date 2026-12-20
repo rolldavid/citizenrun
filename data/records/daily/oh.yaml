@@ -1,0 +1,21 @@
+# DATA-records-daily (Ohio). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 136th General Assembly, the active one, read
+# 2026-12-20; the dump holds no row for the 137th yet. Own source: the General Assembly's
+# legislation API, whose listing names every measure of the assembly and whose actions for each
+# measure carry every House and Senate roll call with each member's vote and its time (no key),
+# read 2026-12-20.
+state: OH
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:oh/government'
+  sessions:
+    - id: '136'
+      name: '136th Legislature (2025-2026)'
+      start: 2025-01-06
+      end: 2026-12-31
+own_source:
+  host: search-prod.lis.state.oh.us
+  listing_url: 'https://search-prod.lis.state.oh.us/api/v2/general_assembly_136/legislation/'
+  format: json
+  parser: null
+  reason: "no parser yet: the General Assembly's legislation API lists every measure, and each measure's actions carry its floor and committee roll calls with each member's vote and the time, with no key"
+chambers: [oh-house, oh-senate]
