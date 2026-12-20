@@ -9,7 +9,7 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
-import { stateRecessKeys } from './state-recess.ts';
+import { stateRecessPlan } from './state-recess.ts';
 import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -828,9 +828,11 @@ async function buildScope(
       return row !== undefined && bundleMeasure(row) !== null;
     };
     const versionKnown = (key: string) => versionsByKey.has(key);
-    const retained =
+    const { retained, receipts, eligible } =
       entry.tier === 'state' && work.hold !== 'fixtures_failed'
-        ? stateRecessKeys({
+        ? stateRecessPlan({
+            measures: measuresByKey,
+            sourceVotes: votesByBody.get(entry.key) ?? [],
             today: ctx.today,
             rollCalls: work.rollCalls,
             members: work.members,
@@ -838,7 +840,7 @@ async function buildScope(
             measureSent,
             versionKnown,
           })
-        : new Set<string>();
+        : { retained: new Set<string>(), receipts: new Map<string, string>(), eligible: 0 };
     const sent = withRecentRollCalls(
       bodyOutput({
         rollCalls: rollCallsB,
@@ -864,7 +866,11 @@ async function buildScope(
     out.versions.push(versionRows(sent.versionKeys));
     out.labels.push(sent.labels);
     out.sponsors.push(sent.sponsors);
-    appendAll(out.rollCalls, sent.rollCalls);
+    // Keep corrected citations out of the classifier, claims and audit inputs.
+    for (const call of sent.rollCalls) {
+      const source = receipts.get(call.source_key);
+      out.rollCalls.push(source ? { ...call, source_url: source } : call);
+    }
     appendAll(out.memberVotes, sent.memberVotes);
     appendAll(out.members, work.members);
     appendAll(out.claims, claims);
@@ -889,6 +895,8 @@ async function buildScope(
       roll_calls: work.rollCalls.length,
       published_roll_calls: sent.rollCalls.length,
       published_member_votes: sent.memberVotes.length,
+      eligible_state_calls: eligible,
+      verified_floor_receipts: receipts.size,
       retained_older_state_calls: sent.rollCalls.filter(
         (r) => r.vote_date < recentStart && retained.has(r.source_key),
       ).length,
