@@ -222,7 +222,7 @@ export async function markMessageDelivered(
   return { delivered: true };
 }
 
-/** Worker: a processing photo becomes blocked (R-004). Stores no scores; media stays null. */
+/** Worker: a processing photo becomes blocked (L-message-photo). Stores no scores; media stays null. */
 export async function markMessageBlocked(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
   const rows = await tx.execute<{ one: number }>(
     sql`update messages set status = 'blocked'
@@ -539,7 +539,7 @@ export async function selectExportMessages(
   return out;
 }
 
-/** J-cleanup.retention (R-141): removed messages whose content may now be cleared, with their object keys. */
+/** J-cleanup.retention: removed messages whose content may now be cleared, with their object keys. */
 export async function selectPurgeableRemovedMessages(
   db: Db,
   args: { removedBefore: Date; limit: number },
@@ -582,7 +582,7 @@ export async function clearRemovedMessageContent(tx: Tx, ids: readonly string[])
   );
 }
 
-/** J-cleanup.retention rule H8 (R-004): after the objects of blocked photos are deleted, media_key and media set to null on those rows. */
+/** J-cleanup.retention rule H8: after the objects of blocked photos are deleted, media_key and media set to null on those rows. */
 export async function clearBlockedMessageMedia(tx: Tx, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) {
     return 0;
@@ -617,7 +617,7 @@ export async function clearSharedUserMessages(tx: Tx, userId: string): Promise<n
   return changed.length;
 }
 
-/** J-cleanup.retention (R-108): reports.context set null, context_cleared_at set, 90 days after decided_at. */
+/** J-cleanup.retention rule N19: reports.context set null, context_cleared_at set, 90 days after decided_at. */
 export async function clearReportContexts(tx: Tx, args: { decidedBefore: Date }): Promise<number> {
   // At most 10,000 rows per call; the job calls it until it returns 0.
   // index: reports_decided
