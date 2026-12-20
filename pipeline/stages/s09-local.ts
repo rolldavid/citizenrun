@@ -190,7 +190,8 @@ import {
   readGaSheriffs,
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
-import { georgiaSheriffSeats } from './local/georgia.ts';
+import { GA_CLERKS, readGaClerks, gaClerkParty } from '../sources/state-local-rosters/ga-clerks.ts';
+import { georgiaSeats } from './local/georgia.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { mtaTargets, mtaSeats, mtaRotation, retainMta } from './local/mi-mta.ts';
@@ -1377,8 +1378,10 @@ export function placeDirectoryRows(input: {
   const kentucky = input.rows.some((r) => r.directory.startsWith('ky-'))
     ? kentuckySeats(input)
     : null;
-  const georgia = input.rows.some((row) => row.directory === GA_SHERIFFS.key)
-    ? georgiaSheriffSeats(input)
+  const georgia = input.rows.some(
+    (row) => row.directory === GA_SHERIFFS.key || row.directory === GA_CLERKS.key,
+  )
+    ? georgiaSeats(input)
     : null;
   const arkansas = input.rows.some((row) => row.directory.startsWith('ar-'))
     ? arkansasSeats(input)
@@ -1422,6 +1425,7 @@ export function placeDirectoryRows(input: {
         isTxTax(row.directory) ||
         row.directory === NJ_DCA ||
         row.directory === GA_SHERIFFS.key ||
+        row.directory === GA_CLERKS.key ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
@@ -1482,6 +1486,7 @@ export function placeDirectoryRows(input: {
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
         row.directory === GA_SHERIFFS.key ||
+        row.directory === GA_CLERKS.key ||
         row.directory.startsWith('la-sos-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
@@ -1785,6 +1790,8 @@ export function placeDirectoryRows(input: {
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
+    const clerkParty = georgia?.get(row)?.party;
+    if (status === 'ok' && clerkParty) rosterParty = clerkParty;
     if (row.directory === MD_MANUAL.key || row.directory === PA_DCED_OFFICIALS.key) {
       const office = input.records?.get(placement.slug);
       const key = holderNameKey(row.first, row.last, row.name);
@@ -1844,7 +1851,9 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key || row.directory === PHILADELPHIA_COMMITTEE.key
       ? row.party
-      : officialPartyLabel(row);
+      : row.directory === GA_CLERKS.key
+        ? gaClerkParty(row.party)
+        : officialPartyLabel(row);
   const parsed = DirectoryHolderSchema.safeParse({
     ...(party !== null ? { roster_party: party } : {}),
     directory: row.directory,
@@ -2768,7 +2777,8 @@ async function runRosters(
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'GA' &&
           gaCurrent(ctx.today) &&
-          stored?.payload.outcomes[GA_SHERIFFS.key] === undefined) ||
+          (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
+            stored.payload.outcomes[GA_CLERKS.key] === undefined)) ||
         (state === 'AR' &&
           arPeriod(ctx.today) &&
           arCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3290,7 +3300,10 @@ type DirectoryReader = readonly [
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
   DC: [[DC_ANC.key, readAncDirectory]],
-  GA: [[GA_SHERIFFS.key, readGaSheriffs]],
+  GA: [
+    [GA_SHERIFFS.key, readGaSheriffs],
+    [GA_CLERKS.key, readGaClerks],
+  ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),

@@ -28581,6 +28581,23 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: ga-superior-clerks
+  kind: crawl_host
+  name: 'Find My Clerk'
+  publisher: 'Superior Court Clerks of Georgia'
+  url: https://gaclerks.org/Clerks/FindMyClerk.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public office facts only. No terms link found on the official directory. Copyright remains with Superior Court Clerks of Georgia.'
+  licence_spdx: null
+  attribution: 'Superior Court Clerks of Georgia'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: GA
+  notes: 'The directory loads https://gaclerks.org/data/clerks.json via /js/clerks_logic.js. Read the dated public file transiently. Keep only current clerk evidence including explicit Political Party labels. Drop contacts, photos and deputies. Year First Elected does not identify the present term. Review by February 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ga-gsa-sheriffs
   kind: crawl_host
   name: 'Sheriffs by County'
