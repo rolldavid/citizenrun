@@ -6060,7 +6060,7 @@
   results_host: true
   state: NY
   certified_label: 'We certify this statement to be correct'
-  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading.'
+  notes: 'The 2025 general election CSV recaps cover three city offices, five borough presidents, two district attorneys and 51 council seats. Use only complete contests, reconcile borough or assembly district totals, and aggregate write-ins without names. The reviewed file paths under /sites/default/files/ are allowed. No election-night reading. An explicit district review also reads the November 2025 New York County mayoral public counter markers, without totals or names.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -14129,7 +14129,7 @@
   url: https://data.cityofnewyork.us/resource/wwxk-38u4.json
   terms_url: https://www.nyc.gov/opendata/get-started/FAQs
   terms_read_on: 2026-12-20
-  basis: 'NYC Open Data permits unrestricted use. Read only the public election district codes, which combine Assembly and Election District numbers.'
+  basis: 'NYC Open Data permits unrestricted use. Read the public election district codes, which combine Assembly and Election District numbers. An explicit district review also reads the corresponding public polygons.'
   licence_spdx: null
   attribution: 'New York City Department of City Planning'
   robots_checked_on: 2026-12-20
