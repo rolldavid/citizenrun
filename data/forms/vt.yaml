@@ -19,7 +19,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_financial_disclosure_statewide_general_assembly.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-primary-state-county.fieldmap.yaml
 - id: vt-primary-federal
   kind: petition
   title: 2026 August Primary Major Party Petition & Consent for Federal Candidates
@@ -27,7 +27,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_august_primary_major_party_petition_consent_federal_county.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-primary-federal.fieldmap.yaml
 - id: vt-independent-state-county
   kind: petition
   title: 2026 General Election Independent Petition, Consent & Financial Disclosure for Statewide, General Assembly & County Candidates
@@ -35,7 +35,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_financial_disclosure_statewide_general_assembly.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-independent-state-county.fieldmap.yaml
 - id: vt-independent-federal
   kind: petition
   title: 2026 General Election Independent Petition & Consent for Federal Candidates
@@ -43,7 +43,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_federal_county.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-independent-federal.fieldmap.yaml
 - id: vt-independent-justice-of-the-peace
   kind: petition
   title: 2026 General Election Independent Petition & Consent for Justice of the Peace
@@ -51,7 +51,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_independent_petition_consent_justice_of_the_peace.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-independent-justice-of-the-peace.fieldmap.yaml
 - id: vt-write-in-registration
   kind: declaration
   title: Vermont Write-in Candidate Registration Form
@@ -68,7 +68,7 @@
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/vermont_write-in_candidate_registration.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-write-in-registration.fieldmap.yaml
 - id: vt-local-candidate-petition
   kind: petition
   title: Local Candidate Petition
@@ -77,7 +77,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_candidates/local_candidate_petition.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-local-candidate-petition.fieldmap.yaml
 - id: vt-local-candidate-consent
   kind: declaration
   title: Consent of Candidate for Local Elections
@@ -85,4 +85,4 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_candidates/consent_candidate_local_elections.pdf
-  field_map: null
+  field_map: data/forms/vt/vt-local-candidate-consent.fieldmap.yaml

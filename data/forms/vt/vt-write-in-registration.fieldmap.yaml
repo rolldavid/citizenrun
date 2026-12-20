@@ -1,0 +1,38 @@
+form_id: vt-write-in-registration
+sha256: 4fe991b7dea83201505977bc6ccd479a9bbf6101c098bf780a2e7b121a3587f1
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'First, middle, last and suffix.',
+    }
+  - {
+      pdf_name: 'Date of Election',
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'District',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Only for a State Senate or State House district. Other names and contact details are left for the candidate.',
+    }

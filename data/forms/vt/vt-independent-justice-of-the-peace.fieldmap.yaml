@@ -1,0 +1,30 @@
+form_id: vt-independent-justice-of-the-peace
+sha256: 5a75da014b6bb2380a86ce3c02f760520add74fab085d6cf501772cf1c4582f6
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Name on Ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name exactly as it is to appear on the ballot. The office is printed; the party lines are left blank for an independent.',
+    }
+  - {
+      pdf_name: 'the name of',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'district',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'The district blank of the petition page. Town and county of residence are left for the candidate.',
+    }

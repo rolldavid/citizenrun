@@ -1,0 +1,22 @@
+form_id: vt-local-candidate-consent
+sha256: ccee498eb412a394852b26826d4798e7f5f472a67fafb9a3d6ba28dfee788b82
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Local Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Name on Ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name exactly as it is to appear on the ballot. The party line is left blank: most towns do not allow it.',
+    }
