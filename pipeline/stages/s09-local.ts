@@ -147,9 +147,12 @@ import {
 import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats } from './local/iowa.ts';
-import { miSites } from '../sources/state-local-rosters/mi-sites.ts';
-import { miDay, readMiSite } from '../sources/state-local-rosters/mi-townships.ts';
-import { miTownshipSeats, sameTownshipSite } from './local/michigan.ts';
+import { njMayorSeats } from './local/nj-mayors.ts';
+import { NJ_DCA, njPeriod, readNjMayors } from '../sources/state-local-rosters/nj-mayors.ts';
+import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/officer-sites.ts';
+import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
+import { readOfficerSite } from '../sources/state-local-rosters/site-officers.ts';
+import { directOfficerSeats, sameOfficerSite } from './local/officer-sites.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
 import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
@@ -1313,8 +1316,9 @@ export function placeDirectoryRows(input: {
   const oklahoma = input.rows.some((row) => row.directory.startsWith('ok-'))
     ? oklahomaSeats(input)
     : null;
-  const michigan = input.rows.some((r) => r.directory.startsWith('mi-township-'))
-    ? miTownshipSeats(input)
+  const njMayors = input.rows.some((r) => r.directory === NJ_DCA) ? njMayorSeats(input) : null;
+  const directSites = input.rows.some((r) => isSiteKey(r.directory))
+    ? directOfficerSeats(input)
     : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
   const affiliationRows = new Map<string, number>();
@@ -1338,6 +1342,10 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
+      ((isSiteKey(row.directory) || row.directory === NJ_DCA) &&
+        (checkedAt.slice(0, 10) !== row.read_on ||
+          status === 'refused' ||
+          status === 'terms_refused')) ||
       Date.parse(attemptedAt) > Date.parse(input.checkedAt) ||
       (carried &&
         (!original ||
@@ -1371,7 +1379,8 @@ export function placeDirectoryRows(input: {
       arkansas?.get(row) ??
       oklahoma?.get(row) ??
       iowa?.get(row) ??
-      michigan?.get(row) ??
+      njMayors?.get(row) ??
+      directSites?.get(row) ??
       townships?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
@@ -1387,7 +1396,8 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
         row.directory.startsWith('ia-') ||
-        row.directory.startsWith('mi-township-') ||
+        row.directory === NJ_DCA ||
+        isSiteKey(row.directory) ||
         /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
     ) {
@@ -1527,7 +1537,8 @@ export function placeDirectoryRows(input: {
     const exact =
       titleFor !== undefined ||
       arkansas?.has(row) === true ||
-      michigan?.has(row) === true ||
+      njMayors?.has(row) === true ||
+      directSites?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
       pa?.has(row) === true ||
@@ -2016,7 +2027,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       own !== undefined &&
       own.source_url !== url &&
       own.confidence !== 'high' &&
-      !sameTownshipSite(own.source_url, url)
+      !sameOfficerSite(own.source_url, url)
     ) {
       meta['person'] = { ...own, confidence: 'high', second_source_url: url };
       bump('roster_high');
@@ -2637,8 +2648,8 @@ async function runRosters(
         (state === 'OK' &&
           okCurrent('County Clerk', ctx.today) &&
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
-        (state === 'MI' &&
-          [...miDay(ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined)) ||
+        (state === 'NJ' && njPeriod(ctx.today) && stored?.payload.outcomes[NJ_DCA] === undefined) ||
+        [...siteDay(state, ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined) ||
         (state === 'IA' &&
           iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IL' &&
@@ -2678,9 +2689,9 @@ async function runRosters(
     async (stored) => {
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
-      if (state === 'MI') {
-        const due = miDay(ctx.today);
-        for (const s of miSites) {
+      if (sitesFor(state).length) {
+        const due = siteDay(state, ctx.today);
+        for (const s of sitesFor(state)) {
           const status = stored?.payload.outcomes[s.key];
           if (!due.has(s.key) || status === 'refused' || status === 'terms_refused') {
             skip.add(s.key);
@@ -3125,6 +3136,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NYC_COUNCIL.key, readNycCouncil],
   ],
+  NJ: [[NJ_DCA, readNjMayors]],
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
@@ -3263,16 +3275,24 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         reads.push({ kind: 'failed', directory });
       }
     }
-    if (state === 'MI' && units.length) {
+    if (sitesFor(state).length && units.length) {
       const rules = await loadBodiesRegisters();
-      const due = miDay(ctx.today);
-      for (const site of miSites) {
-        if (!due.has(site.key) || skip.has(site.key)) continue;
-        try {
-          reads.push(await readMiSite(ctx, site, units, rules));
-        } catch {
-          reads.push({ kind: 'failed', directory: site.key });
-        }
+      const due = siteDay(state, ctx.today);
+      const hosts = unitHosts(units);
+      const sites = sitesFor(state).filter((site) => due.has(site.key) && !skip.has(site.key));
+      // Host uniqueness was checked on registry load. Small independent batches
+      // still use the shared limiter and retain deterministic source order.
+      for (let i = 0; i < sites.length; i += 3) {
+        const batch = await Promise.all(
+          sites.slice(i, i + 3).map(async (site) => {
+            try {
+              return await readOfficerSite(ctx, site, hosts, rules);
+            } catch {
+              return { kind: 'failed' as const, directory: site.key };
+            }
+          }),
+        );
+        appendAll(reads, batch);
       }
     }
     const registered = await readRegistryRosters(ctx, { states: [state], skip });

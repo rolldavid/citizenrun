@@ -23,6 +23,8 @@ function office(
     trackSet,
     termYears,
     staggerGroup: null,
+    // The dated village calendars cover every village in scope, without one named place.
+    districtKey: null,
     countyGeoid: null,
     partisan: true,
     payAnnualCents: null,

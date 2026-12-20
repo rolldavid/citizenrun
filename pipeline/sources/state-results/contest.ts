@@ -38,6 +38,7 @@ import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
+import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
 import { resolveRiGeneral } from './contest-maps/ri.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
@@ -313,6 +314,13 @@ export function resolveResultContest(
 ): ResolvedResultContest | null {
   if (!tally.candidates.some((candidate) => !candidate.writeIn)) {
     return null;
+  }
+  if (source?.id === 'nd-results' && tally.contestName === 'Mayor') {
+    return state === 'ND' &&
+      source.severalPerDate !== true &&
+      (source.resolver ?? 'filing_map') === 'filing_map'
+      ? resolveNdMayor(tally, electionDate, parse)
+      : null;
   }
   if (source?.id === 'ny-nyc-boe-results') {
     return state === 'NY' && source.severalPerDate === true && source.resolver === 'inventory'

@@ -27,6 +27,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
 
 export const NY_COUNTY_CONSTITUTIONAL = 'ny_county_constitutional';
 export const NY_COUNTY_EVEN_YEAR = 'ny_county_even_year';
@@ -160,9 +161,6 @@ const ODD_YEAR_CITY_OFFICERS = cite(
   CONSTITUTION,
   'All elections of city officers, including supervisors, elected in any city or part of a city, and of county officers elected in any county wholly included in a city, except to fill vacancies, shall be held on the Tuesday succeeding the first Monday in November in an odd-numbered year, and the term of every such officer shall expire at the end of an odd-numbered year.',
 );
-
-/** The parties whose primaries the county boards hold, as the boards' signature tables list them. */
-const PRIMARY_PARTIES = ['democratic', 'republican', 'conservative', 'working_families'] as const;
 
 function assertServed(year: number): void {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {
@@ -308,6 +306,36 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   ];
 }
 
+const COUNTY_OFFICES = new Map([
+  ['sheriff', 'sheriff'],
+  ['district-attorney', 'district-attorney'],
+  ['county-clerk', 'county-clerk'],
+  ['county-treasurer-1', 'county-treasurer'],
+  ['county-treasurer-2', 'county-treasurer'],
+  ['county-executive', 'county-executive'],
+  ['county-legislature', 'county-commission'],
+]);
+
+function countyBoard(office: OfficeRef, contest: ContestRef): TrackOut['whereToFile'] {
+  if (
+    office.jurisdictionKind === 'city' &&
+    office.schedule === NY_COUNTY_NYC &&
+    NYC_CYCLES.has(office.templateKey) &&
+    office.officeTypeId ===
+      (office.templateKey.startsWith('nyc-district-attorney-')
+        ? 'district-attorney'
+        : 'county-executive')
+  )
+    return petitionBoard(office, contest, 'nyc');
+  if (
+    office.jurisdictionKind === 'county' &&
+    (office.schedule === NY_COUNTY_CONSTITUTIONAL || office.schedule === NY_COUNTY_EVEN_YEAR) &&
+    COUNTY_OFFICES.get(office.templateKey) === office.officeTypeId
+  )
+    return petitionBoard(office, contest, 'county');
+  return null;
+}
+
 /** The last day to file designating petitions: the Thursday after the thirteenth Monday before the primary, or in 2026 the twelfth Monday. */
 function designatingDue(year: number, primary: IsoDate): Computed<IsoDate> {
   return year === TWELFTH_MONDAY_YEAR
@@ -324,6 +352,7 @@ function designatingTrack(
   year: number,
   primary: IsoDate,
   signatures: Computed<SignatureRule> | null,
+  whereToFile: TrackOut['whereToFile'],
 ): TrackOut {
   const due = designatingDue(year, primary);
   const opensCitation = year === TWELFTH_MONDAY_YEAR ? DESIGNATING_FILING_2026 : DESIGNATING_FILING;
@@ -340,7 +369,7 @@ function designatingTrack(
     // readable, so the count is not given, except a borough president's (Charter § 1057-b).
     signatures,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: computed(addDays(due.value, 4), DESIGNATING_DECLINE),
   };
 }
@@ -350,7 +379,11 @@ function designatingTrack(
  * before the last day to file designating petitions, filed by the eleventh Thursday before the
  * primary.
  */
-function opportunityTrack(year: number, primary: IsoDate): TrackOut {
+function opportunityTrack(
+  year: number,
+  primary: IsoDate,
+  whereToFile: TrackOut['whereToFile'],
+): TrackOut {
   const due = computed(addDays(primary, -75), OTB_FILING);
   return {
     track: 'write_in',
@@ -362,7 +395,7 @@ function opportunityTrack(year: number, primary: IsoDate): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: null,
   };
 }
@@ -371,7 +404,11 @@ function opportunityTrack(year: number, primary: IsoDate): TrackOut {
  * The independent nominating petition: signed from the tenth Tuesday before the primary, filed
  * from the fifth to the fourth Tuesday before it, declined by the third day after.
  */
-function independentTrack(primary: IsoDate, signatures: Computed<SignatureRule> | null): TrackOut {
+function independentTrack(
+  primary: IsoDate,
+  signatures: Computed<SignatureRule> | null,
+  whereToFile: TrackOut['whereToFile'],
+): TrackOut {
   const due = computed(addDays(primary, -28), INDEPENDENT_FILING);
   return {
     track: 'independent',
@@ -386,7 +423,7 @@ function independentTrack(primary: IsoDate, signatures: Computed<SignatureRule> 
     // § 1057-b).
     signatures,
     alternatives: [],
-    whereToFile: null,
+    whereToFile,
     withdrawalDeadline: computed(addDays(due.value, 3), INDEPENDENT_DECLINE),
   };
 }
@@ -396,11 +433,15 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   const year = Number(contest.date.slice(0, 4));
   assertServed(year);
   const primary = junePrimary(year);
+  const board = countyBoard(office, contest);
   if (contest.kind === 'primary') {
-    return [designatingTrack(year, primary, signersOf(office)), opportunityTrack(year, primary)];
+    return [
+      designatingTrack(year, primary, signersOf(office), board),
+      opportunityTrack(year, primary, board),
+    ];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(primary, signersOf(office))];
+    return [independentTrack(primary, signersOf(office), board)];
   }
   return [];
 }

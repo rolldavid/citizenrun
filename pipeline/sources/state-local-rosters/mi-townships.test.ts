@@ -6,14 +6,16 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
-import { sameTownshipSite } from '../../stages/local/michigan.ts';
+import { sameOfficerSite } from '../../stages/local/officer-sites.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
-import { miSites } from './mi-sites.ts';
-import { miDay, parseMiOfficers, readMiSite } from './mi-townships.ts';
+import { unitHosts } from './official-site.ts';
+import { sitesFor, siteDay, currentSite } from './officer-sites.ts';
+import { parseOfficers, readOfficerSite } from './site-officers.ts';
+const miSites = sitesFor('MI');
 
 const today = '2026-12-20',
   checkedAt = today + 'T05:15:00.000Z';
-const source = miSites.find((s) => s.trustees === 2);
+const source = miSites.find((s) => s.seats === 2 && !s.terms);
 if (!source) throw Error('No township sources');
 const s = source;
 const website = new URL('/', s.url).href;
@@ -50,7 +52,7 @@ function model() {
       title: s.name + ' ' + (['Supervisor', 'Clerk', 'Treasurer', 'Trustee'][i] ?? ''),
     }),
   );
-  const rows = parseMiOfficers(html, s, today)
+  const rows = parseOfficers(html, s, today)
     .map(directoryHolderOf)
     .filter((x) => x !== null);
   return {
@@ -65,7 +67,9 @@ function model() {
 }
 describe('Official Michigan township pages', () => {
   it('rotates through the approved distinct public sites once a week', async () => {
-    const keys = Array.from({ length: 7 }, (_, i) => [...miDay('2026-12-' + String(20 + i))]);
+    const keys = Array.from({ length: 7 }, (_, i) => [
+      ...siteDay('MI', '2026-12-' + String(20 + i)),
+    ]);
     const sources = await loadSources();
     expect(keys.flat()).toHaveLength(miSites.length);
     expect(new Set(keys.flat()).size).toBe(miSites.length);
@@ -87,6 +91,9 @@ describe('Official Michigan township pages', () => {
     }
   });
   it('attaches only role and name to a checked live page, with no contact or synthetic service dates', () => {
+    expect(currentSite(s, '2028-11-30')).toBe(true);
+    expect(currentSite(s, '2028-12-01')).toBe(false);
+    expect(currentSite(s, '2028-12-02')).toBe(false);
     const m = model();
     expect(m.rows).toHaveLength(5);
     const result = placeDirectoryRows(m);
@@ -103,8 +110,8 @@ describe('Official Michigan township pages', () => {
       },
     });
     expect(JSON.stringify(result.holdings)).not.toContain('Private contact');
-    expect(sameTownshipSite(s.url, website + 'other')).toBe(true);
-    expect(sameTownshipSite(s.url, 'https://example.org/')).toBe(false);
+    expect(sameOfficerSite(s.url, website + 'other')).toBe(true);
+    expect(sameOfficerSite(s.url, 'https://example.org/')).toBe(false);
   });
   it('rejects expired, future, ambiguous, duplicate, subordinate and stale rosters', () => {
     for (const bad of [
@@ -126,16 +133,18 @@ describe('Official Michigan township pages', () => {
       html.replace('<li>Taylor Third', '<li hidden>Taylor Third'),
       html.replace('</ul>', '<li>Supervisor: Jamie Sixth</li></ul>'),
     ])
-      expect(parseMiOfficers(bad, s, today)).toEqual([]);
+      expect(parseOfficers(bad, s, today)).toEqual([]);
     for (const bad of [
       html.replace('Robin Fourth', 'Vacant Seat'),
       html.replace('</ul>', '<li>Trustee: Jamie Sixth</li></ul>'),
     ])
-      expect(parseMiOfficers(bad, s, today)).toHaveLength(3);
+      expect(parseOfficers(bad, s, today)).toHaveLength(3);
   });
   it('prevents shifted hosts, municipal categories, changed offices, expired caches and mismatched proof', () => {
     const m = model();
     for (const options of [
+      { attemptedAt: { [s.key]: '2026-12-19T05:00:00.000Z' } },
+      { outcomes: { [s.key]: 'refused' }, retainedChecks: { [s.key]: checkedAt } },
       { today: '2026-12-28' },
       { today: '2026-12-19' },
       { units: [{ ...unit, website: 'https://example.org/' }] },
@@ -166,6 +175,7 @@ describe('Official Michigan township pages', () => {
       calls: string[] = [];
     let policy =
       'Our privacy statement covers how township information is collected. No personal data is required.';
+    let link = '';
     const terms = website + 'terms';
     const fetcher: Fetcher = {
       ...fakeFetcher(bucket, {}),
@@ -175,7 +185,7 @@ describe('Official Michigan township pages', () => {
         expect(req.followRedirect?.('https://example.org/')).toBe(false);
         const page =
           req.url === website
-            ? '<title>' + s.name + '</title><a href="/terms">Terms</a>'
+            ? '<title>' + s.name + '</title>' + link
             : req.url === terms
               ? policy
               : html;
@@ -202,18 +212,23 @@ describe('Official Michigan township pages', () => {
       termsDecisions: new Map<string, 'allow' | 'refuse'>(),
       excludedHosts: new Set<string>(),
     };
-    expect((await readMiSite(ctx, s, [unit], rules)).kind).toBe('ok');
+    expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('ok');
+    expect(calls.splice(0)).toEqual([website, s.url]);
+    link = '<a href="/terms">Terms</a>';
+    expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
     expect(calls.splice(0)).toEqual([website, terms, s.url]);
     policy =
       'Automated crawling of this township website is prohibited. Please use the official pages manually.';
-    expect((await readMiSite(ctx, s, [unit], rules)).kind).toBe('refused');
+    expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
     expect(calls.splice(0)).toEqual([website, terms]);
     rules.excludedHosts.add(new URL(website).hostname);
-    expect((await readMiSite(ctx, s, [unit], rules)).kind).toBe('refused');
+    expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
     rules.excludedHosts.clear();
     rules.termsDecisions.set(new URL(website).hostname, 'refuse');
-    expect((await readMiSite(ctx, s, [unit], rules)).kind).toBe('refused');
-    expect((await readMiSite(ctx, s, [{ ...unit, kind: 'city' }], rules)).kind).toBe('not_found');
+    expect((await readOfficerSite(ctx, s, unitHosts([unit]), rules)).kind).toBe('refused');
+    expect(
+      (await readOfficerSite(ctx, s, unitHosts([{ ...unit, kind: 'city' }]), rules)).kind,
+    ).toBe('not_found');
     expect(calls).toEqual([]);
   });
 });

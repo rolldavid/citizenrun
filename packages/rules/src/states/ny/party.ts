@@ -25,6 +25,9 @@ import type {
   TrackOut,
 } from '../../types.ts';
 
+import { NEW_YORK_CITY_COUNTIES, PLACE_OF_FILING } from './local-petitions.ts';
+export { NEW_YORK_CITY_COUNTIES, PLACE_OF_FILING } from './local-petitions.ts';
+
 /** A section of the Consolidated Laws as the Legislature's Open Legislation service prints it. */
 export function lawUrl(lawId: string, section: string): string {
   return `https://legislation.nysenate.gov/pdf/laws/${lawId}${section}/`;
@@ -53,14 +56,6 @@ const SERVED_FROM: IsoDate = `${String(FIRST_SERVED_YEAR)}-01-01`;
 const ACT_YEAR_FROM: IsoDate = '2026-01-01';
 const ACT_YEAR_TO: IsoDate = '2026-12-31';
 
-/** The five counties of the city of New York, whose petitions the city's board receives (section 6-144). */
-export const NEW_YORK_CITY_COUNTIES: readonly string[] = [
-  '36005',
-  '36047',
-  '36061',
-  '36081',
-  '36085',
-];
 /** Westchester County, whose board receives petitions until midnight on the last day (section 1-106(1)). */
 export const WESTCHESTER_COUNTY = '36119';
 
@@ -155,12 +150,6 @@ export const DECLINATION = eln(
   '6-158',
   '(2)',
   'A certificate of acceptance or declination of a designation shall be filed not later than the fourth day after the last day to file such designation.',
-);
-/** Petitions for a position voted for within one county go to its board; in the city, to the city's board. */
-export const PLACE_OF_FILING = eln(
-  '6-144',
-  '',
-  'Petitions, certificates and minutes specified in this article shall be filed in the office of the Board of Elections of the county, except as follows: for an office or position to be voted for wholly within the city of New York, in the office of the Board of Elections of that city',
 );
 /** Papers are filed between nine and five. */
 export const FILING_HOURS = eln(

@@ -1,19 +1,33 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
-import { miSites } from '../../sources/state-local-rosters/mi-sites.ts';
-import { miCard } from '../../sources/state-local-rosters/mi-townships.ts';
-import { officialUnit } from '../../sources/state-local-rosters/official-site.ts';
+import {
+  siteByKey,
+  currentSite,
+  officerReference,
+} from '../../sources/state-local-rosters/officer-sites.ts';
+import { officerCard } from '../../sources/state-local-rosters/site-officers.ts';
+import { officialUnit, unitHosts } from '../../sources/state-local-rosters/official-site.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
-const pages = new Set<string>(miSites.map((s) => s.url));
-// Two paths on the same township site are not independent reports.
-export function sameTownshipSite(a: string | null, b: string) {
+const pages = new Set<string>([...siteByKey.values()].map((s) => s.url));
+// Two paths on the same official site are not independent reports.
+export function sameOfficerSite(a: string | null, b: string) {
   if (!a || (!pages.has(a) && !pages.has(b))) return false;
   const host = (u: string) => URL.parse(u)?.hostname.replace(/^www\./u, '');
   return host(a) === host(b);
 }
 
-export function miTownshipSeats(input: {
+function groupBy<T>(rows: readonly T[], key: (row: T) => string) {
+  const byKey = new Map<string, T[]>();
+  for (const row of rows) {
+    const k = key(row);
+    const group = byKey.get(k) ?? [];
+    group.push(row);
+    byKey.set(k, group);
+  }
+  return byKey;
+}
+export function directOfficerSeats(input: {
   readonly refs?: readonly OfficeRefRow[];
   readonly units: readonly BJurisdiction[];
   readonly rows: readonly DirectoryHolder[];
@@ -25,20 +39,26 @@ export function miTownshipSeats(input: {
 }) {
   const out = new Map<DirectoryHolder, { unit: string; slug: string }>();
   if (!input.refs || !input.records) return out;
-  for (const s of miSites) {
-    const rows = input.rows.filter((r) => r.directory === s.key);
+  const hosts = unitHosts(input.units);
+  const byUnit = groupBy(input.refs, (r) => r.jurisdiction_key);
+  for (const [key, rows] of groupBy(input.rows, (r) => r.directory)) {
+    const s = siteByKey.get(key);
+    if (!s) continue;
     const day = rows[0]?.read_on;
     if (
       !day ||
+      day < s.checked ||
       day > input.today ||
+      !currentSite(s, day) ||
+      !currentSite(s, input.today) ||
       !(Date.parse(input.today) - Date.parse(day) <= 7 * 86400000) ||
-      !officialUnit(s, input.units)
+      !officialUnit(s, hosts)
     )
       continue;
     const keys = new Set<string>();
     const groups = new Map<string, DirectoryHolder[]>();
     for (const r of rows) {
-      const card = miCard(r.quote),
+      const card = officerCard(r.quote, s),
         k = nameKey(r.first, r.last);
       if (
         !k ||
@@ -69,33 +89,15 @@ export function miTownshipSeats(input: {
     }
     if (
       keys.size !== rows.length ||
-      ['Clerk', 'Supervisor', 'Treasurer'].some((role) => groups.get(role)?.length !== 1)
+      (s.state === 'MI' ? ['Clerk', 'Supervisor', 'Treasurer'] : ['Mayor']).some(
+        (role) => groups.get(role)?.length !== 1,
+      )
     )
       continue;
-    const refs = input.refs.filter((r) => r.jurisdiction_key === s.unit);
+    const refs = byUnit.get(s.unit) ?? [];
     for (const [role, group] of groups) {
-      const trustees = role === 'Trustee',
-        seats = trustees ? s.trustees : 1;
-      const template = trustees
-        ? seats === 4
-          ? 'mi-muni-charter-township-trustees'
-          : 'mi-muni-township-trustees'
-        : 'mi-muni-township-' + role.toLowerCase();
-      const list = refs.filter((r) => r.template_key === template);
-      const ref = list[0];
-      if (
-        !ref ||
-        list.length !== 1 ||
-        ref.origin !== 's04-expand' ||
-        ref.jurisdiction_kind !== 'township' ||
-        ref.district_key !== s.district ||
-        ref.county_geoid !== s.district.slice(-10, -5) ||
-        ref.office_type_id !==
-          (trustees || role === 'Supervisor' ? 'township-board' : 'township-officer') ||
-        ref.seats !== seats ||
-        group.length !== seats
-      )
-        continue;
+      const ref = officerReference(s, role, refs);
+      if (!ref || group.length !== ref.seats) continue;
       const office = input.records.get(ref.slug);
       if (
         !office ||

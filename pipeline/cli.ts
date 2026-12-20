@@ -76,7 +76,13 @@ import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/see
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
-import { CORPUS_LAW_MONTHLY_CAP_DEFAULT, EnvError, loadEnv, nycLegistarToken } from './env.ts';
+import {
+  CORPUS_LAW_MONTHLY_CAP_DEFAULT,
+  EnvError,
+  loadEnv,
+  nycLegistarToken,
+  nyOpenLegKey,
+} from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
@@ -118,6 +124,7 @@ import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
+import { nyOpenLegTransport } from './lib/fetch/ny-openleg.ts';
 import { nycLegistarTransport } from './lib/fetch/nyc-legistar.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
@@ -6698,7 +6705,10 @@ export function defaultCliDeps(): CliDeps {
       const register = await loadTimezoneRegister();
       const hostRules = sourceHostRules(sources);
       return createFetcher({
-        transport: nycLegistarTransport(nodeTransport, nycLegistarToken(env)),
+        transport: nyOpenLegTransport(
+          nycLegistarTransport(nodeTransport, nycLegistarToken(env)),
+          nyOpenLegKey(env),
+        ),
         clock: systemClock,
         bucket,
         log,

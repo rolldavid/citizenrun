@@ -20,6 +20,9 @@ import { DOCUMENT_SCOPES } from './records/documents.ts';
 import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
 import { CANVASS_HOUR, resultsDue } from './stages/s07-results-plan.ts';
 
+const OPENLEG_GUARD =
+  "${{ github.ref == 'refs/heads/main' && contains(format(',{0},', matrix.group), ',NY,') && secrets.NY_OPENLEG_API_KEY || '' }}";
+
 const StepSchema = z.looseObject({
   uses: z.string().optional(),
   run: z.string().optional(),
@@ -770,9 +773,18 @@ describe('pipeline-bundle.yml', () => {
       'max-parallel': 20,
       'fail-fast': false,
     });
+    expect(stages.steps.filter((step) => step.env?.NY_OPENLEG_API_KEY)).toEqual([
+      expect.objectContaining({
+        run: 'pnpm run pipeline templates --state "$GROUP"',
+        env: {
+          GROUP: '${{ matrix.group }}',
+          NY_OPENLEG_API_KEY: OPENLEG_GUARD,
+        },
+      }),
+    ]);
     expect(runs(bundle, 'stages')).toEqual([
+      'pnpm run pipeline templates --state "$GROUP"',
       [
-        'pnpm run pipeline templates --state "$GROUP"',
         'pnpm run pipeline expand --state "$GROUP"',
         'pnpm run pipeline deadlines --state "$GROUP"',
       ].join('\n'),
@@ -968,6 +980,10 @@ describe('both pipeline workflows', () => {
       expect(body, file).not.toContain('pull_request_target');
       // Every secret is read from the Environment by name; no value is written in the file.
       for (const line of body.split('\n').filter((row) => /secret|token|password/i.test(row))) {
+        if (file === 'pipeline-bundle.yml' && line.trim().startsWith('NY_OPENLEG_API_KEY:')) {
+          expect(line.trim()).toBe('NY_OPENLEG_API_KEY: ' + OPENLEG_GUARD);
+          continue;
+        }
         expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}|POSTGRES_PASSWORD: citizenrun/);
       }
     }

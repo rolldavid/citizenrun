@@ -256,8 +256,30 @@ export function makeRepost(
 }
 
 /**
+ * The post a repost of `id` points at: a repost of a repost points at the original. Throws for an
+ * office share, which cannot be reposted.
+ */
+async function repostTargetOf(db: Db, id: string): Promise<string> {
+  const [row] = await db
+    .select({ repostOf: posts.repostOf, sharedOfficeId: posts.sharedOfficeId })
+    .from(posts)
+    .where(eq(posts.id, id));
+  if (row === undefined) {
+    return id;
+  }
+  if (row.repostOf !== null) {
+    return row.repostOf;
+  }
+  if (row.sharedOfficeId !== null) {
+    throw new Error('an office share cannot be reposted');
+  }
+  return id;
+}
+
+/**
  * Writes makeRepost, creating the original with insertPost and the author with insertUser when
- * not given. A live repost raises the original's `repost_count` by 1, and its
+ * not given. A repost of a repost points at that repost's original; an office share as the
+ * original throws. A live repost raises the original's `repost_count` by 1, and its
  * `ranked_repost_count` by 1 when the reposter was 7 days old at the repost's time, in the
  * statement that inserts it; any other status moves neither.
  */
@@ -266,7 +288,9 @@ export async function insertRepost(
   overrides: RepostOverrides = {},
   ctx: FactoryContext = defaultFactoryContext(),
 ): Promise<PostRow> {
-  const originalId = originalIdOf(overrides.original) ?? (await insertPost(db, {}, ctx)).id;
+  const givenId = originalIdOf(overrides.original);
+  const originalId =
+    givenId === undefined ? (await insertPost(db, {}, ctx)).id : await repostTargetOf(db, givenId);
   const authorId = overrides.authorId ?? (await insertUser(db, {}, ctx)).id;
   const values = makeRepost({ ...overrides, original: originalId, authorId }, ctx);
   if (values.status !== 'live') {

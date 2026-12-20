@@ -128,3 +128,113 @@ describe('Connecticut district returns', () => {
     ).toBeNull();
   });
 });
+
+describe('Connecticut municipal election returns', () => {
+  const source = { id: 'ct-sots-results', resolver: 'inventory' } as const;
+  const key = 'census:991234';
+  const districtKey = 'tiger:cousub:0911000123';
+  const unit = { key, name: 'Fixture town', kind: 'township', parentKey: null };
+  const area = { key: districtKey, jurisdictionKey: key, name: unit.name };
+  const seat = {
+    slug: 'ct-fixture-first-selectman',
+    title: 'First selectman, Fixture town',
+    jurisdictionKey: key,
+    districtKey,
+    officeTypeId: 'township-board',
+    seats: 1,
+    placeholder: false,
+  };
+  const ctx = { ...parse, jurisdictions: [unit], districts: [area], offices: [seat] };
+  const ballot = {
+    ...tally,
+    contestName: 'First Selectman',
+    jurisdictionText: 'Fixture',
+    districtText: 'Fixture',
+    electionLabel: 'Municipal',
+  };
+  const date = '2025-11-04';
+  const place = (row: ContestTally, context: ParseContext, day = date) =>
+    resolveResultContest('CT', row, day, 'https://example.test/results', context, source);
+  it.each([
+    ['2019-11-05', 'Municipal'],
+    ['2021-11-02', 'Municipal'],
+    ['2023-11-07', 'General'],
+    [date, 'Municipal'],
+  ])('uses the reviewed regular election date and label for %s', (day, electionLabel) => {
+    expect(place({ ...ballot, electionLabel }, ctx, day)).toEqual({
+      officeSlug: seat.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
+  it.each([
+    ['City/Town Treasurer', 'Town treasurer'],
+    ['Tax Collector', 'Collector of taxes'],
+    ['City/Town Clerk', 'Town clerk'],
+  ])('requires the separate title and type for %s', (contestName, title) => {
+    const r = { ...ballot, contestName };
+    const o = { ...seat, officeTypeId: 'township-officer', title: title + ', Fixture town' };
+    const c = { ...ctx, offices: [o] };
+    expect(place(r, c)?.officeSlug).toBe(o.slug);
+    expect(place(r, ctx)).toBeNull();
+    if (contestName === 'City/Town Clerk') expect(place(r, c, '2021-11-02')).toBeNull();
+  });
+  it('holds other ballots, split territories, multi-seat contests and unverified votes', () => {
+    for (const patch of [
+      { contestName: 'Selectman' },
+      { contestName: 'First Selectman Partial Term' },
+      { contestName: 'Registrar of Voters' },
+      { electionLabel: 'Primary' },
+      { electionLabel: 'General' },
+      { electionLabel: 'Special' },
+      { partyText: 'DEM' },
+      { jurisdictionText: null },
+      { districtText: null },
+      { districtText: 'Fixture - 1st Taxing' },
+      { magnitude: 2 },
+      { candidates: tally.candidates.map((c) => ({ ...c, votes: 0 })) },
+    ])
+      expect(place({ ...ballot, ...patch }, ctx)).toBeNull();
+    for (const day of ['2019-05-06', '2023-12-26', '2025-11-03', '2023-11-07'])
+      expect(place(ballot, ctx, day)).toBeNull();
+    expect(place(ballot, { ...ctx, today: '2025-11-03' })).toBeNull();
+  });
+  it('holds an ambiguous place, conflicting area or seat and mismatched election calendar', () => {
+    for (const patch of [
+      {
+        jurisdictions: [
+          unit,
+          { ...unit, key: 'census:111222', name: 'Fixture borough', kind: 'city' },
+        ],
+      },
+      { jurisdictions: [unit, unit] },
+      { districts: [area, area] },
+      { districts: [{ ...area, name: 'Other town' }] },
+      { districts: [{ ...area, key: 'tiger:place:0900001' }] },
+      { offices: [seat, seat] },
+      ...[
+        { seats: 2 },
+        { placeholder: true },
+        { districtKey: 'other' },
+        { officeTypeId: 'township-officer' },
+        { title: 'Other, Fixture town' },
+      ].map((change) => ({ offices: [{ ...seat, ...change }] })),
+    ])
+      expect(place(ballot, { ...ctx, ...patch })).toBeNull();
+    const election = {
+      key: 'fixture',
+      officeSlug: seat.slug,
+      kind: 'general' as const,
+      party: null,
+      date,
+    };
+    expect(place(ballot, { ...ctx, elections: [election] })?.electionKey).toBe('fixture');
+    for (const elections of [
+      [election, election],
+      [{ ...election, kind: 'special' as const }],
+      [{ ...election, party: 'democratic' }],
+    ])
+      expect(place(ballot, { ...ctx, elections })).toBeNull();
+  });
+});

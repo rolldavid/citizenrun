@@ -41,6 +41,13 @@ import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import {
+  allSites,
+  hostOf,
+  spelling,
+  readOfficerSites,
+  type ReviewedSite,
+} from './data-files-officers.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
@@ -1140,8 +1147,56 @@ async function load<T>(dir: string, file: string, schema: z.ZodType<T>): Promise
   return deepFreeze(await readYamlFile(join(dir, file), schema));
 }
 
-export function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
-  return load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+// The municipal roster registry is independently bounded like governing-bodies.yaml.
+// It cannot override a general source id, host policy, or service mode.
+export function generalSourceIndex(entries: readonly SourceEntry[]) {
+  const ids = new Set(entries.map((e) => e.id));
+  const hosts = new Set(entries.flatMap((e) => [hostOf(e.url), ...sourceHosts(e).map(spelling)]));
+  return (site: Pick<ReviewedSite, 'key' | 'url'>) => {
+    if (ids.has(site.key)) return true;
+    let domain = hostOf(site.url);
+    while (domain.includes('.')) {
+      if (hosts.has(domain)) return true;
+      domain = domain.slice(domain.indexOf('.') + 1);
+    }
+    return false;
+  };
+}
+export function officerSources(entries: readonly SourceEntry[], sites: readonly ReviewedSite[]) {
+  const collision = generalSourceIndex(entries);
+  return sites.map((s) => {
+    if (collision(s))
+      throw new DataFileError([
+        'data/official-sites.json: conflicting source id or host in sources.yaml',
+      ]);
+    const title = s.name.replace(/ township$/u, ' Township').replace(/ borough$/u, ' Borough');
+    const publisher = title + ', ' + (s.state === 'MI' ? 'Michigan' : 'New Jersey');
+    return SourceEntrySchema.parse({
+      id: s.key,
+      kind: 'crawl_host',
+      name: title + ' officers',
+      publisher,
+      url: s.url,
+      terms_url: s.terms,
+      terms_read_on: s.terms ? s.checked : null,
+      basis:
+        'Official municipal roster. Screen linked terms before each read. Stop on restrictions or an unread policy.',
+      licence_spdx: null,
+      attribution: publisher,
+      robots_checked_on: s.checked,
+      ci_status: 'unknown',
+      state: s.state,
+      notes:
+        'Path discovered via CivicPatch open-data (CC0). Read only the live official roster, excluding contacts and inferred dates.',
+      cadence: 'weekly',
+      schedule: { workflow: 'pipeline-local.yml', job: 'local-bodies', cron: '17 3 * * *' },
+    });
+  });
+}
+export async function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
+  const base = await load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+  const sites = dir === dataDir() ? allSites : readOfficerSites(dir);
+  return deepFreeze([...base, ...officerSources(base, sites)]);
 }
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {

@@ -135,8 +135,16 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     templateKey: row.template_key ?? row.office_type_id,
     officeTypeId: row.office_type_id,
     jurisdictionKind: row.jurisdiction_kind,
-    ...(state === 'WI' &&
-    (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')
+    ...((state === 'WI' &&
+      (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')) ||
+    (state === 'NY' &&
+      row.track_set === 'ny_muni_village' &&
+      (row.template_key === 'village-mayor' || row.template_key === 'village-trustees')) ||
+    (state === 'NY' &&
+      row.origin === 's02-known' &&
+      row.template_key === null &&
+      row.track_set === 'ny_partisan' &&
+      ['us-house', 'state-senate', 'state-house'].includes(row.office_type_id))
       ? { districtKey: row.district_key }
       : {}),
     countyGeoid: row.county_geoid,

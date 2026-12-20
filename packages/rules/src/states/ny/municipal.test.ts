@@ -20,6 +20,7 @@ import type {
 } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import { NY_VILLAGE_CENSUS } from './village-census.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   CAUCUS_NOTE,
@@ -481,16 +482,68 @@ describe('New York municipal family', () => {
     expect(track.opensOn?.citation.citation).toBe('N.Y. Election Law § 15-104(1)(b)');
   });
 
-  it("a village's signers follow its population", () => {
+  it("a village's signers follow the decennial place census, never the listing estimate", () => {
+    expect(NY_VILLAGE_CENSUS.size).toBe(534);
+    expect([...NY_VILLAGE_CENSUS.values()].reduce((total, n) => total + n, 0)).toBe(1_926_185);
     const contest: ContestRef = { date: '2027-03-16', kind: 'general', party: null };
-    const count = (population: number | null) =>
-      trackOf(office({ ...VILLAGE_TRUSTEES, population }), contest, 'independent').signatures
-        ?.value ?? null;
-    expect(count(6479)).toEqual({ kind: 'fixed', count: 100 });
-    expect(count(3000)).toEqual({ kind: 'fixed', count: 75 });
-    expect(count(1877)).toEqual({ kind: 'fixed', count: 50 });
-    expect(count(999)).toBeNull();
-    expect(count(null)).toBeNull();
+    const target = { ...VILLAGE_TRUSTEES, population: 6_479 };
+    const counts = new Map<number | null, number>();
+    for (const geoid of NY_VILLAGE_CENSUS.keys()) {
+      const t = trackOf({ ...target, districtKey: 'tiger:place:' + geoid }, contest, 'independent');
+      const rule = t.signatures?.value;
+      const count = rule?.kind === 'fixed' ? rule.count : null;
+      counts.set(count, (counts.get(count) ?? 0) + 1);
+    }
+    expect(counts).toEqual(
+      new Map([
+        [null, 178],
+        [50, 183],
+        [75, 64],
+        [100, 109],
+      ]),
+    );
+    // Dexter (1,004), Lakewood (3,002), Penn Yan (5,056). Their modeled
+    // thresholds span the three tiers even with the same listing estimate.
+    for (const [geoid, count] of [
+      ['3620500', 50],
+      ['3641069', 75],
+      ['3657177', 100],
+    ] as const) {
+      const ref = { ...target, districtKey: 'tiger:place:' + geoid };
+      const signers = trackOf(ref, contest, 'independent').signatures;
+      expect(signers?.value).toEqual({ kind: 'fixed', count });
+      expect(signers?.citation.sourceUrl).toBe(
+        'https://legislation.nysenate.gov/pdf/laws/ELN15-108/',
+      );
+      expect(signers?.citation.quote).toContain('and by at least fifty voters');
+      expect(signers?.citation.quote).toContain('last federal decennial');
+      expect(signers?.citation.citation).toContain(geoid);
+      expect(
+        trackOf(
+          { ...ref, templateKey: 'village-mayor', officeTypeId: 'mayor', population: null },
+          contest,
+          'independent',
+        ).signatures,
+      ).toEqual(signers);
+    }
+    for (const key of [
+      null,
+      'tiger:place:3601187',
+      'tiger:place:3651000',
+      'tiger:place:9999999',
+      'ward:3620500:1',
+      'county_approx:census:123',
+    ]) {
+      expect(
+        trackOf({ ...target, districtKey: key }, contest, 'independent').signatures,
+      ).toBeNull();
+    }
+    const ref = { ...target, districtKey: 'tiger:place:3620500' };
+    expect(
+      trackOf({ ...ref, templateKey: 'village-mayor' }, contest, 'independent').signatures,
+    ).toBeNull();
+    expect(trackOf(ref, { ...contest, date: '2029-03-20' }, 'independent').signatures).toBeNull();
+    expect(trackOf(ref, { ...contest, date: '2027-03-23' }, 'independent').signatures).toBeNull();
   });
 
   it("the village petitions roll off Lincoln's Birthday", () => {

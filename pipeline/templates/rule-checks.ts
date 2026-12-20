@@ -9,6 +9,7 @@ import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
+import { calendarSource } from './ny-law.ts';
 
 export const RULE_CHECKS_FILE = 'calendar_rule_checks';
 const digest = z.string().regex(/^[0-9a-f]{64}$/u);
@@ -51,7 +52,9 @@ function identity(state: string, val: Proof): string | null {
   )
     return null;
   return createHash('sha256')
-    .update(JSON.stringify([state, val.source_url, val.quote, val.rule_citation]))
+    .update(
+      JSON.stringify([state, calendarSource(state, val.source_url), val.quote, val.rule_citation]),
+    )
     .digest('hex');
 }
 
@@ -95,7 +98,8 @@ export async function previousRules(
     if (!path || ignored.has(path) || !val.source_url || !val.quote || !val.rule_citation) return;
     let probe = probes.get(path);
     if (!probe) {
-      const url = currentUrl(val.source_url, year);
+      const target = calendarSource(state, val.source_url);
+      const url = currentUrl(target, year);
       if (
         !url ||
         !origins.has(url.origin) ||
@@ -107,7 +111,7 @@ export async function previousRules(
       }
       probe = {
         path,
-        node: { source_url: val.source_url, quote: val.quote, citation: val.rule_citation },
+        node: { source_url: target, quote: val.quote, citation: val.rule_citation },
         elections: 0,
         tracks: 0,
         fields: 0,
@@ -224,6 +228,13 @@ function fresh<T extends Proof & { checked_at: string }>(
   const id = identity(state, val);
   const checked = id === null ? undefined : checks.get(id);
   if (!checked || Date.parse(checked) <= Date.parse(val.checked_at)) return val;
+  // A successful check of a Senate PDF must show the actual document and must not present
+  // a same-publisher republication as independent corroboration.
+  if (val.source_url) {
+    const url = calendarSource(state, val.source_url);
+    if (url !== val.source_url)
+      return { ...val, checked_at: checked, source_url: url, confidence: 'medium' };
+  }
   return { ...val, checked_at: checked };
 }
 

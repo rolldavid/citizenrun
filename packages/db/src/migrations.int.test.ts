@@ -565,6 +565,9 @@ const EXPECTED_OBJECTS = {
     'help_offers',
     'person_merges',
     'survey_counts',
+    'conversations',
+    'conversation_members',
+    'messages',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -814,6 +817,16 @@ const EXPECTED_OBJECTS = {
     'help_offers_user',
     'person_merges_from',
     'person_merges_to',
+    'conversations_user_a',
+    'conversations_user_b',
+    'conversations_requested_by',
+    'conversation_members_user',
+    'messages_thread',
+    'messages_purge',
+    'messages_sender',
+    'messages_upload',
+    'messages_media_unsettled',
+    'messages_shared_user',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -996,6 +1009,12 @@ const EXPECTED_OBJECTS = {
     'person_merges_distinct_check',
     'survey_counts_question_check',
     'survey_counts_answer_check',
+    'conversations_pair_order_check',
+    'conversations_status_check',
+    'conversations_requested_by_check',
+    'messages_shared_type_check',
+    'messages_shared_pair_check',
+    'messages_status_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1136,6 +1155,10 @@ const EXPECTED_OBJECTS = {
     'help_offers_pkey',
     'person_merges_pkey',
     'survey_counts_pkey',
+    'conversations_pkey',
+    'conversations_pair_key',
+    'conversation_members_pkey',
+    'messages_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1279,6 +1302,14 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   person_merges_from_person_id_fkey: 'a',
   person_merges_to_person_id_fkey: 'a',
   person_merges_admin_id_fkey: 'n',
+  conversations_user_a_fkey: 'c',
+  conversations_user_b_fkey: 'c',
+  conversations_requested_by_fkey: 'c',
+  conversation_members_conversation_id_fkey: 'c',
+  conversation_members_user_id_fkey: 'c',
+  messages_conversation_id_fkey: 'c',
+  messages_sender_id_fkey: 'c',
+  messages_upload_id_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
