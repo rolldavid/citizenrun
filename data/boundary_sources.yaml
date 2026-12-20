@@ -381,6 +381,15 @@
   label_field: district
   label_prefix: 'District '
   format: geojson
+- key: ri-providence-wards
+  place_geoid: '4459000'
+  url: https://services6.arcgis.com/wv9mHoqblhTsnqdG/ArcGIS/rest/services/PVD_Boundaries/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: City of Providence
+  licence_text: 'No licence is stated on the layer, its feature service or its ArcGIS Online item. The City of Providence publishes it from its own ArcGIS Online organisation ("City of Providence"; item PVD_Boundaries, owner PVDGIS_Admin, snippet "Base boundary information for City of Providence."; layer "Wards", data last edited 2024-09-12).'
+  retrieved_on: 2026-12-20
+  label_field: DISTRICT
+  label_prefix: 'Ward '
+  format: geojson
 - key: sc-charleston-council-districts
   place_geoid: '4513330'
   url: https://services2.arcgis.com/tQaXW7Zb1Vphzvgd/arcgis/rest/services/City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DIST_ID&f=geojson
@@ -461,4 +470,22 @@
   retrieved_on: 2026-11-28
   label_field: district
   label_prefix: 'District '
+  format: geojson
+- key: wy-casper-wards
+  place_geoid: '5613150'
+  url: https://maps.casperwy.gov/nrgisc/rest/services/Administrative/Casper_Ward_Boundaries/FeatureServer/0/query?where=1%3D1&outFields=WARD_ZONE&f=geojson
+  publisher: City of Casper
+  licence_text: 'No licence is stated on the layer or its feature service (copyright text "NRGC"). The City of Casper serves it from its own map server (maps.casperwy.gov, Administrative/Casper_Ward_Boundaries; each feature cites Ordinance No. 3-22). Its ArcGIS Online item "Casper Ward Boundaries 2020" reads: "All data, information, and maps are provided without warranty or any representation of accuracy, timeliness or completeness even though the Natrona Regional Geospatial Cooperative (NRGC) has used reasonable efforts to make its data as accurate as possible. Maps and data are to be used for reference purpose only and the NRGC shall assume no liability for the use, misuse, accuracy or completeness of this information."'
+  retrieved_on: 2026-12-20
+  label_field: WARD_ZONE
+  label_prefix: 'Ward '
+  format: geojson
+- key: wy-cheyenne-wards
+  place_geoid: '5613900'
+  url: https://maps.laramiecounty.com/arcgis/rest/services/OpenGov/OpenGovData/MapServer/5/query?where=1%3D1&outFields=district&f=geojson
+  publisher: Cheyenne and Laramie County GIS Cooperative
+  licence_text: 'No licence is stated on the layer or its map service. The Cheyenne and Laramie County GIS Cooperative, the City of Cheyenne and Laramie County joint GIS program that the city''s GIS page links, serves it from the county map server (maps.laramiecounty.com, OpenGov/OpenGovData, layer "City Council"). Its published items read: "This map/data is made possible through the Cheyenne and Laramie County GIS Cooperative (CLCGISC) and is for display purposes only. The CLCGISC invokes its sovereign and governmental immunity in allowing access to or use of this data, makes no warranties as to the validity, and assumes no liability associated with the use or misuse of this information."'
+  retrieved_on: 2026-12-20
+  label_field: district
+  label_prefix: 'Ward '
   format: geojson

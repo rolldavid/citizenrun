@@ -8969,21 +8969,29 @@
   owner_item: co-sos-candidate-lists
 
 - id: ct-sos
-  kind: crawl_host
-  name: 'Connecticut Secretary of the State candidate information'
-  publisher: 'Connecticut Secretary of the State'
+  kind: adapter
+  name: Connecticut Secretary of the State candidate information
+  publisher: Connecticut Secretary of the State
   url: https://portal.ct.gov/sots/election-services/candidate-lists-for-office
+  adapter: none
+  reason: no_list
   terms_url: https://portal.ct.gov/policies/disclaimer
-  terms_read_on: '2026-11-29'
-  basis: 'public records, terms do not restrict automated access or reuse'
+  terms_read_on: '2026-12-16'
+  basis: Public election records. The disclaimer restricts state marks and does not restrict reuse of candidate list data.
   licence_spdx: null
-  attribution: 'Connecticut Secretary of the State'
-  robots_checked_on: '2026-11-29'
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: '2026-12-16'
   ci_status: unknown
-  notes: 'No statewide candidate list on portal.ct.gov on 2026-11-29; the newest list posted is for the November 4, 2014 election, and candidates for municipal office file with the town clerk (C.G.S. 9-462, as the List of Candidates page cites it).'
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - url: https://portal.ct.gov/sots/election-services/candidate-lists-for-office
+      decision: allowed
+      rule: 'Allow: /'
+      checked_on: '2026-12-16'
+  notes: The newest file linked from Filed Candidates is for November 4, 2014. Town clerks provide municipal lists. No current statewide candidate file was found.
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { none: No current statewide filing list. }
 
 - id: dc-boe-general
   kind: adapter
@@ -9050,52 +9058,103 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-general
-  kind: crawl_host
+  kind: adapter
   name: 'Filed Candidates by Office, General Election'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/genl_fcddt_2026.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per general election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers U.S. Senator, Representative in Congress, Attorney General, Auditor of Accounts, State Treasurer, State Senate and State Representative districts and elected county offices. Updated periodically; filings received on a day may not be reported until the next business day. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-10-30.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/genl_fcddt_2026.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. General election, federal through county offices and Wilmington when scheduled. Columns are Office, County, Party, Candidate, Status and Filed. Only the main-span name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-primary
-  kind: crawl_host
+  kind: adapter
   name: 'Filed Candidates by Office, Primary Election'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/prim_fcddt_2026.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per primary election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index; candidates move here from the general election list once a primary is created. Covers the offices with a primary that year. Updated periodically. Columns: Office, County, Party, Candidate, Status, Filed. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, last updated 2026-09-16.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/prim_fcddt_2026.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. Primaries formed for federal, state and participating local offices. Columns are Office, County, Party, Candidate, Status and Filed. Only the main-span name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-school-board
-  kind: crawl_host
+  kind: adapter
   name: 'Filed School Board Candidates'
-  publisher: 'Delaware Department of Elections'
+  publisher: Delaware Department of Elections
   url: https://elections.delaware.gov/candidates/candidatelist/
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html
+  terms_read_on: 2026-12-16
+  basis: 'Public candidate filings. The department publishes a disclaimer on this list covering data entry and update timing. It states no restriction on automated collection or reuse.'
   licence_spdx: null
-  attribution: 'Delaware Department of Elections'
-  robots_checked_on: '2026-11-29'
+  attribution: Delaware Department of Elections
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'HTML table per school board election year, with an XLSX of the same list, linked from the Ballot Qualified Candidates index. Covers school board seats by county and school district. Cadence not stated; the page shows an updated-on line. Columns: Nominating District, Term, Candidate, Status, Date Filed. Personal-data columns: none seen. Class (a). Seen 2026-11-29: 200, the 2027 page with headers and no rows, updated on 11/24/2026.'
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://elections.delaware.gov/candidates/candidatelist/sb_fcddt_2027.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-11-29 }
+  list_format: html_table
+  notes: 'Adapter class fragmented. One table per school district. Blank rows mark districts without a filing. Columns are Nominating District, Term, Candidate, Status and Date Filed. Only the strong name element of Candidate is read. The Candidate cell can also contain contact information. Addresses, phone numbers and email are excluded.'
+  hosts: [elections.delaware.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: fl-elections
   kind: adapter
@@ -9836,18 +9895,21 @@
     none: 'The search page does not finish loading for the pipeline; no snapshot entry or filing adapter reads this list yet.'
 
 - id: ri-sos
-  kind: crawl_host
+  kind: adapter
   name: Rhode Island Department of State candidate information
   publisher: Rhode Island Department of State
   url: https://vote.sos.ri.gov/Candidates/CandidateSearchSummary
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: '2026-11-29'
-  basis: public records, no terms published
+  basis: Public records. The department home page listed no terms. The candidate search footer could not be checked.
   licence_spdx: null
   attribution: Rhode Island Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Format not seen: a candidate search page on vote.sos.ri.gov. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen. Seen 2026-11-29: vote.sos.ri.gov/robots.txt 404; the candidate search page a 403 to one automated request and a Cloudflare challenge page (403) to another; the www.sos.ri.gov footer links no terms, and the vote.sos.ri.gov footer was not seen.'
+  state: RI
+  notes: The candidate search returned HTTP 403 and a challenge on 2026-11-29. Robots returned 404. Export coverage, layout, contact columns, status labels and update frequency remain unverified.
   cadence: hourly_in_filing_window
   schedule:
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
@@ -9983,36 +10045,62 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: vt-sos
-  kind: crawl_host
+  kind: adapter
   name: 2026 General Election Candidate Listing/Financial Disclosure
   publisher: Vermont Secretary of State
   url: https://sos.vermont.gov/elections/election-info-resources/candidates
   terms_url: https://www.vermont.gov/policies
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Public candidate records. The state portal policies do not restrict automated collection or reuse of list data.
   licence_spdx: null
   attribution: Vermont Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An XLSX file per general election, linked from the candidates page. Covers U.S. Representative, Governor, Lieutenant Governor, Treasurer, Secretary of State, Auditor of Accounts, Attorney General, State Senate, State Representative, Probate Judge, Assistant Judges, State's Attorney, Sheriff, High Bailiff and Justices of the Peace. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404."
+  state: VT
+  robots_decisions:
+    - url: https://sos.vermont.gov/elections/election-info-resources/candidates
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+    - url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_general_election_qualified_candidates.xlsx
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+  validators: { etag: true, last_modified: true, checked_on: '2026-11-29' }
+  list_format: xlsx_file
+  notes: 'Adapter class fragmented. Candidate Listing includes town and city justices of the peace. Registered Write-in Candidates has separate name columns and a suffix. Discard Town Of Residence, Address, City, State, Zip, Day Time Phone, Evening Phone, Email, Website and Financial Disclosure. The state file host returned 404 for robots.txt.'
+  hosts: [sos.vermont.gov, outside.vermont.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: vt-sos-primary-election
-  kind: crawl_host
+  kind: adapter
   name: 2026 Primary Election Candidate Listing/Financial Disclosure
   publisher: Vermont Secretary of State
   url: https://sos.vermont.gov/elections/election-info-resources/candidates
   terms_url: https://www.vermont.gov/policies
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Public candidate records. The state portal policies do not restrict automated collection or reuse of list data.
   licence_spdx: null
   attribution: Vermont Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An XLSX file per statewide primary, linked from the candidates page. Covers the major party candidates of the primary for the offices the page lists for the year. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; outside.vermont.gov/robots.txt 404.'
+  state: VT
+  robots_decisions:
+    - url: https://sos.vermont.gov/elections/election-info-resources/candidates
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+    - url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/2026_statewide_primary_qualified_candidates.xlsx
+      decision: allowed
+      rule: null
+      checked_on: '2026-11-29'
+  validators: { etag: true, last_modified: true, checked_on: '2026-11-29' }
+  list_format: xlsx_file
+  notes: 'Adapter class fragmented. Three party worksheets include federal, state, legislative and county candidates. REGISTERED WRITE-IN has separate name columns and no party or suffix. Discard Town Of Residence, Address, City, State, Zip, Day Time Phone, Evening Phone, Email, Website and Financial Disclosure. The state file host returned 404 for robots.txt.'
+  hosts: [sos.vermont.gov, outside.vermont.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wv-sos
   kind: adapter
@@ -10050,36 +10138,70 @@
   mode_checked_on: 2026-12-09
 
 - id: wy-sos
-  kind: crawl_host
+  kind: adapter
   name: General Election Candidates
   publisher: Wyoming Secretary of State
   url: https://sos.wyo.gov/Elections/Default.aspx
   terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-12-16
+  basis: Public candidate filings published by the Secretary of State. The linked privacy policy states no restriction on automated collection or reuse of the list.
   licence_spdx: null
   attribution: Wyoming Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'A CSV file per general election (the page calls it an Excel data file), with a PDF roster beside it, linked from the Elections page. Covers the general election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_WY_General_Election_Candidates.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-11-29 }
+  list_format: csv_file
+  notes: 'Fragmented general candidate list for federal, statewide and legislative offices and judicial retention. County and local filings are separate. The Elections page calls this CSV an Excel data file. The Elections Docs robots exclusions for WYCF files do not cover the list. Contact columns excluded from output are Mailing Address, Mailing City State & Zip, Campaign Telephone, Email Address and Web Address. The parser also drops Ballot Name.'
+  hosts: [sos.wyo.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wy-sos-primary-election
-  kind: crawl_host
+  kind: adapter
   name: Primary Election Candidates
   publisher: Wyoming Secretary of State
   url: https://sos.wyo.gov/Elections/Default.aspx
   terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-12-16
+  basis: Public candidate filings published by the Secretary of State. The linked privacy policy states no restriction on automated collection or reuse of the list.
   licence_spdx: null
   attribution: Wyoming Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'A CSV file per primary election (the page calls it an Excel data file), with a PDF roster and a PDF Withdrawn Primary Election Candidates Roster beside it, linked from the Elections page. Covers the primary election candidates; offices not stated beside the link. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt 200, its Elections Docs lines disallow only WYCF file names.'
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/Default.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_WY_Primary_Election_Candidates.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-11-29 }
+  list_format: csv_file
+  notes: 'Fragmented primary candidate list for federal, statewide and legislative offices. County and local filings are separate. The Elections page calls this CSV an Excel data file. The Elections Docs robots exclusions for WYCF files do not cover the list. Contact columns excluded from output are Mailing Address, Mailing City State & Zip, Campaign Telephone, Email Address and Web Address. The parser also drops Ballot Name.'
+  hosts: [sos.wyo.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 # Official lists the crawl registries cite (data/crawl-registries/), and the daily crawl itself.
 
@@ -28246,3 +28368,664 @@
   notes: 'County chairs only. Check each public heading against its popup. Omit contacts and disputed listings. No election or term dates inferred. Review again before the 2027 cycle.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-brattleboro-elections
+  kind: crawl_host
+  name: Brattleboro March election notices
+  publisher: Town of Brattleboro
+  url: https://brattleboro.gov/blog/march-elections-and-rtm-2025
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: Town of Brattleboro
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: The town publishes petition deadlines for its March election and representative town meeting.
+  hosts: [brattleboro.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: vt-efud-meetings
+  kind: crawl_host
+  name: Edward Farrar Utility District meetings
+  publisher: Town of Waterbury
+  url: https://www.waterburyvt.com/boards/utility
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: Town of Waterbury
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: Annual meeting notices, reports and minutes for the utility district.
+  hosts: [www.waterburyvt.com, waterburyvt.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: vt-winooski-calendar
+  kind: crawl_host
+  name: Vermont 2022 primary filing dates
+  publisher: City of Winooski
+  url: https://www.winooskivt.gov/DocumentCenter/View/5755/Consent-of-Candidate-Form-for-Major-Parties-PRIMARY
+  terms_url: null
+  terms_read_on: null
+  basis: Public election information published by the municipality and cited with its source.
+  licence_spdx: null
+  attribution: City of Winooski
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  notes: Historical filing deadline on the state consent form published by the city clerk. Used only as calendar evidence.
+  hosts: [www.winooskivt.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-cheyenne-elections
+  kind: crawl_host
+  name: Municipal elections
+  publisher: City of Cheyenne
+  url: https://www.cheyennecity.org/Your-Government/Departments/City-Clerk/Municipal-Elections
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Cheyenne
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.cheyennecity.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-casper-elections
+  kind: crawl_host
+  name: City council elections
+  publisher: City of Casper
+  url: https://www.casperwy.gov/government/city_council/city_council_elections/index.php
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Casper
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.casperwy.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-laramie-county-elections
+  kind: crawl_host
+  name: Campaign Corner
+  publisher: Laramie County
+  url: https://www.laramiecountywy.gov/County-Government/Elected-Officials/County-Clerk/Elections/Campaign-Corner
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: Laramie County
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.laramiecountywy.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-laramie-elections
+  kind: crawl_host
+  name: 2024 Municipal Elections Guide
+  publisher: City of Laramie
+  url: https://cityoflaramie.org/DocumentCenter/View/29003
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Laramie
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: The city guide supplies the 2024 municipal filing dates.
+  hosts: [cityoflaramie.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-pinedale-elections
+  kind: crawl_host
+  name: Town election proclamation
+  publisher: Town of Pinedale
+  url: https://www.townofpinedale.us/post/town-of-pinedale-election-proclamation
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: Town of Pinedale
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [www.townofpinedale.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wy-cheyenne-packet-elections
+  kind: crawl_host
+  name: 2024 municipal candidate packet
+  publisher: City of Cheyenne
+  url: https://cheyennecity.org/files/sharedassets/public/v/1/departments/city-clerk/municipal-election/2024-primary-general-candidate-packet.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public election calendar information published by the local filing authority.
+  licence_spdx: null
+  attribution: City of Cheyenne
+  robots_checked_on: null
+  ci_status: unknown
+  state: WY
+  notes: Election information cited for the Wyoming municipal schedule.
+  hosts: [cheyennecity.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ct-special-acts
+  kind: crawl_host
+  name: Connecticut special acts
+  publisher: Connecticut General Assembly
+  url: https://prdext3.cga.ct.gov/2014/ACT/SA/2014SA-00021-R00SB-00332-SA.htm
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: Connecticut General Assembly
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [prdext3.cga.ct.gov]
+  notes: Special act governing the Metropolitan District.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-hartford-charter
+  kind: crawl_host
+  name: Hartford Charter
+  publisher: City of Hartford
+  url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: City of Hartford
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.hartfordct.gov]
+  notes: Charter provisions for elected municipal and school offices.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-waterbury-charter
+  kind: crawl_host
+  name: Waterbury Charter
+  publisher: City of Waterbury
+  url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: City of Waterbury
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [waterburyct.org]
+  notes: Charter provisions for elected municipal and school offices.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-union-calendar
+  kind: crawl_host
+  name: Union election notices
+  publisher: Town of Union
+  url: https://www.unionconnecticut.org/town-clerk/
+  terms_url: null
+  terms_read_on: null
+  basis: Public government records cited by the election and office data.
+  licence_spdx: null
+  attribution: Town of Union
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.unionconnecticut.org]
+  notes: Town clerk election notices for the May municipal calendar.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: stages, cron: '7 9 * * *' }
+
+- id: ct-seec-forms
+  kind: crawl_host
+  name: Candidate and exploratory committee registration
+  publisher: Connecticut State Elections Enforcement Commission
+  url: https://seec.ct.gov/Portal/forms/RegForm
+  terms_url: null
+  terms_read_on: null
+  basis: Public candidate registration forms published by the Commission.
+  licence_spdx: null
+  attribution: Connecticut State Elections Enforcement Commission
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: CT
+  hosts: [seec.ct.gov]
+  notes: Forms 1, 1A, 1B and 4 for state and municipal filings. The host answered no robots.txt to the fetcher on 2026-12-20 (absent, so every path is allowed).
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ct-probate-courts
+  kind: crawl_host
+  name: Connecticut probate court directory
+  publisher: Connecticut Probate Courts
+  url: https://www.ctprobate.gov/court-locator
+  terms_url: null
+  terms_read_on: null
+  basis: Public court directory and individual court pages linked from the probate offices.
+  licence_spdx: null
+  attribution: Connecticut Probate Courts
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [www.ctprobate.gov]
+  notes: Probate court pages provide the roster links for judges of probate.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ct-comptroller
+  kind: crawl_host
+  name: Connecticut Comptroller office page
+  publisher: Connecticut Office of the State Comptroller
+  url: https://osc.ct.gov/about/
+  terms_url: null
+  terms_read_on: null
+  basis: Public office page linked from the statewide Comptroller entry.
+  licence_spdx: null
+  attribution: Connecticut Office of the State Comptroller
+  robots_checked_on: null
+  ci_status: unknown
+  state: CT
+  hosts: [osc.ct.gov]
+  notes: The Comptroller roster link is unverified. Leave the officeholder unknown until confirmed.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: de-town-charters
+  kind: crawl_host
+  name: Delaware town charters
+  publisher: State of Delaware
+  url: https://charters.delaware.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Official municipal government publications cited for public offices and election rules.
+  licence_spdx: null
+  attribution: State of Delaware
+  robots_checked_on: null
+  ci_status: unknown
+  state: DE
+  notes: Charter text for Dover, Middletown and Milford.
+  hosts: [charters.delaware.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: de-wilmington-council
+  kind: crawl_host
+  name: Wilmington City Council publications
+  publisher: Wilmington City Council
+  url: https://www.wilmingtoncitycouncil.com/
+  terms_url: null
+  terms_read_on: null
+  basis: Official municipal government publications cited for public offices and election rules.
+  licence_spdx: null
+  attribution: Wilmington City Council
+  robots_checked_on: null
+  ci_status: unknown
+  state: DE
+  notes: Charter provisions in council resolutions and the annual financial report.
+  hosts: [www.wilmingtoncitycouncil.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-manchester-elections
+  kind: crawl_host
+  name: Manchester election schedules
+  publisher: City of Manchester
+  url: https://www.manchesternh.gov/Departments/City-Clerk/Voter-Registration-and-Elections/Election-Schedules
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: City of Manchester
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: City Clerk election calendar.
+  hosts: [www.manchesternh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-concord-filing
+  kind: crawl_host
+  name: Concord filing for office
+  publisher: City of Concord
+  url: https://concordnh.gov/1088/Filing-for-Office
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: City of Concord
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Candidate filing instructions.
+  hosts: [concordnh.gov, www.concordnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-salem-elections
+  kind: crawl_host
+  name: Salem local and state elections
+  publisher: Town of Salem
+  url: https://salemnh.gov/468/Local-State-Elections
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Salem
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Local election dates and notices.
+  hosts: [salemnh.gov, www.salemnh.gov, news.salemnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-goffstown-board
+  kind: crawl_host
+  name: Goffstown Select Board
+  publisher: Town of Goffstown
+  url: https://goffstownnh.gov/381/Select-Board
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Goffstown
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Select Board information.
+  hosts: [goffstownnh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-alton-filing
+  kind: crawl_host
+  name: Alton filing period
+  publisher: Town of Alton
+  url: https://alton.nh.gov/events/filing-period-begins/
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Town of Alton
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Filing period notice.
+  hosts: [alton.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-oyster-river-board
+  kind: crawl_host
+  name: School Board Legal Status
+  publisher: Oyster River Cooperative School District
+  url: https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: Oyster River Cooperative School District
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: District school board policy.
+  hosts: [www.orcsd.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nh-village-districts
+  kind: crawl_host
+  name: Completed Village District Tax Rates (2026)
+  publisher: New Hampshire Department of Revenue Administration
+  url: https://www.revenue.nh.gov/sites/g/files/ehbemt736/files/documents/2026-village-district-tax-rates.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public government information cited with attribution to the issuing authority.
+  licence_spdx: null
+  attribution: New Hampshire Department of Revenue Administration
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  notes: Village district names by municipality. No boundary geometry.
+  hosts: [www.revenue.nh.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-sos-forms
+  kind: crawl_host
+  name: Rhode Island candidate declaration and calendar
+  publisher: Rhode Island Department of State
+  url: https://vote.sos.ri.gov/Forms/elections/Forms/DecOfCand26.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public candidate forms linked to the issuing authority.
+  licence_spdx: null
+  attribution: Rhode Island Department of State
+  robots_checked_on: '2026-11-29'
+  ci_status: unknown
+  state: RI
+  notes: Declaration for public and party offices and the 2026 election calendar. The candidate search on this host challenged automated requests.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-09
+
+- id: ri-boe-forms
+  kind: crawl_host
+  name: Rhode Island campaign finance forms
+  publisher: Rhode Island Board of Elections
+  url: https://elections.ri.gov/campaign-finance/forms
+  terms_url: null
+  terms_read_on: null
+  basis: Official public candidate forms linked to the issuing authority.
+  licence_spdx: null
+  attribution: Rhode Island Board of Elections
+  robots_checked_on: '2026-12-20'
+  ci_status: unknown
+  state: RI
+  notes: The Board publishes the CF-1 blank here. The web reader met a challenge on 2026-12-16; the pipeline's own fetcher read robots.txt and the CF-1 PDF with 200 on 2026-12-20, so the row keeps the default http mode and the fetcher's challenge rule applies if one appears.
+  cadence: weekly
+  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+
+- id: ri-constitution
+  kind: crawl_host
+  name: Constitution of Rhode Island
+  publisher: Rhode Island General Assembly
+  url: https://rilegislature.gov/riconstitution/Constitution/C04.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Rhode Island General Assembly
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Constitutional provisions governing elections and terms of office.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-municipal-finance
+  kind: crawl_host
+  name: Rhode Island municipal charters and fire districts
+  publisher: Rhode Island Division of Municipal Finance
+  url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Rhode Island Division of Municipal Finance
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Municipal charter summaries and the fire district directory under Financial and Tax Data.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-charter
+  kind: crawl_host
+  name: Providence Home Rule Charter
+  publisher: Providence City Council
+  url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Providence City Council
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: City council wards and terms of office.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-elections
+  kind: crawl_host
+  name: Providence election information
+  publisher: City of Providence
+  url: https://www.providenceri.gov/wp-content/uploads/2026/05/2026ElecCal.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Providence
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: State election calendars and local school board election guidance.
+  hosts: [www.providenceri.gov, providenceri.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-cranston-elections
+  kind: crawl_host
+  name: Cranston candidate guidance
+  publisher: City of Cranston
+  url: https://www.cranstonri.gov/departments/canvassing-department/election-information/for-candidates/
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Cranston
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Election information for municipal candidates.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-tiverton-probate
+  kind: crawl_host
+  name: Tiverton Probate Court
+  publisher: Town of Tiverton
+  url: https://www.tiverton.ri.gov/217/Probate-Court
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: Town of Tiverton
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Town probate court information.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-newport-financial-report
+  kind: crawl_host
+  name: Newport annual comprehensive financial report
+  publisher: City of Newport
+  url: https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Official public government information cited with a link to the publication.
+  licence_spdx: null
+  attribution: City of Newport
+  robots_checked_on: null
+  ci_status: unknown
+  state: RI
+  notes: Municipal financial report for the fiscal year ended June 30, 2023.
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ri-providence-wards
+  kind: crawl_host
+  name: 'Providence ward boundaries'
+  publisher: 'City of Providence'
+  url: https://services6.arcgis.com/wv9mHoqblhTsnqdG/ArcGIS/rest/services/PVD_Boundaries/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves from its own ArcGIS Online organisation; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Providence'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: RI
+  notes: 'The ward layer of Providence''s 15 wards (PVD_Boundaries, layer 0, "Wards"), read as GeoJSON by the base load (outFields DISTRICT only). No licence is stated on the layer, its service or its item. services6.arcgis.com answered robots.txt with 403 (no robots file, 2026-12-20).'
+  hosts: [services6.arcgis.com]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: wy-casper-wards
+  kind: crawl_host
+  name: 'Casper ward boundaries'
+  publisher: 'City of Casper'
+  url: https://maps.casperwy.gov/nrgisc/rest/services/Administrative/Casper_Ward_Boundaries/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Casper'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WY
+  notes: "The ward layer of Casper's 3 wards (Administrative/Casper_Ward_Boundaries, layer 0; each feature cites Ordinance No. 3-22), read as GeoJSON by the base load (outFields WARD_ZONE only). No licence is stated on the layer or its service. maps.casperwy.gov answered robots.txt with 404 (2026-12-20)."
+  hosts: [maps.casperwy.gov]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: wy-cheyenne-wards
+  kind: crawl_host
+  name: 'Cheyenne ward boundaries'
+  publisher: 'Cheyenne and Laramie County GIS Cooperative'
+  url: https://maps.laramiecounty.com/arcgis/rest/services/OpenGov/OpenGovData/MapServer/5
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the city and county joint GIS program serves on the county map server; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'Cheyenne and Laramie County GIS Cooperative'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WY
+  notes: 'The ward layer of Cheyenne''s 3 wards (OpenGov/OpenGovData, layer 5, "City Council"), read as GeoJSON by the base load (outFields district only: the layer also carries each council member''s name and email, which are never requested). No licence is stated on the layer or its service. maps.laramiecounty.com answered robots.txt with 404 (2026-12-20).'
+  hosts: [maps.laramiecounty.com]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }

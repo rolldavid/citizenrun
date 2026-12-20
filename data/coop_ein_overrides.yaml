@@ -17,6 +17,9 @@
 - eia_utility_number: 1276
   ein: '920031346'
   reason: 'IRS EO BMF subsection 12 row BARROW UTILITIES & ELECTRIC COOPERA, BARROW AK; EIA writes Barrow Utils & Elec Coop, Inc (Utilities as Utils, Electric as Elec, the IRS name cut at COOPERA); the only Barrow subsection 12 row of the Alaska file.'
+- eia_utility_number: 1675
+  ein: '830105430'
+  reason: "IRS EO BMF subsection 12 row BIG HORN RURAL ELECTRIC COMPANY, BASIN WY; EIA writes Big Horn Rural Electric Co (Company as Co); the only Big Horn Rural row of the Wyoming file; Basin is in Big Horn County, which EIA lists in the utility's Wyoming territory; EIA 2025 gives no city (D-879)."
 - eia_utility_number: 1736
   ein: '930124804'
   reason: 'IRS EO BMF subsection 12 row BLACHLY-LANE COUNTY COOPERATIVE ELECTRIC ASSOCIATION, EUGENE OR; EIA writes Blachly-Lane County Coop El Assn; EIA 2025 gives no city (D-879).'
@@ -437,6 +440,9 @@
 - eia_utility_number: 20146
   ein: '580478785'
   reason: 'IRS EO BMF subsection 12 row WASHINGTON ELECTRIC MEMBERSHIP CORP, SANDERSVILLE GA; EIA abbreviates Electric as Elec and Membership as Member; EIA 2025 gives no city (D-879).'
+- eia_utility_number: 20151
+  ein: '030165895'
+  reason: 'IRS EO BMF subsection 12 row WASHINGTON ELECTRIC CO-OPERATIVE INC, E MONTPELIER VT; EIA writes Washington Electric Coop - (vt) (Co-operative as Coop, a state suffix, no Inc); the only Washington Electric row of the Vermont file; EIA 2025 gives no city (D-879).'
 - eia_utility_number: 20153
   ein: '390688605'
   reason: 'IRS EO BMF subsection 12 row WASHINGTON ISLAND ELECTRIC CO-OP INC, WASHINGTON IS WI; EIA abbreviates Electric as El and writes Coop for Co-op; the only Washington Island row of the Wisconsin file; EIA 2025 gives no city (D-879).'
