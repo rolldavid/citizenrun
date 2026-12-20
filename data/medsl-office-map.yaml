@@ -47,12 +47,33 @@
 - { state: CA, office: US HOUSE, office_type_id: us-house }
 - { state: CO, office: STATE HOUSE, office_type_id: state-house }
 - { state: CO, office: STATE SENATE, office_type_id: state-senate }
+- { state: CT, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: CT, office: BOARD OF EDUCATION, office_type_id: school-board }
+- { state: CT, office: COMPTROLLER, office_type_id: state-treasurer }
+- { state: CT, office: GOVERNOR, office_type_id: governor }
+- { state: CT, office: JUDGE OF PROBATE, office_type_id: trial-judge }
+- { state: CT, office: SECRETARY OF THE STATE, office_type_id: secretary-of-state }
 - { state: CT, office: STATE HOUSE, office_type_id: state-house }
 - { state: CT, office: STATE SENATE, office_type_id: state-senate }
+- { state: CT, office: TOWN COUNCIL, office_type_id: city-council }
+- { state: CT, office: US HOUSE, office_type_id: us-house }
+- { state: CT, office: US SENATE, office_type_id: us-senate }
 - { state: DC, office: ADVISORY NEIGHBORHOOD COMMISSION, office_type_id: city-council }
 - { state: DC, office: DELEGATE TO THE HOUSE OF REPRESENTATIVES, office_type_id: us-house }
+- { state: DE, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: DE, office: AUDITOR OF ACCOUNTS, office_type_id: statewide-executive-other }
+- { state: DE, office: COUNTY COUNCIL, office_type_id: county-commission }
+- { state: DE, office: GOVERNOR, office_type_id: governor }
+- { state: DE, office: INSURANCE COMMISSIONER, office_type_id: insurance-commissioner }
+- { state: DE, office: LEVY COURT, office_type_id: county-commission }
+- { state: DE, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: DE, office: RECORDER OF DEEDS, office_type_id: county-row-other }
+- { state: DE, office: REGISTER OF WILLS, office_type_id: county-row-other }
 - { state: DE, office: STATE HOUSE, office_type_id: state-house }
 - { state: DE, office: STATE SENATE, office_type_id: state-senate }
+- { state: DE, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: DE, office: US HOUSE, office_type_id: us-house }
+- { state: DE, office: US SENATE, office_type_id: us-senate }
 - { state: FL, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: FL, office: CHIEF FINANCIAL OFFICER, office_type_id: state-treasurer }
 - { state: FL, office: CIRCUIT JUDGE, office_type_id: trial-judge }
@@ -209,8 +230,16 @@
 - { state: NE, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: NE, office: STATE SENATE, office_type_id: state-senate }
 - { state: NE, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: NH, office: COUNTY ATTORNEY, office_type_id: district-attorney }
+- { state: NH, office: COUNTY COMMISSIONER, office_type_id: county-commission }
+- { state: NH, office: GOVERNOR, office_type_id: governor }
+- { state: NH, office: REGISTER OF DEEDS, office_type_id: county-row-other }
+- { state: NH, office: REGISTER OF PROBATE, office_type_id: county-row-other }
+- { state: NH, office: SHERIFF, office_type_id: sheriff }
 - { state: NH, office: STATE HOUSE, office_type_id: state-house }
 - { state: NH, office: STATE SENATE, office_type_id: state-senate }
+- { state: NH, office: US HOUSE, office_type_id: us-house }
+- { state: NH, office: US SENATE, office_type_id: us-senate }
 - { state: NJ, office: STATE HOUSE, office_type_id: state-house }
 - { state: NJ, office: STATE SENATE, office_type_id: state-senate }
 - { state: NM, office: ATTORNEY GENERAL, office_type_id: attorney-general }
@@ -295,8 +324,17 @@
 - { state: PA, office: STATE HOUSE, office_type_id: state-house }
 - { state: PA, office: STATE SENATE, office_type_id: state-senate }
 - { state: PA, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: RI, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: RI, office: GENERAL TREASURER, office_type_id: state-treasurer }
+- { state: RI, office: GOVERNOR, office_type_id: governor }
+- { state: RI, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: RI, office: REPRESENTATIVE IN GENERAL ASSEMBLY, office_type_id: state-house }
+- { state: RI, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: RI, office: SENATOR IN GENERAL ASSEMBLY, office_type_id: state-senate }
 - { state: RI, office: STATE HOUSE, office_type_id: state-house }
 - { state: RI, office: STATE SENATE, office_type_id: state-senate }
+- { state: RI, office: US HOUSE, office_type_id: us-house }
+- { state: RI, office: US SENATE, office_type_id: us-senate }
 - { state: SC, office: BOARD OF EDUCATION, office_type_id: school-board }
 - { state: SC, office: CITY COUNCIL, office_type_id: city-council }
 - { state: SC, office: CLERK OF COURT, office_type_id: county-row-other }
@@ -339,8 +377,17 @@
 - { state: UT, office: STATE TREASURER, office_type_id: state-treasurer }
 - { state: UT, office: US HOUSE, office_type_id: us-house }
 - { state: UT, office: US SENATE, office_type_id: us-senate }
+- { state: VT, office: ASSISTANT JUDGE, office_type_id: trial-judge }
+- { state: VT, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: VT, office: AUDITOR OF ACCOUNTS, office_type_id: statewide-executive-other }
+- { state: VT, office: GOVERNOR, office_type_id: governor }
+- { state: VT, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: VT, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: VT, office: STATE HOUSE, office_type_id: state-house }
 - { state: VT, office: STATE SENATE, office_type_id: state-senate }
+- { state: VT, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: VT, office: US HOUSE, office_type_id: us-house }
+- { state: VT, office: US SENATE, office_type_id: us-senate }
 - { state: WA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: WA, office: GOVERNOR, office_type_id: governor }
 - { state: WA, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
@@ -360,5 +407,12 @@
 - { state: WV, office: STATE SENATE, office_type_id: state-senate }
 - { state: WV, office: US HOUSE, office_type_id: us-house }
 - { state: WV, office: US SENATE, office_type_id: us-senate }
+- { state: WY, office: GOVERNOR, office_type_id: governor }
+- { state: WY, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: WY, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: WY, office: STATE HOUSE, office_type_id: state-house }
 - { state: WY, office: STATE SENATE, office_type_id: state-senate }
+- { state: WY, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: WY, office: SUPERINTENDENT OF PUBLIC INSTRUCTION, office_type_id: state-education-board }
+- { state: WY, office: US HOUSE, office_type_id: us-house }
+- { state: WY, office: US SENATE, office_type_id: us-senate }

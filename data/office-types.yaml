@@ -21,6 +21,8 @@
       'united states house of representatives',
       'us house of representatives',
       'delegate to the house of representatives',
+      'representative to congress',
+      'u.s. representative to congress',
     ]
 - id: us-president
   name: 'President of the United States'
@@ -60,6 +62,8 @@
       "governor's council",
       'state auditor and inspector',
       'tax commissioner',
+      'auditor of accounts',
+      'executive councilor',
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -72,7 +76,7 @@
   level: state
   illustration: secretary-of-state
   electorate: public
-  aliases: ['secretary of state']
+  aliases: ['secretary of state', 'secretary of the state']
 - id: state-treasurer
   name: 'State treasurer, comptroller or controller'
   level: state
@@ -86,13 +90,21 @@
       'state controller',
       'treasurer of state',
       'chief financial officer',
+      'general treasurer',
     ]
 - id: state-senate
   name: 'State senator'
   level: state
   illustration: legislature
   electorate: public
-  aliases: ['state senator', 'state senate', 'kansas senate', 'senate district']
+  aliases:
+    [
+      'state senator',
+      'state senate',
+      'kansas senate',
+      'senate district',
+      'senator in general assembly',
+    ]
 - id: state-house
   name: 'State representative'
   level: state
@@ -109,6 +121,7 @@
       'state house of representatives',
       'kansas house of representatives',
       'house district',
+      'representative in general assembly',
     ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
@@ -228,6 +241,7 @@
       'president of the county council',
       'county commissioner by district',
       'county commissioner at large by district',
+      'levy court',
     ]
 - id: county-executive
   name: 'County executive, county judge or county mayor'
@@ -334,6 +348,8 @@
       'state district court',
       'retention superior court',
       'retention district court',
+      'assistant judge',
+      'judge of the chancery court',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -364,6 +380,9 @@
       'county court clerk',
       'county recorder',
       'public defender',
+      'high bailiff',
+      'recorder of deeds',
+      'register of probate',
     ]
 - id: school-superintendent
   name: 'Elected school superintendent (county or district)'
