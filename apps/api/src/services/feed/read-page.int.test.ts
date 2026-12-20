@@ -856,6 +856,51 @@ describe('readFeedPage', () => {
   );
 
   it(
+    'a reason never names a user the viewer blocked, who blocked the viewer, or who is suspended',
+    async () => {
+      const viewer = await insertUser(db);
+      const name = 'Fixture Reason User';
+      const visible = await insertUser(db, { name });
+      const blockedByViewer = await insertUser(db, { name });
+      const blockingViewer = await insertUser(db, { name });
+      const suspended = await insertUser(db, { name });
+      const reasonUsers = [visible, blockedByViewer, blockingViewer, suspended];
+      const postIds = await bulkPosts(reasonUsers.length);
+      // Built while every reason user was visible; the later pages are read after the change.
+      const items = reasonUsers.map((user, i) =>
+        postItem(postIds[i] ?? '', {
+          reason: 'follow',
+          reason_ref: { type: 'user', id: user.id },
+        }),
+      );
+      const snapshot = await storeSnapshot(viewer.id, items);
+      const before = await readPage(snapshot, 0, 1);
+      expect(before.items[0]?.reason.params.name).toBe(name);
+
+      await insertBlock(db, { blockerId: viewer.id, blockedId: blockedByViewer.id });
+      await insertBlock(db, { blockerId: blockingViewer.id, blockedId: viewer.id });
+      await db
+        .update(users)
+        .set({ status: 'suspended', suspendedAt: new Date() })
+        .where(eq(users.id, suspended.id));
+
+      const page = await readPage(snapshot, 0, 12);
+      expect(keysOf(page)).toStrictEqual(items.map((item) => item.key));
+      const reasons = page.items.map((item) => item.reason);
+      // The label key follows the stored reason; a user who may not be shown gives no name, which
+      // the app shows as the general reason.
+      for (const reason of reasons) {
+        expect(reason.labelKey).toBe('feed:why.followUser');
+      }
+      expect(reasons.map((reason) => reason.params.name)).toStrictEqual([name, null, null, null]);
+      expect(JSON.stringify(page)).not.toContain(blockedByViewer.id);
+      expect(JSON.stringify(page)).not.toContain(blockingViewer.id);
+      expect(JSON.stringify(page)).not.toContain(suspended.id);
+    },
+    LONG_TIMEOUT_MS,
+  );
+
+  it(
     'a snapshot sampled before opting out logs no more features, while events are still stored',
     async () => {
       const viewer = await insertUser(db, { personalize: true });
