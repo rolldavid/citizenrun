@@ -1,0 +1,231 @@
+import type { BFiling } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { fixtureFilingRow } from '../testing/filings.ts';
+import { resolveOffice as id } from './adapters/id-sos/contest-map.ts';
+import { resolveOffice as tx } from './adapters/tx-sos/contest-map.ts';
+import { resolveTxOffice, txCounty } from './adapters/tx-common/office-text.ts';
+import { comparePrecinctFilings } from './precinct-replay.ts';
+import type { ParseContext } from './types.ts';
+import { resolveEnhancedCounty } from '../sources/state-results/enhanced-county.ts';
+import type { ContestTally } from '../sources/state-results/types.ts';
+
+function setup(state: 'ID' | 'TX') {
+  const texas = state === 'TX',
+    county = texas ? 'Anderson County' : 'Ada County';
+  const geoid = texas ? '48001' : '16001',
+    number = texas ? '000002' : '1101';
+  const date = texas ? '2026-03-03' : '2026-05-19';
+  const office = texas
+    ? 'ANDERSON - PRECINCT CHAIR FOR PCHR_2_REP'
+    : 'Precinct Committeemen, Ada - 1101';
+  const row = fixtureFilingRow({
+    office_text: office,
+    district_text: texas ? null : 'Ada - 1101',
+    jurisdiction_text: county,
+    party: 'republican',
+    election_date: date,
+  });
+  const key = 'census:990000',
+    unit = 'party:' + state + ':' + geoid + ':republican',
+    name = county + ' Republican Party';
+  const districtKey = 'tiger:vtd:' + geoid + '004321';
+  const title = name + (texas ? ' Precinct Chair' : ' Precinct Committeeman');
+  const base = {
+    slug: 'legacy',
+    title,
+    jurisdictionKey: unit,
+    districtKey: 'county_approx:' + unit,
+    officeTypeId: 'party-precinct-committee',
+    seats: 1,
+    placeholder: false,
+  };
+  const next = { ...base, districtKey, slug: 'specific', title: title + ', Precinct ' + number };
+  const district = {
+    key: districtKey,
+    jurisdictionKey: 'state:' + state,
+    name: 'Precinct ' + number + ' (2020 map)',
+  };
+  const election = {
+    officeSlug: next.slug,
+    key: 'election',
+    date,
+    party: 'republican',
+    kind: 'primary' as const,
+  };
+  const parse: ParseContext = {
+    state,
+    today: '2026-12-20',
+    checkedAt: '2026-12-20T00:00:00.000Z',
+    jurisdictions: [
+      { key, kind: 'county', name: county, parentKey: null },
+      { key: unit, kind: 'party', name, parentKey: null },
+    ],
+    districts: [{ key: 'tiger:county:' + geoid, name: county, jurisdictionKey: key }, district],
+    offices: [next],
+    elections: [election],
+    tracks: [],
+    officeholders: [],
+  };
+  return { row, parse, base, next, district, election, match: texas ? tx : id };
+}
+
+describe.each(['ID', 'TX'] as const)('%s precinct primary', (state) => {
+  const { match, row, parse, base, next, district, election } = setup(state);
+  it('keeps the active stand-in until the ramp, never accepts dual forms', () => {
+    expect(match(row, { ...parse, offices: [base] })).toBe('legacy');
+    expect(match(row, parse)).toBe('specific');
+    expect(match(row, { ...parse, offices: [next, base] })).toBeNull();
+  });
+  it('requires one unique geographic label and exact single-seat office', () => {
+    for (const patch of [
+      { placeholder: true },
+      { seats: 2 },
+      { districtKey: district.key + '0' },
+      { title: base.title },
+      { jurisdictionKey: 'other' },
+    ]) {
+      expect(match(row, { ...parse, offices: [{ ...next, ...patch }] })).toBeNull();
+    }
+    expect(match(row, { ...parse, offices: [next, next] })).toBeNull();
+    expect(
+      match(row, {
+        ...parse,
+        districts: [
+          ...parse.districts,
+          {
+            ...district,
+            key: district.key + '1',
+            name: state === 'ID' ? 'Precinct 01101 (2020 map)' : 'Precinct 2 (2020 map)',
+          },
+        ],
+      }),
+    ).toBeNull();
+    expect(
+      match(row, { ...parse, jurisdictions: [...parse.jurisdictions, ...parse.jurisdictions] }),
+    ).toBeNull();
+  });
+  it('holds a mismatched party, date, kind, jurisdiction, label or election', () => {
+    for (const patch of [
+      { party: null },
+      { party: 'democratic' },
+      { district_text: 'Other' },
+      { jurisdiction_text: 'Wrong County' },
+      { election_date: '2026-11-03' },
+      { office_text: row.office_text + ' extra' },
+    ])
+      expect(match({ ...row, ...patch }, parse)).toBeNull();
+    expect(match(row, parse, 'general')).toBeNull();
+    expect(match(row, { ...parse, elections: [] })).toBeNull();
+    expect(match(row, { ...parse, elections: [election, election] })).toBeNull();
+    expect(match(row, { ...parse, elections: [{ ...election, party: null }] })).toBeNull();
+  });
+  it('counts proposed changes without reassigning or losing any filing', () => {
+    const previous: BFiling = {
+      source: state.toLowerCase() + '-sos',
+      source_key: 'example',
+      filing_key: 'example',
+      state,
+      raw: row,
+      office_hint: 'legacy',
+      election_kind: 'primary',
+    };
+    const replay = { ...previous, office_hint: 'specific' };
+    expect(comparePrecinctFilings(state, [previous], [replay], parse)).toEqual({
+      same: 0,
+      proposed: 1,
+      unresolved: 0,
+      conflicts: 0,
+    });
+    expect(previous.office_hint).toBe('legacy');
+    expect(comparePrecinctFilings(state, [previous], [previous], parse)?.conflicts).toBe(1);
+    expect(
+      comparePrecinctFilings(state, [previous], [replay], { ...parse, elections: [] })?.unresolved,
+    ).toBe(1);
+    expect(
+      comparePrecinctFilings(
+        state,
+        [previous],
+        [{ ...replay, raw: { ...row, status: 'withdrawn' } }],
+        parse,
+      )?.conflicts,
+    ).toBe(1);
+    expect(comparePrecinctFilings(state, [previous], [replay, replay], parse)).toBeNull();
+    expect(comparePrecinctFilings(state, null, [replay], parse)).toBeNull();
+    expect(comparePrecinctFilings(state, [previous], [], parse)).toBeNull();
+  });
+});
+
+it('requires the Texas SOS party and precinct in the ballot code, including runoffs', () => {
+  const { parse, row, election } = setup('TX');
+  expect(tx({ ...row, office_text: 'Precinct Chair' }, parse)).toBeNull();
+  expect(tx({ ...row, office_text: 'ANDERSON - PRECINCT CHAIR FOR PCHR_2_DEM' }, parse)).toBeNull();
+  expect(resolveTxOffice(row, parse, txCounty('Anderson', parse))).toBeNull();
+  const date = '2026-05-26';
+  expect(
+    tx(
+      { ...row, election_date: date },
+      { ...parse, elections: [{ ...election, date, kind: 'primary_runoff' }] },
+      'primary_runoff',
+    ),
+  ).toBe('specific');
+});
+
+it('requires the Idaho district cell and a matching party suffix', () => {
+  const { parse, row } = setup('ID');
+  expect(id({ ...row, office_text: row.office_text + ' (Democratic)' }, parse)).toBeNull();
+  expect(id({ ...row, office_text: row.office_text + ' (Republican)' }, parse)).toBe('specific');
+  expect(id({ ...row, district_text: null }, parse)).toBeNull();
+});
+
+it('binds Idaho county returns to the exact precinct primary, never a county stand-in or uncertain winner', () => {
+  const { parse, base } = setup('ID');
+  const county = {
+    key: 'census:990000',
+    name: 'Ada County',
+    kind: 'county' as const,
+    folded: 'ada county',
+    active: true,
+    countyGeoids: ['16001'],
+  };
+  const named = { name: 'Synthetic Candidate', partyText: 'REP', votes: 5, writeIn: false };
+  const tally: ContestTally = {
+    contestName: '1101 Precinct Committeeman - Republican',
+    electionLabel: 'Primary Election - May 19, 2026',
+    jurisdictionText: 'Ada County',
+    partyText: 'Republican',
+    districtText: null,
+    magnitude: null,
+    candidates: [named],
+    writeInTotal: 1,
+  };
+  const url =
+    'https://results.voteidaho.gov/results/public/api/elections/ada-county-id/may2026/data';
+  const resolve = (patch: Partial<ContestTally>, ctx = parse, site = url) =>
+    resolveEnhancedCounty(
+      'ID',
+      { ...tally, ...patch },
+      '2026-05-19',
+      site,
+      ctx,
+      { id: 'enhanced-voting', resolver: 'inventory', severalPerDate: true },
+      { units: [county], offices: [], rules: [] },
+    );
+  expect(resolve({})).toEqual({
+    officeSlug: 'specific',
+    party: 'republican',
+    kind: 'primary',
+    electionKey: 'election',
+  });
+  expect(resolve({}, { ...parse, offices: [base] })).toBeNull();
+  expect(resolve({}, parse, url.replace('ada', 'other'))).toBeNull();
+  for (const patch of [
+    { magnitude: 2 },
+    { partyText: 'Democratic' },
+    { contestName: '1102 Precinct Committeeman - Republican' },
+    { writeInTotal: 5 },
+    { candidates: [named, named] },
+    { candidates: [{ ...named, partyText: 'DEM' }] },
+    { candidates: [{ ...named, writeIn: true }] },
+  ])
+    expect(resolve(patch)).toBeNull();
+});
