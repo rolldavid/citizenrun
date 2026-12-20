@@ -27302,7 +27302,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: PA
-  notes: "Every county and municipality's elected and appointed officials with party and the year the term ends, from the report viewer's CSV export one county at a time through the run's browser form session; a run with no browser defers it. The export's address, phone, fax, email and sex columns are never read (D-084)."
+  notes: "On 2026-12-20 the visible statewide report link offered a same-origin WebForms download (ReportToPdf.aspx?report=LocalOfficial_Excel&type=excel). The browser submits the displayed action and reads the XLS in memory only. A job without a browser defers this read. DCED reports nightly updates of annual filings. Keep only dated second-class township and borough office evidence. Withhold tax collectors in Indiana County and Lycoming County and Lycoming supervisor and auditor groups pending review of county report conflicts. No contact or sex fields are retained (D-084). A county-only review can still request the CSV."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

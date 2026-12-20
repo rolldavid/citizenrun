@@ -121,6 +121,7 @@ import {
   illinoisHoldings,
   inIllinoisPeriod,
 } from './local/illinois.ts';
+import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
 import { iowaSeats } from './local/iowa.ts';
 import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
@@ -1239,6 +1240,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
+  const pa = input.rows.some((row) => row.directory === PA_DCED_OFFICIALS.key)
+    ? pennsylvaniaSeats(input)
+    : null;
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
     : null;
@@ -1292,9 +1296,11 @@ export function placeDirectoryRows(input: {
     const partyChair = texas || carolina;
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
-    const countySeat = iowa?.get(row) ?? townships?.get(row);
+    const countySeat = iowa?.get(row) ?? townships?.get(row) ?? pa?.get(row);
     if (
-      (row.directory.startsWith('ia-') || /^mn-\d{5}-townships$/.test(row.directory)) &&
+      (row.directory === PA_DCED_OFFICIALS.key ||
+        row.directory.startsWith('ia-') ||
+        /^mn-\d{5}-townships$/.test(row.directory)) &&
       !countySeat
     ) {
       bump('directory_out_of_scope');
@@ -1430,7 +1436,7 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const titleFor = exactTitles.get(row.directory);
-    const exact = titleFor !== undefined || townships?.has(row) === true;
+    const exact = titleFor !== undefined || townships?.has(row) === true || pa?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
     // or city council seat, nor may the board's facts transfer to that body.
