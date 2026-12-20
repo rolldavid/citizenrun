@@ -364,6 +364,7 @@ import {
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
+import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
 import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
@@ -3191,6 +3192,24 @@ async function runRosters(
       counts['il_comptroller_unconfirmed'] = payload.leads.filter((l) => !l.evidence).length;
       record('il-comptroller-local-officers', register.read, IL_UNITS);
     }
+  }
+
+  if (state === 'MD' && directories.read) {
+    const schools = marylandSchoolHoldings({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['md_school_board_supplemental'] = schools.length;
+    appendAll(holdings, schools);
   }
 
   if (schoolMembers.length) {
