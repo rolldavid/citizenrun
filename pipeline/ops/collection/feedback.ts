@@ -50,7 +50,7 @@ export function attemptChecks(checks: readonly { name: string; passed: boolean }
       checks.some((c) => c.name === name && c.passed),
     )
   )
-    return failed[0]?.name === 'wikidata' ? 'without-wikidata' : 'without-history';
+    return failed[0].name === 'wikidata' ? 'without-wikidata' : 'without-history';
   throw Error('Incomplete local checks');
 }
 

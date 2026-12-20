@@ -255,7 +255,7 @@ export function parseSangamonReport(
 }
 
 function clerkLink(html: Uint8Array, party: Party) {
-  const $ = load(html);
+  const $ = load(Buffer.from(html));
   if (!words($('body').text()).includes(SANGAMON_COMMITTEE.name)) return null;
   const links = $('a')
     .toArray()
@@ -284,7 +284,7 @@ function clerkLink(html: Uint8Array, party: Party) {
   return target.href;
 }
 export function clerkMapsAgree(html: Uint8Array, seats: ReadonlySet<string>) {
-  const $ = load(html);
+  const $ = load(Buffer.from(html));
   const found = new Set<string>();
   const townships = new Set([...seats].map((s) => s.slice(0, -4)));
   for (const a of $('a').toArray()) {

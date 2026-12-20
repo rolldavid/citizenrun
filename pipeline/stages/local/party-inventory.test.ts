@@ -125,7 +125,7 @@ describe('party inventory', () => {
       waSchedule(bucket, new Date(day + 'T10:00:00Z'), [office], [unit]);
     expect(await read()).toEqual({ unavailable: 1 });
     await bucket.putBytes(body + '.csv', bytes, 'text/csv');
-    await bucket.putJson(body + '.json', meta, SnapshotSidecarSchema);
+    await bucket.putJson(body + '.json', SnapshotSidecarSchema.parse(meta), SnapshotSidecarSchema);
     expect(await read()).toMatchObject({ exact_labels: 1 });
     expect(await read('2026-12-16')).toEqual({ invalid_capture: 1 });
     expect(await read('2026-12-25')).toEqual({ unavailable: 1 });
