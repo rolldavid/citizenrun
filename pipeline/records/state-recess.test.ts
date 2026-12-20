@@ -102,3 +102,92 @@ describe('state roll calls across recess', () => {
     ]).toEqual([...keys]);
   });
 });
+
+describe('unclassified state floor receipts', () => {
+  it('requires an exact bill motion, chamber, official source, unique voters and both tallies', () => {
+    const { options, call, member, vote } = example();
+    const members = Array.from({ length: 10 }, (_, i) => ({
+      ...member,
+      body_key: 'wy-house',
+      person_key: String(i),
+    }));
+    const memberVotes = members.map((m, i) => ({
+      ...vote,
+      person_key: m.person_key,
+      option: i < 8 ? ('yes' as const) : ('no' as const),
+    }));
+    const r: RecordsRollCallRow = {
+      ...call,
+      body_key: 'wy-house',
+      source_url: 'https://lso.wyoleg.gov/test',
+      motion_text: 'H 3rd Reading:Passed 8-2-0-0-0',
+      measure_type: 'bill',
+      procedure: [],
+      yes_count: 8,
+      no_count: 2,
+    };
+    const input = { ...options, members, memberVotes, rollCalls: [r] };
+    expect(stateRecessKeys(input).size).toBe(1);
+    for (const patch of [
+      { motion_text: 'S 3rd Reading:Passed 8-2-0-0-0' },
+      { source_url: 'https://not-wy.example/' },
+      { motion_text: 'H 3rd Reading:Passed 7-3-0-0-0' },
+      { motion_text: 'H Amendment passed' },
+      { procedure: ['committee-passage'] },
+      { yes_count: 7 },
+    ])
+      expect(stateRecessKeys({ ...input, rollCalls: [{ ...r, ...patch }] }).size).toBe(0);
+    expect(
+      stateRecessKeys({
+        ...input,
+        memberVotes: [...memberVotes.slice(1), ...memberVotes.slice(1, 2)],
+      }).size,
+    ).toBe(0);
+    const mt = {
+      ...r,
+      body_key: 'mt-senate',
+      source_url: 'https://bills.legmt.gov/vote',
+      motion_text: 'Do Pass',
+    };
+    const senate = members.map((m) => ({ ...m, body_key: mt.body_key }));
+    expect(stateRecessKeys({ ...input, members: senate, rollCalls: [mt] }).size).toBe(1);
+    expect(
+      stateRecessKeys({
+        ...input,
+        members: senate,
+        rollCalls: [{ ...mt, motion_text: 'Do Concur' }],
+      }).size,
+    ).toBe(0);
+    expect(
+      stateRecessKeys({
+        ...input,
+        members: [
+          ...senate,
+          ...senate.slice(0, 2).map((m) => ({ ...m, person_key: 'new-' + m.person_key })),
+        ],
+        rollCalls: [mt],
+      }).size,
+    ).toBe(0);
+  });
+  it('rejects Maryland calendars and misfiled special sessions', () => {
+    const { options, call, member } = example();
+    const r: RecordsRollCallRow = {
+      ...call,
+      body_key: 'md-senate',
+      source_url: 'https://mgaleg.maryland.gov/2025RS/votes/senate/0010.pdf',
+      motion_text: 'On Third Reading',
+      measure_type: 'bill',
+      session: '2025',
+    };
+    const check = (patch: Partial<RecordsRollCallRow>) =>
+      stateRecessKeys({
+        ...options,
+        members: [{ ...member, body_key: r.body_key }],
+        rollCalls: [{ ...r, ...patch }],
+      }).size;
+    expect(check({})).toBe(1);
+    expect(check({ motion_text: 'SB 428   SB 560   SB 563' })).toBe(0);
+    expect(check({ session: '2026s1' })).toBe(0);
+    expect(check({ session: '2026' })).toBe(0);
+  });
+});

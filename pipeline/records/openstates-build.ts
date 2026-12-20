@@ -1,6 +1,8 @@
 // The pure half of PIPE-records-openstates: a state's decoded dump rows to roll calls, member
 // votes, party tallies, service dates, measures, version dates, sponsors and source links. No
 // clock, environment or network here; the stage passes `checkedAt`.
+import { marylandBillSourceUrl } from './openstates-maryland.ts';
+import { oklahomaBillSourceUrl } from './openstates-oklahoma.ts';
 import { createHash } from 'node:crypto';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import {
@@ -325,6 +327,12 @@ export function measureSourceUrl(
     const encoded = iowaBillSourceUrl(urls, officialHosts, bill);
     if (encoded !== null) bump(counts, 'bill_source_url_encoded');
     return encoded;
+  }
+  if (bill.state === 'MD' || bill.state === 'OK') {
+    const repair = bill.state === 'MD' ? marylandBillSourceUrl : oklahomaBillSourceUrl;
+    const secure = repair(urls, officialHosts, bill);
+    if (secure !== null) bump(counts, 'bill_source_url_upgraded');
+    return secure;
   }
   if (bill.state !== 'CA' || !officialHosts.includes(CA_LEGISLATURE)) return null;
   const session = bill.session;

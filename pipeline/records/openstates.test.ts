@@ -692,7 +692,7 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
     expect((await report((await plain()).ctx, 'NC')).counts['source_url_upgraded']).toBeUndefined();
   });
 
-  it.each(['CA', 'IA'] as const)(
+  it.each(['CA', 'IA', 'MD', 'OK'] as const)(
     'replays an unchanged %s dump once and only marks a committed stage',
     async (state) => {
       const lower = state.toLowerCase();

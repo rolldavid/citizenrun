@@ -9,7 +9,7 @@ import { writeRecordsState } from './io.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
-const readerRevisions = { CA: 1, IA: 1 } as const;
+const readerRevisions = { CA: 1, IA: 1, MD: 1, OK: 1 } as const;
 export type ReaderScope = keyof typeof readerRevisions;
 export function isReaderScope(scope: string | undefined): scope is ReaderScope {
   return scope !== undefined && Object.hasOwn(readerRevisions, scope);
