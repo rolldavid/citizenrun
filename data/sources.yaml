@@ -29506,6 +29506,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-oca-statutory-judges
+  kind: crawl_host
+  name: 'Texas statutory county court judges'
+  publisher: 'Texas Office of Court Administration'
+  url: https://card.txcourts.gov/directorysearch.aspx
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-20
+  basis: 'Published judicial directory. Site policies reviewed for public office facts only. No automated collection restriction found.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: TX
+  notes: 'The current register https://card.txcourts.gov/ajrdata.aspx and the April 2026 by-county directory must agree on full name, county and court label for every seat. Read only the regular and civil County Courts at Law and Probate Courts. Stream in memory and discard contact columns.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-oca-district-index
   kind: crawl_host
   name: 'Texas judges by judicial district'

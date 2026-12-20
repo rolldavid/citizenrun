@@ -1,3 +1,9 @@
+import { nameKey } from '@citizenrun/shared';
+import {
+  TX_STATUTORY,
+  txStatutorySeat,
+  txStatutoryQuote,
+} from '../../sources/state-local-rosters/tx-statutory.ts';
 import { txCourtName, txCourtPeriod } from '../../sources/state-local-rosters/tx-courts.ts';
 import {
   TX_DISTRICT,
@@ -9,8 +15,8 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 import type { texasCourtSeats } from './texas-courts.ts';
 
-// The directory gives a court location. A judicial district can cover
-// several counties, so resolve only the statewide numbered office.
+// The directory gives a location. Numbered judicial districts can cover several
+// counties. Statutory courts must have a complete group within one county.
 export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0]) {
   const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
   const unit = 'state:TX';
@@ -29,33 +35,28 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
   );
   const refs = new Map<string, OfficeRefRow | null>();
   for (const r of input.refs) {
-    if (r.jurisdiction_key !== unit || !r.template_key?.startsWith('district-judge-')) continue;
+    if (r.jurisdiction_key !== unit || !r.template_key) continue;
     refs.set(r.template_key, refs.has(r.template_key) ? null : r);
   }
-  const unique = new Map<string, DirectoryHolder | null>();
-  for (const row of input.rows) {
-    if (row.directory !== TX_DISTRICT || !row.seat) continue;
-    const id = txDistrictId(row.seat);
-    if (id) unique.set(id, unique.has(id) ? null : row);
-  }
-  for (const [id, r] of unique) {
+  const today = input.today;
+  function valid(r: DirectoryHolder, quote: typeof txDistrictQuote) {
     if (
-      !r?.name ||
+      !r.name ||
       !r.seat ||
       r.unit_kind !== 'county' ||
       !counties.has(r.unit_name + ' County') ||
       r.office_title !== 'Judge' ||
       r.source_url !== txDistrictUrl ||
-      r.quote !== txDistrictQuote(r.seat, r.unit_name, r.name) ||
+      r.quote !== quote(r.seat, r.unit_name, r.name) ||
       r.term_start !== null ||
       r.term_end !== null ||
       r.saved_at !== undefined ||
       r.as_of !== undefined ||
       !txCourtPeriod(r.read_on) ||
-      r.read_on > input.today ||
-      !(Date.parse(input.today) - Date.parse(r.read_on) <= 7 * 86400000)
+      r.read_on > today ||
+      !(Date.parse(today) - Date.parse(r.read_on) <= 7 * 86400000)
     )
-      continue;
+      return false;
     const holder = txCourtName(r.name);
     if (
       !holder ||
@@ -64,7 +65,70 @@ export function texasDistrictSeats(input: Parameters<typeof texasCourtSeats>[0])
       holder.middle !== r.middle ||
       holder.suffix !== r.suffix
     )
+      return false;
+    return true;
+  }
+  const law = new Map<string, DirectoryHolder[]>();
+  for (const row of input.rows) {
+    if (row.directory !== TX_STATUTORY || !row.seat) continue;
+    const kind = txStatutorySeat(row.seat);
+    if (!kind) continue;
+    const template = kind.key + '-' + row.unit_name.toLowerCase().replaceAll(' ', '-');
+    const part = law.get(template) ?? [];
+    part.push(row);
+    law.set(template, part);
+  }
+  for (const [template, entries] of law) {
+    const first = entries[0];
+    const kind = first?.seat ? txStatutorySeat(first.seat) : null;
+    const ref = refs.get(template);
+    if (
+      !first ||
+      !kind ||
+      !ref ||
+      ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind !== 'state' ||
+      ref.office_type_id !== 'trial-judge' ||
+      ref.seats !== entries.length ||
+      ref.county_geoid !== null
+    )
       continue;
+    const county = first.unit_name;
+    const office = input.records.get(ref.slug);
+    const title =
+      county + (kind.type === 'Probate Court' ? ' County ' : ' ') + kind.type + ' Judge';
+    if (
+      !office ||
+      office.placeholder ||
+      office.title !== title ||
+      office.district_key !== ref.district_key ||
+      ref.district_key !==
+        'county_union:TX:' + county.toLowerCase().replaceAll(' ', '-') + '-county'
+    )
+      continue;
+    const labels = new Set<string>(),
+      names = new Set<string>();
+    for (const r of entries) {
+      if (!r.first || !r.last || !r.seat || r.unit_name !== county || !valid(r, txStatutoryQuote))
+        break;
+      const n = txStatutorySeat(r.seat)?.n;
+      if (n === undefined || (ref.seats === 1 ? n !== null : n === null || n > ref.seats)) break;
+      labels.add(r.seat);
+      const key = nameKey(r.first, r.last);
+      if (!key) break;
+      names.add(key);
+    }
+    if (names.size === ref.seats && labels.size === ref.seats)
+      for (const row of entries) result.set(row, { unit, slug: ref.slug });
+  }
+  const unique = new Map<string, DirectoryHolder | null>();
+  for (const row of input.rows) {
+    if (row.directory !== TX_DISTRICT || !row.seat) continue;
+    const id = txDistrictId(row.seat);
+    if (id) unique.set(id, unique.has(id) ? null : row);
+  }
+  for (const [id, r] of unique) {
+    if (!r?.seat || !valid(r, txDistrictQuote)) continue;
     const ref = refs.get('district-judge-' + id);
     if (
       !ref ||

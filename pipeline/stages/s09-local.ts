@@ -123,6 +123,10 @@ import {
 } from './local/illinois.ts';
 import { pennsylvaniaSeats } from './local/pennsylvania.ts';
 import { townshipSeats } from './local/minnesota.ts';
+import {
+  TX_STATUTORY,
+  readTexasStatutoryJudges,
+} from '../sources/state-local-rosters/tx-statutory.ts';
 import { texasDistrictSeats } from './local/texas-district.ts';
 import {
   TX_DISTRICT,
@@ -1260,7 +1264,9 @@ export function placeDirectoryRows(input: {
       observeLink(attempts, fact, 'state-directory');
     bump(`fact_${field}`);
   };
-  const texasDistricts = input.rows.some((row) => row.directory === TX_DISTRICT)
+  const texasDistricts = input.rows.some(
+    (row) => row.directory === TX_DISTRICT || row.directory === TX_STATUTORY,
+  )
     ? texasDistrictSeats(input)
     : null;
   const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
@@ -1337,7 +1343,8 @@ export function placeDirectoryRows(input: {
       texasDistricts?.get(row) ??
       texasCourts?.get(row);
     if (
-      (row.directory === TX_DISTRICT ||
+      (row.directory === TX_STATUTORY ||
+        row.directory === TX_DISTRICT ||
         row.directory === TX_COURTS ||
         row.directory === MS_DIRECTORY.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
@@ -2586,7 +2593,8 @@ async function runRosters(
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
           (stored?.payload.outcomes[TX_COURTS] === undefined ||
-            stored.payload.outcomes[TX_DISTRICT] === undefined)) ||
+            stored.payload.outcomes[TX_DISTRICT] === undefined ||
+            stored.payload.outcomes[TX_STATUTORY] === undefined)) ||
         (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
@@ -3085,6 +3093,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
     [TX_COURTS, readTexasCountyCourts],
     [TX_DISTRICT, readTexasDistrictJudges],
+    [TX_STATUTORY, readTexasStatutoryJudges],
   ],
   VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
   WA: [
