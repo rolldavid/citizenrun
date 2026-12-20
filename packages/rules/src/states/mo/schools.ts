@@ -7,6 +7,7 @@
 // not one. A district lying mostly in a county of 400,000 to 500,000 inhabitants elects in November
 // of even-numbered years from 2028 (RSMo 162.082, S.B. 1002, 2026). A body whose election years no
 // cited text gives is elected only in the years its result-derived cycle names (D-923, D-942).
+import { localDeclarationPlan, LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import {
   FRIDAY,
   MONDAY,
@@ -429,14 +430,20 @@ function runPlanFor(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (
+    track === 'write_in' &&
+    on >= LOCAL_FILING_FROM &&
+    (officeTypeId === 'school-board' || officeTypeId === 'community-college-board')
+  )
+    return localWriteInPlan(WRITE_IN);
   if (track !== 'nonpartisan' || on < MO_SCHOOL_TEXT_FROM) {
     return null;
   }
   if (officeTypeId === 'school-board') {
-    return SCHOOL_BOARD_PLAN;
+    return localDeclarationPlan(SCHOOL_BOARD_PLAN, on);
   }
   if (officeTypeId === 'community-college-board') {
-    return TRUSTEE_PLAN;
+    return localDeclarationPlan(TRUSTEE_PLAN, on);
   }
   return null;
 }

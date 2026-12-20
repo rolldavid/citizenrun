@@ -7,6 +7,7 @@
 // falls on a weekend or holiday, and every date this part computes is fixed on a weekday no Missouri
 // or federal holiday can reach. The statutory salary schedules key on assessed valuation, which an
 // office reference does not carry, so countyPay gives no amount (D-317).
+import { LOCAL_FILING_FROM, localWriteInPlan } from './local-filing.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -331,13 +332,13 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (
     filer === null ||
-    !FILER_TRACKS.has(filer) ||
     !(MO_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     on < SERVED_FROM
   ) {
     return null;
   }
-  return runPlanFor(filer);
+  if (filer === 'write_in' && on >= LOCAL_FILING_FROM) return localWriteInPlan(WRITE_IN_DEADLINE);
+  return FILER_TRACKS.has(filer) ? runPlanFor(filer) : null;
 }
 
 /**
