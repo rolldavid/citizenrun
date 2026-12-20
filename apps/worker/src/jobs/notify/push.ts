@@ -18,7 +18,6 @@ import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
-import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import {
   PUSH_CREDENTIALS_THROTTLE_SECONDS,
@@ -28,6 +27,7 @@ import {
   PUSH_RECEIPTS_MAX_IDS,
 } from './batching.ts';
 import { loadPushRows } from './push-load.ts';
+import { pushMessage } from './push-message.ts';
 import type { StoredNotification } from './push-load.ts';
 import { splitByQuietHours } from './quiet-hours.ts';
 import type { QuietTokenRow } from './quiet-hours.ts';
@@ -64,15 +64,21 @@ function isPushType(type: string): type is PushType {
 // One instance per process, made on first use: importing this file starts nothing.
 let i18n: ReturnType<typeof createI18n> | null = null;
 
-// The notifications text in the recipient's locale; a locale with no catalog falls back to English.
-function translatorFor(locale: string): NotificationsT {
+/** The notifications text in the recipient's locale; a locale with no catalog falls back to English. */
+export function translatorFor(locale: string): NotificationsT {
   i18n ??= createI18n({ lng: 'en' });
   return i18n.getFixedT(locale);
 }
 
-type Recipient = { id: string; status: string; locale: string; notification_settings: unknown };
+export type Recipient = {
+  id: string;
+  status: string;
+  locale: string;
+  notification_settings: unknown;
+};
 
-async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient | null> {
+/** The user a push goes to, or null when there is none. */
+export async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient | null> {
   const [user] = await ctx.db.execute<Recipient>(
     sql`select id, status, locale, notification_settings from users where id = ${userId}::uuid`,
     'objects',
@@ -80,8 +86,8 @@ async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient
   return user ?? null;
 }
 
-// The recipient's devices, restricted to `sessionIds` when given; index push_tokens_user.
-async function loadTokens(
+/** The recipient's devices, restricted to `sessionIds` when given; index push_tokens_user. */
+export async function loadTokens(
   ctx: JobContext,
   userId: string,
   sessionIds: readonly string[] | null,
@@ -117,6 +123,19 @@ type Delivery = {
 
 type TicketOutcome = { ticketRowIds: string[]; ok: number; errors: number; credentials: boolean };
 
+/** One built send: the messages, what the tickets name and carry, and the deferred re-sends. */
+export type PushSend = {
+  /** What the `push.sent` line names: the notification type, or `message`. */
+  type: string;
+  messages: readonly PushMessage[];
+  /** The notification id the ticket rows name; null for a message push. */
+  ticketNotificationId: string | null;
+  /** The notification rows the push carries; `pushed_at` is set on them. */
+  carried: readonly string[];
+  /** Re-sends of this push for the quiet devices, made with the tickets. */
+  deferred: ReadonlyArray<{ at: Date; payload: NotifyPushPayload }>;
+};
+
 // Step 7 for one ticket: its row, the dead token's delete, or the error's record. The token is
 // the `to` of the message at the ticket's index, never read from the ticket.
 async function recordTicket(
@@ -124,7 +143,7 @@ async function recordTicket(
   tx: Tx,
   ticket: PushTicket,
   token: string,
-  notificationId: string,
+  notificationId: string | null,
   now: Date,
   outcome: TicketOutcome,
 ): Promise<void> {
@@ -165,10 +184,8 @@ async function recordTicket(
   }
 }
 
-// Steps 5 to 9: build, send, then record the tickets, `pushed_at`, the deferred re-sends, the
-// credentials alert and the receipts jobs in one transaction after the send returned.
+// Step 5: build each device's message, then send and record.
 async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<void> {
-  const { type } = delivery;
   const t = translatorFor(delivery.locale);
   const rendered = renderPush(delivery.rows, {
     t,
@@ -176,11 +193,25 @@ async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<
     supportEmail: BRAND.contacts.supportEmail,
     locale: delivery.locale,
   });
-  const messages: PushMessage[] = delivery.tokens.map((token) => ({
-    to: token.token,
-    ...rendered,
-  }));
+  await sendAndRecord(
+    ctx,
+    {
+      type: delivery.type,
+      messages: delivery.tokens.map((token) => ({ to: token.token, ...rendered })),
+      ticketNotificationId: delivery.ticketNotificationId,
+      carried: delivery.carried,
+      deferred: delivery.deferred,
+    },
+    now,
+  );
+}
 
+/**
+ * Steps 6 to 9: send, then record the tickets, `pushed_at`, the deferred re-sends, the credentials
+ * alert and the receipts jobs in one transaction after the send returned.
+ */
+export async function sendAndRecord(ctx: JobContext, send: PushSend, now: Date): Promise<void> {
+  const { type, messages } = send;
   const tickets = await ctx.push.send(messages, ctx.signal);
 
   const outcome: TicketOutcome = { ticketRowIds: [], ok: 0, errors: 0, credentials: false };
@@ -188,22 +219,16 @@ async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<
     for (const [index, message] of messages.entries()) {
       const ticket = tickets[index];
       if (ticket !== undefined) {
-        await recordTicket(
-          ctx,
-          tx,
-          ticket,
-          message.to,
-          delivery.ticketNotificationId,
-          now,
-          outcome,
-        );
+        await recordTicket(ctx, tx, ticket, message.to, send.ticketNotificationId, now, outcome);
       }
     }
-    await tx.execute(
-      sql`update notifications set pushed_at = ${now.toISOString()}::timestamptz
-          where id = any(${sql.param(delivery.carried)}::uuid[]) and pushed_at is null`,
-    );
-    for (const deferred of delivery.deferred) {
+    if (send.carried.length > 0) {
+      await tx.execute(
+        sql`update notifications set pushed_at = ${now.toISOString()}::timestamptz
+            where id = any(${sql.param(send.carried)}::uuid[]) and pushed_at is null`,
+      );
+    }
+    for (const deferred of send.deferred) {
       await ctx.enqueue('notify.push', deferred.payload, { tx, startAfter: deferred.at });
     }
     if (outcome.credentials) {
@@ -225,7 +250,7 @@ async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<
     messages: messages.length,
     ok: outcome.ok,
     errors: outcome.errors,
-    deferred: delivery.deferred.length,
+    deferred: send.deferred.length,
   });
 }
 
@@ -444,8 +469,8 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
 }
 
 /**
- * J-notify.push: sends one notification, or a user's batched rows of one type, to the user's
- * devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
+ * J-notify.push: sends one notification, a user's batched rows of one type, or one message, to the
+ * user's devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
  * the user's locale, tickets stored by row so no payload holds a token, `pushed_at` once the send
  * returned and the receipts job 20 minutes later. An outage throws before anything is written.
  * Logs counts and codes only.
@@ -462,7 +487,7 @@ export const notifyPush: JobDefinition<'notify.push'> = {
       case 'group':
         return pushGroup(payload, ctx, now);
       case 'message':
-        throw new PermanentJobError('message target not built');
+        return pushMessage(payload, ctx);
       default:
         return assertNever(payload);
     }
