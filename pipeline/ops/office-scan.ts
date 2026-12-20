@@ -519,6 +519,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   let planned = 0,
     paths = 0,
     recovering = 0;
+  const disputes: string[] = [];
+  const withoutWikidata: string[] = [];
   const incomplete: string[] = [];
   const unavailable: string[] = [];
   const missing: string[] = [];
@@ -535,6 +537,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       try {
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
+        if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
           const ledger = await publishLedger(bucket, feedback.plan, offices);
@@ -629,6 +633,20 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     ctx.log.warn('collection.results_unavailable');
     lines.push('', 'Result placement measurements unavailable. Check the source stage metadata.');
   }
+  if (disputes.length)
+    lines.push(
+      '',
+      'Conflicting published and rejected placements excluded from source ranking in ' +
+        disputes.join(', ') +
+        '. Review capacity and source dates before rematching.',
+    );
+  if (withoutWikidata.length)
+    lines.push(
+      '',
+      'Wikidata listing unavailable for ' +
+        withoutWikidata.join(', ') +
+        '. Independent roster readers passed. No Wikidata attribution was credited.',
+    );
   if (unavailable.length)
     lines.push(
       '',

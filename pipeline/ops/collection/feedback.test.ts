@@ -10,7 +10,13 @@ import { scanOffices } from '../office-scan.ts';
 import { evidenceDigest, fieldDigest } from './attempts.ts';
 import type { Attempt } from './attempts.ts';
 import { bit } from './engine.ts';
-import { observationSchema, outcomes, reconcile } from './feedback.ts';
+import {
+  attemptChecks,
+  observationSchema,
+  outcomes,
+  quarantinePlacements,
+  reconcile,
+} from './feedback.ts';
 import type { Observation, Receipt } from './feedback.ts';
 
 const day = '2027-05-01';
@@ -263,4 +269,60 @@ it('matches a page link only on exact office, value, date and direct source', as
   expect(() =>
     reconcile(result.receipts, [{ ...link, field: 'contact' }], ky, scan.proofs, day, roster),
   ).toThrow(/Conflicting/);
+});
+
+describe('collection check isolation', () => {
+  const independent = ['local', 'judges', 'directories', 'rosters', 'photos', 'member_types'].map(
+    (name) => ({ name, passed: true }),
+  );
+  const missed = { name: 'wikidata', passed: false };
+  it('keeps the independent sources available when only Wikidata failed', () => {
+    expect(attemptChecks([...independent, missed])).toBe('without-wikidata');
+    expect(attemptChecks([...independent, { ...missed, passed: true }])).toBe('complete');
+  });
+  it('rejects missing evidence, ambiguous or failed checks on the independent path', () => {
+    for (const checks of [
+      [],
+      [missed],
+      [...independent, missed, { ...missed, passed: true }],
+      [...independent, missed, { name: 'other', passed: false }],
+      ...independent.map((x) => [missed, ...independent.filter((y) => x !== y)]),
+      ...independent.map((x) => independent.map((y) => ({ ...y, passed: y !== x }))),
+    ])
+      expect(() => attemptChecks(checks)).toThrow('Incomplete local checks');
+  });
+});
+it('isolates disputed placement digests without counting either verdict or changing the source', () => {
+  const valid = { ...attempt, digest: 'f'.repeat(64) };
+  const rejected = { ...attempt, rejected: true };
+  const input = [rejected, valid];
+  const proofs = new Set([digest, valid.digest]);
+  const held = quarantinePlacements([receipt], input, proofs);
+  expect(held).toEqual({ previous: [], attempts: [valid], disputed: 1 });
+  expect(input).toHaveLength(2);
+  expect(
+    reconcile(held.previous, held.attempts, offices, proofs, day, roster).receipts.map(
+      (r) => r.digest,
+    ),
+  ).toEqual([valid.digest]);
+  expect(quarantinePlacements([{ ...receipt, rejected: true }], [attempt], proofs)).toEqual({
+    previous: [],
+    attempts: [],
+    disputed: 1,
+  });
+  expect(quarantinePlacements([], input, new Set())).toEqual({
+    previous: [],
+    attempts: input,
+    disputed: 0,
+  });
+  expect(quarantinePlacements([receipt], input, new Set())).toEqual({
+    previous: [],
+    attempts: [valid],
+    disputed: 1,
+  });
+  expect(quarantinePlacements([], [attempt, rejected], new Set()).disputed).toBe(1);
+  const malformed = quarantinePlacements([], [{ ...rejected, field: 'contact' }], proofs);
+  expect(() => reconcile([], malformed.attempts, offices, proofs, day, roster)).toThrow(
+    'Conflicting publication evidence',
+  );
 });

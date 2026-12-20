@@ -1154,6 +1154,37 @@ describe('s09-local roster sources (B4)', () => {
       [R_COUNCIL(2), 'Sam Other', 'directory'],
     ]);
   });
+  it('retries a transient directory batch on the next day, then restores normal freshness', async () => {
+    const bucket = createMemoryBucket();
+    await seedRosterInputs(bucket);
+    let attempts = 0;
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => {
+          attempts++;
+          return Promise.resolve<DirectoryRead[]>(
+            attempts === 1
+              ? [{ kind: 'fetch_error', directory: DIRECTORY.directory, url: R_DIRECTORY }]
+              : [DIRECTORY],
+          );
+        },
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+      },
+    });
+    for (const [day, expected] of [
+      ['2026-11-26', 1],
+      ['2026-11-26', 1],
+      ['2026-11-27', 2],
+      ['2026-11-28', 2],
+    ] as const) {
+      const { ctx } = await setup(day + 'T03:17:00.000Z', bucket);
+      expect((await runStage(stage, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+      expect(attempts).toBe(expected);
+    }
+  });
   it('keeps only recent proof through repeated access interruptions and never renews it', async () => {
     const bucket = createMemoryBucket();
     await seedRosterInputs(bucket);

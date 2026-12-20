@@ -3715,7 +3715,7 @@ describe('the records workflow', () => {
   });
 
   it('a dispatch of records-committees runs the committees job alone, as its daily cron does', () => {
-    const daily = { schedule: '43 6 * * *', name: 'schedule', command: '' };
+    const daily = { schedule: '17 10 * * *', name: 'schedule', command: '' };
     const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-committees' };
     const condition = (job: string): string => {
       const found = records.jobs[job];

@@ -83,6 +83,8 @@ import {
   wikipediaUrls,
 } from '../sources/openstates.ts';
 import type { OpenStatesPerson } from '../sources/openstates.ts';
+import { matchWaHouse, readWaHouse } from '../sources/wa-house.ts';
+import type { WaHouseSeat } from '../sources/wa-house.ts';
 import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
 import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/output.ts';
@@ -126,6 +128,8 @@ import {
   successorElectionYear,
 } from './federal.ts';
 import type { CongressPay, FederalMarks, FederalOffice } from './federal.ts';
+import { legislativeProofs } from './legislative-proofs.ts';
+import { housePositions } from './house-positions.ts';
 import { NATION_STATE, buildNational } from './national.ts';
 import type { NationalInput } from './national.ts';
 import { groundPresidency } from './presidency.ts';
@@ -143,6 +147,8 @@ export type KnownInput = {
   readonly template: TemplateOutput | null; // stage 3's output, or null
   readonly rules: StateRules | null; // rulesFor(state)
   readonly openStates: readonly OpenStatesPerson[];
+  /** Current WA House roster matched by district, full name and party, keyed by Open States ID. */
+  readonly waHouse?: ReadonlyMap<string, WaHouseSeat>;
   readonly legislators: readonly Legislator[]; // already filtered to the state
   readonly federalMarks: FederalMarks;
   readonly relevanceDefaults: RelevanceDefaults;
@@ -237,6 +243,7 @@ type OfficeDraft = {
   readonly templateSeats: number | null;
   readonly population: number | null;
   readonly holders: readonly string[]; // person keys
+  readonly positionProof?: FieldMetaRow;
   /** The cited term-start rule of the office's chamber, with its grounding mark (O-D). */
   readonly termStart: TermStartNode | null;
 };
@@ -972,6 +979,8 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
 
   // The legislative offices.
   const drafts: OfficeDraft[] = [];
+  const positions = housePositions(input);
+  const proofs = legislativeProofs(input);
   for (const [districtKey, { layer, district }] of sortBy(
     [...legislative.entries()],
     ([key]) => key,
@@ -1070,20 +1079,30 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     } else if (arrangement === 'together') {
       drafts.push(office(typeId, count, fillTitle(entry.title, { label }), holders));
     } else {
-      // The file names no position, so a legislator of a positions chamber is placed in none.
-      counts.holder_position_unknown += holders.length;
+      let placed = 0;
+      const pattern = perDistrict?.position_label_pattern ?? null;
+      const supported =
+        typeId === 'state-house' &&
+        count === 2 &&
+        entry.title.includes('{position}') &&
+        ((state === 'ID' && pattern === 'Position {letter}') ||
+          (state === 'WA' && pattern === 'Position {n}'));
       for (let n = 1; n <= count; n += 1) {
-        const pattern = perDistrict?.position_label_pattern ?? null;
         const position = pattern === null ? String(n) : fillLabel(pattern, n);
-        drafts.push(
-          office(
+        const claim = supported ? positions.get(`${districtKey}|${position}`) : null;
+        const matched = claim && holders.includes(claim.person) ? claim : null;
+        if (matched) placed++;
+        drafts.push({
+          ...office(
             `${typeId}:position-${String(n)}`,
             1,
             fillTitle(entry.title, { label, position }),
-            [],
+            matched ? [matched.person] : [],
           ),
-        );
+          ...(matched ? { positionProof: matched.proof } : {}),
+        });
       }
+      counts.holder_position_unknown += holders.length - placed;
     }
   }
 
@@ -1419,11 +1438,21 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     }
     if (draft.holders.length > draft.seats) {
       counts.holders_exceed_seats += 1;
+      // Newly mapped named districts can have several representatives. A disputed
+      // capacity cannot resolve which people hold the modeled seats.
+      if (
+        (state === 'VT' || state === 'NH') &&
+        (draft.typeId === 'state-house' || draft.typeId === 'state-senate')
+      )
+        continue;
     }
     for (const personKey of draft.holders) {
       if (!personSlugs.has(personKey)) {
         continue;
       }
+      const rosterProof =
+        draft.positionProof ??
+        (draft.holders.length <= draft.seats ? proofs.get(personKey) : undefined);
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
       const dates = holderDates(
@@ -1454,7 +1483,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           cash_on_hand_cents: null,
           cash_as_of: null,
           cash_source_url: null,
-          field_meta: dates.field_meta,
+          field_meta: rosterProof ? { ...dates.field_meta, person: rosterProof } : dates.field_meta,
         } satisfies BOfficeholder),
       );
     }
@@ -1795,6 +1824,17 @@ export function makeS02Known(deps: {
       // The holders' own files (O-D): a file that cannot be had leaves the dates null, never the
       // state failed.
       const holderFiles = await loadHolderFiles(ctx);
+      // Position evidence is optional and cannot block another state's known bodies.
+      const waRows = state === 'WA' && stateFips === '53' ? await readWaHouse(ctx) : null;
+      const waHouse =
+        waRows &&
+        matchWaHouse(
+          waRows,
+          openStates.rows,
+          holderFiles.legislature
+            ? { roles: holderFiles.legislature.people, today: ctx.today }
+            : undefined,
+        );
       const federalMarks = await groundFederalTerms(ctx);
       const { relevance, parties } = await loadReference();
       const failures: string[] = [];
@@ -1816,6 +1856,7 @@ export function makeS02Known(deps: {
         template,
         rules: deps.rulesFor(state),
         openStates: openStates.rows,
+        ...(waHouse ? { waHouse } : {}),
         legislators: legislators.rows.filter((member) => member.state === state),
         federalMarks,
         relevanceDefaults: relevance,
@@ -1899,6 +1940,12 @@ export function makeS02Known(deps: {
             detail: countsDetail({
               ...output.counts,
               openstates_rows_dropped: openStates.dropped,
+              ...(state === 'WA'
+                ? {
+                    wa_positions_read: waRows?.length ?? 0,
+                    wa_positions_matched: waHouse?.size ?? 0,
+                  }
+                : {}),
               congress_rows_dropped: legislators.dropped,
               congress_terms_invalid: holderFiles.congress?.invalid ?? 0,
               legislature_files_invalid: holderFiles.legislature?.invalid ?? 0,

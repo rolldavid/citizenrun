@@ -3,8 +3,15 @@ import { createHash } from 'node:crypto';
 import { IsoDateSchema, RefIdSchema, SlugSchema, SourceKeySchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { classifyAccess } from '../../stages/local/directory-access.ts';
 import { readRosterState, StoredDirectoriesSchema } from '../../stages/local/state.ts';
-import { collectAttempts, observationSchema, outcomes, reconcile } from './feedback.ts';
+import {
+  collectAttempts,
+  observationSchema,
+  outcomes,
+  quarantinePlacements,
+  reconcile,
+} from './feedback.ts';
 import type { Observation } from './feedback.ts';
 import { routeFor, rotateMethods } from './schedule.ts';
 import { movement, movementSchema } from './movement.ts';
@@ -95,13 +102,7 @@ export function planKey(state: string) {
   return 'reports/collection/v1/' + state + '.json';
 }
 
-export function classifyAccess(status: string) {
-  if (status === 'terms_refused') return 'terms-stop';
-  if (status === 'refused' || status === 'ok_partly_refused') return 'owner-review';
-  if (status === 'format' || status === 'not_found') return 'reader-repair';
-  if (status === 'deferred' || status === 'failed' || status === 'fetch_error') return 'retry';
-  return null;
-}
+export { classifyAccess };
 
 type Input = {
   state: string;
@@ -349,10 +350,15 @@ export async function statePlan(
 ) {
   const { bucket } = ctx;
   const previous = await bucket.getJson(planKey(state), PlanSchema);
-  const attempts = state === 'US' ? [] : await collectAttempts(bucket, state);
+  const { rows: attempts, withoutWikidata } =
+    state === 'US' ? { rows: [], withoutWikidata: false } : await collectAttempts(bucket, state);
+  if (withoutWikidata) ctx.log.warn('collection.wikidata_unavailable', { state });
+  const eligible = quarantinePlacements(previous?.receipts ?? [], attempts, proofs);
+  if (eligible.disputed)
+    ctx.log.warn('collection.publication_conflict', { state, count: eligible.disputed });
   const { receipts, pending } = reconcile(
-    previous?.receipts ?? [],
-    attempts,
+    eligible.previous,
+    eligible.attempts,
     offices,
     proofs,
     day,
@@ -374,7 +380,11 @@ export async function statePlan(
       if (kind && token.safeParse(source).success) access.push({ source, kind });
     }
   }
-  return prepare({ state, version, day, offices, previous, receipts, pending, access });
+  return {
+    ...prepare({ state, version, day, offices, previous, receipts, pending, access }),
+    withoutWikidata,
+    disputed: eligible.disputed,
+  };
 }
 
 export function summary(plan: Plan) {

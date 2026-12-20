@@ -34,22 +34,41 @@ export const observationSchema = z
   .refine((r) => r.seats === undefined || r.office !== undefined, 'Seat count requires an office');
 export type Receipt = z.infer<typeof observationSchema>;
 
+// These four receipt methods originate in the roster readers, independently of the
+// Wikidata listing. Keep its failure visible. Require the entire independent path and
+// reject duplicate or additional failed checks, including on the second metadata read.
+export function attemptChecks(checks: readonly { name: string; passed: boolean }[]) {
+  const failed = checks.filter((c) => !c.passed);
+  if (!failed.length && checks.length) return 'complete';
+  if (
+    failed.length === 1 &&
+    failed[0]?.name === 'wikidata' &&
+    new Set(checks.map((c) => c.name)).size === checks.length &&
+    ['local', 'judges', 'directories', 'rosters', 'photos', 'member_types'].every((name) =>
+      checks.some((c) => c.name === name && c.passed),
+    )
+  )
+    return 'without-wikidata';
+  throw Error('Incomplete local checks');
+}
+
 export async function collectAttempts(bucket: DataBucket, state: string) {
   const meta = await readStageMeta(bucket, 's09-local', state);
   const part = meta?.files.find((f) => f.name === ATTEMPTS_FILE);
-  if (!meta || !part) return [];
-  if (!meta.checks.every((c) => c.passed)) throw Error('Incomplete local checks');
+  if (!meta || !part) return { rows: [], withoutWikidata: false };
+  const source = attemptChecks(meta.checks);
   const rows: Attempt[] = [];
   for await (const row of readStageRows(bucket, 's09-local', state, ATTEMPTS_FILE, AttemptSchema))
     rows.push(row);
   const next = await readStageMeta(bucket, 's09-local', state);
   if (
     next?.run_id !== meta.run_id ||
+    attemptChecks(next.checks) !== source ||
     rows.length !== part.rows ||
     next.files.find((f) => f.name === ATTEMPTS_FILE)?.sha256 !== part.sha256
   )
     throw Error('Collection observations changed');
-  return rows;
+  return { rows, withoutWikidata: source === 'without-wikidata' };
 }
 
 // A digest can appear in several exports. Preserve its original scope, including
@@ -74,6 +93,36 @@ function remember(rows: Map<string, Receipt>, r: Receipt) {
   )
     throw Error('Conflicting method evidence');
   if (r.office === undefined) rows.set(r.digest, r);
+}
+
+// A local capacity rejection and a publication can arrive in either order. Exclude
+// both sides of a disputed placement from learning until the inputs agree. The raw
+// stage and full publication remain unchanged. Malformed field receipts still fail.
+export function quarantinePlacements(
+  previous: readonly Receipt[],
+  attempts: readonly Attempt[],
+  proofs: ReadonlySet<string>,
+) {
+  const disputed = new Set<string>();
+  const verdicts = new Map<string, boolean>();
+  for (const items of [previous, attempts]) {
+    for (const entry of items) {
+      if (entry.field) continue;
+      const old = verdicts.get(entry.digest);
+      if (
+        (entry.rejected && proofs.has(entry.digest)) ||
+        (old !== undefined && old !== entry.rejected)
+      )
+        disputed.add(entry.digest);
+      verdicts.set(entry.digest, entry.rejected);
+    }
+  }
+  const keep = (item: Receipt | Attempt) => !disputed.has(item.digest) || item.field !== undefined;
+  return {
+    previous: previous.filter(keep),
+    attempts: attempts.filter(keep),
+    disputed: disputed.size,
+  };
 }
 
 export function reconcile(

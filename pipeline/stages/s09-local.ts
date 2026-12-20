@@ -8,6 +8,7 @@
 // bodies' members and stage 6's roster holders, merges them with the Legistar and Wikidata holders
 // by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
 // state. A roster source is read again when it is due; its stored read is re-matched every day.
+import { retryDirectoryBatch } from './local/directory-access.ts';
 import {
   BJurisdictionSchema,
   BOfficeSchema,
@@ -2317,6 +2318,9 @@ async function runRosters(
     StoredDirectoriesSchema,
     async (stored) =>
       weekly(stored) ||
+      (stored !== null &&
+        rosterDue(stored.read_on, ctx.today, 1) &&
+        retryDirectoryBatch(stored.payload.outcomes)) ||
       (state === 'DC' &&
         inAncPeriod(ctx.today) &&
         stored?.payload.outcomes[DC_ANC.key] === undefined) ||

@@ -1534,7 +1534,7 @@
     - subcommittees[].name
     - subcommittees[].thomas_id
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: congress-committee-membership
   kind: dataset
@@ -1558,7 +1558,7 @@
     - <thomas id>[].rank
     - <thomas id>[].title
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: house-clerk-members
   kind: dataset
@@ -1585,7 +1585,7 @@
     - MemberData/members/member/committee-assignments/subcommittee/@rank
     - MemberData/members/member/committee-assignments/subcommittee/@leadership
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: senate-committee-membership
   kind: dataset
@@ -1613,7 +1613,7 @@
     - committee_membership/committees/subcommittee/members/member/state
     - committee_membership/committees/subcommittee/members/member/name/last
   credit: false
-  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '17 10 * * *' }
 
 - id: congress-legislators-terms
   kind: dataset
