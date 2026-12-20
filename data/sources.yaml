@@ -13256,12 +13256,12 @@
   url: https://legislature.idaho.gov/statutesrules/
   terms_url: https://legislature.idaho.gov/site-disclaimer/
   terms_read_on: 2026-12-10
-  basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
+  basis: 'Public government records: statutes, constitutional sections and the Legislature’s published member salary, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Idaho Legislature'
   robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves the Idaho Code sections and Constitution articles the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...), and the session laws and bills under sessioninfo/ and wp-content/uploads/sessioninfo/: among them the statewide officers' powers (Const. art. IV secs. 10, 13; art. IX sec. 7; Idaho Code 33-102, 34-201, 41-202, 47-314, 59-1304, 61-201, 67-1210, 67-1401, 67-6623, 67-6625), the chambers' qualifications (Const. art. III sec. 6; 34-614) and term starts (Const. art. III sec. 3, art. IV sec. 1), the election statutes of Title 34, and the county, municipal, school, special-district and court sections of Titles 1, 6, 22, 27, 31, 33, 39, 40, 42, 50, 63 and 67 and Const. arts. IV, V and IX. robots.txt of legislature.idaho.gov (200, read 2026-12-10) disallows /wp-admin/ and calendar views for every user agent and names no rule for the product token. The site disclaimer states no restriction on reading or quoting and names the LEXIS edition as the official copy of the Idaho Code."
+  notes: "The Citizen Legislature page lists the annual member salary separately from allowances and leadership pay. Serves the Idaho Code sections and Constitution articles the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...), and the session laws and bills under sessioninfo/ and wp-content/uploads/sessioninfo/: among them the statewide officers' powers (Const. art. IV secs. 10, 13; art. IX sec. 7; Idaho Code 33-102, 34-201, 41-202, 47-314, 59-1304, 61-201, 67-1210, 67-1401, 67-6623, 67-6625), the chambers' qualifications (Const. art. III sec. 6; 34-614) and term starts (Const. art. III sec. 3, art. IV sec. 1), the election statutes of Title 34, and the county, municipal, school, special-district and court sections of Titles 1, 6, 22, 27, 31, 33, 39, 40, 42, 50, 63 and 67 and Const. arts. IV, V and IX. robots.txt of legislature.idaho.gov (200, read 2026-12-10) disallows /wp-admin/ and calendar views for every user agent and names no rule for the product token. The site disclaimer states no restriction on reading or quoting and names the LEXIS edition as the official copy of the Idaho Code."
   hosts: [legislature.idaho.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

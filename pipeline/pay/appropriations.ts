@@ -15,6 +15,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.maine.gov/statutes/2/title2sec1.html',
     { from: '2027-01-06', through: null, series: 'me-governor' },
   ],
+  // Idaho Const. art. III, sec. 23. Recheck before the second year of
+  // the two-year compensation period, which can carry a different rate.
+  [
+    'https://legislature.idaho.gov/resources/citizenlegislature/',
+    { from: '2026-12-01', through: '2027-11-30' },
+  ],
   // Missouri Register, December 1, 2026, Appendices D and E, FY27.
   [
     'https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf',
