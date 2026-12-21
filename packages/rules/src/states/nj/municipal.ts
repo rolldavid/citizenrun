@@ -14,6 +14,7 @@ import {
   MONDAY,
   SUNDAY,
   TUESDAY,
+  addDays,
   daysBefore,
   firstWeekdayAfter,
   novemberElectionDay,
@@ -239,6 +240,16 @@ const DIRECT_PETITION_WHERE = cite(
   TITLE_19_10,
   'petitions naming candidates to be voted for by all the voters of a single county, or more than a single political division thereof, and all other petitions naming candidates to be voted for at the general election, shall be addressed to the clerks of the respective counties wherein the officers nominated are to be voted for.',
 );
+const PRIMARY_DECLINATION = cite(
+  'N.J.S.A. 19:23-13',
+  TITLE_19_20,
+  'or in writing filed within three days after the last day for filing such petition with the county clerk or municipal clerk with whom such petition had been filed, decline to stand as a candidate',
+);
+const DIRECT_DECLINATION = cite(
+  'N.J.S.A. 19:13-16',
+  TITLE_19_10,
+  'When a person nominated as herein provided by direct petition or State convention for election to public office at the general election shall, at least 81 days before the day of the general election, in a writing signed by him and duly acknowledged, notify the officer with whom the original petition or certificate of nomination was filed that he declines the nomination, the nomination shall be void.',
+);
 const SUNDAY_OR_HOLIDAY = cite(
   'N.J.S.A. 19:11-1',
   TITLE_19_10,
@@ -339,6 +350,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolid
   const { date, rolled } = title19Day(unrolled, holidays);
   const citation = rolled ? SUNDAY_OR_HOLIDAY : (primary.petitionCitation ?? PRIMARY_PETITION_DUE);
   const due = computed(date, citation);
+  const declined = title19Day(addDays(date, 3), holidays);
   return {
     track: 'party_primary',
     // No first day: a petition may be filed at any time before the deadline.
@@ -351,7 +363,10 @@ function partyTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolid
     signatures: tieredSigners(office, contest.date, PRIMARY_TIERS, PRIMARY_SIGNERS),
     alternatives: [],
     whereToFile: computed('the municipal clerk', PRIMARY_PETITION_WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      declined.date,
+      declined.rolled ? SUNDAY_OR_HOLIDAY : PRIMARY_DECLINATION,
+    ),
   };
 }
 
@@ -359,6 +374,7 @@ function directTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   const primary = primaryOf(yearOf(contest.date));
   const { date, rolled } = title19Day(primary.date, holidays);
   const due = computed(date, rolled ? SUNDAY_OR_HOLIDAY : DIRECT_PETITION_DUE);
+  const declined = title19Day(daysBefore(contest.date, 81), holidays);
   return {
     track: 'independent',
     opensOn: null,
@@ -372,7 +388,10 @@ function directTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county clerk', DIRECT_PETITION_WHERE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      declined.date,
+      declined.rolled ? SUNDAY_OR_HOLIDAY : DIRECT_DECLINATION,
+    ),
   };
 }
 

@@ -24,6 +24,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -97,6 +98,11 @@ const WITHDRAWAL = cite(
   'Minn. Stat. 204B.12, subd. 1',
   `${REVISOR}204B.12`,
   "The affidavit shall request that official to withdraw the candidate's name from the ballot and shall be filed no later than two days after the last day for filing for the office.",
+);
+const BY_PRIMARY = cite(
+  'Minn. Stat. 204B.03',
+  `${REVISOR}204B.03`,
+  'Candidates of a major political party for any partisan office except presidential elector and all candidates for nonpartisan office shall apply for a place on the primary ballot by filing an affidavit of candidacy as provided in section 204B.06,',
 );
 const WRITE_IN_WHERE = cite(
   'Minn. Stat. 204B.09, subd. 3',
@@ -273,6 +279,7 @@ function countyFilingTracks(office: OfficeRef, contest: ContestRef): readonly Tr
       return [
         affidavit(primary, SWCD_PERIOD, {
           fee: computed({ kind: 'fixed', cents: 2000 }, SWCD_FEE),
+          signatures: computed<SignatureRule>({ kind: 'none' }, SWCD_PERIOD),
           whereToFile: computed(
             'the county auditor of the county in which the district office is located',
             SWCD_PERIOD,
@@ -285,6 +292,7 @@ function countyFilingTracks(office: OfficeRef, contest: ContestRef): readonly Tr
         const closes = daysBefore(contest.date, 70);
         return [
           affidavit(contest.date, COUNTY_PERIOD, {
+            signatures: computed<SignatureRule>({ kind: 'none' }, BY_PRIMARY),
             whereToFile: computed('the county auditor', COUNTY_AUDITOR),
             withdrawalDeadline: computed(addDays(closes, 2), WITHDRAWAL),
           }),

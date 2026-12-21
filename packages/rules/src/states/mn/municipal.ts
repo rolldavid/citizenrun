@@ -25,6 +25,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -257,7 +258,7 @@ function affidavitTrack(
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, WHERE_TO_FILE),
     alternatives: [],
     whereToFile: computed('the municipal clerk', WHERE_TO_FILE),
     withdrawalDeadline: computed(lastDay(addDays(closes, WITHDRAWAL_DAYS), holidays), WITHDRAWAL),

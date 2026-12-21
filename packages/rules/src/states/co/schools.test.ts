@@ -150,7 +150,8 @@ describe('CO school and education rules', () => {
     expect(petition?.petitionOpens?.value).toBe('2027-08-04');
     expect(petition?.closesOn.value).toBe('2027-08-27');
     expect(petition?.whereToFile?.citation.citation).toBe('C.R.S. 22-31-107(2)');
-    expect(petition?.signatures).toBeNull();
+    expect(petition?.signatures?.value).toEqual({ kind: 'range', min: 25, max: 50 });
+    expect(petition?.signatures?.citation.citation).toBe('C.R.S. 1-4-803(1)(a)');
     expect(writeIn?.track).toBe('write_in');
     expect(writeIn?.closesOn.value).toBe('2027-08-30');
     expect(writeIn?.whereToFile).toMatchObject({
