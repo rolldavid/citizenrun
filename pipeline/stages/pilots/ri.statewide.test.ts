@@ -468,8 +468,9 @@ describe('Rhode Island statute pass, statewide', () => {
 
   it('defaults are replaced only where the statute speaks', async () => {
     const defaults = await loadRelevanceDefaults(repoRoot());
-    // The Secretary's type has both election defaults; the rules and campaign finance belong to the
-    // state board of elections (§ 17-7-5), so only the administration is carried.
+    // The Secretary's type has both election defaults; the election rules and campaign finance
+    // belong to the board of elections (§§ 17-7-5(c), 17-25-5), so only the administration is
+    // carried.
     expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
       ['election-administration', 3],
       ['election-rules-enforcement', 3],
