@@ -8,6 +8,25 @@ type Measure = Pick<
 >;
 
 function virginia(r: RecordsRollCallRow, m: Measure): string | null {
+  if (
+    r.body_key === 'va-senate' &&
+    r.session === '2026' &&
+    r.vote_date.startsWith('2026-') &&
+    r.passed &&
+    r.yes_count + r.no_count === 40 &&
+    !r.present_count &&
+    !r.not_voting_count &&
+    /^Passage {1,2}R$/.test(r.motion_text) &&
+    /^(?:HB|SB) [1-9]\d{0,4}$/.test(m.identifier)
+  ) {
+    const id = m.identifier.replace(' ', '');
+    const ref = /\/(SV[1-9]\d*)$/.exec(r.source_url)?.[1];
+    return ref &&
+      r.source_url === 'https://lis.virginia.gov/vote-details/' + id + '/20261/' + ref &&
+      m.source_url === 'https://lis.virginia.gov/bill-details/20261/' + id
+      ? r.source_url
+      : null;
+  }
   const motion =
     /^(?:Read third time and passed|Passed) (House|Senate) {1,2}\((\d+)-Y (\d+)-N\)$/.exec(
       r.motion_text,

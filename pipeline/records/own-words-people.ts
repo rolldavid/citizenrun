@@ -201,6 +201,7 @@ export async function readPeopleRows(ctx: RunContext) {
     throw new FullBundleInvalidError('the manifest differs from the full pointer');
   return {
     fullVersion: manifest.version,
+    legislatureEdition: manifest.datasets['openstates-people']?.edition,
     people: await readRows(ctx, manifest, 'people', z.object(PersonFactsRowSchema.shape)),
     officeholders: await readRows(
       ctx,

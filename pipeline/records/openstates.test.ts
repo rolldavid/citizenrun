@@ -749,8 +749,8 @@ describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 
         return result.summaries[0]?.status;
       };
       if (reviewed) {
-        expect((await check()).isNew).toBe(false);
-        expect(await read('pending', true)).toBe('skipped');
+        expect((await check()).isNew).toBe(state === 'MA');
+        if (state !== 'MA') expect(await read('pending', true)).toBe('skipped');
         aliases.set(state, [first, second]);
       }
       expect((await check()).isNew).toBe(true);

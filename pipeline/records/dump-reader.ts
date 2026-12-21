@@ -32,7 +32,7 @@ const readerRevisions = {
   CA: 2,
   GA: 1,
   IA: 1,
-  MA: 1,
+  MA: 2,
   MD: 2,
   MS: 1,
   NH: 1,
@@ -72,8 +72,10 @@ export async function needsReaderReplay(
     const marks = meta?.checks.filter((c) => c.name === ALIAS_CHECK) ?? [];
     // A missing receipt alone cannot authorize an alias repair. A withdrawal
     // must also work if a previous run committed the rows but lost its receipt.
-    if (!expected && !receipt?.alias_digest && !marks.length) return false;
-    if (
+    if (!expected && !receipt?.alias_digest && !marks.length) {
+      // MA also has an independent official roll reader revision.
+      if (state !== 'MA') return false;
+    } else if (
       !expected ||
       receipt?.alias_digest !== expected ||
       marks.length !== 1 ||
