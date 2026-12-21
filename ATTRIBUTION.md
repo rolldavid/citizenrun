@@ -134,6 +134,24 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Multnomah County Elections: https://services5.arcgis.com/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Alaska Public Offices Commission: https://aws.state.ak.us/
+- Arizona Secretary of State: https://seethemoney.az.gov/
+- Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
+- Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
+- Georgia Government Transparency and Campaign Finance Commission: https://peachfile.ethics.ga.gov/
+- Idaho Secretary of State: https://sunshine.voteidaho.gov/
+- Kansas Secretary of State: https://www.kssos.org/
+- Kentucky Registry of Election Finance: https://secure.kentucky.gov/
+- Maryland State Board of Elections: https://campaignfinance.maryland.gov/
+- Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
+- North Dakota Secretary of State: https://cfrs.sos.nd.gov/
+- Oregon Secretary of State: https://secure.sos.state.or.us/
+- Tennessee Registry of Election Finance: https://apps.tn.gov/
+- Utah Lieutenant Governor: https://disclosures.utah.gov/
+- Vermont Secretary of State: https://campaignfinance.vermont.gov/
+- West Virginia Secretary of State: https://cfrs.wvsos.gov/
+- Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
+- Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/
 - New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
 - Oklahoma Ethics Commission: https://guardian.ok.gov/

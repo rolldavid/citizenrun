@@ -34986,7 +34986,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: az-sos-cf
   kind: dataset
   name: 'Arizona SeeTheMoney advanced search export (income)'
@@ -35019,7 +35018,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: ar-sos-cf
   kind: dataset
   name: 'Arkansas Public Disclosure and Filing Portal bulk data: contributions and loans by filing year'
@@ -35052,7 +35050,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - Filing Entity ID
     - Entity Name
@@ -35108,7 +35105,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: ga-ethics-cf
   kind: dataset
   name: 'Georgia PeachFile campaign finance data (bulk data and contribution search)'
@@ -35141,7 +35137,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: id-sos-cf
   kind: dataset
   name: 'Idaho Sunshine bulk data: contributions and loans by transaction year'
@@ -35174,7 +35169,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - Filing Entity ID
     - Filing Entity Name
@@ -35235,7 +35229,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: ky-kref-cf
   kind: dataset
   name: 'Kentucky Registry of Election Finance contribution searches'
@@ -35267,7 +35260,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: md-sbe-cf
   kind: dataset
   name: 'Maryland Campaign Reporting Information System (MDCRIS) contributions and bulk data'
@@ -35300,7 +35292,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: ms-sos-cf
   kind: adapter
   name: 'Mississippi campaign finance public search (Export to Excel)'
@@ -35363,7 +35354,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: nd-sos-cf
   kind: dataset
   name: 'North Dakota Campaign Finance Reporting System: contributions and data download'
@@ -35402,7 +35392,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: or-sos-cf
   kind: dataset
   name: 'Oregon ORESTAR public transaction search export'
@@ -35434,7 +35423,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: tn-ref-cf
   kind: dataset
   name: 'Tennessee online campaign finance contribution and expenditure search'
@@ -35466,7 +35454,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: ut-ltgov-cf
   kind: dataset
   name: 'Utah financial disclosures: all report data by entity type and year (candidates and office holders)'
@@ -35497,7 +35484,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - FILED
     - PCC
@@ -35549,7 +35535,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
   fields:
     - Filing Entity Id
     - Filing Entity Name
@@ -35608,7 +35593,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: wi-ethics-cf
   kind: dataset
   name: 'Wisconsin Sunshine browse data: transactions (download results)'
@@ -35641,7 +35625,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: wy-sos-cf
   kind: dataset
   name: 'Wyoming Campaign Finance Information System contribution search'
@@ -35673,7 +35656,6 @@
     {
       none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
     }
-  credit: false
 - id: al-sos-cf
   kind: dataset
   name: 'Alabama Fair Campaign Practices Act reporting system (data download)'
