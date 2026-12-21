@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=committee_id%2Cfiler_id%2Cfiler_name%2Coffice%2Clegislative_district%2Celection_year%2Ccount%28id%29+AS+row_count&%24where=type%3D%27Candidate%27+AND+office+in%28%27STATE+REPRESENTATIVE%27%2C%27STATE+SENATOR%27%2C%27GOVERNOR%27%2C%27LIEUTENANT+GOVERNOR%27%2C%27SECRETARY+OF+STATE%27%2C%27STATE+TREASURER%27%2C%27STATE+AUDITOR%27%2C%27ATTORNEY+GENERAL%27%2C%27PUBLIC+LANDS+COMMISSIONER%27%2C%27SUPERINTENDENT+OF+PUBLIC+INSTRUCTION%27%2C%27INSURANCE+COMMISSIONER%27%2C%27STATE+SUPREME+COURT+JUSTICE%27%2C%27APPEALS+COURT+JUDGE%27%29+AND+election_year+%3E%3D+2018+AND+office%3D%27GOVERNOR%27+AND+election_year%3D2024&%24group=committee_id%2Cfiler_id%2Cfiler_name%2Coffice%2Clegislative_district%2Celection_year&%24order=committee_id%2Cfiler_name&%24limit=20",
+  "fetchedAt": "2026-12-21T07:43:23.256Z",
+  "sha256": "671770ce7b84be978d40ce6e9486a02d97dc9ab1cea84add27a0e6e51d302ad5",
+  "contentType": "application/json;charset=utf-8"
+}

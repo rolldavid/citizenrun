@@ -1,10 +1,10 @@
 // Washington Public Disclosure Commission campaign finance (PIPE-money-state-wa): the `wa-pdc` state
-// funding adapter. It lists the legislative campaigns of `kv7h-kjye`, reads their organisational
-// contributions by name and every individual's money as server-side sums per contributor, and
-// reads the independent spending of `67cp-h962` with each sponsor's own position. An individual's
-// name and ZIP code, and the employer and occupation where the dataset's recorded fields name them,
-// are requested only for the contributor classifier: hashed and classified inside the parser and
-// dropped (12b invariant 6; D-946). It never requests an address, phone or email, and never stores
+// funding adapter. It lists the legislative and statewide campaigns of `kv7h-kjye`, reads their
+// organisational contributions by name and every individual's money as server-side sums per
+// contributor, and reads the independent spending of `67cp-h962` with each sponsor's own position.
+// An individual's name and ZIP code, and the employer and occupation where the dataset's recorded
+// fields name them, are requested only for the contributor classifier: hashed and classified inside
+// the parser and dropped (12b invariant 6; D-946). It never requests an address, phone or email, and never stores
 // a response: every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
 import type { Readable } from 'node:stream';
 import { loadSources } from '../../lib/data-files.ts';
@@ -229,6 +229,39 @@ const CHAMBERS: Readonly<Record<string, Chamber>> = {
   'STATE SENATOR': 'senate',
 };
 
+/**
+ * The statewide offices PDC files, by the `office` value its candidates' rows carry (as the
+ * capture's `offices.json` shows them), and the office type each names
+ * (STATE_SCOPE_STATEWIDE_TYPES).
+ */
+export const WA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOVERNOR: 'governor',
+  'LIEUTENANT GOVERNOR': 'statewide-executive-other',
+  'SECRETARY OF STATE': 'secretary-of-state',
+  'STATE TREASURER': 'state-treasurer',
+  'STATE AUDITOR': 'statewide-executive-other',
+  'ATTORNEY GENERAL': 'attorney-general',
+  'PUBLIC LANDS COMMISSIONER': 'oil-gas-land-commission',
+  'SUPERINTENDENT OF PUBLIC INSTRUCTION': 'state-education-board',
+  'INSURANCE COMMISSIONER': 'insurance-commissioner',
+  'STATE SUPREME COURT JUSTICE': 'state-appellate-judge',
+  'APPEALS COURT JUDGE': 'state-appellate-judge',
+};
+
+/** The `office` values of the filer query: both chambers and every statewide office. */
+export const WA_FILER_OFFICES: readonly string[] = [
+  ...Object.keys(CHAMBERS),
+  ...Object.keys(WA_STATEWIDE_OFFICES),
+];
+
+/** The filer query's condition: candidates' campaigns of the listed offices since the floor (D-1024). */
+export function waFilerWhere(): string {
+  return `type='Candidate' AND office in(${WA_FILER_OFFICES.map((office) => `'${office}'`).join(',')}) AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`;
+}
+
+/** The spending dataset's office types of the campaigns the adapter lists. */
+export const WA_IE_OFFICE_TYPES: readonly string[] = ['Legislative', 'Statewide', 'Judicial'];
+
 const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   'Business|Organization': 'organisation',
   'Political Action Committee|Organization': 'organisation',
@@ -257,9 +290,18 @@ const CLASSES: Readonly<Record<string, ContributorCategory>> = {
 
 export const waPdcProfile: StateAdapterProfile = {
   classes: CLASSES,
-  tiers: ['chamber_district_family'],
+  tiers: ['chamber_district_family', 'office_full_name'],
   chamberOf(officeText) {
     return officeText === null ? null : (CHAMBERS[officeText.trim().toUpperCase()] ?? null);
+  },
+  statewideOfficeOf(officeText) {
+    if (officeText === null) {
+      return null;
+    }
+    const office = officeText.trim().toUpperCase();
+    return Object.hasOwn(WA_STATEWIDE_OFFICES, office)
+      ? (WA_STATEWIDE_OFFICES[office] ?? null)
+      : null;
   },
   termYears: null,
   duplicateRule: 'none',
@@ -941,8 +983,9 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   }
 
   /**
-   * Every legislative campaign since the state money floor (D-1024), each its own committee and
-   * window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as it rolls.
+   * Every legislative and statewide campaign since the state money floor (D-1024), each its own
+   * committee and window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as it
+   * rolls.
    */
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await ensureFields(ctx);
@@ -952,7 +995,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
       WA_PDC_CONTRIBUTIONS,
       {
         $select: FILER_SELECT.join(','),
-        $where: `type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR') AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`,
+        $where: waFilerWhere(),
         $group: FILER_GROUP,
         $order: 'committee_id,filer_name',
       },
@@ -1044,7 +1087,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         WA_PDC_IE,
         {
           $select: IE_SELECT.join(','),
-          $where: `election_year=${yearLiteral(window.cycle)} AND candidate_office_type='Legislative'`,
+          $where: `election_year=${yearLiteral(window.cycle)} AND candidate_office_type in(${WA_IE_OFFICE_TYPES.map((type) => `'${type}'`).join(',')})`,
           $order: 'id',
         },
         IE_DATASET,

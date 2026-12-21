@@ -1,6 +1,7 @@
 // The `tx-tec` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/tx-tec-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples), `check-sum --checks <path>` (the
+// Modes: `fixtures --out <dir> [--only filers.csv|statewide]` (the adapter's saved samples, or
+// only filers.csv, or only the statewide files), `check-sum --checks <path>` (the
 // filed dollars and rows of organisation spellings) and `check-site` (the status of the TX scope's
 // search page). Test and capture code only: no command imports it. Every request goes through the
 // pipeline's fetcher (`stream`), with the project's user agent and every rule of the crawl policy.
@@ -38,6 +39,7 @@ import {
   readTxZip,
   txCandidateName,
   txTecEntry,
+  txTecProfile,
 } from './tx-tec.ts';
 
 export const SOURCE_IDS = ['tx-tec-cf'] as const;
@@ -117,7 +119,18 @@ export const TX_FIXTURE_NAMES = [
   'filers.csv',
   'contribs.csv',
   'codes.json',
+  'office-codes.json',
+  'statewide-filers.csv',
 ] as const;
+
+/** The office columns of filers.csv `office-codes.json` counts, each with its description column. */
+const OFFICE_COLUMNS = [
+  ['filerHoldOfficeCd', 'filerHoldOfficeDescr'],
+  ['ctaSeekOfficeCd', 'ctaSeekOfficeDescr'],
+] as const;
+/** The statewide campaign the fixture keeps: the accounts holding or seeking the governor's office. */
+const STATEWIDE_TYPE = 'governor';
+const STATEWIDE_MAX = 6;
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -768,13 +781,139 @@ async function writeFilers(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide files
+
+type OfficeCodes = {
+  readonly counts: Record<string, Record<string, number>>;
+  readonly descriptions: Record<string, Record<string, number>>;
+};
+
+function countOffices(codes: OfficeCodes, row: FilerRow): void {
+  for (const [codeColumn, descrColumn] of OFFICE_COLUMNS) {
+    const code = value(row, codeColumn);
+    if (code === '') continue;
+    const counts = (codes.counts[codeColumn] ??= {});
+    counts[code] = (counts[code] ?? 0) + 1;
+    const descr = value(row, descrColumn);
+    if (descr !== '') {
+      const seen = (codes.descriptions[code] ??= {});
+      seen[descr] = (seen[descr] ?? 0) + 1;
+    }
+  }
+}
+
+/** Each office column's codes with their row counts, and each code's most frequent description. */
+function officeCodesJson(codes: OfficeCodes): Buffer {
+  const sortCounts = (counts: Record<string, number>): Record<string, number> =>
+    Object.fromEntries(Object.entries(counts).sort(([a], [b]) => byteOrder(a, b)));
+  const described = Object.entries(codes.descriptions)
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([code, seen]) => {
+      const top = Object.entries(seen).sort((a, b) => b[1] - a[1] || byteOrder(a[0], b[0]))[0];
+      return [code, top?.[0] ?? ''] as const;
+    });
+  return Buffer.from(
+    `${JSON.stringify(
+      {
+        ...Object.fromEntries(
+          OFFICE_COLUMNS.map(([column]) => [column, sortCounts(codes.counts[column] ?? {})]),
+        ),
+        descriptions: Object.fromEntries(described),
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
+}
+
+/**
+ * The statewide campaign's accounts: officeholder and speaker accounts whose held or sought office
+ * the adapter resolves to the governor's office type, current officeholders first, then active
+ * committees, the newest first.
+ */
+export function chooseStatewideFilers(rows: readonly FilerRow[]): FilerRow[] {
+  const statewideOf = txTecProfile.statewideOfficeOf?.bind(txTecProfile);
+  if (statewideOf === undefined) return [];
+  const current = (row: FilerRow): number =>
+    value(row, 'filerFilerpersStatusCd') === 'CURRENT_OFFICEHOLDER' ? 0 : 1;
+  return rows
+    .filter(
+      (row) =>
+        (row.type === 'COH' || row.type === 'SPK') &&
+        OFFICE_COLUMNS.some(([column]) => statewideOf(value(row, column)) === STATEWIDE_TYPE),
+    )
+    .sort((a, b) => current(a) - current(b) || preferActive(a, b))
+    .slice(0, STATEWIDE_MAX)
+    .sort((a, b) => a.order - b.order);
+}
+
+/** Writes office-codes.json and the redacted statewide-filers.csv; refuses when an original personal value remains. */
+async function writeStatewide(
+  out: string,
+  fetchedAt: string,
+  filerHeader: readonly string[],
+  rows: readonly FilerRow[],
+  filersSha: string,
+): Promise<void> {
+  const codes: OfficeCodes = { counts: {}, descriptions: {} };
+  for (const row of rows) countOffices(codes, row);
+  await writeFixture(join(out, 'office-codes.json'), officeCodesJson(codes), {
+    url: TX_TEC_ZIP,
+    fetchedAt,
+    contentType: 'application/json',
+  });
+  const chosen = chooseStatewideFilers(rows);
+  if (chosen.length === 0) {
+    throw new CaptureUsageError(
+      `statewide-filers.csv: no account holds or seeks an office the adapter resolves to ${STATEWIDE_TYPE}; see office-codes.json`,
+    );
+  }
+  const redaction: Redaction = { replaced: new Set(), emptied: new Set() };
+  const filerOut = chosen.map((row) => redactFilerRow(filerHeader, row, redaction));
+  const personColumns = filerHeader.filter(
+    (column) => column.includes('Name') && !column.startsWith('filer') && !column.startsWith('cta'),
+  );
+  const contactColumns = filerHeader.filter((column) =>
+    /(StreetAddr|MailingAddr|City|PostalCode|Phone|Email)/u.test(column),
+  );
+  const tokens = new Set(
+    chosen.flatMap((row) =>
+      personColumns.flatMap((column) => personTokens(row.values[column] ?? '')),
+    ),
+  );
+  const values = new Set(
+    chosen.flatMap((row) =>
+      contactColumns
+        .map((column) => (row.values[column] ?? '').trim())
+        .filter((text) => text.length >= 3),
+    ),
+  );
+  if (remaining(filerOut, [filerHeader.indexOf('filerName')], tokens, values) > 0) {
+    throw new CaptureUsageError('statewide-filers.csv: an original value remains; nothing written');
+  }
+  await writeFixture(join(out, 'statewide-filers.csv'), encodeCsv(filerHeader, filerOut), {
+    url: TX_TEC_ZIP,
+    fetchedAt,
+    contentType: 'text/csv',
+    originalSha256: filersSha,
+    transformations: [
+      ...noteLines('', [
+        `cut to ${String(chosen.length)} rows: the COH and SPK accounts holding or seeking the office the adapter resolves to ${STATEWIDE_TYPE}, current officeholders first, then active, the newest first`,
+      ]),
+      ...redactedLines(redaction),
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
 // The fixtures mode
 
 async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
   const out = resolve(need(args, 'out'));
   const only = args.flags.get('only') ?? null;
-  if (only !== null && only !== TX_FILERS_ENTRY) {
-    throw new CaptureUsageError('--only names filers.csv or is left out');
+  if (only !== null && only !== TX_FILERS_ENTRY && only !== 'statewide') {
+    throw new CaptureUsageError('--only names filers.csv or statewide, or is left out');
   }
   await mkdir(out, { recursive: true });
   const period = lastCompletePeriod(ctx.today);
@@ -875,6 +1014,13 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   }
   const fetchedAt = ctx.now.toISOString();
   const chosenFilers: readonly FilerRow[] = chosen.rows;
+  if (only !== 'filers.csv') {
+    await writeStatewide(out, fetchedAt, filerHeader, filerRows, filersSha);
+  }
+  if (only === 'statewide') {
+    print('wrote office-codes.json and statewide-filers.csv');
+    return;
+  }
   await writeFilers(out, fetchedAt, filerHeader, chosen, filersSha);
   if (only !== null) {
     print(`wrote filers.csv: ${String(chosenFilers.length)} filers`);

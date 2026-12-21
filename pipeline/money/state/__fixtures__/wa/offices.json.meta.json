@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=office%2Ccount%28id%29+AS+row_count&%24where=type%3D%27Candidate%27+AND+election_year+%3E%3D+2018&%24group=office&%24order=office&%24limit=1000",
+  "fetchedAt": "2026-12-21T07:43:23.256Z",
+  "sha256": "5e7a245623d08e59422bea429e460f4d28679a2bee294bd863cc23bf910ec6a6",
+  "contentType": "application/json;charset=utf-8"
+}
