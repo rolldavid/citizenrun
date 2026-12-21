@@ -341,14 +341,22 @@ const HIGHWAY_COMMISSIONER: readonly PowerRow[] = [
 const ALDERPERSON_KEYS = ['3000', '15000', '20000', '50000', '70000', '90000', '500000'].flatMap(
   (n) => [`city-alderpersons-to-${n}-a`, `city-alderpersons-to-${n}-b`],
 );
+const MUNICIPAL_CLERK: readonly PowerRow[] = [['election-administration', 1]];
+const MUNICIPAL_TREASURER: readonly PowerRow[] = [['public-fund-investment', 3]];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'chicago-mayor': EXECUTIVE,
+  'chicago-clerk': MUNICIPAL_CLERK,
+  'chicago-treasurer': MUNICIPAL_TREASURER,
   'chicago-alderpersons': COUNCIL,
   'village-president': EXECUTIVE,
   'village-trustees': COUNCIL,
+  'village-clerk': MUNICIPAL_CLERK,
   mayor: EXECUTIVE,
+  'city-clerk': MUNICIPAL_CLERK,
+  'city-treasurer': MUNICIPAL_TREASURER,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
+  'town-clerk': MUNICIPAL_CLERK,
   'township-clerk': [['election-administration', 1]],
   'township-supervisor': TOWNSHIP_BOARD,
   'township-trustees': TOWNSHIP_BOARD,
@@ -436,11 +444,17 @@ describe('Illinois statute pass, municipal', () => {
     // The expanded offices carry the entry's quoted rows in place of the national defaults.
     const cases: [string, string, string][] = [
       [CHICAGO, 'Chicago city Mayor', 'chicago-mayor'],
+      [CHICAGO, 'Chicago city Clerk', 'chicago-clerk'],
+      [CHICAGO, 'Chicago city Treasurer', 'chicago-treasurer'],
       [CHICAGO, 'Chicago city Alderperson, Ward 1', 'chicago-alderpersons'],
       [DEKALB_CITY, 'DeKalb city Mayor', 'mayor'],
+      [DEKALB_CITY, 'DeKalb city Clerk', 'city-clerk'],
+      [DEKALB_CITY, 'DeKalb city Treasurer', 'city-treasurer'],
       [SOMONAUK_VILLAGE, 'Somonauk village President', 'village-president'],
       [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
+      [SOMONAUK_VILLAGE, 'Somonauk village Clerk', 'village-clerk'],
       [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
+      [CORTLAND_TOWN, 'Cortland town Clerk', 'town-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
       [DEKALB_TOWNSHIP, 'DeKalb township Clerk', 'township-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
@@ -471,11 +485,15 @@ describe('Illinois statute pass, municipal', () => {
         o.title,
       ).toEqual(byPower(COUNCIL.map(([power, relevance]) => [power, relevance, false] as const)));
     }
-    // An entry the pass gives no powers keeps its type's defaults with no quote (the city clerk);
-    // a placeholder office has no rows.
-    expect(powerRows(DEKALB_CITY, 'DeKalb city Clerk')).toEqual([
-      ['public-fund-investment', 2, null, null],
-    ]);
+    // Municipal clerks certify consolidated-election candidates under 10 ILCS 5/10-15, municipal
+    // treasurers invest public funds under 65 ILCS 5/3.1-35-50(c), and a placeholder office has no
+    // rows.
+    expect(entry('city-clerk').powers[0]?.quote).toContain(
+      'each local election official with whom certificates of nomination or nominating petitions have been filed shall certify',
+    );
+    expect(entry('city-treasurer').powers[0]?.quote).toContain(
+      'The municipal treasurer may enter into agreements of any definite or indefinite term regarding the deposit, redeposit, investment, reinvestment, or withdrawal of municipal funds.',
+    );
     expect(entry('township-clerk').powers[0]?.quote).toContain(
       'each local election official shall certify the public questions',
     );
