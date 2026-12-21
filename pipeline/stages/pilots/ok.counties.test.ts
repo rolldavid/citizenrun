@@ -583,9 +583,9 @@ describe('Oklahoma statute pass, county', () => {
         title,
       ).toBe(true);
     }
-    // The county clerk: no section read gives the clerk a power of the list (the county election
-    // board conducts the elections, 26 O.S. § 2-116), and an empty list keeps the type's defaults,
-    // unquoted.
+    // The county clerk: no section read gives the clerk a power of the list (each county has an
+    // appointed county election board, 26 O.S. §§ 2-110 to 2-112), and an empty list keeps the
+    // type's defaults, unquoted.
     expect(mergedEntry('county-clerk').powers).toEqual([]);
     const clerk = powersOf(CLEVELAND_COUNTY, 'Cleveland County Clerk');
     expect(clerk.map((r) => [r.power_id, r.relevance, r.quote]).sort(byTitle)).toEqual(
