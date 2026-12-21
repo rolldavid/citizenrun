@@ -400,6 +400,10 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  // West Virginia county boards may vote a lower meeting rate. Older
+  // templates and cached offices treated the conditional limit as pay.
+  // Only the independently verified pay_max evidence can use this rule.
+  if (source === 'https://code.wvlegislature.gov/18-5-4/') return false;
   // Older Kentucky templates assigned the optional meeting-day allowance to
   // every meeting. Never restore that amount from cached S03 or S04 outputs.
   // The statute-specific ceiling uses a separate pay_max proof.

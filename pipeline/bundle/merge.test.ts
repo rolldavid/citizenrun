@@ -170,6 +170,45 @@ describe('mergeFacts', () => {
     },
   );
 
+  it('removes the legacy WV school rate, retaining its separate ceiling and lower local proof', () => {
+    const limit = proof({ source_url: 'https://code.wvlegislature.gov/18-5-4/' });
+    const rows = rowsWith({
+      offices: [
+        office(SLUG, {
+          office_type_id: 'school-board',
+          pay_kind: 'per_meeting',
+          pay_period: 'meeting',
+          pay_amount_cents: 26_000,
+          pay_annual_cents: null,
+          pay_max_cents: 26_000,
+          pay_max_period: 'meeting',
+          pay_max_annual_cents: null,
+          field_meta: {
+            pay_kind: limit,
+            pay_period: limit,
+            pay_amount_cents: limit,
+            pay_max_cents: limit,
+            pay_max_period: limit,
+          },
+        }),
+      ],
+    });
+    const cleared = mergeFacts(rows, [], ORIGINS, NOW).rows.offices[0];
+    expect(cleared).toMatchObject({
+      pay_amount_cents: null,
+      pay_kind: null,
+      pay_period: null,
+      pay_max_cents: 26_000,
+      pay_max_period: 'meeting',
+    });
+    expect(cleared?.field_meta).toEqual({ pay_max_cents: limit, pay_max_period: limit });
+    const local = fact('pay_amount_cents', 20_000, { kind: 'page', quote: '$200 per meeting' });
+    const merged = mergeFacts(rows, [local], ORIGINS, NOW).rows.offices[0];
+    expect(merged?.pay_amount_cents).toBe(20_000);
+    expect(merged?.field_meta['pay_amount_cents']?.source_url).toBe(local.evidence.source_url);
+    expect(merged?.pay_max_cents).toBe(26_000);
+  });
+
   it.each([
     [MO_BOARD_SERVICE, 'school-board'],
     [MI_BOARD_SERVICE, 'community-college-board'],
