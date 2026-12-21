@@ -2,6 +2,7 @@
 // Channels are never added to each other: sumLikeRows is the only summing function of this folder.
 import { assertNever } from '../errors.ts';
 import type { MoneyChannel, MoneyGroupName, RecipientKind } from '../schemas/funding.ts';
+import type { SpendChannel } from './vocab.ts';
 
 export const MONEY_CHANNELS = [
   'direct',
@@ -75,9 +76,12 @@ export function groupOf(channel: MoneyChannel, recipientKind: RecipientKind): Mo
   throw new RangeError(`no group for channel ${channel} with recipient kind ${recipientKind}`);
 }
 
-/** The sum of rows of one channel; throws RangeError when given two channels. */
+/**
+ * The sum of rows of one channel; throws RangeError when given two channels. A campaign's own
+ * spending (`spend`, D-949) is summed by the same rule.
+ */
 export function sumLikeRows(
-  rows: ReadonlyArray<{ channel: MoneyChannel; amountNetCents: number }>,
+  rows: ReadonlyArray<{ channel: MoneyChannel | SpendChannel; amountNetCents: number }>,
 ): number {
   const first = rows[0];
   if (first === undefined) {

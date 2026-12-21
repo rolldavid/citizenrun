@@ -1861,6 +1861,27 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     },
   ),
   entry(
+    'funding.own-spending',
+    'derived',
+    [
+      'OwnSpending#agreement',
+      'OwnSpending#secondSourceCents',
+      'OwnSpending#through',
+      'OwnSpending#totalCents',
+      'OwnSpendingLine#basis',
+      'OwnSpendingLine#cents',
+      'OwnSpendingLine#count',
+      'OwnSpendingLine#purpose',
+    ],
+    {
+      ...MONEY,
+      upstream: ['money:periods'],
+      freshness: 'money',
+      dimensions: ['funding'],
+      note: 'A campaign’s own spending by purpose from its itemised filings, compared with its summary total; never added to receipts.',
+    },
+  ),
+  entry(
     'funding.person-facts',
     'collected',
     ['PersonMoney#name', 'PersonMoney#asFiled', 'PersonMoney#stateSiteUrl'],

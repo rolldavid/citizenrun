@@ -1,0 +1,15 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/2026/oppexp26.zip",
+  "fetchedAt": "2026-12-21T06:30:00.000Z",
+  "sha256": "98abd5ec7516e3321039db1457d36dc929ad384340ce7f61a27e845d3ce90653",
+  "contentType": "text/plain",
+  "originalSha256": "4deb7f5ba0cba981989da89420229982dc7a898b1ebf4525d057befbaabed061",
+  "transformations": [
+    "cut to 182 rows in file order: every row of two campaign committees, one with coded, uncoded, memo and negative rows, one with a report filed again under another form",
+    "replaced the two committee ids with C99000001 and C99000002",
+    "redacted: replaced NAME with FIXTURE, PERSON <n> on 73 rows of individuals and FIXTURE ORGANISATION <n> on 109 rows of organisations, numbered by first appearance",
+    "redacted: replaced CITY with TESTVILLE, STATE with ZZ, and ZIP_CODE with the person number (00000 for organisations)",
+    "redacted: replaced 182 PURPOSE texts with FIXTURE PURPOSE <n> by original text and 19 MEMO_TEXT values with FIXTURE MEMO",
+    "replaced 565 IMAGE_NUM, SUB_ID, TRAN_ID and BACK_REF_TRAN_ID values with FIXTURE-<n>, numbered by first appearance"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "expendCatCd": {
+    "": 29516,
+    "ACCOUNT": 140875,
+    "ADVERTISE": 298083,
+    "CONSULT": 91826,
+    "CREDITCARD": 22556,
+    "DONATIONS": 611420,
+    "EVENT": 176649,
+    "FEES": 255255,
+    "FOOD": 272720,
+    "FUNDRAISE": 69402,
+    "GIFTS": 59335,
+    "LEGAL": 9899,
+    "LOAN": 29564,
+    "OTHER": 140913,
+    "OVERHEAD": 404905,
+    "POLLING": 10360,
+    "PRINTING": 79292,
+    "SALARIES": 290039,
+    "TRANSPORT": 50928,
+    "TRAVELIN": 127695,
+    "TRAVELOUT": 84367,
+    "UNKNOWN": 1279861
+  },
+  "payeePersentTypeCd": {
+    "": 18005,
+    "ENTITY": 3619361,
+    "INDIVIDUAL": 898094
+  },
+  "schedFormTypeCd": {
+    "A1": 9,
+    "F1": 3893033,
+    "F2": 12275,
+    "F3": 8738,
+    "F4": 223366,
+    "FL": 33698,
+    "FS": 1145,
+    "G": 184834,
+    "H": 2220,
+    "I": 176100,
+    "K": 2,
+    "SPKUCFS": 40
+  }
+}

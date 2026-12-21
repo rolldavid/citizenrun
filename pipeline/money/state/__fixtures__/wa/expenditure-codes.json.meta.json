@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/tijg-9zyp.json?%24select=code%2Citemized_or_non_itemized%2Ccount%28id%29+AS+row_count&%24where=election_year+%3E%3D+2018+AND+type%3D%27Candidate%27+AND+office+in%28%27STATE+REPRESENTATIVE%27%2C%27STATE+SENATOR%27%29&%24group=code%2Citemized_or_non_itemized&%24order=code%2Citemized_or_non_itemized",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "125790e417592468ea6d17eb4d8fadc8f52783d36d21ad32b1c8181dffc0822e",
+  "contentType": "application/json;charset=utf-8"
+}

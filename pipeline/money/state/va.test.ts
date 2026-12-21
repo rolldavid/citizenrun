@@ -1,6 +1,7 @@
 // The Virginia adapter (`va-elect`, PIPE-money-state-va) on the monthly files under __fixtures__/va:
 // the report index and its office, district and amendment rules, the Schedule A rows of a window,
-// the join, the receipt links and the saved samples. No case fetches: a fake fetcher serves the
+// the join, the receipt links, the saved samples and the Schedule D expenditures with the spending
+// lines they make. No case fetches: a fake fetcher serves the
 // fixture months by URL. A captured file is read when one exists; until then its made-up `zz-`
 // stand-in in the same shape.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { parse } from 'csv-parse/sync';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
+import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -31,6 +33,8 @@ import {
   VA_DATASET_ID,
   VA_REPORT_COLUMNS,
   VA_SCHEDULE_A_COLUMNS,
+  VA_SCHEDULE_D_COLUMNS,
+  VA_SCHEDULE_D_OPTIONAL,
   VaFetchFailed,
   VaFieldsChanged,
   VaFolderMissing,
@@ -42,6 +46,7 @@ import {
   makeVaElectAdapter,
   monthsBetween,
   parseSourceDate,
+  parseVaExpenditureRow,
   parseVaReportRow,
   vaDistrict,
   vaElectEntry,
@@ -62,9 +67,17 @@ import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, inStateWindow, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines, normaliseSpendingText } from './spending.ts';
+import type { PurposeMapLookup } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { windowDates } from './scope.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import type {
+  StateContributionRow,
+  StateExpenditureRow,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const testScope: StateScopeEntry = {
   scope: 'VA',
@@ -128,7 +141,7 @@ const NEXT_MONTH = (() => {
   return `${String(Math.floor(index / 12))}-${String((index % 12) + 1).padStart(2, '0')}-14`;
 })();
 
-type MonthFile = 'Report.csv' | 'ScheduleA.csv';
+type MonthFile = 'Report.csv' | 'ScheduleA.csv' | 'ScheduleD.csv';
 
 function monthText(month: string, file: MonthFile): string {
   return fixtureText(join(FIXTURE_DIR, month), file);
@@ -228,7 +241,7 @@ function fakeFetcher(
       if (forced !== null) {
         return forced;
       }
-      const match = /^(\d{4}_\d{2})\/(Report\.csv|ScheduleA\.csv)$/u.exec(
+      const match = /^(\d{4}_\d{2})\/(Report\.csv|ScheduleA\.csv|ScheduleD\.csv)$/u.exec(
         req.url.startsWith(VA_CF_BASE) ? req.url.slice(VA_CF_BASE.length) : '',
       );
       const month = match?.[1];
@@ -1313,5 +1326,320 @@ describe('the va-elect contributor classifier', () => {
     expect(rows.some((row) => row.industryKey !== null && row.contributorClass === 'True')).toBe(
       false,
     );
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The Schedule D expenditures (PIPE-money-state step 4b)
+
+const AVERY = 'CC-25-00101';
+const BLAKE = 'CC-25-00102';
+const CASEY = 'CC-25-00103';
+const DANA = 'CC-25-00104';
+
+function expendituresOf(
+  adapter: ReturnType<typeof makeVaElectAdapter>,
+  ctx: RunContext,
+  window: StateWindow,
+): AsyncIterable<StateExpenditureRow> {
+  if (adapter.expenditures === undefined) throw new Error('va-elect has no expenditures');
+  return adapter.expenditures(ctx, window);
+}
+
+/** The House filers' Schedule D rows of their 2025 window, through one adapter. */
+async function houseExpenditures(fetcher: FakeFetcher = fakeFetcher()): Promise<{
+  adapter: ReturnType<typeof makeVaElectAdapter>;
+  ctx: RunContext;
+  window: StateWindow;
+  rows: StateExpenditureRow[];
+}> {
+  const adapter = makeVaElectAdapter(NO_RECORD);
+  const ctx = context(fetcher);
+  const filers = houseFilers(await collect(adapter.filers(ctx)));
+  const window = houseWindow(filers.map((filer) => filer.filerId));
+  expect(window.filerIds).toEqual([AVERY, BLAKE, CASEY]);
+  return { adapter, ctx, window, rows: await collect(expendituresOf(adapter, ctx, window)) };
+}
+
+function vaSpending(
+  window: StateWindow,
+  rows: readonly StateExpenditureRow[],
+  purposeMap: PurposeMapLookup,
+): ReturnType<typeof buildStateSpendingLines> {
+  return buildStateSpendingLines({
+    scope: testScope.scope,
+    profile: vaElectProfile,
+    stateSiteUrl: testScope.state_site_url,
+    reads: [{ window, rows, totals: [] }],
+    purposeMap,
+    now: NOW.toISOString(),
+  });
+}
+
+const YARD_SIGNS: PurposeMapLookup = (text) =>
+  text !== null && normaliseSpendingText(text) === 'YARD SIGNS' ? 'materials' : null;
+
+describe('the va-elect expenditures', () => {
+  it('the Schedule D read takes no address or contact column, and its item or service is the only purpose text', async () => {
+    for (const column of [...VA_SCHEDULE_D_COLUMNS, ...Object.values(VA_SCHEDULE_D_OPTIONAL)]) {
+      expect(column).not.toMatch(/address|city|state|phone|email|authoriz/iu);
+    }
+    const { rows } = await houseExpenditures();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual([
+        'amountCents',
+        'date',
+        'filerId',
+        'payeeEntityCode',
+        'payeeName',
+        'payeeZip',
+        'purposeCode',
+        'purposeText',
+        'reportId',
+      ]);
+      expect(row.purposeCode).toBeNull();
+    }
+    const text = stringsOf(rows);
+    for (const value of ['123 Fixture St', 'Testville', 'ZZ', 'FIXTURE-D1', 'FIXTURE-U1']) {
+      expect(text).not.toContain(value);
+    }
+    expect(new Set(rows.map((row) => row.purposeText))).toEqual(
+      new Set(['Yard signs', 'Field staff', 'Consulting', 'Digital ads', 'Bank fees', 'Refund']),
+    );
+  });
+
+  it("a superseded original's Schedule D rows are counted and not yielded, an empty date takes the report's end date, and an amount that does not parse yields an unreadable row", async () => {
+    const { adapter, rows } = await houseExpenditures();
+    expect(rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents])).toEqual([
+      [AVERY, '1001', '2025-05-02', 120_000],
+      [AVERY, '1001', '2025-05-30', 130_000],
+      [AVERY, '1001', '2025-06-01', 50_000],
+      [AVERY, '1001', '2025-06-05', 15_000],
+      [AVERY, '1001', '2025-06-30', 80_000],
+      [BLAKE, '1002', '', 0],
+      [BLAKE, '1002', '2025-06-03', -7_500],
+      [CASEY, '1010', '2025-05-10', 40_000],
+      [AVERY, '1011', '2025-08-02', 70_000],
+      [AVERY, '1011', '2025-08-20', 10_000],
+    ]);
+    const report = adapter.report();
+    expect(report.duplicatesRemoved).toBe(1);
+    expect(report.rowsDropped).toContainEqual({ reason: 'superseded_original', count: 1 });
+    expect(report.rowsDropped).toContainEqual({ reason: 'date_from_report', count: 1 });
+    expect(report.rowsDropped).toContainEqual({ reason: 'expenditure_row_invalid', count: 1 });
+  });
+
+  it('a payee flagged as no individual is an organisation; an individual, or a flagged payee with a given name, carries no entity code', () => {
+    const present = new Set([...VA_SCHEDULE_D_COLUMNS, ...Object.values(VA_SCHEDULE_D_OPTIONAL)]);
+    const report = { filerId: AVERY, endDate: '2025-06-30' };
+    const base = {
+      ReportId: '1001',
+      FirstName: '',
+      LastOrCompanyName: 'Fixture Printing Company',
+      ZipCode: '00000',
+      IsIndividual: 'False',
+      TransactionDate: '2025-05-02 00:00:00',
+      Amount: '10.00',
+      ItemOrService: 'Yard signs',
+      AddressLine1: '123 Fixture St',
+    };
+    expect(parseVaExpenditureRow(base, '1001', report, present)).toEqual({
+      row: {
+        filerId: AVERY,
+        reportId: '1001',
+        date: '2025-05-02',
+        amountCents: 1_000,
+        purposeCode: null,
+        purposeText: 'Yard signs',
+        payeeName: 'Fixture Printing Company',
+        payeeEntityCode: 'False',
+        payeeZip: null,
+      },
+      note: null,
+    });
+    const named = parseVaExpenditureRow(
+      { ...base, FirstName: 'Fixture', LastOrCompanyName: 'Person' },
+      '1001',
+      report,
+      present,
+    ).row;
+    expect([named.payeeName, named.payeeEntityCode, named.payeeZip]).toEqual([
+      'Fixture Person',
+      null,
+      '00000',
+    ]);
+    const person = parseVaExpenditureRow(
+      { ...base, IsIndividual: 'True', FirstName: 'Fixture', LastOrCompanyName: 'Person' },
+      '1001',
+      report,
+      present,
+    ).row;
+    expect([person.payeeName, person.payeeEntityCode]).toEqual(['Fixture Person', 'True']);
+    // Without the flag in the header every payee is an individual; without the item, no text.
+    const bare = new Set(VA_SCHEDULE_D_COLUMNS);
+    const unflagged = parseVaExpenditureRow(base, '1001', report, bare).row;
+    expect([unflagged.payeeEntityCode, unflagged.purposeText, unflagged.payeeZip]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect(vaElectProfile.payeeEntityClasses).toEqual({
+      True: 'individual',
+      False: 'organisation',
+    });
+  });
+
+  it('Virginia files no expenditure code: an unreviewed item is not_categorised, a reviewed one is placed by the map, and organisations are named while individuals are only counted', async () => {
+    const { window, rows } = await houseExpenditures();
+    expect(vaElectProfile.purposeClasses).toBeUndefined();
+    const none = vaSpending(window, rows, NO_PURPOSE_MAP);
+    expect(
+      none.lines.map((line) => [
+        line.state_filer_id,
+        line.purpose,
+        line.basis,
+        line.amount_cents,
+        line.count,
+      ]),
+    ).toEqual([
+      [AVERY, 'not_categorised', 'none', 475_000, 7],
+      // BLAKE's one readable row is a -7,500 correction: the filer gets no line (D-1060 item 1).
+      [CASEY, 'not_categorised', 'none', 40_000, 1],
+    ]);
+    expect(none.report.rows.unknown_code).toBe(0);
+    expect(none.report.filers_withheld).toEqual({ negative_group: 1 });
+    const mapped = vaSpending(window, rows, YARD_SIGNS);
+    const avery = mapped.lines.filter((line) => line.state_filer_id === AVERY);
+    expect(avery.map((line) => [line.purpose, line.basis, line.amount_cents, line.count])).toEqual([
+      ['materials', 'purpose_map', 320_000, 3],
+      ['not_categorised', 'none', 155_000, 4],
+    ]);
+    expect(avery.every((line) => line.filer_itemised_cents === 475_000)).toBe(true);
+    // One distinct individual: the total is withheld; the materials line paid none.
+    expect(avery.every((line) => line.individual_payees_cents === null)).toBe(true);
+    expect(avery.map((line) => line.individual_payees_few)).toEqual([false, true]);
+    expect(avery.find((line) => line.purpose === 'not_categorised')?.source_url).toBe(
+      vaReportUrl('1011'),
+    );
+    expect(
+      mapped.payees.map((payee) => [
+        payee.line_source_key,
+        payee.payee_name,
+        payee.payee_entity,
+        payee.amount_cents,
+        payee.count,
+        payee.latest_date,
+        payee.source_url,
+      ]),
+    ).toEqual(
+      [
+        [
+          `VA:2025:${AVERY}:spend:materials`,
+          'Fixture Printing Company',
+          'False',
+          320_000,
+          3,
+          '2025-08-02',
+          vaReportUrl('1011'),
+        ],
+        [
+          `VA:2025:${AVERY}:spend:not_categorised`,
+          'Fixture Media Group',
+          'False',
+          80_000,
+          1,
+          '2025-06-30',
+          vaReportUrl('1001'),
+        ],
+        [
+          `VA:2025:${CASEY}:spend:materials`,
+          'Fixture Printing Company',
+          'False',
+          40_000,
+          1,
+          '2025-05-10',
+          vaReportUrl('1010'),
+        ],
+      ].sort((a, b) => byteOrder(String(a[0]), String(b[0]))),
+    );
+    for (const line of mapped.lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
+    }
+    for (const payee of mapped.payees) {
+      expect(BMoneySpendingPayeeSchema.safeParse(payee).success).toBe(true);
+    }
+    // No individual's name, ZIP code or purpose text is in any output.
+    const text = stringsOf([mapped.lines, mapped.payees, mapped.queue, mapped.report]);
+    for (const value of ['Fixture Person', 'Person', '00000', 'Yard signs', 'Field staff']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('with no report totals in its files every Virginia filer is no_second_source, and an unreadable row is counted', async () => {
+    const { adapter, window, rows } = await houseExpenditures();
+    expect('expenditureTotals' in adapter).toBe(false);
+    const out = vaSpending(window, rows, NO_PURPOSE_MAP);
+    expect(out.lines.every((line) => line.totals_agreement === 'no_second_source')).toBe(true);
+    expect(out.lines.every((line) => line.second_source_cents === null)).toBe(true);
+    expect(out.queue).toEqual([]);
+    expect(out.report.rows.unreadable).toBe(1);
+    expect(out.report.filers_by_agreement).toEqual({
+      agrees: 0,
+      conflict: 0,
+      no_second_source: 2,
+    });
+    expect(out.report.filers_withheld).toEqual({ negative_group: 1 });
+  });
+
+  it("each month's Schedule D is read once per run however many windows ask for it", async () => {
+    const fetcher = fakeFetcher();
+    const { adapter, ctx } = await houseExpenditures(fetcher);
+    const dates = windowDates(
+      'election_cycle_by_chamber',
+      2027,
+      'senate',
+      vaElectProfile.termYears,
+    );
+    const senate: StateWindow = {
+      rule: 'election_cycle_by_chamber',
+      cycle: 2027,
+      from: dates.from,
+      to: dates.to,
+      chamber: 'senate',
+      filerIds: [DANA],
+    };
+    const rows = await collect(expendituresOf(adapter, ctx, senate));
+    expect(rows.map((row) => [row.reportId, row.date, row.amountCents, row.payeeName])).toEqual([
+      ['1004', '2025-03-05', 25_000, 'Fixture Postal Service Center'],
+      ['1012', '2025-08-21', 9_000, 'Fixture Postal Service Center'],
+    ]);
+    const scheduleD = fetcher.urls.filter((url) => url.endsWith('/ScheduleD.csv'));
+    expect(scheduleD.length).toBeGreaterThan(0);
+    expect(new Set(scheduleD).size).toBe(scheduleD.length);
+    // The senate window reaches a later month than the House window did.
+    expect(scheduleD.at(-1)).toBe(vaFileUrl(ABSENT, 'ScheduleD.csv'));
+    expect(fetcher.fetchCalls + fetcher.downloadCalls).toBe(0);
+  });
+
+  it('a missing Schedule D column fails with VaFieldsChanged naming it, and a window of another rule is refused', async () => {
+    const renamed = fakeFetcher({
+      transform: (_month, file, text) =>
+        file === 'ScheduleD.csv' ? text.replace(',Amount,', ',AmountRenamed,') : text,
+    });
+    await expect(houseExpenditures(renamed)).rejects.toMatchObject({
+      datasetId: VA_DATASET_ID,
+      column: 'Amount',
+    });
+    const adapter = makeVaElectAdapter(NO_RECORD);
+    const ctx = context(fakeFetcher());
+    await expect(
+      collect(
+        expendituresOf(adapter, ctx, {
+          ...houseWindow([AVERY]),
+          rule: 'two_year_dated',
+        }),
+      ),
+    ).rejects.toBeInstanceOf(VaWindowRuleUnsupported);
   });
 });

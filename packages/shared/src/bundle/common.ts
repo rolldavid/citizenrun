@@ -22,13 +22,15 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r27 the records kind's roll call read_from and source_quote (D-942 O-Q),
  *  r28 the money kind's money_win_benchmarks file and the person cycle's candidate_contributions_cents and candidate_loans_cents (D-943),
  *  r29 the records kind's position_summaries file (D-943),
- *  r30 the money kind's person cycle totals check: second_source_cents, second_source_url and totals_agreement (D-944). */
+ *  r30 the money kind's person cycle totals check: second_source_cents, second_source_url and totals_agreement (D-944),
+ *  r31 the money kind's money_spending_lines and money_spending_payees files (D-942 O-O). */
 export const STATE_LOBBYING_REVISION = 20;
 export const DONOR_CATEGORIES_REVISION = 26;
 export const WIN_BENCHMARKS_REVISION = 28;
 export const POSITION_SUMMARIES_REVISION = 29;
 export const TOTALS_CHECK_REVISION = 30;
-export const BUNDLE_SCHEMA_REVISION = TOTALS_CHECK_REVISION;
+export const SPENDING_LINES_REVISION = 31;
+export const BUNDLE_SCHEMA_REVISION = SPENDING_LINES_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

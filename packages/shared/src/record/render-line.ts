@@ -103,6 +103,14 @@ function phrasesOf(line: RenderedLine, t: TFunction): Params {
       name: values.newName ?? null,
     });
   }
+  if (has(values, 'purpose')) {
+    phrases.purposePhrase = phrase(
+      t,
+      `funding:purpose.${code(values.purpose)}`,
+      'funding:purpose.not_categorised',
+      {},
+    );
+  }
   if (line.template === TYPE_BREAKDOWN_ROW) {
     phrases.kindPhrase = phrase(t, `funding:committeeKind.${code(values.kind)}`, null, {});
   }

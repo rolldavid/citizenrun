@@ -9,6 +9,7 @@ on:
     - cron: '07 13 * * *' # daily: new electronic filings, the indiv stream when rebuilt, the category breakdowns, then money-bundle (D-945, D-946)
     - cron: '17 12 * * *' # daily: money-state for every reviewed state, new electronic filings, then money-bundle (D-945)
     - cron: '47 */6 * * *' # every six hours: money-state for each reviewed state with a report due in the last two days, then money-bundle (D-945)
+    - cron: '27 13 * * *' # daily: the own spending of new Form 3 reports, then money-bundle (D-945)
   workflow_dispatch:
     inputs:
       command:
@@ -468,6 +469,60 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # New electronic filings daily (D-945): the Form 3 reports of covered campaign committees that the
+  # operating expenditures file does not hold yet, read from their posted files; the own-spending
+  # lines rebuilt alone, every other file of the build kept; then money-bundle.
+  own-spending:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '27 13 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: raw
+        run: pnpm run pipeline money-raw --own-spending
+      - id: build
+        run: pnpm run pipeline money-build --own-spending-only
+      - if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - id: bundle
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
@@ -607,8 +662,8 @@ jobs:
       - run: pnpm run pipeline money-notice-list
 
   promote:
-    needs: [weekly, lobbying, daily, categories, state-daily, state-due]
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '' || needs.state-daily.outputs.version != '' || needs.state-due.outputs.version != '') }}
+    needs: [weekly, lobbying, daily, categories, state-daily, state-due, own-spending]
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '' || needs.categories.outputs.version != '' || needs.state-daily.outputs.version != '' || needs.state-due.outputs.version != '' || needs.own-spending.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -620,12 +675,12 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version }}
+      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version || needs.own-spending.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version }}
+          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version || needs.categories.outputs.version || needs.state-daily.outputs.version || needs.state-due.outputs.version || needs.own-spending.outputs.version }}
           path: ${{ runner.temp }}/money-artifact
       - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/money-artifact"

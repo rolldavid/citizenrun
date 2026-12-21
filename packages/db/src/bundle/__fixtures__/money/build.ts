@@ -1382,3 +1382,84 @@ export const platformTotalOfFour = (): Record<string, unknown> => platformTotal(
 /** Breaking variant (b): the platform total names the giver, which is staged with is_platform false. */
 export const platformTotalOfGiver = (): Record<string, unknown> =>
   platformTotal({ entity_key: fec(FIXTURE_GIVER) });
+
+/** The fixture campaign's disbursements page for 2026, the source of its spending lines (D-942 O-O). */
+export const FIXTURE_SPEND_URL = `https://www.fec.gov/data/disbursements/?committee_id=${FIXTURE_CAMPAIGN}&two_year_transaction_period=2026`;
+/** The fixture campaign's committee page for 2026, the second source of its spending lines. */
+export const FIXTURE_SPEND_SUMMARY_URL = `https://www.fec.gov/data/committee/${FIXTURE_CAMPAIGN}/?cycle=2026`;
+
+/** The source key of a fixture spending line of the fixture campaign in 2026. */
+export const spendKey = (purpose: string, committeeId: string = FIXTURE_CAMPAIGN): string =>
+  `fec:2026:${committeeId}:spend:${purpose}`;
+
+/**
+ * A spending line of the fixture campaign in 2026: advertising, 1,500,000 cents in 2 payments, of
+ * a filer whose lines sum to 1,550,000 cents beside a summary of 2,000,000 (agrees).
+ */
+export function spendingLine(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    source_key: spendKey('advertising'),
+    scope: 'federal',
+    cycle: 2026,
+    filer_kind: 'fec_committee',
+    fec_committee_id: FIXTURE_CAMPAIGN,
+    state_filer_id: null,
+    purpose: 'advertising',
+    basis: 'filed_code',
+    amount_cents: 1_500_000,
+    count: 2,
+    filer_itemised_cents: 1_550_000,
+    second_source_cents: 2_000_000,
+    second_source_url: FIXTURE_SPEND_SUMMARY_URL,
+    totals_agreement: 'agrees',
+    built_from: 'bulk_oppexp',
+    through: '2026-05-15',
+    source_url: FIXTURE_SPEND_URL,
+    source_files: [90000001],
+    checked_at: FIXTURE_CHECKED_AT,
+    individual_payees_cents: null,
+    individual_payees_few: true,
+    ...overrides,
+  };
+}
+
+/** An organisation the fixture campaign paid for advertising in 2026: 1,000,000 cents. */
+export function spendingPayee(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    source_key: `${spendKey('advertising')}:payee:0123456789abcdef`,
+    line_source_key: spendKey('advertising'),
+    scope: 'federal',
+    cycle: 2026,
+    purpose: 'advertising',
+    payee_name: 'FIXTURE MEDIA LLC',
+    payee_entity: 'ORG',
+    amount_cents: 1_000_000,
+    count: 1,
+    latest_date: '2026-05-15',
+    source_url: `https://docquery.fec.gov/cgi-bin/forms/${FIXTURE_CAMPAIGN}/90000001/`,
+    checked_at: FIXTURE_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+export type SpendingRows = Rows & {
+  money_spending_lines: Record<string, unknown>[];
+  money_spending_payees: Record<string, unknown>[];
+};
+
+/** The base rows with the fixture campaign's two 2026 spending lines (advertising, travel) and one payee. */
+export function spendingRows(w: MoneyFixtureWorld): SpendingRows {
+  return {
+    ...structuredClone(baseMoneyRows(w)),
+    money_spending_lines: [
+      spendingLine(),
+      spendingLine({
+        source_key: spendKey('travel'),
+        purpose: 'travel',
+        amount_cents: 50_000,
+        count: 1,
+      }),
+    ],
+    money_spending_payees: [spendingPayee()],
+  };
+}

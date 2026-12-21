@@ -6,6 +6,7 @@ import {
   CommitteeDetailSchema,
   CommitteeStateLobbyingSchema,
   MoneyPeriodSchema,
+  OwnSpendingSchema,
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
@@ -150,6 +151,7 @@ const PERSON_MONEY: PersonMoney = {
         group('leadership', [row('leadership', 'direct', 'leadership_pac')]),
         group('jfc', [row('jfc', 'via_jfc', 'jfc')]),
       ],
+      ownSpending: null,
       totalsCheck: null,
       ieNone: null,
       noneItemUrls: { ie: null, committeeMoney: null },
@@ -427,6 +429,7 @@ function period(
     platformTotals,
     sources: null,
     groups,
+    ownSpending: null,
     totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
@@ -639,6 +642,58 @@ describe('state scopes, Form 3L rows and platform totals', () => {
       Object.entries(first ?? {}).filter(([key]) => key !== 'totalsCheck'),
     );
     expect(MoneyPeriodSchema.safeParse(withoutCheck).success).toBe(false);
+  });
+
+  it('a period carries its own spending, the lines rendered and no text field', () => {
+    const own = {
+      heading: {
+        template: 'money.own_spending_heading' as const,
+        values: { name: 'Fixture Person', cycle: 2026, totalCents: 1_550_000 },
+      },
+      totalCents: 1_550_000,
+      secondSourceCents: 2_000_000,
+      agreement: 'agrees' as const,
+      notItemised: {
+        template: 'money.own_spending_not_itemised' as const,
+        values: { cents: 450_000 },
+      },
+      conflict: null,
+      lines: [
+        {
+          purpose: 'advertising' as const,
+          cents: 1_500_000,
+          count: 2,
+          basis: 'filed_code' as const,
+          line: {
+            template: 'money.own_spending_line' as const,
+            values: { purpose: 'advertising', cents: 1_500_000, count: 2 },
+          },
+        },
+      ],
+      through: '2026-09-30',
+      links: [
+        {
+          label: { template: 'money.link_own_spending' as const, values: {} },
+          url: 'https://www.fec.gov/data/disbursements/?committee_id=C99999811&two_year_transaction_period=2026',
+          host: 'www.fec.gov',
+        },
+      ],
+    };
+    expect(OwnSpendingSchema.parse(own)).toEqual(own);
+    const [first] = PERSON_MONEY.periods;
+    const withOwn = { ...first, ownSpending: own };
+    expect(MoneyPeriodSchema.parse(withOwn)).toEqual(withOwn);
+    expect(
+      OwnSpendingSchema.safeParse({
+        ...own,
+        lines: [{ ...own.lines[0], purpose: 'staff' }],
+      }).success,
+    ).toBe(false);
+    expect(OwnSpendingSchema.safeParse({ ...own, agreement: 'adjusted' }).success).toBe(false);
+    const withoutOwn = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'ownSpending'),
+    );
+    expect(MoneyPeriodSchema.safeParse(withoutOwn).success).toBe(false);
   });
 
   it('a period without platform totals is refused', () => {

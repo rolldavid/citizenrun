@@ -2485,6 +2485,51 @@
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
+- id: fec-oppexp
+  kind: dataset
+  name: Operating expenditures
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/oppexp<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-20
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file lists committees' payments, and the reader keeps no individual payee's name or address, no purpose text and no memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Verified on 2026-12-20 against oppexp26.zip (58,972,433 bytes; one member, oppexp.txt, 375,126,124 bytes unpacked, 1,953,867 lines): pipe-delimited, no header, line feed line ends, 26 fields per line, the 25 of the description page in the order below and an empty last field after a final delimiter (TRAILING_EMPTY). TRANSACTION_DT is MM/DD/YYYY; TRANSACTION_AMT is dollars and cents as filed, with one or two decimals or none, and a leading point without a zero (.8). SUB_ID appears once per line. Superseded amendments: the file mostly holds only the latest version of a report, but 92 of its 51,773 report keys (CMTE_ID, RPT_YR, RPT_TP) carry more than one FILE_NUM; most are distinct reports for different elections (12P, 12S, 30S), and some are an original or termination report kept beside its amendment filed under another form (F3P or F3X to F3) with the same dates, so the file does hold superseded amendments. Second source: the committee summary column OP_EXP (operating expenditures, Form 3 line 17), which agreed within 0.1% with the itemised rows for 578 of 3,385 House and Senate campaign committees with rows in 2025-26, was below them by more than 0.1% for 59, and above them (the part not itemised) for the rest. Only CMTE_ID, AMNDT_IND, RPT_YR, RPT_TP, TRANSACTION_DT, TRANSACTION_AMT, CATEGORY, MEMO_CD, ENTITY_TP, SUB_ID and FILE_NUM are kept; PURPOSE is read only to place an uncoded row by the reviewed purpose map, NAME is kept only for an organisation payee, ZIP_CODE is read only to count distinct individuals in memory, and CITY, STATE and MEMO_TEXT are never read. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket, which has no robots.txt.'
+  fetch_class: dataset
+  credit: false
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_YR
+    - RPT_TP
+    - IMAGE_NUM
+    - LINE_NUM
+    - FORM_TP_CD
+    - SCHED_TP_CD
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - TRANSACTION_PGI
+    - PURPOSE
+    - CATEGORY
+    - CATEGORY_DESC
+    - MEMO_CD
+    - MEMO_TEXT
+    - ENTITY_TP
+    - SUB_ID
+    - FILE_NUM
+    - TRAN_ID
+    - BACK_REF_TRAN_ID
+    - TRAILING_EMPTY
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
 - id: fec-raw
   kind: dataset
   name: Raw electronic filings
@@ -3475,6 +3520,159 @@
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
 
+- id: wa-pdc-expenditures
+  kind: dataset
+  name: Washington PDC expenditures by candidates and political committees (tijg-9zyp)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/tijg-9zyp.json
+  terms_url: https://data.wa.gov/d/tijg-9zyp
+  terms_read_on: 2026-12-21
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  notes: 'Socrata SoQL, one row per expenditure a candidate or political committee reported. Read through the fetcher on 2026-12-21: the metadata https://data.wa.gov/api/views/tijg-9zyp.json names it "Expenditures by Candidates and Political Committees", attribution "Public Disclosure Commission", posting frequency Daily, provenance official, 33 columns in the order of fields, rowsUpdatedAt 2026-12-21T03:25:04Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Read for the linked campaign committees only, by committee_id and election_year. The code column is the state''s expenditure code (purposeClasses, by code only); description is read only by the purpose lookup; recipient_name is kept only for an organisation payee; recipient_zip is read only to count distinct individuals in memory; recipient_address, recipient_city, recipient_state and recipient_location are never requested. Each run reads the dataset once and skips it when rowsUpdatedAt is unchanged (D-945).'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  credit: false
+  fields:
+    - id
+    - report_number
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - type
+    - filer_name
+    - office
+    - legislative_district
+    - position
+    - party
+    - ballot_number
+    - for_or_against
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - election_year
+    - amount
+    - itemized_or_non_itemized
+    - expenditure_date
+    - description
+    - code
+    - recipient_name
+    - recipient_address
+    - recipient_city
+    - recipient_state
+    - recipient_zip
+    - url
+    - recipient_location
+    - payee
+    - creditor
+    - row_checksum
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
+
+- id: wa-pdc-summary
+  kind: dataset
+  name: Washington PDC campaign finance summary (3h9x-7bvm)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/3h9x-7bvm.json
+  terms_url: https://data.wa.gov/d/3h9x-7bvm
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain (dataset metadata). The dataset''s description carries a condition of release, verbatim: "This publication and or referenced documents constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  notes: 'Socrata SoQL, one row per candidate or committee campaign with its running totals. Read through the fetcher on 2026-12-21: the metadata https://data.wa.gov/api/views/3h9x-7bvm.json names it "Campaign Finance Summary", licence Public Domain, attribution "Public Disclosure Commission", posting frequency Daily, provenance official, 78 columns in the order of fields, rowsUpdatedAt 2026-12-21T08:53:03Z. Read only for expenditures_amount of the linked campaign committees (the second source of the spending lines: a whole-campaign figure, linked to the scope''s state site); no address, telephone, email or treasurer column is ever requested. robots.txt has no rule for /resource/ or /api/views/.'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  credit: false
+  fields:
+    - id
+    - filer_id
+    - filer_type
+    - registered
+    - declared
+    - withdrew
+    - discontinued
+    - filing_type
+    - receipt_date
+    - election_year
+    - candidate_committee_status
+    - filer_name
+    - committee_acronym
+    - committee_address
+    - committee_city
+    - committee_county
+    - committee_state
+    - committee_zip
+    - committee_email
+    - candidate_email
+    - candidate_committee_phone
+    - office
+    - office_code
+    - jurisdiction
+    - jurisdiction_code
+    - jurisdiction_county
+    - jurisdiction_type
+    - jurisdiction_voters
+    - jurisdiction_reporting_code
+    - jurisdiction_reporting_requirement
+    - committee_category
+    - political_committee_type
+    - bonafide_committee
+    - bonafide_type
+    - position
+    - party_code
+    - party
+    - election_date
+    - reporting_option
+    - active_candidate
+    - on_primary_election_ballot
+    - on_general_election_ballot
+    - primary_election_status
+    - general_election_status
+    - election_status
+    - exempt_nonexempt
+    - ballot_committee
+    - ballot_proposal_count
+    - ballot_number
+    - ballot_title
+    - for_or_against
+    - ballot_proposal_detail
+    - other_pac
+    - treasurer_address
+    - treasurer_city
+    - treasurer_state
+    - treasurer_zip
+    - treasurer_phone
+    - has_reports
+    - contributions_amount
+    - carryforward_amount
+    - expenditures_amount
+    - loans_amount
+    - pledges_amount
+    - debts_amount
+    - independent_expenditures_for_amount
+    - independent_expenditures_against_amount
+    - url
+    - committee_id
+    - person_id
+    - candidacy_id
+    - fund_id
+    - legislative_district
+    - treasurer_name
+    - pac_type
+    - continuing
+    - updated_at
+    - row_checksum
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
+
 - id: tx-tec-cf
   kind: dataset
   name: Texas Ethics Commission campaign finance export
@@ -3488,7 +3686,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: TX
-  notes: 'Read through the fetcher on 2026-12-10: the zip redirects to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, 1,094,446,135 bytes, with an ETag and Last-Modified; streamed once, it holds 141 entries (113 contribs_NN.csv, expend_NN.csv, filers.csv last, CFS-ReadMe.txt and CFS-Codes.txt among them). files holds the headers of filers.csv and contribs_01.csv. robots.txt of prd.tecprd.ethicsefile.com disallows /public/cf/ for every agent, recorded only (D-982); the cloudfront host has no robots.txt. The site policies page answered 200 on 2026-12-10 with only its heading in its main text; as read on 2026-12-04 it states no reuse restriction. The old search page https://www.ethics.state.tx.us/search/cf/ redirects to the home page. search_page: https://www.ethics.texas.gov/data-reports/campaign-finance/search/; hosts: prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov'
+  notes: "Read through the fetcher on 2026-12-10: the zip redirects to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, 1,094,446,135 bytes, with an ETag and Last-Modified; streamed once, it holds 141 entries (113 contribs_NN.csv, expend_NN.csv, filers.csv last, CFS-ReadMe.txt and CFS-Codes.txt among them). files holds the headers of filers.csv and contribs_01.csv. robots.txt of prd.tecprd.ethicsefile.com disallows /public/cf/ for every agent, recorded only (D-982); the cloudfront host has no robots.txt. The site policies page answered 200 on 2026-12-10 with only its heading in its main text; as read on 2026-12-04 it states no reuse restriction. The old search page https://www.ethics.state.tx.us/search/cf/ redirects to the home page. search_page: https://www.ethics.texas.gov/data-reports/campaign-finance/search/; hosts: prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov. expend_01.csv (its header stands for every expend_NN.csv) and cover.csv were added to files on 2026-12-21 from the headers of a hand-saved copy of the export of 2026-12-04, which the expenditure field check reads; expendDescr goes only to the purpose lookup and the payee name and ZIP columns only to the payee test (A1b), and no payee address column is read. The cover sheet's totalExpendAmount is the second source of the spending lines."
   hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net]
   fetch_class: dataset
   files:
@@ -3665,6 +3863,176 @@
         - contributorSpouseLawFirmName
         - contributorParent1LawFirmName
         - contributorParent2LawFirmName
+    - name: expend_01.csv
+      columns:
+        - recordType
+        - formTypeCd
+        - schedFormTypeCd
+        - reportInfoIdent
+        - receivedDt
+        - infoOnlyFlag
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - expendInfoId
+        - expendDt
+        - expendAmount
+        - expendDescr
+        - expendCatCd
+        - expendCatDescr
+        - itemizeFlag
+        - travelFlag
+        - politicalExpendCd
+        - reimburseIntendedFlag
+        - srcCorpContribFlag
+        - capitalLivingexpFlag
+        - payeePersentTypeCd
+        - payeeNameOrganization
+        - payeeNameLast
+        - payeeNameSuffixCd
+        - payeeNameFirst
+        - payeeNamePrefixCd
+        - payeeNameShort
+        - payeeStreetAddr1
+        - payeeStreetAddr2
+        - payeeStreetCity
+        - payeeStreetStateCd
+        - payeeStreetCountyCd
+        - payeeStreetCountryCd
+        - payeeStreetPostalCode
+        - payeeStreetRegion
+        - creditCardIssuer
+        - repaymentDt
+    - name: cover.csv
+      columns:
+        - recordType
+        - formTypeCd
+        - reportInfoIdent
+        - receivedDt
+        - infoOnlyFlag
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - reportTypeCd1
+        - reportTypeCd2
+        - reportTypeCd3
+        - reportTypeCd4
+        - reportTypeCd5
+        - reportTypeCd6
+        - reportTypeCd7
+        - reportTypeCd8
+        - reportTypeCd9
+        - reportTypeCd10
+        - sourceCategoryCd
+        - dueDt
+        - filedDt
+        - periodStartDt
+        - periodEndDt
+        - unitemizedContribAmount
+        - totalContribAmount
+        - unitemizedExpendAmount
+        - totalExpendAmount
+        - loanBalanceAmount
+        - contribsMaintainedAmount
+        - unitemizedPledgeAmount
+        - unitemizedLoanAmount
+        - totalInterestEarnedAmount
+        - electionDt
+        - electionTypeCd
+        - electionTypeDescr
+        - noActivityFlag
+        - politicalPartyCd
+        - politicalDivisionCd
+        - politicalPartyOtherDescr
+        - politicalPartyCountyCd
+        - timelyCorrectionFlag
+        - semiannualCheckboxFlag
+        - highContribThreshholdCd
+        - softwareRelease
+        - internetVisibleFlag
+        - signerPrintedName
+        - addrChangeFilerFlag
+        - addrChangeTreasFlag
+        - addrChangeChairFlag
+        - filerPersentTypeCd
+        - filerNameOrganization
+        - filerNameLast
+        - filerNameSuffixCd
+        - filerNameFirst
+        - filerNamePrefixCd
+        - filerNameShort
+        - filerStreetAddr1
+        - filerStreetAddr2
+        - filerStreetCity
+        - filerStreetStateCd
+        - filerStreetCountyCd
+        - filerStreetCountryCd
+        - filerStreetPostalCode
+        - filerStreetRegion
+        - filerHoldOfficeCd
+        - filerHoldOfficeDistrict
+        - filerHoldOfficePlace
+        - filerHoldOfficeDescr
+        - filerHoldOfficeCountyCd
+        - filerHoldOfficeCountyDescr
+        - filerSeekOfficeCd
+        - filerSeekOfficeDistrict
+        - filerSeekOfficePlace
+        - filerSeekOfficeDescr
+        - filerSeekOfficeCountyCd
+        - filerSeekOfficeCountyDescr
+        - treasPersentTypeCd
+        - treasNameOrganization
+        - treasNameLast
+        - treasNameSuffixCd
+        - treasNameFirst
+        - treasNamePrefixCd
+        - treasNameShort
+        - treasStreetAddr1
+        - treasStreetAddr2
+        - treasStreetCity
+        - treasStreetStateCd
+        - treasStreetCountyCd
+        - treasStreetCountryCd
+        - treasStreetPostalCode
+        - treasStreetRegion
+        - treasMailingAddr1
+        - treasMailingAddr2
+        - treasMailingCity
+        - treasMailingStateCd
+        - treasMailingCountyCd
+        - treasMailingCountryCd
+        - treasMailingPostalCode
+        - treasMailingRegion
+        - treasPrimaryUsaPhoneFlag
+        - treasPrimaryPhoneNumber
+        - treasPrimaryPhoneExt
+        - chairPersentTypeCd
+        - chairNameOrganization
+        - chairNameLast
+        - chairNameSuffixCd
+        - chairNameFirst
+        - chairNamePrefixCd
+        - chairNameShort
+        - chairStreetAddr1
+        - chairStreetAddr2
+        - chairStreetCity
+        - chairStreetStateCd
+        - chairStreetCountyCd
+        - chairStreetCountryCd
+        - chairStreetPostalCode
+        - chairStreetRegion
+        - chairMailingAddr1
+        - chairMailingAddr2
+        - chairMailingCity
+        - chairMailingStateCd
+        - chairMailingCountyCd
+        - chairMailingCountryCd
+        - chairMailingPostalCode
+        - chairMailingRegion
+        - chairPrimaryUsaPhoneFlag
+        - chairPrimaryPhoneNumber
+        - chairPrimaryPhoneExt
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
 
@@ -3743,6 +4111,29 @@
     - ContributionDesignatedElectionAdditionInfo
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: la-ethics-expenditures
+  kind: dataset
+  name: Louisiana campaign finance expenditures
+  publisher: Louisiana Board of Ethics
+  url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ExpenditureReports/Expenditures_<range>.csv
+  terms_url: https://www.ethics.la.gov/
+  terms_read_on: 2026-12-10
+  basis: None found; recorded
+  licence_spdx: null
+  attribution: Louisiana Board of Ethics
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: LA
+  notes: 'Not read yet. The file name is the four-year pattern of la-ethics-cf (<range> being <a>_to_<b>) in the ExpenditureReports folder, not taken from a page: on 2026-12-21 the fetcher refused every path under https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ as terms_unread (register row la-ethics-la-gov, D-1005), so neither the name nor the header is verified and fields is left out until the first hand run (OI-local-fetches); the adapter checks the header strictly and fails dataset_fields_changed when a column it reads is missing. The terms and the robots.txt reading (2026-12-10, which allowed the contribution files) are those of la-ethics-cf (no terms page; the home page links only an ADA policy); the fetcher refused robots.txt too on 2026-12-21. The Board files no expenditure code and no payee entity type, so every row is uncoded unless the reviewed purpose map places its description, and every payee counts as an individual. Read only for a reviewed donor table (PIPE-money-state step 1); Louisiana has none yet.'
+  hosts: [www.ethics.la.gov]
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
 
 - id: fec-indiv
   kind: dataset
@@ -35767,7 +36158,7 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   hosts: [campaignfinance.cdn.sos.ca.gov]
-  notes: 'Read through the fetcher host lock on 2026-12-20: HEAD 200, 1,612,168,355 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 10:05:24 GMT); 130 members. The three headers were read by range requests (the central directory, then the first bytes of each member; nothing past the first line kept). RCPT_CD.TSV is 3,893,911,761 bytes inflated, CVR_CAMPAIGN_DISCLOSURE_CD.TSV 227,545,883, SMRY_CD.TSV 476,610,073. The raw data page https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity (200) says the raw data extracts are updated once per day. Receipts: RCPT_CD, one row per schedule line, keyed by FILING_ID and AMEND_ID (an amendment is a new AMEND_ID of the same filing), with the schedule in FORM_TYPE, the contributor class as filed in ENTITY_CD, employer CTRIB_EMP and occupation CTRIB_OCC. Filers: the cover rows of CVR_CAMPAIGN_DISCLOSURE_CD (FILER_ID, CAND_NAML, CAND_NAMF, OFFICE_CD, DIST_NO, FROM_DATE, THRU_DATE). Summary (second source): SMRY_CD with FORM_TYPE F460 and LINE_ITEM 1, AMOUNT_A, the Form 460 summary line "Monetary Contributions" (Schedule A, Line 3) as the Form 460 in the Secretary of State''s documentation zip prints it; the unitemised line is a Schedule A line whose SMRY code was not read here. The per-filing page host cal-access.sos.ca.gov answered a challenge on 2026-12-20 (ca-calaccess), so no report link. robots.txt of the file host answered a storage 403 (no rules). search_page: https://powersearch.sos.ca.gov/ (200 on 2026-12-20); hosts: campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  notes: 'Read through the fetcher host lock on 2026-12-20: HEAD 200, 1,612,168,355 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 10:05:24 GMT); 130 members. The three headers were read by range requests (the central directory, then the first bytes of each member; nothing past the first line kept). RCPT_CD.TSV is 3,893,911,761 bytes inflated, CVR_CAMPAIGN_DISCLOSURE_CD.TSV 227,545,883, SMRY_CD.TSV 476,610,073. The raw data page https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity (200) says the raw data extracts are updated once per day. Receipts: RCPT_CD, one row per schedule line, keyed by FILING_ID and AMEND_ID (an amendment is a new AMEND_ID of the same filing), with the schedule in FORM_TYPE, the contributor class as filed in ENTITY_CD, employer CTRIB_EMP and occupation CTRIB_OCC. Filers: the cover rows of CVR_CAMPAIGN_DISCLOSURE_CD (FILER_ID, CAND_NAML, CAND_NAMF, OFFICE_CD, DIST_NO, FROM_DATE, THRU_DATE). Summary (second source): SMRY_CD with FORM_TYPE F460 and LINE_ITEM 1, AMOUNT_A, the Form 460 summary line "Monetary Contributions" (Schedule A, Line 3) as the Form 460 in the Secretary of State''s documentation zip prints it; the unitemised line is a Schedule A line whose SMRY code was not read here. The per-filing page host cal-access.sos.ca.gov answered a challenge on 2026-12-20 (ca-calaccess), so no report link. robots.txt of the file host answered a storage 403 (no rules). search_page: https://powersearch.sos.ca.gov/ (200 on 2026-12-20); hosts: campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators. Expenditures: EXPN_CD (header read through the fetcher on 2026-12-21, in files); EXPN_CODE by code only, EXPN_DSCR only by the purpose lookup; second source Form 460 line 6 (Schedule E line 4).'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -35940,6 +36331,61 @@
         - AMOUNT_B
         - AMOUNT_C
         - ELEC_DT
+    - name: CalAccess/DATA/EXPN_CD.TSV
+      columns:
+        - FILING_ID
+        - AMEND_ID
+        - LINE_ITEM
+        - REC_TYPE
+        - FORM_TYPE
+        - TRAN_ID
+        - ENTITY_CD
+        - PAYEE_NAML
+        - PAYEE_NAMF
+        - PAYEE_NAMT
+        - PAYEE_NAMS
+        - PAYEE_CITY
+        - PAYEE_ST
+        - PAYEE_ZIP4
+        - EXPN_DATE
+        - AMOUNT
+        - CUM_YTD
+        - CUM_OTH
+        - EXPN_CHKNO
+        - EXPN_CODE
+        - EXPN_DSCR
+        - AGENT_NAML
+        - AGENT_NAMF
+        - AGENT_NAMT
+        - AGENT_NAMS
+        - CMTE_ID
+        - TRES_NAML
+        - TRES_NAMF
+        - TRES_NAMT
+        - TRES_NAMS
+        - TRES_CITY
+        - TRES_ST
+        - TRES_ZIP4
+        - CAND_NAML
+        - CAND_NAMF
+        - CAND_NAMT
+        - CAND_NAMS
+        - OFFICE_CD
+        - OFFIC_DSCR
+        - JURIS_CD
+        - JURIS_DSCR
+        - DIST_NO
+        - OFF_S_H_CD
+        - BAL_NAME
+        - BAL_NUM
+        - BAL_JURIS
+        - SUP_OPP_CD
+        - MEMO_CODE
+        - MEMO_REFNO
+        - BAKREF_TID
+        - G_FROM_E_F
+        - XREF_SCHNM
+        - XREF_MATCH
 
 - id: ny-boe-cf
   kind: dataset
@@ -36204,7 +36650,7 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   hosts: [www.pa.gov]
-  notes: 'Read through the fetcher host lock on 2026-12-20: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data (200) links one "Full Campaign Finance Report Export" zip a year (2000 to 2026, 2002 missing) and the read-me readme-cf-data.txt (869 bytes, the five files'' headers). 2026.zip answered HEAD 200, 24,056,029 bytes, ETag and Last-Modified (Mon, 14 Dec 2026 14:01:53 GMT, so the Department rebuilds it about weekly); its members are contrib_2026.txt (170,008,059 bytes inflated), filer_2026.txt, expense_2026.txt, debt_2026.txt and receipt_2026.txt, comma-separated with a header line; the member names carry the year. Receipts: contrib (CampaignFinanceID, the report; FilerID; EYEAR; CYCLE; Section, the schedule section; CONTRIBUTOR; OCCUPATION; ENAME, the employer; up to three dates and amounts per line). Filers and summary (second source): filer, one row per report, with FILERTYPE, OFFICE, DISTRICT, PARTY, AMMEND (the amendment flag), BEGINNING and MONETARY and INKIND (the report period''s monetary and in-kind contributions, by their names; the read-me gives no definitions, so the adapter checks them with check-sum); no unitemised line. receipt_2026.txt holds other receipts and is not read. robots.txt of www.pa.gov does not disallow the path. search_page: none opened (https://www.campaignfinanceonline.pa.gov/Pages/CFReportSearch.aspx answered an Incapsula block on 2026-12-20); hosts: www.pa.gov. Calendar: pa-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  notes: 'Read through the fetcher host lock on 2026-12-20: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data (200) links one "Full Campaign Finance Report Export" zip a year (2000 to 2026, 2002 missing) and the read-me readme-cf-data.txt (869 bytes, the five files'' headers). 2026.zip answered HEAD 200, 24,056,029 bytes, ETag and Last-Modified (Mon, 14 Dec 2026 14:01:53 GMT, so the Department rebuilds it about weekly); its members are contrib_2026.txt (170,008,059 bytes inflated), filer_2026.txt, expense_2026.txt, debt_2026.txt and receipt_2026.txt, comma-separated with a header line; the member names carry the year. Receipts: contrib (CampaignFinanceID, the report; FilerID; EYEAR; CYCLE; Section, the schedule section; CONTRIBUTOR; OCCUPATION; ENAME, the employer; up to three dates and amounts per line). Filers and summary (second source): filer, one row per report, with FILERTYPE, OFFICE, DISTRICT, PARTY, AMMEND (the amendment flag), BEGINNING and MONETARY and INKIND (the report period''s monetary and in-kind contributions, by their names; the read-me gives no definitions, so the adapter checks them with check-sum); no unitemised line. receipt_2026.txt holds other receipts and is not read. robots.txt of www.pa.gov does not disallow the path. search_page: none opened (https://www.campaignfinanceonline.pa.gov/Pages/CFReportSearch.aspx answered an Incapsula block on 2026-12-20); hosts: www.pa.gov. Calendar: pa-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators. Expenditures: expense_<yyyy>.txt (header of expense_2024.txt read through the fetcher on 2026-12-21, in files, standing for every year); no code or payee entity field; EXPDESC only by the purpose lookup.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -36265,6 +36711,22 @@
         - BEGINNING
         - MONETARY
         - INKIND
+    - name: expense_2024.txt
+      columns:
+        - CampaignFinanceID
+        - FILERID
+        - EYEAR
+        - SubmittedDate
+        - CYCLE
+        - EXPNAME
+        - ADDRESS1
+        - ADDRESS2
+        - CITY
+        - STATE
+        - ZIPCODE
+        - EXPDATE
+        - EXPAMT
+        - EXPDESC
 
 - id: ma-ocpf-cf
   kind: dataset

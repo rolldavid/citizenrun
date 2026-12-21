@@ -100,14 +100,18 @@ describe('the filings log of the money pipeline', () => {
     expect(rssInstant('yesterday')).toBeNull();
   });
 
-  it('an F3X item of the saved feed is logged and an F3 item is not; an F99 item is not logged', async () => {
+  it('an F3X item and an F3 item of the saved feed are logged; an F99 item is not logged', async () => {
     const { filings } = parseFilingsFeed(await feed());
     const { entries, appended } = mergeFilingsLog([], filings, SEEN);
     const logged = filings.filter((filing) => isLoggedForm(filing.formType));
     expect(appended).toBe(logged.length);
     expect(entries.map((entry) => entry.fileNumber)).toContain(2_050_775);
-    // F3N of C00890921 (2050719) and F99 2050734 are not logged; F1N of C00676544 (2050769) is.
-    expect(entries.some((entry) => entry.fileNumber === 2_050_719)).toBe(false);
+    // F3N of C00890921 (2050719), a campaign committee's report, is logged for its own spending
+    // (D-942 O-O); F99 2050734 is not logged; F1N of C00676544 (2050769) is.
+    expect(entries.find((entry) => entry.fileNumber === 2_050_719)).toMatchObject({
+      committeeId: 'C00890921',
+      form: 'F3N',
+    });
     expect(entries.some((entry) => entry.fileNumber === 2_050_734)).toBe(false);
     expect(entries.find((entry) => entry.fileNumber === 2_050_769)).toMatchObject({
       committeeId: 'C00676544',
@@ -115,12 +119,19 @@ describe('the filings log of the money pipeline', () => {
       filedOn: '2026-11-30',
       seenAt: SEEN,
     });
-    expect(new Set(entries.map((entry) => entry.form.slice(0, 3)))).toEqual(
-      new Set(['F3X', 'F1A', 'F1N', 'F1M']),
-    );
+    const forms = new Set(entries.map((entry) => entry.form.slice(0, 3)));
+    for (const form of ['F3X', 'F1A', 'F1N', 'F1M', 'F3N']) {
+      expect(forms.has(form), form).toBe(true);
+    }
+    expect([...forms].every((form) => /^(F3X|F3L|F3[NAT]?|F1[NAM]?)$/.test(form))).toBe(true);
     expect(isLoggedForm('F3L')).toBe(true);
     expect(isLoggedForm('F13')).toBe(false);
-    expect(isLoggedForm('F3')).toBe(false);
+    expect(isLoggedForm('F3')).toBe(true);
+    expect(isLoggedForm('F3N')).toBe(true);
+    expect(isLoggedForm('F3A')).toBe(true);
+    expect(isLoggedForm('F3T')).toBe(true);
+    expect(isLoggedForm('F3P')).toBe(false);
+    expect(isLoggedForm('F3PS')).toBe(false);
   });
 
   it('an item whose file number is already logged keeps its first sighting', async () => {

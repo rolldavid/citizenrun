@@ -282,7 +282,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(15);
+    expect(uploads).toBe(16);
   });
 
   it('no run script interpolates an input', () => {
@@ -327,6 +327,7 @@ describe('pipeline-records workflow', () => {
       'categories',
       'state-daily',
       'state-due',
+      'own-spending',
       'dispatch',
       'hand-off',
       'notice-list',
@@ -340,6 +341,7 @@ describe('pipeline-records workflow', () => {
       '07 13 * * *',
       '17 12 * * *',
       '47 */6 * * *',
+      '27 13 * * *',
     ]);
     const command = asMap(dispatchInputs(MONEY).command, 'command input');
     expect(command.options).toEqual([

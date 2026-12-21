@@ -1,0 +1,13 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2023-reports.zip",
+  "fetchedAt": "2026-12-21T08:16:05.861Z",
+  "sha256": "d6f312f4ee54e60f833d76621b7bedff93dcd91c8d10b028849d48c4a65bfba7",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "9dcea725086406f6ad5bd1ca0771899752818a790720968cd4db8ddc77f5b968",
+  "transformations": [
+    "cut to the 4 reports of those items",
+    "redacted: replaced by fixture values: GUID, Reimbursee, Check_Number, Vendor_Name",
+    "line ends written as LF; report types, periods and totals are as filed",
+    "redacted: emptied: Start_Balance, Subtotal, End_Balance (balances the adapter never reads)"
+  ]
+}
