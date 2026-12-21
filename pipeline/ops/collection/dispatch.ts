@@ -176,3 +176,108 @@ export function dispatchFor(plan: Plan) {
   }
   return { note, finish };
 }
+
+export type StarvedRoute = {
+  readonly lane: string;
+  readonly method: string;
+  readonly field: string;
+  readonly overdue: number;
+  readonly oldest: string;
+  readonly ageDays: number;
+};
+
+export type LaneBacklog = {
+  readonly due: number;
+  readonly overdue: number;
+  readonly unitsDue: number;
+  readonly oldest: string | null;
+};
+
+export type DispatchHealth = {
+  readonly state: string;
+  readonly day: string;
+  readonly noReaderDue: number;
+  readonly noReaderOverdue: number;
+  readonly oldestMissed: string | null;
+  readonly starvedRoutes: readonly StarvedRoute[];
+  readonly byLane: Readonly<Record<string, LaneBacklog>>;
+};
+
+/**
+ * Self-improvement routing diagnostic (ENG-07): surfaces no-reader backlogs (`source-review`)
+ * and starved overdue routes (older than `staleDays`) per scope so daily runs automatically
+ * feed neglected methods and missing adapters back into the gap-closure queue.
+ */
+export function dispatchHealth(
+  dispatch: Dispatch,
+  opts: { readonly staleDays?: number } = {},
+): DispatchHealth {
+  const staleDays = opts.staleDays ?? 14;
+  const dayMs = Date.parse(`${dispatch.day}T00:00:00Z`);
+  let noReaderDue = 0;
+  let noReaderOverdue = 0;
+  let oldestMissed: string | null = null;
+  const starvedRoutes: StarvedRoute[] = [];
+  const laneMap = new Map<
+    string,
+    { due: number; overdue: number; unitsDue: number; oldest: string | null }
+  >();
+  for (const route of dispatch.routes) {
+    const laneEntry = laneMap.get(route.lane) ?? {
+      due: 0,
+      overdue: 0,
+      unitsDue: 0,
+      oldest: null,
+    };
+    laneEntry.unitsDue += route.unitsDue;
+    for (const field of route.fields) {
+      laneEntry.due += field.due;
+      laneEntry.overdue += field.overdue;
+      if (field.oldest !== null && (laneEntry.oldest === null || field.oldest < laneEntry.oldest)) {
+        laneEntry.oldest = field.oldest;
+      }
+      if (route.lane === 'source-review') {
+        noReaderDue += field.due;
+        noReaderOverdue += field.overdue;
+      }
+      if (field.overdue > 0 && field.oldest !== null) {
+        if (oldestMissed === null || field.oldest < oldestMissed) {
+          oldestMissed = field.oldest;
+        }
+        const ageDays = Math.floor((dayMs - Date.parse(`${field.oldest}T00:00:00Z`)) / 86_400_000);
+        if (ageDays >= staleDays) {
+          starvedRoutes.push({
+            lane: route.lane,
+            method: route.method,
+            field: field.field,
+            overdue: field.overdue,
+            oldest: field.oldest,
+            ageDays,
+          });
+        }
+      }
+    }
+    laneMap.set(route.lane, laneEntry);
+  }
+  starvedRoutes.sort(
+    (a, b) =>
+      b.ageDays - a.ageDays ||
+      b.overdue - a.overdue ||
+      a.method.localeCompare(b.method) ||
+      a.field.localeCompare(b.field),
+  );
+  const byLane: Record<string, LaneBacklog> = {};
+  for (const lane of [...laneMap.keys()].sort()) {
+    const entry = laneMap.get(lane);
+    if (entry) byLane[lane] = entry;
+  }
+  return {
+    state: dispatch.state,
+    day: dispatch.day,
+    noReaderDue,
+    noReaderOverdue,
+    oldestMissed,
+    starvedRoutes,
+    byLane,
+  };
+}

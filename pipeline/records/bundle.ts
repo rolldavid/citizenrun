@@ -1013,7 +1013,11 @@ export async function runRecordsBundle(
   if (!phrases.passed) {
     const copied = await copyScopeReports(ctx, version, loaded.outputs);
     ctx.log.info('records.reports_copied', { version, files: copied });
-    ctx.log.warn('records.bundle_refused', { reason: 'gates', gates: [phrases.name] });
+    ctx.log.warn('records.bundle_refused', {
+      reason: 'gates',
+      gates: [phrases.name],
+      details: { [phrases.name]: phrases.detail },
+    });
     return outcome([phrases], null);
   }
 
@@ -1101,6 +1105,7 @@ export async function runRecordsBundle(
     ctx.log.warn('records.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
+      details: Object.fromEntries(failed.map((check) => [check.name, check.detail])),
     });
     return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
   }
