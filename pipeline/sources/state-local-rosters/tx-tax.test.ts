@@ -9,7 +9,7 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   countyDay,
-  readTexasTax,
+  readTexasTaxGroups,
   taxDay,
   taxRow,
   txTaxDays,
@@ -65,9 +65,9 @@ it('rotates all seven groups without re-dating old observations or rereading blo
   const keys = Array.from({ length: 7 }, (_, i) => taxDay('2026-12-' + String(i + 20)));
   expect(new Set(keys)).toEqual(new Set(txTaxDays));
   expect(countyDay(fips)).toBe(key);
-  expect(txTaxRotation(today)).toMatchObject({ due: key, missing: true });
-  expect(txTaxRotation(today, { [key]: 'ok' }).missing).toBe(false);
-  expect(txTaxRotation(today).skip).toEqual(txTaxDays.filter((k) => k !== key));
+  expect(txTaxRotation(today)).toMatchObject({ missing: true });
+  expect(txTaxRotation(today, { [key]: 'ok' }).missing).toBe(true);
+  expect(txTaxRotation(today).skip).toEqual([]);
   for (const status of ['terms_refused', 'refused', 'ok_partly_refused'])
     expect(txTaxRotation(today, { 'tx-cpa-tax-3': status }).skip).toEqual(txTaxDays);
   const m = model();
@@ -86,6 +86,13 @@ it('rotates all seven groups without re-dating old observations or rereading blo
     },
   ]);
   expect(placeDirectoryRows({ ...next, attemptedAt: {} }).holdings).toEqual([]);
+  expect(
+    placeDirectoryRows({
+      ...next,
+      attemptedAt: { [key]: next.checkedAt },
+      rows: [{ ...m.row, read_on: next.today }],
+    }).holdings,
+  ).toHaveLength(1);
   expect(placeDirectoryRows({ ...next, today: '2027-01-03' }).holdings).toEqual([]);
   expect(retainTaxCheck('2027-01-02', m.row)).toBe(true);
   expect(retainTaxCheck('2027-01-03', m.row)).toBe(false);
@@ -155,7 +162,7 @@ it('requires a unique active, non-placeholder county assessor and matching bound
 const areas = Array.from({ length: 254 }, (_, i) =>
   i === 0 ? 'Anderson' : 'Fixture' + String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
 );
-function fixture(joint = false, wrong = false) {
+function fixture(joint = false, wrong = false, challenge = false) {
   const calls: string[] = [],
     bucket = createMemoryBucket();
   const index = areas
@@ -192,9 +199,16 @@ function fixture(joint = false, wrong = false) {
     async stream(req, consume) {
       expect(req.transientStream).toBe(true);
       calls.push(req.url);
+      if (challenge && req.url.endsWith('/anderson.php')) return { kind: 'challenge', status: 403 };
       const page = new URL(req.url).searchParams.get('page');
       const bytes = Buffer.from(
-        req.url === TX_TAX_INDEX ? index : page === null ? html : cards(Number(page)),
+        req.url === TX_TAX_INDEX
+          ? index
+          : page === null
+            ? req.url.endsWith('/fixtureab.php')
+              ? html.replace('Anderson', 'FixtureAB')
+              : html
+            : cards(Number(page)),
       );
       const r = await consume(Readable.from([bytes]), {
         status: 200,
@@ -218,19 +232,27 @@ function fixture(joint = false, wrong = false) {
 it('streams only the selected group from confirmed links and never a combined office', async () => {
   const targets = [
     { county, fips },
-    { county: 'Andrews County', fips: '48003' },
+    { county: 'FixtureAB County', fips: '48003' },
   ];
   const { ctx, calls } = fixture();
-  expect((await readTexasTax(ctx, 'tx-cpa-tax-1', targets)).kind).toBe('not_found');
+  const skip = new Set(txTaxDays.filter((k) => k !== key && k !== countyDay('48003')));
+  expect(await readTexasTaxGroups(ctx, targets, new Set(txTaxDays))).toEqual([]);
   expect(calls).toHaveLength(0);
-  expect(await readTexasTax(ctx, key, targets)).toMatchObject({
-    kind: 'ok',
-    rows: [{ officeTitle: TX_TAX_ROLE, holder: { full: name } }],
-  });
-  expect(calls).toHaveLength(8);
-  expect(calls.at(-1)).toBe(TX_TAX_INDEX + 'anderson.php');
+  expect(await readTexasTaxGroups(ctx, targets, skip)).toMatchObject([
+    { kind: 'ok', directory: key, rows: [{ officeTitle: TX_TAX_ROLE, holder: { full: name } }] },
+    {
+      kind: 'ok',
+      directory: countyDay('48003'),
+      rows: [{ directory: countyDay('48003'), readOn: today }],
+    },
+  ]);
+  expect(calls).toHaveLength(9);
+  expect(calls.slice(-2)).toEqual([TX_TAX_INDEX + 'anderson.php', TX_TAX_INDEX + 'fixtureab.php']);
   for (const f of [fixture(true), fixture(false, true)]) {
-    expect((await readTexasTax(f.ctx, key, targets)).kind).toBe('format');
+    expect(await readTexasTaxGroups(f.ctx, targets, skip)).toMatchObject([{ kind: 'format' }]);
     expect(f.calls).toHaveLength(7);
   }
+  const blocked = fixture(false, false, true);
+  expect(await readTexasTaxGroups(blocked.ctx, targets, skip)).toMatchObject([{ kind: 'refused' }]);
+  expect(blocked.calls).toHaveLength(8);
 });

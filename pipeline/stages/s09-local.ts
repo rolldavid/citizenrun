@@ -125,7 +125,7 @@ import {
 } from './local/municipal-mayors.ts';
 import { leagueDays, readIaGroups } from '../sources/state-local-rosters/ia-league.ts';
 import type { LeagueTarget } from '../sources/state-local-rosters/municipal-profiles.ts';
-import { mascDay, readMasc } from '../sources/state-local-rosters/sc-masc.ts';
+import { mascDays, readMascGroups } from '../sources/state-local-rosters/sc-masc.ts';
 import { iowaDirectories, readIowaOfficials } from '../sources/state-local-rosters/ia.ts';
 import {
   mnTownships,
@@ -157,8 +157,8 @@ import {
 import { retainTaxCheck, txTaxRotation, txTaxSeats, txTaxTargets } from './local/texas-tax.ts';
 import {
   isTxTax,
-  readTexasTax,
-  taxDay,
+  readTexasTaxGroups,
+  txTaxDays,
   type TaxTarget,
 } from '../sources/state-local-rosters/tx-tax.ts';
 import { louisianaSeats } from './local/louisiana.ts';
@@ -2936,6 +2936,26 @@ async function runRosters(
 
   // The state directories and the registers' rosters. A new reviewed owner
   // save can reopen the Missouri reader without refreshing other sources.
+  const rotation = (stored: RosterRead<StoredDirectories> | null) => {
+    const outcomes = stored?.payload.outcomes,
+      attempted = stored?.payload.attempted_at,
+      last = stored?.read_at;
+    if (state === 'IA' || state === 'SC')
+      return leagueRotation(ctx.today, outcomes, state, attempted, last);
+    if (state === 'MI') return mtaRotation(ctx.today, outcomes, attempted, last);
+    if (state === 'TX') return txTaxRotation(ctx.today, outcomes, attempted, last);
+    return { missing: false, skip: [] };
+  };
+  const profileGroups =
+    state === 'MI'
+      ? mtaDays
+      : state === 'IA'
+        ? leagueDays
+        : state === 'SC'
+          ? mascDays
+          : state === 'TX'
+            ? txTaxDays
+            : [];
   let manualAvailable = false;
   const idleWa = state === 'WA' ? waInactiveReports(input.refs) : new Set<string>();
   const directories = await refreshed(
@@ -3031,22 +3051,7 @@ async function runRosters(
           stored?.payload.outcomes[SC_DIRECTORY.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
-        ((state === 'IA' || state === 'SC') &&
-          leagueRotation(
-            ctx.today,
-            stored?.payload.outcomes,
-            state,
-            stored?.payload.attempted_at,
-            stored?.read_at,
-          ).missing) ||
-        (state === 'MI' &&
-          mtaRotation(
-            ctx.today,
-            stored?.payload.outcomes,
-            stored?.payload.attempted_at,
-            stored?.read_at,
-          ).missing) ||
-        (state === 'TX' && txTaxRotation(ctx.today, stored?.payload.outcomes).missing) ||
+        rotation(stored).missing ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
           (stored?.payload.outcomes[TX_COURTS] === undefined ||
@@ -3091,34 +3096,9 @@ async function runRosters(
           }
         }
       }
-      if (state === 'IA' || state === 'SC') {
-        for (const key of leagueRotation(
-          ctx.today,
-          stored?.payload.outcomes,
-          state,
-          stored?.payload.attempted_at,
-          stored?.read_at,
-        ).skip) {
-          skip.add(key);
-          retry.delete(key);
-        }
-      }
-      if (state === 'MI') {
-        for (const key of mtaRotation(
-          ctx.today,
-          stored?.payload.outcomes,
-          stored?.payload.attempted_at,
-          stored?.read_at,
-        ).skip) {
-          skip.add(key);
-          retry.delete(key);
-        }
-      }
-      if (state === 'TX') {
-        for (const key of txTaxRotation(ctx.today, stored?.payload.outcomes).skip) {
-          skip.add(key);
-          retry.delete(key);
-        }
+      for (const key of rotation(stored).skip) {
+        skip.add(key);
+        retry.delete(key);
       }
       const reads = await deps.directories(
         ctx,
@@ -3133,12 +3113,10 @@ async function runRosters(
       );
       // A host stop may leave some groups unread. Keep their old receipts,
       // including the original dates, without marking them attempted today.
-      if (state === 'MI' || state === 'IA') {
-        for (const key of state === 'MI' ? mtaDays : leagueDays) {
-          if (reads.some((r) => r.directory === key)) continue;
-          skip.add(key);
-          retry.delete(key);
-        }
+      for (const key of profileGroups) {
+        if (reads.some((r) => r.directory === key)) continue;
+        skip.add(key);
+        retry.delete(key);
       }
       const attemptedAt: Record<string, string> = {};
       const retriedOn: Record<string, string> = {};
@@ -3900,24 +3878,11 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       }
     }
     if (state === 'IA' && league.length) appendAll(reads, await readIaGroups(ctx, league, skip));
-    const municipal = state === 'SC' ? mascDay(ctx.today) : undefined;
-    if (municipal && !skip.has(municipal) && league.length) {
-      try {
-        reads.push(await readMasc(ctx, league));
-      } catch {
-        reads.push({ kind: 'failed', directory: municipal });
-      }
-    }
+    if (state === 'SC' && league.length) appendAll(reads, await readMascGroups(ctx, league, skip));
     if (state === 'MI' && michigan.length)
       appendAll(reads, await readMtaGroups(ctx, michigan, skip));
-    const tax = state === 'TX' ? taxDay(ctx.today) : undefined;
-    if (tax && !skip.has(tax) && taxTargets.length) {
-      try {
-        reads.push(await readTexasTax(ctx, tax, taxTargets));
-      } catch {
-        reads.push({ kind: 'failed', directory: tax });
-      }
-    }
+    if (state === 'TX' && taxTargets.length)
+      appendAll(reads, await readTexasTaxGroups(ctx, taxTargets, skip));
     if (sitesFor(state).length && units.length) {
       const rules = await loadBodiesRegisters();
       const due = siteDay(state, ctx.today);

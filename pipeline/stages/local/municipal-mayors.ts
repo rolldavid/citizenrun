@@ -21,24 +21,16 @@ export function leagueRotation(
   attempted: Readonly<Record<string, string>> = {},
   fallback?: string,
 ) {
-  if (state === 'IA')
-    return weeklyRotation(leagueDays, leagueDay(today), today, outcomes, attempted, fallback);
-  const days = mascDays;
-  const day = mascDay;
-  const held = days.some((k) =>
-    ['refused', 'terms_refused', 'ok_partly_refused'].includes(outcomes[k] ?? ''),
-  );
-  const due = held ? undefined : day(today);
-  return {
-    missing: due !== undefined && outcomes[due] === undefined,
-    skip: days.filter((k) => k !== due),
-  };
+  return state === 'IA'
+    ? weeklyRotation(leagueDays, leagueDay(today), today, outcomes, attempted, fallback)
+    : weeklyRotation(mascDays, mascDay(today), today, outcomes, attempted, fallback);
 }
 export function retainLeague(today: string, row: Pick<DirectoryHolder, 'read_on' | 'directory'>) {
   const day = isMasc(row.directory) ? mascDay : leagueDay;
   return (
     day(today) !== undefined &&
-    (isIaLeague(row.directory) ? !!leagueDay(row.read_on) : day(row.read_on) === row.directory) &&
+    isMunicipalMayor(row.directory) &&
+    day(row.read_on) !== undefined &&
     row.read_on <= today &&
     Date.parse(today) - Date.parse(row.read_on) <= 7 * 86400000
   );
@@ -170,6 +162,7 @@ export function municipalMayorSeats(
             parts[6] ?? '',
             r.read_on,
             input.today,
+            r.directory,
           )
         : leagueFact(target, r.source_url, r.name, r.read_on);
     const holder = proof?.holder;

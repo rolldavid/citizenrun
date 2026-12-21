@@ -33791,7 +33791,7 @@
 
 - id: tx-cpa-tax-0
   kind: crawl_host
-  name: 'Texas county tax notices, Thursday counties'
+  name: 'Texas county tax notices, FIPS group 0'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33808,7 +33808,7 @@
 
 - id: tx-cpa-tax-1
   kind: crawl_host
-  name: 'Texas county tax notices, Friday counties'
+  name: 'Texas county tax notices, FIPS group 1'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33825,7 +33825,7 @@
 
 - id: tx-cpa-tax-2
   kind: crawl_host
-  name: 'Texas county tax notices, Saturday counties'
+  name: 'Texas county tax notices, FIPS group 2'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33842,7 +33842,7 @@
 
 - id: tx-cpa-tax-3
   kind: crawl_host
-  name: 'Texas county tax notices, Sunday counties'
+  name: 'Texas county tax notices, FIPS group 3'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33859,7 +33859,7 @@
 
 - id: tx-cpa-tax-4
   kind: crawl_host
-  name: 'Texas county tax notices, Monday counties'
+  name: 'Texas county tax notices, FIPS group 4'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33876,7 +33876,7 @@
 
 - id: tx-cpa-tax-5
   kind: crawl_host
-  name: 'Texas county tax notices, Tuesday counties'
+  name: 'Texas county tax notices, FIPS group 5'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33893,7 +33893,7 @@
 
 - id: tx-cpa-tax-6
   kind: crawl_host
-  name: 'Texas county tax notices, Wednesday counties'
+  name: 'Texas county tax notices, FIPS group 6'
   publisher: Texas Comptroller of Public Accounts
   url: https://comptroller.texas.gov/taxes/property-tax/county-directory/
   terms_url: https://comptroller.texas.gov/about/policies/
@@ -33978,7 +33978,7 @@
 
 - id: sc-masc-0
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Thursday group'
+  name: 'South Carolina municipal profiles, index group 0'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -33995,7 +33995,7 @@
 
 - id: sc-masc-1
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Friday group'
+  name: 'South Carolina municipal profiles, index group 1'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -34012,7 +34012,7 @@
 
 - id: sc-masc-2
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Saturday group'
+  name: 'South Carolina municipal profiles, index group 2'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -34029,7 +34029,7 @@
 
 - id: sc-masc-3
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Sunday group'
+  name: 'South Carolina municipal profiles, index group 3'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -34046,7 +34046,7 @@
 
 - id: sc-masc-4
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Monday group'
+  name: 'South Carolina municipal profiles, index group 4'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -34063,7 +34063,7 @@
 
 - id: sc-masc-5
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Tuesday group'
+  name: 'South Carolina municipal profiles, index group 5'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null
@@ -34080,7 +34080,7 @@
 
 - id: sc-masc-6
   kind: crawl_host
-  name: 'South Carolina municipal profiles, Wednesday group'
+  name: 'South Carolina municipal profiles, index group 6'
   publisher: Municipal Association of South Carolina
   url: https://www.masc.sc/publications/municipal-online-directory
   terms_url: null

@@ -2,6 +2,7 @@
 // https://www.masc.sc/uptown/11-2026/its-time-cities-update-contact-information-municipal-association
 // SC Code 5-15-20 elects the mayor at large under all forms. Council
 // representation and a regular election schedule do not prove individual terms.
+import { readWeeklyGroups } from './weekly.ts';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import {
@@ -34,11 +35,14 @@ export function mascFact(
   method: string,
   day: string,
   today = day,
+  directory = mascDay(day),
 ) {
-  const directory = mascDay(day);
   const timing = schedule.exec(date);
   if (
     !directory ||
+    !isMasc(directory) ||
+    !mascDay(day) ||
+    !mascDay(today) ||
     !t.kind ||
     !/^45\d{5}$/.test(t.place) ||
     url !== root + pathFor(t) ||
@@ -75,7 +79,13 @@ export function mascFact(
   return rowCarriesContact(row) ? null : row;
 }
 
-export function mascMayor(html: string, t: LeagueTarget, url: string, day: string) {
+export function mascMayor(
+  html: string,
+  t: LeagueTarget,
+  url: string,
+  day: string,
+  directory = mascDay(day),
+) {
   const $ = load(html);
   const title = $('h1.title');
   const field = (selector: string, label: string, cls: string) => {
@@ -119,7 +129,7 @@ export function mascMayor(html: string, t: LeagueTarget, url: string, day: strin
       .children()
       .toArray()
       .every((e) => e.name === 'i' && $(e).hasClass('fa-award') && !$(e).contents().length);
-  return mascFact(t, url, safe ? words(member.text()) : '', date, method, day);
+  return mascFact(t, url, safe ? words(member.text()) : '', date, method, day, day, directory);
 }
 
 export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
@@ -166,30 +176,66 @@ export function mascLinks(html: string, targets: readonly LeagueTarget[]) {
     ),
   };
 }
-export async function readMasc(
+
+// Hold the first index in memory for the duration of this pass. Read only
+// linked pages assigned to the selected groups. Never repeat a profile URL.
+export function readMascGroups(
   ctx: RunContext,
   targets: readonly LeagueTarget[],
-): Promise<DirectoryRead> {
-  const directory = mascDay(ctx.today);
-  if (!directory) return { kind: 'not_found', directory: 'sc-masc-0', url: MASC };
-  const selected = groups[mascDays.indexOf(directory)] ?? [];
-  const format = { kind: 'format', directory, url: MASC } as const;
-  const pages = new Set<string | undefined>();
-  const profiles: { target: LeagueTarget; url: string }[] = [];
-  // The initial index links to pages 1–8 and 10. Only read page 9 when
-  // the preceding page still links to it. Follow no other query or host.
-  const indexes = new Set([0, ...selected]);
-  for (const n of indexes) {
-    const query = n ? '?page=' + String(n) : '';
-    if (n && !pages.has(query)) return format;
-    const body = await municipalPage('SC', false, ctx, directory, MASC + query);
-    if (typeof body !== 'string') return body ?? format;
-    const index = mascLinks(body, targets);
-    if (!index) return format;
-    for (const p of index.pages) pages.add(p);
-    if (selected.includes(n)) profiles.push(...index.profiles);
-  }
-  if (!profiles.length || new Set(profiles.map((p) => p.url)).size !== profiles.length)
-    return format;
-  return municipalProfiles(ctx, 'SC', directory, profiles, mascMayor, indexes.size, MASC);
+  skip: ReadonlySet<string>,
+) {
+  let first: ReturnType<typeof mascLinks> = null;
+  const used = new Set<string>();
+  return readWeeklyGroups(
+    mascDays,
+    mascDay(ctx.today),
+    25,
+    async (directory, expired): Promise<DirectoryRead> => {
+      const selected = groups[mascDays.indexOf(directory)] ?? [];
+      const format = { kind: 'format', directory, url: MASC } as const;
+      const profiles: { target: LeagueTarget; url: string }[] = [];
+      let count = 0;
+      if (!first) {
+        const html = await municipalPage('SC', false, ctx, directory, MASC);
+        if (typeof html !== 'string') return html ?? format;
+        first = mascLinks(html, targets);
+        if (!first) return format;
+        count++;
+      }
+      const pages = new Set(first.pages);
+      for (const n of selected) {
+        if (!n) {
+          profiles.push(...first.profiles);
+          continue;
+        }
+        // The initial index links to pages 1–8 and 10. Page 9 must be
+        // linked by the preceding page within its own group.
+        const query = '?page=' + String(n);
+        if (!pages.has(query)) return format;
+        const html = await municipalPage('SC', false, ctx, directory, MASC + query);
+        if (typeof html !== 'string') return html ?? format;
+        const index = mascLinks(html, targets);
+        if (!index) return format;
+        count++;
+        for (const p of index.pages) pages.add(p);
+        profiles.push(...index.profiles);
+      }
+      if (!profiles.length) return format;
+      for (const { url } of profiles) {
+        if (used.has(url)) return format;
+        used.add(url);
+      }
+      return municipalProfiles(
+        ctx,
+        'SC',
+        directory,
+        profiles,
+        (html, t, url, day) => mascMayor(html, t, url, day, directory),
+        count,
+        MASC,
+        expired,
+      );
+    },
+    skip,
+  );
 }
