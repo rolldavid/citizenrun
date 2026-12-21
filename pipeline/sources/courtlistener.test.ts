@@ -444,6 +444,80 @@ describe('placing a judge by court and seat', () => {
     ).toEqual({ unmatched: 'no_office', candidates: [] });
   });
 
+  it('requires explicit leadership on a split court and checks numbered seats independently', () => {
+    const chief: JudicialOffice = {
+      slug: 'zz-fixture-chief',
+      officeTypeId: 'state-appellate-judge',
+      title: 'Chief Justice of the Arkansas Supreme Court',
+      label: null,
+    };
+    const second: JudicialOffice = {
+      ...chief,
+      slug: 'zz-fixture-position-2',
+      title: 'Associate Justice of the Arkansas Supreme Court, Position 2',
+    };
+    const offices = [chief, second];
+    const member = judge({ state: 'AR', court: 'Arkansas Supreme Court' });
+    for (const role of [
+      'Associate Justice',
+      'Justice',
+      'Assistant Presiding Judge',
+      'Former Chief Justice',
+      null,
+    ]) {
+      expect(matchJudge({ ...member, role }, offices)).toEqual({
+        unmatched: 'seat_unknown',
+        candidates: [second.slug],
+      });
+      expect(matchJudge({ ...member, role }, [chief])).toEqual({
+        unmatched: 'seat_unknown',
+        candidates: [chief.slug],
+      });
+    }
+    expect(matchJudge({ ...member, seatLabel: 'Position 2' }, offices)).toEqual({
+      slug: second.slug,
+      seatLabel: 'Position 2',
+    });
+    const leader = { ...member, role: 'Chief Justice' };
+    expect(matchJudge(leader, offices)).toEqual({ slug: chief.slug, seatLabel: null });
+    expect(matchJudge({ ...leader, seatLabel: 'Position 2' }, offices)).toMatchObject({
+      unmatched: 'court_ambiguous',
+    });
+    const conflict = placeJudges(
+      [
+        { judge: leader, second: null },
+        { judge: { ...leader, personRef: '22' }, second: null },
+      ],
+      new Map([['AR', offices]]),
+    );
+    expect(conflict.placed).toEqual([]);
+    expect(conflict.skipped.map((s) => s.reason)).toEqual(['seat_ambiguous', 'seat_ambiguous']);
+    expect(conflict.counts).toMatchObject({ placed: 0, seat_ambiguous: 2 });
+    expect(
+      placeJudges([{ judge: leader, second: member }], new Map([['AR', offices]])).placed,
+    ).toEqual([]);
+  });
+
+  it('does not assign ordinary judges to a presiding post or change whole-court coverage', () => {
+    const presiding: JudicialOffice = {
+      slug: 'zz-fixture-presiding',
+      officeTypeId: 'state-appellate-judge',
+      title: 'Presiding Judge, Court of Criminal Appeals',
+      label: null,
+    };
+    const member = judge({ state: 'TX', court: 'Texas Court of Criminal Appeals', role: 'Judge' });
+    expect(matchJudge(member, [presiding])).toMatchObject({ unmatched: 'seat_unknown' });
+    expect(matchJudge({ ...member, role: 'Presiding Judge' }, [presiding])).toEqual({
+      slug: presiding.slug,
+      seatLabel: null,
+    });
+    const combined = { ...presiding, slug: 'zz-whole', title: 'Judge, Court of Criminal Appeals' };
+    expect(matchJudge({ ...member, role: 'Presiding Judge' }, [combined])).toEqual({
+      slug: combined.slug,
+      seatLabel: null,
+    });
+  });
+
   it('skips and lists a judge of a court split into district seats it does not name', () => {
     const offices: JudicialOffice[] = ['First', 'Second', 'Third'].map((ordinal, i) => ({
       slug: `ms-supreme-court-district-${String(i + 1)}`,
