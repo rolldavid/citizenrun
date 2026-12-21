@@ -10,6 +10,7 @@ import {
   floridaFiscalPay,
 } from './county-period.ts';
 import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
+import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -127,6 +128,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
+  [MS_JUDICIAL, { from: '2026-07-01', through: '2027-12-31' }],
   [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
   [AR_URL, AR_YEAR],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
@@ -392,6 +394,10 @@ export function cachedPayInForce(
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
   }
+  if (meta?.source_url === MS_JUDICIAL)
+    return (
+      annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
+    );
   if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
