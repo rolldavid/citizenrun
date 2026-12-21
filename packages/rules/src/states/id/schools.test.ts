@@ -280,7 +280,9 @@ describe('ID school and education rules', () => {
         ]);
       }
     }
-    expect(rules.runPlan('school-board', 'write_in', '2027-01-01')).toBeNull();
+    expect(
+      rules.runPlan('school-board', 'write_in', '2027-01-01')?.steps[5]?.note?.ruleCitation,
+    ).toBe('Idaho Code § 34-1407(1)');
     expect(rules.runPlan('school-board', 'nonpartisan', '2025-06-30')).toBeNull();
     expect(rules.runPlan('state-education-board', 'party_primary', '2025-12-31')).toBeNull();
     expect(rules.runPlan('state-house', 'party_primary', '2026-02-23')).toBeNull();

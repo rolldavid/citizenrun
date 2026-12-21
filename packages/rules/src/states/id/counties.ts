@@ -33,6 +33,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { countyIntentPlan } from './write-in-plan.ts';
 
 export const ID_COUNTY_COMMISSION = 'id_county_commission';
 export const ID_COUNTY_OFFICER = 'id_county_officer';
@@ -686,6 +687,11 @@ function runPlan(
   filer: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (
+    filer === 'write_in' &&
+    (ID_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)
+  )
+    return countyIntentPlan(on);
   if (
     (filer !== 'party_primary' && filer !== 'independent') ||
     !(ID_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||

@@ -29,6 +29,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { subdivisionIntentPlan } from './write-in-plan.ts';
 
 const STATE = 'ID';
 const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
@@ -510,6 +511,7 @@ function runPlanFor(
   on: IsoDate,
 ): RunPlanTemplate | null {
   if (officeTypeId === 'school-board' || officeTypeId === 'community-college-board') {
+    if (track === 'write_in') return subdivisionIntentPlan(on);
     return track === 'nonpartisan' && on >= H0278_FROM ? TRUSTEE_PLAN : null;
   }
   if (officeTypeId === 'state-education-board' && on >= PARTISAN_FROM) {

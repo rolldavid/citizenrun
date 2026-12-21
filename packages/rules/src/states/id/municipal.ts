@@ -18,6 +18,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { subdivisionIntentPlan } from './write-in-plan.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
@@ -336,7 +337,10 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
+  if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId)) return null;
+  // City write-ins follow 34-1407 by 50-410(1).
+  if (track === 'write_in') return subdivisionIntentPlan(on);
+  if (track !== 'nonpartisan') {
     return null;
   }
   return on < RUN_PLAN.validFrom ? null : RUN_PLAN;
