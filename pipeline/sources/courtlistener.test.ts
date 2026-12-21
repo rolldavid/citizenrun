@@ -410,6 +410,116 @@ describe('placing a judge by court and seat', () => {
     expect(
       courtTokens('Appellate Division of the Supreme Court of the State of New York', 'New York'),
     ).toEqual(['appellate', 'court', 'division', 'supreme']);
+    // Possessive `'s` and county names matching the state name (`New York County`) stay intact.
+    expect(courtTokens("New York Surrogate's Court, Kings County", 'New York')).toEqual([
+      'county',
+      'court',
+      'king',
+      'surrogate',
+    ]);
+    expect(courtTokens("New York Surrogate's Court, New York County", 'New York')).toEqual([
+      'county',
+      'court',
+      'new',
+      'surrogate',
+      'york',
+    ]);
+    expect(courtTokens('New York County Surrogate', 'New York')).toEqual([
+      'county',
+      'new',
+      'surrogate',
+      'york',
+    ]);
+  });
+
+  it('places New York Supreme Court county entries onto statutory Judicial Districts and matches Surrogate courts', () => {
+    const nyOffices: readonly JudicialOffice[] = [
+      {
+        slug: 'ny-supreme-court-jd-1',
+        officeTypeId: 'trial-judge',
+        title: 'Justice of the Supreme Court, First Judicial District',
+        label: null,
+        seats: 38,
+      },
+      {
+        slug: 'ny-supreme-court-jd-4',
+        officeTypeId: 'trial-judge',
+        title: 'Justice of the Supreme Court, Fourth Judicial District',
+        label: null,
+        seats: 14,
+      },
+      {
+        slug: 'ny-supreme-court-jd-8',
+        officeTypeId: 'trial-judge',
+        title: 'Justice of the Supreme Court, Eighth Judicial District',
+        label: null,
+        seats: 28,
+      },
+      {
+        slug: 'ny-kings-county-surrogate',
+        officeTypeId: 'trial-judge',
+        title: 'Kings County Surrogate',
+        label: null,
+        seats: 2,
+      },
+      {
+        slug: 'ny-new-york-county-surrogate',
+        officeTypeId: 'trial-judge',
+        title: 'New York County Surrogate',
+        label: null,
+        seats: 2,
+      },
+    ];
+    expect(
+      matchJudge(
+        judge({
+          state: 'NY',
+          officeTypeId: 'trial-judge',
+          court: 'New York Supreme Court, Erie County',
+        }),
+        nyOffices,
+      ),
+    ).toEqual({ slug: 'ny-supreme-court-jd-8', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({
+          state: 'NY',
+          officeTypeId: 'trial-judge',
+          court: 'New York Supreme Court, New York County',
+        }),
+        nyOffices,
+      ),
+    ).toEqual({ slug: 'ny-supreme-court-jd-1', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({
+          state: 'NY',
+          officeTypeId: 'trial-judge',
+          court: 'New York Supreme Court, St. Lawrence County',
+        }),
+        nyOffices,
+      ),
+    ).toEqual({ slug: 'ny-supreme-court-jd-4', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({
+          state: 'NY',
+          officeTypeId: 'trial-judge',
+          court: "New York Surrogate's Court, Kings County",
+        }),
+        nyOffices,
+      ),
+    ).toEqual({ slug: 'ny-kings-county-surrogate', seatLabel: null });
+    expect(
+      matchJudge(
+        judge({
+          state: 'NY',
+          officeTypeId: 'trial-judge',
+          court: "New York Surrogate's Court, New York County",
+        }),
+        nyOffices,
+      ),
+    ).toEqual({ slug: 'ny-new-york-county-surrogate', seatLabel: null });
   });
 
   it('places CourtListener judges of the fixture on California offices', () => {

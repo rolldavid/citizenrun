@@ -40,7 +40,7 @@ const MAIN_BODY_NAME =
   /\b(?:council|commission|board of supervisors|commissioners|aldermen|trustees|selectmen|legislature|assembly)\b/i;
 
 /** The label a record's title or member type names (PIPE-local-bodies step 3). */
-const LABEL = /^(?:.*\b)?(District|Ward|Position|Seat)\s+([0-9A-Z]{1,4})\b/;
+const LABEL = /^(?:.*\b)?(District|Ward|Position|Seat|Place)\s+([0-9A-Z]{1,4})\b/;
 
 /** A member type that names no member of the body (clerks, staff, non-voting seats). */
 const NON_MEMBER = /\b(?:clerk|staff|non-voting)\b/i;

@@ -572,3 +572,438 @@ describe('council member lists with an explicit mayor', () => {
     expect(page(body).members).toEqual([]);
   });
 });
+
+describe('td-header tables and expanded table headers', () => {
+  const url = 'https://www.fixturecity.example.gov/council';
+  const page = (html: string) => readBodyPage({ html, url, role: 'members', today: TODAY });
+
+  it('reads a table whose header row uses td cells and excludes the header row from members', () => {
+    const html = `<main><h1>City Council</h1><table>
+      <tr><td><strong>Name</strong></td><td><strong>Title</strong></td><td><strong>Council District #</strong></td><td><strong>Current Term Expires</strong></td><td><strong>Email</strong></td></tr>
+      <tr><td><a href="/council/quill">Avery Quill</a></td><td>Mayor</td><td></td><td>December 2028</td><td>aquill@fixture.example.gov</td></tr>
+      <tr><td>Blake Marrow</td><td>Councilmember</td><td>1</td><td>December 2026</td><td>bmarrow@fixture.example.gov</td></tr>
+      <tr><td>Dana Okafor-Reyes</td><td>Councilmember</td><td>2</td><td>December 2028</td><td>dokafor@fixture.example.gov</td></tr>
+    </table></main>`;
+    const read = page(html);
+    expect(read.family).toBe('table');
+    expect(read.counts['member_unreadable_name']).toBeUndefined();
+    expect(read.counts['member_not_a_member']).toBeUndefined();
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'mayor',
+        seat: null,
+        start: null,
+        end: '2028-12',
+        page: 'https://www.fixturecity.example.gov/council/quill',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 1',
+        start: null,
+        end: '2026-12',
+        page: null,
+      },
+      {
+        name: 'Dana Okafor-Reyes',
+        role: 'member',
+        seat: 'District 2',
+        start: null,
+        end: '2028-12',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads thead td headers, banner-prefixed tables, and expanded column names', () => {
+    const html = `<main><table>
+      <thead>
+        <tr><td colspan="5">Board of Supervisors</td></tr>
+        <tr><td>Supervisor Name</td><td>Title / District</td><td>First Elected</td><td>End of Term</td><td>Phone</td></tr>
+      </thead>
+      <tbody>
+        <tr><td>Avery Quill</td><td>Chair, Supervisorial District 1</td><td>11/05/2020</td><td>12/31/2028</td><td>(555) 010-1001</td></tr>
+        <tr><td>Blake Marrow</td><td>Vice Chair, District 2</td><td>11/08/2022</td><td>12/31/2026</td><td>(555) 010-1002</td></tr>
+      </tbody>
+    </table></main>`;
+    const read = page(html);
+    expect(read.family).toBe('table');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'District 1',
+        start: '2020-11-05',
+        end: '2028-12-31',
+        page: null,
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 2',
+        start: '2022-11-08',
+        end: '2026-12-31',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('supports expanded name, title, seat, start, and end header variants', () => {
+    const html = `<main><table>
+      <tr><td>Alderperson</td><td>Office Title</td><td>District Represented</td><td>Date Sworn In</td><td>Expires On</td></tr>
+      <tr><td>Avery Quill</td><td>Mayor Pro Tem</td><td>1</td><td>01/03/2023</td><td>01/05/2027</td></tr>
+      <tr><td>Blake Marrow</td><td>Alderperson</td><td>2</td><td>01/03/2023</td><td>01/05/2027</td></tr>
+    </table></main>`;
+    const read = page(html);
+    expect(read.family).toBe('table');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'District 1',
+        start: '2023-01-03',
+        end: '2027-01-05',
+        page: null,
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 2',
+        start: '2023-01-03',
+        end: '2027-01-05',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+
+    const trusteeHtml = `<main><table>
+      <tr><th>Incumbent</th><th>Board Role</th><th>Trustee Area</th><th>Term Ending</th></tr>
+      <tr><td>Dana Okafor-Reyes</td><td>Trustee</td><td>3</td><td>2028</td></tr>
+      <tr><td>Emery Vance</td><td>Trustee</td><td>4</td><td>2026</td></tr>
+    </table></main>`;
+    const trusteeRead = page(trusteeHtml);
+    expect(trusteeRead.family).toBe('table');
+    expect(summary(trusteeRead).map((m) => [m.name, m.seat, m.end])).toEqual([
+      ['Dana Okafor-Reyes', 'Area 3', '2028'],
+      ['Emery Vance', 'Area 4', '2026'],
+    ]);
+    expectQuotesClean(trusteeRead, trusteeHtml);
+
+    const representingHtml = `<main><table>
+      <tr><td>Elected Official</td><td>Representing</td><td>Term Began</td></tr>
+      <tr><td>Harper Lune</td><td>Ward 1</td><td>2024</td></tr>
+      <tr><td>Casey Thornbury</td><td>At-Large</td><td>2024</td></tr>
+    </table></main>`;
+    const repRead = page(representingHtml);
+    expect(repRead.family).toBe('table');
+    expect(summary(repRead).map((m) => [m.name, m.seat, m.start])).toEqual([
+      ['Harper Lune', 'Ward 1', '2024'],
+      ['Casey Thornbury', 'At Large', '2024'],
+    ]);
+    expectQuotesClean(repRead, representingHtml);
+
+    const selectboardHtml = `<main><table>
+      <tr><td>Selectboard</td><td>Position Held</td><td>Date Elected</td></tr>
+      <tr><td>Morgan Lindqvist</td><td>Chair</td><td>03/05/2024</td></tr>
+      <tr><td>Quinn Harrow</td><td>Selectperson</td><td>03/07/2023</td></tr>
+    </table></main>`;
+    const sbRead = page(selectboardHtml);
+    expect(sbRead.family).toBe('table');
+    expect(summary(sbRead).map((m) => [m.name, m.start])).toEqual([
+      ['Morgan Lindqvist', '2024-03-05'],
+      ['Quinn Harrow', '2023-03-07'],
+    ]);
+    expectQuotesClean(sbRead, selectboardHtml);
+  });
+
+  it.each([
+    '<table><tr><td>Name</td><td>Email</td><td>Phone</td></tr><tr><td>Avery Quill</td><td>a@fixture.example.gov</td><td>555-0101</td></tr></table>',
+    '<table><tr><td>Name</td><td>Committee Role</td></tr><tr><td>Avery Quill</td><td>Chair</td></tr></table>',
+    '<table><tr><td>Office</td><td>Monthly</td></tr><tr><td>Council Member</td><td>$600</td></tr></table>',
+    '<table><tr><td>Mayor</td><td>Avery Quill</td></tr><tr><td>District 1</td><td>Blake Marrow</td></tr></table>',
+  ])('does not falsely parse non-roster or contact-only td tables (%#)', (tableHtml) => {
+    const read = page(`<main>${tableHtml}</main>`);
+    expect(read.members).toEqual([]);
+  });
+});
+
+describe('definition-list rosters', () => {
+  const url = 'https://www.fixturecity.example.gov/council';
+  const page = (html: string) => readBodyPage({ html, url, role: 'members', today: TODAY });
+
+  it('reads dt=seat/title and dd=name with optional term and profile links', () => {
+    const html = `<main><h1>Mayor and City Council</h1><dl>
+      <dt>Mayor</dt><dd><a href="/council/mayor">Avery Quill</a><br>Term expires: December 2028</dd>
+      <dt>District 1</dt><dd>Blake Marrow</dd>
+      <dt>Council Member - Seat 3</dt><dd>Dana Okafor-Reyes<br>Term: 2024 - 2028<br>dokafor@fixture.example.gov</dd>
+      <dt>City Clerk</dt><dd>Casey Thornbury</dd>
+    </dl></main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'mayor',
+        seat: null,
+        start: null,
+        end: '2028-12',
+        page: 'https://www.fixturecity.example.gov/council/mayor',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 1',
+        start: null,
+        end: null,
+        page: null,
+      },
+      {
+        name: 'Dana Okafor-Reyes',
+        role: 'member',
+        seat: 'Seat 3',
+        start: '2024',
+        end: '2028',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads dt=name and dd=seat/title including html5 div-wrapped dl groups and skips contact dds', () => {
+    const html = `<main><h1>Board of County Commissioners</h1><dl>
+      <div>
+        <dt><a href="/d1">Avery Quill</a></dt>
+        <dd>Commissioner, District 1</dd>
+        <dd>Term: 2023 - 2027</dd>
+        <dd>aquill@fixture.example.gov</dd>
+      </div>
+      <div>
+        <dt>Blake Marrow</dt>
+        <dd>Commissioner, District 2</dd>
+        <dd>(555) 010-2002</dd>
+      </div>
+    </dl></main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'District 1',
+        start: '2023',
+        end: '2027',
+        page: 'https://www.fixturecity.example.gov/d1',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 2',
+        start: null,
+        end: null,
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it.each([
+    '<dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>Former City Council</h1><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>City Council</h1><h2>Committees</h2><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>City Council</h1><h2>2020-2024</h2><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>City Council</h1><aside><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl></aside>',
+    '<h1>City Council</h1><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 1</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>City Council</h1><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Avery Quill</dd></dl>',
+    '<h1>City Council</h1><dl><dt>District 1</dt><dd>aquill@fixture.example.gov</dd><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl>',
+    '<h1>City Council</h1><dl><dt>District 1</dt><dd>Avery Quill</dd></dl>',
+    '<h1>City Council</h1><del><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl></del>',
+  ])('rejects unsafe, unheaded, archived, duplicate, or singleton dl rosters (%#)', (body) => {
+    expect(page(`<main>${body}</main>`).members).toEqual([]);
+  });
+});
+
+describe('heading-pair and profile-card rosters', () => {
+  const url = 'https://www.fixturecity.example.gov/council';
+  const page = (html: string) => readBodyPage({ html, url, role: 'members', today: TODAY });
+
+  it('reads flat heading=seat/title + adjacent element=name pairs with terms', () => {
+    const html = `<main><h1>City Commission</h1>
+      <h2>Mayor</h2>
+      <p><a href="/commission/mayor">Avery Quill</a></p>
+      <p>Term expires December 2028</p>
+      <h2>District 1</h2>
+      <p>Blake Marrow</p>
+      <p>Term: 2024 - 2028</p>
+      <h2>Ward 3 Commissioner</h2>
+      <p>Dana Okafor-Reyes</p>
+    </main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'mayor',
+        seat: null,
+        start: null,
+        end: '2028-12',
+        page: 'https://www.fixturecity.example.gov/commission/mayor',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 1',
+        start: '2024',
+        end: '2028',
+        page: null,
+      },
+      {
+        name: 'Dana Okafor-Reyes',
+        role: 'member',
+        seat: 'Ward 3',
+        start: null,
+        end: null,
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads multi-row CMS card grids (heading=name + role/seat + term), skips staff, drops PII', () => {
+    const html = `<main><h1>City Council</h1>
+      <div class="wp-block-columns">
+        <div class="wp-block-column">
+          <div class="card-header"><h3><a href="/council/quill">Avery Quill</a></h3></div>
+          <div class="card-body">
+            <p>Mayor</p>
+            <p>Term Expires: December 2028</p>
+            <p><a href="mailto:aquill@fixture.example.gov">Email Avery Quill</a></p>
+          </div>
+        </div>
+        <div class="wp-block-column">
+          <div class="card-header"><h3><a href="/council/marrow">Blake Marrow</a></h3></div>
+          <div class="card-body">
+            <p>Council Member, District 1</p>
+            <p>aquill-office@fixture.example.gov</p>
+            <p>Term Expires: December 2026</p>
+          </div>
+        </div>
+        <div class="wp-block-column">
+          <div class="card-header"><h3>Casey Thornbury</h3></div>
+          <div class="card-body"><p>City Clerk</p></div>
+        </div>
+      </div>
+      <div class="wp-block-columns">
+        <div class="wp-block-column">
+          <div class="card-header"><h3>Dana Okafor-Reyes</h3></div>
+          <div class="card-body">
+            <p>Council Member, District 2</p>
+            <p>Term Expires: December 2028</p>
+          </div>
+        </div>
+      </div>
+      <h2>Planning Board</h2>
+      <div class="wp-block-column"><h3>Emery Vance</h3><p>Chair</p></div>
+    </main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'mayor',
+        seat: null,
+        start: null,
+        end: '2028-12',
+        page: 'https://www.fixturecity.example.gov/council/quill',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 1',
+        start: null,
+        end: null,
+        page: 'https://www.fixturecity.example.gov/council/marrow',
+      },
+      {
+        name: 'Dana Okafor-Reyes',
+        role: 'member',
+        seat: 'District 2',
+        start: null,
+        end: '2028-12',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads repeated heading-less profile cards across rows and ignores mailto links', () => {
+    const html = `<main><h1>County Legislature</h1>
+      <div class="team-grid">
+        <article class="team-member">
+          <div class="member-name"><a href="/legislators/quill">Avery Quill</a></div>
+          <div class="member-role">Legislator, District 1</div>
+          <div class="member-term">Term: 2024 - 2028</div>
+          <div class="member-contact"><a href="mailto:aquill@fixture.example.gov">Email Avery Quill</a></div>
+        </article>
+        <article class="team-member">
+          <div class="member-name"><a href="/legislators/marrow">Blake Marrow</a></div>
+          <div class="member-role">Legislator, District 2</div>
+          <div class="member-contact">(555) 010-2002</div>
+        </article>
+        <article class="team-member">
+          <div class="member-name">Harper Lune</div>
+          <div class="member-role">County Executive</div>
+        </article>
+      </div>
+    </main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(summary(read)).toEqual([
+      {
+        name: 'Avery Quill',
+        role: 'member',
+        seat: 'District 1',
+        start: '2024',
+        end: '2028',
+        page: 'https://www.fixturecity.example.gov/legislators/quill',
+      },
+      {
+        name: 'Blake Marrow',
+        role: 'member',
+        seat: 'District 2',
+        start: null,
+        end: null,
+        page: 'https://www.fixturecity.example.gov/legislators/marrow',
+      },
+      {
+        name: 'Harper Lune',
+        role: 'executive',
+        seat: null,
+        start: null,
+        end: null,
+        page: null,
+      },
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it.each([
+    '<h1>City Council</h1><h2>Member Information</h2><p>Avery Quill</p><h2>District 1 Map</h2><p>Blake Marrow</p>',
+    '<h1>City Council</h1><h2>Council Members</h2><p>Avery Quill</p><h2>Council Members</h2><p>Blake Marrow</p>',
+    '<h1>City Council</h1><h3>Avery Quill</h3><p>aquill@fixture.example.gov</p><p>Mayor</p><h3>Blake Marrow</h3><p>bmarrow@fixture.example.gov</p><p>Council Member</p>',
+    '<h1>City Council</h1><h3>Avery Quill</h3><p>Mayor</p>',
+    '<h1>City Council</h1><h2>2019-2023</h2><h3>Avery Quill</h3><p>Mayor</p><h3>Blake Marrow</h3><p>Council Member</p>',
+    '<h1>City Council</h1><h2>Candidates</h2><h3>Avery Quill</h3><p>Mayor</p><h3>Blake Marrow</h3><p>Council Member</p>',
+    '<h1>City Council</h1><footer><h3>Avery Quill</h3><p>Mayor</p><h3>Blake Marrow</h3><p>Council Member</p></footer>',
+    '<h1>City Council</h1><h3>Avery Quill</h3><p>District 1</p><h3>Blake Marrow</h3><p>District 1</p>',
+    '<h1>City Council</h1><div class="card"><p>Avery Quill</p><p>aquill@fixture.example.gov</p><p>Mayor</p></div><div class="card"><p>Blake Marrow</p><p>bmarrow@fixture.example.gov</p><p>Council Member</p></div>',
+    '<h1>Public Works</h1><h3>Avery Quill</h3><p>Director</p><h3>Blake Marrow</h3><p>Member</p>',
+  ])(
+    'rejects unsafe, contact-interrupted, non-title, or out-of-scope heading/card layouts (%#)',
+    (body) => {
+      expect(page(`<main>${body}</main>`).members).toEqual([]);
+    },
+  );
+});

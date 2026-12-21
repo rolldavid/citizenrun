@@ -89,9 +89,8 @@ function keys({ state, type, field, unit, district, office, seats }: Scope, meth
   ] as const;
 }
 
-// Deduplicate and aggregate once per plan. Each query looks up a fixed number of
-// cumulative counts per allowed method, regardless of the number of receipts.
-export function learner(history: readonly Outcome[]) {
+// Deduplicate and quarantine conflicting receipts once per batch.
+function deduplicate(history: readonly Outcome[]): Outcome[] {
   const receipts = new Map<string, Outcome | null>();
   for (const row of history) {
     if (!row.edition.trim() || !row.unit.trim() || (row.district !== null && !row.district.trim()))
@@ -113,11 +112,20 @@ export function learner(history: readonly Outcome[]) {
     if (!valid(row) || (previous && !same(previous, row))) receipts.set(key, null);
     else receipts.set(key, row);
   }
-  const pools = new Map<string, Totals>();
+  const out: Outcome[] = [];
   // Sort for repeatable floating-point cost sums.
   for (const key of [...receipts.keys()].sort()) {
     const row = receipts.get(key);
-    if (!row) continue;
+    if (row) out.push(row);
+  }
+  return out;
+}
+
+// Deduplicate and aggregate once per plan. Each query looks up a fixed number of
+// cumulative counts per allowed method, regardless of the number of receipts.
+export function learner(history: readonly Outcome[]) {
+  const pools = new Map<string, Totals>();
+  for (const row of deduplicate(history)) {
     for (const id of keys(row, row.method)) {
       if (id === null) continue;
       const pool = pools.get(id) ?? { ...zero };
@@ -162,4 +170,133 @@ export function learn(
   methods: readonly string[],
 ): string[] {
   return learner(history)(query, methods);
+}
+
+export type MethodYieldSummary = {
+  readonly method: string;
+  readonly attempted: number;
+  readonly verified: number;
+  readonly zeroYield: number;
+  readonly rejected: number;
+  readonly totalCost: number;
+  /** Verified outcomes per unit of measured cost, or null when totalCost is 0. */
+  readonly yieldPerCost: number | null;
+};
+
+export type ZeroYieldHotspot = {
+  readonly state: string;
+  readonly method: string;
+  readonly attempted: number;
+  readonly verified: number;
+  readonly zeroYield: number;
+  readonly rejected: number;
+  readonly totalCost: number;
+  /** Share of attempts in this (state, method) cohort that yielded zero verified placements. */
+  readonly zeroYieldRate: number;
+};
+
+export type YieldDiagnostics = {
+  readonly byMethod: readonly MethodYieldSummary[];
+  readonly topZeroYieldHotspots: readonly ZeroYieldHotspot[];
+};
+
+function roundMetric(value: number): number {
+  return Math.round(value * 10_000) / 10_000;
+}
+
+/**
+ * Privacy-safe per-method yield efficiency and top zero-yield `(state, method)` repair targets
+ * (ENG-08 / D-116). Contains only aggregate counts, state codes, and method names.
+ */
+export function yieldDiagnostics(
+  history: readonly Outcome[],
+  opts: { readonly topHotspots?: number } = {},
+): YieldDiagnostics {
+  const topHotspots = Math.max(0, Math.floor(opts.topHotspots ?? 10));
+  const methodTotals = new Map<
+    string,
+    { attempted: number; verified: number; zeroYield: number; rejected: number; totalCost: number }
+  >();
+  const hotspotTotals = new Map<
+    string,
+    {
+      state: string;
+      method: string;
+      attempted: number;
+      verified: number;
+      zeroYield: number;
+      rejected: number;
+      totalCost: number;
+    }
+  >();
+
+  for (const row of deduplicate(history)) {
+    const zeroYield = row.attempted - row.verified - row.rejected;
+    const m = methodTotals.get(row.method) ?? {
+      attempted: 0,
+      verified: 0,
+      zeroYield: 0,
+      rejected: 0,
+      totalCost: 0,
+    };
+    m.attempted += row.attempted;
+    m.verified += row.verified;
+    m.zeroYield += zeroYield;
+    m.rejected += row.rejected;
+    m.totalCost += row.cost;
+    methodTotals.set(row.method, m);
+
+    const hKey = `${row.state}|${row.method}`;
+    const h = hotspotTotals.get(hKey) ?? {
+      state: row.state,
+      method: row.method,
+      attempted: 0,
+      verified: 0,
+      zeroYield: 0,
+      rejected: 0,
+      totalCost: 0,
+    };
+    h.attempted += row.attempted;
+    h.verified += row.verified;
+    h.zeroYield += zeroYield;
+    h.rejected += row.rejected;
+    h.totalCost += row.cost;
+    hotspotTotals.set(hKey, h);
+  }
+
+  const byMethod: MethodYieldSummary[] = [...methodTotals.entries()]
+    .map(([method, totals]) => ({
+      method,
+      attempted: totals.attempted,
+      verified: totals.verified,
+      zeroYield: totals.zeroYield,
+      rejected: totals.rejected,
+      totalCost: roundMetric(totals.totalCost),
+      yieldPerCost: totals.totalCost > 0 ? roundMetric(totals.verified / totals.totalCost) : null,
+    }))
+    .sort((a, b) => b.attempted - a.attempted || a.method.localeCompare(b.method));
+
+  const topZeroYieldHotspots: ZeroYieldHotspot[] = [...hotspotTotals.values()]
+    .filter((h) => h.zeroYield > 0)
+    .map((h) => ({
+      state: h.state,
+      method: h.method,
+      attempted: h.attempted,
+      verified: h.verified,
+      zeroYield: h.zeroYield,
+      rejected: h.rejected,
+      totalCost: roundMetric(h.totalCost),
+      zeroYieldRate: h.attempted > 0 ? roundMetric(h.zeroYield / h.attempted) : 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.zeroYield - a.zeroYield ||
+        b.totalCost - a.totalCost ||
+        b.zeroYieldRate - a.zeroYieldRate ||
+        a.state.localeCompare(b.state) ||
+        a.method.localeCompare(b.method),
+    )
+    .slice(0, topHotspots);
+
+  return { byMethod, topZeroYieldHotspots };
 }

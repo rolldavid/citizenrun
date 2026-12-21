@@ -281,3 +281,386 @@ export function dispatchHealth(
     byLane,
   };
 }
+
+export type DispatchScope = 'federal' | 'state' | 'local' | 'party';
+
+export type DispatchDemand = {
+  readonly state: string;
+  readonly lane: string;
+  readonly method: string;
+  readonly field: string;
+  readonly scope?: DispatchScope;
+  readonly due: number;
+  readonly overdue: number;
+  readonly unitsDue: number;
+  readonly oldest: string;
+  readonly loss?: number;
+};
+
+export type AllocatedRoute = DispatchDemand & {
+  readonly allocated: number;
+  readonly reason: 'starved-oldest' | 'underserved-lane' | 'priority-backlog';
+  readonly ageDays: number;
+};
+
+export type BudgetedDispatch = {
+  readonly day: string;
+  readonly budget: number;
+  readonly allocatedTotal: number;
+  readonly reservedUsed: number;
+  readonly items: readonly AllocatedRoute[];
+  readonly deferred: readonly DispatchDemand[];
+  readonly byLane: Readonly<Record<string, number>>;
+};
+
+export type DispatchBudgetOptions = {
+  readonly day: string;
+  readonly budget: number;
+  /** Minimum overdue age in days before a route qualifies for starvation protection (default 14). */
+  readonly staleDays?: number;
+  /** Fraction of budget reserved for oldest-missed & protected scopes (default 0.3). */
+  readonly reserveShare?: number;
+  /** Maximum fraction of budget a single lane may consume while other lanes wait (default 0.7). */
+  readonly maxSharePerLane?: number;
+  /** Underserved lanes guaranteed a slice when overdue/due (default: pipeline-local). */
+  readonly protectedLanes?: ReadonlySet<string>;
+  /** Lanes temporarily blocked by rate/terms/refusal controls. */
+  readonly blockedLanes?: ReadonlySet<string>;
+  /** Methods temporarily blocked by rate/terms/refusal controls. */
+  readonly blockedMethods?: ReadonlySet<string>;
+};
+
+const DEFAULT_PROTECTED_LANES: ReadonlySet<string> = new Set(['pipeline-local']);
+const REASON_ORDER: Readonly<Record<AllocatedRoute['reason'], number>> = {
+  'starved-oldest': 0,
+  'underserved-lane': 1,
+  'priority-backlog': 2,
+};
+
+function isDispatchArray(value: Dispatch | readonly Dispatch[]): value is readonly Dispatch[] {
+  return Array.isArray(value);
+}
+
+/**
+ * Extract actionable, coalesced route demands from one or more published state dispatches.
+ * Excludes `source-review` (no automated reader) and zero-due fields.
+ */
+export function dispatchDemands(
+  dispatches: Dispatch | readonly Dispatch[],
+  opts: {
+    readonly scopeFor?: (route: {
+      readonly state: string;
+      readonly lane: string;
+      readonly method: string;
+      readonly field: string;
+    }) => DispatchScope | undefined;
+  } = {},
+): DispatchDemand[] {
+  const list: readonly Dispatch[] = isDispatchArray(dispatches) ? dispatches : [dispatches];
+  const coalesced = new Map<
+    string,
+    {
+      state: string;
+      lane: string;
+      method: string;
+      field: string;
+      scope?: DispatchScope;
+      due: number;
+      overdue: number;
+      unitsDue: number;
+      oldest: string;
+      loss: number;
+    }
+  >();
+  for (const d of list) {
+    for (const route of d.routes) {
+      if (route.lane === 'source-review' || route.unitsDue <= 0) continue;
+      for (const field of route.fields) {
+        if (field.due <= 0 || field.oldest === null) continue;
+        const scope = opts.scopeFor?.({
+          state: d.state,
+          lane: route.lane,
+          method: route.method,
+          field: field.field,
+        });
+        const key = `${d.state}|${route.lane}|${route.method}|${field.field}|${scope ?? ''}`;
+        const existing = coalesced.get(key);
+        if (!existing) {
+          coalesced.set(key, {
+            state: d.state,
+            lane: route.lane,
+            method: route.method,
+            field: field.field,
+            ...(scope !== undefined ? { scope } : {}),
+            due: field.due,
+            overdue: field.overdue,
+            unitsDue: Math.min(route.unitsDue, field.due),
+            oldest: field.oldest,
+            loss: field.lost,
+          });
+        } else {
+          existing.due += field.due;
+          existing.overdue += field.overdue;
+          existing.unitsDue += Math.min(route.unitsDue, field.due);
+          if (field.oldest < existing.oldest) existing.oldest = field.oldest;
+          existing.loss += field.lost;
+        }
+      }
+    }
+  }
+  return [...coalesced.values()];
+}
+
+function demandKey(d: DispatchDemand): string {
+  return `${d.state}|${d.lane}|${d.method}|${d.field}|${d.scope ?? ''}`;
+}
+
+function compareLexical(a: DispatchDemand, b: DispatchDemand): number {
+  return (
+    a.state.localeCompare(b.state) ||
+    a.lane.localeCompare(b.lane) ||
+    a.method.localeCompare(b.method) ||
+    a.field.localeCompare(b.field) ||
+    (a.scope ?? '').localeCompare(b.scope ?? '')
+  );
+}
+
+/**
+ * Starvation-proof budget allocator (ENG-07):
+ * 1. Coalesces duplicate demands and enforces rate/terms/refusal/no-reader exclusions.
+ * 2. Reserves a guaranteed slice for the oldest missed checks (`oldestMissed`) and
+ *    protected underserved scopes (especially `pipeline-local` and `party` scopes).
+ * 3. Guarantees every waiting lane/protected scope at least a minimal slice before
+ *    high-volume lanes fill the remaining backlog under a fair-share lane cap.
+ * 4. Remains work-conserving when only one lane has remaining demand, and 100% deterministic.
+ */
+export function allocateDispatchBudget(
+  demands: readonly DispatchDemand[],
+  opts: DispatchBudgetOptions,
+): BudgetedDispatch {
+  const budget = Math.max(0, Math.floor(opts.budget));
+  const staleDays = opts.staleDays ?? 14;
+  const reserveShare = Math.min(1, Math.max(0, opts.reserveShare ?? 0.3));
+  const maxSharePerLane = Math.min(1, Math.max(0.1, opts.maxSharePerLane ?? 0.7));
+  const protectedLanes = opts.protectedLanes ?? DEFAULT_PROTECTED_LANES;
+  const dayMs = Date.parse(`${opts.day}T00:00:00Z`);
+
+  type Entry = {
+    demand: DispatchDemand;
+    remaining: number;
+    allocated: number;
+    reason: AllocatedRoute['reason'] | null;
+    ageDays: number;
+    isProtected: boolean;
+    isStarved: boolean;
+  };
+
+  // Coalesce duplicate route demands and enforce no-reader/refusal/terms exclusions.
+  const merged = new Map<
+    string,
+    {
+      state: string;
+      lane: string;
+      method: string;
+      field: string;
+      scope?: DispatchScope;
+      due: number;
+      overdue: number;
+      unitsDue: number;
+      oldest: string;
+      loss: number;
+    }
+  >();
+  for (const d of demands) {
+    if (
+      d.lane === 'source-review' ||
+      opts.blockedLanes?.has(d.lane) ||
+      opts.blockedMethods?.has(d.method) ||
+      d.due <= 0 ||
+      d.unitsDue <= 0
+    ) {
+      continue;
+    }
+    const key = demandKey(d);
+    const existing = merged.get(key);
+    if (!existing) {
+      merged.set(key, {
+        state: d.state,
+        lane: d.lane,
+        method: d.method,
+        field: d.field,
+        ...(d.scope !== undefined ? { scope: d.scope } : {}),
+        due: d.due,
+        overdue: d.overdue,
+        unitsDue: d.unitsDue,
+        oldest: d.oldest,
+        loss: d.loss ?? 0,
+      });
+    } else {
+      existing.due += d.due;
+      existing.overdue += d.overdue;
+      existing.unitsDue += d.unitsDue;
+      if (d.oldest < existing.oldest) existing.oldest = d.oldest;
+      existing.loss += d.loss ?? 0;
+    }
+  }
+
+  const entries: Entry[] = [...merged.values()].map((d) => {
+    const ageDays = Math.max(
+      0,
+      Math.floor((dayMs - Date.parse(`${d.oldest}T00:00:00Z`)) / 86_400_000),
+    );
+    const isProtected = d.scope === 'party' || d.scope === 'local' || protectedLanes.has(d.lane);
+    const isStarved = d.overdue > 0 && ageDays >= staleDays;
+    return {
+      demand: d,
+      remaining: d.unitsDue,
+      allocated: 0,
+      reason: null,
+      ageDays,
+      isProtected,
+      isStarved,
+    };
+  });
+
+  const laneAllocated = new Map<string, number>();
+  let remainingBudget = budget;
+  let reservedUsed = 0;
+
+  const grant = (entry: Entry, countToGive: number, reason: AllocatedRoute['reason']): number => {
+    const actual = Math.min(countToGive, entry.remaining, remainingBudget);
+    if (actual <= 0) return 0;
+    entry.remaining -= actual;
+    entry.allocated += actual;
+    if (entry.reason === null || REASON_ORDER[reason] < REASON_ORDER[entry.reason]) {
+      entry.reason = reason;
+    }
+    remainingBudget -= actual;
+    laneAllocated.set(entry.demand.lane, (laneAllocated.get(entry.demand.lane) ?? 0) + actual);
+    return actual;
+  };
+
+  const sortOldestProtected = (a: Entry, b: Entry) =>
+    a.demand.oldest.localeCompare(b.demand.oldest) ||
+    Number(b.isProtected) - Number(a.isProtected) ||
+    (b.demand.loss ?? 0) - (a.demand.loss ?? 0) ||
+    b.demand.overdue - a.demand.overdue ||
+    compareLexical(a.demand, b.demand);
+
+  // Pass 1: Reserved starvation-protection slice for oldest-missed & overdue protected scopes.
+  const pass1 = entries
+    .filter((e) => e.isStarved || (e.demand.overdue > 0 && e.isProtected))
+    .sort(sortOldestProtected);
+  if (remainingBudget > 0 && pass1.length > 0) {
+    let reserve = Math.min(remainingBudget, Math.max(1, Math.ceil(budget * reserveShare)));
+    // Round-robin 1 unit per eligible route first so no single route monopolizes the reserve.
+    let progressed = true;
+    while (reserve > 0 && progressed) {
+      progressed = false;
+      for (const entry of pass1) {
+        if (reserve <= 0) break;
+        if (entry.remaining <= 0) continue;
+        const gave = grant(entry, 1, entry.isStarved ? 'starved-oldest' : 'underserved-lane');
+        if (gave > 0) {
+          reserve -= gave;
+          reservedUsed += gave;
+          progressed = true;
+        }
+      }
+    }
+  }
+
+  // Pass 2: Underserved lane & protected-scope floor (at least 1 unit per waiting lane/protected scope).
+  if (remainingBudget > 0) {
+    const unserved = entries
+      .filter(
+        (e) =>
+          e.remaining > 0 &&
+          ((laneAllocated.get(e.demand.lane) ?? 0) === 0 || (e.isProtected && e.allocated === 0)),
+      )
+      .sort(sortOldestProtected);
+    const touchedLanes = new Set<string>();
+    for (const entry of unserved) {
+      if (remainingBudget <= 0) break;
+      const laneZero = (laneAllocated.get(entry.demand.lane) ?? 0) === 0;
+      if (!laneZero && !(entry.isProtected && entry.allocated === 0)) continue;
+      if (laneZero && touchedLanes.has(entry.demand.lane) && !entry.isProtected) continue;
+      const gave = grant(entry, 1, 'underserved-lane');
+      if (gave > 0) touchedLanes.add(entry.demand.lane);
+    }
+  }
+
+  // Pass 3: General priority backlog with fair-share lane cap, then work-conserving fill.
+  const sortBacklog = (a: Entry, b: Entry) =>
+    (b.demand.loss ?? 0) - (a.demand.loss ?? 0) ||
+    a.demand.oldest.localeCompare(b.demand.oldest) ||
+    b.demand.overdue - a.demand.overdue ||
+    b.demand.due - a.demand.due ||
+    compareLexical(a.demand, b.demand);
+
+  if (remainingBudget > 0) {
+    const activeLanes = new Set(entries.filter((e) => e.remaining > 0).map((e) => e.demand.lane));
+    const laneCap =
+      activeLanes.size > 1 && budget >= 2
+        ? Math.max(1, Math.floor(budget * maxSharePerLane))
+        : budget;
+    const backlog = entries.filter((e) => e.remaining > 0).sort(sortBacklog);
+    for (const entry of backlog) {
+      if (remainingBudget <= 0) break;
+      const used = laneAllocated.get(entry.demand.lane) ?? 0;
+      const room = Math.max(0, laneCap - used);
+      if (room <= 0) continue;
+      grant(entry, room, 'priority-backlog');
+    }
+    // Work-conserving spill: never leave unused budget if eligible demand remains.
+    if (remainingBudget > 0) {
+      for (const entry of backlog) {
+        if (remainingBudget <= 0) break;
+        if (entry.remaining <= 0) continue;
+        grant(entry, entry.remaining, 'priority-backlog');
+      }
+    }
+  }
+
+  const items: AllocatedRoute[] = entries
+    .filter((e) => e.allocated > 0 && e.reason !== null)
+    .sort(
+      (a, b) =>
+        REASON_ORDER[a.reason ?? 'priority-backlog'] -
+          REASON_ORDER[b.reason ?? 'priority-backlog'] ||
+        a.demand.oldest.localeCompare(b.demand.oldest) ||
+        compareLexical(a.demand, b.demand),
+    )
+    .map((e) => ({
+      ...e.demand,
+      allocated: e.allocated,
+      reason: e.reason ?? 'priority-backlog',
+      ageDays: e.ageDays,
+    }));
+
+  const deferred: DispatchDemand[] = entries
+    .filter((e) => e.remaining > 0)
+    .sort(sortOldestProtected)
+    .map((e) => ({
+      ...e.demand,
+      unitsDue: e.remaining,
+      due: Math.max(0, e.demand.due - e.allocated),
+      overdue: Math.max(0, e.demand.overdue - e.allocated),
+    }));
+
+  const byLane: Record<string, number> = {};
+  for (const lane of [...laneAllocated.keys()].sort()) {
+    const n = laneAllocated.get(lane);
+    if (n !== undefined && n > 0) byLane[lane] = n;
+  }
+
+  return {
+    day: opts.day,
+    budget,
+    allocatedTotal: budget - remainingBudget,
+    reservedUsed,
+    items,
+    deferred,
+    byLane,
+  };
+}
