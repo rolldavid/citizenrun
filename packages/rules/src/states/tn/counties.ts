@@ -35,6 +35,7 @@ const CODE_2026 =
   'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
 const CODE_2025 =
   'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf';
+const HB1933_2018 = 'https://www.capitol.tn.gov/Bills/110/Bill/HB1933.pdf';
 const CONSTITUTION =
   'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf';
 const SB0599_2011 = 'https://www.capitol.tn.gov/Bills/107/Bill/SB0599.pdf';
@@ -203,7 +204,7 @@ function track(fields: TrackFields): TrackOut {
     ...fields,
     opensOn: null,
     closesTime: computed('12:00', fields.closesOn.citation),
-    petitionOpens: null,
+    petitionOpens: computed(daysBefore(fields.closesOn.value, 60), PETITION_ISSUE),
     // § 2-5-101(a)(1) ties original and duplicate petitions to the qualifying
     // deadline. Keep the county primary call and holiday adjustment intact.
     petitionDue:
@@ -213,7 +214,7 @@ function track(fields: TrackFields): TrackOut {
     fee: computed({ kind: 'none' } as const, NO_FEE),
     signatures: computed({ kind: 'fixed', count: 25 } as const, SIGNATURES),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the county election commission', WHERE_COUNTY),
     withdrawalDeadline: computed(addDays(fields.closesOn.value, 7), WITHDRAWAL),
   };
 }
@@ -233,11 +234,11 @@ function writeInTrack(electionDate: IsoDate): TrackOut {
     closesTime: computed('12:00', WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed({ kind: 'none' } as const, NO_FEE),
+    signatures: computed({ kind: 'none' } as const, WRITE_IN_NOTICE),
     alternatives: [],
-    whereToFile: null,
-    withdrawalDeadline: null,
+    whereToFile: computed('the county election commission', WRITE_IN_NOTICE),
+    withdrawalDeadline: computed(daysBefore(electionDate, 5), WRITE_IN_NOTICE),
   };
 }
 
@@ -287,6 +288,21 @@ const PETITION_WITH_QUALIFYING = cite(
   'Tenn. Code Ann. 2-5-101(a)(1)',
   CODE_2026,
   'Candidates shall qualify by filing all nominating petitions, including any duplicate nominating petitions, by the deadlines set out in the schedule in this section.',
+);
+const PETITION_ISSUE = cite(
+  'Tenn. Code Ann. 2-5-102(b)(5)',
+  HB1933_2018,
+  "Nominating petitions must not be issued by any administrator, deputy, county election commissioner, or employee of the coordinator's office more than sixty (60) days before the qualifying deadline for the office for which the petition is issued",
+);
+const WHERE_COUNTY = cite(
+  'Tenn. Code Ann. 2-5-104(a)',
+  CODE_2026,
+  "Each independent or primary candidate, other than those filing under § 2-5-103, and those filing under subsection (b) or subsection (c), shall file the candidate's original nominating petition with the chair or the administrator of elections of the county election commission in the county in which the candidate is a resident and shall file certified duplicates of the nominating petition with the chairs or administrators of the county election commissions in all counties wholly or partially within the area served by the office which the candidate seeks.",
+);
+const WRITE_IN_NOTICE = cite(
+  'Tenn. Code Ann. 2-7-133(i)(1)',
+  CODE_2026,
+  "The notice shall be on a form prescribed by the coordinator of elections and shall not require signatures of any person other than the write-in candidate requesting ballots be counted. Upon timely receiving the notice required by this subsection, the county election commission shall promptly inform the state coordinator of elections, the registry of election finance, as well as all other candidates participating in the affected election. A write-in candidate may withdraw the notice by filing a letter of withdrawal in the same manner as the original notice was filed no later than the fifth day before the election.",
 );
 const OFFICE_HOURS = cite(
   'Tenn. Code Ann. 2-5-101(d)',

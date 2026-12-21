@@ -5,7 +5,7 @@
 // qualifying deadline, which 2024 Pub. Ch. 822 moved from the first Thursday in April to the second
 // Tuesday in March from 6 November 2024.
 import type { StateRulesPart } from '../../compose.ts';
-import { THURSDAY, TUESDAY, addDays, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
+import { THURSDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -145,6 +145,20 @@ const WHERE_TO_FILE = cite(
   MONTGOMERY_GUIDELINES,
   'State Executive Committee candidates must file their original petition in the County Election Commission Office where they reside. They must also file a certified copy of the original petition in the other County Election Offices',
 );
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
+const HB1933_2018 = 'https://www.capitol.tn.gov/Bills/110/Bill/HB1933.pdf';
+const PETITION_ISSUE = cite(
+  'Tenn. Code Ann. 2-5-102(b)(5)',
+  HB1933_2018,
+  "Nominating petitions must not be issued by any administrator, deputy, county election commissioner, or employee of the coordinator's office more than sixty (60) days before the qualifying deadline for the office for which the petition is issued",
+);
+const PETITION_WITH_QUALIFYING = cite(
+  'Tenn. Code Ann. 2-5-101(a)(1)',
+  CODE_2026,
+  'Candidates shall qualify by filing all nominating petitions, including any duplicate nominating petitions, by the deadlines set out in the schedule in this section.',
+);
+const PETITION_ISSUE_DAYS = 60;
 
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
@@ -203,10 +217,8 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       opensOn: null,
       closesOn: computed(closesOn, deadline.date),
       closesTime: computed('12:00', deadline.noon),
-      // The first day petitions are issued is stated on the calendars but by no rule read.
-      petitionOpens: null,
-      // The petition is filed with the qualifying papers: closesOn is its deadline.
-      petitionDue: null,
+      petitionOpens: computed(daysBefore(closesOn, PETITION_ISSUE_DAYS), PETITION_ISSUE),
+      petitionDue: computed(closesOn, PETITION_WITH_QUALIFYING),
       fee: computed({ kind: 'none' }, NO_FEE),
       signatures: computed({ kind: 'fixed', count: 25 }, SIGNATURES),
       alternatives: [],

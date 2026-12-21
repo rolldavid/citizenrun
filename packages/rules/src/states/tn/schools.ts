@@ -158,6 +158,20 @@ const NO_FEE = cite(
   'The State of Tennessee does not use filing fees.',
   FROM,
 );
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
+const PETITION_WITH_QUALIFYING = cite(
+  'Tenn. Code Ann. 2-5-101(a)(1)',
+  CODE_2026,
+  'Candidates shall qualify by filing all nominating petitions, including any duplicate nominating petitions, by the deadlines set out in the schedule in this section.',
+  FROM,
+);
+const WHERE_COUNTY = cite(
+  'Tenn. Code Ann. 2-5-104(a)',
+  CODE_2026,
+  "Each independent or primary candidate, other than those filing under § 2-5-103, and those filing under subsection (b) or subsection (c), shall file the candidate's original nominating petition with the chair or the administrator of elections of the county election commission in the county in which the candidate is a resident and shall file certified duplicates of the nominating petition with the chairs or administrators of the county election commissions in all counties wholly or partially within the area served by the office which the candidate seeks.",
+  FROM,
+);
 
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
@@ -223,12 +237,12 @@ function nonpartisanTracks(contest: ContestRef, holidays: StateHolidays): readon
       opensOn: computed(opensOn, PETITION_ISSUE),
       closesOn: computed(closesOn, qualifying.citation),
       closesTime: computed('12:00', qualifying.citation),
-      petitionOpens: null,
-      petitionDue: null,
+      petitionOpens: computed(opensOn, PETITION_ISSUE),
+      petitionDue: computed(closesOn, PETITION_WITH_QUALIFYING),
       fee: computed({ kind: 'none' }, NO_FEE),
       signatures: computed({ kind: 'fixed', count: SIGNATURE_COUNT }, SIGNATURES),
       alternatives: [],
-      whereToFile: null,
+      whereToFile: computed('the county election commission', WHERE_COUNTY),
       withdrawalDeadline: computed(addDays(closesOn, WITHDRAWAL_DAYS), WITHDRAWAL),
     },
   ];

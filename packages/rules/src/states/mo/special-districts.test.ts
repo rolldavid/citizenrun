@@ -168,12 +168,15 @@ describe('MO special-district rules', () => {
     expect(track2026?.opensOn?.value).toBe('2025-12-09');
     expect(track2026?.closesOn.value).toBe('2025-12-30');
     expect(track2026?.closesTime?.value).toBe('17:00');
+    expect(track2026?.withdrawalDeadline?.value).toBe('2026-02-10');
+    expect(track2026?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.127.6');
     expect(track2026?.closesOn.citation.quote).toContain('the fourteenth Tuesday prior');
     // 2027 (the 2026 text): the sixteenth Tuesday before 6 April 2027 is 15 December 2026 and
     // the thirteenth is 5 January 2027.
     const [track2027] = rules.filingTracks({ office: WATER, contest: april('2027-04-06') });
     expect(track2027?.opensOn?.value).toBe('2026-12-15');
     expect(track2027?.closesOn.value).toBe('2027-01-05');
+    expect(track2027?.withdrawalDeadline?.value).toBe('2027-02-09');
     expect(track2027?.closesOn.citation.quote).toContain('the thirteenth Tuesday prior');
     expect(track2027?.closesTime?.value).toBe('17:00');
   });

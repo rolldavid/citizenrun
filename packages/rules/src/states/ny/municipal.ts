@@ -513,10 +513,47 @@ const INDEPENDENT_SIGNING = cite(
   ELN_6_138,
   '4. A signature made earlier than six weeks prior to the last day to file independent petitions shall not be counted.',
 );
+const DESIGNATING_DECLINE = cite(
+  'N.Y. Election Law § 6-158(2)',
+  ELN_6_158,
+  '2. A certificate of acceptance or declination of a designation shall be filed not later than the fourth day after the last day to file such designation.',
+);
+const INDEPENDENT_DECLINE = cite(
+  'N.Y. Election Law § 6-158(11)',
+  ELN_6_158,
+  '11. A certificate of acceptance or declination of an independent nomination for an office to be filled at the time of a general election shall be filed not later than the third day after the twenty-third Tuesday preceding such election',
+);
 const LAST_DAY_ROLL = cite(
   'N.Y. Election Law § 1-106(1)',
   ELN_1_106,
   'If the last day for filing shall fall on a Saturday, Sunday or legal holiday, the next business day shall become the last day for filing.',
+);
+
+const ELN_6_136 = 'https://legislation.nysenate.gov/pdf/laws/ELN6-136/';
+const ELN_6_142 = 'https://legislation.nysenate.gov/pdf/laws/ELN6-142/';
+const DESIGNATING_SIGNERS_OPENING =
+  '2. All other petitions must be signed by not less than five per centum, as determined by the preceding enrollment, of the then enrolled voters of the party residing within the political unit in which the office or position is to be voted for (excluding voters in inactive status), provided, however, that for the following public offices the number of signatures need not exceed the following limits:';
+const DESIGNATING_LARGE_CITY = cite(
+  'N.Y. Election Law § 6-136(2)(d)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (d) For any office to be filled by all the voters of cities or counties, except the city of New York and counties therein, containing more than two hundred fifty thousand inhabitants according to the last preceding federal enumeration, two thousand signatures;`,
+);
+const DESIGNATING_MIDDLE_CITY = cite(
+  'N.Y. Election Law § 6-136(2)(e)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (e) For any office to be filled by all the voters of cities or counties containing more than twenty-five thousand and not more than two hundred fifty thousand inhabitants, according to the last preceding federal enumeration, one thousand signatures;`,
+);
+const DESIGNATING_SMALL_CITY_OR_COUNCIL = cite(
+  'N.Y. Election Law § 6-136(2)(f)',
+  ELN_6_136,
+  `${DESIGNATING_SIGNERS_OPENING} … (f) For any office to be filled by all the voters of any other city or county, or of a councilmanic district in any city other than the city of New York, five hundred signatures;`,
+);
+const INDEPENDENT_SIGNERS_OPENING =
+  '2. An independent nominating petition for the nomination of candidates for an office to be filled by the voters of any other political unit must be signed by voters numbering five per centum of the total number of votes cast for governor at the last gubernatorial election in such unit, excluding blank and void votes, except that not more than three thousand five hundred signatures shall be required upon any such petition for any office to be filled in any political subdivision of the state wholly outside the city of New York, and not more than the following numbers of signatures shall be required upon any such petition for the following public offices respectively:';
+const INDEPENDENT_OUTSIDE_NYC = cite(
+  'N.Y. Election Law § 6-142(2)(a)',
+  ELN_6_142,
+  `${INDEPENDENT_SIGNERS_OPENING} (a) for any office to be filled in any county or portion thereof outside the city of New York, one thousand five hundred;`,
 );
 
 /** Charter § 1057-b(a): the most signatures any petition for a city office may require. */
@@ -545,6 +582,8 @@ const OTB_SIGNING_DAYS = 16;
 const INDEPENDENT_OPEN_DAYS = 24 * DAYS_PER_WEEK;
 const INDEPENDENT_DUE_DAYS = 23 * DAYS_PER_WEEK;
 const SIX_WEEKS_DAYS = 6 * DAYS_PER_WEEK;
+const DESIGNATING_DECLINE_DAYS = 4;
+const INDEPENDENT_DECLINE_DAYS = 3;
 const ONE_TIME_YEAR = 2026;
 
 /** The calendar of `year` with the holidays of the year after it. */
@@ -575,14 +614,27 @@ type Signers = {
   readonly independent: Computed<SignatureRule> | null;
 };
 
+/** City-wide offices in non-NYC charter cities (excluding district council seats). */
+function isNonNycDistrictCouncil(templateKey: string): boolean {
+  return (
+    templateKey.includes('-council-') &&
+    !templateKey.endsWith('-council-at-large') &&
+    !templateKey.endsWith('-council-president')
+  );
+}
+
 /**
  * New York City's offices: the limits of Charter § 1057-b(a), which displaces the city's numbers in
  * Election Law §§ 6-136(2)(a), (c-1) and 6-142(2)(b), (d-1) (§ 1057-b(b)(1)) for designating and
  * independent petitions alike ("in no event ... exceed": the lesser of the Election Law's own count
- * and the limit, written as the limit). A town office's petition needs five per centum capped by
- * the number for the larger political subdivision (§ 6-136(2)(j)), which turns on enrolment: null.
+ * and the limit, written as the limit). Outside New York City, Election Law § 6-136(2)(d)–(f) caps
+ * city-wide and councilmanic-district designating petitions, and § 6-142(2)(a) caps independent
+ * nominating petitions for any county or portion thereof at 1,500. A town office's designating
+ * petition needs five per centum capped by the number for the larger political subdivision
+ * (§ 6-136(2)(j)), which turns on county population and enrollment: null.
  */
-function signersOf(templateKey: string): Signers {
+function signersOf(office: OfficeRef): Signers {
+  const { templateKey } = office;
   if (NYC_CITYWIDE.has(templateKey)) {
     return {
       designating: computed({ kind: 'fixed', count: 3750 }, NYC_CITYWIDE_SIGNERS),
@@ -593,6 +645,30 @@ function signersOf(templateKey: string): Signers {
     return {
       designating: computed({ kind: 'fixed', count: 450 }, NYC_COUNCIL_SIGNERS),
       independent: computed({ kind: 'fixed', count: 450 }, NYC_COUNCIL_SIGNERS),
+    };
+  }
+  if (office.schedule === NY_MUNI_TOWN) {
+    return {
+      designating: null,
+      independent: computed({ kind: 'fixed', count: 1500 }, INDEPENDENT_OUTSIDE_NYC),
+    };
+  }
+  if (office.schedule === NY_MUNI_CHARTER) {
+    let designating: Computed<SignatureRule> | null = null;
+    if (isNonNycDistrictCouncil(templateKey)) {
+      designating = computed({ kind: 'fixed', count: 500 }, DESIGNATING_SMALL_CITY_OR_COUNCIL);
+    } else if (office.population !== null) {
+      if (office.population > 250_000) {
+        designating = computed({ kind: 'fixed', count: 2000 }, DESIGNATING_LARGE_CITY);
+      } else if (office.population > 25_000) {
+        designating = computed({ kind: 'fixed', count: 1000 }, DESIGNATING_MIDDLE_CITY);
+      } else {
+        designating = computed({ kind: 'fixed', count: 500 }, DESIGNATING_SMALL_CITY_OR_COUNCIL);
+      }
+    }
+    return {
+      designating,
+      independent: computed({ kind: 'fixed', count: 1500 }, INDEPENDENT_OUTSIDE_NYC),
     };
   }
   return { designating: null, independent: null };
@@ -658,6 +734,11 @@ function designatingTrack(
   const signing = oneTime
     ? computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS_2026), DESIGNATING_SIGNING_2026)
     : computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS), DESIGNATING_SIGNING);
+  const decline = lastDay(
+    addDays(due.date, DESIGNATING_DECLINE_DAYS),
+    DESIGNATING_DECLINE,
+    holidays,
+  );
   return {
     track: 'party_primary',
     opensOn: computed(opens, window),
@@ -670,7 +751,7 @@ function designatingTrack(
     signatures: signers.designating,
     alternatives: [],
     whereToFile,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
@@ -725,6 +806,11 @@ function independentTrack(
     'independent last day',
   );
   const due = lastDay(unrolled, INDEPENDENT_WINDOW, holidays);
+  const decline = lastDay(
+    addDays(unrolled, INDEPENDENT_DECLINE_DAYS),
+    INDEPENDENT_DECLINE,
+    holidays,
+  );
   return {
     track: 'independent',
     opensOn: computed(opens, INDEPENDENT_WINDOW),
@@ -736,7 +822,7 @@ function independentTrack(
     signatures: signers.independent,
     alternatives: [],
     whereToFile,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
@@ -752,6 +838,11 @@ const VILLAGE_INDEPENDENT_SIGNING = cite(
   'N.Y. Election Law § 15-108',
   ELN_15_108,
   'such signature was not made more than six weeks prior to the last day to file such petition',
+);
+const VILLAGE_INDEPENDENT_DECLINE = cite(
+  'N.Y. Election Law § 15-108(8)(b)',
+  ELN_15_108,
+  'A certificate of acceptance or declination of an independent nomination for an office to be filled at the time of a general or special village election shall be filed not later than three days after the last day to file the petition which made such independent nomination.',
 );
 const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
   'N.Y. Election Law § 15-104(1)(b)',
@@ -819,6 +910,11 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     anchor === contest.date ? VILLAGE_INDEPENDENT_WINDOW : VILLAGE_CALENDAR_FROM_THIRD_TUESDAY;
   const due = lastDay(daysBefore(anchor, VILLAGE_DUE_DAYS), VILLAGE_INDEPENDENT_WINDOW, holidays);
   const dueCitation = due.citation === VILLAGE_INDEPENDENT_WINDOW ? window : due.citation;
+  const decline = lastDay(
+    addDays(due.date, INDEPENDENT_DECLINE_DAYS),
+    VILLAGE_INDEPENDENT_DECLINE,
+    holidays,
+  );
   return {
     track: 'independent',
     opensOn: computed(daysBefore(anchor, VILLAGE_OPEN_DAYS), window),
@@ -830,7 +926,7 @@ function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHol
     signatures: villageSigners(office, contest),
     alternatives: [],
     whereToFile: null,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(decline.date, decline.citation),
   };
 }
 
@@ -846,7 +942,7 @@ function filingTracks(
   const { office, contest } = input;
   switch (office.trackSet) {
     case NY_MUNI_PARTISAN: {
-      const signers = signersOf(office.templateKey);
+      const signers = signersOf(office);
       const board = municipalBoard(office, contest);
       if (contest.kind === 'primary') {
         return [

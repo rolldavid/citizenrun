@@ -537,6 +537,19 @@ const WRITE_IN = section(
   'Write-in votes shall be counted only for candidates for election to office who have filed a declaration of intent to be a write-in candidate for election to office with the proper election authority, who shall then notify the proper filing officer of the write-in candidate prior to 5:00 p.m. on the second Friday immediately preceding the election day;',
   '2026-08-28',
 );
+const WITHDRAWAL_PRIMARY = section(
+  '115.359',
+  "Any person who has filed a declaration of candidacy for nomination and who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the primary election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+  '2018-11-07',
+);
+const WITHDRAWAL_GENERAL = section(
+  '115.359',
+  "Any person nominated for an office who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the general election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+  '2018-11-07',
+);
+
+/** The eleventh Tuesday before a Tuesday election: 77 days. */
+const WITHDRAWAL_DAYS_BEFORE = 77;
 
 /** The most signatures an independent's petition needs: the lesser of two percent and 10,000. */
 const PETITION_SIGNATURE_CAP = 10_000;
@@ -575,7 +588,7 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
     whereToFile: associate
       ? computed('the county election authority', WHERE_ASSOCIATE)
       : computed('the Secretary of State', WHERE_CIRCUIT),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(contestDate, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL_PRIMARY),
   };
 }
 
@@ -583,12 +596,13 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
 function petitionTrack(office: OfficeRef, general: IsoDate): TrackOut {
   const due = computed(daysBefore(general, PETITION_DAYS_BEFORE_GENERAL), PETITION_WINDOW);
   const previousGeneral = novemberElectionDay(yearOf(general) - 2);
+  const opens = computed(addDays(previousGeneral, 1), PETITION_WINDOW);
   return {
     track: 'independent',
-    opensOn: computed(addDays(previousGeneral, 1), PETITION_WINDOW),
+    opensOn: opens,
     closesOn: due,
     closesTime: computed(FIVE_PM, PETITION_WINDOW),
-    petitionOpens: null,
+    petitionOpens: opens,
     petitionDue: due,
     fee: computed({ kind: 'none' }, NO_INDEPENDENT_FEE),
     signatures: computed({ kind: 'fixed', count: PETITION_SIGNATURE_CAP }, DISTRICT_SIGNATURES),
@@ -596,7 +610,7 @@ function petitionTrack(office: OfficeRef, general: IsoDate): TrackOut {
     whereToFile: isAssociate(office)
       ? computed('the county election authority', PETITION_WHERE_COUNTY)
       : computed('the Secretary of State', PETITION_WHERE_CIRCUIT),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(general, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL_GENERAL),
   };
 }
 
@@ -612,7 +626,7 @@ function writeInTrack(general: IsoDate): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: computed('the proper election authority', WRITE_IN),
     withdrawalDeadline: null,
   };
 }

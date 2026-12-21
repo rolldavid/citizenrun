@@ -408,9 +408,51 @@ describe('New York counties family rules', () => {
     ]);
     expect(tracks[0]?.signatures?.citation.citation).toBe('New York City Charter § 1057-b(a)(2)');
     const da = onSchedule(NY_COUNTY_NYC, 'nyc-district-attorney-kings', 'district-attorney', null);
+    const daTracks = [
+      ...rules.filingTracks({ office: da, contest: PRIMARY_2027 }),
+      ...rules.filingTracks({ office: da, contest: GENERAL_2027 }),
+    ];
+    expect(daTracks.map((track) => [track.track, track.signatures?.value ?? null])).toEqual([
+      ['party_primary', { kind: 'fixed', count: 4000 }],
+      ['write_in', null],
+      ['independent', { kind: 'fixed', count: 4000 }],
+    ]);
+    expect(daTracks[0]?.signatures?.citation.citation).toBe('N.Y. Election Law § 6-136(2)(b)');
+    expect(daTracks[2]?.signatures?.citation.citation).toBe('N.Y. Election Law § 6-142(2)(c)');
+  });
+
+  it('county-wide designating petitions follow population tiers and independent petitions cap at 1,500 outside NYC', () => {
+    const withPop = (population: number | null, templateKey = 'sheriff', officeTypeId = 'sheriff') => ({
+      ...office(TOMPKINS_SHERIFF, `pop-${String(population)}`),
+      templateKey,
+      officeTypeId,
+      population,
+    });
     expect(
-      rules.filingTracks({ office: da, contest: PRIMARY_2027 }).map((track) => track.signatures),
-    ).toEqual([null, null]);
+      rules.filingTracks({ office: withPop(300_000), contest: PRIMARY_2027 })[0]?.signatures,
+    ).toMatchObject({
+      value: { kind: 'fixed', count: 2000 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(d)' },
+    });
+    expect(
+      rules.filingTracks({ office: withPop(105_000), contest: PRIMARY_2027 })[0]?.signatures,
+    ).toMatchObject({
+      value: { kind: 'fixed', count: 1000 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(e)' },
+    });
+    expect(
+      rules.filingTracks({ office: withPop(20_000), contest: PRIMARY_2027 })[0]?.signatures,
+    ).toMatchObject({
+      value: { kind: 'fixed', count: 500 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(f)' },
+    });
+    // Districted county legislature designating count stays null; independent caps at 1,500 outside NYC.
+    const leg = withPop(300_000, 'county-legislature', 'county-commission');
+    expect(rules.filingTracks({ office: leg, contest: PRIMARY_2027 })[0]?.signatures).toBeNull();
+    expect(rules.filingTracks({ office: leg, contest: GENERAL_2027 })[0]?.signatures).toMatchObject({
+      value: { kind: 'fixed', count: 1500 },
+      citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
+    });
   });
 
   it('leaves county pay to each county: the part gives no countyPay', () => {
