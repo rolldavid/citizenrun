@@ -29510,6 +29510,24 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: in-aim-municipal
+  kind: crawl_host
+  name: Indiana Municipal Directory
+  publisher: Accelerate Indiana Municipalities
+  url: https://aimindiana.org/directory/municipal/
+  terms_url: https://aimindiana.org/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Public municipal association directory. The published privacy policy covers the use of visitor data. No restriction found on reading and attributing public office facts.'
+  licence_spdx: null
+  attribution: Accelerate Indiana Municipalities
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IN
+  hosts: [aimindiana.org]
+  notes: 'Two transient reads of the directory and its published table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json. Only public mayor, clerk and clerk-treasurer names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Neither establishes service dates. Supplemental only. Recheck before January 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-judicial-conference
   kind: crawl_host
   name: Ohio Judges Directory

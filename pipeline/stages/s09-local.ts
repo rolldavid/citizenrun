@@ -119,6 +119,8 @@ import {
   ohCourtPeriod,
   readOhCourts,
 } from '../sources/state-local-rosters/oh-courts.ts';
+import { IN_AIM, aimPeriod, readInAim } from '../sources/state-local-rosters/in-aim.ts';
+import { aimSeats } from './local/in-aim.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
 import { coSeats } from './local/co-courts.ts';
@@ -1560,6 +1562,7 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === IN_AIM.key ||
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
@@ -3218,6 +3221,9 @@ async function runRosters(
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
+        (state === 'IN' &&
+          aimPeriod(ctx.today) &&
+          stored?.payload.outcomes[IN_AIM.key] === undefined) ||
         (state === 'OH' &&
           ohCourtPeriod(ctx.today) &&
           stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
@@ -3660,6 +3666,26 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  if (state === 'IN' && directories.read) {
+    const found = aimSeats({
+      units,
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['in_aim_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'PA' && directories.read) {
     const found = paPleasSeats({
       read: directories.read,
@@ -3953,6 +3979,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [[TWIN_FALLS.key, readTwinFalls]],
+  IN: [[IN_AIM.key, readInAim]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
