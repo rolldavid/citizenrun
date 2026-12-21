@@ -220,4 +220,157 @@ describe('Alabama results contest map', () => {
       ),
     ).toBeNull();
   });
+
+  it('places State Board of Education, single-judge courts, statewide executives, and legislative contests from 2024/2026', async () => {
+    const general = await alSource.parse(
+      new Uint8Array(readFileSync(join(DIR, '2024-General-Precinct-Level-Results.zip'))),
+      '2024-11-05',
+    );
+    const expanded: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'al-sboe-5',
+          title: 'State Board of Education Member, District 5',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'parent_fallback:state:AL:district-5',
+          officeTypeId: 'state-education-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-circuit-2',
+          title: 'Circuit Judge, 2nd Judicial Circuit',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'state:AL',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-autauga-district-judge',
+          title: 'Autauga County District Judge',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:county:01001',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-governor',
+          title: 'Governor of Alabama',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'tiger:state:01',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-house-71',
+          title: 'State Representative, District 71',
+          jurisdictionKey: 'state:AL',
+          districtKey: 'tiger:sldl:01071',
+          officeTypeId: 'state-house',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const find = (name: string) => {
+      const tally = general.find((t) => t.contestName === name);
+      if (tally === undefined) throw new Error(`missing tally ${name}`);
+      return tally;
+    };
+    expect(
+      resolveResultContest(
+        'AL',
+        find('STATE BOARD OF EDUCATION MEMBER DISTRICT 5'),
+        '2024-11-05',
+        URL_OF,
+        expanded,
+        alSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({ officeSlug: 'al-sboe-5', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'AL',
+        find('CIRCUIT COURT JUDGE, 2ND JUDICIAL CIRCUIT'),
+        '2024-11-05',
+        URL_OF,
+        expanded,
+        alSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({ officeSlug: 'al-circuit-2', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'AL',
+        find('DISTRICT COURT JUDGE, AUTAUGA COUNTY'),
+        '2024-11-05',
+        URL_OF,
+        expanded,
+        alSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toEqual({
+      officeSlug: 'al-autauga-district-judge',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    // Multi-place circuit courts stay unplaced.
+    expect(
+      resolveResultContest(
+        'AL',
+        find('CIRCUIT COURT JUDGE, 19TH JUDICIAL CIRCUIT, PLACE 1'),
+        '2024-11-05',
+        URL_OF,
+        expanded,
+        alSource,
+        EMPTY_INVENTORY,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text: 'GOVERNOR',
+          district_text: null,
+          jurisdiction_text: null,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2026-11-03',
+          source_url: URL_OF,
+        },
+        expanded,
+      ),
+    ).toBe('al-governor');
+    expect(
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text: 'STATE REPRESENTATIVE, DISTRICT 71',
+          district_text: null,
+          jurisdiction_text: null,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2026-11-03',
+          source_url: URL_OF,
+        },
+        expanded,
+      ),
+    ).toBe('al-house-71');
+  });
 });

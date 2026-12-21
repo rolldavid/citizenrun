@@ -260,13 +260,21 @@ function statewideOffice(
   }
   // Several offices of one type are told apart by title; non-judicial statewide templates often
   // decorate titles with the state's own name (`Lieutenant Governor of Alabama`, `Minnesota State
-  // Auditor`), so fall back to matching without the state name when exact matching finds none.
+  // Auditor`) or omit a leading `State` (`Controller` vs `STATE CONTROLLER`), so fall back cleanly
+  // when exact matching finds none.
   const wanted = titleKey(row.office);
   const exact = offices.filter((office) => titleKey(office.title) === wanted);
-  const matches =
+  let matches =
     exact.length > 0 || JUDICIAL_TYPES.has(typeId)
       ? exact
       : offices.filter((office) => stripStateTitleKey(office.title, ctx.state) === wanted);
+  if (matches.length === 0 && !JUDICIAL_TYPES.has(typeId)) {
+    const bareWanted = wanted.replace(/^STATE /u, '');
+    matches = offices.filter(
+      (office) =>
+        stripStateTitleKey(office.title, ctx.state).replace(/^STATE /u, '') === bareWanted,
+    );
+  }
   const [match] = matches;
   return match === undefined || matches.length !== 1
     ? { unmapped: 'statewide_ambiguous' }

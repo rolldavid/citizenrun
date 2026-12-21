@@ -560,4 +560,30 @@ describe('lettered and named districts (label rules)', () => {
       ),
     ).toEqual({ slug: 'zz-state-senator-7' });
   });
+
+  it('resolves non-judicial statewide offices whose MEDSL string carries a leading STATE prefix', () => {
+    const caCtx = context({
+      state: 'CA',
+      stateFips: '06',
+      officeMap: new Map([
+        ['STATE CONTROLLER', 'state-treasurer'],
+        ['STATE TREASURER', 'state-treasurer'],
+      ]),
+      statewideByType: new Map([
+        [
+          'state-treasurer',
+          [
+            { slug: 'ca-controller', title: 'Controller' },
+            { slug: 'ca-treasurer', title: 'Treasurer' },
+          ],
+        ],
+      ]),
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE CONTROLLER' }), caCtx)).toEqual({
+      slug: 'ca-controller',
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE TREASURER' }), caCtx)).toEqual({
+      slug: 'ca-treasurer',
+    });
+  });
 });

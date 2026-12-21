@@ -441,4 +441,129 @@ describe('MEDSL expansion rules for newly covered states and widened measured fo
       ),
     ).toEqual({ key: 'CT|census:920005|township-officer|all', officeSlug: 'ct-avon-registrar' });
   });
+
+  it('places Wave 3 state-results and MEDSL local rules for AL, CT, RI, MI, KS, and WI', () => {
+    const wave3Units: readonly UnitIndexEntry[] = [
+      typedUnit('census:930001', 'county', 'Autauga County', '01001'),
+      typedUnit('census:930002', 'township', 'Bethel town', '09001'),
+      typedUnit('census:930003', 'city', 'Ansonia city', '09009'),
+      typedUnit('census:930004', 'township', 'Barrington town', '44001'),
+      typedUnit('census:930005', 'city', 'Central Falls city', '44007'),
+      typedUnit('census:930006', 'city', 'Novi city', '26125'),
+      typedUnit('census:930007', 'county', 'Johnson County', '20091'),
+      typedUnit('census:930008', 'county', 'Dane County', '55025'),
+    ];
+    expect(
+      placeGroup(
+        {
+          source: 'al-sos-results',
+          officeText: 'MEMBER, AUTAUGA COUNTY COMMISSION, DISTRICT NO. 3',
+          districtText: null,
+          jurisdictionText: 'Autauga',
+          countyFips: null,
+        },
+        allRules,
+        wave3Units,
+        'AL',
+      ),
+    ).toMatchObject({ key: 'AL|census:930001|county-commission|3' });
+    expect(
+      placeGroup(
+        {
+          source: 'ct-sots-results',
+          officeText: 'Board of Assessment Appeals',
+          districtText: 'Bethel',
+          jurisdictionText: 'Bethel',
+          countyFips: null,
+        },
+        allRules,
+        wave3Units,
+        'CT',
+      ),
+    ).toMatchObject({ key: 'CT|census:930002|township-officer|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'ct-sots-results',
+          officeText: 'Board of Aldermen/women',
+          districtText: '1',
+          jurisdictionText: 'Ansonia',
+          countyFips: null,
+        },
+        allRules,
+        wave3Units,
+        'CT',
+      ),
+    ).toMatchObject({ key: 'CT|census:930003|city-council|1' });
+    expect(
+      placeGroup(
+        {
+          source: 'ri-boe-results',
+          officeText: 'Moderator TOWN OF BARRINGTON',
+          districtText: 'Town of Barrington',
+          jurisdictionText: 'Barrington',
+          countyFips: null,
+        },
+        allRules,
+        wave3Units,
+        'RI',
+      ),
+    ).toMatchObject({ key: 'RI|census:930004|township-officer|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'ri-boe-results',
+          officeText: 'Non-Partisan City Council Central Falls Ward 1',
+          districtText: 'Central Falls Ward 1',
+          jurisdictionText: 'Central Falls',
+          countyFips: null,
+        },
+        allRules,
+        wave3Units,
+        'RI',
+      ),
+    ).toMatchObject({ key: 'RI|census:930005|city-council|1' });
+    expect(
+      placeGroup(
+        {
+          source: 'clarity-enr',
+          officeText: 'Mayor City of Novi',
+          districtText: null,
+          jurisdictionText: 'Oakland',
+          countyFips: '26125',
+        },
+        allRules,
+        wave3Units,
+        'MI',
+      ),
+    ).toMatchObject({ key: 'MI|census:930006|mayor|all' });
+    expect(
+      placeGroup(
+        {
+          source: 'medsl',
+          officeText: 'COUNTY COMMISSIONER',
+          districtText: '3',
+          jurisdictionText: 'JOHNSON',
+          countyFips: '20091',
+        },
+        allRules,
+        wave3Units,
+        'KS',
+      ),
+    ).toMatchObject({ key: 'KS|census:930007|county-commission|3' });
+    expect(
+      placeGroup(
+        {
+          source: 'medsl',
+          officeText: 'CLERK OF CIRCUIT COURT',
+          districtText: null,
+          jurisdictionText: 'DANE',
+          countyFips: '55025',
+        },
+        allRules,
+        wave3Units,
+        'WI',
+      ),
+    ).toMatchObject({ key: 'WI|census:930008|county-row-other|all' });
+  });
 });

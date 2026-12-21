@@ -149,7 +149,15 @@ const PARSE: ParseContext = {
   state: 'AR',
   today: '2026-12-14',
   checkedAt: '2026-12-14T00:00:00.000Z',
-  jurisdictions: [],
+  jurisdictions: [
+    { key: 'census:050001', kind: 'city', name: 'Fayetteville city', parentKey: 'state:AR' },
+    {
+      key: 'census:050002',
+      kind: 'school_district',
+      name: 'Fayetteville School District',
+      parentKey: 'state:AR',
+    },
+  ],
   districts: [],
   offices: [
     office('fixture-us-senator-class-2', 'U.S. Senator, Class 2', 'us-senate', 'tiger:state:05'),
@@ -174,6 +182,37 @@ const PARSE: ParseContext = {
       'tiger:state:05',
     ),
     office(
+      'fixture-chief-justice',
+      'Chief Justice of the Arkansas Supreme Court',
+      'state-appellate-judge',
+      'tiger:state:05',
+    ),
+    office(
+      'fixture-associate-justice-2',
+      'Associate Justice of the Arkansas Supreme Court, Position 2',
+      'state-appellate-judge',
+      'tiger:state:05',
+    ),
+    office(
+      'fixture-coa-5',
+      'Judge of the Arkansas Court of Appeals, District 5',
+      'state-appellate-judge',
+      'tiger:state:05',
+    ),
+    office(
+      'fixture-pa-8n',
+      'Prosecuting Attorney, Eighth Judicial District-North',
+      'district-attorney',
+      'tiger:state:05',
+    ),
+    office('fixture-sdj-1', 'State District Judge, District 1', 'trial-judge', 'tiger:state:05'),
+    office(
+      'fixture-cj-15',
+      'Circuit Judge, Fifteenth Judicial Circuit',
+      'trial-judge',
+      'tiger:state:05',
+    ),
+    office(
       'fixture-lincoln-circuit-clerk',
       'Lincoln County Circuit Clerk',
       'county-clerk',
@@ -186,6 +225,27 @@ const PARSE: ParseContext = {
       'county-commission',
       'fixture:pope-jp-3',
       'tiger:county:05115',
+    ),
+    office(
+      'fixture-fayetteville-mayor',
+      'Fayetteville city Mayor',
+      'mayor',
+      'tiger:place:0523290',
+      'census:050001',
+    ),
+    office(
+      'fixture-fayetteville-clerk',
+      'Fayetteville city City Clerk',
+      'city-officer',
+      'tiger:place:0523290',
+      'census:050001',
+    ),
+    office(
+      'fixture-fayetteville-school',
+      'Fayetteville School District Board of Directors',
+      'school-board',
+      'tiger:unsd:0506150',
+      'census:050002',
     ),
   ],
   elections: [
@@ -254,6 +314,42 @@ const CASES: readonly {
   },
   { rule: 'statewide', office: 'State Treasurer', county: null, slug: 'fixture-state-treasurer' },
   {
+    rule: 'supreme-court-chief-justice',
+    office: 'State Supreme Court Chief Justice',
+    county: null,
+    slug: 'fixture-chief-justice',
+  },
+  {
+    rule: 'supreme-court-associate-justice',
+    office: 'State Supreme Court Associate Justice Position 2',
+    county: null,
+    slug: 'fixture-associate-justice-2',
+  },
+  {
+    rule: 'court-of-appeals',
+    office: 'Court of Appeals Associate Judge District 5',
+    county: null,
+    slug: 'fixture-coa-5',
+  },
+  {
+    rule: 'prosecuting-attorney',
+    office: 'Prosecuting Attorney, District 8 North',
+    county: null,
+    slug: 'fixture-pa-8n',
+  },
+  {
+    rule: 'state-district-judge',
+    office: 'State District Judge District 01',
+    county: null,
+    slug: 'fixture-sdj-1',
+  },
+  {
+    rule: 'circuit-judge',
+    office: 'Circuit Judge, District 15',
+    county: null,
+    slug: 'fixture-cj-15',
+  },
+  {
     rule: 'county-office',
     office: 'Circuit Clerk',
     county: 'LINCOLN',
@@ -264,6 +360,24 @@ const CASES: readonly {
     office: 'Justice of  the Peace District 03',
     county: 'POPE',
     slug: 'fixture-pope-jp-3',
+  },
+  {
+    rule: 'municipal-mayor',
+    office: 'Fayetteville Mayor',
+    county: 'WASHINGTON',
+    slug: 'fixture-fayetteville-mayor',
+  },
+  {
+    rule: 'municipal-officer',
+    office: 'Fayetteville City Clerk',
+    county: 'WASHINGTON',
+    slug: 'fixture-fayetteville-clerk',
+  },
+  {
+    rule: 'school-board',
+    office: 'Fayetteville School District',
+    county: 'WASHINGTON',
+    slug: 'fixture-fayetteville-school',
   },
 ];
 

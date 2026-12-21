@@ -224,4 +224,119 @@ describe('New Mexico results contest map', () => {
       resolveOffice({ ...row, office_text: 'United States Senator', district_text: null }, PARSE),
     ).toBe('nm-us-senator-class-1');
   });
+
+  it('places odd-year Local Election Act contests from the measured 2023 download and delegates past southern-contest.ts', async () => {
+    const local2023 = await nmSource.parse(
+      new Uint8Array(readFileSync(join(DIR, 'download_search-2023-11-07.csv'))),
+      '2023-11-07',
+    );
+    const localParse: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:350001', kind: 'city', name: 'Sunland Park city', parentKey: 'state:NM' },
+        { key: 'census:350002', kind: 'city', name: 'Angel Fire village', parentKey: 'state:NM' },
+        { key: 'census:350003', kind: 'city', name: 'Chama village', parentKey: 'state:NM' },
+        {
+          key: 'census:350004',
+          kind: 'special_district',
+          name: 'Carrizozo Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+        {
+          key: 'census:350005',
+          kind: 'special_district',
+          name: 'Ciudad Soil and Water Conservation District',
+          parentKey: 'state:NM',
+        },
+      ],
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'nm-sunland-park-council-5',
+          title: 'Sunland Park city Council, District 5',
+          jurisdictionKey: 'census:350001',
+          districtKey: 'parent_fallback:census:350001:district-5',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-angel-fire-judge',
+          title: 'Angel Fire village Municipal Judge',
+          jurisdictionKey: 'census:350002',
+          districtKey: 'tiger:place:3503470',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-chama-council',
+          title: 'Chama village Governing Body',
+          jurisdictionKey: 'census:350003',
+          districtKey: 'tiger:place:3514110',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-carrizozo-swcd',
+          title: 'Carrizozo Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350004',
+          districtKey: 'census:350004',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'nm-ciudad-swcd',
+          title: 'Ciudad Soil and Water Conservation District Board of Supervisors',
+          jurisdictionKey: 'census:350005',
+          districtKey: 'census:350005',
+          officeTypeId: 'soil-water-conservation-board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+    const resolve = (name: string) => {
+      const tally = local2023.find((t) => t.contestName === name);
+      if (tally === undefined) throw new Error(`missing tally ${name}`);
+      return resolveResultContest(
+        'NM',
+        tally,
+        '2023-11-07',
+        URL_OF,
+        localParse,
+        nmSource,
+        EMPTY_INVENTORY,
+      );
+    };
+    expect(resolve('City Councilor')).toEqual({
+      officeSlug: 'nm-sunland-park-council-5',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Municipal Judge')).toEqual({
+      officeSlug: 'nm-angel-fire-judge',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Village Councilor At Large')).toEqual({
+      officeSlug: 'nm-chama-council',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    expect(resolve('Soil-Water Supervisor')).toEqual({
+      officeSlug: 'nm-carrizozo-swcd',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+    // Landowner seats are not collapsed onto the regular supervisor office.
+    expect(resolve('Soil-Water Supervisor Landowner')).toBeNull();
+  });
 });

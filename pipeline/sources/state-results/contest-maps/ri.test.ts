@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestOffice, ParseContext } from '../../../filings/types.ts';
 import type { ContestTally } from '../types.ts';
-import { resolveRiGeneral } from './ri.ts';
+import { resolveOffice, resolveRiGeneral } from './ri.ts';
 
 const house: ContestOffice = {
   slug: 'fixture-house',
@@ -92,5 +92,62 @@ describe('Rhode Island General Assembly placement', () => {
       resolveRiGeneral(tally, day, { ...parse, offices: [house, { ...house, slug: 'other' }] }),
     ).toBeNull();
     expect(resolveRiGeneral(tally, day, { ...parse, state: 'CT' })).toBeNull();
+  });
+
+  it('places federal and statewide executive contests through the RI results contest map', () => {
+    const swParse: ParseContext = {
+      ...parse,
+      offices: [
+        ...parse.offices,
+        {
+          slug: 'ri-cd-1',
+          title: 'U.S. Representative, Congressional District 1',
+          jurisdictionKey: 'state:RI',
+          districtKey: 'tiger:cd:4401',
+          officeTypeId: 'us-house',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-us-senate-1',
+          title: 'U.S. Senator, Class 1',
+          jurisdictionKey: 'state:RI',
+          districtKey: 'tiger:state:44',
+          officeTypeId: 'us-senate',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-governor',
+          title: 'Governor of Rhode Island',
+          jurisdictionKey: 'state:RI',
+          districtKey: 'tiger:state:44',
+          officeTypeId: 'governor',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const row = (office: string, election_date = '2024-11-05') => ({
+      name: 'Fixture',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: office,
+      district_text: null,
+      jurisdiction_text: null,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date,
+      source_url: 'https://example.test/ri',
+    });
+    expect(resolveOffice(row('Representative in Congress District 1'), swParse)).toBe('ri-cd-1');
+    expect(
+      resolveOffice(row('Representative in Congress District 1', '2020-11-03'), swParse),
+    ).toBeNull();
+    expect(resolveOffice(row('Senator in Congress'), swParse)).toBe('ri-us-senate-1');
+    expect(resolveOffice(row('Governor', '2022-11-08'), swParse)).toBe('ri-governor');
   });
 });

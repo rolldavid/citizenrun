@@ -219,4 +219,163 @@ describe('California Statement of Vote results contest map', () => {
       ),
     ).toBeNull();
   });
+
+  it('normalises Statement of Vote heading variants and resolves single-county CA local contests', () => {
+    const baseRow = {
+      name: 'Fixture',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: 'State Senator District 3',
+      district_text: null,
+      jurisdiction_text: null,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2024-11-05',
+      source_url: URL_OF,
+    };
+    expect(resolveOffice(baseRow, PARSE)).toBe('ca-state-senate-3');
+    expect(
+      resolveOffice({ ...baseRow, office_text: 'Member of the State Assembly District 1' }, PARSE),
+    ).toBe('ca-assembly-1');
+    expect(resolveOffice({ ...baseRow, office_text: 'State Controller' }, PARSE)).toBe(
+      'ca-controller',
+    );
+
+    const sdCounty = {
+      key: 'census:060730',
+      kind: 'county' as const,
+      name: 'San Diego County',
+      folded: 'san diego county',
+      countyGeoids: ['06073'],
+      active: true,
+    };
+    const sdCity = {
+      key: 'census:060731',
+      kind: 'city' as const,
+      name: 'San Diego city',
+      folded: 'san diego city',
+      countyGeoids: ['06073'],
+      active: true,
+    };
+    const jointSchool = {
+      key: 'census:060732',
+      kind: 'school_district' as const,
+      name: 'Center Joint Unified School District',
+      folded: 'center joint unified school district',
+      countyGeoids: ['06067', '06061'],
+      active: true,
+    };
+    const localParse: ParseContext = {
+      ...PARSE,
+      offices: [
+        ...OFFICES,
+        {
+          slug: 'ca-sd-mayor',
+          title: 'Mayor of San Diego',
+          jurisdictionKey: sdCity.key,
+          districtKey: 'tiger:place:0666000',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sd-council-3',
+          title: 'San Diego City Council Member, District 3',
+          jurisdictionKey: sdCity.key,
+          districtKey: `parent_fallback:${sdCity.key}:district-3`,
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ca-sd-sheriff',
+          title: 'San Diego County Sheriff',
+          jurisdictionKey: sdCounty.key,
+          districtKey: 'tiger:county:06073',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    const countyInv: InventoryResolveContext = {
+      rules: [],
+      units: [sdCounty, sdCity, jointSchool],
+      offices: [],
+    };
+    const countySource = {
+      id: 'ca-county-results' as const,
+      resolver: 'inventory' as const,
+      severalPerDate: true,
+    };
+    const tallyOf = (contestName: string) => ({
+      contestName,
+      districtText: null,
+      jurisdictionText: 'San Diego County',
+      partyText: null,
+      electionLabel: 'Presidential General Election',
+      magnitude: 1,
+      candidates: [{ name: 'Fixture Candidate', partyText: null, votes: 100, writeIn: false }],
+      writeInTotal: 0,
+    });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('CITY OF SAN DIEGO MAYOR'),
+        '2024-11-05',
+        URL_OF,
+        localParse,
+        countySource,
+        countyInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-mayor', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('CITY OF SAN DIEGO COUNCILMEMBER DISTRICT 3'),
+        '2024-11-05',
+        URL_OF,
+        localParse,
+        countySource,
+        countyInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-council-3', kind: 'general', party: null, electionKey: null });
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('COUNTY SHERIFF'),
+        '2024-11-05',
+        URL_OF,
+        localParse,
+        countySource,
+        countyInv,
+      ),
+    ).toEqual({ officeSlug: 'ca-sd-sheriff', kind: 'general', party: null, electionKey: null });
+    // Joint/cross-county and statewide contests are never placed by a county site.
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('Center Joint Unified School District'),
+        '2024-11-05',
+        URL_OF,
+        localParse,
+        countySource,
+        countyInv,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        'CA',
+        tallyOf('Governor'),
+        '2024-11-05',
+        URL_OF,
+        localParse,
+        countySource,
+        countyInv,
+      ),
+    ).toBeNull();
+  });
 });

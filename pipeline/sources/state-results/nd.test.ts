@@ -386,6 +386,30 @@ const ndContext: ParseContext = {
     { key: 'state:ND', kind: 'state', name: 'North Dakota', parentKey: null },
     { key: FIXTURE_COUNTY, kind: 'county', name: 'Adams County', parentKey: null },
     { key: 'census:fixture-gladstone', kind: 'city', name: 'Gladstone city', parentKey: null },
+    {
+      key: 'census:fixture-mouse-river',
+      kind: 'special_district',
+      name: 'Mouse River Soil Conservation District',
+      parentKey: null,
+    },
+    {
+      key: 'census:fixture-bismarck-park',
+      kind: 'special_district',
+      name: 'Bismarck Park District',
+      parentKey: null,
+    },
+    {
+      key: 'census:fixture-fargo-school',
+      kind: 'school_district',
+      name: 'Fargo Public School District 1',
+      parentKey: null,
+    },
+    {
+      key: 'census:fixture-swa',
+      kind: 'special_district',
+      name: 'Southwest Water Authority',
+      parentKey: null,
+    },
   ],
   districts: [],
   offices: [
@@ -544,6 +568,34 @@ const ndContext: ParseContext = {
       'census:fixture-gladstone',
       'tiger:place:3800000',
     ),
+    office(
+      'nd-fixture-swcd',
+      'Mouse River Soil Conservation District Supervisor',
+      'soil-water-conservation-board',
+      'census:fixture-mouse-river',
+      'census:fixture-mouse-river',
+    ),
+    office(
+      'nd-fixture-park',
+      'Bismarck Park District Commissioner',
+      'special-district-other',
+      'census:fixture-bismarck-park',
+      'census:fixture-bismarck-park',
+    ),
+    office(
+      'nd-fixture-school',
+      'Fargo Public School District 1 School Board',
+      'school-board',
+      'census:fixture-fargo-school',
+      'census:fixture-fargo-school',
+    ),
+    office(
+      'nd-fixture-swa-adams',
+      'Southwest Water Authority Director, Adams County',
+      'water-district-board',
+      'census:fixture-swa',
+      'census:fixture-swa',
+    ),
   ],
   elections: [],
   tracks: [],
@@ -658,6 +710,30 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
     slug: 'nd-fixture-commission-1',
   },
   { rule: 'city-council', name: 'Council Member', area: 'Gladstone', slug: 'nd-fixture-council' },
+  {
+    rule: 'soil-conservation-supervisor',
+    name: 'Supervisor, Soil Conservation District',
+    area: 'Mouse River District',
+    slug: 'nd-fixture-swcd',
+  },
+  {
+    rule: 'park-commissioner',
+    name: 'Park Commissioner',
+    area: 'Bismarck Park District',
+    slug: 'nd-fixture-park',
+  },
+  {
+    rule: 'school-board',
+    name: 'School Board Member',
+    area: 'Fargo',
+    slug: 'nd-fixture-school',
+  },
+  {
+    rule: 'southwest-water-authority',
+    name: 'Southwest Water Authority Director',
+    area: 'Adams',
+    slug: 'nd-fixture-swa-adams',
+  },
 ];
 
 /** The fixture context with one office of a single county role, titled as the rule reads it. */
@@ -763,12 +839,7 @@ describe('nd-results contest map', () => {
 
   it('a contest no rule places gets null', () => {
     expect(ndContestText('State Senator Unexpired 2-Year Term')).toBe('state senator');
-    expect(
-      resolveOffice(
-        rowOf('Supervisor, Soil Conservation District', 'Mouse River District'),
-        ndContext,
-      ),
-    ).toBeNull();
+    expect(resolveOffice(rowOf('Initiated Statutory Measure No. 2', ''), ndContext)).toBeNull();
     expect(resolveOffice(rowOf('County Sheriff', 'Billings'), ndContext)).toBeNull();
   });
 

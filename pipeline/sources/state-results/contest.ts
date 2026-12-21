@@ -39,6 +39,7 @@ import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
+import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
@@ -47,7 +48,7 @@ import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
 import { resolveNdMayor } from './whole-place.ts';
 import { resolveCtGeneral } from './ct-map.ts';
-import { resolveRiGeneral } from './contest-maps/ri.ts';
+import { resolveOffice as resolveRi, resolveRiGeneral } from './contest-maps/ri.ts';
 import { resolveLegislativeContest } from './legislative-contest.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
@@ -94,6 +95,7 @@ const CONTEST_MAPS: Readonly<
   NC: resolveNc,
   ND: resolveNd,
   NM: resolveNm,
+  RI: resolveRi,
   SC: resolveSc,
   VA: resolveVa,
   WA: resolveWa,
@@ -388,6 +390,14 @@ export function resolveResultContest(
     inventory
   )
     return resolvePaTownship(tally, electionDate, sourceUrl, parse, inventory);
+  if (
+    officeSlug === null &&
+    state === 'CA' &&
+    (source?.id === 'ca-county-results' || source?.id === 'enhanced-voting') &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveCaCounty(tally, electionDate, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

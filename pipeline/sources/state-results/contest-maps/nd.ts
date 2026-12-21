@@ -18,7 +18,17 @@ import { senateSeatOfYear } from './senate.ts';
 const ND_FIPS = '38';
 const ND_STATE_KEY = 'state:ND';
 
-type Place = 'state' | 'sldu' | 'sldl' | 'judicial_district' | 'county' | 'county_seat' | 'city';
+type Place =
+  | 'state'
+  | 'sldu'
+  | 'sldl'
+  | 'judicial_district'
+  | 'county'
+  | 'county_seat'
+  | 'city'
+  | 'school_district'
+  | 'special_district'
+  | 'southwest_water';
 
 export type NdOfficeRule = {
   readonly id: string;
@@ -225,10 +235,38 @@ export const ND_RESULTS_RULES: readonly NdOfficeRule[] = [
   },
   {
     id: 'city-council',
-    test: /^council member$/u,
+    test: /^(?:council ?member|city commissioner|board of city commissioners|alderman)$/u,
     officeTypeId: 'city-council',
     title: null,
     place: 'city',
+  },
+  {
+    id: 'soil-conservation-supervisor',
+    test: /^(?:supervisor,? soil conservation district|soil conservation district supervisor)$/u,
+    officeTypeId: 'soil-water-conservation-board',
+    title: null,
+    place: 'special_district',
+  },
+  {
+    id: 'park-commissioner',
+    test: /^(?:park (?:district |board )?commissioner|commissioner,? park district)$/u,
+    officeTypeId: 'special-district-other',
+    title: /\bcommissioner\b/iu,
+    place: 'special_district',
+  },
+  {
+    id: 'school-board',
+    test: /^(?:school board(?: member)?|school director|member,? school board)$/u,
+    officeTypeId: 'school-board',
+    title: null,
+    place: 'school_district',
+  },
+  {
+    id: 'southwest-water-authority',
+    test: /^(?:director,? southwest water authority|southwest water authority director)$/u,
+    officeTypeId: 'water-district-board',
+    title: /\bsouthwest water authority\b/iu,
+    place: 'southwest_water',
   },
 ];
 
@@ -311,10 +349,12 @@ function placeOn(
     }
     case 'county':
     case 'county_seat': {
-      const county =
+      const area =
         row.jurisdiction_text === null
           ? null
-          : jurisdictionKey(parse, 'county', `${row.jurisdiction_text} County`);
+          : row.jurisdiction_text.trim().replace(/\s+county$/iu, '');
+      const county =
+        area === null || area === '' ? null : jurisdictionKey(parse, 'county', `${area} County`);
       if (county === null) return null;
       const inCounty = ofType.filter((office) => office.jurisdictionKey === county);
       if (rule.place === 'county') return pickOne(inCounty, row, parse);
@@ -335,10 +375,12 @@ function placeOn(
           );
     }
     case 'city': {
-      const city =
+      const area =
         row.jurisdiction_text === null
           ? null
-          : jurisdictionKey(parse, 'city', `${row.jurisdiction_text} city`);
+          : row.jurisdiction_text.trim().replace(/\s+city$/iu, '');
+      const city =
+        area === null || area === '' ? null : jurisdictionKey(parse, 'city', `${area} city`);
       return city === null
         ? null
         : pickOne(
@@ -346,6 +388,66 @@ function placeOn(
             row,
             parse,
           );
+    }
+    case 'school_district': {
+      if (row.jurisdiction_text === null) return null;
+      const strip = (value: string): string =>
+        plain(value)
+          .replace(
+            /\s+(?:public school district|school district|public schools|schools|district)(?:\s+#?\d+)?$/u,
+            '',
+          )
+          .trim();
+      const wanted = strip(row.jurisdiction_text);
+      if (wanted === '') return null;
+      const found = parse.jurisdictions.filter(
+        (j) => j.kind === 'school_district' && strip(j.name) === wanted,
+      );
+      const key = found.length === 1 ? (found[0]?.key ?? null) : null;
+      return key === null
+        ? null
+        : pickOne(
+            ofType.filter((office) => office.jurisdictionKey === key),
+            row,
+            parse,
+          );
+    }
+    case 'special_district': {
+      if (row.jurisdiction_text === null) return null;
+      const strip = (value: string): string =>
+        plain(value)
+          .replace(
+            /\s+(?:soil and water conservation district|soil conservation district|conservation district|park district|district)$/u,
+            '',
+          )
+          .trim();
+      const wanted = strip(row.jurisdiction_text);
+      if (wanted === '') return null;
+      const found = parse.jurisdictions.filter(
+        (j) => j.kind === 'special_district' && strip(j.name) === wanted,
+      );
+      const key = found.length === 1 ? (found[0]?.key ?? null) : null;
+      return key === null
+        ? null
+        : pickOne(
+            ofType.filter((office) => office.jurisdictionKey === key),
+            row,
+            parse,
+          );
+    }
+    case 'southwest_water': {
+      if (row.jurisdiction_text === null) return null;
+      const area = plain(row.jurisdiction_text);
+      if (area === '') return null;
+      const matches = ofType.filter((office) => {
+        const title = plain(office.title);
+        return (
+          title.endsWith(`director, ${area}`) ||
+          title.endsWith(`director, ${area} county`) ||
+          title.endsWith(`director, city of ${area}`)
+        );
+      });
+      return pickOne(matches, row, parse);
     }
   }
 }
