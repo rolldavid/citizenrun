@@ -6619,6 +6619,24 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: tx-tlc-precincts
+  kind: dataset
+  name: Texas voting precincts for the 2026 primary
+  publisher: Texas Legislative Council
+  url: https://data.capitol.texas.gov/dataset/precincts
+  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/33ec5b30-ee4d-424f-9769-57b87cb5e311
+  terms_read_on: 2026-12-21
+  basis: 'The Capitol Data Portal identifies both the 26P shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for this primary and are for reference. Consult local officials for changes.'
+  licence_spdx: null
+  attribution: Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'July 15 release. Compare county, PREC and PCTKEY in both files. Limit to reviewed whole counties with fully reconciled primary and runoff filings. No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: wa-sos-precincts
   kind: dataset
   name: Washington statewide general election precincts

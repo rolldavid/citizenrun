@@ -156,6 +156,7 @@ import {
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readTexasLayer } from './base/tx-precincts.ts';
 import { readWashingtonLayer } from './base/wa-precincts.ts';
 import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
@@ -569,6 +570,10 @@ export async function votingDistrictLayer(
   if (!input.rollout.has(state)) return null;
   // The county map has its own codes, no TIGER block join or VEST comparison.
   if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
+  if (state === 'TX') {
+    if (input.stateFips !== '48') throw Error('Inconsistent Texas map state');
+    return readTexasLayer(ctx, input.mask);
+  }
   if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {

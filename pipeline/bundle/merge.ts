@@ -18,6 +18,7 @@ import { precinctDistrictKey } from '../sources/precinct-keys.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
 import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
+import { checkTexasMap } from './tx-precincts.ts';
 import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
@@ -909,6 +910,7 @@ export function applyPrecinctRamp(
 ): { assembled: Assembled; ramp: PrecinctRamp } {
   checkCityMap(assembled, previous.nycMap === true);
   checkWashingtonMap(assembled, previous.washingtonMap === true);
+  const texasReady = checkTexasMap(assembled, previous.states.has('TX'));
   const oregonReady = checkedOregonCounties(
     assembled,
     previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
@@ -937,6 +939,7 @@ export function applyPrecinctRamp(
     if (
       admitted.has(state) ||
       !precinctCount.has(state) ||
+      (state === 'TX' && !texasReady) ||
       (state === 'OR' && oregonReady.size === 0)
     )
       continue;
