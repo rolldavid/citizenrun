@@ -909,13 +909,27 @@ describe('RecordIssueScreenView', () => {
       expect(first.client.isFetching()).toBe(0);
     });
     first.unmount();
-    drawLinkedIssue({ ...input, body: null, focus: { param: 'vote', value: target.rollCallKey } });
-    const retry = await screen.findByTestId('record.issue-list-retry-more');
+    const hook = drawLinkedIssue({
+      ...input,
+      body: null,
+      focus: { param: 'vote', value: target.rollCallKey },
+    });
+    // The hook and screen use separate roots. The first error notice can be
+    // replaced while the background refresh settles. Press the live control
+    // only once both roots agree on the failed group.
+    await waitFor(() => {
+      expect(hook.client.isFetching()).toBe(0);
+      expect(readyOf(hook.result.current).data.votes.status).toBe('moreFailed');
+      expect(screen.getByTestId('record.issue-list-retry-more').isConnected).toBe(true);
+      expect(screen.getByTestId('record.issue-tabs-votes').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+    });
     expect(houseGroups).toEqual(['votes', 'votes']);
     // Keep the retry in flight until its group has been observed. The stub can
     // otherwise resolve in the same batch as the cached-error transition.
     const release = delayReply(votesPath, HOUSE.key);
-    fireEvent.click(retry);
+    fireEvent.click(screen.getByTestId('record.issue-list-retry-more'));
     try {
       await waitFor(() => {
         expect(houseGroups).toEqual(['votes', 'votes', 'votes']);
