@@ -288,6 +288,9 @@ describe('Wisconsin municipal family', () => {
     expect(contestsOf(TOWN_SUPERVISORS, 2026)).toEqual([]);
     expect(contestsOf(TOWN_SUPERVISORS, 2027)).toEqual([['2027-04-06', 'general', null]]);
     expect(
+      rules.contests({ office: TOWN_SUPERVISORS, year: 2027 })[0]?.dateCitation.sourceUrl,
+    ).toBe('https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30');
+    expect(
       rules.filingTracks({
         office: TOWN_SUPERVISORS,
         contest: { date: '2027-04-06', kind: 'general', party: null },

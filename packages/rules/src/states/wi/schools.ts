@@ -20,9 +20,9 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statutePage } from './statutes.ts';
 
 const STATE = 'WI';
-const STATUTES = 'https://docs.legis.wisconsin.gov/document/statutes/';
 
 /** The spring election of every year (5.02(21)): the school boards. */
 export const WI_SCHOOL_SPRING = 'wi_school_spring';
@@ -45,42 +45,42 @@ function computed<T>(value: T, citation: Citation): Computed<T> {
 
 const SPRING_DATE = cite(
   'Wis. Stat. 5.02(21)',
-  `${STATUTES}5.02`,
+  statutePage('5.02'),
   'means the election held on the first Tuesday in April to elect judicial, educational and municipal officers',
 );
 const SUPERINTENDENT_YEARS = cite(
   'Wis. Stat. 8.25(4)(a)',
-  `${STATUTES}8.25`,
+  statutePage('8.25'),
   'A state superintendent shall be elected on the first Tuesday in April 1917 and quadrennially thereafter.',
 );
 const NOMINATION_PAPERS = cite(
   'Wis. Stat. 8.10(2)(a)',
-  `${STATUTES}8.10`,
+  statutePage('8.10'),
   'Nomination papers for offices to be filled at the spring election may be circulated no sooner than December 1 preceding the election and may be filed no later than 5 p.m. on the first Tuesday in January preceding the election, or the next day if Tuesday is a holiday, except as authorized in this paragraph.',
 );
 const SCHOOL_DECLARATION = cite(
   'Wis. Stat. 120.06(6)(b)2.',
-  `${STATUTES}120.06`,
+  statutePage('120.06'),
   'Except as authorized in this paragraph, no later than 5 p.m. on the first Tuesday in January prior to the spring election, or on the next day if Tuesday is a holiday, any qualified elector of the school district may file a sworn declaration of candidacy with the school district clerk in the form provided in s. 8.21 at the place specified in the notice.',
 );
 const STATEWIDE_SIGNATURES = cite(
   'Wis. Stat. 8.10(3)(a)',
-  `${STATUTES}8.10`,
+  statutePage('8.10'),
   'For statewide offices, not less than 2,000 nor more than 4,000 electors.',
 );
 const MILWAUKEE_DISTRICT_SIGNATURES = cite(
   'Wis. Stat. 8.10(3)(i)',
-  `${STATUTES}8.10`,
+  statutePage('8.10'),
   'not less than 400 nor more than 800 electors for members of the board of school directors elected from election districts',
 );
 const STATE_FILING = cite(
   'Wis. Stat. 8.10(6)(a)',
-  `${STATUTES}8.10`,
+  statutePage('8.10'),
   'For state offices or seats on a metropolitan sewerage commission, if the commissioners are elected under s. 200.09 (11) (am), in the office of the elections commission.',
 );
 const CITY_FILING = cite(
   'Wis. Stat. 8.10(6)(c)',
-  `${STATUTES}8.10`,
+  statutePage('8.10'),
   'For city offices and other offices voted for exclusively within the municipality, except the office of county supervisor, in the office of the municipal clerk or board of election commissioners.',
 );
 
@@ -231,24 +231,24 @@ function note(c: Citation, quote: string = c.quote): Note {
 const RESIDENCY: Note = {
   quote:
     'A school district officer shall be a resident of the school district in which the officer serves.',
-  sourceUrl: `${STATUTES}120.05`,
+  sourceUrl: statutePage('120.05'),
   ruleCitation: 'Wis. Stat. 120.05(1)(d)',
 };
 const SCHOOL_PAPERS: Note = {
   quote:
     'If the school district contains territory lying within a 2nd class city, or if the school board or annual meeting requires nomination papers under par. (a), any qualified elector of the school district who desires to be a candidate shall in addition file nomination papers in the form prescribed under s. 8.10 (2) and (3) with the school district clerk at the place specified in the notice.',
-  sourceUrl: `${STATUTES}120.06`,
+  sourceUrl: statutePage('120.06'),
   ruleCitation: 'Wis. Stat. 120.06(6)(b)2.',
 };
 const DECLARATION: Note = {
   quote: 'Nomination papers shall be accompanied by a declaration of candidacy under s. 8.21.',
-  sourceUrl: `${STATUTES}8.10`,
+  sourceUrl: statutePage('8.10'),
   ruleCitation: 'Wis. Stat. 8.10(5)',
 };
 const REGISTRATION: Note = {
   quote:
     'If a candidate has not filed a registration statement under s. 11.0202 (1) (a) at the time he or she files nomination papers, the candidate shall file the statement with the papers.',
-  sourceUrl: `${STATUTES}8.10`,
+  sourceUrl: statutePage('8.10'),
   ruleCitation: 'Wis. Stat. 8.10(5)',
 };
 
