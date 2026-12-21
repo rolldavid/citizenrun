@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-12 01:14:31.381439+00",
+      "2025-01-10 15:23:02.457581+00",
+      "{}",
+      "ocd-vote/8001cc36-e51e-44e3-ad9a-4099081e69a9",
+      "",
+      "ITEM 1                24-H 8355",
+      "{passage}",
+      "2024-06-11",
+      "pass",
+      "ocd-bill/51ea619c-a1f9-4fc2-8b8a-972e413cf914",
+      null,
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=21291"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ebbb409b-4639-495b-86c9-e52a448a7a87",
+        "yes",
+        "67",
+        "ocd-vote/8001cc36-e51e-44e3-ad9a-4099081e69a9"
+      ],
+      [
+        "975063a6-ece8-4b35-8b58-d3a7ecc1b7ed",
+        "no",
+        "0",
+        "ocd-vote/8001cc36-e51e-44e3-ad9a-4099081e69a9"
+      ],
+      [
+        "16b37cd6-65e1-4ffc-8a0f-db55eb0d183d",
+        "other",
+        "7",
+        "ocd-vote/8001cc36-e51e-44e3-ad9a-4099081e69a9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-06-12 01:01:40.045699+00",
+      "2024-06-27 01:13:13.815644+00",
+      "{}",
+      "ocd-bill/51ea619c-a1f9-4fc2-8b8a-972e413cf914",
+      "HB 8355",
+      "AN ACT RELATING TO SOLEMNIZATION OF MARRIAGES",
+      "{bill}",
+      "{}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "2024-06-11",
+      "2024-06-26",
+      "06/26/2024 Signed by Governor",
+      "2024-06-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "79995f8f-0fc9-4a3e-a186-0c02819c1835",
+        "8355",
+        "",
+        "ocd-bill/51ea619c-a1f9-4fc2-8b8a-972e413cf914",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

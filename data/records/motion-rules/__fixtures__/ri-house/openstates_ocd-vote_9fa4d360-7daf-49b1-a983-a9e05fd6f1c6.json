@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-28 00:43:29.889253+00",
+      "2023-04-28 00:43:29.88927+00",
+      "{}",
+      "ocd-vote/9fa4d360-7daf-49b1-a983-a9e05fd6f1c6",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-04-27",
+      "pass",
+      "ocd-bill/5fec38d5-8361-49d9-96c3-1b406ec03b70",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20031"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dcc72522-3abb-418f-855d-6c4e87c27982",
+        "yes",
+        "49",
+        "ocd-vote/9fa4d360-7daf-49b1-a983-a9e05fd6f1c6"
+      ],
+      [
+        "672e86c1-0720-4e9f-a448-00458808f5f4",
+        "no",
+        "24",
+        "ocd-vote/9fa4d360-7daf-49b1-a983-a9e05fd6f1c6"
+      ],
+      [
+        "b8a6faac-6bba-4623-8884-a43081a3418f",
+        "other",
+        "1",
+        "ocd-vote/9fa4d360-7daf-49b1-a983-a9e05fd6f1c6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 12:36:49.339037+00",
+      "2023-06-15 08:30:47.39569+00",
+      "{}",
+      "ocd-bill/5fec38d5-8361-49d9-96c3-1b406ec03b70",
+      "HB 5006",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- HEALTH CARE FOR CHILDREN AND PREGNANT WOMEN -- EQUALITY IN ABORTION COVERAGE (Provides for abortion coverage in the Medicaid program and repeal the abortion coverage exclusion for state employee insurance plans.)",
+      "{bill}",
+      "{Abortion,\"Health & Safety\",\"Health Care Affordability\",Medical,\"State Affairs\",\"State Employees\"}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-06",
+      "2023-05-18",
+      "05/18/2023 Signed by Governor",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a7dc6bcd-216f-4e19-9080-dbf6e8363386",
+        "5006",
+        "",
+        "ocd-bill/5fec38d5-8361-49d9-96c3-1b406ec03b70",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

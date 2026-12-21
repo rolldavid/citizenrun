@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-24 18:16:11.35965+00",
+      "2025-06-24 18:16:11.359674+00",
+      "{}",
+      "ocd-vote/d94a9433-a4dc-44a6-9b29-2f23c797fd26",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-06-20",
+      "pass",
+      "ocd-bill/2335228f-4723-48fb-93c5-37fb3b0a353f",
+      null,
+      "03dce4d0-e913-494d-b9a7-8c1bb44575f9",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=17103"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ae21966f-98ec-49cf-b3ad-72005044afc6",
+        "yes",
+        "25",
+        "ocd-vote/d94a9433-a4dc-44a6-9b29-2f23c797fd26"
+      ],
+      [
+        "aaf15399-ba41-4b23-8156-602f671a6add",
+        "no",
+        "11",
+        "ocd-vote/d94a9433-a4dc-44a6-9b29-2f23c797fd26"
+      ],
+      [
+        "66caac75-196b-46a5-a0de-e136a129b98c",
+        "other",
+        "2",
+        "ocd-vote/d94a9433-a4dc-44a6-9b29-2f23c797fd26"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-21 20:40:12.493789+00",
+      "2025-06-26 21:24:08.794352+00",
+      "{}",
+      "ocd-bill/2335228f-4723-48fb-93c5-37fb3b0a353f",
+      "SB 359",
+      "AN ACT RELATING TO CRIMINAL OFFENSES -- UNLAWFUL SALE OF PROHIBITED FIREARMS",
+      "{bill}",
+      "{}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "03dce4d0-e913-494d-b9a7-8c1bb44575f9",
+      "2025-02-21",
+      "2025-06-26",
+      "06/26/2025 Signed by Governor",
+      "2025-06-20",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "95ef5569-f912-4257-b070-101b10ace1cc",
+        "359  SUB A",
+        "",
+        "ocd-bill/2335228f-4723-48fb-93c5-37fb3b0a353f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

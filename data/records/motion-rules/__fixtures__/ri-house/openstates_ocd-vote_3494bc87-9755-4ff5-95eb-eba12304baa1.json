@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 01:09:23.594572+00",
+      "2023-06-16 01:09:23.594598+00",
+      "{}",
+      "ocd-vote/3494bc87-9755-4ff5-95eb-eba12304baa1",
+      "",
+      "RULING OF THE CHAIR",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/e554e626-2b3d-4166-b37f-b3dbb392628b",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20540"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f2e8e356-880f-406f-aac0-cec92a7ef2dd",
+        "yes",
+        "51",
+        "ocd-vote/3494bc87-9755-4ff5-95eb-eba12304baa1"
+      ],
+      [
+        "4430313d-85df-412c-8913-eb2aabd8de03",
+        "no",
+        "11",
+        "ocd-vote/3494bc87-9755-4ff5-95eb-eba12304baa1"
+      ],
+      [
+        "93abdba7-9e9b-428e-981e-87d87716394d",
+        "other",
+        "13",
+        "ocd-vote/3494bc87-9755-4ff5-95eb-eba12304baa1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-28 16:40:00.890338+00",
+      "2023-06-22 17:10:54.121733+00",
+      "{}",
+      "ocd-bill/e554e626-2b3d-4166-b37f-b3dbb392628b",
+      "HB 6348",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- VIDEO LOTTERY GAMES, TABLE GAMES AND SPORTS WAGERING (This act would legalize iGaming by patrons located in the State of Rhode Island. Effective 3/1/2024.)",
+      "{bill}",
+      "{Gambling,Lottery,\"State Affairs\"}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-04-28",
+      "2023-06-20",
+      "06/20/2023 Signed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9d50d783-bba1-47de-8710-e0b7c7c958a1",
+        "6348  SUB A",
+        "",
+        "ocd-bill/e554e626-2b3d-4166-b37f-b3dbb392628b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
