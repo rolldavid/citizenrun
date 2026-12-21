@@ -11988,6 +11988,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wv-county-courts
+  kind: crawl_host
+  name: 'Court Information by County'
+  publisher: 'West Virginia Judiciary'
+  url: https://www.courtswv.gov/public-resources/court-information-county/county-map
+  terms_url: https://www.courtswv.gov/terms-use
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts. The security notice prohibits interfering with or circumventing the system. The public county directories state no restriction on reading or reusing these facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Judiciary, Court Information by County'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WV
+  notes: 'Read the 55 county pages linked by the public map sequentially. Only explicit judge and magistrate headings under the corresponding court. Require complete statutory groups and compare repeated circuit lists. No case records, personal contacts or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wv-courts
   kind: crawl_host
   name: 'West Virginia Judiciary court pages'

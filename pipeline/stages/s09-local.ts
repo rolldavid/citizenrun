@@ -114,6 +114,8 @@ import {
   paPleasPeriod,
   readPaPleas,
 } from '../sources/state-local-rosters/pa-common-pleas.ts';
+import { WV_COURTS, wvPeriod, readWvCourts } from '../sources/state-local-rosters/wv-courts.ts';
+import { wvSeats } from './local/wv-courts.ts';
 import { paPleasSeats } from './local/pa-common-pleas.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
 import { arCounties, arPeriod, readArkansas } from '../sources/state-local-rosters/ar.ts';
@@ -1550,6 +1552,7 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === WV_COURTS.key ||
       conservationGroups.includes(row.directory)
     )
       continue;
@@ -3216,6 +3219,9 @@ async function runRosters(
         (state === 'OR' &&
           lanePeriod(ctx.today) &&
           stored?.payload.outcomes[LANE_PCP.key] === undefined) ||
+        (state === 'WV' &&
+          wvPeriod(ctx.today) &&
+          stored?.payload.outcomes[WV_COURTS.key] === undefined) ||
         (state === 'PA' &&
           paPleasPeriod(ctx.today) &&
           stored?.payload.outcomes[PA_PLEAS.key] === undefined) ||
@@ -3611,6 +3617,33 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
+  const template = await readTemplateOutput(ctx, state);
+  if (
+    state === 'WV' &&
+    directories.read &&
+    template?.state === 'WV' &&
+    template.template.state === 'WV'
+  ) {
+    const found = wvSeats({
+      read: directories.read,
+      now: ctx.now,
+      units,
+      areas: template.template.county_sets,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['wv_courts_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'PA' && directories.read) {
     const found = paPleasSeats({
       read: directories.read,
@@ -3806,7 +3839,6 @@ async function runRosters(
   }
 
   // Co-op and pension board calendars, and the pension systems' member counts.
-  const template = await readTemplateOutput(ctx, state);
   const pensions = pensionEntries(template, state);
   const listedCoops: CoopSite[] = (
     await rowsOf(ctx, 's02-coops', state, 'jurisdictions', BJurisdictionSchema)
@@ -3998,6 +4030,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CLARK_DEMOCRATIC_PCOS.key, readClarkDemocratic],
     ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
+  WV: [[WV_COURTS.key, readWvCourts]],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
