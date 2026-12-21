@@ -1,0 +1,13 @@
+{
+  "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Service_WebMercator/MapServer/34/query?where=ELECTIONYEAR+%3D+2026+AND+COMMITTEENAME+IN+%28%27Abi-Ananiah+Prudent+for+DC+Chair%27%2C%27Murphy+For+Ward+6%2C+Inc.%27%2C%27Murphy+for+Ward+6+DC%2C+Inc.%27%29+AND+OBJECTID+%3E+0&outFields=COMMITTEENAME%2CCANDIDATENAME%2CELECTIONYEAR%2CCONTRIBUTORNAME%2CCONTRIBUTORTYPE%2CCONTRIBUTIONTYPE%2CEMPLOYER%2CAMOUNT%2CDATEOFRECEIPT%2COBJECTID&returnGeometry=false&orderByFields=OBJECTID&resultRecordCount=1000&f=json",
+  "fetchedAt": "2026-12-21T20:29:01.772Z",
+  "sha256": "0dbe607acf059a308eb77ae0ef6872c43cedd06b45168721702096c83d32d421",
+  "contentType": "application/json;charset=UTF-8",
+  "originalSha256": "f2a26716e695a776d6e129edbc4623cb87332d8b8a1a4b0ddbd44d3efbabfed0",
+  "transformations": [
+    "cut to 20 of 128 rows of two campaigns: one of each kind of receipt, then individuals' rows",
+    "redacted: every individual's, candidate's and unclassified contributor's name, and each organisation name of a person's shape, to Fixture Person",
+    "redacted: every employer to Fixture Organisation",
+    "redacted: OBJECTID renumbered from 1 in row order; exceededTransferLimit set to false"
+  ]
+}
