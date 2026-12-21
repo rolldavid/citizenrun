@@ -564,6 +564,25 @@ describe('TX deadline rules: the cases of the state', () => {
         contest,
       });
       expect(small?.fee?.value).toEqual({ kind: 'fixed', cents: 75_000 });
+      const [boundary] = txRules.filingTracks({
+        office: { ...SHERIFF, population: 200_000 },
+        contest,
+      });
+      expect(boundary?.fee?.value).toEqual({ kind: 'fixed', cents: 125_000 });
+      const proof = boundary?.fee?.citation;
+      expect(small?.fee?.citation).toEqual(proof);
+      expect(proof?.sourceUrl).toBe('https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm');
+      expect(proof?.quote).toContain(
+        `(A) county with a population of 200,000 or more ${'. '.repeat(30)}1,250 (B) county with a population of under 200,000 ${'. '.repeat(31)}750`,
+      );
+      const [district] = txRules.filingTracks({
+        office: { ...SHERIFF, officeTypeId: 'district-attorney' },
+        contest,
+      });
+      expect(district?.fee?.value).toEqual({ kind: 'fixed', cents: 125_000 });
+      expect(district?.fee?.citation.quote).toContain(
+        `duties of a district attorney ${'. '.repeat(30)}1,250`,
+      );
       const [unknown] = txRules.filingTracks({
         office: { ...SHERIFF, population: null },
         contest,
