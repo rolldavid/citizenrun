@@ -242,6 +242,24 @@ function yearDetail(
 }
 
 describe('history mode', () => {
+  it('stores an inventory-only export without using its tallies for votes, certification or margins', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = runOf(bucket, fixtureFetcher(bucket));
+    const outcome = await runStateResults(ctx, 'PA', {
+      parseContext: parseContext(ctx),
+      certificationByElectionKey: new Map(),
+      inventory: INVENTORY,
+      sources: [{ ...source(), inventoryOnly: true }],
+      history: { fromYear: 2018 },
+    });
+    expect(outcome.rows).toEqual([]);
+    expect(JSON.parse(outcome.check.detail)).toMatchObject({
+      status: 'loaded',
+      dates: 2,
+      contests: 0,
+    });
+  });
+
   it('reads a 2018 primary and a 2023 municipal election from their archives', async () => {
     const bucket = createMemoryBucket();
     const fetcher = fixtureFetcher(bucket);
@@ -494,6 +512,7 @@ describe('the registered sources', () => {
   it('statewide sources first, then county adapters, county Clarity and Enhanced Voting sites', () => {
     expect(STATE_RESULTS_SOURCES.CA?.map((s) => s.id)).toEqual([
       'ca-sos-results',
+      'ca-ceda-city-results',
       'ca-county-results',
       'enhanced-voting',
     ]);

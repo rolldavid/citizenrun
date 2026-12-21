@@ -20,6 +20,7 @@ import {
   loadMedslYear,
 } from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
+import { reviewedCityReport } from '../sources/state-results/ca-ceda.ts';
 import { kindFromSource, siteCountyFips } from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
 import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
@@ -266,6 +267,28 @@ function exportGroups(
   counts: Record<ContestsCount, number>,
   units: readonly UnitIndexEntry[],
 ): readonly ContestGroup[] {
+  // On the two reviewed CEDA reports, full terms on the Secretary's exact November
+  // general dates establish inventory only. Check the stored receipt even on a cache hit.
+  const cityReport = source.id === 'ca-ceda-city-results';
+  if (
+    cityReport &&
+    (state !== 'CA' ||
+      source.state !== 'CA' ||
+      !source.inventoryOnly ||
+      !reviewedCityReport(stored) ||
+      stored.date >= ctx.today ||
+      tallies.some(
+        (t) =>
+          t.partyText !== null ||
+          t.electionLabel !== null ||
+          t.magnitude !== null ||
+          t.candidates.length !== 0 ||
+          t.writeInTotal !== 0,
+      ))
+  ) {
+    counts.export_unreadable += 1;
+    return [];
+  }
   const parse = sourceOnlyParse(ctx, state);
   const drafts = new Map<string, GroupDraft>();
   const unknownKinds = new Set<string>();
@@ -276,7 +299,7 @@ function exportGroups(
     let draft = drafts.get(key);
     if (draft === undefined) {
       if (unknownKinds.has(key)) continue;
-      const kind = kindFromSource(source.state, tally, stored.date, parse);
+      const kind = cityReport ? 'general' : kindFromSource(source.state, tally, stored.date, parse);
       if (kind === null) {
         unknownKinds.add(key);
         continue;

@@ -845,6 +845,27 @@
   title: 'Council Member'
   note: 'Read from the 2024-11-05 statewide export (Town of Erie Council Member - District 2). Its Regional Transportation District seats are written "District A" to "District O", a label form the inventory cannot read, so they have no rule.'
 
+# CEDA city Table 2.1. The source reader checks the report year, November date, full term,
+# county and numbered seat. No unlabeled council contests or combined city-officer keys.
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^CITY COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: district
+  title: 'City Council'
+- state: CA
+  source: ca-ceda-city-results
+  office_pattern: '^MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+
 # --- CA (county results: Enhanced Voting and the county table adapters name the seat in the office) ---
 - state: CA
   source: enhanced-voting

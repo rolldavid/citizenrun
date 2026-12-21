@@ -377,6 +377,7 @@ describe('runStateResults', () => {
       'al-sos-results',
       'ar-results',
       'az-sos-results',
+      'ca-ceda-city-results',
       'ca-county-results',
       'ca-sos-results',
       'clarity-enr',

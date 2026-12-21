@@ -204,6 +204,34 @@ function collapse(value: string | null | undefined): string | null {
   return text === '' ? null : text;
 }
 
+/** The two separate CEDA columns are both mandatory. Never place a unique city by name
+ * alone, or drop the 'City' part of a name such as Nevada City. */
+function californiaCity(
+  group: PlaceableGroup,
+  units: readonly UnitIndexEntry[],
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const parts = group.jurisdictionText?.toLowerCase().split(', ') ?? [];
+  const [city, county] = parts;
+  if (parts.length !== 2 || !city || !county) return 'unit_not_found';
+  const counties = units.filter(
+    (u) => u.active && u.kind === 'county' && u.name.toLowerCase() === county + ' county',
+  );
+  const code = counties[0]?.countyGeoids.length === 1 ? counties[0].countyGeoids[0] : null;
+  if (counties.length > 1) return 'unit_ambiguous';
+  if (!code || !/^06[0-9]{3}$/.test(code)) return 'unit_not_found';
+  if (group.countyFips !== null && group.countyFips !== code) return 'unit_not_found';
+  const hits = units.filter(
+    (u) =>
+      u.active &&
+      u.kind === 'city' &&
+      u.countyGeoids.length === 1 &&
+      u.countyGeoids[0] === code &&
+      (u.name.toLowerCase() === city + ' city' || u.name.toLowerCase() === city + ' town'),
+  );
+  if (hits.length > 1) return 'unit_ambiguous';
+  return hits[0] ?? 'unit_not_found';
+}
+
 /** The unit a placed rule names, or why there is none. */
 function findUnit(
   group: PlaceableGroup,
@@ -211,6 +239,25 @@ function findUnit(
   match: RegExpExecArray,
   units: readonly UnitIndexEntry[],
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  if (group.source === 'ca-ceda-city-results') {
+    if (
+      rule.unit_kind !== 'city' ||
+      rule.unit_from !== 'jurisdiction_name' ||
+      rule.unit_key !== undefined ||
+      !(
+        (group.officeText === 'CITY COUNCIL' &&
+          rule.office_type_id === 'city-council' &&
+          rule.district_from === 'district' &&
+          /^[1-9][0-9]?$/.test(group.districtText ?? '')) ||
+        (group.officeText === 'MAYOR' &&
+          rule.office_type_id === 'mayor' &&
+          rule.district_from === 'none' &&
+          group.districtText === null)
+      )
+    )
+      return 'unit_not_found';
+    return californiaCity(group, units);
+  }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
     return unit !== undefined && unit.active && unit.kind === rule.unit_kind

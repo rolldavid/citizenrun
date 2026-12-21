@@ -5484,6 +5484,28 @@
   mode: http
   mode_reason: page_missing
 
+- id: ca-ceda-city-results
+  kind: adapter
+  name: California Elections Data Archive city election outcomes
+  publisher: California Secretary of State and California State University, Sacramento
+  url: https://www.sos.ca.gov/elections/county-city-school-district-ballot-measure-election-results
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-20
+  basis: The Secretary of State publishes this joint archive for public use. The privacy policy cites the Public Records Act and places no limit on automated reading or reuse of these office facts.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  hosts: [elections.cdn.sos.ca.gov, www.sos.ca.gov]
+  results_host: true
+  state: CA
+  fetch_class: adapter
+  fields: [County, Date, City, Office, District/Seat, Term of Office]
+  notes: Table 2.1 of the 2022 and 2024 city reports. Only full terms on the statewide general dates for mayors and numbered city council seats enter the contest inventory. The reader excludes candidate names, votes and outcomes. The reports do not establish certification, seat counts or term lengths. No election-night reading.
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: Annual CEDA reports of local election outcomes, every_days: 365 }
+
 - id: ca-sos-results
   kind: adapter
   name: California Statement of Vote candidates files

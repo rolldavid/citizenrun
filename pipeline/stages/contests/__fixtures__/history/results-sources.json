@@ -1,6 +1,8 @@
 {
   "note": "Local contests as the results sources' committed fixtures and stored exports name them (Enhanced Voting exports, the county results table adapters, the Colorado statewide Clarity export and the Clarity county sites of Michigan, Texas, Illinois, New Jersey and Pennsylvania), with the stage 1 units they place on.",
   "groups": [
+    {"state":"CA","source":"ca-ceda-city-results","year":2024,"office_text":"CITY COUNCIL","district_text":"2","jurisdiction_text":"Berkeley, ALAMEDA","key":"CA|census:123092|city-council|2"},
+    {"state":"CA","source":"ca-ceda-city-results","year":2024,"office_text":"MAYOR","district_text":null,"jurisdiction_text":"Berkeley, ALAMEDA","key":"CA|census:123092|mayor|all"},
     {"state":"CA","source":"enhanced-voting","year":2022,"office_text":"Board Of Supervisors District 5","district_text":null,"jurisdiction_text":"Sacramento County","key":"CA|census:161109|county-commission|5"},
     {"state":"CA","source":"ca-county-results","year":2022,"office_text":"Supervisor, 3rd District","district_text":null,"jurisdiction_text":"Alameda County","key":"CA|census:123083|county-commission|3"},
     {"state":"CA","source":"ca-county-results","year":2022,"office_text":"Members, City Council - Alameda","district_text":null,"jurisdiction_text":"Alameda County","key":"CA|census:161122|city-council|all"},
@@ -84,6 +86,7 @@
     {"state":"PA","source":"clarity-enr","year":2026,"office_text":"DEM Representative in the General Assembly 20th District","district_text":null,"jurisdiction_text":"Allegheny"}
   ],
   "units": [
+    {"key":"census:123092","kind":"city","name":"Berkeley city","county_geoids":["06001"],"active":true},
     {"key":"census:161109","kind":"county","name":"Sacramento County","county_geoids":["06067"],"active":true},
     {"key":"census:123083","kind":"county","name":"Alameda County","county_geoids":["06001"],"active":true},
     {"key":"census:161122","kind":"city","name":"Alameda city","county_geoids":["06001"],"active":true},
