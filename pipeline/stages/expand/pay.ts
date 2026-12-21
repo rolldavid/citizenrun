@@ -806,7 +806,21 @@ export function officePay(input: OfficePayInput): OfficePay {
     columns.pay_max_cents = max.stated.amount_cents;
     columns.pay_max_period = max.stated.period;
     columns.pay_max_annual_cents = maxAnnual(max.stated);
-    for (const field of MAX_FIELDS) meta[field] = max.meta;
+    // A shared limit can cover several kinds of boards. Keep the applicability
+    // citation only if one verified statute supplied the selected proof.
+    const [only] = max.members;
+    const citation =
+      max.members.length === 1 &&
+      only?.evidence.kind === 'statute' &&
+      only.evidence.source_url === max.meta.source_url &&
+      only.evidence.quote === max.meta.quote
+        ? only.evidence.rule_citation
+        : null;
+    const proof =
+      citation && max.meta.rule_citation === undefined
+        ? { ...max.meta, rule_citation: citation }
+        : max.meta;
+    for (const field of MAX_FIELDS) meta[field] = proof;
     counts['pay_max_known'] = 1;
     const row = conflictRow(office.source_key, 'pay_max_cents', max, (stated) =>
       String(stated.amount_cents),
