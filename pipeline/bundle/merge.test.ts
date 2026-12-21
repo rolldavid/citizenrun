@@ -10,6 +10,7 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { loadPrecinctRollout } from '../lib/data-files.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { WA_ADJUSTMENT } from '../pay/washington-service.ts';
 import { MO_BOARD_SERVICE, MI_BOARD_SERVICE } from '../pay/board-service.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { FULL_FILES, emptyRows } from './assemble.ts';
@@ -96,6 +97,48 @@ describe('mergeFacts', () => {
     });
     expect(mixed.dropped['daily_pay_mixed_proofs']).toBe(1);
     expect(mixed.rows.offices[0]?.field_meta['pay_period']).toBeUndefined();
+  });
+
+  it('expires the five-year Washington ceiling independently of actual pay', () => {
+    const annual = proof();
+    const limit = proof({ source_url: WA_ADJUSTMENT });
+    const cached = office(SLUG, {
+      pay_period: 'year',
+      pay_kind: 'salary',
+      pay_amount_cents: 90000,
+      pay_annual_cents: 90000,
+      pay_max_cents: 16100,
+      pay_max_period: 'day',
+      pay_max_annual_cents: 1545600,
+      field_meta: {
+        pay_period: annual,
+        pay_kind: annual,
+        pay_amount_cents: annual,
+        pay_annual_cents: annual,
+        pay_max_cents: limit,
+        pay_max_period: limit,
+        pay_max_annual_cents: limit,
+      },
+    });
+    const on = (day: string) =>
+      mergeFacts(rowsWith({ offices: [cached] }), [], ORIGINS, new Date(day)).rows.offices[0];
+    for (const date of ['2024-01-01', '2028-12-31']) expect(on(date)).toEqual(cached);
+    for (const date of ['2023-12-31', '2029-01-01']) {
+      const result = on(date);
+      expect(result).toMatchObject({
+        pay_amount_cents: 90000,
+        pay_annual_cents: 90000,
+        pay_max_cents: null,
+        pay_max_period: null,
+        pay_max_annual_cents: null,
+      });
+      expect(result?.field_meta).toEqual({
+        pay_period: annual,
+        pay_kind: annual,
+        pay_amount_cents: annual,
+        pay_annual_cents: annual,
+      });
+    }
   });
 
   it('does not backfill a governing body from another official’s quoted salary', () => {

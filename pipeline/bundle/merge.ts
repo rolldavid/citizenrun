@@ -44,7 +44,7 @@ import {
 } from '../lib/plausibility.ts';
 import { excludesBodyRate, excludesLocalRate } from '../pay/local-rate.ts';
 import { membershipOnly } from '../pay/board-service.ts';
-import { cachedPayInForce } from '../pay/appropriations.ts';
+import { cachedPayInForce, maximumInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -267,6 +267,7 @@ export function mergeFacts(
   const daily = new Map<string, BOffice>();
   const dropped: Dropped = {};
   const grouped = groupFacts(currentFacts(facts, dropped));
+  const maximum = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
   const currentOffices = rows.offices.map((office) => {
     // A district-specific payment may be for additional duties. Withhold the
     // membership-only default as a group, even for a nonannual local payment.
@@ -289,12 +290,16 @@ export function mergeFacts(
           office.office_type_id,
         ),
     );
-    if (expired.length === 0) {
-      if (office.pay_period === 'day') daily.set(office.source_key, office);
-      return office;
-    }
-    const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
-    for (const field of expired) current[field] = null;
+    // S04 emits the three ceiling fields as one composite proof. Do not
+    // preserve part of a lapsed schedule or discard a separate paid rate.
+    const lapsed = maximum.some(
+      (field) => !maximumInForce(office.field_meta[field]?.source_url, today),
+    );
+    if (expired.length === 0 && office.pay_period === 'day') daily.set(office.source_key, office);
+    if (expired.length === 0 && !lapsed) return office;
+    const drop = lapsed ? [...expired, ...maximum] : expired;
+    const current = { ...office, field_meta: withoutMeta(office.field_meta, drop) };
+    for (const field of drop) current[field] = null;
     return current;
   });
   let conflicts = 0;

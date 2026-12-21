@@ -460,6 +460,12 @@ const OHIO_COUNTY_PAY = new Set([
   'https://codes.ohio.gov/ohio-revised-code/section-325.18/12-27-2018',
 ]);
 
+// An annual or daily ceiling has its own lifetime. Never use a ceiling
+// as the source of a salary or expire an unrelated local rate with it.
+export function maximumInForce(url: string | null | undefined, today: string): boolean {
+  return url !== WA_ADJUSTMENT || servicePeriod(today);
+}
+
 /** A reused stage may still have last year's amount from a multi-year chart. */
 export function cachedPayInForce(
   meta:
