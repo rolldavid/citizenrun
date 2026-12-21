@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-26 15:43:12.935902+00",
+      "2026-11-09 09:01:32.24381+00",
+      "{}",
+      "ocd-vote/796df388-c9b9-4ec0-90a5-be0118cdf7ce",
+      "",
+      "TRANSPORTATION AND SAFETY COMMITTEE: Recommended for passage, refer to Senate Calendar Committee  3/26/2025  Passed",
+      "{passage}",
+      "2025-03-26",
+      "pass",
+      "ocd-bill/7e481389-4e68-44e0-8701-e8548284058c",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f5afa9e1-524a-43de-89f7-6695902f22eb",
+        "yes",
+        "7",
+        "ocd-vote/796df388-c9b9-4ec0-90a5-be0118cdf7ce"
+      ],
+      [
+        "b4c75bf7-aa58-4893-b83a-9a468f6d2638",
+        "no",
+        "2",
+        "ocd-vote/796df388-c9b9-4ec0-90a5-be0118cdf7ce"
+      ],
+      [
+        "1deb3cf7-77da-438a-8df9-ec3009d0b5d1",
+        "not voting",
+        "0",
+        "ocd-vote/796df388-c9b9-4ec0-90a5-be0118cdf7ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 22:46:04.173638+00",
+      "2026-10-21 08:09:23.841282+00",
+      "{}",
+      "ocd-bill/7e481389-4e68-44e0-8701-e8548284058c",
+      "SB 1086",
+      "Driver Licenses - As enacted, creates the Class B misdemeanor offense of operating a motor vehicle in this state with an invalid driver license; designates out-of-state driver licenses issued exclusively to illegal aliens as invalid driver licenses in this state. - Amends TCA Title 55, Chapter 50.",
+      "{bill}",
+      "{\"Driver Licenses\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-05",
+      "2025-04-28",
+      "Comp. became Pub. Ch. 288",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "11695420-cc80-4858-b030-5e6a0ebb9061",
+        "Current Version",
+        "",
+        "ocd-bill/7e481389-4e68-44e0-8701-e8548284058c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

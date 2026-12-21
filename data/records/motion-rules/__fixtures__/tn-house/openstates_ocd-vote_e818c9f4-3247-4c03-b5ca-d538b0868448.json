@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-20 23:14:43.886942+00",
+      "2026-11-09 09:33:49.60203+00",
+      "{}",
+      "ocd-vote/e818c9f4-3247-4c03-b5ca-d538b0868448",
+      "",
+      "HOUSE BUSINESS AND UTILITIES SUBCOMMITTEE: Rec for pass if am by s/c ref. to  Commerce Committee  2/19/2025  Passed",
+      "{passage}",
+      "2025-02-19",
+      "pass",
+      "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1a32f17a-67fe-4922-8c78-8d97ef391aaf",
+        "yes",
+        "8",
+        "ocd-vote/e818c9f4-3247-4c03-b5ca-d538b0868448"
+      ],
+      [
+        "c7629f2d-06e3-4329-a7b9-31f91137b35b",
+        "no",
+        "2",
+        "ocd-vote/e818c9f4-3247-4c03-b5ca-d538b0868448"
+      ],
+      [
+        "db3a8f75-115c-4cf8-a3f2-29f7c15b1dd9",
+        "not voting",
+        "0",
+        "ocd-vote/e818c9f4-3247-4c03-b5ca-d538b0868448"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-06 01:08:34.065117+00",
+      "2026-10-31 08:05:59.294535+00",
+      "{}",
+      "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+      "HB 1096",
+      "Economic and Community Development - As enacted, prohibits an employer seeking to receive an economic development incentive from the state from entering into a community benefits agreement or similar legal contract if the agreement or contract imposes obligations or conditions on the employer regarding employment practices, benefits, or operations that are not directly related to the performance of the employer’s duties under the economic development incentive. - Amends TCA Title 4.",
+      "{bill}",
+      "{\"Economic and Community Development\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-05",
+      "2025-04-04",
+      "Pub. Ch. 151",
+      "2025-03-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "056c3f03-b0d8-4fb4-bafd-7490151ac05c",
+        "Current Version",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        ""
+      ],
+      [
+        "d3b42b48-af62-4996-adeb-aef9b285767f",
+        "Amendment HA0022",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        "amendment"
+      ],
+      [
+        "e9866761-31e7-4cca-9a17-3401722630c0",
+        "Amendment HA0027",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        "amendment"
+      ],
+      [
+        "60677c08-1f33-4987-8dd6-8a7e549c0a92",
+        "Amendment HA0028",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        "amendment"
+      ],
+      [
+        "a393b6b1-d16f-4da4-a42e-9b6fcc201c17",
+        "Amendment HA0029",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        "amendment"
+      ],
+      [
+        "70162885-374e-4496-a703-ca5493209289",
+        "Amendment SA0085",
+        "",
+        "ocd-bill/8ac5a27e-6387-4527-9d8d-31eb482712ab",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

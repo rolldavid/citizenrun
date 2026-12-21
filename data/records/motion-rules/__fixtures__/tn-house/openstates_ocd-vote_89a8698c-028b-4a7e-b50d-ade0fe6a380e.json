@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 20:47:51.379992+00",
+      "2024-10-19 06:53:36.887902+00",
+      "{}",
+      "ocd-vote/89a8698c-028b-4a7e-b50d-ade0fe6a380e",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR    PASSAGE ON THIRD CONSIDERATION  4/22/2024  Passed (1)",
+      "{passage}",
+      "2024-04-22",
+      "pass",
+      "ocd-bill/1c839d73-9d84-4de7-a196-d43e15d24c0b",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6f2a6fbd-592d-4065-891f-ea5dc1ca4c03",
+        "yes",
+        "66",
+        "ocd-vote/89a8698c-028b-4a7e-b50d-ade0fe6a380e"
+      ],
+      [
+        "86e35de9-32d4-4935-8995-493fececf137",
+        "no",
+        "23",
+        "ocd-vote/89a8698c-028b-4a7e-b50d-ade0fe6a380e"
+      ],
+      [
+        "b9b60b81-0c4f-45fe-82f1-8d34cc5fd255",
+        "not voting",
+        "6",
+        "ocd-vote/89a8698c-028b-4a7e-b50d-ade0fe6a380e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 18:27:55.034177+00",
+      "2024-05-13 19:21:44.1381+00",
+      "{}",
+      "ocd-bill/1c839d73-9d84-4de7-a196-d43e15d24c0b",
+      "SB 993",
+      "Alcoholic Beverage Commission - As enacted, authorizes sale and consumption of alcoholic beverages on certain commercial passenger buses.  - Amends TCA Title 57, Chapter 4.",
+      "{bill}",
+      "{\"Alcoholic Beverage Commission\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-31",
+      "2024-05-13",
+      "Pub. Ch. 926",
+      "2024-04-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "61ee44be-5cfd-4aac-83f8-f944aa29f0d0",
+        "Current Version",
+        "",
+        "ocd-bill/1c839d73-9d84-4de7-a196-d43e15d24c0b",
+        "{}",
+        ""
+      ],
+      [
+        "644af329-ca81-4cdb-8547-b5e495f5da64",
+        "Amendment SA0233",
+        "",
+        "ocd-bill/1c839d73-9d84-4de7-a196-d43e15d24c0b",
+        "{}",
+        ""
+      ],
+      [
+        "1206f8c8-6b35-43a4-9824-f3f38104f90e",
+        "Amendment HA0150",
+        "",
+        "ocd-bill/1c839d73-9d84-4de7-a196-d43e15d24c0b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 22:17:59.162361+00",
+      "2024-10-19 08:26:32.839543+00",
+      "{}",
+      "ocd-vote/9fd81cca-2a6a-4a34-b25b-35e7069dc07c",
+      "",
+      "FLOOR VOTE: Previous Question Third Consideration  3/9/2023  Passed",
+      "{passage}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5ad75a3b-1efe-45e6-8aa2-f1f4f184b4b3",
+        "yes",
+        "23",
+        "ocd-vote/9fd81cca-2a6a-4a34-b25b-35e7069dc07c"
+      ],
+      [
+        "f0aab1c1-1e20-4406-a4f2-a8509e22590a",
+        "no",
+        "7",
+        "ocd-vote/9fd81cca-2a6a-4a34-b25b-35e7069dc07c"
+      ],
+      [
+        "f49682dd-40a1-4c0b-82f6-152ee0d60f0d",
+        "not voting",
+        "0",
+        "ocd-vote/9fd81cca-2a6a-4a34-b25b-35e7069dc07c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 00:06:17.556011+00",
+      "2024-04-19 02:29:46.970894+00",
+      "{}",
+      "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+      "HB 48",
+      "Local Government, General - As enacted, caps at  20 the number of members that may be elected to the governing body of a metropolitan or municipal government.  - Amends TCA Title 2; Title 5; Title 6 and Title 7.",
+      "{bill}",
+      "{General,\"Local Government\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-09",
+      "2023-03-23",
+      "Pub. Ch. 21",
+      "2023-03-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a7e9e5c2-9775-4a9a-ad8b-f26601828e99",
+        "Current Version",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "48e8ea45-f8b3-4e78-a574-5f51f0e7663a",
+        "Amendment HA0003",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "979e30c8-136a-4241-8208-be4e9375dd64",
+        "Amendment HA0051",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "327d2762-68c3-4871-a934-8f1da52dc934",
+        "Amendment HA0079",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "d8afa4d1-91c6-40f7-90c9-b9a99eb7de63",
+        "Amendment HA0080",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "0380d4a2-a7d3-4a65-a3e7-21e14dc4aa27",
+        "Amendment SA0001",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "22146fa3-1e92-4fb6-943c-cf8053f7d487",
+        "Amendment SA0049",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "6cc12577-75a1-4199-89b5-8aec51ce9b70",
+        "Amendment SA0127",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "0c0b3677-2809-4ca7-8d76-b22330004122",
+        "Amendment SA0128",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ],
+      [
+        "a1a25153-37a1-4f76-8e2d-ae662df46a9a",
+        "Amendment SA0129",
+        "",
+        "ocd-bill/ea6754be-026c-41fe-b9e7-2bb0e5c8016f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

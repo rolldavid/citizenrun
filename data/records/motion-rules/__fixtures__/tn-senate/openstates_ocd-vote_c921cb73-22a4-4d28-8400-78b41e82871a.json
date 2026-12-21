@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:20:34.439314+00",
+      "2026-11-09 09:33:09.312072+00",
+      "{}",
+      "ocd-vote/c921cb73-22a4-4d28-8400-78b41e82871a",
+      "",
+      "FLOOR VOTE: Third Consideration  4/14/2025  Passed",
+      "{passage}",
+      "2025-04-14",
+      "pass",
+      "ocd-bill/66b6bd0d-219a-4435-a52a-3dc8d3f84081",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d2855af1-3595-4427-9fa2-a5faff9fc26e",
+        "yes",
+        "29",
+        "ocd-vote/c921cb73-22a4-4d28-8400-78b41e82871a"
+      ],
+      [
+        "69fc392c-5939-4cc9-af0c-b15573089cbf",
+        "no",
+        "1",
+        "ocd-vote/c921cb73-22a4-4d28-8400-78b41e82871a"
+      ],
+      [
+        "346648e4-7400-4be9-ae54-a06021dd2441",
+        "not voting",
+        "0",
+        "ocd-vote/c921cb73-22a4-4d28-8400-78b41e82871a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 23:04:20.870208+00",
+      "2026-10-21 07:38:21.429696+00",
+      "{}",
+      "ocd-bill/66b6bd0d-219a-4435-a52a-3dc8d3f84081",
+      "HB 1060",
+      "Game and Fish Laws - As enacted, increases the fee that county clerks and other agents are authorized to collect from purchases of hunting and fishing licenses from $1.00 to $3.00 for annual licenses and $.50 to $3.00 for temporary licenses. - Amends TCA Section 70-2-106.",
+      "{bill}",
+      "{\"Game and Fish Laws\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-05",
+      "2025-05-08",
+      "Pub. Ch. 349",
+      "2025-04-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "39e1fdce-deb7-4b30-ba22-c30c2f75989d",
+        "Current Version",
+        "",
+        "ocd-bill/66b6bd0d-219a-4435-a52a-3dc8d3f84081",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

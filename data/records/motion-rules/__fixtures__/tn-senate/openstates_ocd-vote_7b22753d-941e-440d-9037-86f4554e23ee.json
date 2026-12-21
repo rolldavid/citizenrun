@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 20:27:32.700016+00",
+      "2024-06-13 20:27:32.700045+00",
+      "{}",
+      "ocd-vote/7b22753d-941e-440d-9037-86f4554e23ee",
+      "",
+      "FLOOR VOTE:   2/15/2024  Passed",
+      "{passage}",
+      "2024-02-15",
+      "pass",
+      "ocd-bill/b29e3119-a58b-41f2-9d2a-6010af0b0ce9",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c4eff382-9acf-4691-a765-00f5e7a7c96a",
+        "yes",
+        "23",
+        "ocd-vote/7b22753d-941e-440d-9037-86f4554e23ee"
+      ],
+      [
+        "c84d0886-f053-407e-88c8-c2dc8d71461c",
+        "no",
+        "7",
+        "ocd-vote/7b22753d-941e-440d-9037-86f4554e23ee"
+      ],
+      [
+        "7165fe31-e323-40cb-9fa5-c3d019336e3f",
+        "not voting",
+        "0",
+        "ocd-vote/7b22753d-941e-440d-9037-86f4554e23ee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-16 05:02:14.805616+00",
+      "2024-11-06 18:32:24.250754+00",
+      "{}",
+      "ocd-bill/b29e3119-a58b-41f2-9d2a-6010af0b0ce9",
+      "SB 1",
+      "Education - As introduced, enacts the \"Education Freedom Act of 2025.\" - Amends TCA Title 4, Chapter 49 and Title 49.",
+      "{bill}",
+      "{Education}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2024-11-06",
+      "2024-11-06",
+      "Filed for introduction",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6d08934a-a111-42c4-92c2-9600e9682d8b",
+        "Current Version",
+        "",
+        "ocd-bill/b29e3119-a58b-41f2-9d2a-6010af0b0ce9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

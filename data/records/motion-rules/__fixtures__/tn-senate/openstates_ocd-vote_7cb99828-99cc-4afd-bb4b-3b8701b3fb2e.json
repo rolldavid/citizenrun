@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-11 20:32:17.175814+00",
+      "2026-11-09 09:28:27.860027+00",
+      "{}",
+      "ocd-vote/7cb99828-99cc-4afd-bb4b-3b8701b3fb2e",
+      "",
+      "FLOOR VOTE: Motion to Reconsider Third Consideration  2/27/2025  Passed",
+      "{passage}",
+      "2025-02-27",
+      "pass",
+      "ocd-bill/0848f1f7-ec52-412c-8ebc-4bcf9a1b0a93",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c815fb6d-f576-4120-9ffe-f7a2a876d61b",
+        "yes",
+        "22",
+        "ocd-vote/7cb99828-99cc-4afd-bb4b-3b8701b3fb2e"
+      ],
+      [
+        "f7f9c413-6aec-4234-9b87-c92c922e020a",
+        "no",
+        "10",
+        "ocd-vote/7cb99828-99cc-4afd-bb4b-3b8701b3fb2e"
+      ],
+      [
+        "df4a1c9d-a10e-4a00-8f4c-fdce3c77d542",
+        "not voting",
+        "0",
+        "ocd-vote/7cb99828-99cc-4afd-bb4b-3b8701b3fb2e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-10 00:28:00.270369+00",
+      "2026-10-21 08:02:45.95886+00",
+      "{}",
+      "ocd-bill/0848f1f7-ec52-412c-8ebc-4bcf9a1b0a93",
+      "SB 109",
+      "Municipal Government - As enacted, authorizes a certified municipal finance officer who is contracted with a municipality to provide financial oversight on behalf of the municipality to devote fewer than 16 hours per month to such duties, if the municipality seeks and receives written approval from the comptroller of the treasury. - Amends TCA Title 6, Chapter 56, Part 4.",
+      "{bill}",
+      "{\"Municipal Government\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-01-09",
+      "2025-03-28",
+      "Pub. Ch. 44",
+      "2025-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "34e003b6-1459-4bb2-a78e-8e81bff7fcb3",
+        "Current Version",
+        "",
+        "ocd-bill/0848f1f7-ec52-412c-8ebc-4bcf9a1b0a93",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

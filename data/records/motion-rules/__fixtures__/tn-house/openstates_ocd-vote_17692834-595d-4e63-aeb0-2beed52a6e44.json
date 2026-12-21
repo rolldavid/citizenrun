@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-17 02:32:53.845175+00",
+      "2026-11-09 09:40:24.644592+00",
+      "{}",
+      "ocd-vote/17692834-595d-4e63-aeb0-2beed52a6e44",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR LAY ON THE TABLE MOTION TO ADOPT  AMENDMENT # 3 BY HEMMER PASSAGE ON THIRD CONSIDERATION  4/16/2026  Passed",
+      "{passage}",
+      "2026-04-16",
+      "pass",
+      "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6a365937-1840-402c-9f69-9844481cc86e",
+        "yes",
+        "62",
+        "ocd-vote/17692834-595d-4e63-aeb0-2beed52a6e44"
+      ],
+      [
+        "08521f0c-7ec2-4463-8de3-70bba028494e",
+        "no",
+        "23",
+        "ocd-vote/17692834-595d-4e63-aeb0-2beed52a6e44"
+      ],
+      [
+        "9a081375-446e-4c17-a3e0-f3bdc97ca8ed",
+        "not voting",
+        "9",
+        "ocd-vote/17692834-595d-4e63-aeb0-2beed52a6e44"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 08:01:08.369713+00",
+      "2026-10-31 07:45:09.554542+00",
+      "{}",
+      "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+      "HB 2319",
+      "County Government - As introduced, prohibits an employee of a local government from serving on the legislative body of the local government for which the employee works. - Amends TCA Title 2; Title 4; Title 5; Title 6; Title 7; Title 8; Title 12 and Title 49.",
+      "{bill}",
+      "{\"County Government\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2026-02-02",
+      "2026-04-21",
+      "Senate substituted House Bill for companion Senate Bill.",
+      "2026-04-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cfe3058c-481d-43ed-aefc-473ff552491a",
+        "Current Version",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        ""
+      ],
+      [
+        "5b2d25a7-8c62-4261-90b9-f7bbb95bd296",
+        "Amendment HA1096",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "e6daa1d5-6436-41e1-8f24-da5d80ad41b3",
+        "Amendment HA1097",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "d3c5054b-db73-493e-b8c7-d5511ba468dc",
+        "Amendment HA1125",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "cdddb652-5f06-4ff2-b18f-8843798920e2",
+        "Amendment SA0959",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0411e2c8-56a9-4da3-968a-bf9dd842c565",
+        "Amendment SA1066",
+        "",
+        "ocd-bill/7afc4aec-1618-4b21-9ce1-b7d799c74c70",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

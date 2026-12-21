@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 20:37:43.50001+00",
+      "2024-10-19 12:47:32.703078+00",
+      "{}",
+      "ocd-vote/9cf3e0b3-2db1-4abd-994e-6fd948c626b4",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR  LAY ON THE TABLE AS AMENDED PASSAGE ON THIRD CONSIDERATION  4/24/2024  Passed",
+      "{passage}",
+      "2024-04-24",
+      "pass",
+      "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2d426f3a-1ea0-4847-a645-81b7235ac45b",
+        "yes",
+        "52",
+        "ocd-vote/9cf3e0b3-2db1-4abd-994e-6fd948c626b4"
+      ],
+      [
+        "d9970b35-7bd9-4f3c-abf8-a153b1fd54a6",
+        "no",
+        "43",
+        "ocd-vote/9cf3e0b3-2db1-4abd-994e-6fd948c626b4"
+      ],
+      [
+        "cffab4d5-164c-4c26-9262-724e6b67a0b8",
+        "not voting",
+        "0",
+        "ocd-vote/9cf3e0b3-2db1-4abd-994e-6fd948c626b4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-25 00:14:01.701332+00",
+      "2024-04-25 00:54:14.092236+00",
+      "{}",
+      "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+      "SB 429",
+      "Local Government, General - As introduced, expresses legislative intent that the persons appointed to a charter commission for the consolidation of the functions of the county and creation of a metropolitan government be representative of both incorporated and unincorporated areas of the county. - Amends TCA Title 5; Title 6; Title 7; Title 9 and Title 67.",
+      "{bill}",
+      "{General,\"Local Government\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-24",
+      "2024-04-24",
+      "H. tabled.",
+      "2023-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3638f94f-61c9-4673-a334-1341d6ab3ea0",
+        "Current Version",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "139a3915-e887-4c88-87bb-d9f35f2f1807",
+        "Amendment SA0343",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "27bcd123-cfcb-41b1-acad-9f5c76f263bd",
+        "Amendment HA0585",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "5e907e22-3566-4703-962d-b5123fc4de76",
+        "Amendment HA0684",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "bfd8c23e-6f7b-4706-921d-88b0eb5bf57e",
+        "Amendment HA0911",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "d2ad2aa0-cee0-44ab-b13a-1ffa73eae4cb",
+        "Amendment HA0912",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ],
+      [
+        "5386252a-49d8-482f-b1c5-8a5a6e72f4b3",
+        "Amendment HA0913",
+        "",
+        "ocd-bill/e4a262c1-75e3-4103-9c00-bca4f12b190f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
