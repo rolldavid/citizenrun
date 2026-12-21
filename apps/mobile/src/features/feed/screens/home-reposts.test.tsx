@@ -116,6 +116,8 @@ describe('HomeScreenView, reposts and Messages', () => {
   it('homeMessagesUnreadCapped reads 99+', () => {
     draw(fixtures.homeMessagesUnreadCapped);
     expect(screen.getByTestId(FEED_TEST_IDS.messagesBadge).textContent).toBe('99+');
+    // "99+" stands over the link: the link shows no figure its name does not hold.
+    expect(screen.getByTestId(FEED_TEST_IDS.messagesButton).textContent).toBe('');
     // The name still says how many.
     expect(screen.getByTestId(FEED_TEST_IDS.messagesButton).getAttribute('aria-label')).toBe(
       'Messages, 100 unread',
