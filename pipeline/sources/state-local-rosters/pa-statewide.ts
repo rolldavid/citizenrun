@@ -87,7 +87,16 @@ function needsCountyReview(county: string, role: string) {
   );
 }
 
-export function paEvidence(quote: string, day: string) {
+function firstMonday(year: number) {
+  const first = new Date(Date.UTC(year, 0, 1));
+  return String(year) + '-01-0' + String(1 + ((8 - first.getUTCDay()) % 7));
+}
+
+// A nightly workbook has independent last-edit dates for staggered seats.
+// A continuing entry may establish the structure of a three-member group,
+// but cannot establish a holder or affiliation after this cycle's turnover.
+// The 6-year check only excludes impossible entries. It supplies no dates.
+export function paRosterEvidence(quote: string, day: string) {
   const parts = quote.split(divider);
   const [county, id, unit, kind, code, title, name, party, end, asOf] = parts;
   if (
@@ -108,8 +117,7 @@ export function paEvidence(quote: string, day: string) {
   const base = unit.replace(suffix, '');
   const year = cycle(day),
     remaining = Number(end) - year;
-  const first = new Date(Date.UTC(year, 0, 1));
-  const monday = 1 + ((8 - first.getUTCDay()) % 7);
+  const current = asOf >= firstMonday(year);
   if (
     !role ||
     role.title !== title ||
@@ -124,7 +132,7 @@ export function paEvidence(quote: string, day: string) {
     ![2, 4, ...(role.seats === 3 ? [6] : [])].includes(remaining) ||
     !IsoDateSchema.safeParse(asOf).success ||
     day < String(year) + '-01-08' ||
-    asOf < String(year) + '-01-0' + String(monday) ||
+    (!current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
     asOf > day ||
     !/^[A-Za-z .'-]{0,42}$/.test(party)
   )
@@ -145,15 +153,23 @@ export function paEvidence(quote: string, day: string) {
     sourceUrl: PA_REPORT_PAGE,
     quote,
   });
-  return rowCarriesContact(row) ? null : { ...role, row, id, code, county };
+  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, current };
 }
 
-type Evidence = NonNullable<ReturnType<typeof paEvidence>>;
+// Single-person uses (including the affiliation reader) always require
+// an update in the current cycle, irrespective of the rest of the board.
+export function paEvidence(quote: string, day: string) {
+  const evidence = paRosterEvidence(quote, day);
+  return evidence?.current ? evidence : null;
+}
+
+type Evidence = NonNullable<ReturnType<typeof paRosterEvidence>>;
 export function completePaGroup(group: readonly Evidence[]) {
   const first = group[0];
   if (
     !first ||
     group.length !== first.seats ||
+    !group.some((e) => e.current) ||
     !group.every(
       (e) =>
         e.role === first.role &&
@@ -226,7 +242,7 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
     const key = id + '|' + role.role;
     const group = groups.get(key) ?? [];
     group.push(
-      paEvidence(
+      paRosterEvidence(
         [county, id, unit, kind, code, title, name, party, end, excelDay(v[9])].join(divider),
         day,
       ),

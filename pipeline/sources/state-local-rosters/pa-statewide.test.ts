@@ -7,7 +7,7 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials, type PaExportSession } from './pa.ts';
-import { PA_EXPORT, paSheet, parsePaWorkbook } from './pa-statewide.ts';
+import { PA_EXPORT, paSheet, paEvidence, parsePaWorkbook } from './pa-statewide.ts';
 
 const today = '2026-12-20',
   checkedAt = today + 'T04:00:00.000Z';
@@ -372,4 +372,31 @@ it('credits only the exact PA political affiliation on a current, partisan, succ
   ])
     expect(placeDirectoryRows({ ...input, rows: [{ ...row, quote }] }).holdings).toEqual([]);
   expect(placeDirectoryRows({ ...input, rows: [row, democrat] }).holdings).toEqual([]);
+});
+
+it('uses the full staggered board as context and only places independently refreshed people', () => {
+  const asOf = (r: (string | number)[], day: string) =>
+    r.map((x) => (x === date + 0.5 ? Date.parse(day) / 86400000 + 25569 : x));
+  const [first, second, third] = board;
+  if (!first || !second || !third) throw Error('fixture');
+  const group = [asOf(first, '2022-02-02'), asOf(second, '2024-07-01'), third];
+  const rows = (paSheet(report(group), today) ?? [])
+    .map(directoryHolderOf)
+    .filter((x) => x !== null);
+  expect(rows).toHaveLength(3);
+  const old = rows[0];
+  if (!old) throw Error('missing context');
+  expect(old.as_of).toBe('2022-02-02');
+  expect(paEvidence(old.quote, today)).toBeNull();
+  const placement = placeDirectoryRows({ ...model(), rows });
+  expect(placement.holdings.map((h) => h.name)).toEqual(['Kelly Test']);
+  expect(placement.listed).toHaveLength(0);
+  expect(placement.holdings[0]?.termEnd).toBeNull();
+  expect(placement.holdings[0]?.since).toBeNull();
+  const mixed = rows.map((row, i) => (i === 0 ? { ...row, read_on: '2026-12-19' } : row));
+  expect(placeDirectoryRows({ ...model(), rows: mixed }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...model(), rows: rows.slice(1) }).holdings).toHaveLength(0);
+  expect(paSheet(report([asOf(first, '2021-12-15'), second, third]), today)).toBeNull();
+  expect(paSheet(report([first, second, asOf(third, '2026-01-04')]), today)).toBeNull();
+  expect(paSheet(report([asOf(tax, '2025-12-22')]), today)).toBeNull();
 });

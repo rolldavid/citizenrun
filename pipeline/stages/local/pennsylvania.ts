@@ -1,6 +1,9 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE } from '../../sources/state-local-rosters/pa.ts';
-import { paEvidence, completePaGroup } from '../../sources/state-local-rosters/pa-statewide.ts';
+import {
+  paRosterEvidence,
+  completePaGroup,
+} from '../../sources/state-local-rosters/pa-statewide.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -85,7 +88,7 @@ export function pennsylvaniaSeats(input: {
   }
   const groups = new Map<
     Target,
-    { row: DirectoryHolder; e: NonNullable<ReturnType<typeof paEvidence>> }[]
+    { row: DirectoryHolder; e: NonNullable<ReturnType<typeof paRosterEvidence>> }[]
   >();
   for (const row of input.rows) {
     if (
@@ -98,7 +101,7 @@ export function pennsylvaniaSeats(input: {
       !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
     )
       continue;
-    const e = paEvidence(row.quote, input.today);
+    const e = paRosterEvidence(row.quote, input.today);
     if (
       !e ||
       e.row.asOf === null ||
@@ -123,8 +126,14 @@ export function pennsylvaniaSeats(input: {
     group.push({ row, e });
     groups.set(target, group);
   }
-  for (const [target, group] of groups)
-    if (completePaGroup(group.map((g) => g.e)))
-      for (const { row } of group) placed.set(row, target);
+  for (const [target, group] of groups) {
+    // Never reconstruct a group by joining fragments of different reports.
+    if (
+      new Set(group.map((g) => g.row.read_on)).size !== 1 ||
+      !completePaGroup(group.map((g) => g.e))
+    )
+      continue;
+    for (const { row, e } of group) if (e.current) placed.set(row, target);
+  }
   return placed;
 }
