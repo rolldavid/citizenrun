@@ -17,13 +17,17 @@ import {
   FL_COURT_TRIAL,
   flCourtsPart,
 } from '@citizenrun/rules/states/fl/courts';
+import { flRules } from '@citizenrun/rules/states/fl';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -393,6 +397,284 @@ describe('Florida courts fragment', () => {
         (office.eligibility ?? []).filter((r) => r.kind === 'outside_employment_ban').length,
         office.title,
       ).toBe(1);
+    }
+  });
+});
+
+// The statute pass of the courts family, on the merged template (every fragment of
+// data/templates/fl) with the state's composed rules, over the same saved units. Every power is
+// quoted from the Constitution or the Florida Statutes as the Senate publishes them; every expected
+// value is written by hand from those sections.
+describe('Florida statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'fl');
+  const CONSTITUTION = 'https://www.flsenate.gov/Laws/Constitution';
+
+  type PowerRow = [power: string, relevance: number];
+
+  const byPower = (a: readonly unknown[], b: readonly unknown[]): number =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  // Art. V, s. 3(b)(1): appeals of death sentences; s. 350.128(1): review of the Public Service
+  // Commission's electric, gas and telephone rate orders. Both shared with the body that decides.
+  const SUPREME_COURT: PowerRow[] = [
+    ['bail-and-sentencing', 2],
+    ['utility-rates', 2],
+  ];
+  // s. 26.012(2)(d): felonies; s. 34.011(2): possession cases above the county court's limit;
+  // s. 194.171(1): property-tax cases, which a value adjustment board also hears.
+  const CIRCUIT_COURT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 2],
+    ['assessment-appeals', 2],
+  ];
+  // s. 34.01(1)(a): misdemeanors; s. 34.011(2): exclusive jurisdiction of possession cases.
+  const COUNTY_COURT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 3],
+  ];
+
+  let template: StateTemplate;
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(FOLDER), {
+      state: 'FL',
+      officeTypeIds,
+      powerIds,
+      rules: flRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    template = validated.template;
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: flRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entries of this family's types (the run keeps only its units' courts). */
+  function familyEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = familyEntries().filter((e) => e.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one court entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: [unit: string, title: string, key: string, powers: PowerRow[]][] = [
+      [STATE, JUSTICE, 'supreme-court-justice', SUPREME_COURT],
+      [STATE, circuit(2), 'circuit-judge-circuit-2', CIRCUIT_COURT],
+      [STATE, circuit(11), 'circuit-judge-circuit-11', CIRCUIT_COURT],
+      [STATE, county('Duval'), 'county-court-judge-duval', COUNTY_COURT],
+      [LEON_COUNTY, county('Leon'), 'county-court-judge-leon', COUNTY_COURT],
+      [LIBERTY_COUNTY, county('Liberty'), 'county-court-judge-liberty', COUNTY_COURT],
+    ];
+    for (const [unit, title, key, powers] of cases) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      expect(
+        powersOf(unit, title)
+          .map((r) => [r.power_id, r.relevance, r.quote, r.source_url])
+          .sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+    }
+    expect(
+      powersOf(STATE, JUSTICE)
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        CONSTITUTION,
+        'Shall hear appeals from final judgments of trial courts imposing the death penalty',
+      ],
+      [
+        'utility-rates',
+        `${STATUTES}350.128`,
+        'the Supreme Court shall, upon petition, review any action of the commission relating to rates or service of utilities providing electric, gas, or telephone service.',
+      ],
+    ]);
+    expect(
+      powersOf(MIAMI_DADE_COUNTY, county('Miami-Dade'))
+        .map((r) => [r.power_id, r.relevance, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        `${STATUTES}34.01`,
+        '(1) County courts shall have original jurisdiction: (a) In all misdemeanor cases not cognizable by the circuit courts.',
+      ],
+      [
+        'housing-court',
+        3,
+        `${STATUTES}34.011`,
+        '(2) The county court shall have exclusive jurisdiction of proceedings relating to the right of possession of real property and to the forcible or unlawful detention of lands and tenements',
+      ],
+    ]);
+    expect(
+      powersOf(STATE, circuit(4))
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'assessment-appeals',
+        `${STATUTES}194.171`,
+        '(1) The circuit courts have original jurisdiction at law of all matters relating to property taxation.',
+      ],
+      [
+        'bail-and-sentencing',
+        `${STATUTES}26.012`,
+        expect.stringContaining(
+          '(d) Of all felonies and of all misdemeanors arising out of the same circumstances as a felony which is also charged;',
+        ),
+      ],
+      [
+        'housing-court',
+        `${STATUTES}34.011`,
+        'except that the circuit court also has jurisdiction if the amount in controversy exceeds the jurisdictional limits of the county court or the circuit court otherwise has jurisdiction as provided in s. 26.012',
+      ],
+    ]);
+    // Every court of a kind carries the same grants, quoted the same.
+    const groups: [match: (e: OfficeEntry) => boolean, count: number, first: string][] = [
+      [(e) => e.key.startsWith('circuit-judge-circuit-'), 20, 'circuit-judge-circuit-1'],
+      [(e) => e.key.startsWith('county-court-judge-'), 67, 'county-court-judge-duval'],
+    ];
+    for (const [match, count, first] of groups) {
+      const entries = familyEntries().filter(match);
+      expect(entries, first).toHaveLength(count);
+      for (const entry of entries) {
+        expect(entry.powers, entry.key).toEqual(mergedEntry(first).powers);
+      }
+    }
+    // The Supreme Court, 20 circuits and 67 county courts; the six district courts have none.
+    expect(familyEntries().filter((e) => e.powers.length > 0)).toHaveLength(88);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A trial judge's two defaults are both quoted; the county court's housing jurisdiction is
+    // exclusive (s. 34.011(2)), so it rises to 3, and the circuit court's stays 2.
+    expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    // The district courts of appeal hear appeals of right from the trial courts (Art. V, s.
+    // 4(b)(1)); no section read grants them a power of the list, and the type has no default, so
+    // they have no rows.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const appeal = familyEntries().filter((e) => e.key.startsWith('district-court-of-appeal-'));
+    expect(appeal).toHaveLength(6);
+    for (const entry of appeal) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
+    for (const ordinal of ['First', 'Third', 'Fifth']) {
+      expect(powersOf(STATE, dca(ordinal)), ordinal).toEqual([]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Leon County (12073) lies in the Second Circuit (s. 26.021(2)); Miami-Dade County (12086) is
+    // the Eleventh alone (s. 26.021(11)).
+    const sets = template.county_sets;
+    expect(sets.find((s) => s.id === 'court-circuit-2')?.counties).toContain('12073');
+    expect(sets.find((s) => s.id === 'court-circuit-11')?.counties).toEqual(['12086']);
+    const view = (title: string) => {
+      const o = mergedOffice(STATE, title);
+      return [o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key];
+    };
+    expect(view(circuit(2))).toEqual([
+      'trial-judge',
+      17,
+      6,
+      false,
+      'county_union:FL:court-circuit-2',
+    ]);
+    expect(view(circuit(11))).toEqual([
+      'trial-judge',
+      83,
+      6,
+      false,
+      'county_union:FL:court-circuit-11',
+    ]);
+    expect(
+      merged.expand.districts
+        .filter((d) => d.source_key === 'county_union:FL:court-circuit-2')
+        .map((d) => d.geometry_quality),
+    ).toEqual(['exact']);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Art. V, s. 6(a): a county court in each county; s. 34.022 gives each its judges.
+    const view = (unit: string, title: string) => {
+      const o = mergedOffice(unit, title);
+      return [o.office_type_id, o.seats, o.term_years, o.district_key];
+    };
+    expect(view(LEON_COUNTY, county('Leon'))).toEqual(['trial-judge', 5, 6, 'tiger:county:12073']);
+    expect(view(LIBERTY_COUNTY, county('Liberty'))).toEqual([
+      'trial-judge',
+      1,
+      6,
+      'tiger:county:12077',
+    ]);
+    expect(view(MIAMI_DADE_COUNTY, county('Miami-Dade'))).toEqual([
+      'trial-judge',
+      47,
+      6,
+      'tiger:county:12086',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. V, s. 10(a): a retained judge's term "shall commence on the first Tuesday after the
+    // first Monday in January following the general election", and s. 100.041(1) begins the terms
+    // of state offices on the same day. The nearest rule the schema allows, the first Tuesday of
+    // January, gives that day after the 2026 election (5 January 2027) but not after the 2046
+    // election (1 January 2047 is a Tuesday; the term begins on the 8th). So no court entry has one.
+    const firstTuesday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' as const },
+      year_offset: 1,
+    };
+    expect(termStartDate(firstTuesday, 2026)).toBe('2027-01-05');
+    expect(termStartDate(firstTuesday, 2046)).toBe('2047-01-01');
+    expect(familyEntries()).toHaveLength(94);
+    for (const entry of familyEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
     }
   });
 });
