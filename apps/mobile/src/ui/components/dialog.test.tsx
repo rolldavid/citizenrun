@@ -35,6 +35,7 @@ const STATE_NAMES = [
   'large',
   'notDismissible',
   'longTitle',
+  'busy',
 ] as const;
 
 const NARROW = [360, 740] as const;
@@ -145,7 +146,7 @@ describe('Dialog', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
@@ -159,6 +160,10 @@ describe('Dialog', () => {
     }
     expect(STATES.large.size).toBe('lg');
     expect(STATES.notDismissible.dismissible).toBe(false);
+    expect(STATES.busy.actions.map((action) => ('busy' in action ? action.busy : false))).toEqual([
+      false,
+      true,
+    ]);
   });
 
   it('is a dialog labelled by its title', () => {
@@ -278,6 +283,54 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByTestId('probe.save'));
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('a busy action keeps its label and ignores presses', () => {
+    setViewport(...COMPACT);
+    const onPress = vi.fn<() => void>();
+    const actions = (busy: boolean): NonNullable<DialogProps['actions']> => [
+      { label: 'Cancel', variant: 'quiet', onPress: () => undefined, testID: 'probe.cancel' },
+      { label: 'Repost', variant: 'primary', onPress, busy, testID: 'probe.save' },
+    ];
+    draw(probe({ actions: actions(true) }));
+    const busy = screen.getByTestId('probe.save');
+    expect(busy.textContent).toBe('Repost');
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(busy);
+    fireEvent.keyDown(busy, { key: 'Enter' });
+    fireEvent.keyUp(busy, { key: 'Enter' });
+    expect(onPress).not.toHaveBeenCalled();
+    // It stays last, where it was.
+    const row = busy.closest<HTMLElement>('[style*="justify-content: flex-end"]');
+    expect(
+      within(row ?? document.body)
+        .getAllByRole('button')
+        .at(-1),
+    ).toBe(busy);
+
+    // The same action at rest takes the press.
+    draw(probe({ actions: actions(false) }));
+    const idle = screen.getByTestId('probe.save');
+    expect(idle.getAttribute('aria-busy')).not.toBe('true');
+    fireEvent.click(idle);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('a disabled action ignores presses', () => {
+    setViewport(...COMPACT);
+    const onPress = vi.fn<() => void>();
+    draw(
+      probe({
+        actions: [
+          { label: 'Cancel', variant: 'quiet', onPress, disabled: true, testID: 'probe.cancel' },
+        ],
+      }),
+    );
+    const cancel = screen.getByTestId('probe.cancel');
+    expect(cancel.getAttribute('aria-disabled')).toBe('true');
+    expect(cancel.textContent).toBe('Cancel');
+    fireEvent.click(cancel);
+    expect(onPress).not.toHaveBeenCalled();
   });
 
   it('Escape and the scrim close it when dismissible', () => {

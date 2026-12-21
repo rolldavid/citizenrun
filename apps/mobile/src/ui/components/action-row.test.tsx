@@ -1480,8 +1480,8 @@ describe('ActionRow', () => {
     expect(open.getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(open);
     expect(onToggleRepost).toHaveBeenCalledTimes(1);
-    // The press that reposts is felt (MO-follow).
-    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
+    // The press asks for the repost; nothing is felt until the post turns reposted (MO-follow).
+    expect(hapticsFake.calls).toEqual([]);
     expect(screen.getByTestId('gallery.post-repost-count').style.color).toBe(
       written(color.light.text),
     );
@@ -1590,6 +1590,69 @@ describe('ActionRow', () => {
     const again = watch(SETTLED_MS, scale);
     expect(Math.max(...again)).toBeGreaterThan(1);
     expect(again.at(-1)).toBe(1);
+    expect(hapticsFake.calls).toHaveLength(2);
+  });
+
+  it('the repost control is selected when reposted', () => {
+    draw({ ...STATES.postIdle, canRepost: true, reposted: true, repostCount: 12 });
+    const done = screen.getByTestId(postIds(STATES.postIdle).repost);
+    expect(done.getAttribute('aria-pressed')).toBe('true');
+    expect(done.getAttribute('aria-label')).toBe('Repost, 12 reposts');
+    expect(nativeProps(postIds(STATES.postIdle).repost)['accessibilityState']).toMatchObject({
+      selected: true,
+    });
+    draw({ ...STATES.postIdle, canRepost: true, reposted: false, repostCount: 12 });
+    const idle = screen.getByTestId(postIds(STATES.postIdle).repost);
+    expect(idle.getAttribute('aria-pressed')).toBe('false');
+    expect(nativeProps(postIds(STATES.postIdle).repost)['accessibilityState']).toMatchObject({
+      selected: false,
+    });
+  });
+
+  it('a repost confirmed in a dialog stamps when the post turns reposted, not at the press', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(clock);
+    cleanup();
+    const onToggleRepost = vi.fn();
+    const fixture = { ...STATES.postIdle, canRepost: true, onToggleRepost };
+    const part = postIds(fixture);
+    const { rerender } = renderWithProviders(<ActionRow {...fixture} />);
+    const repost = (): HTMLElement => screen.getByTestId(part.repost);
+    const scale = (): number => repostScale(repost());
+
+    // The press opens the dialog: the post is not reposted yet, so nothing lands and nothing is felt.
+    fireEvent.click(repost());
+    expect(onToggleRepost).toHaveBeenCalledTimes(1);
+    expect(repostBlock(repost())).toBeNull();
+    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
+    expect(hapticsFake.calls).toEqual([]);
+
+    // The dialog confirms: the block lands from the done scale, once, and is felt once.
+    rerender(<ActionRow {...fixture} reposted={true} repostCount={1} />);
+    expect(repost().getAttribute('aria-pressed')).toBe('true');
+    expect(repostBlock(repost())?.style.backgroundColor).toBe(written(color.light.brand));
+    expect(hapticsFake.calls).toEqual([{ method: 'impact', weight: 'medium' }]);
+    const landing = watch(SETTLED_MS, scale);
+    expect(Math.max(...landing)).toBeGreaterThan(1);
+    expect(Math.max(...landing)).toBeLessThanOrEqual(motion.scale.done);
+    expect(landing.at(-1)).toBe(1);
+
+    // A refusal puts the post back with no motion; the line sent again lands again.
+    rerender(<ActionRow {...fixture} reposted={false} repostCount={0} />);
+    expect(repostBlock(repost())).toBeNull();
+    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
+    expect(hapticsFake.calls).toHaveLength(1);
+    rerender(<ActionRow {...fixture} reposted={true} repostCount={1} />);
+    const again = watch(SETTLED_MS, scale);
+    expect(Math.max(...again)).toBeGreaterThan(1);
+    expect(again.at(-1)).toBe(1);
+    expect(hapticsFake.calls).toHaveLength(2);
+
+    // A cell handed another post that is reposted, with no press on it, plays nothing.
+    rerender(<ActionRow {...fixture} itemKey="another-post" reposted={false} repostCount={0} />);
+    rerender(<ActionRow {...fixture} itemKey="another-post" reposted={true} repostCount={1} />);
+    expect(repostBlock(repost())).not.toBeNull();
+    expect(watch(SETTLED_MS, scale).every((value) => value === 1)).toBe(true);
     expect(hapticsFake.calls).toHaveLength(2);
   });
 

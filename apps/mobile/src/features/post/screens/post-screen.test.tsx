@@ -14,7 +14,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
-import { space } from '@/ui/tokens';
+import { radius, size, space } from '@/ui/tokens';
 
 import { PostScreenView } from './post-screen';
 
@@ -714,11 +714,109 @@ describe('PostScreenView', () => {
     draw(withData(base, { shareMenu: { ...base.data.shareMenu, onSelect } }));
     const menu = screen.getByTestId('safety.share-menu');
     const items = within(menu).getAllByRole('menuitem');
-    expect(items).toHaveLength(2);
+    // The device's two rows, then the two a post the viewer may repost adds.
+    expect(items).toHaveLength(4);
     fireEvent.click(items[1] as HTMLElement);
     expect(onSelect).toHaveBeenCalledWith('copyLink');
     draw(fixtures.postPhoto);
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
+  });
+
+  it('postShareMenu shows Repost and Send in a message', () => {
+    const onRepost = vi.fn();
+    const onMessage = vi.fn();
+    const onSelect = vi.fn();
+    const base = readyOf(fixtures.postShareMenu);
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(
+        withData(base, {
+          shareMenu: {
+            ...base.data.shareMenu,
+            onSelect,
+            extraItems: [
+              { id: 'repost', onSelect: onRepost },
+              { id: 'sendInMessage', onSelect: onMessage },
+            ],
+          },
+        }),
+        viewport,
+      );
+      const rows = within(screen.getByTestId('safety.share-menu')).getAllByRole('menuitem');
+      expect(rows.map(nameOf)).toEqual(['Share link', 'Copy link', 'Repost', 'Send in a message']);
+      expect(rows.map((row) => row.getAttribute('data-testid')).slice(2)).toEqual([
+        'safety.share-menu-repost',
+        'safety.share-menu-send-in-message',
+      ]);
+    }
+    fireEvent.click(screen.getByTestId('safety.share-menu-repost'));
+    expect(onRepost).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('safety.share-menu-send-in-message'));
+    expect(onMessage).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('postReposted shows the done state and post.repost-count', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const onToggleRepost = vi.fn();
+      draw(withEntry(fixtures.postReposted, { onToggleRepost }), viewport);
+      const control = screen.getByTestId('post.repost-button');
+      expect(control.getAttribute('aria-pressed')).toBe('true');
+      expect(control.getAttribute('aria-disabled')).toBeNull();
+      expect(control.getAttribute('aria-label')).toBe('Repost, 4 reposts');
+      const count = screen.getByTestId('post.repost-count');
+      expect(control.contains(count)).toBe(true);
+      expect(count.textContent).toBe('4');
+      // The icon stands on its brand block.
+      const block = control.querySelector<HTMLElement>(
+        `[style*="width: ${String(size.repostBlock)}px"]`,
+      );
+      expect(block?.style.borderRadius).toBe(`${String(radius.small)}px`);
+      // One press undoes it, with no dialog in between.
+      fireEvent.click(control);
+      expect(onToggleRepost).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
+    }
+    // Not reposted, the same control is not pressed and has no block.
+    draw(fixtures.postShareMenu);
+    const idle = screen.getByTestId('post.repost-button');
+    expect(idle.getAttribute('aria-pressed')).toBe('false');
+    expect(idle.querySelector(`[style*="width: ${String(size.repostBlock)}px"]`)).toBeNull();
+  });
+
+  it('postRepostDialog and postRepostError render the overlay', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const onConfirm = vi.fn();
+      const open = readyOf(fixtures.postRepostDialog);
+      draw(withData(open, { repostFlow: { ...open.data.repostFlow, onConfirm } }), viewport);
+      const dialog = screen.getByRole('dialog', { name: 'Repost to your followers?' });
+      expect(dialog).toBe(screen.getByTestId('post.repost-dialog'));
+      expect(screen.queryByTestId('post.repost-error')).toBeNull();
+      fireEvent.change(screen.getByTestId('post.repost-note'), { target: { value: 'A line' } });
+      fireEvent.click(screen.getByTestId('post.repost-confirm'));
+      expect(onConfirm).toHaveBeenCalledWith('A line');
+
+      draw(fixtures.postRepostError, viewport);
+      expect(
+        within(screen.getByTestId('post.repost-dialog')).getByTestId('post.repost-error')
+          .textContent,
+      ).toBe("You've reached today's limit for this. Try again later.");
+    }
+    // Closed, the screen draws no dialog.
+    draw(fixtures.postPhoto);
+    expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
+  });
+
+  it("one's own post has no enabled repost control", () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.postDeleteConfirm, viewport);
+      const own = readyOf(fixtures.postDeleteConfirm).data;
+      expect(own.repost).toBeNull();
+      expect(own.entry.onToggleRepost).toBeNull();
+      // The control keeps its place, drawn disabled.
+      const control = screen.getByTestId('post.repost-button');
+      expect(control.getAttribute('aria-disabled')).toBe('true');
+      expect(control.getAttribute('aria-pressed')).toBeNull();
+    }
   });
 
   it('share asks the view-model to open the menu', () => {
@@ -861,6 +959,12 @@ describe('PostScreenView', () => {
     const confirmDelete = readyOf(fixtures.postDeleteConfirm).data.confirmDelete;
     view.rerender(<Page vm={withData(base, { confirmDelete })} />);
     expect(screen.getByTestId('post.delete-dialog')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+    // The repost dialog stands over it the same way.
+    const repostFlow = readyOf(fixtures.postRepostDialog).data.repostFlow;
+    view.rerender(<Page vm={withData(base, { repostFlow })} />);
+    expect(screen.getByTestId('post.repost-dialog')).toBeTruthy();
+    expect(screen.getByTestId('post.dialog')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
 

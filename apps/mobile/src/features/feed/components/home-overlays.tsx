@@ -2,6 +2,7 @@ import type { TFunction } from '@citizenrun/shared';
 import type { JSX, RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import type { ViewInstance } from 'react-native';
+import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { Button } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
@@ -146,6 +147,7 @@ export function HomeOverlays({
         )}
       </Dialog>
       <SafetyOverlays report={data.report} block={data.block} />
+      <RepostOverlay flow={data.repostFlow} />
       <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
     </>
   );

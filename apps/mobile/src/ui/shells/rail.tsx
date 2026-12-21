@@ -101,6 +101,9 @@ const SQUARE_BADGE: ViewStyle = {
 };
 const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.standard };
 
+/** The id of the Messages badge: the one count a journey reads on the way into Messages. */
+const MESSAGES_BADGE = 'messages.unread-badge';
+
 const SPACER: ViewStyle = { flex: 1 };
 // The foot is a row card: the place and its counts.
 const FOOT: ViewStyle = {
@@ -160,6 +163,7 @@ function RailItem({
   const role = item === 'post' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
   const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
+  const badgeId = item === 'messages' ? { testID: MESSAGES_BADGE } : {};
 
   if (variant === 'labeled') {
     return (
@@ -190,7 +194,7 @@ function RailItem({
         </Pressable>
         {count > 0 ? (
           <View style={ROW_BADGE} pointerEvents="none">
-            <CountBadge count={count} size="row" />
+            <CountBadge count={count} size="row" {...badgeId} />
           </View>
         ) : null}
       </View>
@@ -229,7 +233,7 @@ function RailItem({
             <View style={SQUARE_BADGE} pointerEvents="none">
               <View style={ICON_BOX}>
                 <View style={CORNER}>
-                  <CountBadge count={count} size="corner" />
+                  <CountBadge count={count} size="corner" {...badgeId} />
                 </View>
               </View>
             </View>

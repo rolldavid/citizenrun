@@ -21,6 +21,8 @@ export type CountBadgeProps = {
   count: number;
   /** Default 'corner': on an icon's corner. 'row': at the end of a rail row. */
   size?: 'corner' | 'row';
+  /** Set on the pill, so a test can read the count a control shows. */
+  testID?: string;
 };
 
 /**
@@ -30,6 +32,7 @@ export type CountBadgeProps = {
 export function CountBadge({
   count,
   size: sizeName = 'corner',
+  testID,
 }: CountBadgeProps): JSX.Element | null {
   const theme = useTheme();
   const { fontScale } = useBreakpoint();
@@ -51,6 +54,7 @@ export function CountBadge({
       importantForAccessibility="no-hide-descendants"
     >
       <View
+        {...(testID === undefined ? {} : { testID })}
         style={{
           minWidth: side,
           minHeight: side,

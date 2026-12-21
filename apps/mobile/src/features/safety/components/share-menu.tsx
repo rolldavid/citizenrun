@@ -2,6 +2,7 @@ import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { Menu } from '@/ui/components/menu';
@@ -12,6 +13,10 @@ import { useSafetyT } from './use-safety-t';
 
 type MenuItem = MenuProps['items'][number];
 type ShareNotice = NonNullable<ShareMenuViewModel['notice']>;
+type ExtraItemId = ShareMenuViewModel['extraItems'][number]['id'];
+
+/** The catalogs the rows after the device's own are worded from. */
+const EXTRA_NAMESPACES = ['post', 'office', 'messages'] as const;
 
 /** One row of the menu. Its words never name a platform: what is offered comes from the view-model. */
 function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuItem {
@@ -49,6 +54,30 @@ function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuIt
   }
 }
 
+/** One row after the device's own: a repost, an office shared with followers, or a message. */
+function extraItemOf(id: ExtraItemId, t: TFunction, onSelect: () => void): MenuItem {
+  switch (id) {
+    case 'repost':
+      return { id: 'repost', label: t('post:repost.action'), icon: 'repost', onSelect };
+    case 'shareToFollowers':
+      return {
+        id: 'share-to-followers',
+        label: t('office:share.toFollowers'),
+        icon: 'repost',
+        onSelect,
+      };
+    case 'sendInMessage':
+      return {
+        id: 'send-in-message',
+        label: t('messages:share.send'),
+        icon: 'messages',
+        onSelect,
+      };
+    default:
+      return assertNever(id);
+  }
+}
+
 function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
   switch (kind) {
     case 'copied':
@@ -65,7 +94,9 @@ function noticeText(kind: ShareNotice['kind'], t: TFunction): string {
  * items the view-model lists, in its order. A chosen item runs inside the press itself (D-184), and
  * the view-model closes the menu when the share ends. C-Menu asks to close before it acts, and
  * closing gives up the share that was prepared, so that request is passed on only when no item was
- * chosen. Each new notice of the view-model is said once, in a toast.
+ * chosen. Each new notice of the view-model is said once, in a toast. The rows the view-model lists
+ * as extra follow the device's own, in its order; choosing one closes the menu through the
+ * view-model before what it opens appears.
  */
 export function ShareMenu({
   vm,
@@ -75,6 +106,9 @@ export function ShareMenu({
   anchor: MenuProps['anchor'];
 }): JSX.Element {
   const t = useSafetyT();
+  const { t: extra } = useTranslation(EXTRA_NAMESPACES);
+  // The typed t accepts catalog keys only; the rows pass each key as a plain string.
+  const extraT = extra as unknown as TFunction;
   const { onClose, onSelect, notice } = vm;
 
   // How many closes C-Menu has asked for that no chosen item took back, and how many of them were
@@ -112,13 +146,22 @@ export function ShareMenu({
     said.current = seq;
   }, [seq, kind]);
 
-  const items = vm.items.map((id) =>
-    itemOf(id, t, () => {
-      // An item was chosen: the close asked for a moment ago is not a dismissal.
-      setAsked((count) => count - 1);
-      onSelect(id);
-    }),
-  );
+  const items = [
+    ...vm.items.map((id) =>
+      itemOf(id, t, () => {
+        // An item was chosen: the close asked for a moment ago is not a dismissal.
+        setAsked((count) => count - 1);
+        onSelect(id);
+      }),
+    ),
+    ...vm.extraItems.map((item) =>
+      extraItemOf(item.id, extraT, () => {
+        // The row closes the menu itself, before the dialog or the picker it opens.
+        setAsked((count) => count - 1);
+        item.onSelect();
+      }),
+    ),
+  ];
 
   return (
     <Menu

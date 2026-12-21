@@ -16,7 +16,7 @@ export const messages = {
     hidden: 'Hidden message',
     you: 'You: {{text}}',
   },
-  share: { title: 'Send to' },
+  share: { title: 'Send to', send: 'Send in a message' },
   picker: {
     search: 'Search by name or handle',
     none: 'No accounts found.',

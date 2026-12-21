@@ -32,6 +32,7 @@ import type { OfficeBlockId } from '@/features/office/components/present-office'
 import { presentLean } from '@/features/office/components/present-office-scores';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
+import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { useNow } from '@/lib/now';
 import { ActionRow } from '@/ui/components/action-row';
@@ -305,6 +306,7 @@ export function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
         </PageScroll>
         <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
         <SafetyOverlays report={data.report} block={data.block} />
+        {data.repostFlow === null ? null : <RepostOverlay flow={data.repostFlow} />}
       </OfficeSheets>
     </Screen>
   );

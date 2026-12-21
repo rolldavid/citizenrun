@@ -12,3 +12,4 @@ export type { RepostFlowOptions } from './view-models/use-repost-flow';
 export type { RepostFlow, RepostTarget } from './view-models/repost-flow.types';
 export { useRepostMutations } from './data/use-repost-mutations';
 export { canRepost } from './view-models/can-repost';
+export { RepostOverlay } from './components/repost-overlay';

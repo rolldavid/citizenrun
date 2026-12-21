@@ -8,6 +8,19 @@ export const STATES = {
   homeNoMessages: { variant: 'home', unreadMessages: 0, onOpenMessages: null },
   homeMessages: { variant: 'home', unreadMessages: 0, onOpenMessages: () => undefined },
   homeUnread: { variant: 'home', unreadMessages: 4, onOpenMessages: () => undefined },
+  // Above the largest count the badge writes out.
+  homeUnreadCapped: { variant: 'home', unreadMessages: 100, onOpenMessages: () => undefined },
+  // The button as a link, with ids of the caller's own.
+  homeLinked: {
+    variant: 'home',
+    unreadMessages: 3,
+    messagesHref: '/messages',
+    partTestIDs: {
+      messages: 'gallery.app-bar-messages',
+      messagesBadge: 'gallery.app-bar-messages-badge',
+    },
+    onOpenMessages: () => undefined,
+  },
   screen: { variant: 'screen', title: 'Settings', onBack: () => undefined },
   // The first screen of a stack: nothing to go back to.
   screenNoBack: { variant: 'screen', title: 'Settings', onBack: null },
