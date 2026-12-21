@@ -23,6 +23,7 @@ import {
   insertDataBundle,
   insertDataExport,
   insertComment,
+  insertConversation,
   insertAdminAction,
   insertAiSpend,
   insertDeclaration,
@@ -34,6 +35,7 @@ import {
   insertFollow,
   insertJurisdiction,
   insertLegalHold,
+  insertMessage,
   insertModerationFlag,
   insertNotification,
   insertOffice,
@@ -49,13 +51,14 @@ import {
   insertUser,
   listTestKeys,
   putTestObject,
+  resetStorage,
   setUserDistricts,
   writeFixtureBundle,
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
 import { JOB_NAMES, newId, postItemKey } from '@citizenrun/shared';
-import { createS3Client, postMediaKeys } from '@citizenrun/shared/storage';
+import { createS3Client, messageMediaKeys, postMediaKeys } from '@citizenrun/shared/storage';
 import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -131,6 +134,7 @@ import type { EveryKind } from './testing/every-kind.ts';
 import { CaptureMailer } from './testing/fakes/mailer.ts';
 import { createFakeOutbound } from './testing/fakes/outbound.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
+import { FakeClassifier } from './testing/fakes/classifier.ts';
 import { FakePush } from './testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from './testing/job.ts';
 
@@ -311,8 +315,9 @@ function expectNoUserValueLogged(kind: EveryKind): void {
   }
 }
 
-async function accountDeletePaths(): Promise<void> {
+async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
   const kind = await everyKind();
+  expect(await messageBodyHoldsMarker(kind.social.otherMessageId)).toBe(true);
   await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
   const payload = { userId: kind.user.id, skipDeferral: false };
 
@@ -332,7 +337,7 @@ async function accountDeletePaths(): Promise<void> {
   expect(down.calls).toHaveLength(1);
 
   // Success: the account is deleted and the confirmation goes to the address.
-  const deleted = await runJob(accountDelete, payload);
+  const deleted = await runJob(accountDelete, payload, { ai });
   expect(deleted.outcome).toBe('completed');
   expect(deleted.mailer.sent).toHaveLength(1);
   expect(deleted.mailer.sent[0]?.to).toEqual([kind.user.email]);
@@ -349,12 +354,13 @@ async function accountDeletePaths(): Promise<void> {
   expectNoUserValueLogged(kind);
 }
 
-async function accountExportPaths(): Promise<void> {
+async function accountExportPaths(ai: FakeAi | null = null): Promise<void> {
   const kind = await everyKind();
+  expect(await messageBodyHoldsMarker(kind.social.otherMessageId)).toBe(true);
 
   // Success: the file is written and the row is ready.
   const ready = await insertDataExport(getTestDb(), { userId: kind.user.id, status: 'queued' });
-  const exported = await runJob(accountExport, { exportId: ready.id });
+  const exported = await runJob(accountExport, { exportId: ready.id }, { ai });
   expect(exported.outcome).toBe('completed');
 
   // Retry: the media bucket does not exist, so the write fails and the job throws. The local
@@ -1775,14 +1781,19 @@ async function legalHoldPaths(): Promise<void> {
   expectNoMediaValueLogged({ id: post.authorId, email: null }, post.keys);
   await expectNoMarkerOutsideRows();
 
-  // Permanent: a message hold waits for the messages.
-  const message = await runJob(
-    legalHoldJob,
-    { ...payload, holdId: newId(), targetType: 'message', targetId: newId() },
-    { clock },
-  );
-  expect(message.outcome).toBe('permanent');
+  // Permanent: a target type the job does not know is refused for good.
+  const unknownType: Record<string, unknown> = {
+    ...payload,
+    holdId: newId(),
+    targetType: 'conversation',
+  };
+  const refused = await runJob(legalHoldJob, unknownType as Shared.JobPayload<'legal.hold'>, {
+    clock,
+  });
+  expect(refused.outcome).toBe('permanent');
   expect(anyLineHolds(marker())).toBe(false);
+
+  await legalHoldMessagePaths();
 }
 
 async function legalDestroyPaths(): Promise<void> {
@@ -2010,6 +2021,260 @@ async function modelsPollPaths(): Promise<void> {
   }
 }
 
+// The message scenes of the loop (TEST-message-privacy): every message row carries a marked body,
+// the factory's `Fixture message <marker>`, and its sender's address carries the marker too.
+
+const MESSAGE_DAY = '2027-03-02T18:00:00.000Z'; // 12:00 in Chicago
+const MINUTE = 60_000;
+
+/** Reads a message body raw (this is a test file) and answers whether it holds the marker. */
+async function messageBodyHoldsMarker(messageId: string): Promise<boolean> {
+  const [row] = await getTestDb().execute<{ body: string | null }>(
+    sql`select body from messages where id = ${messageId}::uuid`,
+    'objects',
+  );
+  return (row?.body ?? '').includes(marker());
+}
+
+type MarkedConversation = {
+  sender: Awaited<ReturnType<typeof insertUser>>;
+  recipient: Awaited<ReturnType<typeof insertUser>>;
+  conversationId: string;
+  messageId: string;
+};
+
+/** An active conversation with one marked text message from its sender. */
+async function markedConversation(): Promise<MarkedConversation> {
+  const db = getTestDb();
+  const sender = await insertUser(db);
+  const recipient = await insertUser(db);
+  expect(sender.email).toContain(marker());
+  const conversation = await insertConversation(db, { users: [sender.id, recipient.id] });
+  const message = await insertMessage(db, { conversationId: conversation.id, senderId: sender.id });
+  expect(message.body).toContain(marker());
+  return { sender, recipient, conversationId: conversation.id, messageId: message.id };
+}
+
+/** A processing photo of the scene's sender, with a marked caption and its original stored. */
+async function processingMessagePhoto(
+  clock: FakeClock,
+  scene: MarkedConversation,
+  bytes: Uint8Array,
+): Promise<{ messageId: string; keys: string[] }> {
+  const db = getTestDb();
+  const at = new Date(clock.now().getTime() - 4_000);
+  const upload = await insertUpload(db, {
+    userId: scene.sender.id,
+    purpose: 'message',
+    kind: 'photo',
+    contentType: 'image/jpeg',
+    declaredBytes: bytes.byteLength,
+    consumedAt: at,
+  });
+  const message = await insertMessage(db, {
+    conversationId: scene.conversationId,
+    senderId: scene.sender.id,
+    photo: true,
+    status: 'processing',
+    uploadId: upload.id,
+    body: `Fixture caption ${marker()}`,
+    createdAt: at,
+  });
+  await putTestObject('media', upload.key, bytes, 'image/jpeg');
+  const keys = messageMediaKeys(scene.conversationId, message.id);
+  return { messageId: message.id, keys: [upload.key, keys.full, keys.thumb] };
+}
+
+/** media.process.image for a message photo: delivered, retried in an outage, refused for good. */
+async function mediaProcessMessagePaths(ai: FakeAi): Promise<void> {
+  const clock = new FakeClock();
+  const scene = await markedConversation();
+  const classifier = new FakeClassifier();
+  classifier.setDefault({ nsfw: 0.05, nsfl: 0.05 });
+
+  const passed = await processingMessagePhoto(clock, scene, await solidJpeg(800, 600));
+  const done = await runJob(
+    mediaProcessImage,
+    { target: 'message', messageId: passed.messageId },
+    { clock, classifier, ai },
+  );
+  expect(done.outcome).toBe('completed');
+  expect(done.ai).toBe(ai);
+  const waiting = await processingMessagePhoto(clock, scene, await solidJpeg(800, 600));
+  const retried = await runJob(
+    mediaProcessImage,
+    { target: 'message', messageId: waiting.messageId },
+    { clock, classifier, ai, media: await unreachableMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+  const broken = await processingMessagePhoto(clock, scene, truncated(await solidJpeg(800, 600)));
+  const refused = await runJob(
+    mediaProcessImage,
+    { target: 'message', messageId: broken.messageId },
+    { clock, classifier, ai },
+  );
+  expect(refused.outcome).toBe('completed');
+  const statuses = await getTestDb().execute<{ id: string; status: string }>(
+    sql`select id::text as id, status from messages
+        where id = any(${sql.param([passed.messageId, broken.messageId])}::uuid[])`,
+    'objects',
+  );
+  expect(new Map(statuses.map((row) => [row.id, row.status]))).toEqual(
+    new Map([
+      [passed.messageId, 'sent'],
+      [broken.messageId, 'blocked'],
+    ]),
+  );
+  expectNoMediaValueLogged(
+    scene.sender,
+    [passed, waiting, broken].flatMap((p) => p.keys),
+  );
+  await expectNoMarkerOutsideRows();
+}
+
+/** notify.push for a message: retried while the service is down, sent, a gone message skipped. */
+async function notifyPushMessagePaths(ai: FakeAi): Promise<void> {
+  const clock = new FakeClock(MESSAGE_DAY);
+  const scene = await markedConversation();
+  const device = await insertPushToken(getTestDb(), {
+    userId: scene.recipient.id,
+    timezone: 'America/Chicago',
+  });
+  const payload = {
+    kind: 'message',
+    messageId: scene.messageId,
+    recipientId: scene.recipient.id,
+    sessionIds: null,
+  } as const;
+  const push = new FakePush();
+
+  push.failNext();
+  const retried = await runJob(notifyPush, payload, { clock, push, ai });
+  expect(retried.outcome).toBe('failed');
+  expect(push.messages).toEqual([]);
+
+  // The push carries the preview by design; nothing else does.
+  const done = await runJob(notifyPush, payload, { clock, push, ai });
+  expect(done.outcome).toBe('completed');
+  expect(push.messages.map((message) => message.to)).toEqual([device.token]);
+  expect(push.messages[0]?.body).toContain(marker());
+
+  const gone = await runJob(notifyPush, { ...payload, messageId: newId() }, { clock, push, ai });
+  expect(gone.outcome).toBe('completed');
+  expect(push.messages).toHaveLength(1);
+
+  await expectNoMarkerOutsideRows();
+  expect(anyLineHolds(device.token)).toBe(false);
+  expect(anyLineHolds(scene.messageId)).toBe(false);
+}
+
+/** legal.hold of a message: retried with no legal bucket, then the text reaches the snapshot only. */
+async function legalHoldMessagePaths(ai: FakeAi | null = null): Promise<string> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const scene = await markedConversation();
+  const admin = await insertUser(getTestDb(), { role: 'admin' });
+  const payload = {
+    holdId: newId(),
+    reason: 'ncmec_report',
+    targetType: 'message',
+    targetId: scene.messageId,
+    adminId: admin.id,
+  } as const;
+
+  const retried = await runJob(legalHoldJob, payload, { clock, legal: null, ai });
+  expect(retried.outcome).toBe('failed');
+  expect((await runJob(legalHoldJob, payload, { clock, ai })).outcome).toBe('completed');
+  const [snapshot] = await getTestDb().execute<{ text: string }>(
+    sql`select user_snapshot::text as text from legal_holds where id = ${payload.holdId}::uuid`,
+    'objects',
+  );
+  expect(snapshot?.text).toContain(marker());
+  const [targets] = await getTestDb().execute<{ text: string }>(
+    sql`select coalesce(string_agg(target::text, ' '), '') as text from admin_actions`,
+    'objects',
+  );
+  expect(targets?.text).not.toContain(marker());
+  expect(anyLineHolds(scene.sender.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
+  return payload.holdId;
+}
+
+/** cleanup.retention over a message removed 15 days ago: its text is cleared and never logged. */
+async function cleanupRetentionMessagePaths(ai: FakeAi | null = null): Promise<void> {
+  const clock = new FakeClock();
+  const scene = await markedConversation();
+  const removedAt = new Date(clock.now().getTime() - 15 * 24 * HOUR_MS);
+  const removed = await insertMessage(getTestDb(), {
+    conversationId: scene.conversationId,
+    senderId: scene.sender.id,
+    createdAt: new Date(removedAt.getTime() - HOUR_MS),
+    deletedAt: removedAt,
+  });
+  expect(await messageBodyHoldsMarker(removed.id)).toBe(true);
+
+  // Retry: a removed photo waits too, and the media bucket cannot be reached.
+  const photo = await insertMessage(getTestDb(), {
+    conversationId: scene.conversationId,
+    senderId: scene.sender.id,
+    photo: true,
+    withObjects: true,
+    createdAt: new Date(removedAt.getTime() - HOUR_MS),
+    deletedAt: removedAt,
+  });
+  const retried = await runJob(
+    cleanupRetention,
+    { scope: 'nightly' },
+    { clock, ai, media: await unreachableMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  const done = await runJob(cleanupRetention, { scope: 'nightly' }, { clock, ai });
+  expect(done.outcome).toBe('completed');
+  expect(await messageBodyHoldsMarker(removed.id)).toBe(false);
+  expect(await messageBodyHoldsMarker(scene.messageId)).toBe(true);
+  expect(anyLineHolds(photo.mediaKey ?? 'messages/')).toBe(false);
+  expect(anyLineHolds('messages/')).toBe(false);
+  await expectNoMarkerOutsideRows();
+}
+
+/** moderate.sweep over a message photo stuck in processing, with a marked caption. */
+async function moderateSweepMessagePaths(ai: FakeAi | null = null): Promise<void> {
+  const clock = new FakeClock();
+  const scene = await markedConversation();
+  const stuck = await insertMessage(getTestDb(), {
+    conversationId: scene.conversationId,
+    senderId: scene.sender.id,
+    photo: true,
+    status: 'processing',
+    body: `Fixture caption ${marker()}`,
+    createdAt: new Date(clock.now().getTime() - 31 * MINUTE),
+  });
+  const done = await runJob(moderateSweep, {}, { clock, ai });
+  expect(done.outcome).toBe('completed');
+  const [row] = await getTestDb().execute<{ status: string }>(
+    sql`select status from messages where id = ${stuck.id}::uuid`,
+    'objects',
+  );
+  expect(row?.status).toBe('blocked');
+  expect(anyLineHolds(scene.sender.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
+}
+
+/** Every object key of the four test buckets whose bytes hold the marker. */
+async function markedObjects(): Promise<string[]> {
+  const found: string[] = [];
+  for (const kind of ['media', 'data', 'legal', 'backups'] as const) {
+    await getTestBucket(kind);
+    for (const key of await listTestKeys(kind, '')) {
+      const bytes = await getTestObject(kind, key);
+      if (bytes !== null && Buffer.from(bytes).toString('utf8').includes(marker())) {
+        found.push(`${kind}:${key}`);
+      }
+    }
+  }
+  return found.sort();
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -2017,11 +2282,14 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'backup.check': { covered: false, reason: EMPTY_PAYLOAD },
   'db.connections-check': { covered: false, reason: EMPTY_PAYLOAD },
   'cost.check': { covered: false, reason: EMPTY_PAYLOAD },
-  'account.delete': { covered: true, run: accountDeletePaths },
-  'account.export': { covered: true, run: accountExportPaths },
+  'account.delete': { covered: true, run: () => accountDeletePaths() },
+  'account.export': { covered: true, run: () => accountExportPaths() },
   'cleanup.retention': {
     covered: true,
-    run: cleanupRetentionPaths,
+    run: async () => {
+      await cleanupRetentionPaths();
+      await cleanupRetentionMessagePaths();
+    },
     noPermanentPath: "a rule's failure is always retried; no rule has a permanent failure",
   },
   'uploads.cleanup': {
@@ -2029,7 +2297,13 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: uploadsCleanupPaths,
     noPermanentPath: 'no permanent failure: a missing object or row is already clean',
   },
-  'media.process.image': { covered: true, run: mediaProcessImagePaths },
+  'media.process.image': {
+    covered: true,
+    run: async () => {
+      await mediaProcessImagePaths();
+      await mediaProcessMessagePaths(new FakeAi());
+    },
+  },
   'notify.email': { covered: true, run: notifyEmailPaths },
   'bundle.poll': {
     covered: true,
@@ -2065,7 +2339,13 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     noPermanentPath: 'every failure of the pre-warm is retried; it has no permanent failure',
   },
   'notify.event': { covered: true, run: notifyEventPaths },
-  'notify.push': { covered: true, run: notifyPushPaths },
+  'notify.push': {
+    covered: true,
+    run: async () => {
+      await notifyPushPaths();
+      await notifyPushMessagePaths(new FakeAi());
+    },
+  },
   'notify.push-receipts': { covered: true, run: notifyPushReceiptsPaths },
   'notify.deadlines': {
     covered: true,
@@ -2091,7 +2371,10 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'moderate.photo': { covered: true, run: moderatePhotoPaths },
   'moderate.sweep': {
     covered: true,
-    run: moderateSweepPaths,
+    run: async () => {
+      await moderateSweepPaths();
+      await moderateSweepMessagePaths();
+    },
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
   'legal.hold': { covered: true, run: legalHoldPaths },
@@ -2337,6 +2620,159 @@ describe('worker privacy', () => {
 
   it('the training export never logs a user, a caption or an item', async () => {
     await runCovered('ml.export');
+  });
+
+  // TEST-message-privacy's worker cases (D-288, INV-07).
+  it('the AI never sees a message', async () => {
+    const ai = new FakeAi({ defaultOutcome: 'allow' });
+    const paths: Array<[string, () => Promise<unknown>]> = [
+      ['media.process.image', () => mediaProcessMessagePaths(ai)],
+      ['notify.push', () => notifyPushMessagePaths(ai)],
+      ['legal.hold', () => legalHoldMessagePaths(ai)],
+      ['cleanup.retention', () => cleanupRetentionMessagePaths(ai)],
+      ['moderate.sweep', () => moderateSweepMessagePaths(ai)],
+      ['account.export', () => accountExportPaths(ai)],
+      ['account.delete', () => accountDeletePaths(ai)],
+    ];
+    for (const [name, run] of paths) {
+      await run();
+      expect(ai.screenRequests, name).toEqual([]);
+    }
+    // Positive control: the same fake records a screen when a job asks for one.
+    const author = await insertUser(getTestDb(), {
+      createdAt: new Date(Date.now() - 24 * HOUR_MS),
+    });
+    const post = await insertPost(getTestDb(), {
+      authorId: author.id,
+      status: 'processing',
+      caption: `Fixture caption ${marker()}`,
+    });
+    const screened = await runJob(
+      moderateText,
+      { kind: 'caption', targetId: post.id, reason: 'new_account' },
+      { ai },
+    );
+    expect(screened.outcome).toBe('completed');
+    expect(ai.screenRequests).toHaveLength(1);
+  });
+
+  it('exports and reports are the only copies (export)', async () => {
+    // Objects earlier cases of this file left are not this case's.
+    await resetStorage();
+    // The message paths of the loop write no object that holds the text.
+    await mediaProcessMessagePaths(new FakeAi());
+    await notifyPushMessagePaths(new FakeAi());
+    const holdId = await legalHoldMessagePaths();
+    await cleanupRetentionMessagePaths();
+    await moderateSweepMessagePaths();
+    expect(await markedObjects()).toEqual([]);
+    // The hold's snapshot is the one other copy, a row D-281 requires.
+    const [hold] = await getTestDb().execute<{ text: string }>(
+      sql`select user_snapshot::text as text from legal_holds where id = ${holdId}::uuid`,
+      'objects',
+    );
+    expect(hold?.text.includes(`Fixture message ${marker()}`)).toBe(true);
+
+    // J-account.export for a member: its file holds the text and is the only object that does.
+    const scene = await markedConversation();
+    const ready = await insertDataExport(getTestDb(), {
+      userId: scene.recipient.id,
+      status: 'queued',
+    });
+    expect((await runJob(accountExport, { exportId: ready.id })).outcome).toBe('completed');
+    const [row] = await getTestDb()
+      .select({ objectKey: dataExports.objectKey })
+      .from(dataExports)
+      .where(eq(dataExports.id, ready.id));
+    const key = row?.objectKey ?? '';
+    expect(key).not.toBe('');
+    const file = await getTestObject('media', key);
+    expect(Buffer.from(file ?? new Uint8Array()).toString('utf8')).toContain(
+      `Fixture message ${marker()}`,
+    );
+    expect(await markedObjects()).toEqual([`media:${key}`]);
+  });
+
+  it('deferred pushes', async () => {
+    const db = getTestDb();
+    const evening = '2027-03-03T04:00:00.000Z'; // 22:00 in Chicago
+    const morning = '2027-03-03T14:00:00.000Z'; // 08:00 in Chicago
+    /** B's two messages to A in their active conversation, and A's device in Chicago. */
+    const deferredScene = async () => {
+      const a = await insertUser(db);
+      const b = await insertUser(db);
+      const conversation = await insertConversation(db, { users: [b.id, a.id] });
+      const older = await insertMessage(db, {
+        conversationId: conversation.id,
+        senderId: b.id,
+        createdAt: new Date('2027-03-03T03:58:00.000Z'),
+      });
+      const newer = await insertMessage(db, {
+        conversationId: conversation.id,
+        senderId: b.id,
+        body: `Fixture newer ${marker()}`,
+        createdAt: new Date('2027-03-03T03:59:00.000Z'),
+      });
+      const device = await insertPushToken(db, { userId: a.id, timezone: 'America/Chicago' });
+      const payload = (messageId: string, sessionIds: string[] | null = null) =>
+        ({ kind: 'message', messageId, recipientId: a.id, sessionIds }) as const;
+      return { a, b, older, newer, device, payload };
+    };
+    const run = async (
+      payload: Shared.JobPayload<'notify.push'>,
+      at: string,
+      push: FakePush,
+    ): Promise<void> => {
+      const result = await runJob(notifyPush, payload, { clock: new FakeClock(at), push });
+      expect(result.outcome, String(result.error)).toBe('completed');
+    };
+    /** Runs both messages' jobs at 22:00 and answers the deferred payloads, oldest first. */
+    const deferBoth = async (
+      s: Awaited<ReturnType<typeof deferredScene>>,
+    ): Promise<[Shared.JobPayload<'notify.push'>, Shared.JobPayload<'notify.push'>]> => {
+      const evenings = new FakePush();
+      for (const message of [s.older, s.newer]) {
+        await run(s.payload(message.id), evening, evenings);
+      }
+      expect(evenings.messages).toEqual([]);
+      const deferred = (await peekQueue('notify.push')).filter((job) =>
+        JSON.stringify(job.data).includes(s.a.id),
+      );
+      expect(
+        deferred.map((job) => ({ data: job.data, startAfter: job.startAfter.toISOString() })),
+      ).toEqual([
+        { data: s.payload(s.older.id, [s.device.sessionId]), startAfter: morning },
+        { data: s.payload(s.newer.id, [s.device.sessionId]), startAfter: morning },
+      ]);
+      return [
+        s.payload(s.older.id, [s.device.sessionId]),
+        s.payload(s.newer.id, [s.device.sessionId]),
+      ];
+    };
+
+    // At 08:00 only the newest unread message from B is pushed, titled with B's handle.
+    const first = await deferredScene();
+    const [olderJob, newerJob] = await deferBoth(first);
+    const mornings = new FakePush();
+    await run(olderJob, morning, mornings);
+    expect(mornings.messages).toEqual([]);
+    await run(newerJob, morning, mornings);
+    expect(mornings.messages.map((message) => [message.title, message.body])).toEqual([
+      [`@${first.b.handle ?? ''}`, `Fixture newer ${marker()}`],
+    ]);
+
+    // With B suspended before 08:00, neither sends.
+    const second = await deferredScene();
+    const deferred = await deferBoth(second);
+    await db
+      .update(users)
+      .set({ status: 'suspended', suspendedAt: new Date(evening), suspendedReason: 'other' })
+      .where(eq(users.id, second.b.id));
+    const suspended = new FakePush();
+    for (const payload of deferred) {
+      await run(payload, morning, suspended);
+    }
+    expect(suspended.messages).toEqual([]);
   });
 
   it('model registration never logs an object key or a model', async () => {

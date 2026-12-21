@@ -2388,6 +2388,14 @@
           "geometryQuality"
         ]
       },
+      "DmPolicy": {
+        "type": "string",
+        "enum": [
+          "everyone",
+          "following",
+          "none"
+        ]
+      },
       "DocumentConsent": {
         "type": "object",
         "properties": {
@@ -6332,6 +6340,9 @@
           },
           "personalize": {
             "type": "boolean"
+          },
+          "dmPolicy": {
+            "$ref": "#/components/schemas/DmPolicy"
           }
         },
         "required": [
@@ -6365,7 +6376,8 @@
           "tagPolicy",
           "bioHeld",
           "flags",
-          "personalize"
+          "personalize",
+          "dmPolicy"
         ]
       },
       "MeasureDetail": {
@@ -15340,6 +15352,8 @@
               "post",
               "comment",
               "user",
+              "message",
+              "conversation",
               "person",
               "declaration"
             ]
@@ -15428,6 +15442,18 @@
           "note",
           "createdAt"
         ]
+      },
+      "RepostPostBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1120
+          }
+        }
       },
       "RequestExportBody": {
         "type": "object",
@@ -16794,6 +16820,18 @@
           "message"
         ]
       },
+      "ShareOfficeBody": {
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1120
+          }
+        }
+      },
       "SharedItem": {
         "oneOf": [
           {
@@ -17811,6 +17849,25 @@
           "requests"
         ]
       },
+      "UnrepostPostResponse": {
+        "type": "object",
+        "properties": {
+          "reposted": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "repostCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "reposted",
+          "repostCount"
+        ]
+      },
       "UpdateConversationBody": {
         "type": "object",
         "properties": {
@@ -17900,6 +17957,9 @@
           },
           "personalize": {
             "type": "boolean"
+          },
+          "dmPolicy": {
+            "$ref": "#/components/schemas/DmPolicy"
           }
         }
       },
@@ -18096,6 +18156,9 @@
           },
           "isSelf": {
             "type": "boolean"
+          },
+          "canMessage": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -18110,7 +18173,8 @@
           "linkDomain",
           "counts",
           "running",
-          "isSelf"
+          "isSelf",
+          "canMessage"
         ]
       },
       "UserSummary": {
@@ -27968,6 +28032,141 @@
         }
       }
     },
+    "/v1/offices/{id}/share": {
+      "post": {
+        "operationId": "shareOffice",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "post.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "not_found",
+          "links_not_allowed",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareOfficeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The viewer already shared the office; that share.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The share, live, or processing while its note is screened.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or posting is paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No active office has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A new account's note holds a link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily post limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/openapi.json": {
       "get": {
         "operationId": "getOpenApiDocument",
@@ -30333,6 +30532,241 @@
         }
       }
     },
+    "/v1/posts/{id}/repost": {
+      "post": {
+        "operationId": "repostPost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "post.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "not_found",
+          "repost_not_allowed",
+          "links_not_allowed",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepostPostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The viewer already reposted the original; that repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The repost, live, or processing while its note is screened.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or posting is paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The post is the viewer's own, an office share or not live, or a new account's note holds a link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily post limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unrepostPost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "post.delete"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer has no repost of the original; the original's repost count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnrepostPostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/posts/{id}/tags/me": {
       "delete": {
         "operationId": "removeMyTag",
@@ -30662,6 +31096,7 @@
           "account_suspended",
           "not_found",
           "cannot_report_self",
+          "report_target_empty",
           "daily_limit_reached",
           "rate_limited"
         ],
@@ -30735,7 +31170,7 @@
             }
           },
           "404": {
-            "description": "No target the reporter may see has that id.",
+            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation.",
             "content": {
               "application/json": {
                 "schema": {
@@ -30745,7 +31180,7 @@
             }
           },
           "422": {
-            "description": "The target is the reporter's own.",
+            "description": "The target is the reporter's own, or the conversation has no message to report.",
             "content": {
               "application/json": {
                 "schema": {

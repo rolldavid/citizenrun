@@ -13,6 +13,7 @@ import {
   insertMessage as insertMessageRow,
   markMessageBlocked,
   markMessageDelivered,
+  readMessageForLegalHold,
   readReportContext,
   removeMessage,
   restoreMessage,
@@ -31,6 +32,7 @@ import {
   insertConversationMember,
   insertMessage,
   insertReport,
+  insertUpload,
   insertUser,
 } from './testing/index.ts';
 import type { ConversationFixture } from './testing/index.ts';
@@ -373,6 +375,66 @@ describe('L-message-body: remove and restore', () => {
     expect(await tx((t) => restoreMessage(t, input.id))).toEqual({ changed: false });
     expect((await stored(input.id))?.deleted_at).not.toBeNull();
     expect((await conversationRow(c.id))?.last_preview).toBeNull();
+  });
+});
+
+describe('L-message-body: the legal hold read', () => {
+  it('readMessageForLegalHold returns the stored body of a removed message', async () => {
+    const c = await conversation();
+    const input = textInput(c, { senderId: c.userB, body: 'kept for the hold' });
+    await insertRow(input);
+    await tx((t) => removeMessage(t, input.id));
+
+    const read = await tx((t) => readMessageForLegalHold(t, input.id));
+
+    expect(read).toEqual({
+      id: input.id,
+      conversationId: c.id,
+      senderId: c.userB,
+      otherId: c.userA,
+      body: 'kept for the hold',
+      status: 'sent',
+      deletedAt: expect.any(Date),
+      mediaKey: null,
+      media: null,
+      uploadId: null,
+    });
+    // The masked read loses the body the hold needs.
+    const [masked] = await selectMessagesByIds(db(), [input.id]);
+    expect(masked?.body).toBeNull();
+  });
+
+  it('returns null for an unknown id', async () => {
+    expect(await tx((t) => readMessageForLegalHold(t, newId()))).toBeNull();
+  });
+
+  it('returns the media and upload of a photo', async () => {
+    const c = await conversation();
+    const upload = await insertUpload(db(), {
+      userId: c.userA,
+      purpose: 'message',
+      kind: 'photo',
+      consumedAt: clock.now(),
+    });
+    const input = photoInput(c, { uploadId: upload.id });
+    await insertRow(input);
+    const media = mediaFor(c, input.id);
+    await tx((t) => markMessageDelivered(t, input.id, media));
+
+    const read = await tx((t) => readMessageForLegalHold(t, input.id));
+
+    expect(read).toEqual({
+      id: input.id,
+      conversationId: c.id,
+      senderId: c.userA,
+      otherId: c.userB,
+      body: null,
+      status: 'sent',
+      deletedAt: null,
+      mediaKey: input.mediaKey,
+      media,
+      uploadId: upload.id,
+    });
   });
 });
 

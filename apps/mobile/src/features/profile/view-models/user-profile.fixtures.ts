@@ -49,6 +49,7 @@ const BELL: UserProfile = {
   counts: { posts: 18, followers: 1204, following: 87 },
   running: [],
   isSelf: false,
+  canMessage: false,
 };
 
 // Nine photos and one clip, newest first; eight more posts are on the next page.

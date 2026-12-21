@@ -43,6 +43,7 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'like',
   'comment',
   'reply',
+  'repost',
   'follow',
   'tag',
   'report_outcome',
