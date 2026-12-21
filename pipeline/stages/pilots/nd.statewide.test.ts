@@ -11,17 +11,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import { ndHolidays } from '@citizenrun/rules/states/nd/holidays';
 import { ndStatewidePart } from '@citizenrun/rules/states/nd/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -406,5 +410,254 @@ describe('ND statewide family', () => {
         'tiger:sldu:38004',
       ].map(groupOf),
     ).toEqual(['A', 'B', 'C', 'C', 'B']);
+  });
+});
+
+describe('North Dakota statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nd');
+  const CODE = (chapter: string) => `https://ndlegis.gov/cencode/${chapter}.pdf`;
+  const ARTICLE = (n: string) => `https://ndlegis.gov/constit/a${n}.pdf`;
+  const NDPERS_KEY = 'public-employees-retirement-board-elected-members';
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ndRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor signs or vetoes every bill (N.D. Const. art. V, § 9); chairs the State Board of
+    // Equalization, which assesses centrally assessed property and equalizes values between
+    // counties (N.D.C.C. §§ 57-13-01, 57-13-02, 57-13-04); sits on the Industrial Commission,
+    // which issues drilling permits (§§ 54-17-02, 38-08-05(1)), on the Board of University and
+    // School Lands (art. IX, § 3) and on the State Investment Board (§§ 21-10-01, 21-10-02,
+    // 21-10-06); and agrees with the Senate's two leaders on the Ethics Commission's members
+    // (art. XIV, § 3(3)).
+    expect(summary('governor')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c13')],
+      ['election-rules-enforcement', 1, ARTICLE('14')],
+      ['oil-gas-permits', 2, CODE('t38c08')],
+      ['pension-investment', 2, CODE('t21c10')],
+      ['property-assessment', 2, CODE('t57c13')],
+      ['public-fund-investment', 2, CODE('t21c10')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+      ['state-legislation', 2, ARTICLE('05')],
+    ]);
+    // The Lieutenant Governor presides over the Senate and votes only to break a tie (art. V, § 12).
+    expect(powerRows('lieutenant-governor')).toEqual([
+      [
+        'state-legislation',
+        1,
+        ARTICLE('05'),
+        "The lieutenant governor shall serve as president of the senate. If the senate is equally divided on a question, the lieutenant governor may vote on procedural matters and on substantive matters if the lieutenant governor's vote would be decisive.",
+      ],
+    ]);
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 3, CODE('t16-1c01')],
+      ['election-rules-enforcement', 2, CODE('t16-1c08-1')],
+      ['public-fund-investment', 2, CODE('t15c03')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+    ]);
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 2, CODE('t54c12')],
+      ['oil-gas-permits', 2, CODE('t38c08')],
+      ['public-fund-investment', 2, CODE('t06c09')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+    ]);
+    expect(summary('state-auditor')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c13')],
+      ['property-assessment', 2, CODE('t57c13')],
+    ]);
+    expect(summary('state-treasurer')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c13')],
+      ['pension-investment', 2, CODE('t21c10')],
+      ['property-assessment', 2, CODE('t57c13')],
+      ['public-fund-investment', 2, CODE('t21c10')],
+      ['state-land-leasing', 2, ARTICLE('09')],
+    ]);
+    // The Tax Commissioner supervises every assessor and local board of equalization
+    // (§ 57-01-02(2)) and sits on the State Board of Equalization.
+    expect(summary('tax-commissioner')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c13')],
+      ['property-assessment', 2, CODE('t57c01')],
+    ]);
+    // The Insurance Commissioner alone disapproves a rate filing (§ 26.1-25-05(1)).
+    expect(summary('insurance-commissioner')).toEqual([
+      ['insurance-rate-review', 3, CODE('t26-1c25')],
+    ]);
+    expect(summary('agriculture-commissioner')).toEqual([
+      ['assessment-appeals', 2, CODE('t57c13')],
+      ['oil-gas-permits', 2, CODE('t38c08')],
+      ['property-assessment', 2, CODE('t57c13')],
+      ['public-fund-investment', 2, CODE('t06c09')],
+    ]);
+    // The Public Service Commission fixes utility rates (§ 49-02-03) and certifies the sites of
+    // new generating plants (§§ 49-22-07(1), 49-22-08(6)).
+    expect(summary('public-service-commission')).toEqual([
+      ['utility-rates', 3, CODE('t49c02')],
+      ['utility-resource-plans', 3, CODE('t49c22')],
+    ]);
+    // The retirement board sets the fund's investment policy and asset allocation; the State
+    // Investment Board invests it (§§ 21-10-02.1(1), 54-52-14.1).
+    expect(summary(NDPERS_KEY)).toEqual([['pension-investment', 2, CODE('t21c10')]]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers).toHaveLength(fragment.template.statewide.length);
+    expect(withPowers).toHaveLength(11);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is not carried: chapter 54-12 grants none, and the
+    // wage collection chapter (34-14) names the labor commissioner, not the Attorney General.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Treasurer's investment default of 3 is 2: state funds are deposited in the Bank of
+    // North Dakota (§ 6-09-07), and the Treasurer invests only as one member of the State
+    // Investment Board.
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    // No large-load section in chapters 49-02, 49-05 or 49-22: that default is not carried.
+    expect([...(defaults.get('utility-commission') ?? [])]).toContainEqual([
+      'large-load-contracts',
+      3,
+    ]);
+    expect(summary('public-service-commission').map((r) => r[0])).not.toContain(
+      'large-load-contracts',
+    );
+    // The retirement board shares the fund's investment with the State Investment Board.
+    expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
+    // The chambers write no powers, so they keep their type's national defaults: the
+    // Constitution grants them no power an id names beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    expect([...(defaults.get('state-senate') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. IV, § 5 (a qualified elector of the district on the day of the election, a resident
+    // of the state for the year before it, living in the district while serving); § 6 (no
+    // full-time appointive state office while serving; no appointment during the term to a
+    // full-time office the Assembly created or whose pay it raised above the general rate);
+    // § 10 (no member expelled for corruption, no one convicted of bribery, perjury or another
+    // infamous crime). The House adds the subdistrict rule of N.D.C.C. § 54-03-01.14.
+    const article4 = ARTICLE('04');
+    const before = [
+      ['residency', 'resident of North Dakota for the year before the election', article4],
+      ['residency', 'lives in the district while serving', article4],
+    ];
+    const after = [
+      [
+        'outside_employment_ban',
+        'may hold no full-time appointive state office established by the constitution or designated by law while serving',
+        article4,
+      ],
+      [
+        'outside_employment_ban',
+        'during the term may not be appointed to a full-time office the legislative assembly created, or whose pay it raised by more than the general rate of increase for full-time state employees',
+        article4,
+      ],
+      ['other', 'a qualified elector in the district on the day of the election', article4],
+      [
+        'other',
+        'not expelled from the legislative assembly for corruption, nor convicted of bribery, perjury or another infamous crime',
+        article4,
+      ],
+    ];
+    const shape = (type: string) =>
+      chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    expect(shape('state-senate')).toEqual([...before, ...after]);
+    expect(shape('state-house')).toEqual([
+      ...before,
+      [
+        'residency',
+        'a representative elected from a subdistrict is a qualified elector of the subdistrict on the day of the election',
+        CODE('t54c03'),
+      ],
+      ...after,
+    ]);
+    // North Dakota has no voter registration and no age beyond the elector's: no such kind.
+    const kinds = shape('state-senate')?.map((row) => row[0]) ?? [];
+    expect(kinds).not.toContain('registered_voter');
+    expect(kinds).not.toContain('min_age');
+  });
+
+  it('terms start as the law says', () => {
+    // Art. IV, § 7: legislators' terms begin on the first day of December after the election.
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect([rule?.citation, rule?.source_url], chamber.office_type).toEqual([
+        'N.D. Const. art. IV, § 7',
+        ARTICLE('04'),
+      ]);
+      expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2026-12-01');
+    }
+    // Art. V, § 5: the Governor's term begins on December fifteenth after the election.
+    const governor = mergedEntry('governor').term_start;
+    expect(governor === null ? null : termStartDate(governor.value, 2028)).toBe('2028-12-15');
+    // § 44-01-03.1: the other elected state officers qualify on the first day of December.
+    const commission = mergedEntry('public-service-commission').term_start;
+    expect([commission?.citation, commission?.source_url]).toEqual([
+      'N.D.C.C. § 44-01-03.1',
+      CODE('t44c01'),
+    ]);
+    expect(commission === null ? null : termStartDate(commission.value, 2026)).toBe('2026-12-01');
+    // The retirement board's elected members take office on no day a section fixes.
+    expect(mergedEntry(NDPERS_KEY).term_start).toBeNull();
   });
 });
