@@ -86,7 +86,7 @@ export async function repliesWrittenBy(
 
 /**
  * Every message the user can still see, by conversation, through the message-body module and
- * nothing else (00 section 11.4, D-405): removed messages, those before the user's `cleared_at` and
+ * nothing else (D-405): removed messages, those before the user's `cleared_at` and
  * the other member's unfinished or blocked photos are already left out. A photo is `hasPhoto`; no
  * link or key enters the file (PCM-43).
  */

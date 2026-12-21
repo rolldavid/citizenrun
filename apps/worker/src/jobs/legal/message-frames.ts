@@ -2,7 +2,7 @@ import { emitEvent } from '@citizenrun/db';
 import type { StoredMessageStatus, Tx } from '@citizenrun/db';
 
 /**
- * The frames of a removed message (03d 7.3 row E-06), in `tx`: `message` to the sender, and to the
+ * The frames of a removed message (row E-06), in `tx`: `message` to the sender, and to the
  * other member when the message was delivered (`sent` or `hidden`). Ids only, sent at commit.
  */
 export async function emitMessageRemoved(

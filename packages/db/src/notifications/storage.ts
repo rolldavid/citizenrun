@@ -110,7 +110,7 @@ export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
 export const PostTargetSchema = z.object({ type: z.literal('post'), id: Id }).strict();
 export type PostTarget = z.infer<typeof PostTargetSchema>;
 
-/** A repost's original and the repost (03c section 4.4). */
+/** A repost's original and the repost. */
 export const RepostTargetSchema = z
   .object({ type: z.literal('post'), id: Id, repost_id: Id })
   .strict();

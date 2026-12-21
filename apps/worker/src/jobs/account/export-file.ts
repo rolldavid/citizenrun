@@ -292,7 +292,7 @@ async function socialSectionsOf(
 
 /**
  * The export's sections J-account.export reads and passes in: the feature's tables, and the
- * conversations it reads through the message-body module (00 section 11.4).
+ * conversations it reads through the message-body module.
  */
 export type FeatureSections = Pick<
   ExportFile,
