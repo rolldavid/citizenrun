@@ -11,17 +11,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { akRules } from '@citizenrun/rules/states/ak';
 import { akHolidays } from '@citizenrun/rules/states/ak/holidays';
 import { akStatewidePart } from '@citizenrun/rules/states/ak/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -345,5 +349,188 @@ describe('AK statewide family', () => {
       ['tiger:sldu:0200A', 1, 'ak_legislature', groupB, 'B', 4],
       ['tiger:sldu:0200T', 1, 'ak_legislature', groupA, 'A', 4],
     ]);
+  });
+});
+
+describe('Alaska statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ak');
+  const CONST = 'https://ltgov.alaska.gov/information/alaskas-constitution/';
+  const AS = (start: string, end: string) =>
+    `https://www.akleg.gov/basis/statutes.asp?media=print&secStart=${start}&secEnd=${end}`;
+  const ELECTIONS_CODE = AS('15.25.010', '15.25.200');
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: akRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor vetoes bills and strikes or reduces appropriation items (Alaska Const. art. II,
+    // § 15) and causes the unappropriated balance to be invested (art. IX, § 16); appoints the five
+    // members of the Alaska Public Offices Commission (AS 15.13.020(a)), which administers the
+    // campaign finance law (15.13.030), seven of the nine Alaska Retirement Management Board
+    // trustees (37.10.210(b)(2)), the five commissioners of the Regulatory Commission of Alaska
+    // (42.04.020(a)), the three of the Oil and Gas Conservation Commission (31.05.005(a)), which
+    // issues the permits to drill (31.05.030(d)), and the seven members of the Board of Education
+    // and Early Development (14.07.085(a)), which adopts the statewide goals (14.07.165).
+    expect(summary('governor')).toEqual([
+      ['election-rules-enforcement', 1, AS('15.13.020', '15.13.030')],
+      ['oil-gas-permits', 1, AS('31.05.005', '31.05.009')],
+      ['pension-investment', 1, AS('37.10.210', '37.10.220')],
+      ['public-fund-investment', 2, CONST],
+      ['state-education-policy', 1, AS('14.07.085', '14.07.125')],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, AS('42.04.020', '42.04.030')],
+    ]);
+    // The Lieutenant Governor controls and supervises the division of elections, whose director
+    // acts for the Lieutenant Governor (AS 15.10.105(a)), and administers the state election laws
+    // (44.19.020(1)); the commission enforces the campaign finance law, so the rules are shared.
+    expect(summary('lieutenant-governor')).toEqual([
+      ['election-administration', 3, AS('15.10.105', '15.10.125')],
+      ['election-rules-enforcement', 2, AS('44.19.010', '44.19.030')],
+    ]);
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+    expect(withPowers.map((e) => e.key)).toEqual(['governor', 'lieutenant-governor']);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Governor's one default, state-legislation 2, is carried with the veto clause's quote.
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
+      'The governor may veto bills passed by the legislature. He may, by veto, strike or reduce items in appropriation bills.',
+    );
+    // The chambers write no powers, so they keep their type's national defaults: article II grants
+    // them no power an id names beyond lawmaking (impeachment, § 20, and confirmation in joint
+    // session, art. III, §§ 25, 26, have none).
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    for (const type of ['state-senate', 'state-house']) {
+      expect([...(defaults.get(type) ?? [])], type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. II, § 2: a qualified voter, three years in Alaska and one in the district before filing,
+    // a senator 25 and a representative 21; art. II, § 5: no other office or position of profit
+    // under the United States or the State, and, during the term and a year after it, no office
+    // created or raised in pay while a member. The chamber sets registered_voter, so the common
+    // row of AS 15.25.030(a)(10) does not merge in; the common other row of (a)(14) does.
+    const tail = [
+      [
+        'residency',
+        'a resident of Alaska for at least three years and of the district for at least one year, immediately before filing',
+        CONST,
+      ],
+      ['registered_voter', 'a qualified voter', CONST],
+      [
+        'outside_employment_ban',
+        'no other office or position of profit under the United States or the State',
+        CONST,
+      ],
+      [
+        'outside_employment_ban',
+        'during the term and for one year after it, may not be nominated, elected or appointed to another office or position of profit created, or whose salary or emoluments were increased, while a member',
+        CONST,
+      ],
+      [
+        'other',
+        'a candidate for no other office at the same primary or general election',
+        ELECTIONS_CODE,
+      ],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([['min_age', age, CONST], ...tail]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // AS 24.05.080: "The term of each member of the legislature begins on the third Tuesday in
+    // January." A senator elected on 3 November 2026 takes office on Tuesday 19 January 2027; a
+    // representative elected on 7 November 2028 on Tuesday 16 January 2029.
+    const rule = { month: 1, day: null, nth_weekday: { n: 3, weekday: 'tue' }, year_offset: 1 };
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        [chamber.term_start?.value, chamber.term_start?.citation, chamber.term_start?.source_url],
+        chamber.office_type,
+      ).toEqual([rule, 'AS 24.05.080', AS('24.05.080', '24.05.100')]);
+    }
+    const [senate, house] = merged.template.template.legislature.map((c) => c.term_start?.value);
+    expect(senate === undefined ? null : termStartDate(senate, 2026)).toBe('2027-01-19');
+    expect(house === undefined ? null : termStartDate(house, 2028)).toBe('2029-01-16');
+    // Art. III, § 4: the Governor's term begins "at noon on the first Monday in December following
+    // his election", and the Lieutenant Governor serves the same term (§ 7): elected on 3 November
+    // 2026, both take office on Monday 7 December 2026; in 2030, on Monday 2 December.
+    const december = {
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    };
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.source_url], key).toEqual([december, CONST]);
+      expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2026-12-07');
+      expect(start === null ? null : termStartDate(start.value, 2030)).toBe('2030-12-02');
+    }
   });
 });
