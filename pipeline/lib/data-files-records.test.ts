@@ -164,6 +164,8 @@ describe('the record reference files', () => {
       'ok-senate',
       'or-house',
       'or-senate',
+      'pa-house',
+      'pa-senate',
       'us-house',
       'us-senate',
       'ut-house',
