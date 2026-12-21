@@ -53,6 +53,10 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
   [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
+  // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
+  // these bases to the reviewed period, before each adjustment.
+  ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
+  ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).

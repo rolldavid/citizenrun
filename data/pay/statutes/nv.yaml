@@ -1,0 +1,47 @@
+# Both chapters separately compensate service length. The first Monday
+# adjustments begin on different dates. Keep Supreme Court seats separate.
+schema_version: 1
+state: NV
+entries:
+  - key: district-court-base
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-court-judge(?:s-[134579]|-(?:6|1[01])|-2-department-(?:[1-9]|1[0-6])|-8-department-(?:[1-9]|[12][0-9]|3[0-2])|-8-family-department-[a-z])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16000000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-003.html
+      quote: 'Until the first Monday in January 2027, the annual base salary of each district judge is $160,000.'
+      citation: 'NRS 3.030(1)–(3). District judge base through January 3, 2027, excluding individual service increments.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The January 4, 2027 adjustment depends on state employee increases. Verify the new rate separately.'
+  - key: appeals-court-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-department-[1-3]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16500000
+      period: year
+      source_url: https://www.leg.state.nv.us/NRS/NRS-002A.html
+      quote: 'Until the first Monday in January 2029, the annual base salary of each judge of the Court of Appeals is $165,000.'
+      citation: 'NRS 2A.080(1)–(2). Court of Appeals base through December 31, 2028, excluding individual service increments.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The January 1, 2029 adjustment depends on state employee increases. Verify the new rate separately.'
