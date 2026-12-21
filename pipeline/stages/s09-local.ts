@@ -278,6 +278,8 @@ import {
   ALLEGHENY_COMMITTEE,
   readAlleghenyCommittee,
 } from '../sources/state-local-rosters/pa-allegheny.ts';
+import { MULTNOMAH_PCP } from '../sources/state-local-rosters/or-multnomah.ts';
+import { multnomahSeats } from './local/or-multnomah.ts';
 import { alleghenySeats } from './local/pa-allegheny.ts';
 import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
 import { philadelphiaSeats } from './local/pa-committee.ts';
@@ -1403,6 +1405,9 @@ export function placeDirectoryRows(input: {
   const ms = input.rows.some((row) => row.directory === MS_DIRECTORY.key)
     ? mississippiSeats(input)
     : null;
+  const multnomah = input.rows.some((row) => row.directory === MULTNOMAH_PCP.key)
+    ? multnomahSeats(input)
+    : null;
   const allegheny = input.rows.some((row) => row.directory === ALLEGHENY_COMMITTEE.key)
     ? alleghenySeats(input)
     : null;
@@ -1501,6 +1506,7 @@ export function placeDirectoryRows(input: {
     const committee = ohioCommitteeSource(row.directory);
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
+      multnomah?.get(row) ??
       allegheny?.get(row) ??
       divisions?.get(row) ??
       kentucky?.get(row) ??
@@ -1531,6 +1537,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
+        row.directory === MULTNOMAH_PCP.key ||
         row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
@@ -1691,6 +1698,7 @@ export function placeDirectoryRows(input: {
       townships?.has(row) === true ||
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
+      multnomah?.has(row) === true ||
       allegheny?.has(row) === true ||
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
@@ -1828,7 +1836,10 @@ export function placeDirectoryRows(input: {
         ? cityTerm
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
-    let rosterParty = nyc || divisions?.has(row) || allegheny?.has(row) ? row.roster_party : null;
+    let rosterParty =
+      nyc || divisions?.has(row) || allegheny?.has(row) || multnomah?.has(row)
+        ? row.roster_party
+        : null;
     // The Louisiana register states a separate affiliation on the holder's row.
     const parishParty = louisiana?.get(row)?.party;
     if (status === 'ok' && parishParty) rosterParty = parishParty;
@@ -1893,7 +1904,8 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key ||
     row.directory === PHILADELPHIA_COMMITTEE.key ||
-    row.directory === ALLEGHENY_COMMITTEE.key
+    row.directory === ALLEGHENY_COMMITTEE.key ||
+    row.directory === MULTNOMAH_PCP.key
       ? row.party
       : (singleCountyParty(row) ?? officialPartyLabel(row));
   const parsed = DirectoryHolderSchema.safeParse({
