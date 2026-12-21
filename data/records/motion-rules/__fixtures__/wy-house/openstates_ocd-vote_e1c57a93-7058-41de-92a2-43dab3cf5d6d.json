@@ -1,0 +1,814 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-07 04:57:34.601274+00",
+      "2026-09-19 06:00:09.0989+00",
+      "{}",
+      "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d",
+      "",
+      "SF0001VT002: Did Not Override Line Item Veto 34-26-1-1-0",
+      "{}",
+      "2026-03-07T02:02:26+00:00",
+      "pass",
+      "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+      null,
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5759ae37-430d-4c84-b1c3-13bc785d882c",
+        "yes",
+        "34",
+        "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d"
+      ],
+      [
+        "2e99e2f3-a42c-486e-a354-2b339db03639",
+        "no",
+        "26",
+        "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d"
+      ],
+      [
+        "df645f34-6ab0-475a-8f65-273544d26f8c",
+        "absent",
+        "1",
+        "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d"
+      ],
+      [
+        "8881221d-0fc0-4c53-a68c-f5d3406fd211",
+        "excused",
+        "1",
+        "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d"
+      ],
+      [
+        "516553f5-a23b-448c-a371-adfa7c767713",
+        "other",
+        "0",
+        "ocd-vote/e1c57a93-7058-41de-92a2-43dab3cf5d6d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-07 00:50:50.095866+00",
+      "2026-10-27 05:54:52.915652+00",
+      "{\"chapter\": \"CH0044\", \"wy_bill_id\": 13382, \"effective_date\": \"2026-07-01\", \"wy_enrolled_number\": \"SEA0027\"}",
+      "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+      "SF 1",
+      "General government appropriations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "2026-02-06T22:05:33+00:00",
+      "2026-03-09T18:38:00+00:00",
+      "Assigned Chapter Number 44",
+      "2026-02-21T00:33:08+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fe0adcdd-e706-43bf-b712-967c2817436b",
+        "Introduced",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{}",
+        ""
+      ],
+      [
+        "e4d331ff-8ac4-43e8-9bd3-207850bb24ae",
+        "Enrolled",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{}",
+        ""
+      ],
+      [
+        "9879af8c-5f5f-4cc0-ba66-2b422ba97b18",
+        "Governor's Line Item Veto Message",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{}",
+        ""
+      ],
+      [
+        "9352dc21-6976-4843-9d17-2953020e25ba",
+        "Governor's Line Item Vetoes",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{}",
+        ""
+      ],
+      [
+        "8ec73aad-c7f2-4ddf-8fd7-e995582c8b50",
+        "Chaptered Law with Final Veto Actions",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{}",
+        ""
+      ],
+      [
+        "1f0ca45a-a56a-4924-b931-4335266057e8",
+        "Amendment SF0001HS001 (Standing Committee) - House Appropriations Committee (Reported)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"House Appropriations Committee\", \"amendmentNumber\": \"SF0001HS001\"}",
+        ""
+      ],
+      [
+        "f43a61be-6088-45d7-a5b3-3775cecd6592",
+        "Amendment SF0001JC001 (Conference Committee)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001JC001\"}",
+        ""
+      ],
+      [
+        "7c2d77ed-e54b-4a25-9d4a-3fe3063f2239",
+        "Amendment SF0001S2001 (2nd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S2001\"}",
+        ""
+      ],
+      [
+        "c44ba46f-bee2-43c2-98b8-0c64253075aa",
+        "Amendment SF0001S2002 (2nd reading) - Senator Boner (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"SF0001S2002\"}",
+        ""
+      ],
+      [
+        "5dd8c8f9-a295-498e-ac9b-0301d6a4e280",
+        "Amendment SF0001S2003 (2nd reading) - Senator Hicks (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S2003\"}",
+        ""
+      ],
+      [
+        "98bec071-0fd0-4b19-b343-a6cdf5e40fdc",
+        "Amendment SF0001S2004 (2nd reading) - Senator Landen (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Landen\", \"amendmentNumber\": \"SF0001S2004\"}",
+        ""
+      ],
+      [
+        "d8877c10-f2fb-431c-94fd-63fd91987df1",
+        "Amendment SF0001S2005 (2nd reading) - Senator Boner (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"SF0001S2005\"}",
+        ""
+      ],
+      [
+        "e2582a16-81ee-444d-bdcb-397d601dfed9",
+        "Amendment SF0001S2006 (2nd reading) - Senator Hicks (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S2006\"}",
+        ""
+      ],
+      [
+        "d2642a9d-2e21-4443-a87a-2c1e7acec63a",
+        "Amendment SF0001S2007 (2nd reading) - Senator Case (Corrected, Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Case\", \"amendmentNumber\": \"SF0001S2007\"}",
+        ""
+      ],
+      [
+        "37bf068b-7e38-413b-9511-a447a69c60f9",
+        "Amendment SF0001S2008 (2nd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S2008\"}",
+        ""
+      ],
+      [
+        "136bfb63-193d-4b34-b996-cad2e6dadf6e",
+        "Amendment SF0001S2009 (2nd reading) - Senator Barlow (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Barlow\", \"amendmentNumber\": \"SF0001S2009\"}",
+        ""
+      ],
+      [
+        "1899b783-8b8b-44fa-b081-664043cd3652",
+        "Amendment SF0001S2010 (2nd reading) - Senator Hicks (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S2010\"}",
+        ""
+      ],
+      [
+        "8ed278d9-6678-4aaf-b9d0-22640ce132fe",
+        "Amendment SF0001S2011 (2nd reading) - Senator Salazar (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Salazar\", \"amendmentNumber\": \"SF0001S2011\"}",
+        ""
+      ],
+      [
+        "a87293d3-4d05-42b1-a36b-71aa896c1e11",
+        "Amendment SF0001S2012 (2nd reading) - Senator Scott (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Scott\", \"amendmentNumber\": \"SF0001S2012\"}",
+        ""
+      ],
+      [
+        "80325594-dc7a-4501-b80a-8002c0919cdf",
+        "Amendment SF0001S2013 (2nd reading) - Senator Scott (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Scott\", \"amendmentNumber\": \"SF0001S2013\"}",
+        ""
+      ],
+      [
+        "64ccaf1c-b9b4-4df5-b974-4f38db405708",
+        "Amendment SF0001S2014 (2nd reading) - Senator Boner (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"SF0001S2014\"}",
+        ""
+      ],
+      [
+        "17356f8a-608c-4067-b570-ddd8cbbdc26f",
+        "Amendment SF0001S2015 (2nd reading) - Senator Hicks (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S2015\"}",
+        ""
+      ],
+      [
+        "fb847aa9-5fd4-4e79-b421-db16cddc5dc2",
+        "Amendment SF0001S2016 (2nd reading) - Senator Hicks (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S2016\"}",
+        ""
+      ],
+      [
+        "59c79c90-d6fc-43c8-93da-b737246ac97e",
+        "Amendment SF0001S2017 (2nd reading) - Senator Laursen, D (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S2017\"}",
+        ""
+      ],
+      [
+        "33a59b26-7107-449f-ae76-0b9116c3872f",
+        "Amendment SF0001S2018 (2nd reading) - Senator Boner (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"SF0001S2018\"}",
+        ""
+      ],
+      [
+        "b19e60c9-c83b-46a6-a7df-05f3ce5b824b",
+        "Amendment SF0001S2019 (2nd reading) - Senator Steinmetz (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S2019\"}",
+        ""
+      ],
+      [
+        "c9672340-0c25-4aa5-a489-34e29b253364",
+        "Amendment SF0001S3001 (3rd reading) - Senator Laursen, D (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3001\"}",
+        ""
+      ],
+      [
+        "f99c6347-dacf-4eef-9f00-4a9ed29480c3",
+        "Amendment SF0001S3002 (3rd reading) - Senator Laursen, D (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3002\"}",
+        ""
+      ],
+      [
+        "ab6f9b3f-092f-4824-9b28-4c00c2eb81df",
+        "Amendment SF0001S3003 (3rd reading) - Senator Crago (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crago\", \"amendmentNumber\": \"SF0001S3003\"}",
+        ""
+      ],
+      [
+        "f01462ea-8221-4dc3-abb2-824aafaf61e8",
+        "Amendment SF0001S3004 (3rd reading) - Senator Crago (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crago\", \"amendmentNumber\": \"SF0001S3004\"}",
+        ""
+      ],
+      [
+        "f7ccd5bd-3212-4be1-8025-6ef667c2a0cb",
+        "Amendment SF0001S3005 (3rd reading) - Senator Crago (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crago\", \"amendmentNumber\": \"SF0001S3005\"}",
+        ""
+      ],
+      [
+        "ef1ee0d6-6bf9-4521-9b08-f05040b0481c",
+        "Amendment SF0001S3006 (3rd reading) - Senator Landen (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Landen\", \"amendmentNumber\": \"SF0001S3006\"}",
+        ""
+      ],
+      [
+        "3ecdf783-a669-4af7-b016-615aa607c38d",
+        "Amendment SF0001S3007 (3rd reading) - Senator Driskill (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3007\"}",
+        ""
+      ],
+      [
+        "0eb2a2ba-60c0-444c-bfc6-f3802da5515f",
+        "Amendment SF0001S3008 (3rd reading) - Senator Barlow (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Barlow\", \"amendmentNumber\": \"SF0001S3008\"}",
+        ""
+      ],
+      [
+        "b5fa2aa7-8ed0-4905-92d3-61de781458aa",
+        "Amendment SF0001S3009 (3rd reading) - Senator Salazar (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Salazar\", \"amendmentNumber\": \"SF0001S3009\"}",
+        ""
+      ],
+      [
+        "00414663-a502-44b3-83e5-7c889a8ab228",
+        "Amendment SF0001S3010 (3rd reading) - Senator Laursen, D (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3010\"}",
+        ""
+      ],
+      [
+        "9a3b825b-1eb7-448a-b8a0-7fd47666683d",
+        "Amendment SF0001S3011 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3011\"}",
+        ""
+      ],
+      [
+        "754ca128-07fc-4c63-b61b-f164440a9b83",
+        "Amendment SF0001S3012 (3rd reading) - Senator Gierau (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Gierau\", \"amendmentNumber\": \"SF0001S3012\"}",
+        ""
+      ],
+      [
+        "75b21511-a733-4e6f-bef1-318619e8a441",
+        "Amendment SF0001S3013 (3rd reading) - Senator Biteman (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Biteman\", \"amendmentNumber\": \"SF0001S3013\"}",
+        ""
+      ],
+      [
+        "2fb3b75c-5a82-4aad-81fc-79828f0a6ac6",
+        "Amendment SF0001S3014 (3rd reading) - Senator Brennan (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"SF0001S3014\"}",
+        ""
+      ],
+      [
+        "fdff5458-1371-498b-9ae4-0c3bf30730d7",
+        "Amendment SF0001S3015 (3rd reading) - Senator Brennan (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"SF0001S3015\"}",
+        ""
+      ],
+      [
+        "08f99c01-6f75-4f23-b3c9-4894b58368e1",
+        "Amendment SF0001S3016 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3016\"}",
+        ""
+      ],
+      [
+        "6acc8bb6-67d5-40de-93dc-532ab1595daa",
+        "Amendment SF0001S3017 (3rd reading) - Senator Laursen, D (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3017\"}",
+        ""
+      ],
+      [
+        "610b3dfd-c78f-46bb-9c5f-692c4d6b3322",
+        "Amendment SF0001S3018 (3rd reading) - Senator Brennan (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"SF0001S3018\"}",
+        ""
+      ],
+      [
+        "0de45f35-0dd4-4768-9bed-cb99e28da78b",
+        "Amendment SF0001S3019 (3rd reading) - Senator Brennan (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Brennan\", \"amendmentNumber\": \"SF0001S3019\"}",
+        ""
+      ],
+      [
+        "7aef163c-b6e6-4b9b-86ee-e18a3815a96e",
+        "Amendment SF0001S3020 (3rd reading) - Senator Laursen, D (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3020\"}",
+        ""
+      ],
+      [
+        "9fc9c528-c034-4ec1-b47e-ec23b703858d",
+        "Amendment SF0001S3021 (3rd reading) - Senator Laursen, D (Corrected, Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3021\"}",
+        ""
+      ],
+      [
+        "3b0ef25c-018f-4a12-b54e-3595fc53b01f",
+        "Amendment SF0001S3022 (3rd reading) - Senator Rothfuss (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Rothfuss\", \"amendmentNumber\": \"SF0001S3022\"}",
+        ""
+      ],
+      [
+        "8eba923c-d03d-41e5-836f-070a1902e5e1",
+        "Amendment SF0001S3023 (3rd reading) - Senator Love (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Love\", \"amendmentNumber\": \"SF0001S3023\"}",
+        ""
+      ],
+      [
+        "f1896da8-ac25-4299-8529-09ece7d7bf9d",
+        "Amendment SF0001S3024 (3rd reading) - Senator Steinmetz (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S3024\"}",
+        ""
+      ],
+      [
+        "466eaae6-d3d3-4c66-bd2a-a8bb3c3daf59",
+        "Amendment SF0001S3025 (3rd reading) - Senator Barlow (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Barlow\", \"amendmentNumber\": \"SF0001S3025\"}",
+        ""
+      ],
+      [
+        "6185ebf7-3299-468b-bb06-5f1984012505",
+        "Amendment SF0001S3026 (3rd reading) - Senator Laursen, D (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0001S3026\"}",
+        ""
+      ],
+      [
+        "1e6ad029-1eb4-4282-9c31-89d48faa4748",
+        "Amendment SF0001S3027 (3rd reading) - Senator Crum (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crum\", \"amendmentNumber\": \"SF0001S3027\"}",
+        ""
+      ],
+      [
+        "f2914498-a116-453c-a734-4b48eb37a98e",
+        "Amendment SF0001S3028 (3rd reading) - Senator Crum (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crum\", \"amendmentNumber\": \"SF0001S3028\"}",
+        ""
+      ],
+      [
+        "439a017f-24ec-4288-aec7-9e36aace61ce",
+        "Amendment SF0001S3029 (3rd reading) - Senator Driskill (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3029\"}",
+        ""
+      ],
+      [
+        "f2842d77-6af4-41c9-9ff5-cc62789bb1d3",
+        "Amendment SF0001S3030 (3rd reading) - Senator Love (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Love\", \"amendmentNumber\": \"SF0001S3030\"}",
+        ""
+      ],
+      [
+        "75042e7f-36e1-4b1e-9e1f-d61fc6b4dd57",
+        "Amendment SF0001S3031 (3rd reading) - Senator Love (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Love\", \"amendmentNumber\": \"SF0001S3031\"}",
+        ""
+      ],
+      [
+        "01f6a012-2308-406e-965a-18ab7352be70",
+        "Amendment SF0001S3032 (3rd reading) - Senator Scott (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Scott\", \"amendmentNumber\": \"SF0001S3032\"}",
+        ""
+      ],
+      [
+        "00187ccf-3637-4ef5-b09b-063022c76339",
+        "Amendment SF0001S3033 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3033\"}",
+        ""
+      ],
+      [
+        "ec0f6e62-5db0-43a3-9c49-1757d4585d88",
+        "Amendment SF0001S3034 (3rd reading) - Senator Crago (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crago\", \"amendmentNumber\": \"SF0001S3034\"}",
+        ""
+      ],
+      [
+        "2972a9a7-37fd-4f38-9299-161695ae371c",
+        "Amendment SF0001S3035 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3035\"}",
+        ""
+      ],
+      [
+        "af8a68e2-f422-4c9c-983e-019d3335d039",
+        "Amendment SF0001S3036 (3rd reading) - Senator Boner (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Boner\", \"amendmentNumber\": \"SF0001S3036\"}",
+        ""
+      ],
+      [
+        "7f850d13-3ea8-4d1e-8f81-65b1dcbfbfd1",
+        "Amendment SF0001S3037 (3rd reading) - Senator Hicks (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S3037\"}",
+        ""
+      ],
+      [
+        "530eab60-f562-4e1b-a6c4-b147a942434d",
+        "Amendment SF0001S3038 (3rd reading) - Senator Hicks (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S3038\"}",
+        ""
+      ],
+      [
+        "176ac79d-7f96-44c9-8eec-5ee508d30ebb",
+        "Amendment SF0001S3039 (3rd reading) - Senator Crago (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Crago\", \"amendmentNumber\": \"SF0001S3039\"}",
+        ""
+      ],
+      [
+        "1cd209cc-a9c1-4280-b113-9bbec700561e",
+        "Amendment SF0001S3040 (3rd reading) - Senator Love (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Love\", \"amendmentNumber\": \"SF0001S3040\"}",
+        ""
+      ],
+      [
+        "35183185-7347-428f-b661-92dcd41758fc",
+        "Amendment SF0001S3041 (3rd reading) - Senator Steinmetz (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S3041\"}",
+        ""
+      ],
+      [
+        "1d754c76-5cff-4ae4-b8c7-7b785d4ab4db",
+        "Amendment SF0001S3042 (3rd reading) - Senator Steinmetz (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S3042\"}",
+        ""
+      ],
+      [
+        "c2d820c6-7ef0-490b-9640-ce7f227b7e4f",
+        "Amendment SF0001S3043 (3rd reading) - Senator Hicks (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S3043\"}",
+        ""
+      ],
+      [
+        "f49790ca-e3f7-4038-a247-ae8be20e9982",
+        "Amendment SF0001S3044 (3rd reading) - Senator Steinmetz (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S3044\"}",
+        ""
+      ],
+      [
+        "869387b7-9d38-47ae-9d8f-136ef069dc3e",
+        "Amendment SF0001S3045 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3045\"}",
+        ""
+      ],
+      [
+        "04207a2f-548b-42d2-8bb4-d14b181fbe62",
+        "Amendment SF0001S3046 (3rd reading) - Senator Steinmetz (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0001S3046\"}",
+        ""
+      ],
+      [
+        "4fe1904d-5dad-4e52-a098-aa740dfcad25",
+        "Amendment SF0001S3047 (3rd reading) - Senator Gierau (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Gierau\", \"amendmentNumber\": \"SF0001S3047\"}",
+        ""
+      ],
+      [
+        "efdca590-c000-42c9-b840-c0b962c115f3",
+        "Amendment SF0001S3048 (3rd reading) - Senator Hicks (Failed)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Hicks\", \"amendmentNumber\": \"SF0001S3048\"}",
+        ""
+      ],
+      [
+        "6123694d-c9c3-4667-9778-7622e156be15",
+        "Amendment SF0001S3049 (3rd reading) - Senator Dockstader (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Dockstader\", \"amendmentNumber\": \"SF0001S3049\"}",
+        ""
+      ],
+      [
+        "2271563f-a239-42ae-a7ae-4a4b8d886dd6",
+        "Amendment SF0001S3050 (3rd reading) - Senator Driskill (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Driskill\", \"amendmentNumber\": \"SF0001S3050\"}",
+        ""
+      ],
+      [
+        "3c72399f-85ed-401f-9c45-6a1ded53d6a5",
+        "Amendment SF0001S3051 (3rd reading) - Senator Schuler (Withdrawn)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Schuler\", \"amendmentNumber\": \"SF0001S3051\"}",
+        ""
+      ],
+      [
+        "0cd8d454-c2f8-4715-b0f2-7c902f2b34bd",
+        "Amendment SF0001S3052 (3rd reading) - Senator Salazar (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Salazar\", \"amendmentNumber\": \"SF0001S3052\"}",
+        ""
+      ],
+      [
+        "e84088ad-bd50-4ab2-86cf-45dce081681f",
+        "Amendment SF0001S3053 (3rd reading) - Senator Gierau (Adopted)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"Senator Gierau\", \"amendmentNumber\": \"SF0001S3053\"}",
+        ""
+      ],
+      [
+        "379ae9dc-e5ec-491b-aabf-409f1c79bfed",
+        "Amendment SF0001VT001 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT001\"}",
+        ""
+      ],
+      [
+        "ed8c649f-10ed-405c-8aca-40833d4148e8",
+        "Amendment SF0001VT002 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT002\"}",
+        ""
+      ],
+      [
+        "dc05f2f6-f7db-437c-91b5-c2ab87c47d3d",
+        "Amendment SF0001VT003 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT003\"}",
+        ""
+      ],
+      [
+        "a420d7bf-3942-4a76-86c3-e35225e85f43",
+        "Amendment SF0001VT004 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT004\"}",
+        ""
+      ],
+      [
+        "1ff18f9e-d9b4-4132-b414-251b46544e8f",
+        "Amendment SF0001VT005 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT005\"}",
+        ""
+      ],
+      [
+        "649f5800-14d1-4252-949e-7f0c3e76c7bc",
+        "Amendment SF0001VT006 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT006\"}",
+        ""
+      ],
+      [
+        "e653c3e7-ab0f-4014-90d6-8efa3a7eec67",
+        "Amendment SF0001VT007 (Veto Override)",
+        "",
+        "ocd-bill/46cdc1ea-e9a8-4ff2-a647-010f7f3357ac",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0001VT007\"}",
+        ""
+      ]
+    ]
+  }
+}

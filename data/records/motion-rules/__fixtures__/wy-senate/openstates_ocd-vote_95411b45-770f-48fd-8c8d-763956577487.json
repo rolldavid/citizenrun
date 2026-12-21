@@ -1,0 +1,190 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-04 19:02:57.868688+00",
+      "2025-11-30 06:07:48.511834+00",
+      "{}",
+      "ocd-vote/95411b45-770f-48fd-8c8d-763956577487",
+      "",
+      "S: Motion To Place Bill on General File Failed by Roll Call 5-26-0-0-0",
+      "{}",
+      "2025-03-04T18:44:00+00:00",
+      "fail",
+      "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "667554b5-4ecf-488f-8a11-17ba69aa32b8",
+        "yes",
+        "5",
+        "ocd-vote/95411b45-770f-48fd-8c8d-763956577487"
+      ],
+      [
+        "43f920ab-c85c-4a09-b0c0-fc8898f28693",
+        "no",
+        "26",
+        "ocd-vote/95411b45-770f-48fd-8c8d-763956577487"
+      ],
+      [
+        "9c653acc-0200-4395-8a22-383e2560047e",
+        "absent",
+        "0",
+        "ocd-vote/95411b45-770f-48fd-8c8d-763956577487"
+      ],
+      [
+        "29791daa-9d42-4ecc-aa5c-8b7e3fd3b918",
+        "excused",
+        "0",
+        "ocd-vote/95411b45-770f-48fd-8c8d-763956577487"
+      ],
+      [
+        "ea11bbe9-8198-400e-9d89-b126686ff638",
+        "other",
+        "0",
+        "ocd-vote/95411b45-770f-48fd-8c8d-763956577487"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-20 18:55:13.61179+00",
+      "2025-03-04 19:02:07.410027+00",
+      "{\"wy_bill_id\": 12434, \"effective_date\": \"2025-03-01\"}",
+      "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+      "HB 249",
+      "Runoff elections.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2025-01-20T13:56:45+00:00",
+      "2025-03-04T18:44:00+00:00",
+      "S: Motion To Place Bill on General File Failed by Roll Call 5-26-0-0-0",
+      "2025-02-12T22:09:39+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "02cfa0e5-cb02-4d09-ae09-a5968c086a21",
+        "Introduced",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{}",
+        ""
+      ],
+      [
+        "6b079fc8-1e1a-4a3f-8607-1a039059ebb4",
+        "Amendment HB0249H2001 (2nd reading) - Representative Sherwood (Adopted)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"HB0249H2001\"}",
+        ""
+      ],
+      [
+        "72e09885-a01d-4f07-9b82-517187f0c5d5",
+        "Amendment HB0249H2002 (2nd reading) - Representative Chestek (Failed)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"HB0249H2002\"}",
+        ""
+      ],
+      [
+        "ac33e8d7-777f-4ad4-a403-d98f4192cc52",
+        "Amendment HB0249H2003 (2nd reading) - Representative Geringer (Adopted)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Representative Geringer\", \"amendmentNumber\": \"HB0249H2003\"}",
+        ""
+      ],
+      [
+        "c22c018e-d148-4daf-8613-27746bd73826",
+        "Amendment HB0249H3001 (3rd reading) - Representative Yin (Adopted)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"HB0249H3001\"}",
+        ""
+      ],
+      [
+        "1c600430-119f-4771-9c45-dcc4b405782f",
+        "Amendment HB0249H3002 (3rd reading) - Representative Neiman (Corrected, Adopted)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0249H3002\"}",
+        ""
+      ],
+      [
+        "137f775a-0037-4d92-861e-7a765d7bcb59",
+        "Amendment HB0249SS001 (Standing Committee)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Senate Corporations, Elections & Political Subdivi\", \"amendmentNumber\": \"HB0249SS001\"}",
+        ""
+      ],
+      [
+        "fbab05d7-f919-4023-90cd-6e5088e35e7c",
+        "Amendment HB0249SS002 (Standing Committee)",
+        "",
+        "ocd-bill/bfb7ccb3-430c-4083-95a7-80a5adb56655",
+        "{\"sponsor\": \"Senate Appropriations Committee\", \"amendmentNumber\": \"HB0249SS002\"}",
+        ""
+      ]
+    ]
+  }
+}

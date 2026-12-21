@@ -1,0 +1,206 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-11 20:58:53.118951+00",
+      "2026-10-26 05:58:39.952897+00",
+      "{}",
+      "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f",
+      "",
+      "SF0101VT001: Did Not Override Veto 12-18-1-0-0",
+      "{}",
+      "2026-03-11T17:33:42+00:00",
+      "fail",
+      "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+      null,
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "158bcf0e-02ef-4d86-b8b8-b2d6a07b4e7a",
+        "yes",
+        "12",
+        "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f"
+      ],
+      [
+        "504baea0-913a-465c-8ad1-1b765ff0f37d",
+        "no",
+        "18",
+        "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f"
+      ],
+      [
+        "8006e66b-65d0-4ebe-9c39-8f8ed51a7f10",
+        "absent",
+        "0",
+        "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f"
+      ],
+      [
+        "d209b763-bea6-4e1d-99b9-b679c5fdf9f6",
+        "excused",
+        "1",
+        "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f"
+      ],
+      [
+        "ec17a6d3-3f3d-4cab-90fb-631a5ef3acab",
+        "other",
+        "0",
+        "ocd-vote/4f8cb374-7294-48fc-96bd-c6293731802f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-11 00:53:14.022159+00",
+      "2026-10-27 05:55:58.065009+00",
+      "{\"wy_bill_id\": 13348, \"effective_date\": \"2026-07-01\", \"wy_enrolled_number\": \"SEA0064\"}",
+      "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+      "SF 101",
+      "Second amendment protection act amendments-3.",
+      "{bill}",
+      "{}",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "2026-02-10T23:29:22+00:00",
+      "2026-03-10T17:36:05+00:00",
+      "Governor Vetoed SEA No. 0064",
+      "2026-03-05T19:48:15+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a11f7efa-63d3-4d7b-b69d-b5aabc542f36",
+        "Introduced",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{}",
+        ""
+      ],
+      [
+        "2f961ab0-d381-4648-ad87-2230cdacc3b9",
+        "Enrolled",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{}",
+        ""
+      ],
+      [
+        "7635f250-e660-46e3-93c1-eeb27d38c2aa",
+        "Governor's Veto Message",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{}",
+        ""
+      ],
+      [
+        "2211db23-b807-4b2b-bc53-65884aad9d04",
+        "Amendment SF0101H3001 (3rd reading) - Representative Washut (Withdrawn)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"SF0101H3001\"}",
+        ""
+      ],
+      [
+        "f49164fd-2e00-4757-bb2c-b4f2bf805090",
+        "Amendment SF0101H3002 (3rd reading) - Representative Clouston (Failed)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"Representative Clouston\", \"amendmentNumber\": \"SF0101H3002\"}",
+        ""
+      ],
+      [
+        "ede24183-3a58-4510-b94d-0f30966f18c0",
+        "Amendment SF0101H3003 (3rd reading) - Representative Washut (Failed)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"SF0101H3003\"}",
+        ""
+      ],
+      [
+        "0a044e40-099e-4447-b136-a925edd4f70d",
+        "Amendment SF0101HS001 (Standing Committee) - House Appropriations Committee (Adopted)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"House Appropriations Committee\", \"amendmentNumber\": \"SF0101HS001\"}",
+        ""
+      ],
+      [
+        "98003d0f-487e-4aa3-be9b-4682d3d46c39",
+        "Amendment SF0101S2001 (2nd reading) - Senator Biteman (Adopted)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"Senator Biteman\", \"amendmentNumber\": \"SF0101S2001\"}",
+        ""
+      ],
+      [
+        "dd95a28b-5f8c-4dd4-8b96-c01cd215bd5e",
+        "Amendment SF0101SW001 (Committee of the Whole) - Senator Biteman (Corrected, Adopted)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"Senator Biteman\", \"amendmentNumber\": \"SF0101SW001\"}",
+        ""
+      ],
+      [
+        "413a76c2-a633-4a06-9b4e-48967dc6da94",
+        "Amendment SF0101VT001 (Veto Override)",
+        "",
+        "ocd-bill/d61c0ae7-e0ff-4ea5-9ed0-5411e5370e38",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0101VT001\"}",
+        ""
+      ]
+    ]
+  }
+}

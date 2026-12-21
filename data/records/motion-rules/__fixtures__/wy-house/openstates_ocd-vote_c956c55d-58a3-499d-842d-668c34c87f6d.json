@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-13 04:40:33.201002+00",
+      "2023-02-15 02:11:00.154441+00",
+      "{}",
+      "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d",
+      "",
+      "H07 - Corporations:Do Pass Failed 3-6-0-0-0",
+      "{}",
+      "2023-01-12T15:48:29+00:00",
+      "fail",
+      "ocd-bill/b16ddd66-a01a-4e59-858d-b228865a1710",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8a382122-7118-4178-bc84-7570bf420395",
+        "yes",
+        "3",
+        "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d"
+      ],
+      [
+        "7b9855e6-54b3-42e0-92c4-a2245ce651b6",
+        "no",
+        "6",
+        "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d"
+      ],
+      [
+        "397aeeaa-442e-47a2-ac40-bc940038209a",
+        "absent",
+        "0",
+        "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d"
+      ],
+      [
+        "9d3ceff6-dd48-485f-bd6e-9ebbf753899f",
+        "excused",
+        "0",
+        "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d"
+      ],
+      [
+        "825c5145-cbea-4939-a618-b1f75ab74c66",
+        "other",
+        "0",
+        "ocd-vote/c956c55d-58a3-499d-842d-668c34c87f6d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-02 08:03:41.461645+00",
+      "2023-02-18 00:11:00.66947+00",
+      "{\"wy_bill_id\": 10919, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/b16ddd66-a01a-4e59-858d-b228865a1710",
+      "HB 6",
+      "Specified election records not subject to disclosure.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-11-30T22:48:51+00:00",
+      "2023-02-07T22:59:03+00:00",
+      "H:Died in Committee Returned Bill Pursuant to HR 5-4",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c263b503-07cb-417a-8cd3-fde16c916644",
+        "Introduced",
+        "",
+        "ocd-bill/b16ddd66-a01a-4e59-858d-b228865a1710",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 06:20:47.379734+00",
+      "2024-03-26 00:14:46.854934+00",
+      "{}",
+      "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28",
+      "",
+      "H: Request for return of Bill from Senate pursuant to JR 19-1 Failed 28-33-1-0-0",
+      "{}",
+      "2024-03-05T18:11:00+00:00",
+      "fail",
+      "ocd-bill/4e55cc20-b122-46b7-988e-d9df479b7042",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2fdf29ea-38c6-405d-8027-564817dfef39",
+        "yes",
+        "28",
+        "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28"
+      ],
+      [
+        "492ced9e-a298-4e11-9e6c-e60995faa430",
+        "no",
+        "33",
+        "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28"
+      ],
+      [
+        "5c0244b4-03c5-43e2-bb93-11eced733d99",
+        "absent",
+        "0",
+        "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28"
+      ],
+      [
+        "6741eee6-a427-4b3a-aa9f-9a8d32270896",
+        "excused",
+        "1",
+        "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28"
+      ],
+      [
+        "935ad004-9753-4b33-95b9-0ab5146bbb1b",
+        "other",
+        "0",
+        "ocd-vote/10f5abe2-e745-455b-8672-8928d0afea28"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-03 02:04:13.440562+00",
+      "2024-11-16 08:53:52.527055+00",
+      "{\"wy_bill_id\": 11958, \"effective_date\": \"2024-03-01\"}",
+      "ocd-bill/4e55cc20-b122-46b7-988e-d9df479b7042",
+      "SF 70",
+      "Investment modernization-state nonpermanent funds-2.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2024-02-03T01:06:48+00:00",
+      "2024-03-05T18:11:00+00:00",
+      "H: Request for return of Bill from Senate pursuant to JR 19-1 Failed 28-33-1-0-0",
+      "2024-02-19T17:42:15+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0b8485c8-fe43-4baf-ae5b-fa6e6e9e5d42",
+        "Introduced",
+        "",
+        "ocd-bill/4e55cc20-b122-46b7-988e-d9df479b7042",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

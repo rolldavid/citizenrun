@@ -103,6 +103,8 @@ const BODIES = [
   'wi-senate',
   'wv-house',
   'wv-senate',
+  'wy-house',
+  'wy-senate',
 ] as const;
 
 type Walked = {

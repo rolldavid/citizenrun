@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-13 04:40:34.195057+00",
+      "2023-02-15 02:10:37.768622+00",
+      "{}",
+      "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140",
+      "",
+      "S COW:Failed 10-20-1-0-0",
+      "{}",
+      "2023-01-12T22:25:49+00:00",
+      "fail",
+      "ocd-bill/866cc172-9529-4fcf-ba5a-6f3ea2f253ae",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "60705850-7fb6-409a-a2dd-9bd7199513f6",
+        "yes",
+        "10",
+        "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140"
+      ],
+      [
+        "21ef0e92-3302-4ebd-b85b-fd6dd533a1b6",
+        "no",
+        "20",
+        "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140"
+      ],
+      [
+        "fc4b025e-5765-4da9-8ef7-abc39b62e367",
+        "absent",
+        "0",
+        "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140"
+      ],
+      [
+        "e115a009-c421-440e-87ca-9c2b98055343",
+        "excused",
+        "1",
+        "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140"
+      ],
+      [
+        "677813b1-716d-4fdd-b7a1-a88d24509e34",
+        "other",
+        "0",
+        "ocd-vote/602973e0-6d21-4617-a08c-2b3f550a9140"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-16 02:04:20.77919+00",
+      "2023-04-10 20:13:09.138186+00",
+      "{\"wy_bill_id\": 10995, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/866cc172-9529-4fcf-ba5a-6f3ea2f253ae",
+      "SF 60",
+      "Nonresident hunting license application fees.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-15T20:25:55+00:00",
+      "2023-01-16T17:18:21+00:00",
+      "S06 - Travel:Recommend Do Pass 4-0-1-0-0",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "36819d0d-065e-4cde-a1eb-b7b5597d43d9",
+        "Introduced",
+        "",
+        "ocd-bill/866cc172-9529-4fcf-ba5a-6f3ea2f253ae",
+        "{}",
+        ""
+      ],
+      [
+        "b5946620-4963-4a11-83c2-47b433870aa6",
+        "Amendment SF0060SS001 (Standing Committee) - Senate Travel, Recreation, Wildlife and Cultural R (Adopted)",
+        "",
+        "ocd-bill/866cc172-9529-4fcf-ba5a-6f3ea2f253ae",
+        "{\"sponsor\": \"Senate Travel, Recreation, Wildlife and Cultural R\", \"amendmentNumber\": \"SF0060SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

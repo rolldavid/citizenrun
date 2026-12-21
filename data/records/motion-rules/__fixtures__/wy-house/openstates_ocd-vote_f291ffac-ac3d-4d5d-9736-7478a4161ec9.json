@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-23 08:10:53.394286+00",
+      "2023-02-23 08:10:53.394302+00",
+      "{}",
+      "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9",
+      "",
+      "H Concur:Recede from Non-Concurrence pursuant to JR 2-4 Passed by Roll Call 40-21-1-0-0",
+      "{}",
+      "2023-02-23T01:52:20+00:00",
+      "pass",
+      "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a4ad215-d9f8-41d9-833a-b7be0298092a",
+        "yes",
+        "40",
+        "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9"
+      ],
+      [
+        "6aaba69f-ee85-47d2-b636-a55579223249",
+        "no",
+        "21",
+        "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9"
+      ],
+      [
+        "3e731de0-7578-4e72-aba0-87587bcd737b",
+        "absent",
+        "0",
+        "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9"
+      ],
+      [
+        "3ccbc914-355d-472b-9e1c-4828302156ab",
+        "excused",
+        "1",
+        "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9"
+      ],
+      [
+        "9680d77c-ed7e-4f2c-a015-fe187aa391ec",
+        "other",
+        "0",
+        "ocd-vote/f291ffac-ac3d-4d5d-9736-7478a4161ec9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 04:40:20.898625+00",
+      "2023-03-02 06:11:25.868113+00",
+      "{\"chapter\": \"CH0133\", \"wy_bill_id\": 11202, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"HEA0060\"}",
+      "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+      "HB 118",
+      "Volunteer firefighter pension-funding.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2023-01-12T16:32:25+00:00",
+      "2023-03-01T01:24:17+00:00",
+      "Assigned Chapter Number 133",
+      "2023-02-17T17:19:19+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "973d2a10-8df9-4bd6-a9c7-475b1faf0f96",
+        "Introduced",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{}",
+        ""
+      ],
+      [
+        "9d4f4d37-9047-445d-9790-da2c09029587",
+        "Enrolled",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{}",
+        ""
+      ],
+      [
+        "c565c496-08f0-4f32-b81d-64b47db0ea31",
+        "Amendment HB0118H3001 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0118H3001\"}",
+        ""
+      ],
+      [
+        "b871780c-c66a-45b3-84e9-2b7c21517301",
+        "Amendment HB0118HS001 (Standing Committee) - House Appropriations Committee (Failed)",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{\"sponsor\": \"House Appropriations Committee\", \"amendmentNumber\": \"HB0118HS001\"}",
+        ""
+      ],
+      [
+        "d98c1cfc-1c66-4736-af42-cff766d07c1f",
+        "Amendment HB0118JC001 (Conference Committee)",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"HB0118JC001\"}",
+        ""
+      ],
+      [
+        "50b3e681-4b88-4f36-8f10-c77cee6fe9f7",
+        "Amendment HB0118SS001 (Standing Committee) - Senate Appropriations Committee (Adopted)",
+        "",
+        "ocd-bill/4039dc54-a943-47e5-8033-5af2156b2280",
+        "{\"sponsor\": \"Senate Appropriations Committee\", \"amendmentNumber\": \"HB0118SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

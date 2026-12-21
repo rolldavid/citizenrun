@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-13 00:08:32.653142+00",
+      "2024-03-26 00:13:16.715329+00",
+      "{}",
+      "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23",
+      "",
+      "H Failed Introduction 41-20-1-0-0",
+      "{}",
+      "2024-02-12T22:04:19+00:00",
+      "pass",
+      "ocd-bill/9ba0854f-e267-4ad9-8360-5e509226f950",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "67060271-8829-42f3-b206-50d1ad90268b",
+        "yes",
+        "41",
+        "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23"
+      ],
+      [
+        "cd2e37a9-522e-436a-acce-478b85589b29",
+        "no",
+        "20",
+        "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23"
+      ],
+      [
+        "aad49e6d-f9ad-4c94-ae16-466e9c63fb24",
+        "absent",
+        "0",
+        "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23"
+      ],
+      [
+        "e4b0462a-b8a1-47b9-936e-4f8e9ad046d1",
+        "excused",
+        "1",
+        "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23"
+      ],
+      [
+        "2aff63cd-2fbd-481b-9554-cbcec14ca503",
+        "other",
+        "0",
+        "ocd-vote/e270007a-0ecf-4cda-84f6-0b8b37fbee23"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-06 08:45:53.265257+00",
+      "2024-11-16 08:55:37.382245+00",
+      "{\"wy_bill_id\": 11604, \"effective_date\": \"2024-03-01\"}",
+      "ocd-bill/9ba0854f-e267-4ad9-8360-5e509226f950",
+      "HB 6",
+      "Light and high profile vehicle closures.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2023-12-05T23:58:01+00:00",
+      "2024-02-12T22:04:19+00:00",
+      "H Failed Introduction 41-20-1-0-0",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6ff35722-f77a-4535-946a-e5139fff7771",
+        "Introduced",
+        "",
+        "ocd-bill/9ba0854f-e267-4ad9-8360-5e509226f950",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

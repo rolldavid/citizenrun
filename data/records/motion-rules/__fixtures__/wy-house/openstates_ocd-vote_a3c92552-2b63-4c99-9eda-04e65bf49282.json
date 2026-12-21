@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 00:10:24.229111+00",
+      "2023-02-15 02:10:42.067891+00",
+      "{}",
+      "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282",
+      "",
+      "H 3rd Reading:H Bill Reconsideration Motion Passed by Roll Call 32-29-1-0-0",
+      "{}",
+      "2023-01-26T18:50:05+00:00",
+      "pass",
+      "ocd-bill/527f95b9-60fd-45f3-af12-8026660cc3cd",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "71c5186a-88d0-44a5-ac46-1d7c94ab535a",
+        "yes",
+        "32",
+        "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282"
+      ],
+      [
+        "ec2e4aa0-127f-479f-8188-988fc3ccb63a",
+        "no",
+        "29",
+        "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282"
+      ],
+      [
+        "8bfeeb4f-9a5b-4217-8746-6a012cecbba9",
+        "absent",
+        "0",
+        "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282"
+      ],
+      [
+        "698ac5a4-773a-49b5-a3e6-599466a2a3d5",
+        "excused",
+        "1",
+        "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282"
+      ],
+      [
+        "ef435954-cdef-4a5f-a344-014c823b58c6",
+        "other",
+        "0",
+        "ocd-vote/a3c92552-2b63-4c99-9eda-04e65bf49282"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-16 02:04:20.907981+00",
+      "2023-02-18 00:11:16.207326+00",
+      "{\"wy_bill_id\": 11023, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/527f95b9-60fd-45f3-af12-8026660cc3cd",
+      "HB 51",
+      "Legislator constituent service allowance.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-15T20:46:32+00:00",
+      "2023-02-09T17:35:28+00:00",
+      "S 3rd Reading:Failed 5-26-0-0-0",
+      "2023-01-26T18:50:10+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0a3fcbdd-3cc9-4bc2-9936-1a7cefc196e9",
+        "Introduced",
+        "",
+        "ocd-bill/527f95b9-60fd-45f3-af12-8026660cc3cd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

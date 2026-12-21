@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-20 20:07:42.481684+00",
+      "2023-02-15 02:11:18.567494+00",
+      "{}",
+      "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043",
+      "",
+      "S 3rd Reading:S Bill Reconsideration Motion Passed by Roll Call 16-15-0-0-0",
+      "{}",
+      "2023-01-20T18:40:00+00:00",
+      "pass",
+      "ocd-bill/f9b1a45f-e849-4ac8-ac3c-057bb558717d",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6e372bdb-a2f2-48a5-8802-df510c29d54d",
+        "yes",
+        "16",
+        "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043"
+      ],
+      [
+        "dba5eaae-cc1e-498e-92a1-aa53afa99a27",
+        "no",
+        "15",
+        "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043"
+      ],
+      [
+        "030d168d-ecb2-4977-809d-ba112f1788ef",
+        "absent",
+        "0",
+        "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043"
+      ],
+      [
+        "027363df-5bf3-4128-8395-ece77d0d6d0b",
+        "excused",
+        "0",
+        "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043"
+      ],
+      [
+        "767e15f9-1c4f-4a71-84bb-5b25364c10ce",
+        "other",
+        "0",
+        "ocd-vote/dcec443c-a982-493a-9965-c75356aa5043"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-02 08:03:41.659322+00",
+      "2023-04-10 20:12:57.648789+00",
+      "{\"wy_bill_id\": 10979, \"effective_date\": \"2023-03-01\"}",
+      "ocd-bill/f9b1a45f-e849-4ac8-ac3c-057bb558717d",
+      "SF 22",
+      "Wyoming public safety communications system funding.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-01T21:00:28+00:00",
+      "2023-01-20T21:08:25+00:00",
+      "S 3rd Reading:Failed 15-16-0-0-0",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9cce3654-7798-4a10-aec1-b686bbb5d743",
+        "Introduced",
+        "",
+        "ocd-bill/f9b1a45f-e849-4ac8-ac3c-057bb558717d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

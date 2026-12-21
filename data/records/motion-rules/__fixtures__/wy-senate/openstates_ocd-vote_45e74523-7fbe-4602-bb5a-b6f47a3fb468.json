@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-05 01:06:26.564115+00",
+      "2025-11-30 06:06:28.152115+00",
+      "{}",
+      "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468",
+      "",
+      "S Suspension of the rules and referred directly to COW 27-4-0-0-0",
+      "{}",
+      "2025-03-04T23:40:00+00:00",
+      "pass",
+      "ocd-bill/50fa6b54-b445-486b-991e-e7d74ffc2b93",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "14e18549-8f03-46e7-9a30-04445ad92ed0",
+        "yes",
+        "27",
+        "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468"
+      ],
+      [
+        "fb8cb062-51ef-4657-a958-0b010c3f8088",
+        "no",
+        "4",
+        "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468"
+      ],
+      [
+        "7727a155-7072-48f3-97ba-4cb1c2d32db8",
+        "absent",
+        "0",
+        "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468"
+      ],
+      [
+        "c4f0ae10-ad0a-4757-ae96-671a143ce313",
+        "excused",
+        "0",
+        "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468"
+      ],
+      [
+        "09864679-38d1-457b-886a-58d1530b9eb1",
+        "other",
+        "0",
+        "ocd-vote/45e74523-7fbe-4602-bb5a-b6f47a3fb468"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-04 19:01:00.02455+00",
+      "2025-03-06 22:59:29.076224+00",
+      "{\"wy_bill_id\": 12904, \"effective_date\": \"2025-03-01\"}",
+      "ocd-bill/50fa6b54-b445-486b-991e-e7d74ffc2b93",
+      "SF 198",
+      "State shooting complex-funding amendment.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2025-03-04T18:19:44+00:00",
+      "2025-03-06T21:24:12+00:00",
+      "H Did not Consider for Introduction",
+      "2025-03-05T00:16:18+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "51992c90-1fdf-4649-a9f6-5baf3f528bb7",
+        "Introduced",
+        "",
+        "ocd-bill/50fa6b54-b445-486b-991e-e7d74ffc2b93",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
