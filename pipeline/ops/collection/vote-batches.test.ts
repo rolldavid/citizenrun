@@ -59,13 +59,17 @@ describe('one review for repeated evidence in the same body and session', () => 
     expect(voteBatchPath(report)).toContain(
       '/2026-04-19/' + pins.full + '_' + pins.records + '.json',
     );
-    expect(() => { checkBatches(report, [{ votes: [{ routing: { ...emptyRouting(), unknownMotion: 3 } }] }]); },
-    ).not.toThrow();
-    expect(() => { checkBatches(report, []); }).toThrow('unknownMotion');
-    expect(() => { checkBatches(report, [
+    expect(() => {
+      checkBatches(report, [{ votes: [{ routing: { ...emptyRouting(), unknownMotion: 3 } }] }]);
+    }).not.toThrow();
+    expect(() => {
+      checkBatches(report, []);
+    }).toThrow('unknownMotion');
+    expect(() => {
+      checkBatches(report, [
         { votes: [{ routing: { ...emptyRouting(), unknownMotion: 3, needVersion: 1 } }] },
-      ]); },
-    ).toThrow('needVersion');
+      ]);
+    }).toThrow('needVersion');
     expect(VoteBatchesSchema.safeParse({ ...report, day: '2026-03-09' }).success).toBe(false);
     expect(
       VoteBatchesSchema.safeParse({ ...report, packets: report.packets.concat(report.packets) })
