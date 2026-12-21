@@ -2266,6 +2266,11 @@ describe('the spending lines and payees (D-942 O-O)', () => {
       { ...SPEND_PAYEE, payee_name: 'FIXTURE MEDIA 100 MAIN STREET' },
     ],
     [
+      "payee_name must not have a person's LAST, FIRST shape",
+      BMoneySpendingPayeeSchema,
+      { ...SPEND_PAYEE, payee_name: 'SMITH, JOHN' },
+    ],
+    [
       'payee_entity must be an FEC organisation code',
       BMoneySpendingPayeeSchema,
       { ...SPEND_PAYEE, payee_entity: 'IND' },
@@ -2286,6 +2291,12 @@ describe('the spending lines and payees (D-942 O-O)', () => {
       { ...SPEND_PAYEE, payee_name: 'FIXTURE  MEDIA LLC' },
     ],
   ]);
+
+  it("an organisation's name with a comma still parses as a payee (D-1060 item 2)", () => {
+    expect(
+      messages(BMoneySpendingPayeeSchema, { ...SPEND_PAYEE, payee_name: 'SMITH CONSULTING, LLC' }),
+    ).toEqual([]);
+  });
 
   it('a federal line with a state filer id fails', () => {
     expect(messages(BMoneySpendingLineSchema, { ...SPEND_LINE, state_filer_id: 'X1' })).toContain(

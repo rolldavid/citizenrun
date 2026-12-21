@@ -48,7 +48,7 @@ export type SpendingBasis = (typeof SPENDING_BASES)[number];
 export const SPENDING_BUILT_FROM = ['bulk_oppexp', 'raw_filing', 'state_file'] as const;
 export type SpendingBuiltFrom = (typeof SPENDING_BUILT_FROM)[number];
 
-/** The FEC entity codes that make a payee an organisation (the payee test, read with `looksPersonal`). */
+/** The FEC entity codes that make a payee an organisation (the payee test, read with `looksPersonal` and `looksLikePersonName`). */
 export const FEC_ORGANISATION_ENTITIES = ['ORG', 'COM', 'PAC', 'PTY', 'CCM'] as const;
 
 /**

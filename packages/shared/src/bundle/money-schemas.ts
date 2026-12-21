@@ -38,7 +38,7 @@ import {
   WindowYearSchema,
   hostMatchesPattern,
 } from './kinds-common.ts';
-import { looksPersonal } from './personal-data.ts';
+import { looksLikePersonName, looksPersonal } from './personal-data.ts';
 import { FEC_ORGANISATION_ENTITIES, SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
 import type { SpendingPurpose } from '../funding/vocab.ts';
 
@@ -1294,7 +1294,8 @@ const FEC_ORGANISATIONS: readonly string[] = FEC_ORGANISATION_ENTITIES;
 /**
  * B-money_spending_payees (T-money_spending_payees, D-949): an organisation a person's own campaign
  * paid, by purpose, named as filed. Only an organisation by the filing's own entity code whose name
- * holds no personal data is a payee row; an individual is never named or stored.
+ * holds no personal data and has no person's `LAST, FIRST` shape (D-1060 item 2) is a payee row; an
+ * individual is never named or stored.
  */
 export const BMoneySpendingPayeeSchema = z
   .strictObject({
@@ -1321,6 +1322,11 @@ export const BMoneySpendingPayeeSchema = z
       'payee_name must have its whitespace collapsed',
     );
     check(ctx, !looksPersonal(p.payee_name), 'payee_name must hold no personal data');
+    check(
+      ctx,
+      !looksLikePersonName(p.payee_name),
+      "payee_name must not have a person's LAST, FIRST shape",
+    );
     check(
       ctx,
       !federal || FEC_ORGANISATIONS.includes(p.payee_entity),

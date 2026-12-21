@@ -17,7 +17,7 @@ import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse';
-import { createLogger } from '@citizenrun/shared';
+import { ORGANISATION_WORDS, createLogger } from '@citizenrun/shared';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { defaultCliDeps } from '../../cli.ts';
 import { loadEnv } from '../../env.ts';
@@ -64,35 +64,6 @@ const RENAMES = [
   { last: 'Fixturethree', first: 'Robert' },
 ] as const;
 const OTHER_RENAME = { last: 'Fixtureother', first: 'Sam' } as const;
-
-/** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
-export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
-  'INC',
-  'LLC',
-  'LLP',
-  'PAC',
-  'ASSN',
-  'ASSOCIATION',
-  'COMMITTEE',
-  'UNION',
-  'COUNCIL',
-  'CORP',
-  'CORPORATION',
-  'COMPANY',
-  'FUND',
-  'PARTY',
-  'CAUCUS',
-  'TRIBE',
-  'NATION',
-  'GROUP',
-  'FOUNDATION',
-  'CLUB',
-  'LEAGUE',
-  'SOCIETY',
-  'BANK',
-  'CREDIT',
-  'CAMPAIGN',
-]);
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
 export const LA_FIXTURE_NAMES = ['contributions.csv', 'codes.json'] as const;

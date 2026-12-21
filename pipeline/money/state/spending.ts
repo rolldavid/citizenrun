@@ -6,7 +6,7 @@
 // only when the state's own entity code makes it an organisation and its name holds no personal
 // data; every other payee is an individual, counted by an in-memory hash and never stored.
 import { createHash } from 'node:crypto';
-import { looksPersonal } from '@citizenrun/shared';
+import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { spendingAgreement } from '@citizenrun/shared/funding';
 import type { SpendingBasis, SpendingPurpose, TotalsAgreement } from '@citizenrun/shared/funding';
 import { spendingLineKey } from '@citizenrun/shared/kinds';
@@ -124,10 +124,10 @@ type Payee =
 
 /**
  * The payee test for a state row: an organisation only when the profile's `payeeEntityClasses`
- * says its filed entity code is one and its name is present and holds no personal data; every
- * other row (an individual's code, a blank or unknown code, a state with no entity field, an
- * organisation-typed name that looks personal) is an individual, kept only as a hash of its
- * normalised name and ZIP code for the distinct count.
+ * says its filed entity code is one and its name is present, holds no personal data and has no
+ * person's `LAST, FIRST` shape (D-1060 item 2); every other row (an individual's code, a blank or
+ * unknown code, a state with no entity field, an organisation-typed name that looks personal) is
+ * an individual, kept only as a hash of its normalised name and ZIP code for the distinct count.
  */
 export function statePayeeOf(
   row: Pick<StateExpenditureRow, 'payeeName' | 'payeeEntityCode' | 'payeeZip'>,
@@ -141,7 +141,8 @@ export function statePayeeOf(
     hasKey(payeeEntityClasses, code) &&
     payeeEntityClasses?.[code] === 'organisation' &&
     name !== '' &&
-    !looksPersonal(name)
+    !looksPersonal(name) &&
+    !looksLikePersonName(name)
   ) {
     const stored = collapsed(name.slice(0, PAYEE_NAME_MAX));
     return { kind: 'organisation', key: normaliseSpendingText(name), name: stored, entity: code };

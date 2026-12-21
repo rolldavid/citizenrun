@@ -258,6 +258,37 @@ describe('the state spending lines', () => {
     for (const payee of out.payees) expect(keys.has(payee.line_source_key)).toBe(true);
   });
 
+  it("an organisation-coded name with a person's LAST, FIRST shape is an individual (D-1060 item 2)", () => {
+    const classes = fakeProfile('ZZ').payeeEntityClasses;
+    expect(
+      statePayeeOf({ payeeName: 'SMITH, JOHN', payeeEntityCode: 'BUS', payeeZip: '00000' }, classes)
+        .kind,
+    ).toBe('individual');
+    expect(
+      statePayeeOf(
+        { payeeName: 'SMITH CONSULTING, LLC', payeeEntityCode: 'BUS', payeeZip: '00000' },
+        classes,
+      ),
+    ).toMatchObject({ kind: 'organisation', name: 'SMITH CONSULTING, LLC' });
+    const rows = [
+      row({
+        amountCents: 5_000,
+        purposeCode: 'ADV',
+        payeeName: 'SMITH, JOHN',
+        payeeEntityCode: 'BUS',
+      }),
+    ];
+    const out = buildStateSpendingLines(
+      input([{ window: window(2026, ['ZZ-F-100']), rows, totals: [] }]),
+    );
+    expect(out.payees).toEqual([]);
+    expect(JSON.stringify(out)).not.toContain('SMITH');
+    expect(out.lines[0]).toMatchObject({
+      individual_payees_cents: null,
+      individual_payees_few: true,
+    });
+  });
+
   it('a state with no payee entity codes names no payee', () => {
     const full = fakeProfile('ZZ');
     const profile = {

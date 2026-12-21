@@ -1,4 +1,9 @@
-import { STATE_CODES, TOTALS_CHECK_REVISION, looksPersonal } from '@citizenrun/shared';
+import {
+  STATE_CODES,
+  TOTALS_CHECK_REVISION,
+  looksLikePersonName,
+  looksPersonal,
+} from '@citizenrun/shared';
 import {
   BDonorCategorySchema,
   BMoneyCategoryBreakdownSchema,
@@ -1175,7 +1180,8 @@ type SpendFailure = {
  * state filer link for a state line) and through it a person; its `filer_itemised_cents` is the sum
  * of its filer's staged lines in the period; its `totals_agreement` is what the spending rule of
  * L-money-agreement gives for its figures; its `source_url` is on the scope's money hosts. Every
- * staged payee names a staged line, and a line's payees sum to no more than its amount. Each
+ * staged payee names a staged line with a name that holds no personal data and has no person's
+ * `LAST, FIRST` shape (D-1060 item 2), and a line's payees sum to no more than its amount. Each
  * failure names the line's source key and its clause, never an amount.
  */
 export async function moneyGate18(c: MoneyGateContext): Promise<MoneyGateResult> {
@@ -1258,6 +1264,9 @@ export async function moneyGate18(c: MoneyGateContext): Promise<MoneyGateResult>
         continue;
       }
       const p = parsed.data;
+      if (looksPersonal(p.payee_name) || looksLikePersonName(p.payee_name)) {
+        fail('money_spending_payees', row.line, `${p.source_key}: a payee name that is personal`);
+      }
       if (!amounts.has(p.line_source_key)) {
         fail('money_spending_payees', row.line, `${p.line_source_key}: a payee of no staged line`);
         continue;

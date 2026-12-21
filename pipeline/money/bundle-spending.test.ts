@@ -148,6 +148,24 @@ describe('money_gate_18 on the bundle', () => {
     expect(result.detail).toContain(':payee:0123456789abcdef (does not parse)');
   });
 
+  it("fails a payee named in a person's LAST, FIRST shape (D-1060 item 2)", () => {
+    const result = gate18(
+      { lines: [line(), travel()], payees: [{ ...payee(10), payee_name: 'SMITH, JOHN' }] },
+      rowsWith([LINK]),
+    );
+    expect(result.passed).toBe(false);
+    expect(result.detail).toContain(':payee:0123456789abcdef (personal data)');
+    expect(result.detail).not.toContain('SMITH');
+    const organisation = gate18(
+      {
+        lines: [line(), travel()],
+        payees: [{ ...payee(10), payee_name: 'SMITH CONSULTING, LLC' }],
+      },
+      rowsWith([LINK]),
+    );
+    expect(organisation.passed).toBe(true);
+  });
+
   it("resolves a state line through the state filer link and the scope's official hosts", () => {
     const state = line({
       source_key: 'ZZ:2026:F-1:spend:advertising',

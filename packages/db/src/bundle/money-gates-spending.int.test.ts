@@ -178,6 +178,29 @@ describe('money_gate_18', () => {
     expect(detail).not.toContain('1600000');
   });
 
+  it("a payee named in a person's LAST, FIRST shape is refused and nothing loads", async () => {
+    const before = await snapshotMoney(db);
+    const { bundleId, result } = await load({
+      rows: rowsWith((rows) => {
+        rows.money_spending_payees = [spendingPayee({ payee_name: 'SMITH, JOHN' })];
+      }),
+    });
+    expect(result.status).toBe('rejected');
+    // The row schema refuses it as it is staged, before money_gate_18 reads the staged payees.
+    expect(firstFailedGate(result)).toBe('schema_valid');
+    const detail = result.stats.gates.find((gate) => gate.name === 'schema_valid')?.detail ?? '';
+    expect(detail).toContain('money_spending_payees:1');
+    expect(detail).not.toContain('SMITH');
+    expect(await snapshotMoney(db)).toEqual(before);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+    // An organisation's name with a comma loads.
+    await expectLoaded({
+      rows: rowsWith((rows) => {
+        rows.money_spending_payees = [spendingPayee({ payee_name: 'FIXTURE MEDIA, LLC' })];
+      }),
+    });
+  });
+
   it('a line whose committee has no P or A link fails money_gate_18', async () => {
     const other = 'C99999899';
     const detail = await expectRejected({

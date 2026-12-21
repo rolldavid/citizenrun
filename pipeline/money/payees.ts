@@ -1,10 +1,11 @@
 // The payees of a campaign's own spending (D-949, D-414 rule 6). A payee is an organisation only when
-// the filing's own entity code says so and its name holds no personal data; every other payee is an
+// the filing's own entity code says so and its name holds no personal data and is not shaped like a
+// person's (D-1060 item 2); every other payee is an
 // individual, never named or stored: an individual's name and ZIP code become a hash held in memory
 // for the count of distinct individuals of a group, and the group's individual total is null below
 // five. Nothing here is decided by a model, a guess or a lookup elsewhere.
 import { createHash } from 'node:crypto';
-import { looksPersonal } from '@citizenrun/shared';
+import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { FEC_ORGANISATION_ENTITIES } from '@citizenrun/shared/funding';
 import { normalisePurposeText } from '../lib/data-files-spending.ts';
 
@@ -32,9 +33,10 @@ export function payeeNameAsFiled(name: string | null): string | null {
 
 /**
  * `organisation` only when the entity code makes the payee one (the FEC's ORG, COM, PAC, PTY and CCM,
- * or a state's code through `classes`) and the name is not blank and does not pass `looksPersonal`;
- * `individual` for IND, CAN, a blank or unknown code, a state with no entity classes given, and an
- * organisation-typed name that looks like a person's.
+ * or a state's code through `classes`) and the name is not blank, does not pass `looksPersonal` and
+ * has no person's `LAST, FIRST` shape (`looksLikePersonName`, D-1060 item 2); `individual` for IND,
+ * CAN, a blank or unknown code, a state with no entity classes given, and an organisation-typed name
+ * that looks like a person's.
  */
 export function payeeKind(
   entityCode: string | null,
@@ -50,7 +52,9 @@ export function payeeKind(
     return 'individual';
   }
   const asFiled = payeeNameAsFiled(name);
-  return asFiled === null || looksPersonal(asFiled) ? 'individual' : 'organisation';
+  return asFiled === null || looksPersonal(asFiled) || looksLikePersonName(asFiled)
+    ? 'individual'
+    : 'organisation';
 }
 
 /** A payee as a row carries it in memory: an organisation by its name, an individual by a hash only. */

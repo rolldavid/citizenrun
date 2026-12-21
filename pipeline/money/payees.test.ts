@@ -37,6 +37,17 @@ describe('payeeKind', () => {
     expect(payeeKind('ORG', null)).toBe('individual');
   });
 
+  it("an ORG-typed name with a person's LAST, FIRST shape is an individual (D-1060 item 2)", () => {
+    expect(payeeKind('ORG', 'SMITH, JOHN')).toBe('individual');
+    expect(payeeKind('COM', 'Smith, John Q.')).toBe('individual');
+    expect(payeeKind('ORG', 'SMITH CONSULTING, LLC')).toBe('organisation');
+    expect(payeeKind('V', 'SMITH, JOHN', { V: 'organisation' })).toBe('individual');
+    expect(payeeOf('ORG', 'SMITH, JOHN', '00001')).toEqual({
+      kind: 'individual',
+      key: individualKey('SMITH, JOHN', '00001'),
+    });
+  });
+
   it("a state's codes decide only through its classes; with none, every payee is an individual", () => {
     const classes = { V: 'organisation', I: 'individual' } as const;
     expect(payeeKind('V', ORG_NAME, classes)).toBe('organisation');

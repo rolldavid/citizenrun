@@ -1,7 +1,7 @@
 // The money bundle's spending files (D-942 O-O): the federal build's lines and payees with each
 // carried state's after them, and money_gate_18 run on the bundle before it is published, as the
 // loader runs it. A failure names a line's or payee's source key, never an amount.
-import { looksPersonal } from '@citizenrun/shared';
+import { looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import { spendingAgreement } from '@citizenrun/shared/funding';
 import { BMoneySpendingLineSchema, BMoneySpendingPayeeSchema } from '@citizenrun/shared/kinds';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
@@ -140,7 +140,8 @@ export function withoutWithdrawnFilers(
  * line, the state filer link for a state line) to a person; its `filer_itemised_cents` is the sum
  * of its filer's lines in the cycle; its `totals_agreement` is the spending rule's for its figures;
  * its `source_url` is on the scope's money hosts. Every payee parses (an organisation's name with no
- * personal data), names a line of the bundle, and a line's payees sum to no more than its amount.
+ * personal data and no person's `LAST, FIRST` shape), names a line of the bundle, and a line's
+ * payees sum to no more than its amount.
  */
 export function gate18(files: SpendingFiles, rows: MoneyRows): GateResult {
   const failing: string[] = [];
@@ -192,15 +193,18 @@ export function gate18(files: SpendingFiles, rows: MoneyRows): GateResult {
   }
   const payeeSums = new Map<string, number>();
   for (const row of files.payees) {
+    // A payee name holding personal data or shaped like a person's (D-1060 item 2) is named as
+    // such, whether or not the rest of its row parses.
+    const name = (row as { payee_name?: unknown } | null)?.payee_name;
+    if (typeof name === 'string' && (looksPersonal(name) || looksLikePersonName(name))) {
+      failing.push(`${sourceKeyOf(row)} (personal data)`);
+    }
     const parsed = BMoneySpendingPayeeSchema.safeParse(row);
     if (!parsed.success) {
       failing.push(`${sourceKeyOf(row)} (does not parse)`);
       continue;
     }
     const payee = parsed.data;
-    if (looksPersonal(payee.payee_name)) {
-      failing.push(`${payee.source_key} (personal data)`);
-    }
     if (!amounts.has(payee.line_source_key)) {
       failing.push(`${payee.source_key} (a payee of no line)`);
       continue;

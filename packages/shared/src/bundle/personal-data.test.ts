@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { EMAIL, PHONE, PO_BOX, STREET_ADDRESS, looksPersonal } from './personal-data.ts';
+import {
+  EMAIL,
+  ORGANISATION_WORDS,
+  PHONE,
+  PO_BOX,
+  STREET_ADDRESS,
+  looksLikePersonName,
+  looksPersonal,
+} from './personal-data.ts';
 
 describe('personal-data patterns', () => {
   it('finds street addresses', () => {
@@ -55,5 +63,44 @@ describe('personal-data patterns', () => {
     for (const pattern of [STREET_ADDRESS, PO_BOX, PHONE, EMAIL]) {
       expect(pattern.global, pattern.source).toBe(false);
     }
+  });
+});
+
+describe('looksLikePersonName (D-1060 item 2)', () => {
+  it('finds a LAST, FIRST name of two or three alphabetic tokens', () => {
+    for (const s of [
+      'SMITH, JOHN',
+      'Smith, John Q.',
+      "O'NEIL, MARY-KATE",
+      'DOE , JANE',
+      'Fixture,Person',
+    ]) {
+      expect(looksLikePersonName(s), s).toBe(true);
+    }
+  });
+
+  it('leaves an organisation word, another shape or a token with digits alone', () => {
+    for (const s of [
+      'SMITH CONSULTING, LLC',
+      'FIXTURE MEDIA GROUP, LLC',
+      'SMITH, INC.',
+      'FIXTURE, PAC',
+      'SMITH JOHN',
+      'SMITH, JOHN, JR',
+      'SMITH,',
+      ', JOHN',
+      'SMITH, JOHN A B',
+      'FIXTURE, PERSON 1',
+      'Fixture Media LLC',
+    ]) {
+      expect(looksLikePersonName(s), s).toBe(false);
+    }
+  });
+
+  it("reads the capture tools' organisation words", () => {
+    expect([...ORGANISATION_WORDS]).toEqual(
+      expect.arrayContaining(['INC', 'LLC', 'COMMITTEE', 'PARTY', 'CAMPAIGN']),
+    );
+    expect(looksPersonal('SMITH, JOHN')).toBe(false);
   });
 });
