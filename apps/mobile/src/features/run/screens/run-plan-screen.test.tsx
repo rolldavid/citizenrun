@@ -517,6 +517,58 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
   });
 
+  it('opens the New York independent sample on request and holds village petitions', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const { election, track } = data.plan;
+    if (!election || !track) throw Error('Missing filing route fixture');
+    const declaration = {
+      ...data.declaration,
+      ballotLine: 'independent' as const,
+      office: {
+        ...office,
+        state: 'NY',
+        partisan: true,
+        officeTypeId: 'mayor',
+        jurisdiction: { ...office.jurisdiction, state: 'NY', kind: 'city' as const },
+      },
+    };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const renderRoute = (ruleCitation: string) => {
+      const candidateTrack = {
+        ...track,
+        track: 'independent' as const,
+        ruleCitation,
+        sourceUrl: 'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+      };
+      const plan = {
+        ...data.plan,
+        state: 'NY',
+        ballotLine: 'independent' as const,
+        ballotLineOptions: [
+          { line: 'independent' as const, electionId: election.id, available: true },
+        ],
+        track: candidateTrack,
+        election: { ...election, kind: 'general' as const, tracks: [candidateTrack] },
+      };
+      draw(
+        planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
+      );
+    };
+    renderRoute('N.Y. Election Law § 6-158(9)');
+    expect(screen.getByText(english('run:forms.nyIndependent'))).toBeTruthy();
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.ny-independent'));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      'https://elections.ny.gov/system/files/documents/2023/10/sample-independentnominatingpetition.pdf',
+    );
+    expect(onOpenForm).not.toHaveBeenCalled();
+    renderRoute('N.Y. Election Law § 15-108(8)');
+    expect(screen.queryByTestId('run.ny-independent')).toBeNull();
+  });
+
   it('fill and open', () => {
     const onOpenForm = vi.fn();
     const onOpenOfficial = vi.fn();

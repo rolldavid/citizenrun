@@ -121,6 +121,8 @@ export const run = {
     sheets_one: 'Print {{count, number}} sheet',
     sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
+    nyIndependent: 'New York sample independent nominating petition (PDF)',
+    nySource: 'New York State Board of Elections. Sign by hand.',
     mnAffidavit: 'Minnesota affidavit of candidacy (PDF)',
     mnSource: 'Minnesota Secretary of State',
     mnTownDates:

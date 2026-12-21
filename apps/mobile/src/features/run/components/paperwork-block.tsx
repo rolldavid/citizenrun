@@ -1,4 +1,4 @@
-import { minnesotaLocalAffidavit } from '@citizenrun/shared';
+import { officialFilingLink } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -83,7 +83,7 @@ export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps)
  */
 export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   const { forms } = data;
-  const source = minnesotaLocalAffidavit(data.declaration, data.plan);
+  const source = officialFilingLink(data.declaration, data.plan);
   const showSource =
     source &&
     (typeof forms === 'string' ||
@@ -139,13 +139,19 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
         {source && showSource ? (
           <ListRow
             form="floating"
-            title={t('run:forms.mnAffidavit')}
-            subtitle={t('run:forms.mnSource')}
+            title={
+              source.id === 'ny-independent'
+                ? t('run:forms.nyIndependent')
+                : t('run:forms.mnAffidavit')
+            }
+            subtitle={
+              source.id === 'ny-independent' ? t('run:forms.nySource') : t('run:forms.mnSource')
+            }
             trailing={{ kind: 'chevron' }}
             onPress={() => {
               data.onOpenSource(source.url);
             }}
-            testID="run.mn-affidavit"
+            testID={`run.${source.id}`}
           />
         ) : null}
         {source?.confirmTownCalendar ? (

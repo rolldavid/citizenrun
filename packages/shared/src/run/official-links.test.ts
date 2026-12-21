@@ -6,7 +6,7 @@ import {
   electionViewFixture,
 } from '../schemas/civic.fixtures.ts';
 import type { DeclarationView, JurisdictionKind, RunPlan } from '../schemas/civic.ts';
-import { minnesotaLocalAffidavit } from './official-links.ts';
+import { minnesotaLocalAffidavit, officialFilingLink } from './official-links.ts';
 
 function declaration(kind: JurisdictionKind, officeTypeId: string): DeclarationView {
   const { office } = declarationViewFixture;
@@ -83,4 +83,100 @@ it('requires a matching nonpartisan election, declaration and jurisdiction', () 
     { ...plan, election: { ...election, tracks: [{ ...track, id: '' }] } },
   ])
     expect(minnesotaLocalAffidavit(run, other)).toBeNull();
+});
+
+function nyRun(kind: JurisdictionKind, officeTypeId: string): DeclarationView {
+  const run = declaration(kind, officeTypeId);
+  return {
+    ...run,
+    ballotLine: 'independent',
+    office: {
+      ...run.office,
+      state: 'NY',
+      partisan: true,
+      jurisdiction: { ...run.office.jurisdiction, state: 'NY' },
+    },
+  };
+}
+const independent = {
+  ...track,
+  track: 'independent' as const,
+  sourceUrl: 'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+  ruleCitation: 'N.Y. Election Law § 6-158(9)',
+};
+const general = { ...election, tracks: [independent] };
+const nyPlan: RunPlan = {
+  ...plan,
+  state: 'NY',
+  ballotLine: 'independent',
+  track: independent,
+  election: general,
+  ballotLineOptions: [{ line: 'independent', electionId: general.id, available: true }],
+};
+
+it.each([
+  ['state', 'state-house'],
+  ['state', 'state-senate'],
+  ['state', 'us-house'],
+  ['township', 'township-board'],
+  ['township', 'township-officer'],
+  ['city', 'mayor'],
+  ['city', 'city-council'],
+  ['city', 'city-officer'],
+] as const)('links the Article 6 independent public sample for a %s %s', (kind, type) => {
+  expect(officialFilingLink(nyRun(kind, type), nyPlan)).toEqual({
+    id: 'ny-independent',
+    url: 'https://elections.ny.gov/system/files/documents/2023/10/sample-independentnominatingpetition.pdf',
+    confirmTownCalendar: false,
+  });
+});
+
+it('withholds the independent sample for village routes, conflicting evidence and other ballot lines', () => {
+  const run = nyRun('city', 'mayor');
+  for (const other of [
+    nyRun('township', 'mayor'),
+    nyRun('school_district', 'school-board'),
+    nyRun('party', 'party-precinct-committee'),
+    nyRun('county', 'sheriff'),
+    { ...run, ballotLine: 'write_in' as const },
+    { ...run, office: { ...run.office, state: 'MN' } },
+    { ...run, office: { ...run.office, partisan: null } },
+    { ...run, office: { ...run.office, placeholder: true } },
+    { ...run, electionId: null },
+    { ...run, endedAt: nyPlan.generatedAt },
+  ])
+    expect(officialFilingLink(other, nyPlan)).toBeNull();
+  for (const t of [
+    { ...independent, ruleCitation: 'N.Y. Election Law § 15-108(8)' },
+    { ...independent, ruleCitation: 'N.Y. Election Law § 6-206' },
+    { ...independent, ruleCitation: null },
+    { ...independent, sourceUrl: null },
+    { ...independent, track: 'write_in' as const },
+    { ...independent, track: 'party_primary' as const },
+  ]) {
+    expect(
+      officialFilingLink(run, { ...nyPlan, track: t, election: { ...general, tracks: [t] } }),
+    ).toBeNull();
+    expect(
+      officialFilingLink(run, { ...nyPlan, election: { ...general, tracks: [t] } }),
+    ).toBeNull();
+  }
+  for (const e of [
+    { ...general, kind: 'primary' as const },
+    { ...general, party: 'democratic' },
+    { ...general, tracks: [independent, independent] },
+    { ...general, deadlineConflict: [] },
+  ])
+    expect(officialFilingLink(run, { ...nyPlan, election: e })).toBeNull();
+  expect(officialFilingLink(run, { ...nyPlan, deadlineConflict: [] })).toBeNull();
+  for (const options of [
+    [],
+    [{ line: 'independent' as const, electionId: null, available: true }],
+    [{ line: 'independent' as const, electionId: general.id, available: false }],
+    [...nyPlan.ballotLineOptions, ...nyPlan.ballotLineOptions],
+  ])
+    expect(officialFilingLink(run, { ...nyPlan, ballotLineOptions: options })).toBeNull();
+  expect(
+    officialFilingLink({ ...run, ballotLine: 'write_in' }, { ...nyPlan, ballotLine: 'write_in' }),
+  ).toBeNull();
 });
