@@ -36138,6 +36138,23 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: sc-dnr-conservation
+  kind: crawl_host
+  name: 'Conservation Districts, elected commissioners'
+  publisher: 'South Carolina Department of Natural Resources'
+  url: https://www.dnr.sc.gov/conservation/
+  terms_url: https://www.dnr.sc.gov/admin/privacypolicy.html
+  terms_read_on: 2026-12-21
+  basis: 'Public office facts for civic information only. Section 30-2-50 prohibits commercial solicitation using personal information from the agency. No solicitation, contacts or staff data.'
+  licence_spdx: null
+  attribution: 'South Carolina Department of Natural Resources'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: SC
+  notes: 'Official state index and 46 district pages read serially in memory. Require the elected marker and explicit current term end under S.C. Code §§ 48-9-1220 and 48-9-1230. Hold at the February 1, 2027 turnover for review.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: sc-ac-counties
   kind: crawl_host
   name: '2026 Directory of County Officials and current county directories'

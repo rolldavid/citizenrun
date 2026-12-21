@@ -152,6 +152,8 @@ import {
   readConservation,
 } from '../sources/state-local-rosters/ky-conservation.ts';
 import { weeklyRotation } from '../sources/state-local-rosters/weekly.ts';
+import { SC_DNR, scDnrPeriod, readScDnr } from '../sources/state-local-rosters/sc-conservation.ts';
+import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent, readOklahoma } from '../sources/state-local-rosters/ok.ts';
@@ -401,7 +403,10 @@ import {
   inAncScope,
   readAncDirectory,
 } from '../sources/state-local-rosters/dc-anc.ts';
-import { readRegistryRosters, SC_SPD_DIRECTORY } from '../sources/state-local-rosters/registries.ts';
+import {
+  readRegistryRosters,
+  SC_SPD_DIRECTORY,
+} from '../sources/state-local-rosters/registries.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import {
   TN_COMPTROLLER,
@@ -1612,6 +1617,7 @@ export function placeDirectoryRows(input: {
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
+      row.directory === SC_DNR.key ||
       conservationGroups.includes(row.directory)
     )
       continue;
@@ -3366,6 +3372,9 @@ async function runRosters(
         (state === 'SC' &&
           scPeriod(ctx.today) &&
           stored?.payload.outcomes[SC_DIRECTORY.key] === undefined) ||
+        (state === 'SC' &&
+          scDnrPeriod(ctx.today) &&
+          stored?.payload.outcomes[SC_DNR.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
         rotation(stored).missing ||
@@ -3852,6 +3861,26 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  if (state === 'SC' && directories.read) {
+    const found = scDnrSeats({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['sc_conservation_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'KY' && directories.read) {
     const found = conservationSeats({
       read: directories.read,
@@ -4206,6 +4235,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   SC: [
     [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
     [SC_DIRECTORY.key, readScDirectory],
+    [SC_DNR.key, readScDnr],
   ],
   SD: [[SD_MANUAL.key, readSouthDakotaManual]],
   TN: [
