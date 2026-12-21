@@ -34109,7 +34109,7 @@
   robots_checked_on: 2026-12-14
   ci_status: unknown
   state: US
-  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Both district labels may use a lowercase second word. Weekly body discovery can reuse a verified monthly edition to check an untried government site for a unit without a validated website. Exact organization and state required. The registry supplies no officer or office claims. Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
   fields:
     [
       Domain name,

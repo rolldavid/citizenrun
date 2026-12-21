@@ -372,6 +372,7 @@ export const BODY_FOUND_VIA = [
   'legistar',
   'nces',
   'civic_platform',
+  'dotgov',
   'registry',
 ] as const;
 export type BodyFoundVia = (typeof BODY_FOUND_VIA)[number];
