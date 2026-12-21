@@ -151,3 +151,26 @@ export function readFilingHeader(
     amendsFileNumber: hdr.amendsFileNumber,
   };
 }
+
+// The transaction reader's 'other' means it has no schedule decoder. A
+// candidate committee report still has an exact, mapped form on line two.
+// Preserve that record type for citations without admitting new transactions.
+export const CANDIDATE_REPORT = /^F3P?[NAT]$/u;
+export function readReportHeader(bytes: Uint8Array, mapping: FecMapping, committeeId: string) {
+  const header = readFilingHeader(bytes, mapping);
+  if ('error' in header || header.form !== 'other') return header;
+  const fields = firstLines(bytes, 2)[1]?.split(SEPARATOR) ?? [];
+  const form = fields[0]?.trim().toUpperCase();
+  if (!form || !CANDIDATE_REPORT.test(form)) return header;
+  const names = fieldsFor(mapping, form, header.version);
+  if (
+    !names ||
+    names[0] !== 'form_type' ||
+    fields[names.indexOf('filer_committee_id_number')]?.trim().toUpperCase() !== committeeId ||
+    !names.includes('report_code') ||
+    !names.includes('coverage_from_date') ||
+    !names.includes('coverage_through_date')
+  )
+    return { error: 'malformed_line' as const };
+  return { ...header, form };
+}

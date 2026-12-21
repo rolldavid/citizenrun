@@ -6122,7 +6122,8 @@ const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
 const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
-const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
+const MONEY_BUNDLE_USAGE =
+  'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
@@ -6337,13 +6338,15 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_BUNDLE_USAGE,
-          ['exports-dir', 'artifact-dir'],
+          ['exports-dir', 'artifact-dir', 'form-recovery'],
           () =>
             folderFlag(args, 'exports-dir') !== undefined &&
-            folderFlag(args, 'artifact-dir') !== undefined,
+            folderFlag(args, 'artifact-dir') !== undefined &&
+            (!args.flags.has('form-recovery') || args.flags.get('form-recovery') === 'backfill'),
         ),
       async run(ctx, args) {
         const outcome = await runMoneyBundle(ctx, {
+          ...(args.flags.has('form-recovery') ? { backfillForms: true } : {}),
           exportsDir: folderFlag(args, 'exports-dir') ?? null,
           artifactDir: folderFlag(args, 'artifact-dir') ?? null,
         });

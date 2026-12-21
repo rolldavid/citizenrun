@@ -412,6 +412,9 @@ export const bucketKeys = Object.freeze({
   },
   /** A filing's header read once and cached, because a file number never changes. */
   filingHeaderKey: (n: number) => `${MONEY_PREFIXES.state}filing-headers/${fileNumber(n)}.json`,
+  // Header-only proof for a legacy entry whose parser dropped the filing type.
+  filingFormProofKey: (n: number) =>
+    `${MONEY_PREFIXES.state}filing-form-proofs/${fileNumber(n)}.json`,
   /** One committee a raw backfill has read and not yet written to its stage output (rule 13). */
   rawBackfillEntry: (committeeId: string) =>
     `${MONEY_PREFIXES.state}raw-backfill/${committee(committeeId)}.json`,
