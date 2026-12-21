@@ -376,6 +376,36 @@ async function holdAvatar(
   });
 }
 
+// The derivative writes. When one fails while the account is being deleted, the writes before it
+// may have landed after J-account.delete emptied the user's prefix, and the retry returns before
+// it could clean up after them, so the upload's cleanup is queued before the error goes on.
+async function writeDerivatives(
+  ctx: JobContext,
+  avatar: Avatar,
+  write: () => Promise<void>,
+): Promise<void> {
+  try {
+    await write();
+  } catch (error) {
+    try {
+      const [user] = await ctx.db
+        .select({ status: users.status })
+        .from(users)
+        .where(eq(users.id, avatar.userId));
+      if (user === undefined || user.status === 'deleting') {
+        await ctx.enqueue('uploads.cleanup', {
+          scope: 'avatar',
+          userId: avatar.userId,
+          uploadId: avatar.upload.id,
+        });
+      }
+    } catch {
+      ctx.log.warn('media.late_cleanup_failed', { target: 'avatar' });
+    }
+    throw error;
+  }
+}
+
 // Steps 2 to 7.
 async function processLoaded(ctx: JobContext, avatar: Avatar, progress: Progress): Promise<void> {
   const { upload, keys } = avatar;
@@ -404,18 +434,20 @@ async function processLoaded(ctx: JobContext, avatar: Avatar, progress: Progress
   const screened = await screen(ctx, photo, large);
   // A retry overwrites the same keys.
   progress.written = true;
-  for (const [key, output] of [
-    [keys.large, large],
-    [keys.small, small],
-  ] as const) {
-    await putObject(
-      ctx.storage.media,
-      key,
-      output.bytes,
-      { contentType: DERIVATIVE_CONTENT_TYPE, cacheControl: DERIVATIVE_CACHE_CONTROL },
-      ctx.signal,
-    );
-  }
+  await writeDerivatives(ctx, avatar, async () => {
+    for (const [key, output] of [
+      [keys.large, large],
+      [keys.small, small],
+    ] as const) {
+      await putObject(
+        ctx.storage.media,
+        key,
+        output.bytes,
+        { contentType: DERIVATIVE_CONTENT_TYPE, cacheControl: DERIVATIVE_CACHE_CONTROL },
+        ctx.signal,
+      );
+    }
+  });
   if (screened.hold !== null) {
     const held = await holdAvatar(ctx, avatar, screened.hold, screened.secondLook);
     if (held === 'discarded') {

@@ -8,6 +8,7 @@ import {
   exceptionsSchema,
   refreshCounts,
   stagger,
+  VERIFIED_CHECK_FIELDS,
   verifiedChecks,
 } from './refresh.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
@@ -116,7 +117,7 @@ export const LedgerSchema = z
           !rule ||
           (clock.verified &&
             (clock.verified > l.day ||
-              !['bodyPage', 'contact', 'sourcedRoster'].includes(field))) ||
+              !(VERIFIED_CHECK_FIELDS as readonly string[]).includes(field))) ||
           Date.parse(clock.due) > Date.parse(l.day) + rule.days * 86400000
         )
           invalid();

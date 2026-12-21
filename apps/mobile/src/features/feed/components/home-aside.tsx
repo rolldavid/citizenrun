@@ -5,7 +5,6 @@ import { View } from 'react-native';
 import { DeadlineLedger } from '@/ui/components/deadline-ledger';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
-import { RightColumn } from '@/ui/shells/right-column';
 import { space } from '@/ui/tokens';
 import type { HomeData } from '../view-models/home.types';
 import { Suggestions } from './feed-items';
@@ -20,6 +19,7 @@ function Waiting({ title }: { title: string }): JSX.Element {
     </View>
   );
 }
+/** Home's modules for the right column. The screen's frame draws the column round them. */
 export function HomeAside({
   aside,
   t,
@@ -58,24 +58,22 @@ export function HomeAside({
           })
           .slice(0, 5);
   return (
-    <RightColumn>
-      <View testID="feed.right-column" style={{ gap: space.x6 }}>
-        {deadlines === 'loading' ? (
-          <Waiting title={t('feed:aside.deadlines')} />
-        ) : items.length > 0 ? (
-          <DeadlineLedger
-            title={t('feed:aside.deadlines')}
-            items={items}
-            caution={t('common:confirmBeforeFiling')}
-            testID="feed.aside-deadlines-live"
-          />
-        ) : null}
-        {suggestions === 'loading' ? (
-          <Waiting title={t('feed:aside.people')} />
-        ) : suggestions !== 'error' ? (
-          <Suggestions people={suggestions} placement="aside" t={t} />
-        ) : null}
-      </View>
-    </RightColumn>
+    <View testID="feed.right-column" style={{ gap: space.x6 }}>
+      {deadlines === 'loading' ? (
+        <Waiting title={t('feed:aside.deadlines')} />
+      ) : items.length > 0 ? (
+        <DeadlineLedger
+          title={t('feed:aside.deadlines')}
+          items={items}
+          caution={t('common:confirmBeforeFiling')}
+          testID="feed.aside-deadlines-live"
+        />
+      ) : null}
+      {suggestions === 'loading' ? (
+        <Waiting title={t('feed:aside.people')} />
+      ) : suggestions !== 'error' ? (
+        <Suggestions people={suggestions} placement="aside" t={t} />
+      ) : null}
+    </View>
   );
 }

@@ -39,6 +39,7 @@ import { processPhoto, sha256Of } from '../../lib/media/photo.ts';
 import type { Bucket } from '../../lib/storage.ts';
 import { FakeAi } from '../../testing/fakes/ai.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
+import { RefusedPut, refusingPut } from '../../testing/fakes/refusing-bucket.ts';
 import { stubKnownMaterial } from '../../testing/fakes/known-material.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { uploadsCleanup } from '../cleanup/uploads-cleanup.ts';
@@ -467,6 +468,52 @@ describe('J-media.process for an avatar', () => {
     expect(await uploadRow(fixture.upload.id)).toEqual(uploadBefore);
     expect(await peekQueue('uploads.cleanup')).toEqual([]);
   });
+
+  it.each(['large', 'small'] as const)(
+    'an account deleted before a failed %s write gets the cleanup its retry cannot queue',
+    async (refused) => {
+      const clock = new FakeClock();
+      const fixture = await avatarUpload(clock, await solidJpeg(1200, 900));
+      await setAvatarColumns(fixture.user.id, { avatarPendingKey: fixture.keys.small });
+      const cleanup = {
+        scope: 'avatar' as const,
+        userId: fixture.user.id,
+        uploadId: fixture.upload.id,
+      };
+      // The account's deletion starts while the avatar is screened, and empties the user's prefix
+      // before the job writes there.
+      const classifier = new (class extends FakeClassifier {
+        override async score(
+          images: readonly Uint8Array[],
+          signal?: AbortSignal,
+        ): ReturnType<FakeClassifier['score']> {
+          await getTestDb().transaction((tx) => markAccountDeleting(tx, fixture.user.id));
+          expect(await derivatives(fixture.user.id)).toEqual([]);
+          return super.score(images, signal);
+        }
+      })();
+      const media = refusingPut(await getTestBucket('media'), fixture.keys[refused]);
+
+      const first = await runJob(mediaProcessImage, fixture.payload, {
+        clock,
+        classifier,
+        media,
+        retryCount: 0,
+      });
+      expect(first.outcome).toBe('failed');
+      expect(first.error).toBeInstanceOf(RefusedPut);
+      const landed = refused === 'small' ? [fixture.keys.large] : [];
+      expect(await derivatives(fixture.user.id)).toEqual(landed);
+      expect((await peekQueue('uploads.cleanup')).map((job) => job.data)).toEqual([cleanup]);
+
+      // The retry finds the account being deleted and returns before it could clean up.
+      const retry = await runJob(mediaProcessImage, fixture.payload, { clock, retryCount: 1 });
+      expect(retry.outcome).toBe('completed');
+
+      expect((await runJob(uploadsCleanup, cleanup, { clock })).outcome).toBe('completed');
+      expect(await derivatives(fixture.user.id)).toEqual([]);
+    },
+  );
 
   it('skips an upload that is not this user’s avatar', async () => {
     const clock = new FakeClock();

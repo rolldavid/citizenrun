@@ -15,7 +15,7 @@ export type ShareMenuFlags = {
   downloadSupported: boolean;
 };
 
-/** 06b's milestone 7 share-menu items, after the module's items, in this order. */
+/** The share menu's repost, office-share and message items, after the module's items, in this order. */
 export type ShareMenuExtraId = 'repost' | 'shareToFollowers' | 'sendInMessage';
 export type ShareMenuExtras = {
   onRepost: (() => void) | null; // a post the viewer may repost: opens the repost dialog
@@ -50,7 +50,7 @@ export function shareMenuItemIds(
   return items;
 }
 
-/** The extra items to show, in 06b's order. */
+/** The extra items to show, in the order of ShareMenuExtraId. */
 export function shareMenuExtraIds(extras: ShareMenuExtras): readonly ShareMenuExtraId[] {
   const ids: ShareMenuExtraId[] = [];
   if (extras.onRepost !== null) ids.push('repost');

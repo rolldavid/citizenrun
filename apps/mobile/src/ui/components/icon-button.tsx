@@ -103,6 +103,21 @@ export function IconButton({
   };
   const small = sizeName === 'sm';
   const side = small ? size.buttonSmall : size.target;
+  // A badge that writes its count out stands in the target, whose name carries that count. The
+  // overflow form writes a figure no name says, so it stands over the target and not in it, and
+  // the target's name holds every word the target shows. The badge hides itself from a screen
+  // reader in both places.
+  const overflows = badge !== undefined && countBadgeOverflows(badge);
+  const corner =
+    badge === undefined ? null : (
+      <View style={badgeCorner(small, overflows)} pointerEvents="none">
+        <CountBadge
+          count={badge}
+          size="corner"
+          {...(badgeTestID === undefined ? {} : { testID: badgeTestID })}
+        />
+      </View>
+    );
   const tone: ResolvedTone = disabled ? 'disabled' : TONE[variant];
   const lift =
     disabled || variant === 'plain' || variant === 'glass'
@@ -181,19 +196,12 @@ export function IconButton({
                   size={small ? 'medium' : 'standard'}
                   tone={tone}
                 />
-                {badge === undefined ? null : (
-                  <View style={badgeCorner(small, countBadgeOverflows(badge))} pointerEvents="none">
-                    <CountBadge
-                      count={badge}
-                      size="corner"
-                      {...(badgeTestID === undefined ? {} : { testID: badgeTestID })}
-                    />
-                  </View>
-                )}
+                {overflows ? null : corner}
               </View>
             );
           }}
         </Pressable>
+        {overflows ? corner : null}
       </View>
     </Tooltip>
   );

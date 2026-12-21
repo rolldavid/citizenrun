@@ -85,12 +85,13 @@ const STAFF =
   /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|assistant|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|secretary\s+to|director\s+of|deputy\s+(?:clerk|director)|chief\s+of\s+staff|emerit(?:us|a)|former|retired|candidate|elect)\b/i;
 /** Words that name a seat on a governing body. */
 const MEMBER_WORDS =
-  /\b(?:council\s?(?:member|man|woman|person|lor|or)s?|councilmembers?|alder(?:man|woman|person)s?|alderm[ae]n|selectm[ae]n|select\s?board\s+members?|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?|legislators?|freeholders?|magistrates?|burgess(?:es)?|representatives?)\b/i;
+  /\b(?:council\s?(?:member|man|woman|person|lor|or)s?|councilmembers?|alder(?:man|woman|person)s?|alderm[ae]n|selectm[ae]n|selectwoman|select\s?board\s+members?|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?|legislators?|freeholders?|magistrates?|burgess(?:es)?|representatives?|committee(?:man|woman|person)s?|committeem[ae]n)\b/i;
 /** Officers chosen from among the members. */
 const OFFICER_WORDS =
-  /\b(?:president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|mayor\s+pro[- ]tem(?:pore)?|pro[- ]tem(?:pore)?|vice[- ]mayor|deputy\s+mayor|presiding\s+officer|speaker|majority\s+leader|minority\s+leader|reeve)\b/i;
+  /\b(?:president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|mayor\s+pro[- ]tem(?:pore)?|pro[- ]tem(?:pore)?|vice[- ]mayor|deputy[- ]mayor|presiding\s+officer|speaker|majority\s+leader|minority\s+leader|reeve)\b/i;
 const MAYOR = /^(?:the\s+)?(?:honorable\s+)?mayor$/i;
-const EXECUTIVE = /^(?:county\s+(?:executive|mayor|judge(?:[- ]executive)?))$/i;
+const EXECUTIVE =
+  /^(?:(?:county|parish|borough)\s+(?:executive|mayor|president|judge(?:[- ]executive)?)|mayor[- ]president)$/i;
 
 const SEAT_KINDS: ReadonlySet<string> = new Set([
   'district',
@@ -635,10 +636,12 @@ function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// A council page with repeated, self-contained labels. Never join a name in one
+// A governing body page with repeated, self-contained labels. Never join a name in one
 // record to a title in the next, or infer membership from a bare link or a seat map.
+const ROSTER_FAST_GATE =
+  /(?:council|commissioner|supervisor|trustee|alderm|select(?:m[ae]n|woman| ?board)|township board)/u;
 const COUNCIL_HEADING =
-  /^(?:(?:current|meet (?:the|your)) )?(?:(?:city|village|town) )?council(?: members| roster)?:?$/iu;
+  /^(?:(?:current|meet (?:the|your)) )?(?:(?:city|village|town|borough|township|county) )?(?:council|board of (?:county )?commissioners|county commissioners|board of (?:county )?supervisors|board of trustees|board of alderm[ae]n|board of selectm[ae]n|select ?board|township board)(?: members| roster)?:?$/iu;
 const OTHER_ROSTER =
   /\b(?:former|past|previous|retired|candidates?|elections?|nominees?|vacanc(?:y|ies)|vacant|archives?|history|historical|applicants?|deceased|elect|alumni)\b/iu;
 const ORDINAL_WARDS = [
@@ -654,10 +657,13 @@ const ORDINAL_WARDS = [
   'tenth',
 ];
 const LABEL_FIRST =
-  /^((?:council )?(?:ward [1-9]\d?|at[- ]large)|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) ward(?: council(?:lor|or|man|woman|member)| representative| member)?)(?:[:,] | [-–—] |\n)(.+)$/iu;
-const LABEL_LAST = /^(.+)(?: [-–—] |\n)(ward [1-9]\d?|(?:member )?at[- ]large)$/iu;
-const COUNCIL_TITLE = /^(council(?:man|woman| ?member))[ \n](.+)$/iu;
-const TRAILING_COUNCIL_TITLE = /^(.+)[ \n]((?:at[- ]large )?council(?:man|woman| ?member))$/iu;
+  /^((?:(?:council|commissioner|supervisor|trustee|alder(?:man|woman|person)) )?(?:(?:ward|district|place|position|seat|precinct|zone) [1-9]\d?|at[- ]large)|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:ward|district)(?: council(?:lor|or|man|woman|person|member)| commissioner| supervisor| alder(?:man|woman|person)| representative| member)?)(?:[:,] | [-–—] |\n)(.+)$/iu;
+const LABEL_LAST =
+  /^(.+)(?: [-–—] |\n)((?:ward|district|place|position|seat|precinct|zone) [1-9]\d?|(?:member )?at[- ]large)$/iu;
+const COUNCIL_TITLE =
+  /^(council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman))[ \n](.+)$/iu;
+const TRAILING_COUNCIL_TITLE =
+  /^(.+)[ \n]((?:at[- ]large )?(?:council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman)))$/iu;
 
 function councilLabel(text: string): { name: string; title: string } | null {
   if (text.length > 120 || looksPersonal(text) || STAFF.test(text) || OTHER_ROSTER.test(text))
@@ -690,7 +696,8 @@ function singleCouncilName(name: string): boolean {
 // Some municipal rosters place a term under each name in the same list item.
 // Only read a delimited current member list. Never join adjacent entries or treat
 // a shared ward number as an individual seat.
-const TITLED_COUNCIL_MEMBER = /^(.+?), (Mayor|(?:District|Ward) [1-9]\d? Council Member)$/iu;
+const TITLED_COUNCIL_MEMBER =
+  /^(.+?), (Mayor|(?:District|Ward|Place|Position|Seat|Precinct|Zone) [1-9]\d? (?:Council ?Member|Councilor|Councillor|Alder(?:man|woman|person)|Commissioner|Supervisor|Trustee))$/iu;
 const LISTED_EXPIRY = new RegExp('^Term expires: (' + WRITTEN_DATE + ')$', 'iu');
 
 function titledCouncil($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
@@ -799,7 +806,7 @@ function titledCouncil($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
 }
 
 function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
-  if (!keys.tight.includes('council')) return [];
+  if (!ROSTER_FAST_GATE.test(keys.tight)) return [];
   const main = $('main').first();
   const root = main.length ? main : $('body');
   const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]';
@@ -849,7 +856,13 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
     if (!memberHeadings && !councilLevel) continue;
     // Bare ward labels stop at the next heading. A subordinate heading can still
     // introduce explicit council titles, unless it identifies a different roster.
-    if (!heading && !/ward|at[- ]large|council(?:man|woman| ?member)/iu.test(text)) continue;
+    if (
+      !heading &&
+      !/ward|district|place|position|seat|precinct|zone|at[- ]large|council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman)/iu.test(
+        text,
+      )
+    )
+      continue;
     const quote = linesOf($, row).join('\n');
     const label = councilLabel(quote);
     if (
@@ -886,15 +899,24 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
       continue;
     if (
       !label ||
-      (!memberHeadings && requireCouncilTitle && !/\bcouncil/iu.test(label.title)) ||
+      (!memberHeadings &&
+        requireCouncilTitle &&
+        !/\b(?:council|alder|commissioner|supervisor|trustee|select)/iu.test(label.title)) ||
       !isQuoteGrounded(quote, keys)
     )
       continue;
     const key = label.name.toLowerCase();
-    const ordinal = ORDINAL_WARDS.findIndex((word) =>
-      label.title.toLowerCase().startsWith(word + ' ward'),
+    const lowerTitle = label.title.toLowerCase();
+    const ordinalWard = ORDINAL_WARDS.findIndex((word) => lowerTitle.startsWith(word + ' ward'));
+    const ordinalDistrict = ORDINAL_WARDS.findIndex((word) =>
+      lowerTitle.startsWith(word + ' district'),
     );
-    const seat = ordinal < 0 ? seatLabelOf(label.title) : 'Ward ' + String(ordinal + 1);
+    const seat =
+      ordinalWard >= 0
+        ? 'Ward ' + String(ordinalWard + 1)
+        : ordinalDistrict >= 0
+          ? 'District ' + String(ordinalDistrict + 1)
+          : seatLabelOf(label.title);
     if (names.has(key) || (seat !== null && wards.has(seat))) return [];
     names.add(key);
     if (seat !== null && seat !== AT_LARGE_LABEL) wards.add(seat);
@@ -1048,7 +1070,7 @@ export function readMembers(
   keys: TextKeys,
   board?: DistrictBoard,
 ): MemberList {
-  const $ = load(html, { sourceCodeLocationInfo: keys.tight.includes('council') });
+  const $ = load(html, { sourceCodeLocationInfo: ROSTER_FAST_GATE.test(keys.tight) });
   $('script, style, noscript, template').remove();
   const skippedAll = emptySkips();
   for (const family of GENERIC_FAMILIES) {
