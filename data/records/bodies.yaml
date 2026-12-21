@@ -1170,7 +1170,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [ndlegis.gov, www.ndlegis.gov]
+  official_hosts: [ndlegis.gov, www.ndlegis.gov, www.legis.nd.gov]
   sort: 2230
 - key: nd-senate
   name: North Dakota Senate
@@ -1188,7 +1188,7 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [ndlegis.gov, www.ndlegis.gov]
+  official_hosts: [ndlegis.gov, www.ndlegis.gov, www.legis.nd.gov]
   sort: 2240
 - key: ne-legislature
   name: Nebraska Legislature
