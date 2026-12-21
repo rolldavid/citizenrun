@@ -6,6 +6,7 @@ import {
   insertBlock,
   insertConversation,
   insertFollow,
+  insertHelpOffer,
   insertMessage,
   insertOffice,
   insertRateCounter,
@@ -1208,5 +1209,36 @@ describe('events and jobs', () => {
       await expectEnvelope(await start(a.auth, userId, text()), 'dms_paused');
     }
     expect(await conversationsOf(a.id)).toEqual([]);
+  });
+});
+
+describe('help threads', () => {
+  /** An offerer, a candidate and their active help thread holding the offerer's fixed message. */
+  async function helpThread(options: { withdrawn?: boolean } = {}) {
+    const offerer = await member();
+    const candidate = await member();
+    await insertHelpOffer(testApp.deps.db, {
+      userId: offerer.id,
+      candidateUserId: candidate.id,
+      withdrawnAt: options.withdrawn === true ? ago(2 * MINUTE_MS) : null,
+    });
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [offerer.id, candidate.id],
+      requestedBy: offerer.id,
+    });
+    await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: offerer.id,
+      createdAt: ago(5 * MINUTE_MS),
+    });
+    return { offerer, candidate, id: conversation.id };
+  }
+
+  it('an offerer writing into the help thread through a start waits for a reply', async () => {
+    const { offerer, candidate } = await helpThread();
+    await expectEnvelope(await start(offerer.auth, candidate.id, text()), 'awaiting_reply');
+    const replied = await start(candidate.auth, offerer.id, text());
+    expect(replied.status).toBe(200);
+    expect((await start(offerer.auth, candidate.id, text())).status).toBe(200);
   });
 });

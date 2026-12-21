@@ -5,8 +5,8 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
-// L-conversation-queries: the inbox and Requests pages, the request-message counts and the start
-// counts. Only ids, counts and times are read; no message text.
+// L-conversation-queries: the inbox and Requests pages, the request-message counts, the start
+// counts and the help-thread facts. Only ids, counts, statuses and times are read; no message text.
 
 /** The keyset of E-MSG-01: `t` is last_message_at as microsecond ISO text read from SQL, `i` the id. */
 export type ConversationCursor = { t: string; i: string };
@@ -161,4 +161,67 @@ export async function startCounts(
     hiddenOrBlockedLast24h: flagged?.n ?? 0,
     thirdNewestHiddenOrBlockedAt: dateOrNull(flagged?.thirdNewest ?? null),
   };
+}
+
+/** The facts behind the help gate, `unverifiedCandidate` and `linksClickable` for one conversation (L-help-thread). */
+export type HelpThreadFacts = {
+  /** The viewer has a help_offers row towards the other member, withdrawn or not. */
+  viewerOffered: boolean;
+  /** The other member has a delivered message in the conversation. */
+  otherReplied: boolean;
+  /** A help offer between the pair, either way, whose candidate has no approved claim. */
+  unverifiedHelpThread: boolean;
+  /** The other member has an approved claim. */
+  otherApproved: boolean;
+};
+
+/** One row per conversation id of the page: the facts behind helpGate, unverifiedCandidate and linksClickable. */
+export async function helpThreadFacts(
+  tx: Db | Tx,
+  viewerId: string,
+  rows: ReadonlyArray<{ conversationId: string; otherId: string }>,
+): Promise<Map<string, HelpThreadFacts>> {
+  const facts = new Map<string, HelpThreadFacts>();
+  if (rows.length === 0) {
+    return facts;
+  }
+  const v = sql`${viewerId}::uuid`;
+  const conversationIds = sql.param(rows.map((row) => row.conversationId));
+  const otherIds = sql.param(rows.map((row) => row.otherId));
+  // index: help_offers_pkey; messages_thread; claims_one_approved_user
+  const found = await tx.execute<HelpThreadFacts & { conversationId: string }>(
+    sql`select r.c as "conversationId",
+               exists (select 1 from help_offers h
+                       where h.user_id = ${v} and h.candidate_user_id = r.o) as "viewerOffered",
+               exists (select 1 from messages m
+                       where m.conversation_id = r.c and m.sender_id = r.o
+                         and m.status in ('sent', 'hidden')) as "otherReplied",
+               exists (select 1 from claims cl
+                       where cl.user_id = r.o and cl.status = 'approved') as "otherApproved",
+               exists (select 1 from help_offers h
+                       where ((h.user_id = ${v} and h.candidate_user_id = r.o)
+                              or (h.user_id = r.o and h.candidate_user_id = ${v}))
+                         and not exists (select 1 from claims cl
+                                         where cl.user_id = h.candidate_user_id
+                                           and cl.status = 'approved')) as "unverifiedHelpThread"
+        from unnest(${conversationIds}::uuid[], ${otherIds}::uuid[]) as r(c, o)`,
+    'objects',
+  );
+  for (const row of found) {
+    facts.set(row.conversationId, {
+      viewerOffered: row.viewerOffered,
+      otherReplied: row.otherReplied,
+      unverifiedHelpThread: row.unverifiedHelpThread,
+      otherApproved: row.otherApproved,
+    });
+  }
+  return facts;
+}
+
+/** The viewer's help gate: an offer towards the other member and no delivered reply yet; false unless the conversation is active. */
+export function helpGateOf(
+  status: 'active' | 'request' | 'declined',
+  facts: HelpThreadFacts | undefined,
+): boolean {
+  return status === 'active' && facts !== undefined && facts.viewerOffered && !facts.otherReplied;
 }
