@@ -148,7 +148,7 @@ government_types:
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-497'
-            quote: 'An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk''s regular business hours, or by mail or online until the fifteenth day before an election.'
+            quote: "An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk's regular business hours, or by mail or online until the fifteenth day before an election."
             citation: 'MCL 168.497(1)'
           - power: 'poll-worker-appointments'
             relevance: 2
@@ -478,7 +478,7 @@ government_types:
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'All appropriations to each agency shall be made in lump sums to the agency''s specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.'
+            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
             citation: 'Detroit City Charter, sec. 8-205'
           - power: 'public-employee-bargaining'
             relevance: 2
@@ -567,7 +567,7 @@ government_types:
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'All appropriations to each agency shall be made in lump sums to the agency''s specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.'
+            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
             citation: 'Detroit City Charter, sec. 8-205'
           - power: 'public-employee-bargaining'
             relevance: 2
@@ -666,7 +666,7 @@ government_types:
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf'
-            quote: 'All appropriations to each agency shall be made in lump sums to the agency''s specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council.'
+            quote: "All appropriations to each agency shall be made in lump sums to the agency's specific programs, services or activities, or to additional classes as the Mayor may recommend in the proposed budget, subject to amendment by deletion, addition or substitution by the City Council."
             citation: 'Detroit City Charter, sec. 8-205'
           - power: 'public-employee-bargaining'
             relevance: 2
@@ -1305,7 +1305,7 @@ government_types:
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-497'
-            quote: 'An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk''s regular business hours, or by mail or online until the fifteenth day before an election.'
+            quote: "An individual who is not registered to vote but possesses the qualifications of an elector as provided in section 492 may apply for registration to the clerk of the county, township, or city in which the individual resides in person, during the clerk's regular business hours, or by mail or online until the fifteenth day before an election."
             citation: 'MCL 168.497(1)'
         pay:
           local: true
