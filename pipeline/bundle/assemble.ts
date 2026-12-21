@@ -29,6 +29,7 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import { annualOnlyConflicts } from './coop-assignments.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { factKey } from '../lib/facts.ts';
@@ -530,6 +531,7 @@ function assembleState(
 
   // Reconcile the one seat after both holder sources and the derived flags
   // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  const referenced = new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key));
   let matchedMayors = 0;
   if (today && local) {
     const mayor = mayorAssignments({
@@ -537,18 +539,24 @@ function assembleState(
       offices: rows.offices,
       officeholders: rows.officeholders,
       people: rows.people,
-      referenced: new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key)),
+      referenced,
     });
     rows.officeholders = mayor.rows;
     matchedMayors = mayor.omitted.size;
     for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
   }
+  // Suppress unsupported simultaneous assignments only after the sourced
+  // merge, so a result-derived link cannot replace a disputed annual roster.
+  const annual = annualOnlyConflicts(coops, rows.officeholders, referenced);
+  if (annual.size) rows.officeholders = rows.officeholders.filter((h) => !annual.has(h));
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
-  const joinedCounts = matchedMayors
-    ? { ...counts, mayor_assignment_confirmed: matchedMayors }
-    : counts;
+  const joinedCounts = {
+    ...counts,
+    ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
+    ...(annual.size ? { annual_directors_withheld: annual.size } : {}),
+  };
   return {
     state: {
       state: input.state,
