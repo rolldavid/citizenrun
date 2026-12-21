@@ -521,7 +521,7 @@
   stage_target: listed
   window_from: 2017-01-02
   minutes_url: null
-  official_hosts: [lims.dccouncil.gov, dccouncil.gov]
+  official_hosts: [lims.dccouncil.gov, dccouncil.gov, lims.dccouncil.us]
   sort: 910
 - key: fl-house
   name: Florida House of Representatives
@@ -1566,6 +1566,7 @@
       status.rilegislature.gov,
       www.rilegislature.gov,
       votes.rilegislature.gov,
+      webserver.rilin.state.ri.us,
     ]
   sort: 2930
 - key: ri-senate
@@ -1590,6 +1591,7 @@
       status.rilegislature.gov,
       www.rilegislature.gov,
       votes.rilegislature.gov,
+      webserver.rilin.state.ri.us,
     ]
   sort: 2940
 - key: sc-house
