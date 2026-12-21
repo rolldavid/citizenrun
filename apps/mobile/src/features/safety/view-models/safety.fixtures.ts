@@ -22,7 +22,7 @@ const BELL = { userId: FIXTURE_BELL_ID, handle: 'test_bell' };
 
 const REPORT_CALLBACKS = { onOpen: noop, onSubmit: noop, onClose: noop };
 const BLOCK_CALLBACKS = { onOpen: noop, onConfirm: noop, onClose: noop };
-const SHARE_CALLBACKS = { onSelect: noop, onClose: noop };
+const SHARE_CALLBACKS = { extraItems: [], onSelect: noop, onClose: noop };
 
 export const reportClosed = {
   target: null,

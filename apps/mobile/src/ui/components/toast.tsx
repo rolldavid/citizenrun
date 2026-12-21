@@ -314,6 +314,10 @@ function useOptimisticFailureToast(): void {
           return t('ui.optimistic.unlike');
         case 'run':
           return t('ui.optimistic.run');
+        case 'repost':
+          return t('ui.optimistic.repost');
+        case 'unrepost':
+          return t('ui.optimistic.unrepost');
         default:
           return assertNever(action);
       }

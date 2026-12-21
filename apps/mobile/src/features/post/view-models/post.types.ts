@@ -14,6 +14,8 @@ import type {
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
+import type { RepostFlow } from './repost-flow.types';
+
 // SCR-p-id
 export type CommentEntry = {
   comment: CommentView;
@@ -50,6 +52,7 @@ export type PostData = {
     onUndo: () => void; // E-POST-08
     onClose: () => void;
   } | null;
+  repostFlow: RepostFlow; // SCR-p-id
   muted: boolean;
   onToggleMute: () => void;
   onRetryMedia: (() => void) | null; // 'failed': opens the composer again with the draft caption

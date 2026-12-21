@@ -6,10 +6,12 @@ import type {
   OfficeSummary,
   PersonSummary,
   PostView,
+  SharedItem,
   SuggestionView,
   UserSummary,
 } from '@citizenrun/shared';
 
+import { canRepost } from '@/features/post';
 import type { FeedOrigin } from '@/lib/navigation';
 import type {
   Href,
@@ -34,6 +36,9 @@ export type MenuTargets = {
   block: { userId: string; handle: string } | null;
   removeTag: { postId: string } | null;
   delete: { postId: string } | null;
+  repost: { postId: string } | null; // the original, when the viewer may repost it and has not
+  shareToFollowers: { officeId: string } | null; // E-POST-09
+  sendInMessage: SharedItem | null; // the item handed to the recipient picker
 };
 export type FeedAction =
   | { action: 'follow'; following: boolean }
@@ -63,6 +68,9 @@ const NO_TARGETS: MenuTargets = {
   block: null,
   removeTag: null,
   delete: null,
+  repost: null,
+  shareToFollowers: null,
+  sendInMessage: null,
 };
 
 /** The items of the loaded pages in page order; an item whose id was already seen is left out. */
@@ -248,8 +256,18 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
       const post = item.type === 'repost' ? item.original : item.post;
       const isAuthor = post.viewer.isAuthor;
       let share: ShareTarget | null = { kind: 'post', post };
+      // A reposted post is undone from its control, not from the menu.
+      let repost: MenuTargets['repost'] =
+        canRepost(post, true) && !post.viewer.reposted ? { postId: post.id } : null;
+      let shareToFollowers: MenuTargets['shareToFollowers'] = null;
+      let sendInMessage: SharedItem | null = { type: 'post', post };
       if (item.type === 'office_share') {
-        share = post.sharedOffice === null ? null : { kind: 'office', office: post.sharedOffice };
+        // An office share passes its office on, never itself (PC3C-21).
+        const office = post.sharedOffice;
+        share = office === null ? null : { kind: 'office', office };
+        repost = null;
+        shareToFollowers = office === null ? null : { officeId: office.id };
+        sendInMessage = office === null ? null : { type: 'office', office };
       }
       const tagsViewer = post.tags.some((tag) => tag.targetType === 'user' && tag.id === viewerId);
       return {
@@ -258,6 +276,9 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
         block: isAuthor ? null : { userId: post.author.id, handle: post.author.handle },
         removeTag: tagsViewer && !isAuthor ? { postId: post.id } : null,
         delete: isAuthor ? { postId: post.id } : null,
+        repost,
+        shareToFollowers,
+        sendInMessage,
       };
     }
     case 'run_against':
@@ -266,7 +287,12 @@ export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
     case 'deadline':
     case 'new_filing':
       // No report target for an office (SCR-home); a wrong fact is reported from its page.
-      return { ...NO_TARGETS, share: { kind: 'office', office: item.office } };
+      return {
+        ...NO_TARGETS,
+        share: { kind: 'office', office: item.office },
+        shareToFollowers: { officeId: item.office.id },
+        sendInMessage: { type: 'office', office: item.office },
+      };
     case 'issue_spotlight':
     case 'paid_offices':
     case 'nationwide_story':

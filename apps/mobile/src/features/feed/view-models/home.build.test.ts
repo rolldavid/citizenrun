@@ -1,5 +1,5 @@
 import type { FeedItem, PostView } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   FIXTURE_SNAPSHOT_ID,
@@ -47,6 +47,13 @@ import {
   visibleFeedItems,
 } from './home.build';
 
+// The post feature's index draws its screens, which a node test cannot load; who may repost is the
+// rule canRepost states, tested with canRepost itself.
+vi.mock('@/features/post', () => ({
+  canRepost: (post: PostView, signedIn: boolean): boolean =>
+    signedIn && !post.viewer.isAuthor && post.kind === 'post' && post.status === 'live',
+}));
+
 const VIEWER_ID = '00000000-0000-4000-8000-000000000999';
 const NO_BLOCKS: ReadonlySet<string> = new Set();
 
@@ -64,6 +71,8 @@ const BINDERS = createHomeBinders({
   navigate: noop,
   runOffice: noop,
   share: noop,
+  openRepost: noop,
+  undoRepost: noop,
   openWhy: noop,
   hide: noop,
   report: fixtureReportFlow(),
@@ -240,6 +249,9 @@ describe('home.build', () => {
       block: { userId: AUTHOR.id, handle: AUTHOR.handle },
       removeTag: null,
       delete: null,
+      repost: { postId: post.id },
+      shareToFollowers: null,
+      sendInMessage: { type: 'post', post },
     });
   });
 
@@ -251,7 +263,79 @@ describe('home.build', () => {
       block: null,
       removeTag: null,
       delete: { postId: post.id },
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: { type: 'post', post },
     });
+  });
+
+  it('menu targets of a post offer Repost, Send in a message', () => {
+    const post = postBy(31);
+    const targets = menuTargetsFor(postItem(0, post), VIEWER_ID);
+    expect(targets.repost).toEqual({ postId: post.id });
+    expect(targets.shareToFollowers).toBeNull();
+    expect(targets.sendInMessage).toEqual({ type: 'post', post });
+    // A repost item offers its original.
+    const original = postBy(32);
+    const repost = menuTargetsFor(repostItem(0, original, [OTHER]), VIEWER_ID);
+    expect(repost.repost).toEqual({ postId: original.id });
+    expect(repost.sendInMessage).toEqual({ type: 'post', post: original });
+  });
+
+  it('a reposted post offers no Repost', () => {
+    const post = postBy(31, { viewer: { liked: false, reposted: true, isAuthor: false } });
+    const targets = menuTargetsFor(postItem(0, post), VIEWER_ID);
+    expect(targets.repost).toBeNull();
+    expect(targets.sendInMessage).toEqual({ type: 'post', post });
+    // Nor does a post that is not live.
+    const held = postBy(33, { status: 'held' });
+    expect(menuTargetsFor(postItem(0, held), VIEWER_ID).repost).toBeNull();
+  });
+
+  it("the viewer's own post offers no Repost", () => {
+    const own = postBy(31, { viewer: { liked: false, reposted: false, isAuthor: true } });
+    expect(menuTargetsFor(postItem(0, own), VIEWER_ID).repost).toBeNull();
+  });
+
+  it('an office card offers Share with your followers and Send in a message', () => {
+    for (const item of [
+      runAgainstItem(0, O1),
+      sleeperWinItem(0, O1),
+      resultsItem(0, O1),
+      deadlineItem(0, O1),
+      newFilingItem(0, O1, fixtureFeedPerson(41)),
+    ]) {
+      const targets = menuTargetsFor(item, VIEWER_ID);
+      expect(targets.shareToFollowers, item.type).toEqual({ officeId: O1.id });
+      expect(targets.sendInMessage, item.type).toEqual({ type: 'office', office: O1 });
+      expect(targets.repost, item.type).toBeNull();
+    }
+  });
+
+  it('an office share offers the office, not Repost', () => {
+    const item = officeShareItem(0, postBy(31, { kind: 'office_share', sharedOffice: O2 }));
+    const targets = menuTargetsFor(item, VIEWER_ID);
+    expect(targets.repost).toBeNull();
+    expect(targets.shareToFollowers).toEqual({ officeId: O2.id });
+    expect(targets.sendInMessage).toEqual({ type: 'office', office: O2 });
+    const gone = officeShareItem(1, postBy(32, { kind: 'office_share', sharedOffice: null }));
+    expect(menuTargetsFor(gone, VIEWER_ID)).toMatchObject({
+      share: null,
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
+    });
+  });
+
+  it('carousels offer none', () => {
+    for (const item of [CAROUSEL, nationwideStoryItem(0, [O1, O2, O3])]) {
+      expect(menuTargetsFor(item, VIEWER_ID)).toMatchObject({
+        repost: null,
+        shareToFollowers: null,
+        sendInMessage: null,
+      });
+    }
+    expect(menuTargetsFor(setLocationItem(0), VIEWER_ID).sendInMessage).toBeNull();
   });
 
   it('remove my tag', () => {
@@ -284,7 +368,16 @@ describe('home.build', () => {
   });
 
   it('menu targets of an office card', () => {
-    const none = { share: null, report: null, block: null, removeTag: null, delete: null };
+    const none = {
+      share: null,
+      report: null,
+      block: null,
+      removeTag: null,
+      delete: null,
+      repost: null,
+      shareToFollowers: null,
+      sendInMessage: null,
+    };
     for (const item of [
       runAgainstItem(0, O1),
       sleeperWinItem(0, O1),
@@ -294,6 +387,8 @@ describe('home.build', () => {
       expect(menuTargetsFor(item, VIEWER_ID)).toEqual({
         ...none,
         share: { kind: 'office', office: O1 },
+        shareToFollowers: { officeId: O1.id },
+        sendInMessage: { type: 'office', office: O1 },
       });
     }
     expect(

@@ -5,7 +5,14 @@ import { useFocusEffect } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { postShareRequest, usePostUpload } from '@/features/post';
+import { useUnreadMessageCounts } from '@/features/messages';
+import {
+  postShareRequest,
+  usePostUpload,
+  useRepostFlow,
+  useRepostMutations,
+} from '@/features/post';
+import type { RepostTarget } from '@/features/post';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { getI18n } from '@/lib/i18n';
@@ -13,6 +20,7 @@ import { navigateTo, publicPageUrl, rememberFeedOrigin } from '@/lib/navigation'
 import { useNow } from '@/lib/now';
 import { feedQueryKey } from '@/lib/optimistic-feed';
 import { useShareMenu } from '@/lib/share-menu';
+import type { ShareMenuExtras } from '@/lib/share-menu';
 import type { OfficeActions } from '@/lib/view-models/common.types';
 import { useIsOnline } from '@/lib/view-models/query';
 import { video } from '@/platform/video';
@@ -31,6 +39,7 @@ import { useHideFeedItem } from '../data/use-hide-feed-item';
 import { createHomeBinders } from './home-binders';
 import {
   buildHomeItems,
+  eventKeyFor,
   flattenFeed,
   homeListStatus,
   isStaleSnapshot,
@@ -233,10 +242,37 @@ export function useHomeViewModel(): HomeViewModel {
     [sendRemoveTag, viewerId, showToast],
   );
 
+  // 14. Repost and office share: one dialog; a confirmed one reports repost to the item it began on.
+  const repostOrigin = useRef<{ item: FeedItem | null; pageOfficeId: string | null } | null>(null);
+  const onRepostDone = useCallback(() => {
+    const pendingOrigin = repostOrigin.current;
+    repostOrigin.current = null;
+    const item = pendingOrigin?.item ?? null;
+    if (pendingOrigin === null || item === null) return;
+    tracker.record({
+      snapshotId: item.snapshotId,
+      position: item.position,
+      itemKey: eventKeyFor(item, pendingOrigin.pageOfficeId),
+      event: 'repost',
+      value: null,
+    });
+  }, [tracker]);
+  const repostFlow = useRepostFlow({ onDone: onRepostDone });
+  const { onOpen: openRepostDialog } = repostFlow;
+  const openRepost = useCallback(
+    (target: RepostTarget, item: FeedItem | null) => {
+      // A carousel's office page would name its office; carousel menus share nothing, so it is null.
+      repostOrigin.current = { item, pageOfficeId: null };
+      openRepostDialog(target);
+    },
+    [openRepostDialog],
+  );
+  const { undo: undoRepost } = useRepostMutations();
+
   // 15. Share: the share menu reports the one share event.
   const { open: openShareMenu } = share;
   const shareItem = useCallback(
-    (target: ShareTarget, item: FeedItem | null) => {
+    (target: ShareTarget, item: FeedItem | null, extras: ShareMenuExtras) => {
       setOpenMenuItemId(null);
       setShareItemId(item?.id ?? (target.kind === 'post' ? 'own:' + target.post.id : null));
       const feedOrigin = item === null ? null : originFor(item, null);
@@ -250,11 +286,11 @@ export function useHomeViewModel(): HomeViewModel {
             title: office.title,
             locale: getI18n().language,
           },
-          { feedOrigin },
+          { feedOrigin, extras },
         );
         return;
       }
-      openShareMenu(postShareRequest(target.post), { feedOrigin });
+      openShareMenu(postShareRequest(target.post), { feedOrigin, extras });
     },
     [openShareMenu],
   );
@@ -329,6 +365,8 @@ export function useHomeViewModel(): HomeViewModel {
         navigate: navigateTo,
         runOffice,
         share: shareItem,
+        openRepost,
+        undoRepost,
         openWhy,
         hide,
         report,
@@ -344,6 +382,8 @@ export function useHomeViewModel(): HomeViewModel {
       open,
       runOffice,
       shareItem,
+      openRepost,
+      undoRepost,
       openWhy,
       hide,
       report,
@@ -456,6 +496,9 @@ export function useHomeViewModel(): HomeViewModel {
     [newest, deletedPostIds, flat, binders],
   );
 
+  // Home is drawn only for a signed-in, onboarded viewer.
+  const unreadMessages = useUnreadMessageCounts({ enabled: true })?.messages ?? 0;
+
   const deletePost = useMemo<HomeData['deletePost']>(
     () =>
       deleting === null
@@ -474,8 +517,8 @@ export function useHomeViewModel(): HomeViewModel {
       staleSnapshot,
       shareItemId,
       viewerIssueIds,
-      // The messages badge is hidden until counts are available.
-      unreadMessages: 0,
+      // Requests are counted on the Requests tab only (PC6B-12).
+      unreadMessages,
       messagesHref: MESSAGES_HREF,
       muted,
       why,
@@ -500,8 +543,11 @@ export function useHomeViewModel(): HomeViewModel {
       onCancelDelete,
       onLoadNewer: reload,
       onOpenItem,
+      repostFlow,
     }),
     [
+      unreadMessages,
+      repostFlow,
       items,
       listStatus,
       endOfFeed,

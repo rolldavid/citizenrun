@@ -6058,6 +6058,51 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },
   { id: 'home-post-held', path: '/dev/screens/home/postHeld', auth: 'none' },
   { id: 'home-post-failed', path: '/dev/screens/home/postFailed', auth: 'none' },
+  {
+    id: 'home-home-messages-unread',
+    path: '/dev/screens/home/homeMessagesUnread',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-messages-unread-capped',
+    path: '/dev/screens/home/homeMessagesUnreadCapped',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-reposted-by-viewer',
+    path: '/dev/screens/home/homeRepostedByViewer',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog',
+    path: '/dev/screens/home/homeRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-sending',
+    path: '/dev/screens/home/homeRepostDialogSending',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-error',
+    path: '/dev/screens/home/homeRepostDialogError',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-office-share-dialog',
+    path: '/dev/screens/home/homeOfficeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-post',
+    path: '/dev/screens/home/homeShareMenuPost',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-office',
+    path: '/dev/screens/home/homeShareMenuOffice',
+    auth: 'none',
+  },
   // SCR-p-id: the post page, its dialog form and its overlays.
   { id: 'p-id-post-loading', path: '/dev/screens/p-id/postLoading', auth: 'none' },
   { id: 'p-id-post-photo', path: '/dev/screens/p-id/postPhoto', auth: 'none' },
@@ -6086,6 +6131,21 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'p-id-post-block-dialog', path: '/dev/screens/p-id/postBlockDialog', auth: 'none' },
   { id: 'p-id-post-delete-confirm', path: '/dev/screens/p-id/postDeleteConfirm', auth: 'none' },
   { id: 'p-id-post-share-menu', path: '/dev/screens/p-id/postShareMenu', auth: 'none' },
+  {
+    id: 'p-id-post-repost-dialog',
+    path: '/dev/screens/p-id/postRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-reposted',
+    path: '/dev/screens/p-id/postReposted',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-repost-error',
+    path: '/dev/screens/p-id/postRepostError',
+    auth: 'none',
+  },
   { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
@@ -6377,6 +6437,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
+  {
+    id: 'office-slug-office-share-dialog',
+    path: '/dev/screens/office-slug/officeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-share-menu',
+    path: '/dev/screens/office-slug/officeShareMenu',
+    auth: 'none',
+  },
   {
     id: 'office-slug-office-report-sheet',
     path: '/dev/screens/office-slug/officeReportSheet',

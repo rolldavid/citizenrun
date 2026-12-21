@@ -402,6 +402,8 @@ export const common = {
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
       run: 'Run did not go through. Try again.',
+      repost: 'Repost did not go through. Try again.',
+      unrepost: 'Repost was not removed. Try again.',
     },
     nav: {
       main: 'Main',

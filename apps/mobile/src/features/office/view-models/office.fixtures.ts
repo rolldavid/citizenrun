@@ -27,6 +27,8 @@ import {
 } from '@/lib/view-models/__fixtures__/civic';
 import { runStateFor } from '@/lib/view-models/run-state';
 
+import type { RepostFlow } from '@/features/post';
+
 import { declaredRunnerEntry } from './office.build';
 import type { OfficeFieldReport, OfficeReadyData, OfficeViewModel } from './office.types';
 
@@ -627,6 +629,17 @@ const FIELD_REPORT_IDLE: OfficeFieldReport = {
   onReset: noop,
 };
 
+// The office-share dialog, closed.
+const REPOST_CLOSED: RepostFlow = {
+  target: null,
+  status: 'idle',
+  errorCode: null,
+  notice: null,
+  onOpen: noop,
+  onConfirm: noop,
+  onClose: noop,
+};
+
 /** The ready data every fixture but the generic states starts from. */
 const officeReadyData: OfficeReadyData = {
   office: OFFICE,
@@ -672,6 +685,7 @@ const officeReadyData: OfficeReadyData = {
   menu: fixtureItemMenu({ onShare: noop }),
   report: fixtureReportFlow(),
   block: fixtureBlockFlow(),
+  repostFlow: REPOST_CLOSED,
   onOpenSource: noop,
   onRefresh: noop,
 };
@@ -895,6 +909,7 @@ export const officeSignedOut: OfficeViewModel = ready({
   }),
   signedIn: false,
   fieldReport: null,
+  repostFlow: null,
 });
 
 export const officeAllUnknown: OfficeViewModel = ready({
@@ -1441,3 +1456,23 @@ export const officeMapLongName = ready(
     },
   }),
 );
+
+export const officeShareDialog: OfficeViewModel = ready({
+  ...officeReadyData,
+  repostFlow: { ...REPOST_CLOSED, target: { kind: 'office', officeId: OFFICE.id } },
+});
+
+export const officeShareMenu: OfficeViewModel = ready({
+  ...officeReadyData,
+  shareMenu: {
+    open: true,
+    items: ['shareImage', 'shareLink', 'copyLink', 'downloadImage'],
+    extraItems: [
+      { id: 'shareToFollowers', onSelect: noop },
+      { id: 'sendInMessage', onSelect: noop },
+    ],
+    notice: null,
+    onSelect: noop,
+    onClose: noop,
+  },
+});
