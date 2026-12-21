@@ -309,6 +309,36 @@ describe('Connecticut municipal family', () => {
     expect(dates(officeTitled(UNION, 'Registrar of voters, Union town').slug)).toEqual(REGISTRARS);
   });
 
+  it('keeps each town duty on the cited office in November and May towns', () => {
+    for (const key of [ANDOVER, UNION]) {
+      const rows = officesOf(run, key)
+        .filter((office) => office.office_type_id === 'township-officer')
+        .map((office) => {
+          const powers = run.expand.officePowers.filter((p) => p.office_key === office.slug);
+          for (const p of powers) {
+            expect(p.quote).toBeTruthy();
+            if (p.power_id === 'public-fund-investment') {
+              expect(p.quote).toContain('upon approval by the budget-making authority');
+            }
+          }
+          return [
+            office.title.split(',')[0],
+            powers.map((p) => [p.power_id, p.relevance, p.source_url?.split('/').at(-1)]).sort(),
+          ];
+        });
+      expect(Object.fromEntries(rows)).toEqual({
+        'Board of assessment appeals member': [['assessment-appeals', 3, 'chap_203.htm']],
+        'Collector of taxes': [],
+        'Registrar of voters': [
+          ['election-administration', 3, 'chap_146.htm'],
+          ['poll-worker-appointments', 3, 'chap_146.htm'],
+        ],
+        'Town clerk': [['election-administration', 1, 'chap_146.htm']],
+        'Town treasurer': [['public-fund-investment', 2, 'chap_112.htm']],
+      });
+    }
+  });
+
   it('elections follow the schedules', () => {
     expect(dates(officeTitled(ANDOVER, 'First selectman, Andover town').slug)).toEqual(NOVEMBER);
     expect(dates(officeTitled(ANDOVER, 'Registrar of voters, Andover town').slug)).toEqual(
