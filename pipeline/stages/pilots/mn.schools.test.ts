@@ -290,14 +290,23 @@ describe('Minnesota statute pass, school', () => {
       ['property-tax-levy', 2],
       ['public-employee-bargaining', 2],
       ['school-tax-abatements', 2],
+      ['public-fund-investment', 2],
+      ['election-administration', 2],
+      ['poll-worker-appointments', 2],
     ]);
     expect(listed('school-board').map((p) => p[3])).toEqual([
+      `${REVISOR}205A.10`,
+      `${REVISOR}205A.10`,
       `${REVISOR}123B.02`,
       `${REVISOR}179A.20`,
+      `${REVISOR}118A.02`,
       `${REVISOR}123B.02`,
       `${REVISOR}469.1813`,
     ]);
-    expect(listed('school-board')[2]?.[2]).toBe(
+    expect(listed('school-board').find((p) => p[0] === 'poll-worker-appointments')?.[2]).toContain(
+      'not held in conjunction with a statewide election',
+    );
+    expect(listed('school-board').find((p) => p[0] === 'school-governance')?.[2]).toBe(
       'The board must have the general charge of the business of the district, the school houses, and of the interests of the schools thereof.',
     );
     expect(powersOf('Northfield Public School District School Board')).toEqual(
@@ -310,8 +319,10 @@ describe('Minnesota statute pass, school', () => {
         listed(key).map((p) => [p[0], p[1], p[3]]),
         key,
       ).toEqual([
+        ['election-administration', 2, `${REVISOR}128D.08`],
         ['property-tax-levy', 2, `${REVISOR}123B.02`],
         ['public-employee-bargaining', 2, `${REVISOR}179A.20`],
+        ['public-fund-investment', 2, `${REVISOR}128D.17`],
         ['school-governance', 3, `${REVISOR}128D.02`],
         ['school-tax-abatements', 2, `${REVISOR}469.1813`],
       ]);
