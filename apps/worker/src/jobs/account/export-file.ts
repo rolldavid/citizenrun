@@ -290,13 +290,19 @@ async function socialSectionsOf(
   };
 }
 
-/** The export's sections read from the feature's tables, which J-account.export reads and passes in. */
-export type FeatureSections = Pick<ExportFile, 'recordReportsFiled' | 'repliesWritten'>;
+/**
+ * The export's sections J-account.export reads and passes in: the feature's tables, and the
+ * conversations it reads through the message-body module (00 section 11.4).
+ */
+export type FeatureSections = Pick<
+  ExportFile,
+  'recordReportsFiled' | 'repliesWritten' | 'conversations'
+>;
 
 /**
  * Reads the user's exported rows and returns them parsed with ExportFileSchema. The user's record
- * reports and replies are read by J-account.export, the one file of this folder that reads the
- * feature's tables (CTL-109), and passed in.
+ * reports, replies and conversations are read by J-account.export, the one file of this folder that
+ * reads the feature's tables (CTL-109) and the messages, and passed in.
  */
 export async function buildExportFile(
   db: Db,
@@ -473,6 +479,7 @@ export async function buildExportFile(
       key: affinity.key,
       weight: affinity.weight,
     })),
+    conversations: feature.conversations,
     recordReportsFiled: feature.recordReportsFiled,
     repliesWritten: feature.repliesWritten,
   };

@@ -11,7 +11,9 @@ import {
   legalHolds,
   postMedia,
   posts,
+  readMessageForLegalHold,
   recordSystemAdminAction,
+  removeMessage,
   uploads,
   users,
 } from '@citizenrun/db';
@@ -25,6 +27,7 @@ import { deleteKeys, headObject, listKeys, putObject } from '../../lib/bucket-op
 import { applyRepostCounter } from '../../lib/media/decide-post.ts';
 import { downloadToFile } from '../../lib/media/video-io.ts';
 import type { Bucket } from '../../lib/storage.ts';
+import { emitMessageRemoved } from './message-frames.ts';
 
 // The steps of J-legal.hold (D-281), in its order: remove the item from every surface, collect its
 // objects, copy and verify each into the `legal` bucket before deleting it from `media`, snapshot
@@ -38,8 +41,14 @@ const HELD_OBJECT_MAX_BYTES = VIDEO_MAX_BYTES_WEB;
 
 const DAY_MS = 86_400_000;
 
-/** What a hold names; a message hold arrives with the messages. */
+/** What a hold names, other than a message, whose steps are their own. */
 export type HoldTarget = { type: 'post' | 'post_media' | 'comment' | 'user'; id: string };
+
+/** Every target a hold row records. */
+export type HoldItem = HoldTarget | { type: 'message'; id: string };
+
+/** The held message as step 2 read it, unmasked and before its removal (D-281). */
+export type HeldMessage = NonNullable<Awaited<ReturnType<typeof readMessageForLegalHold>>>;
 
 /** What step 2 found: the hold's user, and the post or comment it moved to `removed`, if any. */
 export type HoldRemoval = {
@@ -60,7 +69,7 @@ export type LegalHoldSnapshot = {
     sha256: string | null;
     created_at: string;
   }[];
-  content: { caption: string | null } | { body: string } | { bio: string | null } | null;
+  content: { caption: string | null } | { body: string | null } | { bio: string | null } | null;
 };
 
 /** The copy read back from `legal` differs from the source; the job is retried. */
@@ -250,6 +259,75 @@ export async function collectHoldObjects(
   }
 }
 
+/**
+ * Step 2 for a message, in `tx`: reads the message unmasked with its row locked, removes it through
+ * the message-body module and, when that changed the row, sends the E-06 frames. A retry finds it
+ * removed, sends nothing and still reads the stored body for step 5. A message that is gone names
+ * no user and nothing, as a post that is gone does.
+ */
+export async function removeHeldMessage(
+  tx: Tx,
+  messageId: string,
+): Promise<{ removal: HoldRemoval; message: HeldMessage | null }> {
+  const message = await readMessageForLegalHold(tx, messageId);
+  if (message === null) {
+    return { removal: NOTHING_REMOVED, message: null };
+  }
+  const { changed } = await removeMessage(tx, messageId);
+  if (changed) {
+    await emitMessageRemoved(tx, message);
+  }
+  return {
+    removal: { userId: message.senderId, removedPostId: null, removedCommentId: null },
+    message,
+  };
+}
+
+/**
+ * Step 3 for a message: its photo, the photo's thumbnail and its original while the upload's
+ * object is not yet deleted. A key that neither `media` holds nor an earlier attempt moved into
+ * the hold was never written (an unfinished or blocked photo has no derivatives) and is left out.
+ */
+export async function collectMessageObjects(
+  ctx: JobContext,
+  holdId: string,
+  message: HeldMessage | null,
+): Promise<{ keys: string[]; uploadIds: string[] }> {
+  if (message === null) {
+    return { keys: [], uploadIds: [] };
+  }
+  const legal = ctx.storage.legal;
+  if (legal === null) {
+    throw new Error('legal bucket not configured');
+  }
+  const candidates: string[] = [];
+  if (message.mediaKey !== null) {
+    candidates.push(message.mediaKey);
+  }
+  if (message.media !== null) {
+    candidates.push(message.media.thumb_key);
+  }
+  const uploadIds: string[] = [];
+  if (message.uploadId !== null) {
+    const [original] = await ctx.db
+      .select({ id: uploads.id, key: uploads.key })
+      .from(uploads)
+      .where(and(eq(uploads.id, message.uploadId), isNull(uploads.objectDeletedAt)));
+    if (original !== undefined) {
+      candidates.push(original.key);
+      uploadIds.push(original.id);
+    }
+  }
+  const keys: string[] = [];
+  for (const key of [...new Set(candidates)]) {
+    const inMedia = (await headObject(ctx.storage.media, key, ctx.signal)) !== null;
+    if (inMedia || (await headObject(legal, `${holdPrefix(holdId)}${key}`, ctx.signal)) !== null) {
+      keys.push(key);
+    }
+  }
+  return { keys, uploadIds };
+}
+
 function isAsyncIterable(value: unknown): value is AsyncIterable<Uint8Array | string> {
   return typeof value === 'object' && value !== null && Symbol.asyncIterator in value;
 }
@@ -378,6 +456,28 @@ export async function buildUserSnapshot(
   uploadIds: readonly string[],
   target: HoldTarget,
 ): Promise<LegalHoldSnapshot> {
+  return snapshotOf(db, userId, uploadIds, await targetText(db, target));
+}
+
+/**
+ * Step 5 for a message: as buildUserSnapshot, with the text step 2 read before the removal, so a
+ * retry after the removal still keeps it (D-281). It is never logged and never in a job payload.
+ */
+export async function buildMessageSnapshot(
+  db: Db,
+  userId: string | null,
+  uploadIds: readonly string[],
+  message: HeldMessage | null,
+): Promise<LegalHoldSnapshot> {
+  return snapshotOf(db, userId, uploadIds, message === null ? null : { body: message.body });
+}
+
+async function snapshotOf(
+  db: Db,
+  userId: string | null,
+  uploadIds: readonly string[],
+  content: LegalHoldSnapshot['content'],
+): Promise<LegalHoldSnapshot> {
   const [user] =
     userId === null
       ? []
@@ -432,7 +532,7 @@ export async function buildUserSnapshot(
       sha256: upload.sha256,
       created_at: upload.createdAt.toISOString(),
     })),
-    content: await targetText(db, target),
+    content,
   };
 }
 
@@ -441,21 +541,22 @@ export async function buildUserSnapshot(
  * reason `legal` and no notice (an earlier `suspended_at` kept; a `deleting` account left to its
  * deletion, D-407), a user target's avatar keys cleared; the `legal_hold.create` audit row; one
  * `replay.log` job per change, carrying that row's id; and for a CyberTipline report the
- * `cybertip_task` alert.
+ * `cybertip_task` alert. Returns the account it suspended, if it was active, so the caller tells
+ * that account's conversation partners in the same transaction.
  */
 export async function recordHold(
   tx: Tx,
   enqueue: Enqueue,
   input: {
     payload: JobPayload<'legal.hold'>;
-    target: HoldTarget;
+    target: HoldItem;
     removal: HoldRemoval;
     snapshot: LegalHoldSnapshot;
     objectKeys: readonly string[];
     days: number;
     now: Date;
   },
-): Promise<void> {
+): Promise<{ suspendedUserId: string | null }> {
   const { payload, target, removal, now } = input;
   const userId = removal.userId;
   await tx.insert(legalHolds).values({
@@ -528,4 +629,5 @@ export async function recordHold(
       { tx },
     );
   }
+  return { suspendedUserId: suspended ? userId : null };
 }

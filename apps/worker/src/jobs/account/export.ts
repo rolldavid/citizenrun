@@ -2,7 +2,7 @@ import { createReadStream } from 'node:fs';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dataExports, people, users } from '@citizenrun/db';
+import { dataExports, people, selectExportMessages, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { personReplies, recordReports } from '@citizenrun/db/records';
 import { BRAND, EXPORT_FILE_TTL_MS } from '@citizenrun/shared';
@@ -81,6 +81,32 @@ export async function repliesWrittenBy(
     body: row.body,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  }));
+}
+
+/**
+ * Every message the user can still see, by conversation, through the message-body module and
+ * nothing else (00 section 11.4, D-405): removed messages, those before the user's `cleared_at` and
+ * the other member's unfinished or blocked photos are already left out. A photo is `hasPhoto`; no
+ * link or key enters the file (PCM-43).
+ */
+export async function conversationsOf(
+  db: Db,
+  userId: string,
+): Promise<ExportFile['conversations']> {
+  const groups = await selectExportMessages(db, userId);
+  return groups.map((group) => ({
+    id: group.conversationId,
+    otherHandle: group.otherHandle,
+    messages: group.messages.map((message) => ({
+      id: message.id,
+      fromMe: message.fromUser,
+      body: message.body,
+      hasPhoto: message.hasPhoto,
+      sharedType: message.sharedType,
+      sharedId: message.sharedId,
+      createdAt: message.createdAt,
+    })),
   }));
 }
 
@@ -163,9 +189,11 @@ export const accountExport: JobDefinition<'account.export'> = {
       const now = ctx.now();
       const filed = await recordReportsFiledBy(ctx.db, row.userId);
       const replies = await repliesWrittenBy(ctx.db, row.userId);
+      const conversations = await conversationsOf(ctx.db, row.userId);
       const file = await buildExportFile(ctx.db, ctx.storage.media, row.userId, now, {
         recordReportsFiled: filed,
         repliesWritten: replies,
+        conversations,
       });
       await ctx.touch();
       const key = exportKey(row.userId, exportId);

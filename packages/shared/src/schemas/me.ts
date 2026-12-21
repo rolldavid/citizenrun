@@ -485,6 +485,25 @@ export const ExportFileSchema = z
     // The items the user hid from their feed, and their feed weights.
     feedHides: z.array(z.object({ itemKey: z.string(), createdAt: z.iso.datetime() })),
     affinities: z.array(z.object({ kind: z.string(), key: z.string(), weight: z.number() })),
+    // Every message the user can still see, by conversation; a photo is `hasPhoto`, never a link or
+    // key (PCM-43, D-488).
+    conversations: z.array(
+      z.object({
+        id: z.uuid(),
+        otherHandle: z.string().nullable(),
+        messages: z.array(
+          z.object({
+            id: z.uuid(),
+            fromMe: z.boolean(),
+            body: z.string().nullable(),
+            hasPhoto: z.boolean(),
+            sharedType: z.string().nullable(),
+            sharedId: z.uuid().nullable(),
+            createdAt: z.string(),
+          }),
+        ),
+      }),
+    ),
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
