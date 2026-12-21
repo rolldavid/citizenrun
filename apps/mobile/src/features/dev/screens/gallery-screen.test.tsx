@@ -30,6 +30,7 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
@@ -103,6 +104,7 @@ import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures'
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
+import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -411,6 +413,20 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     id: 'C-NotificationRow',
     slug: 'notification-row',
     states: Object.keys(notificationRowFixtures.STATES),
+  },
+  {
+    id: 'C-ConversationRow',
+    slug: 'conversation-row',
+    states: Object.keys(conversationRowFixtures.STATES),
+  },
+  {
+    id: 'C-MessageBubble',
+    slug: 'message-bubble',
+    // The thread stamp lives in the bubble's file: its states follow the bubble's.
+    states: [
+      ...Object.keys(messageBubbleFixtures.STATES),
+      ...Object.keys(messageBubbleFixtures.THREAD_STAMP_STATES),
+    ],
   },
   {
     id: 'C-SharedItemCard',
@@ -812,6 +828,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
+      'C-ConversationRow',
+      'C-MessageBubble',
       'C-SharedItemCard',
       'C-ReportSheet',
       'C-TagPicker',

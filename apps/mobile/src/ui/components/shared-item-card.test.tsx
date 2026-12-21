@@ -1,4 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -9,7 +12,7 @@ import { typography } from '@/ui/typography';
 
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
-import { SharedItemCard } from './shared-item-card';
+import { SharedItemCard, SharedItemLongPressContext } from './shared-item-card';
 import type { SharedItemCardProps } from './shared-item-card';
 import { GROUND, PREVIEW, STATES } from './shared-item-card.fixtures';
 
@@ -25,9 +28,51 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
+// The image library draws nothing in jsdom: this stands in for its view, and says what it was given.
+vi.mock('expo-image', () => ({
+  Image: (props: {
+    source?: { uri?: string };
+    contentFit?: string;
+    recyclingKey?: string;
+    alt?: string;
+  }): ReactElement =>
+    createElement('div', {
+      'data-photo': props.source?.uri,
+      'data-fit': props.contentFit,
+      'data-key': props.recyclingKey,
+      'data-alt': props.alt,
+    }),
+}));
+
+// The props each press target receives: the page does not carry a long press.
+const drawn = vi.hoisted(() => {
+  const state: { targets: Record<string, unknown>[] } = { targets: [] };
+  return state;
+});
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    Pressable: (props: ReactNative.PressableProps): ReactElement => {
+      drawn.targets.push({ ...props });
+      return createElement(actual.Pressable, props);
+    },
+  };
+});
+
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['office', 'longText', 'unavailable', 'notALink'] as const;
+const STATE_NAMES = [
+  'office',
+  'longText',
+  'unavailable',
+  'notALink',
+  'post',
+  'postNoPhoto',
+  'user',
+  'insideMessage',
+] as const;
 
 const ALL: Readonly<Record<StateName, SharedItemCardProps>> = STATES;
 
@@ -129,7 +174,7 @@ describe('SharedItemCard', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the four states', () => {
+  it('the fixtures hold the eight states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.shared-item-card-${kebab(state)}`);
@@ -145,6 +190,10 @@ describe('SharedItemCard', () => {
     });
     expect(STATES.notALink.href).toBeNull();
     expect('unavailableText' in STATES.notALink).toBe(false);
+    expect(STATES.post.kind).toBe('post');
+    expect(STATES.postNoPhoto.kind).toBe('post');
+    expect(STATES.user).toMatchObject({ kind: 'user', title: 'Renee Castillo' });
+    expect(STATES.insideMessage.lines[1]).toBe('Pays $18,400 · closes Fri, Nov 20');
     expect(PREVIEW).toEqual({});
     expect(GROUND).toEqual({});
   });
@@ -228,7 +277,84 @@ describe('SharedItemCard', () => {
     }
   });
 
-  it('unavailable', () => {
+  it('post with thumb', async () => {
+    const card = draw(STATES.post);
+    const box = boxOf(card);
+    // The square crop of the post's first photo leads: 48 across, square corners, cut to fill.
+    const photo = await screen.findByText(
+      (_text, element) => element?.getAttribute('data-photo') !== null && element !== null,
+    );
+    expect(photo.getAttribute('data-photo')).toMatch(/^data:image\/png;base64,/);
+    expect(photo.getAttribute('data-fit')).toBe('cover');
+    expect(photo.getAttribute('data-key')).toBe('fixture-shared-post-photo');
+    expect(photo.getAttribute('data-alt')).toBe('Photo from Dana Okafor');
+    const thumb = photo.parentElement;
+    expect(thumb?.style.width).toBe(`${String(size.officeTile.lg)}px`);
+    expect(thumb?.style.height).toBe(`${String(size.officeTile.lg)}px`);
+    expect(thumb?.style.borderRadius).toBe(`${String(radius.none)}px`);
+    // Until it loads the square is the well: this photo carries no color of its own.
+    expect(thumb?.style.backgroundColor).toBe(written(color.light.well));
+    expect(thumb?.textContent).toBe('');
+    expect(box.contains(photo)).toBe(true);
+    // Then the author as the title, one line of the post, and the chevron of a link.
+    expect(within(box).getByText('Dana Okafor').style.fontFamily).toBe(
+      typography.label.style.fontFamily,
+    );
+    expect(
+      within(box).getByText('Mill Road again tomorrow if anyone wants to come.'),
+    ).toBeDefined();
+    expect(card.getAttribute('href')).toBe('/p/fixture-post-mill-road');
+    expect(chevrons(box)).toHaveLength(1);
+
+    // A post with no photo leads with its author's avatar, round and 48 across.
+    const plain = boxOf(draw(STATES.postNoPhoto));
+    expect(plain.querySelector('[data-photo]')).toBeNull();
+    const avatar = [...plain.querySelectorAll<HTMLElement>('*')].find(
+      (part) => part.style.borderRadius === `${String(radius.full)}px`,
+    );
+    expect(avatar?.style.width).toBe(`${String(size.avatar.md)}px`);
+  });
+
+  it('user', () => {
+    const card = draw(STATES.user);
+    const box = boxOf(card);
+    expect(card.getAttribute('role')).toBe('link');
+    expect(card.getAttribute('href')).toBe('/u/renee.castillo');
+    expect(card.getAttribute('aria-label')).toBe('Renee Castillo. @renee.castillo');
+    // A round avatar leads; the name is the title and the handle the one line under it.
+    const avatar = [...box.querySelectorAll<HTMLElement>('*')].find(
+      (part) => part.style.borderRadius === `${String(radius.full)}px`,
+    );
+    expect(avatar?.style.width).toBe(`${String(size.avatar.md)}px`);
+    expect(avatar?.style.height).toBe(`${String(size.avatar.md)}px`);
+    expect(within(box).getByText('Renee Castillo').style.fontFamily).toBe(
+      typography.label.style.fontFamily,
+    );
+    expect(within(box).getByText('@renee.castillo').style.color).toBe(
+      written(color.light.textSecondary),
+    );
+    expect(chevrons(box)).toHaveLength(1);
+  });
+
+  it('a long press where its holder has one', () => {
+    const onLongPress = vi.fn();
+    const target = (): Record<string, unknown> | undefined =>
+      drawn.targets.findLast((props) => props.testID === STATES.office.testID);
+    cleanup();
+    drawn.targets = [];
+    renderWithProviders(
+      <SharedItemLongPressContext.Provider value={onLongPress}>
+        <SharedItemCard {...STATES.office} />
+      </SharedItemLongPressContext.Provider>,
+    );
+    expect(target()?.onLongPress).toBe(onLongPress);
+    // Anywhere else a long press is no gesture of the card's.
+    drawn.targets = [];
+    draw(STATES.office);
+    expect(target()?.onLongPress).toBeUndefined();
+  });
+
+  it('unavailable draws only the sentence and is not a link', () => {
     for (const theme of ['light', 'dark'] as const) {
       const card = draw(STATES.unavailable, { theme });
       expect(screen.queryAllByRole('link')).toHaveLength(0);

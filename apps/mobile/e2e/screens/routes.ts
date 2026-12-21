@@ -940,6 +940,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-conversation-row',
+    path: '/dev/gallery?only=conversation-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble',
+    path: '/dev/gallery?only=message-bubble',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-media-grid',
     path: '/dev/gallery?only=media-grid',
     auth: 'none',
@@ -1880,6 +1892,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-notification-row-x130',
     path: '/dev/gallery?only=notification-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-conversation-row-x130',
+    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble-x130',
+    path: '/dev/gallery?only=message-bubble&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

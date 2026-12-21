@@ -134,13 +134,22 @@ export * from './drop-zone';
 export * from './media-strip';
 export * from './attachment-preview';
 export type { ComposerProps } from './composer';
+// The element C-Composer's `attachment` takes has a file of its own, so `@/ui` exports it as a
+// value while the composer stays out of the static graph (D-164).
+export { ComposerAttachment } from './composer-attachment';
+export type { ComposerAttachmentProps } from './composer-attachment';
 export * from './comment-row';
 // C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
 // stack alone.
 export { AvatarStack } from './avatar-stack';
 export type { AvatarStackProps } from './avatar-stack';
 export * from './notification-row';
-export * from './shared-item-card';
+export * from './conversation-row';
+export * from './message-bubble';
+// C-SharedItemCard's file also exports the long press it shares with C-MessageBubble; `@/ui` takes
+// the card and its thumb alone.
+export { SharedItemCard, SharedItemThumb } from './shared-item-card';
+export type { SharedItemCardProps } from './shared-item-card';
 export * from './report-sheet';
 export * from './tag-picker';
 export * from './map-sheet';
