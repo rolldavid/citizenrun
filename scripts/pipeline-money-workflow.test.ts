@@ -962,8 +962,9 @@ describe('pipeline-money.yml and the state money refresh (D-945)', () => {
     expect(first).toBe(stepOf(list, 'money-state-due'));
     expect(list[first]?.id).toBe('due');
     expect(runOf(list[first] ?? {})).toContain('pnpm -s run pipeline money-state-due --days 2');
-    // Every later step that runs, downloads or bundles waits for a state to be due.
-    const ends = "steps.due.outputs.states != '[]'";
+    // Every later step that runs, downloads or bundles waits for the due step to succeed and a
+    // state to be due: a failed due step leaves its output empty, which is not '[]'.
+    const ends = "steps.due.outcome == 'success' && steps.due.outputs.states != '[]'";
     const state = stepById('state-due', 'state');
     expect(condition(state)).toBe(`\${{ ${ends} }}`);
     expect(asMap(state.env, 'env').STATES).toBe('${{ steps.due.outputs.states }}');
