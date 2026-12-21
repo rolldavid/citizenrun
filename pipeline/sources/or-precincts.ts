@@ -139,31 +139,157 @@ export function multnomahCode(key: string) {
   return multnomahCodes.includes(code) ? code : null;
 }
 export const precinctDistrictKey = (key: string) =>
-  key.startsWith('tiger:vtd:') || multnomahCode(key) !== null;
+  key.startsWith('tiger:vtd:') || oregonPrecinct(key) !== null;
 export const multnomahTitle = (code: string) => 'Precinct ' + code + ' (2026 map)';
 
-export function completeMultnomah(
-  districts: readonly Pick<
-    BDistrict,
-    'source_key' | 'jurisdiction_key' | 'name' | 'level' | 'geometry_quality' | 'geom_hash'
-  >[],
-) {
-  if (districts.length !== multnomahCodes.length) return false;
+export const LANE = {
+  county: '41039',
+  prefix: 'precinct:OR:41039:',
+  mapPage:
+    'https://www.lanecountyor.gov/government/county_departments/county_administration/general_county_administration/operations/county_clerk/elections/maps___district_lookup_tool',
+  layer:
+    'https://lcgispubags.lanecountyor.gov/arcgis/rest/services/CommishSearch/Boundaries/MapServer/4',
+  edition: '2026-12-21',
+  dataset: 'or-lane-precincts',
+  sha256: '69b2e7268f43117a3758ff90e53bd7f23a36051d6d94546c561e63443b5eac73',
+  lookupHash: '34db0b059cd4bb4fa7ffdb4be75d42da2ebc645be5bda014f69f686ff4a15d28',
+  directory:
+    'https://www.lanecountyor.gov/government/county_departments/county_administration/general_county_administration/operations/county_clerk/elections/precinct_committeeperson_information',
+  allocation: 'https://apps.lanecountyor.gov/Elections/Document.ashx?id=4046',
+  allocationHash: '0bcbcb59b14c2037ab088f21480fee9b5740f643b0a20510da16434e8874176d',
+  comparison: 'https://apps.lanecountyor.gov/Elections/Document.ashx?id=4045',
+  comparisonHash: '7086f0f57655202c8d8069e76b029abf704cb99f7e54ae9bd9832ed3f3fca112',
+  checkedAt: '2026-12-21T00:37:15.000Z',
+} as const;
+
+// May 19, 2026 primary. All 132 Vote for N figures agree in both Lane
+// County statements. For every precinct, the two parties have the same
+// capacity. The number of names on file does not determine seat count.
+const laneAllocations: Readonly<Record<string, number>> = {
+  '701': 8,
+  '703': 2,
+  '705': 11,
+  '707': 4,
+  '709': 8,
+  '711': 20,
+  '713': 6,
+  '715': 9,
+  '717': 15,
+  '719': 2,
+  '721': 3,
+  '723': 13,
+  '725': 10,
+  '727': 9,
+  '729': 3,
+  '731': 26,
+  '733': 31,
+  '737': 17,
+  '739': 11,
+  '741': 5,
+  '743': 4,
+  '747': 27,
+  '751': 21,
+  '753': 7,
+  '755': 17,
+  '757': 13,
+  '759': 14,
+  '765': 13,
+  '1120': 11,
+  '1122': 22,
+  '1124': 6,
+  '1126': 22,
+  '1230': 25,
+  '1232': 26,
+  '1234': 16,
+  '1340': 28,
+  '1342': 6,
+  '1450': 30,
+  '1452': 22,
+  '1454': 10,
+  '1560': 10,
+  '1562': 29,
+  '1564': 32,
+  '1670': 36,
+  '1672': 28,
+  '1780': 11,
+  '1782': 10,
+  '1784': 22,
+  '1786': 13,
+  '1890': 19,
+  '1892': 28,
+  '1894': 17,
+  '2122': 26,
+  '2238': 26,
+  '2340': 31,
+  '2456': 28,
+  '2562': 33,
+  '2676': 32,
+  '4200': 5,
+  '4300': 30,
+  '4400': 17,
+  '4500': 5,
+  '4600': 31,
+  '4700': 22,
+  '4800': 9,
+  '4900': 15,
+};
+export const laneCodes = Object.keys(laneAllocations).sort();
+export const laneCount = (code: string) => laneAllocations[code] ?? null;
+export function laneCode(key: string) {
+  if (!key.startsWith(LANE.prefix)) return null;
+  const code = key.slice(LANE.prefix.length);
+  return laneCodes.includes(code) ? code : null;
+}
+export const laneTitle = (code: string) => 'Precinct ' + code + ' (Lane County map)';
+
+export const oregonMaps = [
+  {
+    ...MULTNOMAH,
+    codes: multnomahCodes,
+    count: multnomahCount,
+    code: multnomahCode,
+    title: multnomahTitle,
+  },
+  { ...LANE, codes: laneCodes, count: laneCount, code: laneCode, title: laneTitle },
+] as const;
+export type OregonMap = (typeof oregonMaps)[number];
+
+export function oregonPrecinct(key: string) {
+  for (const map of oregonMaps) {
+    const code = map.code(key);
+    if (code !== null) return { map, code };
+  }
+  return null;
+}
+
+type District = Pick<
+  BDistrict,
+  'source_key' | 'jurisdiction_key' | 'name' | 'level' | 'geometry_quality' | 'geom_hash'
+>;
+export function completeOregonCounty(county: string, districts: readonly District[]) {
+  const map = oregonMaps.find((item) => item.county === county);
+  if (!map || districts.length !== map.codes.length) return false;
   const hashes: string[][] = [];
+  const seen = new Set<string>();
   for (const d of districts) {
-    const code = multnomahCode(d.source_key);
+    const code = map.code(d.source_key);
     if (
       !code ||
+      seen.has(code) ||
       d.jurisdiction_key !== 'state:OR' ||
-      d.name !== multnomahTitle(code) ||
+      d.name !== map.title(code) ||
       d.level !== 'special' ||
       d.geometry_quality !== 'exact'
     )
       return false;
+    seen.add(code);
     hashes.push([d.source_key, d.geom_hash]);
   }
   return (
-    createHash('sha256').update(JSON.stringify(hashes.sort())).digest('hex') ===
-    MULTNOMAH.lookupHash
+    createHash('sha256').update(JSON.stringify(hashes.sort())).digest('hex') === map.lookupHash
   );
+}
+
+export function completeMultnomah(districts: readonly District[]) {
+  return completeOregonCounty(MULTNOMAH.county, districts);
 }

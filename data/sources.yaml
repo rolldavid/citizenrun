@@ -29429,6 +29429,41 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: or-lane-precincts
+  kind: dataset
+  name: Lane County election precincts
+  publisher: Lane County
+  url: https://lcgispubags.lanecountyor.gov/arcgis/rest/services/CommishSearch/Boundaries/MapServer/4
+  terms_url: https://www.lanecountyor.gov/liability_disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'The county permits public review and retrieval of government information. Its District Lookup Tool links the public ArcGIS map. Credit the county and keep its accuracy disclaimer with the source.'
+  licence_spdx: null
+  attribution: Lane County GIS, election precincts. Provided as is. Official county publications take precedence.
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  notes: 'Snapshot observed December 21. The precinct numbers match both May 19, 2026 statements. S01 verifies the pinned geographic data before using a newer layer.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-lane-primary-results
+  kind: adapter
+  adapter: none
+  reason: blocked
+  name: May 19, 2026 primary statements of votes cast
+  publisher: Lane County Elections
+  url: https://apps.lanecountyor.gov/Elections/Document.ashx?id=4046
+  terms_url: https://www.lanecountyor.gov/liability_disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Public election results, retrieved by hand. The use here is limited to contest labels and seat counts corroborated by the county statement by precinct.'
+  licence_spdx: null
+  attribution: Lane County Elections
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  notes: 'Anonymous requests to the election portal returned HTML rather than a report. Compare the vote limit for both parties in statements 4045 and 4046. The next primary requires a new allocation review.'
+
 - id: or-multnomah-precincts
   kind: dataset
   name: Multnomah County Elections precinct splits, October 2026

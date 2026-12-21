@@ -11,9 +11,9 @@ import type {
   BJurisdiction,
   FieldMetaRow,
 } from '@citizenrun/shared';
-import { MULTNOMAH, completeMultnomah, multnomahCode } from '../../sources/or-precincts.ts';
+import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
 import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
-import { multnomahQuota } from './or-precincts.ts';
+import { oregonQuota } from './or-precincts.ts';
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
@@ -186,7 +186,7 @@ export async function partyCommittees(input: {
       precinctState && vtd.allActualCounties.has(geoid)
         ? countyVtds(state, geoid, vtd.districts)
         : [];
-    if (state === 'OR' && vtds.length && (geoid !== MULTNOMAH.county || !completeMultnomah(vtds)))
+    if (state === 'OR' && vtds.length && !completeOregonCounty(geoid, vtds))
       throw Error('Unverified Oregon precinct map');
     const sussex =
       state === 'NJ' && geoid === '34037'
@@ -291,10 +291,10 @@ export async function partyCommittees(input: {
           meta: selectionMeta,
         });
         for (const precinct of targets) {
-          const localCode = multnomahCode(precinct.ownDistrictKey);
+          const localCode = oregonPrecinct(precinct.ownDistrictKey)?.code;
           const name20 = localCode ?? vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
           const quota = localCode
-            ? multnomahQuota(entry, precinct)
+            ? oregonQuota(entry, precinct)
             : divisions
               ? divisionQuota(entry, precinct, divisions)
               : allegheny

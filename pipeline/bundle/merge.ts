@@ -14,8 +14,8 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
-import { precinctDistrictKey } from '../sources/or-precincts.ts';
-import { checkMultnomahRamp } from './or-precincts.ts';
+import { precinctDistrictKey, oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
+import { checkedOregonCounties } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -684,6 +684,7 @@ const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
+  readonly oregonCounties?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -740,6 +741,7 @@ export async function previousPrecincts(
     throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
   }
   let offices = 0;
+  const oregonCounties = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -756,9 +758,13 @@ export async function previousPrecincts(
       offices += 1;
       const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
       if (state !== undefined) states.add(state);
+      if (state === 'OR') {
+        const county = oregonPrecinct(row.district_key)?.map.county;
+        if (county) oregonCounties.add(county);
+      }
     }
   }
-  return { offices, states };
+  return { offices, states, ...(oregonCounties.size ? { oregonCounties } : {}) };
 }
 
 /** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
@@ -827,7 +833,14 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
-  const multnomahReady = checkMultnomahRamp(assembled, previous.states.has('OR'));
+  const oregonReady = checkedOregonCounties(
+    assembled,
+    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+  );
+  const retainMap = (key: string) => {
+    const local = oregonPrecinct(key);
+    return !local || oregonReady.has(local.map.county);
+  };
   const formOf = (office: BOffice) => assembled.officeRefs.get(office.slug)?.ramp;
   const precinctCount = new Map(
     assembled.states.map((s) => [
@@ -845,7 +858,11 @@ export function applyPrecinctRamp(
   const limit = previous.offices + perBundle;
   const held: string[] = [];
   for (const state of rollout) {
-    if (admitted.has(state) || !precinctCount.has(state) || (state === 'OR' && !multnomahReady))
+    if (
+      admitted.has(state) ||
+      !precinctCount.has(state) ||
+      (state === 'OR' && oregonReady.size === 0)
+    )
       continue;
     const n = precinctCount.get(state) ?? 0;
     if (held.length === 0 && total + n <= limit) {
@@ -871,7 +888,24 @@ export function applyPrecinctRamp(
         );
       }
     }
-    return withoutForm(state, offices, !keep);
+    const result = withoutForm(state, offices, !keep);
+    // S01 may contain a newly reviewed county while S04 still carries county offices.
+    if (keep && state.state === 'OR') {
+      const shapes = geometry.get('OR');
+      if (shapes)
+        geometry.set(
+          'OR',
+          shapes.filter((r) => retainMap(r.source_key)),
+        );
+      return {
+        ...result,
+        rows: {
+          ...result.rows,
+          districts: result.rows.districts.filter((d) => retainMap(d.source_key)),
+        },
+      };
+    }
+    return result;
   });
   return {
     assembled: { ...assembled, states, geometry },

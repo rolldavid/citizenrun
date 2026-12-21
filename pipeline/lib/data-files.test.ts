@@ -1291,8 +1291,9 @@ describe('the optional fields of a source row', () => {
     }
     // Every county of a county-level list is in the state the row names.
     for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
-      expect(entry.state, entry.id).toBe('TX');
-      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+      const state = PIPELINE_STATES.find((row) => row.code === entry.state);
+      expect(state, entry.id).toBeDefined();
+      expect(entry.county_geoid?.slice(0, 2), entry.id).toBe(state?.fips);
     }
   });
 });

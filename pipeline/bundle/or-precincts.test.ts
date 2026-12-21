@@ -7,11 +7,11 @@ import type { Assembled } from './assemble.ts';
 import { district, geometry, office, officeRef } from './testing/rows.ts';
 import { applyPrecinctRamp, isPrecinctOffice } from './merge.ts';
 import * as source from '../sources/or-precincts.ts';
-import { multnomahLayer } from '../stages/base/or-precincts.ts';
+import { multnomahLayer, laneLayer } from '../stages/base/or-precincts.ts';
 import { dissolvePrecincts } from '../stages/base/geometry.ts';
 import { precinctInputOf } from '../stages/expand/expand-state.ts';
 import { countyVtds } from '../stages/expand/precincts.ts';
-import { multnomahQuota } from '../stages/expand/or-precincts.ts';
+import { multnomahQuota, oregonQuota } from '../stages/expand/or-precincts.ts';
 import type { EntryTarget } from '../stages/expand/offices.ts';
 import { PartyCommitteeSchema } from '../templates/schema.ts';
 import { repoRoot } from '../stages/shared/repo.ts';
@@ -107,6 +107,35 @@ describe('Oregon county precinct cutover', () => {
     expect(countyVtds('OR', '41051', map?.districts ?? [])).toEqual([prec('2801')]);
     expect(countyVtds('OR', '41053', map?.districts ?? [])).toHaveLength(0);
   });
+  it('keeps the Lane map and ballot limits distinct from the same codes in other counties', async () => {
+    const { LANE, laneCodes, laneCount } = source;
+    expect(laneCodes).toHaveLength(66);
+    expect(laneCodes.reduce((n, code) => n + (laneCount(code) ?? 0), 0)).toBe(1118);
+    expect(laneCount('4900')).toBe(15);
+    expect(laneCount('0701')).toBeNull();
+    expect(source.laneCode(source.MULTNOMAH.prefix + '701')).toBeNull();
+    expect(source.oregonPrecinct(LANE.prefix + '701')?.map.county).toBe('41039');
+    expect(source.oregonPrecinct(LANE.prefix + '7010')).toBeNull();
+    expect(source.completeOregonCounty('41039', laneCodes.map(prec))).toBe(false);
+    await expect(laneLayer(Buffer.from('{}'), [])).rejects.toThrow(/requires review/);
+  });
+  it('keeps Lane behind the county fallback until S04 finishes and never drops a published county', () => {
+    vi.spyOn(source, 'completeMultnomah').mockImplementation((d) => d.length === 110);
+    const input = county();
+    const laneKey = source.LANE.prefix + '701';
+    input.states[0]?.rows.districts.push(
+      district(laneKey, {
+        jurisdiction_key: 'state:OR',
+        name: source.laneTitle('701'),
+        level: 'special',
+      }),
+    );
+    const admitted = { offices: 220, states: new Set(['OR']), oregonCounties: new Set(['41051']) };
+    const kept = applyPrecinctRamp(input, ['OR'], admitted).assembled;
+    expect(kept.states[0]?.rows.districts.some((d) => d.source_key === laneKey)).toBe(false);
+    const previousBoth = { ...admitted, oregonCounties: new Set(['41051', '41039']) };
+    expect(() => applyPrecinctRamp(county(), ['OR'], previousBoth)).toThrow(/geography/);
+  });
   it('does not drop the county form on a first S01-only build or revert after publication', () => {
     const before = county(false);
     const result = applyPrecinctRamp(before, ['OR'], previous).assembled;
@@ -167,6 +196,22 @@ describe('Oregon county precinct cutover', () => {
         },
       },
     };
+    const laneTarget = {
+      ...target,
+      jurisdictionKey: 'party:OR:41039:democratic',
+      jurisdictionName: 'Lane County Democratic Party',
+      countyGeoid: '41039',
+      ownDistrictKey: source.LANE.prefix + '701',
+      exactViaKeys: [source.LANE.prefix + '701'],
+    };
+    const seat = oregonQuota(entry, laneTarget)?.seats;
+    expect(seat?.seats).toBe(8);
+    expect(seat?.meta.source_url).toBe(source.LANE.allocation);
+    expect(seat?.meta.quote).toBe('Precinct Committee Person - Democrat - 701 (DEM) (Vote for 8)');
+    expect(() => oregonQuota(entry, { ...laneTarget, countyGeoid: '41051' })).toThrow();
+    expect(() =>
+      oregonQuota(entry, { ...laneTarget, jurisdictionKey: target.jurisdictionKey }),
+    ).toThrow();
     expect(multnomahQuota(entry, target)?.seats.seats).toBe(34);
     expect(multnomahQuota(entry, { ...target, ownDistrictKey: prefix + '4106' })).toBeNull();
     expect(codes.reduce((n, c) => n + (source.multnomahCount(c) ?? 0), 0)).toBe(2316);

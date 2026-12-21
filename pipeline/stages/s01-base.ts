@@ -155,7 +155,7 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
-import { readMultnomahLayer } from './base/or-precincts.ts';
+import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
 import { compareStateWithVest } from './base/vtd-compare.ts';
 import type { StateVestComparison, VtdShape } from './base/vtd-compare.ts';
@@ -564,7 +564,7 @@ export async function votingDistrictLayer(
 ): Promise<VotingDistrictLayer | null> {
   if (!input.rollout.has(state)) return null;
   // The county map has its own codes, no TIGER block join or VEST comparison.
-  if (state === 'OR' && input.stateFips === '41') return readMultnomahLayer(ctx, input.mask);
+  if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
