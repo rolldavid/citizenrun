@@ -1,6 +1,7 @@
 # Kansas: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ks/).
 # Each unified school district is governed by an elected board of education of seven members and each
-# community college by an elected board of trustees of six (or, under a seven member plan, seven);
+# community college by an elected board of trustees of six (or, under a seven member plan, seven;
+# Cowley College's board also has a member elected by Sumner County's electors, K.S.A. 71-1422);
 # both are nonpartisan and elected in November of odd-numbered years. The ten members of the State
 # Board of Education are elected by member district at the partisan state elections of even-numbered
 # years. The commissioner of education, district superintendents, the State Board of Regents and the
@@ -77,7 +78,31 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0034.html'
             quote: 'The board of education of each school district shall appoint a superintendent of schools for a term of not more than three (3) years.'
             citation: 'K.S.A. 72-1134(a)'
-        pay: null
+          # The local option budget levy, within the state prescribed percentage (K.S.A. 72-5143).
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_051_0047.html'
+            quote: 'In each school year, the board of each school district that has adopted a local option budget may levy an ad valorem tax on the taxable tangible property of the school district for the purposes of:'
+            citation: 'K.S.A. 72-5147(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_022_0028.html'
+            quote: "when such an organization is recognized, the board of education and the professional employees' organization shall enter into professional negotiations on request of either party at any time during the school year prior to issuance or renewal of the annual teachers' contracts."
+            citation: 'K.S.A. 72-2228(a)'
+          # The city establishes a tax increment district; the board, like the county, can end it.
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_017_0071.html'
+            quote: 'No privately owned property subject to ad valorem taxes shall be acquired and redeveloped under the provisions of K.S.A. 12-1770 et seq., and amendments thereto, if the board of county commissioners or the board of education levying taxes on such property determines by resolution adopted within 30 days following the conclusion of the hearing for the establishment of the redevelopment district or bioscience development district required by subsection (b) that the proposed redevelopment district or bioscience development district will have an adverse effect on such county or school district.'
+            citation: 'K.S.A. 12-1771(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
+        # Members may be paid what the district sets, with no cap (K.S.A. 72-1137).
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -165,6 +190,121 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
             quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
             citation: 'K.S.A. 71-201(b)(4)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0004.html'
+            quote: 'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district. Such tax levy shall be the amount determined by the board of trustees to be sufficient to finance that part of the budget of the community college which is not financed from any other source provided by law.'
+            citation: 'K.S.A. 71-204(a)'
+          # Staff are appointed on the president's nomination, within state standards, and the
+          # teaching staff's terms are negotiated (K.S.A. 72-2218(b), 72-2228(a)).
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint upon nomination of the president or the chief administrative officer members of the administrative and teaching staffs, to fix and determine within state adopted standards their specifications, define their duties and to fix their compensation and terms of employment.'
+            citation: 'K.S.A. 71-201(b)(5)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
+        # Trustees are paid their expenses only and no section read names compensation (K.S.A.
+        # 71-201(a)): not known yet.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector, at the time of election and throughout the term'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+          - kind: 'residency'
+            value: 'resides in the member district, or in the college district for an at-large position'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the community college'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0003.html'
+            quote: 'No member of the board of trustees of a community college shall be an employee of the community college.'
+            citation: 'K.S.A. 71-1403(d)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Cowley College: a seven member plan and an additional member elected by Sumner County's
+      # electors while Sumner County funds the college (K.S.A. 71-1403(b)(3), 71-1422); the seven
+      # elected in the college district are this entry, the eighth is not yet written.
+      - key: 'community-college-board-of-trustees-cowley'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Cowley County Community Junior College District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.cowley.edu/_resources/assets/pdf/administration/board/board-handbook.pdf'
+            quote: 'The Board of Trustees shall consist of seven (7) members from the home district and one (1) member from Sumner County in accordance with K.S.A. 71-1403.'
+            citation: 'Cowley College Board Handbook, Election and Terms of Office; K.S.A. 71-1403(b)(3), 71-1422(b)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: 'https://www.cowley.edu/_resources/assets/pdf/administration/board/board-handbook.pdf'
+          quote: 'The Board of Trustees shall consist of seven (7) members from the home district and one (1) member from Sumner County in accordance with K.S.A. 71-1403.'
+          citation: 'Cowley College Board Handbook, Election and Terms of Office; K.S.A. 71-1403(b)(3), 71-1422(b)(1)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_013_0006.html'
+          quote: 'The four candidates receiving the highest number of votes at the general community college election shall serve as trustees for four-year terms commencing on the July 1 following such election and the three candidates receiving the next highest number of votes shall serve for two-year terms commencing on the July 1 following such election'
+          citation: 'K.S.A. 71-1306(c)'
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        schedule: 'ks_school_college'
+        track_set: 'ks_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0019.html'
+          quote: 'The election of trustees of community colleges shall be nonpartisan and laws applicable only to partisan elections shall not apply in such elections.'
+          citation: 'K.S.A. 71-1419'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
+            citation: 'K.S.A. 71-201(b)(4)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0004.html'
+            quote: 'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district. Such tax levy shall be the amount determined by the board of trustees to be sufficient to finance that part of the budget of the community college which is not financed from any other source provided by law.'
+            citation: 'K.S.A. 71-204(a)'
+          # Staff are appointed on the president's nomination, within state standards, and the
+          # teaching staff's terms are negotiated (K.S.A. 72-2218(b), 72-2228(a)).
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint upon nomination of the president or the chief administrative officer members of the administrative and teaching staffs, to fix and determine within state adopted standards their specifications, define their duties and to fix their compensation and terms of employment.'
+            citation: 'K.S.A. 71-201(b)(5)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
+        # Trustees are paid their expenses only and no section read names compensation (K.S.A.
+        # 71-201(a)): not known yet.
         pay: null
         pay_range: null
         benefits: null
@@ -194,7 +334,7 @@ government_types:
       - key: 'community-college-board-of-trustees'
         office_type: 'community-college-board'
         applies_to:
-          name_pattern: '^(?!Kansas City Community College District$).*Community (Junior )?College( District)?$'
+          name_pattern: '^(?!(Kansas City Community College District|Cowley County Community Junior College District)$).*Community (Junior )?College( District)?$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Trustees'
@@ -242,6 +382,25 @@ government_types:
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
             quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
             citation: 'K.S.A. 71-201(b)(4)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0004.html'
+            quote: 'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district. Such tax levy shall be the amount determined by the board of trustees to be sufficient to finance that part of the budget of the community college which is not financed from any other source provided by law.'
+            citation: 'K.S.A. 71-204(a)'
+          # Staff are appointed on the president's nomination, within state standards, and the
+          # teaching staff's terms are negotiated (K.S.A. 72-2218(b), 72-2228(a)).
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint upon nomination of the president or the chief administrative officer members of the administrative and teaching staffs, to fix and determine within state adopted standards their specifications, define their duties and to fix their compensation and terms of employment.'
+            citation: 'K.S.A. 71-201(b)(5)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
+        # Trustees are paid their expenses only and no section read names compensation (K.S.A.
+        # 71-201(a)): not known yet.
         pay: null
         pay_range: null
         benefits: null
@@ -303,9 +462,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -366,9 +527,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -429,9 +592,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -492,9 +657,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -555,9 +722,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -618,9 +787,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -681,9 +852,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -744,9 +917,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -807,9 +982,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'
@@ -870,9 +1047,11 @@ statewide:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
       quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
       citation: 'K.S.A. 25-205(g)(2)'
+    # Relevance 2: the legislature provides the schools' finance (Kan. Const. art. 6, § 6(b)) and
+    # bounds the standards the board sets (K.S.A. 72-5170(b)).
     powers:
       - power: 'state-education-policy'
-        relevance: 3
+        relevance: 2
         source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
         quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
         citation: 'Kan. Const. art. 6, § 2(a)'

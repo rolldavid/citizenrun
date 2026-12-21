@@ -8,14 +8,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
 import { ksSchoolsPart } from '@citizenrun/rules/states/ks/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -285,5 +287,284 @@ describe('KS school and education boards', () => {
       ['party_primary', '2028-06-01', '12:00'],
       ['write_in', '2028-07-10', '12:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the wave's
+// saved units and a saved Cowley County Community College unit: every power is quoted from the
+// Kansas Statutes Annotated or the Kansas Constitution on the Revisor of Statutes' site; every
+// expected value is written by hand from those sections and the college's own handbook.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ks');
+const STATUTE_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ks',
+  'statute',
+  'schools',
+);
+const KSA = (chapter: string, file: string) =>
+  `https://www.ksrevisor.gov/statutes/chapters/${chapter}/${file}.html`;
+const CONSTITUTION_ART_6_2 = 'https://www.ksrevisor.gov/kanconst/093_006_0002.html';
+const COWLEY = 'census:179534'; // Cowley County Community Junior College District, level 04
+const SUMNER = 'census:164662'; // Sumner County
+const COWLEY_BOARD = 'Cowley County Community Junior College District Board of Trustees';
+
+type PowerRow = readonly [power: string, relevance: number, page: string, citation: string];
+
+/** Orders power rows by power id, as the expansion writes them. */
+function byPower(a: readonly [string, ...unknown[]], b: readonly [string, ...unknown[]]): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+/** K.S.A. 12-1675(a) lets a school district and a community college invest idle money. */
+const INVESTMENT: PowerRow = [
+  'public-fund-investment',
+  2,
+  KSA('ch12', '012_016_0075'),
+  'K.S.A. 12-1675(a)',
+];
+
+/** A unified school district's board of education. */
+const BOARD_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, KSA('ch72', '072_011_0034'), 'K.S.A. 72-1134(a)'],
+  ['property-tax-levy', 2, KSA('ch72', '072_051_0047'), 'K.S.A. 72-5147(a)'],
+  ['public-employee-bargaining', 2, KSA('ch72', '072_022_0028'), 'K.S.A. 72-2228(a)'],
+  ['school-tax-abatements', 2, KSA('ch12', '012_017_0071'), 'K.S.A. 12-1771(d)'],
+  INVESTMENT,
+];
+
+/** A community college's board of trustees. */
+const COLLEGE_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, KSA('ch71', '071_002_0001'), 'K.S.A. 71-201(b)(4)'],
+  ['property-tax-levy', 3, KSA('ch71', '071_002_0004'), 'K.S.A. 71-204(a)'],
+  ['public-employee-bargaining', 2, KSA('ch71', '071_002_0001'), 'K.S.A. 71-201(b)(5)'],
+  INVESTMENT,
+];
+
+const COLLEGE_KEYS = [
+  'community-college-board-of-trustees-kansas-city',
+  'community-college-board-of-trustees-cowley',
+  'community-college-board-of-trustees',
+] as const;
+
+describe('Kansas statute pass, school', () => {
+  let merged: PilotRun;
+  let cowley: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ksRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    cowley = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ksRules,
+      units: await loadPilotUnits(STATUTE_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    expect(found, key).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function entryPowers(key: string): PowerRow[] {
+    return mergedEntry(key).powers.map((p): PowerRow => [
+      p.power,
+      p.relevance,
+      p.source_url,
+      p.citation,
+    ]);
+  }
+
+  function officeIn(run: PilotRun, title: string) {
+    const found = run.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function rowsIn(run: PilotRun, title: string) {
+    const slug = officeIn(run, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort(byPower);
+  }
+
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(entryPowers('board-of-education')).toEqual(BOARD_POWERS);
+    for (const key of COLLEGE_KEYS) {
+      expect(entryPowers(key), key).toEqual(COLLEGE_POWERS);
+    }
+    for (const key of STATE_BOARD_KEYS) {
+      expect(entryPowers(key), key).toEqual([
+        ['state-education-policy', 2, CONSTITUTION_ART_6_2, 'Kan. Const. art. 6, § 2(a)'],
+      ]);
+    }
+    // The board of education, like the county, ends a city's tax increment district by finding it
+    // harms the district: the power is a veto the board shares with the county.
+    expect(
+      mergedEntry('board-of-education').powers.find((p) => p.power === 'school-tax-abatements')
+        ?.quote,
+    ).toBe(
+      'No privately owned property subject to ad valorem taxes shall be acquired and redeveloped under the provisions of K.S.A. 12-1770 et seq., and amendments thereto, if the board of county commissioners or the board of education levying taxes on such property determines by resolution adopted within 30 days following the conclusion of the hearing for the establishment of the redevelopment district or bioscience development district required by subsection (b) that the proposed redevelopment district or bioscience development district will have an adverse effect on such county or school district.',
+    );
+    // The trustees fix the levy themselves.
+    expect(
+      mergedEntry('community-college-board-of-trustees').powers.find(
+        (p) => p.power === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'For the purpose of community college maintenance and operation, the board of trustees is authorized to levy a tax on the taxable tangible property of the community college district. Such tax levy shall be the amount determined by the board of trustees to be sufficient to finance that part of the budget of the community college which is not financed from any other source provided by law.',
+    );
+    // The expanded offices carry the entry's rows, quote and page included.
+    for (const [which, title, key] of [
+      ['merged', KCK_BOARD, 'board-of-education'],
+      ['merged', KCKCC_BOARD, 'community-college-board-of-trustees-kansas-city'],
+      ['merged', BUTLER_BOARD, 'community-college-board-of-trustees'],
+      ['merged', 'State Board of Education, District 7', 'state-board-of-education-district-7'],
+      ['cowley', COWLEY_BOARD, 'community-college-board-of-trustees-cowley'],
+    ] as const) {
+      const rows = rowsIn(which === 'merged' ? merged : cowley, title);
+      expect(rows, title).toEqual(entryRows(key));
+      for (const [power, , page, quote] of rows) {
+        expect(quote?.length ?? 0, `${title} ${power}`).toBeGreaterThan(0);
+        expect(page?.startsWith('https://www.ksrevisor.gov/'), `${title} ${power}`).toBe(true);
+      }
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Every school-board default is carried at its relevance, now quoted, beside the investment row.
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    expect(rowsIn(merged, KCK_BOARD).map(([power, relevance]) => [power, relevance])).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    // The State Board's one default, at the default's relevance: the legislature finances the
+    // schools (Kan. Const. art. 6, § 6(b)).
+    expect([...(defaults.get('state-education-board') ?? new Map<string, number>())]).toEqual([
+      ['state-education-policy', 2],
+    ]);
+    // A community college board has no national default: every row is the statute's.
+    expect(defaults.get('community-college-board')).toBeUndefined();
+    expect(rowsIn(merged, BUTLER_BOARD).every(([, , , quote]) => quote !== null)).toBe(true);
+  });
+
+  it('terms start as the law says', () => {
+    // K.S.A. 25-2023: the second Monday in January after the election. Elected in November 2025,
+    // a member takes office on January 12, 2026 (January 1 is a Thursday).
+    const board = mergedEntry('board-of-education').term_start;
+    expect(board?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(board?.citation).toBe('K.S.A. 25-2023');
+    expect(board === null ? null : termStartDate(board.value, 2025)).toBe('2026-01-12');
+    // K.S.A. 71-1412 for every college board, Cowley's included: elected in November 2027, a
+    // trustee takes office on January 10, 2028 (January 1 is a Saturday).
+    for (const key of COLLEGE_KEYS) {
+      const rule = mergedEntry(key).term_start;
+      expect(rule?.citation, key).toBe('K.S.A. 71-1412');
+      expect(rule === null ? null : termStartDate(rule.value, 2027), key).toBe('2028-01-10');
+    }
+    // K.S.A. 25-1906(a): elected in November 2026, a State Board member takes office on
+    // January 11, 2027 (January 1 is a Friday).
+    const state = mergedEntry('state-board-of-education-district-1').term_start;
+    expect(state?.citation).toBe('K.S.A. 25-1906(a)');
+    expect(state === null ? null : termStartDate(state.value, 2026)).toBe('2027-01-11');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // K.S.A. 72-1137: members "may receive compensation from the school district", with no
+    // amount and no cap, so the board entry is { local: true } and the office has no pay figure.
+    expect(mergedEntry('board-of-education').pay).toEqual({ local: true });
+    // K.S.A. 71-201(a) pays trustees their expenses only and names no compensation: not known yet.
+    for (const key of COLLEGE_KEYS) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([null, null]);
+    }
+    for (const office of [
+      officeIn(merged, KCK_BOARD),
+      officeIn(merged, BUTLER_BOARD),
+      officeIn(cowley, COWLEY_BOARD),
+    ]) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        office.title,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('Cowley College elects seven of its eight trustees in its district', () => {
+    // Its handbook: seven members from the home district and one from Sumner County (K.S.A.
+    // 71-1403(b)(3), 71-1422). The seven are elected like every college board, four and three at
+    // alternate odd-year elections (K.S.A. 71-1306(c)).
+    const offices = officesOf(cowley, COWLEY).filter(
+      (o) => o.office_type_id === 'community-college-board',
+    );
+    expect(offices.map((o) => [o.title, o.seats, o.body_size, o.term_years, o.partisan])).toEqual([
+      [COWLEY_BOARD, 7, 8, 4, false],
+    ]);
+    expect(
+      electionsOf(cowley, officeIn(cowley, COWLEY_BOARD).slug).map(
+        (e) => [e.election_date, e.kind, e.party] as const,
+      ),
+    ).toEqual(LOCAL_ELECTIONS);
+    // The Sumner County member waits for a filing track with the Sumner County election officer
+    // (K.S.A. 71-1422(c)): no school or college office is written on the county yet.
+    expect(
+      officesOf(cowley, SUMNER).filter((o) =>
+        ['community-college-board', 'school-board'].includes(o.office_type_id),
+      ),
+    ).toEqual([]);
+  });
+
+  it('no school superintendent or university regent is elected', () => {
+    // District superintendents are appointed (K.S.A. 72-1134(a)), the state superintendent was
+    // abolished (K.S.A. 72-247) and the Board of Regents is appointed (Kan. Const. art. 6, § 3(b)).
+    for (const types of [merged, cowley].map(
+      (r) => new Set(r.expand.offices.map((o) => o.office_type_id)),
+    )) {
+      expect(types.has('school-superintendent')).toBe(false);
+      expect(types.has('university-regent')).toBe(false);
+    }
   });
 });
