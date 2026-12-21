@@ -12,19 +12,21 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import { nhHolidays } from '@citizenrun/rules/states/nh/holidays';
 import { nhStatewidePart } from '@citizenrun/rules/states/nh/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -200,7 +202,7 @@ describe('NH statewide family', () => {
   });
 
   it('legislative offices take their chamber eligibility', () => {
-    // RSA 655:29, III and IV.
+    // RSA 655:29, III and IV; RSA 655:7 and 655:8.
     expect(
       chamberEligibility(run.template, 'state-senate', `${STATE}|state-senate`)?.map((e) => [
         e.kind,
@@ -212,6 +214,9 @@ describe('NH statewide family', () => {
         'residency',
         'domiciled in New Hampshire for at least 7 years immediately before the election, and domiciled in the senatorial district',
       ],
+      ['residency', 'remains an inhabitant of the senatorial district while in office'],
+      ['outside_employment_ban', 'not a federal employee'],
+      ['other', 'not a convicted felon who has not yet received a final discharge from sentencing'],
     ]);
     expect(
       chamberEligibility(run.template, 'state-house', `${STATE}|state-house`)?.map((e) => [
@@ -224,6 +229,9 @@ describe('NH statewide family', () => {
         'residency',
         'domiciled in New Hampshire for at least 2 years immediately before the election, and domiciled in the district',
       ],
+      ['residency', 'remains an inhabitant of the town, ward, place or district while in office'],
+      ['outside_employment_ban', 'not a federal employee'],
+      ['other', 'not a convicted felon who has not yet received a final discharge from sentencing'],
     ]);
   });
 
@@ -337,5 +345,210 @@ describe('NH statewide family', () => {
       expect(text, name).not.toContain('2028-01-26');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+describe('New Hampshire statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nh');
+  const RSA = (path: string) => `https://gc.nh.gov/rsa/html/${path}.htm`;
+  const RSA_655 = RSA('LXIII/655/655-mrg');
+  const RSA_14 = RSA('I/14/14-mrg');
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: nhRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  /** The expansion's rows of the one office the entry gives, sorted by power id. */
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor receives every enrolled bill "for his approval" (RSA 14:9); nominates the
+    // circuit judges under pt. 2, art. 46 (RSA 490-F:7, III); appoints the public utilities
+    // commissioners (RSA 363:3), the insurance commissioner (RSA 400-A:3) and the labor
+    // commissioner (RSA 273:1) with the council's consent; appoints with the council the State
+    // Board of Education (RSA 21-N:10, III) and the retirement system's nonmember trustees (RSA
+    // 100-A:14, I); and approves, with the council, the treasurer's investments (RSA 6:8, I).
+    expect(powerRows('governor').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['bail-and-sentencing', 1, RSA('LI/490-F/490-F-mrg')],
+      ['insurance-rate-review', 1, RSA('XXXVII/400-A/400-A-3')],
+      ['labor-law-enforcement', 1, RSA('XXIII/273/273-1')],
+      ['pension-investment', 1, RSA('VI/100-A/100-A-14')],
+      ['public-fund-investment', 2, RSA('I/6/6-mrg')],
+      ['state-education-policy', 1, RSA('I/21-N/21-N-10')],
+      ['state-legislation', 2, RSA_14],
+      ['utility-rates', 1, RSA('XXXIV/363/363-mrg')],
+    ]);
+    expect(powerRows('governor').find((r) => r[0] === 'utility-rates')?.[3]).toBe(
+      'In each odd numbered year, the governor, with the advice and consent of the council following a public hearing before the council, shall appoint one commissioner to take office on July 1 of that year.',
+    );
+    // Every row of the office carries its entry's quote and page.
+    expect(powerRows('governor')).toEqual(asRows(mergedEntry('governor').powers));
+    for (const power of mergedEntry('governor').powers) {
+      expect(power.quote.length, power.power).toBeGreaterThan(0);
+    }
+    // The General Court passes every bill (RSA 14:8) and, at its organizational convening, elects
+    // the secretary of state, the chief election officer (RSA 652:23, I), and the state treasurer,
+    // who invests the state's funds (RSA 6:8, I) (RSA 14:2-b).
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamber(type).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        type,
+      ).toEqual([
+        ['state-legislation', 2, RSA_14, 'RSA 14:8'],
+        ['state-health-law', 2, RSA_14, 'RSA 14:8'],
+        ['election-administration', 1, RSA_14, 'RSA 14:2-b'],
+        ['public-fund-investment', 1, RSA_14, 'RSA 14:2-b'],
+      ]);
+    }
+    // The Governor's quotes are never the General Court's.
+    const governorQuotes = new Set(mergedEntry('governor').powers.map((p) => p.quote));
+    for (const type of ['state-senate', 'state-house'] as const) {
+      for (const power of chamber(type).powers) {
+        expect(governorQuotes.has(power.quote), `${type} ${power.power}`).toBe(false);
+      }
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Governor's one default is carried, now with its quote.
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    const legislation = powerRows('governor').find((r) => r[0] === 'state-legislation');
+    expect(legislation?.[1]).toBe(2);
+    expect(legislation?.[3]).toContain(
+      'it shall be presented by the secretary of state to the governor for his approval',
+    );
+    // The chambers' two defaults are carried at their relevance, each quoted.
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const carried = new Map(chamber(type).powers.map((p) => [p.power, p.relevance]));
+      const own = [...(defaults.get(type) ?? [])];
+      expect(own.length, type).toBeGreaterThan(0);
+      for (const [power, relevance] of own) {
+        expect(carried.get(power), `${type} ${power}`).toBe(relevance);
+      }
+    }
+    // No other statewide entry of this family exists: the Executive Council's entries are held.
+    expect(fragment.template.statewide.map((e) => e.key)).toEqual(['governor']);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // RSA 655:7 and 655:8 restate pt. 2, arts. 29 and 14; RSA 655:29, III and IV give the
+    // candidate's affidavit. A House floterial district would take the House entry's list; the
+    // floterial districts are held.
+    const shape = (type: 'state-senate' | 'state-house') =>
+      chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    expect(shape('state-senate')).toEqual([
+      ['min_age', '30', RSA_655],
+      [
+        'residency',
+        'domiciled in New Hampshire for at least 7 years immediately before the election, and domiciled in the senatorial district',
+        RSA_655,
+      ],
+      ['residency', 'remains an inhabitant of the senatorial district while in office', RSA_655],
+      ['outside_employment_ban', 'not a federal employee', RSA_655],
+      [
+        'other',
+        'not a convicted felon who has not yet received a final discharge from sentencing',
+        RSA_655,
+      ],
+    ]);
+    expect(shape('state-house')).toEqual([
+      ['min_age', '18', RSA_655],
+      [
+        'residency',
+        'domiciled in New Hampshire for at least 2 years immediately before the election, and domiciled in the district',
+        RSA_655,
+      ],
+      [
+        'residency',
+        'remains an inhabitant of the town, ward, place or district while in office',
+        RSA_655,
+      ],
+      ['outside_employment_ban', 'not a federal employee', RSA_655],
+      [
+        'other',
+        'not a convicted felon who has not yet received a final discharge from sentencing',
+        RSA_655,
+      ],
+    ]);
+    expect(chamber('state-senate').eligibility.map((e) => e.citation)).toEqual([
+      'RSA 655:29, III',
+      'RSA 655:29, III',
+      'RSA 655:7 (N.H. Const. pt. 2, art. 29)',
+      'RSA 655:29, III',
+    ]);
+    expect(chamber('state-house').eligibility.map((e) => e.citation)).toEqual([
+      'RSA 655:29, IV',
+      'RSA 655:29, IV',
+      'RSA 655:8 (N.H. Const. pt. 2, art. 14)',
+      'RSA 655:29, IV',
+    ]);
+    expect(chamber('state-house').eligibility[2]?.quote).toContain(
+      'shall cease to represent such town, ward, place, or district immediately on his or her ceasing to be qualified as aforesaid.',
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // RSA 653:10: "State officers-elect shall assume office on the date set by the New Hampshire
+    // Constitution." The Constitution's page refuses automated reads, so neither the chambers nor
+    // the Governor carry a term start; none is taken from RSA 14:2-b's organizational convening.
+    expect([
+      chamber('state-senate').term_start,
+      chamber('state-house').term_start,
+      mergedEntry('governor').term_start,
+    ]).toEqual([null, null, null]);
   });
 });
