@@ -77,6 +77,8 @@ const POLLED_MS = 7_000;
 const PROCESSED_MS = 30_000;
 /** The width of the list pane beside a thread on a wide window. */
 const LIST_PANE_WIDTH = 360;
+/** The whole journey: two members, five steps, a 30-second photo wait and a polled thread. */
+const JOURNEY_TIMEOUT_MS = 180_000;
 
 const START_PATH = operationPath('startConversation');
 const SEND_PATH = new RegExp(
@@ -125,6 +127,7 @@ async function threadReady(page: Page): Promise<void> {
 test('messages arrive live, requests wait, and polling covers a closed socket', async ({
   browser,
 }, testInfo) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
   const phone = testInfo.project.name.startsWith('phone');
   const a = await memberFor(browser, A_HANDLE);
   const b = await memberFor(browser, B_HANDLE);
