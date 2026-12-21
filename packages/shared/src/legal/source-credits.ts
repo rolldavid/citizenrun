@@ -84,6 +84,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Louisiana Secretary of State', url: 'https://voterportal.sos.la.gov/' },
   { name: 'Virginia Department of Elections', url: 'https://historical.elections.virginia.gov/' },
   { name: 'Arkansas Secretary of State', url: 'https://arkansas.tally-enr.com/' },
+  { name: 'Idaho county election clerks, Secretary of State and Office of Information Technology Services', url: 'https://the-idaho-map-open-data-idaho.hub.arcgis.com/' },
   { name: 'Idaho Secretary of State', url: 'https://voteidaho.gov/' },
   { name: 'North Dakota Secretary of State', url: 'https://results.sos.nd.gov/' },
   { name: 'North Dakota Secretary of State', url: 'https://resultsnd.sos.nd.gov/' },

@@ -90,6 +90,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
+- Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
 - Idaho Secretary of State: https://voteidaho.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/

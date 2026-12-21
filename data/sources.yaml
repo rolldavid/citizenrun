@@ -5256,6 +5256,26 @@
   reason: blocked
   notes: 'On 2026-12-14 results.arizona.vote, the Secretary of State''s results site, answered robots.txt and its home page with a Cloudflare challenge ("Just a moment...", 403), so nothing more was requested; azsos.gov, where the official canvass of each general election is published, answered the fetcher with a challenge on 2026-12-06 (az-registration-stats). The 2022 general official canvass waits for a hand download from https://azsos.gov/elections/results-data (OI-local-fetches); until then Arizona''s 2022 results come from MEDSL alone. Not read, so not marked a results host: azsos.gov also serves the az-sos candidate list.'
 
+- id: id-sos-precinct-register
+  kind: dataset
+  name: Idaho Voting Precincts Boundaries
+  publisher: Idaho Secretary of State and Idaho Office of Information Technology Services
+  url: https://the-idaho-map-open-data-idaho.hub.arcgis.com/datasets/0b4fbe4f3104487da8bc5087f9321705_0/explore
+  terms_url: https://www.arcgis.com/home/item.html?id=0b4fbe4f3104487da8bc5087f9321705
+  terms_read_on: 2026-12-21
+  basis: 'Public state view. The publisher asks users to verify the information against primary sources. Require the same county and local identifier in the official primary return, Census inventory and active state register. No inference about unchanged boundaries.'
+  licence_spdx: null
+  attribution: Idaho county election clerks, Secretary of State and Office of Information Technology Services
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  fetch_class: adapter
+  fields: [STATE_PR_ID, CNTY_PR_ID, COUNTY, PCNCT_NME, ACTIVE, DATE_ACT, DATE_INACT]
+  notes: 'Reviewed on December 21, 2026. Layer 0 as updated September 2. Only active identifiers in Ada, Bingham and Bonneville, cross-checked against county returns and the dated map inventory. No geometry. Source fields defined at https://gis.idaho.gov/wp-content/uploads/DataStandards/S4236_Voter-Precinct-Boundaries-Standard.pdf.'
+  cadence: yearly
+  schedule:
+    by_hand: 'Recheck the state view and effective dates before January 15, 2027 or upon any precinct change. No scheduled fetch.'
+
 - id: id-results
   kind: dataset
   name: Idaho official election results and canvass files
