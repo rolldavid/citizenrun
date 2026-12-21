@@ -8,6 +8,7 @@
 // guide published (the section's text before its 2025 amendment was not read), and the window from
 // 2025 is the one § 3-5-7(c) states. No source read states the day the 2020 primary was held, so
 // 2020 gives only the general.
+import { writeInRecipient, writeInPlan, WV_REVIEWED } from './write-in.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -363,13 +364,19 @@ function independent(office: OfficeRef, year: number, holidays: StateHolidays): 
   };
 }
 
-function writeIn(general: IsoDate): TrackOut {
+const CONGRESSIONAL = ['us-house', 'us-senate'];
+const STATE_AND_FEDERAL = [...WV_STATEWIDE_RUN_PLAN_TYPES, ...CONGRESSIONAL];
+
+function writeIn(office: OfficeRef, general: IsoDate): TrackOut {
   const year = yearOf(general);
   return {
     ...track('write_in', {
       value: addDays(general, -WRITE_IN_DAYS_BEFORE),
       citation: WRITE_IN_DUE,
     }),
+    whereToFile: STATE_AND_FEDERAL.includes(office.officeTypeId)
+      ? writeInRecipient(general, 'Secretary of State', FILE_WITH_SOS)
+      : null,
     fee: year >= 2026 ? { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE } : null,
   };
 }
@@ -397,7 +404,7 @@ function filingTracks(
     return primary === null ? [] : [primary];
   }
   if (c.kind === 'general') {
-    return [independent(office, year, holidays), writeIn(c.date)];
+    return [independent(office, year, holidays), writeIn(office, c.date)];
   }
   return [];
 }
@@ -456,6 +463,31 @@ function runPlan(
   kind: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (kind === 'write_in' && STATE_AND_FEDERAL.includes(officeTypeId)) return writeInPlan(on);
+  if (
+    CONGRESSIONAL.includes(officeTypeId) &&
+    on >= WV_REVIEWED &&
+    (kind === 'party_primary' || kind === 'independent')
+  ) {
+    const base = plan(kind);
+    const recipient = kind === 'party_primary' ? FILE_WITH_SOS : NOMINATION_WITH_SOS;
+    return {
+      ...base,
+      validFrom: WV_REVIEWED,
+      steps: base.steps.map((s) =>
+        s.id !== 'file_paperwork'
+          ? s
+          : {
+              ...s,
+              note: {
+                quote: recipient.quote,
+                ruleCitation: recipient.citation,
+                sourceUrl: recipient.sourceUrl,
+              },
+            },
+      ),
+    };
+  }
   if (
     !(WV_STATEWIDE_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     (kind !== 'party_primary' && kind !== 'independent') ||
@@ -470,7 +502,7 @@ export const wvStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [WV_STATE_OFFICERS, WV_GENERAL, WV_SENATE],
   trackSets: [WV_PARTISAN],
-  runPlanOfficeTypes: [...WV_STATEWIDE_RUN_PLAN_TYPES],
+  runPlanOfficeTypes: STATE_AND_FEDERAL,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }, holidays) => filingTracks(office, c, holidays),
   // The canvass of § 3-6-9 ends when the board finishes, so no date is computable (D-322).

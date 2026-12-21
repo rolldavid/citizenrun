@@ -177,6 +177,12 @@ describe('WV statewide part', () => {
         ['independent', '2028-08-01'],
         ['write_in', '2028-09-19'],
       ]);
+      const writeIn = general.find((t) => t.track === 'write_in');
+      expect(writeIn?.whereToFile?.value).toBe('Secretary of State');
+      expect(writeIn?.whereToFile?.citation.citation).toContain('3-5-7(b)(1)');
+      expect(writeIn?.whereToFile?.citation.citation).toContain('3-6-4a(b)');
+      expect(writeIn?.closesTime).toBeNull();
+      expect(writeIn?.opensOn).toBeNull();
       expect(dates(HOUSE, 2027)).toEqual([]);
       expect(() => rules.contests({ office: HOUSE, year: 2019 })).toThrow(RangeError);
     });
@@ -314,7 +320,21 @@ describe('WV statewide part', () => {
 
   it('run plans pass the shared check', () => {
     for (const type of wvStatewidePart.runPlanOfficeTypes) {
+      const federal = type === 'us-house' || type === 'us-senate';
       for (const track of ['party_primary', 'independent'] as const) {
+        if (federal) {
+          expect(rules.runPlan(type, track, '2026-03-01')).toBeNull();
+          const current = rules.runPlan(type, track, '2026-12-20');
+          if (!current) throw Error('Missing federal filing');
+          assertRunPlanTemplate(current, 'WV');
+          expect(current.steps.find((s) => s.id === 'file_paperwork')?.note?.quote).toContain(
+            'Secretary of State',
+          );
+          expect(
+            current.steps.find((s) => s.id === 'file_paperwork')?.note?.ruleCitation,
+          ).toContain(track === 'party_primary' ? '3-5-7(b)(1)' : '3-5-24(b)(1)');
+          continue;
+        }
         const plan = rules.runPlan(type, track, '2026-03-01');
         expect(plan, `${type} ${track}`).not.toBeNull();
         if (plan !== null) {

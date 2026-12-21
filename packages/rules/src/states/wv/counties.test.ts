@@ -256,6 +256,30 @@ describe('West Virginia counties family rules', () => {
     expect(track.whereToFile?.value).toBe('the clerk of the county commission');
   });
 
+  it('uses the county clerk for write-in receipt without a primary postmark or clock', () => {
+    const general = { date: '2028-11-07', kind: 'general', party: null } as const;
+    const t = trackOf(SHERIFF, general, 'write_in');
+    expect(t.whereToFile?.value).toBe('the clerk of the county commission');
+    expect(t.whereToFile?.citation.citation).toContain('3-5-7(b)(2)');
+    expect(t.whereToFile?.citation.citation).toContain('3-6-4a(b)');
+    expect(t.closesOn.value).toBe('2028-09-19');
+    expect(t.closesOn.citation.citation).toContain('3-6-4a(c)(1)');
+    expect(t.opensOn).toBeNull();
+    expect(t.closesTime).toBeNull();
+    expect(trackOf(SHERIFF, { ...general, date: '2024-11-05' }, 'write_in').whereToFile).toBeNull();
+    for (const type of WV_COUNTY_RUN_PLAN_TYPES) {
+      const current = rules.runPlan(type, 'write_in', '2026-12-20');
+      if (!current) throw Error('Missing county write-in');
+      assertRunPlanTemplate(current, 'WV');
+      const note = (id: string) => current.steps.find((s) => s.id === id)?.note;
+      expect(note('check_eligibility')?.quote).toContain('political party nomination');
+      expect(note('prepare_declaration')?.quote).toContain('sworn statement');
+      expect(note('file_paperwork')?.quote).toContain('received');
+      expect(note('file_paperwork')?.ruleCitation).toContain('late vacancy');
+      expect(note('confirm_on_ballot')?.quote).toContain('certified');
+    }
+  });
+
   it('the filing fee is a share of salary', () => {
     const primary: ContestRef = { date: '2026-05-12', kind: 'primary', party: 'democratic' };
     const commission = trackOf(COMMISSION, primary, 'party_primary');
