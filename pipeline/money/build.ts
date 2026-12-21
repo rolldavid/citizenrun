@@ -98,7 +98,10 @@ import {
   loadLegislators,
   writeStageRows,
 } from './inputs.ts';
-import { federalCycles, filedCandidatesOf } from './links.ts';
+import { federalCycles, filedCandidatesOf, readBulkRows } from './links.ts';
+import { CnRowSchema } from './types.ts';
+import { loadPublishedPeopleKeys } from '../records/inputs.ts';
+import { windowLinks } from './window-links.ts';
 import { cycleOfDate } from './period.ts';
 import { REPORT_NAMES, REPORT_SCHEMAS, buildReports, reportFileName } from './reports.ts';
 import type { HeldSpenderQueueItem, ReportName } from './reports.ts';
@@ -1817,11 +1820,48 @@ async function rawRunReport(ctx: RunContext): Promise<z.infer<typeof RawRunRepor
 
 async function fullBuild(
   ctx: RunContext,
-  shared: Shared,
+  snapshot: Shared,
   topicFiles: TopicStepInput['files'],
   houseLdaFormat: HouseLdaFormat | null,
 ): Promise<Outputs> {
-  const { files, cycles, currentCycle, bulk, linkOut, idx, now } = shared;
+  const { files, cycles, currentCycle, bulk, now } = snapshot;
+  const legislators = await loadLegislators(ctx);
+  if (
+    !legislators.length &&
+    snapshot.linkOut.links.some((l) => l.method === 'congress_legislators')
+  ) {
+    throw new MissingInput(
+      'congress-legislators',
+      'no complete current membership for federal links',
+    );
+  }
+  const holders = federalHolders(snapshot.holders, snapshot.offices);
+  const eligible = await windowLinks(
+    {
+      cycles,
+      currentCycle,
+      legislators,
+      officeholders: holders,
+      filedCandidates: snapshot.filed,
+      elections: snapshot.elections,
+      ccl: bulk.ccl,
+      links: snapshot.linkOut.links,
+      checked: snapshot.linkOut.checked,
+      unregistered: snapshot.linkOut.unregistered,
+    },
+    async () => {
+      const candidates = await readBulkRows(ctx, 'fec-cn', currentCycle, CnRowSchema);
+      if (candidates === null)
+        throw new MissingInput('s07-money-bulk', 'current candidate master unavailable');
+      const published = await loadPublishedPeopleKeys(ctx);
+      if (published === null)
+        throw new MissingInput('full', 'cannot verify historical member keys');
+      return { people: published.keys, candidates };
+    },
+  );
+  const linkOut = { ...snapshot.linkOut, links: eligible.links };
+  const idx = eligible.heldLinks === 0 ? snapshot.idx : indexLinks(linkOut.links);
+  const shared = { ...snapshot, linkOut, idx };
   const raw = await loadRawOutputs(ctx, cycles);
   await withRawHeaders(ctx, shared, raw);
   const conduitOut = await loadConduitOutputs(ctx, cycles);
@@ -2052,10 +2092,9 @@ async function fullBuild(
   };
 
   // People.
-  const legislators = await loadLegislators(ctx);
   const certified = await loadCertifiedSenateResults(ctx, shared.offices);
-  const holders = federalHolders(shared.holders, shared.offices);
   const windows = windowsOf(shared, {
+    statutoryCandidates: eligible.statutoryCandidates,
     legislators,
     holders,
     certified: new Set(certified.filter((r) => r.kind === 'general').map((r) => r.office_key)),
@@ -2166,6 +2205,7 @@ async function fullBuild(
       win_benchmark_winner_unknown: benchmarks.report.counts.winner_unknown,
       win_benchmark_money_missing: benchmarks.report.counts.money_missing,
       finance_links: linkOut.links.length,
+      statutory_candidate_windows: eligible.statutoryCandidates.size,
       filing_facts: finalFacts.facts.length,
       unreconciled_filers: unreconciled,
       race_pending: windows.racePending.length,
@@ -2176,6 +2216,8 @@ async function fullBuild(
     },
     dropped: {
       ...dropped,
+      links_without_window: eligible.heldLinks,
+      person_cycles_without_window: eligible.heldCycles,
       ...Object.fromEntries(
         Object.entries(spending.dropped).map(([k, v]) => [`spending_${snake(k)}`, v]),
       ),
@@ -2227,6 +2269,7 @@ function snake(text: string): string {
 function windowsOf(
   shared: Shared,
   extra: {
+    statutoryCandidates: ReadonlySet<string>;
     legislators: Awaited<ReturnType<typeof loadLegislators>>;
     holders: ReturnType<typeof federalHolders>;
     certified: ReadonlySet<string>;
@@ -2237,6 +2280,7 @@ function windowsOf(
     cycles: shared.cycles,
     currentCycle: shared.currentCycle,
     today: shared.now.slice(0, 10),
+    statutoryCandidates: extra.statutoryCandidates,
     legislators: extra.legislators,
     officeholders: extra.holders,
     filedCandidates: shared.filed,
