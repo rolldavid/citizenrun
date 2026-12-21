@@ -94,6 +94,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Library of Congress', url: 'https://api.congress.gov/' },
   { name: 'Wikimedia Foundation', url: 'https://en.wikipedia.org/' },
   { name: 'Wikimedia Foundation', url: 'https://commons.wikimedia.org/' },
+  { name: 'Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)', url: 'https://data.capitol.texas.gov/' },
   { name: 'Washington Secretary of State, 2026 general election precincts', url: 'https://www.sos.wa.gov/' },
   { name: 'Colorado Department of Local Affairs', url: 'https://storage.googleapis.com/' },
   { name: 'Arkansas GIS Office', url: 'https://gis.arkansas.gov/' },

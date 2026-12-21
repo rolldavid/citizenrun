@@ -14,6 +14,7 @@ import type {
 import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts';
 import { manhattanQuota } from './nyc-precincts.ts';
 import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
+import { texasPrecinct, TX_26P, completeTexas, texasCounties } from '../../sources/tx-precincts.ts';
 import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
 import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
 import { oregonQuota } from './or-precincts.ts';
@@ -177,6 +178,15 @@ export async function partyCommittees(input: {
     committee.unit === 'precinct' &&
     selection === 'primary_ballot';
   if (
+    state === 'TX' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(TX_26P.prefix)) &&
+    (!precinctState ||
+      !completeTexas(vtd.districts) ||
+      vtd.allActualCounties.size !== texasCounties.size ||
+      [...texasCounties].some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified Texas primary precinct map');
+  if (
     state === 'WA' &&
     vtd?.districts.some((d) => d.source_key.startsWith(WA_MAP.prefix)) &&
     (!precinctState ||
@@ -310,8 +320,10 @@ export async function partyCommittees(input: {
           meta: selectionMeta,
         });
         for (const precinct of targets) {
+          const texasCode = texasPrecinct(precinct.ownDistrictKey)?.code;
           const localCode = oregonPrecinct(precinct.ownDistrictKey)?.code;
-          const name20 = localCode ?? vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
+          const name20 =
+            texasCode ?? localCode ?? vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
           const quota = cityEd(precinct.ownDistrictKey)
             ? manhattanQuota(entry, precinct, input.ctx.today)
             : localCode

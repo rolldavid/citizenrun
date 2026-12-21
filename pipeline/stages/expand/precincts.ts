@@ -4,6 +4,7 @@
 import type { BDistrict, FieldMetaRow } from '@citizenrun/shared';
 import { washingtonPrecinct, washingtonLabel } from '../../sources/wa-precincts.ts';
 import { cityEd } from '../../sources/nyc-precincts.ts';
+import { texasPrecinct } from '../../sources/tx-precincts.ts';
 import { oregonPrecinct } from '../../sources/or-precincts.ts';
 import type { EntryTarget } from './offices.ts';
 
@@ -25,6 +26,8 @@ export function vtdCounty(districtKey: string): string | null {
   if (city) return city.county;
   const washington = washingtonPrecinct(districtKey);
   if (washington) return washington.county;
+  const texas = texasPrecinct(districtKey);
+  if (texas) return texas.county;
   const oregon = oregonPrecinct(districtKey);
   if (oregon) return oregon.map.county;
   if (!districtKey.startsWith(VTD_PREFIX)) {

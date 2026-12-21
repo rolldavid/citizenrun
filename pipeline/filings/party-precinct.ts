@@ -1,5 +1,6 @@
 // A filing or a return names a precinct within one county and party. A voted-on
 // district name is not a GEOID suffix. Do not infer that its map is unchanged.
+import { TX_26P, texasKey, texasPrecinct, texasTitle } from '../sources/tx-precincts.ts';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { normaliseOfficeText as fold } from './filing-key.ts';
 import type { ContestElection, ContestOffice, ParseContext } from './types.ts';
@@ -59,6 +60,10 @@ function indexOf(parse: ParseContext) {
     ),
     units: unique(parse.jurisdictions, (u) => u.key),
     districts: unique(parse.districts, (d) => d.key),
+    texasLabels: unique(
+      parse.districts.filter((d) => d.key.startsWith(TX_26P.prefix)),
+      (d) => d.key.slice(0, TX_26P.prefix.length + 5) + '|' + d.name,
+    ),
     labelled: unique(
       vtd,
       (d) =>
@@ -103,16 +108,18 @@ export function precinctContest(
   const offices = index.byUnit.get(unit) ?? [];
   const legacy = 'county_approx:' + unit;
   if (offices.length === 1 && offices[0]?.districtKey === legacy) return undefined;
+  const texas = state === 'TX' && offices.some((o) => o.districtKey.startsWith(TX_26P.prefix));
   const prefix = 'tiger:vtd:' + fips;
   if (
     !precinct ||
     !label(precinct, state) ||
     label(precinct, state) === '0' ||
     !offices.length ||
-    offices.some(
-      (o) =>
-        !o.districtKey.startsWith(prefix) ||
-        !/^[0-9A-Za-z./-]{6}$/u.test(o.districtKey.slice(prefix.length)),
+    offices.some((o) =>
+      texas
+        ? texasPrecinct(o.districtKey)?.county !== fips
+        : !o.districtKey.startsWith(prefix) ||
+          !/^[0-9A-Za-z./-]{6}$/u.test(o.districtKey.slice(prefix.length)),
     ) ||
     (kind !== 'primary' && !(state === 'TX' && kind === 'primary_runoff'))
   )
@@ -120,7 +127,20 @@ export function precinctContest(
   const authority = index.units.get(unit);
   const name = u.name + ' ' + party.charAt(0).toUpperCase() + party.slice(1) + ' Party';
   if (authority?.kind !== 'party' || authority.name !== name) return null;
-  const district = index.labelled.get(prefix + '|' + label(precinct, state));
+  let district;
+  if (texas) {
+    if (!/^\d{1,4}$/u.test(precinct) || date !== (kind === 'primary' ? '2026-03-03' : '2026-05-26'))
+      return null;
+    const code = precinct.padStart(4, '0'),
+      key = texasKey(fips, code);
+    if (!key) return null;
+    district = index.districts.get(key);
+    if (
+      district?.name !== texasTitle(code) ||
+      index.texasLabels.get(TX_26P.prefix + fips + '|' + district.name) !== district
+    )
+      return null;
+  } else district = index.labelled.get(prefix + '|' + label(precinct, state));
   if (
     !district ||
     district.jurisdictionKey !== 'state:' + state ||
@@ -137,7 +157,9 @@ export function precinctContest(
   const title =
     name +
     (state === 'ID' ? ' Precinct Committeeman, ' : ' Precinct Chair, ') +
-    district.name.replace(/ \(2020 map\)$/u, '');
+    (texas
+      ? 'Precinct ' + precinct.padStart(4, '0')
+      : district.name.replace(/ \(2020 map\)$/u, ''));
   if (
     matches.length !== 1 ||
     !office?.slug ||

@@ -21,7 +21,7 @@ import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { UT_BUDGET, UT_JUDGES, utahCourtCheck } from '../../pay/utah-salary.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
-import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
+import { CO_PREVIOUS_COUNTIES, maximumInForce, payInForce } from '../../pay/appropriations.ts';
 import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
 import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/service-schedule.ts';
 import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
@@ -880,11 +880,7 @@ export function officePay(input: OfficePayInput): OfficePay {
   // The maximum (D-942 O-C): statute only, never pay.
   const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
     if (row.pay_max === null) return [];
-    if (
-      row.pay_max.source_url === WA_ADJUSTMENT &&
-      !payInForce(WA_ADJUSTMENT, now.toISOString().slice(0, 10))
-    )
-      return [];
+    if (!maximumInForce(row.pay_max.source_url, now.toISOString().slice(0, 10))) return [];
     // Like a template-specific rate, a scoped ceiling requires a checked quote.
     // An unverified ceiling must not suppress actual pay in the comparison below.
     if (

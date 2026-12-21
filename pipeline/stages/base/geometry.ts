@@ -372,6 +372,22 @@ export async function dissolvePrecincts(json: object) {
   });
 }
 
+/** The Council's 26P shapefile uses NAD83 Lambert Conformal Conic in
+ * meters. Reproject with its own .prj before precision rounding. */
+export async function readTexasPrecinctShape(zipPath: string, counties: readonly string[]) {
+  if (!counties.length || counties.some((c) => !/^48\d{3}$/u.test(c)))
+    throw Error('Invalid Texas county');
+  const numbers = counties.map((c) => Number(c.slice(2))).join(',');
+  const layer = await runMapshaper(
+    `-i in.shp encoding=utf8 -filter "[${numbers}].indexOf(CNTY)>=0" -proj wgs84 -clean rewind allow-overlaps -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    await shapefileInputs(zipPath),
+  );
+  return featuresFromGeoJson(layer, {
+    layer: 'Texas primary precincts',
+    fields: { id: 'PCTKEY', name: 'PREC' },
+  });
+}
+
 /** The statewide precinct archive has multiple polygon records for a single
  * Whatcom precinct. Use the state's unique code across county lines. The
  * source and the post-dissolve identifier/name set are pinned by the reader. */
