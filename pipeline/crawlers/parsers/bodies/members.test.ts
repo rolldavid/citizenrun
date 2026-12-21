@@ -1320,4 +1320,66 @@ describe('expanded elected roles, seats, nicknames, credentials, and layouts', (
       expect(page(bad).members, bad).toEqual([]);
     }
   });
+
+  it('grounds table-row h-cards and tables with aria-hidden cells, and ignores tables outside the main content root', () => {
+    const page = (html: string) =>
+      readBodyPage({
+        url: 'https://www.fixture.example.gov/council',
+        html,
+        role: 'members',
+        today: TODAY,
+      });
+
+    // <tr class="vcard"> must build pipe-delimited quotes matching extractHtmlText.
+    const trVcardHtml = `<main><table><tbody>
+      <tr class="vcard"><td class="fn">Avery Quill</td><td class="title">Mayor</td></tr>
+      <tr class="vcard"><td class="fn">Blake Marrow</td><td class="title">Trustee</td></tr>
+    </tbody></table></main>`;
+    const trVcard = page(trVcardHtml);
+    expect(trVcard.family).toBe('hcard');
+    expect(summary(trVcard).map((m) => [m.name, m.role])).toEqual([
+      ['Avery Quill', 'mayor'],
+      ['Blake Marrow', 'member'],
+    ]);
+    expect(trVcard.counts['member_ungrounded']).toBeUndefined();
+    expectQuotesClean(trVcard, trVcardHtml);
+
+    // Table with an aria-hidden icon column between Name and Title stays grounded.
+    const hiddenColHtml = `<main><table>
+      <thead><tr><th>Name</th><th aria-hidden="true">Icon</th><th>Title</th></tr></thead>
+      <tbody>
+        <tr><td>Avery Quill</td><td aria-hidden="true">*</td><td>Mayor</td></tr>
+        <tr><td>Blake Marrow</td><td aria-hidden="true">*</td><td>Trustee</td></tr>
+      </tbody>
+    </table></main>`;
+    const hiddenCol = page(hiddenColHtml);
+    expect(hiddenCol.family).toBe('table');
+    expect(summary(hiddenCol).map((m) => [m.name, m.role])).toEqual([
+      ['Avery Quill', 'mayor'],
+      ['Blake Marrow', 'member'],
+    ]);
+    expect(hiddenCol.counts['member_ungrounded']).toBeUndefined();
+    expectQuotesClean(hiddenCol, hiddenColHtml);
+
+    // Sidebar/footer tables outside <main> or [role=main] do not produce member_ungrounded counts.
+    const sidebarHtml = `<body>
+      <div role="main">
+        <table>
+          <tr><th>Name</th><th>Title</th></tr>
+          <tr><td>Avery Quill</td><td>Mayor</td></tr>
+        </table>
+      </div>
+      <aside>
+        <table>
+          <tr><th>Name</th><th>Title</th></tr>
+          <tr><td>Casey Sidebar</td><td>Trustee</td></tr>
+        </table>
+      </aside>
+    </body>`;
+    const sidebar = page(sidebarHtml);
+    expect(sidebar.family).toBe('table');
+    expect(sidebar.members.map((m) => m.name.full)).toEqual(['Avery Quill']);
+    expect(sidebar.counts['member_ungrounded']).toBeUndefined();
+    expectQuotesClean(sidebar, sidebarHtml);
+  });
 });

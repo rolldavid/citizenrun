@@ -1,10 +1,59 @@
 // Automated gap-closure priority diagnostics (ENG-09).
 // Strict D-116 privacy compliance: emits only state codes, field names, office_type_id tokens,
-// action classifications, and aggregate counts — never person names, office slugs, or URLs.
+// diagnostic reason tokens, action classifications, and aggregate counts — never person names,
+// office slugs, unit keys, or URLs.
+import type { ResultRoute } from './contest-feedback.ts';
 import type { Dispatch } from './dispatch.ts';
 import type { Plan } from './engine.ts';
 
 export type GapClosureAction = 'run-or-fix-reader' | 'build-reader' | 'mixed';
+
+export type ParserFailureCategory = 'parser-fix' | 'office-matching' | 'unit-matching';
+
+export type ParserFailureBottleneck = {
+  readonly reason: string;
+  readonly category: ParserFailureCategory;
+  readonly count: number;
+  readonly states: number;
+  readonly topState: string;
+  readonly topStateCount: number;
+};
+
+export type ParserFailureByCategory = {
+  readonly category: ParserFailureCategory;
+  readonly count: number;
+  readonly reasons: number;
+  readonly states: number;
+  readonly topReason: string;
+};
+
+export type ParserFailureSummary = {
+  readonly totalCount: number;
+  readonly byCategory: readonly ParserFailureByCategory[];
+  readonly topReasons: readonly ParserFailureBottleneck[];
+};
+
+export type StateResultsBacklog = {
+  readonly state: string;
+  readonly sources: number;
+  readonly contests: number;
+  readonly mapped: number;
+  readonly unmapped: number;
+  readonly mappedRatio: number;
+  readonly unmappedRatio: number;
+  readonly topAction: string;
+  readonly topReason: string | null;
+};
+
+export type ResultsBacklogSummary = {
+  readonly statesWithBacklog: number;
+  readonly totalContests: number;
+  readonly totalMapped: number;
+  readonly totalUnmapped: number;
+  readonly mappedRatio: number;
+  readonly unmappedRatio: number;
+  readonly topStates: readonly StateResultsBacklog[];
+};
 
 export type GapBottleneck = {
   readonly state: string;
@@ -37,18 +86,141 @@ export type GapDiagnostics = {
   readonly readerMissing: number;
   readonly noReaderMissing: number;
   readonly topBottlenecks: readonly GapBottleneck[];
+  readonly topPublicBottlenecks: readonly GapBottleneck[];
+  readonly topPartyBottlenecks: readonly GapBottleneck[];
   readonly noReaderByField: readonly FieldNoReaderGap[];
+  readonly parserFailures: ParserFailureSummary;
+  readonly resultsBacklog: ResultsBacklogSummary;
 };
 
 export type StateGapInput = {
   readonly dispatch: Dispatch;
   readonly plan?: Pick<Plan, 'state' | 'metrics'>;
+  readonly parserDiagnostics?: Readonly<Record<string, number>>;
 };
 
 export type GapDiagnosticsOptions = {
   readonly topBottlenecks?: number;
   readonly topNoReaderFields?: number;
+  readonly topParserReasons?: number;
+  readonly topResultsStates?: number;
+  readonly resultRoutes?: readonly ResultRoute[];
 };
+
+const STATE_CODE = /^[A-Z]{2}$/u;
+const FAILURE_TOKEN = /^[a-z][a-z0-9_]{1,80}$/u;
+const COUNT_PAIR = /^([a-z][a-z0-9_]{1,80})=(\d+)$/u;
+const PARTY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+  'party-precinct-committee',
+  'party-committee',
+]);
+
+function isPartyOfficeType(type: string): boolean {
+  return PARTY_OFFICE_TYPES.has(type);
+}
+
+const UNIT_MATCHING_EXACT = new Set(['no_unit', 'unit_unmatched', 'ambiguous_unit']);
+const UNIT_MATCHING_SUFFIXES = ['_no_unit', '_unit_unmatched', '_ambiguous_unit'] as const;
+
+const PARSER_FIX_EXACT = new Set([
+  'non_member',
+  'clients_failed',
+  'main_body_unknown',
+  'roster_page_skipped',
+  'roster_page_zero_yield',
+  'charters_no_name',
+  'il_comptroller_failed',
+  'il_iasb_unavailable',
+  'id_committee_incomplete',
+]);
+const PARSER_FIX_SUFFIXES = [
+  '_not_a_member',
+  '_unreadable_name',
+  '_pages_unread',
+  '_meeting_no_time',
+  '_meeting_ambiguous',
+  '_no_time',
+  '_implausible',
+  '_no_proof',
+  '_zero_yield',
+] as const;
+
+const OFFICE_MATCHING_EXACT = new Set([
+  'no_office',
+  'no_offices',
+  'seat_unknown',
+  'holder_conflict',
+  'holder_conflict_refused',
+  'roster_over_seats',
+  'roster_page_ambiguous',
+  'wikidata_no_office',
+  'wikidata_ambiguous',
+  'charter_seats_left_to_expand',
+]);
+const OFFICE_MATCHING_SUFFIXES = [
+  '_no_offices',
+  '_no_office',
+  '_office_not_body',
+  '_over_seats',
+  '_seat_unknown',
+  '_seat_ambiguous',
+  '_court_ambiguous',
+  '_ambiguous',
+] as const;
+
+/**
+ * Classifies an `s09-local` diagnostic counter token into an actionable engine-fix category,
+ * or returns `null` for informational/success/non-failure tokens.
+ * Strict D-116 privacy: accepts only lowercase snake_case tokens.
+ */
+export function classifyParserFailureReason(token: string): ParserFailureCategory | null {
+  if (!FAILURE_TOKEN.test(token)) return null;
+  if (
+    UNIT_MATCHING_EXACT.has(token) ||
+    UNIT_MATCHING_SUFFIXES.some((suffix) => token.endsWith(suffix))
+  ) {
+    return 'unit-matching';
+  }
+  if (PARSER_FIX_EXACT.has(token) || PARSER_FIX_SUFFIXES.some((suffix) => token.endsWith(suffix))) {
+    return 'parser-fix';
+  }
+  if (
+    OFFICE_MATCHING_EXACT.has(token) ||
+    OFFICE_MATCHING_SUFFIXES.some((suffix) => token.endsWith(suffix))
+  ) {
+    return 'office-matching';
+  }
+  return null;
+}
+
+/**
+ * Parses strictly numeric, whitelisted actionable failure counters from `s09-local` stage checks
+ * (`rosters` and `local`). Drops all non-failure counters, zero values, and non-token strings.
+ */
+export function parseLocalFailureCounts(
+  checks: readonly { readonly name: string; readonly detail: string }[],
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const check of checks) {
+    if (check.name !== 'rosters' && check.name !== 'local') continue;
+    for (const part of check.detail.trim().split(/\s+/u)) {
+      const match = COUNT_PAIR.exec(part);
+      if (!match) continue;
+      const reason = match[1];
+      const rawValue = match[2];
+      if (!reason || !rawValue || classifyParserFailureReason(reason) === null) continue;
+      const value = Number(rawValue);
+      if (!Number.isSafeInteger(value) || value <= 0) continue;
+      counts[reason] = (counts[reason] ?? 0) + value;
+    }
+  }
+  return counts;
+}
+
+function roundRatio(numerator: number, denominator: number): number {
+  if (denominator <= 0) return 0;
+  return Math.round((numerator / denominator) * 10_000) / 10_000;
+}
 
 type StateFieldCounts = {
   missing: number;
@@ -72,11 +244,100 @@ type NationalFieldCounts = {
 };
 
 type PlanFieldMeta = {
+  missing: number;
   deficit: number;
   topOfficeType: string | null;
   topMissing: number;
   topDeficit: number;
 };
+
+function updatePlanMeta(
+  map: Map<string, PlanFieldMeta>,
+  m: {
+    readonly field: string;
+    readonly type: string;
+    readonly n: number;
+    readonly observed: number;
+    readonly deficit: number;
+  },
+): void {
+  const missing = Math.max(0, m.n - m.observed);
+  const cur = map.get(m.field) ?? {
+    missing: 0,
+    deficit: 0,
+    topOfficeType: null,
+    topMissing: 0,
+    topDeficit: 0,
+  };
+  cur.missing += missing;
+  cur.deficit += m.deficit;
+  if (
+    missing > 0 &&
+    (cur.topOfficeType === null ||
+      missing > cur.topMissing ||
+      (missing === cur.topMissing && m.deficit > cur.topDeficit) ||
+      (missing === cur.topMissing &&
+        m.deficit === cur.topDeficit &&
+        m.type.localeCompare(cur.topOfficeType) < 0))
+  ) {
+    cur.topOfficeType = m.type;
+    cur.topMissing = missing;
+    cur.topDeficit = m.deficit;
+  }
+  map.set(m.field, cur);
+}
+
+function classifyGapAction(
+  missing: number,
+  readerMissing: number,
+  noReaderMissing: number,
+  readerOverdue: number,
+  noReaderOverdue: number,
+): GapClosureAction {
+  const noReaderSignal = missing > 0 ? noReaderMissing : noReaderOverdue;
+  const readerSignal = missing > 0 ? readerMissing : readerOverdue;
+  return noReaderSignal > 0 && readerSignal > 0
+    ? 'mixed'
+    : noReaderSignal > 0
+      ? 'build-reader'
+      : 'run-or-fix-reader';
+}
+
+function sortBottlenecks(list: readonly GapBottleneck[], limit: number): GapBottleneck[] {
+  return [...list]
+    .sort(
+      (a, b) =>
+        b.deficit - a.deficit ||
+        b.missing - a.missing ||
+        b.overdue - a.overdue ||
+        b.lost - a.lost ||
+        a.state.localeCompare(b.state) ||
+        a.field.localeCompare(b.field),
+    )
+    .slice(0, limit);
+}
+
+type ReasonAccumulator = {
+  category: ParserFailureCategory;
+  count: number;
+  byState: Map<string, number>;
+};
+
+type ResultsStateAccumulator = {
+  sources: number;
+  contests: number;
+  mapped: number;
+  unmapped: number;
+  actions: Map<string, number>;
+  reasons: Map<string, number>;
+};
+
+const RESULTS_REASON_LABELS = [
+  ['unresolved', 'unresolved'],
+  ['sharedKey', 'sharedKey'],
+  ['magnitude', 'magnitude'],
+  ['turnout', 'turnout'],
+] as const;
 
 /**
  * Streaming accumulator so `publishPriorities()` can fold one state ledger/plan at a time
@@ -89,35 +350,75 @@ export function createGapDiagnosticsAccumulator() {
   let readerMissing = 0;
   let noReaderMissing = 0;
   const bottlenecks: GapBottleneck[] = [];
+  const publicBottlenecks: GapBottleneck[] = [];
+  const partyBottlenecks: GapBottleneck[] = [];
   const byField = new Map<string, NationalFieldCounts>();
+  const parserReasons = new Map<string, ReasonAccumulator>();
+  const resultsByState = new Map<string, ResultsStateAccumulator>();
 
-  function add(dispatch: Dispatch, plan?: Pick<Plan, 'state' | 'metrics'>): void {
+  function addParserDiagnostics(state: string, counts: Readonly<Record<string, number>>): void {
+    if (!STATE_CODE.test(state)) return;
+    for (const [reason, raw] of Object.entries(counts)) {
+      const category = classifyParserFailureReason(reason);
+      if (category === null || !Number.isSafeInteger(raw) || raw <= 0) continue;
+      const entry = parserReasons.get(reason) ?? {
+        category,
+        count: 0,
+        byState: new Map<string, number>(),
+      };
+      entry.count += raw;
+      entry.byState.set(state, (entry.byState.get(state) ?? 0) + raw);
+      parserReasons.set(reason, entry);
+    }
+  }
+
+  function addResultRoutes(routes: readonly ResultRoute[]): void {
+    for (const route of routes) {
+      if (!STATE_CODE.test(route.state)) continue;
+      const entry = resultsByState.get(route.state) ?? {
+        sources: 0,
+        contests: 0,
+        mapped: 0,
+        unmapped: 0,
+        actions: new Map<string, number>(),
+        reasons: new Map<string, number>(),
+      };
+      entry.sources += 1;
+      entry.contests += route.contests;
+      entry.mapped += route.mapped;
+      entry.unmapped += route.unmapped;
+      if (route.next !== 'monitor') {
+        const weight = route.unmapped > 0 ? route.unmapped : Math.max(1, route.contests);
+        entry.actions.set(route.next, (entry.actions.get(route.next) ?? 0) + weight);
+      }
+      if (route.reasons) {
+        for (const [key, label] of RESULTS_REASON_LABELS) {
+          const n = route.reasons[key];
+          if (n > 0) entry.reasons.set(label, (entry.reasons.get(label) ?? 0) + n);
+        }
+        const noChoice = route.reasons.empty + route.reasons.writeInOnly;
+        if (noChoice > 0) {
+          entry.reasons.set('noChoice', (entry.reasons.get('noChoice') ?? 0) + noChoice);
+        }
+      }
+      resultsByState.set(route.state, entry);
+    }
+  }
+
+  function add(
+    dispatch: Dispatch,
+    plan?: Pick<Plan, 'state' | 'metrics'>,
+    parserDiagnostics?: Readonly<Record<string, number>>,
+  ): void {
     const state = dispatch.state;
+    if (parserDiagnostics) addParserDiagnostics(state, parserDiagnostics);
     const planMeta = new Map<string, PlanFieldMeta>();
+    const publicPlanMeta = new Map<string, PlanFieldMeta>();
+    const partyPlanMeta = new Map<string, PlanFieldMeta>();
     if (plan) {
       for (const m of plan.metrics) {
-        const missing = Math.max(0, m.n - m.observed);
-        const cur = planMeta.get(m.field) ?? {
-          deficit: 0,
-          topOfficeType: null,
-          topMissing: 0,
-          topDeficit: 0,
-        };
-        cur.deficit += m.deficit;
-        if (
-          missing > 0 &&
-          (cur.topOfficeType === null ||
-            missing > cur.topMissing ||
-            (missing === cur.topMissing && m.deficit > cur.topDeficit) ||
-            (missing === cur.topMissing &&
-              m.deficit === cur.topDeficit &&
-              m.type.localeCompare(cur.topOfficeType) < 0))
-        ) {
-          cur.topOfficeType = m.type;
-          cur.topMissing = missing;
-          cur.topDeficit = m.deficit;
-        }
-        planMeta.set(m.field, cur);
+        updatePlanMeta(planMeta, m);
+        updatePlanMeta(isPartyOfficeType(m.type) ? partyPlanMeta : publicPlanMeta, m);
       }
     }
 
@@ -180,16 +481,15 @@ export function createGapDiagnosticsAccumulator() {
       if (counts.missing === 0 && counts.overdue === 0) continue;
 
       const meta = planMeta.get(field);
-      const noReaderSignal = counts.missing > 0 ? counts.noReaderMissing : counts.noReaderOverdue;
-      const readerSignal = counts.missing > 0 ? counts.readerMissing : counts.readerOverdue;
-      const action: GapClosureAction =
-        noReaderSignal > 0 && readerSignal > 0
-          ? 'mixed'
-          : noReaderSignal > 0
-            ? 'build-reader'
-            : 'run-or-fix-reader';
+      const action = classifyGapAction(
+        counts.missing,
+        counts.readerMissing,
+        counts.noReaderMissing,
+        counts.readerOverdue,
+        counts.noReaderOverdue,
+      );
 
-      bottlenecks.push({
+      const combinedRow: GapBottleneck = {
         state,
         field,
         topOfficeType: meta?.topOfficeType ?? null,
@@ -200,25 +500,92 @@ export function createGapDiagnosticsAccumulator() {
         readerMissing: counts.readerMissing,
         noReaderMissing: counts.noReaderMissing,
         action,
-      });
+      };
+      bottlenecks.push(combinedRow);
+
+      const pubMeta = publicPlanMeta.get(field);
+      const ptyMeta = partyPlanMeta.get(field);
+      const pubMissing = pubMeta?.missing ?? 0;
+      const ptyMissing = ptyMeta?.missing ?? 0;
+      if (pubMissing > 0 && ptyMissing > 0) {
+        const totalPlanMissing = pubMissing + ptyMissing;
+        const pubShare = pubMissing / totalPlanMissing;
+        const pubOverdue = Math.round(counts.overdue * pubShare);
+        const pubLost = Math.round(counts.lost * pubShare);
+        const pubReaderMissing = Math.min(pubMissing, Math.round(counts.readerMissing * pubShare));
+        const pubNoReaderMissing = Math.max(0, pubMissing - pubReaderMissing);
+        const pubReaderOverdue = Math.round(counts.readerOverdue * pubShare);
+        const pubNoReaderOverdue = Math.max(0, pubOverdue - pubReaderOverdue);
+        publicBottlenecks.push({
+          state,
+          field,
+          topOfficeType: pubMeta?.topOfficeType ?? null,
+          missing: pubMissing,
+          deficit: pubMeta?.deficit ?? 0,
+          overdue: pubOverdue,
+          lost: pubLost,
+          readerMissing: pubReaderMissing,
+          noReaderMissing: pubNoReaderMissing,
+          action: classifyGapAction(
+            pubMissing,
+            pubReaderMissing,
+            pubNoReaderMissing,
+            pubReaderOverdue,
+            pubNoReaderOverdue,
+          ),
+        });
+        const ptyOverdue = Math.max(0, counts.overdue - pubOverdue);
+        const ptyLost = Math.max(0, counts.lost - pubLost);
+        const ptyReaderMissing = Math.min(
+          ptyMissing,
+          Math.max(0, counts.readerMissing - pubReaderMissing),
+        );
+        const ptyNoReaderMissing = Math.max(0, ptyMissing - ptyReaderMissing);
+        const ptyReaderOverdue = Math.max(0, counts.readerOverdue - pubReaderOverdue);
+        const ptyNoReaderOverdue = Math.max(0, ptyOverdue - ptyReaderOverdue);
+        partyBottlenecks.push({
+          state,
+          field,
+          topOfficeType: ptyMeta?.topOfficeType ?? null,
+          missing: ptyMissing,
+          deficit: ptyMeta?.deficit ?? 0,
+          overdue: ptyOverdue,
+          lost: ptyLost,
+          readerMissing: ptyReaderMissing,
+          noReaderMissing: ptyNoReaderMissing,
+          action: classifyGapAction(
+            ptyMissing,
+            ptyReaderMissing,
+            ptyNoReaderMissing,
+            ptyReaderOverdue,
+            ptyNoReaderOverdue,
+          ),
+        });
+      } else if (ptyMissing > 0) {
+        partyBottlenecks.push({
+          ...combinedRow,
+          topOfficeType: ptyMeta?.topOfficeType ?? combinedRow.topOfficeType,
+          deficit: ptyMeta?.deficit ?? combinedRow.deficit,
+        });
+      } else {
+        publicBottlenecks.push({
+          ...combinedRow,
+          topOfficeType: pubMeta?.topOfficeType ?? combinedRow.topOfficeType,
+          deficit: pubMeta?.deficit ?? combinedRow.deficit,
+        });
+      }
     }
   }
 
   function finish(opts: GapDiagnosticsOptions = {}): GapDiagnostics {
     const topBottlenecksLimit = Math.max(0, Math.floor(opts.topBottlenecks ?? 15));
     const topNoReaderLimit = Math.max(0, Math.floor(opts.topNoReaderFields ?? 15));
+    const topParserReasonsLimit = Math.max(0, Math.floor(opts.topParserReasons ?? 15));
+    const topResultsStatesLimit = Math.max(0, Math.floor(opts.topResultsStates ?? 15));
 
-    const topBottlenecks = [...bottlenecks]
-      .sort(
-        (a, b) =>
-          b.deficit - a.deficit ||
-          b.missing - a.missing ||
-          b.overdue - a.overdue ||
-          b.lost - a.lost ||
-          a.state.localeCompare(b.state) ||
-          a.field.localeCompare(b.field),
-      )
-      .slice(0, topBottlenecksLimit);
+    const topBottlenecks = sortBottlenecks(bottlenecks, topBottlenecksLimit);
+    const topPublicBottlenecks = sortBottlenecks(publicBottlenecks, topBottlenecksLimit);
+    const topPartyBottlenecks = sortBottlenecks(partyBottlenecks, topBottlenecksLimit);
 
     const noReaderByField: FieldNoReaderGap[] = [...byField.entries()]
       .filter(([, v]) => v.noReaderMissing > 0 || v.noReaderDue > 0 || v.noReaderOverdue > 0)
@@ -241,6 +608,116 @@ export function createGapDiagnosticsAccumulator() {
       )
       .slice(0, topNoReaderLimit);
 
+    let parserTotal = 0;
+    const categoryTotals = new Map<
+      ParserFailureCategory,
+      { count: number; reasons: number; states: Set<string>; topReason: string; topCount: number }
+    >();
+    const allParserReasons: ParserFailureBottleneck[] = [];
+    for (const [reason, data] of parserReasons) {
+      parserTotal += data.count;
+      let topState = '';
+      let topStateCount = 0;
+      for (const [st, n] of data.byState) {
+        if (n > topStateCount || (n === topStateCount && st.localeCompare(topState) < 0)) {
+          topState = st;
+          topStateCount = n;
+        }
+      }
+      allParserReasons.push({
+        reason,
+        category: data.category,
+        count: data.count,
+        states: data.byState.size,
+        topState,
+        topStateCount,
+      });
+      const cat = categoryTotals.get(data.category) ?? {
+        count: 0,
+        reasons: 0,
+        states: new Set<string>(),
+        topReason: reason,
+        topCount: -1,
+      };
+      cat.count += data.count;
+      cat.reasons += 1;
+      for (const st of data.byState.keys()) cat.states.add(st);
+      if (
+        data.count > cat.topCount ||
+        (data.count === cat.topCount && reason.localeCompare(cat.topReason) < 0)
+      ) {
+        cat.topReason = reason;
+        cat.topCount = data.count;
+      }
+      categoryTotals.set(data.category, cat);
+    }
+
+    const parserByCategory: ParserFailureByCategory[] = [...categoryTotals.entries()]
+      .map(([category, v]) => ({
+        category,
+        count: v.count,
+        reasons: v.reasons,
+        states: v.states.size,
+        topReason: v.topReason,
+      }))
+      .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+
+    const topParserReasons = allParserReasons
+      .sort((a, b) => b.count - a.count || b.states - a.states || a.reason.localeCompare(b.reason))
+      .slice(0, topParserReasonsLimit);
+
+    let totalContests = 0;
+    let totalMapped = 0;
+    let totalUnmapped = 0;
+    let statesWithBacklog = 0;
+    const resultStateRows: StateResultsBacklog[] = [];
+    for (const [state, data] of resultsByState) {
+      totalContests += data.contests;
+      totalMapped += data.mapped;
+      totalUnmapped += data.unmapped;
+      if (data.unmapped <= 0) continue;
+      statesWithBacklog += 1;
+      let topAction = 'inspect-map';
+      let topActionWeight = -1;
+      for (const [act, w] of data.actions) {
+        if (w > topActionWeight || (w === topActionWeight && act.localeCompare(topAction) < 0)) {
+          topAction = act;
+          topActionWeight = w;
+        }
+      }
+      let topReason: string | null = null;
+      let topReasonCount = 0;
+      for (const [reason, n] of data.reasons) {
+        if (
+          n > topReasonCount ||
+          (n === topReasonCount && topReason !== null && reason.localeCompare(topReason) < 0)
+        ) {
+          topReason = reason;
+          topReasonCount = n;
+        }
+      }
+      resultStateRows.push({
+        state,
+        sources: data.sources,
+        contests: data.contests,
+        mapped: data.mapped,
+        unmapped: data.unmapped,
+        mappedRatio: roundRatio(data.mapped, data.contests),
+        unmappedRatio: roundRatio(data.unmapped, data.contests),
+        topAction,
+        topReason,
+      });
+    }
+
+    const topResultStates = resultStateRows
+      .sort(
+        (a, b) =>
+          b.unmapped - a.unmapped ||
+          b.unmappedRatio - a.unmappedRatio ||
+          a.state.localeCompare(b.state),
+      )
+      .slice(0, topResultsStatesLimit);
+
     return {
       totalMissing,
       totalOverdue,
@@ -248,11 +725,27 @@ export function createGapDiagnosticsAccumulator() {
       readerMissing,
       noReaderMissing,
       topBottlenecks,
+      topPublicBottlenecks,
+      topPartyBottlenecks,
       noReaderByField,
+      parserFailures: {
+        totalCount: parserTotal,
+        byCategory: parserByCategory,
+        topReasons: topParserReasons,
+      },
+      resultsBacklog: {
+        statesWithBacklog,
+        totalContests,
+        totalMapped,
+        totalUnmapped,
+        mappedRatio: roundRatio(totalMapped, totalContests),
+        unmappedRatio: roundRatio(totalUnmapped, totalContests),
+        topStates: topResultStates,
+      },
     };
   }
 
-  return { add, finish };
+  return { add, addParserDiagnostics, addResultRoutes, finish };
 }
 
 export function computeGapDiagnostics(
@@ -260,7 +753,8 @@ export function computeGapDiagnostics(
   opts: GapDiagnosticsOptions = {},
 ): GapDiagnostics {
   const acc = createGapDiagnosticsAccumulator();
-  for (const input of inputs) acc.add(input.dispatch, input.plan);
+  for (const input of inputs) acc.add(input.dispatch, input.plan, input.parserDiagnostics);
+  if (opts.resultRoutes) acc.addResultRoutes(opts.resultRoutes);
   return acc.finish(opts);
 }
 
@@ -270,18 +764,31 @@ export function computeGapDiagnostics(
  */
 export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
   const lines: string[] = [];
-  if (report.topBottlenecks.length) {
+  const renderBottleneckTable = (heading: string, rows: readonly GapBottleneck[]) => {
+    if (!rows.length) return;
     lines.push(
       '',
-      '#### Automated gap-closure repair queue',
+      heading,
       '',
       '| State | Field | Leading office type | Missing | Overdue | With reader | No reader | Action |',
       '|---|---|---|---:|---:|---:|---:|---|',
-      ...report.topBottlenecks.map(
+      ...rows.map(
         (b) =>
           `| ${b.state} | ${b.field} | ${b.topOfficeType ?? '—'} | ${String(b.missing)} | ${String(b.overdue)} | ${String(b.readerMissing)} | ${String(b.noReaderMissing)} | ${b.action} |`,
       ),
     );
+  };
+  if (report.topPublicBottlenecks.length || report.topPartyBottlenecks.length) {
+    renderBottleneckTable(
+      '#### Automated gap-closure repair queue (public offices)',
+      report.topPublicBottlenecks,
+    );
+    renderBottleneckTable(
+      '#### Automated gap-closure repair queue (party committees)',
+      report.topPartyBottlenecks,
+    );
+  } else {
+    renderBottleneckTable('#### Automated gap-closure repair queue', report.topBottlenecks);
   }
   if (report.noReaderByField.length) {
     lines.push(
@@ -293,6 +800,42 @@ export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
       ...report.noReaderByField.map(
         (f) =>
           `| ${f.field} | ${String(f.states)} | ${String(f.noReaderMissing)} | ${String(f.noReaderOverdue)} | ${String(f.readerMissing)} | ${String(f.readerOverdue)} |`,
+      ),
+    );
+  }
+  if (report.parserFailures.topReasons.length) {
+    const catSummary = report.parserFailures.byCategory
+      .map(
+        (c) => `${c.category}: ${String(c.count)} (${String(c.states)} states, #1 ${c.topReason})`,
+      )
+      .join('; ');
+    lines.push(
+      '',
+      '#### Parser and matching failure bottlenecks',
+      '',
+      `Actionable failure counter totals (${String(report.parserFailures.totalCount)}): ${catSummary}.`,
+      '',
+      '| Reason | Category | Count | States | Top state | Top state count |',
+      '|---|---|---:|---:|---|---:|',
+      ...report.parserFailures.topReasons.map(
+        (r) =>
+          `| ${r.reason} | ${r.category} | ${String(r.count)} | ${String(r.states)} | ${r.topState} | ${String(r.topStateCount)} |`,
+      ),
+    );
+  }
+  if (report.resultsBacklog.topStates.length) {
+    const rb = report.resultsBacklog;
+    lines.push(
+      '',
+      '#### Certified-results unmapped contest backlog',
+      '',
+      `Measured contests: ${String(rb.totalMapped)}/${String(rb.totalContests)} mapped (${(rb.mappedRatio * 100).toFixed(1)}%), ${String(rb.totalUnmapped)} unmapped across ${String(rb.statesWithBacklog)} states.`,
+      '',
+      '| State | Sources | Contests | Mapped | Unmapped | Mapped % | Unmapped % | Top action | Top reason |',
+      '|---|---:|---:|---:|---:|---:|---:|---|---|',
+      ...rb.topStates.map(
+        (s) =>
+          `| ${s.state} | ${String(s.sources)} | ${String(s.contests)} | ${String(s.mapped)} | ${String(s.unmapped)} | ${(s.mappedRatio * 100).toFixed(1)}% | ${(s.unmappedRatio * 100).toFixed(1)}% | ${s.topAction} | ${s.topReason ?? '—'} |`,
       ),
     );
   }

@@ -15,10 +15,12 @@ import { runCollect } from './collect.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
 import type { Finding, FindingsFile } from './findings-file.ts';
 import {
+  cleanHolderName,
   contactFreeQuote,
   holderDetailColumns,
   holderDetails,
   holderKey,
+  isDisqualifiedHolderQuote,
   namedHolder,
   termEndDate,
 } from './holder-details.ts';
@@ -467,5 +469,53 @@ describe('contactFreeQuote', () => {
     expect(contactFreeQuote('Call 555-010-0199 to reach Avery Quill', name)).toBeNull();
     expect(contactFreeQuote('Town Clerk: clerk@fixture.example.test', name)).toBeNull();
     expect(contactFreeQuote('Quill, Avery 555-010-0199', name)).toBeNull();
+  });
+});
+
+describe('cleanHolderName and isDisqualifiedHolderQuote', () => {
+  it('strips unambiguous office titles, seat labels and last-first order while preserving suffixes', () => {
+    expect(cleanHolderName('Avery Quill')).toBe('Avery Quill');
+    expect(cleanHolderName('Mayor Avery Quill')).toBe('Avery Quill');
+    expect(cleanHolderName('Township Supervisor Avery Quill')).toBe('Avery Quill');
+    expect(cleanHolderName('Hon. Avery Quill, Mayor')).toBe('Avery Quill');
+    expect(cleanHolderName('Avery Quill, District 3')).toBe('Avery Quill');
+    expect(cleanHolderName('Avery Quill - Council President')).toBe('Avery Quill');
+    expect(cleanHolderName('Avery Quill (Ward 2)')).toBe('Avery Quill');
+    expect(cleanHolderName('Avery Quill, Jr.')).toBe('Avery Quill, Jr.');
+    expect(cleanHolderName('Quill, Avery')).toBe('Avery Quill');
+  });
+
+  it('rejects vacancies, placeholders, non-person office titles, staff labels and personal data', () => {
+    for (const bad of [
+      'Vacant',
+      'Vacant Seat',
+      'Open',
+      'Open Position',
+      'TBD',
+      'None',
+      'N/A',
+      'City Council',
+      'Board of Trustees',
+      'Township Supervisor',
+      'Former Mayor Avery Quill',
+      'Deputy Clerk Avery Quill',
+      'Quill',
+      'Avery Quill 555-010-0199',
+      'clerk@fixture.example.test',
+    ]) {
+      expect(cleanHolderName(bad), bad).toBeNull();
+    }
+  });
+
+  it('disqualifies former/staff quotes and 1-seat pro-tem/vice-mayor clauses without dropping council members', () => {
+    expect(isDisqualifiedHolderQuote('Former Mayor Avery Quill', 'Avery Quill', 1)).toBe(true);
+    expect(isDisqualifiedHolderQuote('Deputy Clerk: Avery Quill', 'Avery Quill', 1)).toBe(true);
+    expect(isDisqualifiedHolderQuote('City Manager: Avery Quill', 'Avery Quill', 5)).toBe(true);
+    expect(isDisqualifiedHolderQuote('Mayor Pro Tem: Blake Marrow', 'Blake Marrow', 1)).toBe(true);
+    expect(isDisqualifiedHolderQuote('Mayor Pro Tem: Blake Marrow', 'Blake Marrow', 5)).toBe(false);
+    // Multi-segment quote keeps the Mayor and disqualifies only the Pro Tem clause for a 1-seat office.
+    const combined = 'Mayor: Avery Quill | Mayor Pro Tem: Blake Marrow';
+    expect(isDisqualifiedHolderQuote(combined, 'Avery Quill', 1)).toBe(false);
+    expect(isDisqualifiedHolderQuote(combined, 'Blake Marrow', 1)).toBe(true);
   });
 });

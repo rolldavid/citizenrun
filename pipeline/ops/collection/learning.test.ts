@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { demotedMethods, learn, learner, methodTrend, yieldDiagnostics } from './learning.ts';
+import {
+  demotedMethods,
+  learn,
+  learner,
+  methodTrend,
+  recoveryProbeCandidates,
+  yieldDiagnostics,
+} from './learning.ts';
 import type { Outcome } from './learning.ts';
 
 const query = {
@@ -414,5 +421,123 @@ describe('per-method yield efficiency and zero-yield hotspot diagnostics (ENG-08
       'roster-page',
       'body-page',
     ]);
+  });
+
+  it('computes bounded parser-upgrade recovery probes while respecting demotedMethods cooldowns', () => {
+    const history: Outcome[] = [
+      // 1. Demoted method still inside 14-day cooldown (last attempt 2027-04-25, day 2027-05-01 = 6d).
+      outcome('body-page', 0, { state: 'TX', edition: '2027-04-24', attempted: 6, cost: 6 }),
+      outcome('body-page', 0, { state: 'TX', edition: '2027-04-25', attempted: 5, cost: 5 }),
+      // 2. Demoted method whose 14-day cooldown expired (last attempt 2027-04-10, 21d ago) + parser upgrade on 2027-04-28.
+      outcome('body-page', 0, { state: 'CA', edition: '2027-04-09', attempted: 6, cost: 6 }),
+      outcome('body-page', 0, { state: 'CA', edition: '2027-04-10', attempted: 5, cost: 5 }),
+      // 3. Non-demoted zero-yield cohort predating parser upgrade on 2027-04-28 -> immediate bounded parser-upgrade probe.
+      outcome('roster-page', 0, { state: 'NY', edition: '2027-04-26', attempted: 4, cost: 4 }),
+      // 4. Non-demoted zero-yield cohort without parser upgrade whose 7-day cooldown expired (last attempt 2027-04-20, 11d ago).
+      outcome('state-directory', 0, { state: 'OH', edition: '2027-04-20', attempted: 3, cost: 3 }),
+      // 5. Already recovered cohort -> not probed.
+      outcome('body-page', 0, { state: 'WA', edition: '2027-04-10', attempted: 6, cost: 6 }),
+      outcome('body-page', 5, { state: 'WA', edition: '2027-04-29', attempted: 6, cost: 6 }),
+    ];
+
+    const report = recoveryProbeCandidates(history, {
+      day: '2027-05-01',
+      parserUpdatedOn: { 'body-page': '2027-04-28', 'roster-page': '2027-04-28' },
+      demotedCooldownDays: 14,
+      recoveryCooldownDays: 7,
+      maxProbeUnits: 3,
+      demotedProbeUnits: 1,
+    });
+
+    // TX body-page is demoted & inside cooldown -> suppressed even though parserUpdatedOn is set.
+    expect(report.coolingDown).toEqual([
+      {
+        state: 'TX',
+        method: 'body-page',
+        status: 'demoted',
+        reason: 'consecutive_zero_yield',
+        lastAttemptDate: '2027-04-25',
+        daysSinceLastAttempt: 6,
+        cooldownRemainingDays: 8,
+      },
+    ]);
+
+    // CA (cooldown expired + parser upgrade), NY (parser upgrade), OH (cooldown expired) get bounded probes; WA omitted.
+    expect(report.candidates).toEqual([
+      {
+        state: 'CA',
+        method: 'body-page',
+        status: 'demoted',
+        lastZeroYieldDate: '2027-04-10',
+        daysSinceLastAttempt: 21,
+        zeroYield: 11,
+        consecutiveZeroYield: 11,
+        reason: 'parser-upgrade',
+        probeUnits: 3,
+      },
+      {
+        state: 'NY',
+        method: 'roster-page',
+        status: 'healthy',
+        lastZeroYieldDate: '2027-04-26',
+        daysSinceLastAttempt: 5,
+        zeroYield: 4,
+        consecutiveZeroYield: 4,
+        reason: 'parser-upgrade',
+        probeUnits: 3,
+      },
+      {
+        state: 'OH',
+        method: 'state-directory',
+        status: 'healthy',
+        lastZeroYieldDate: '2027-04-20',
+        daysSinceLastAttempt: 11,
+        zeroYield: 3,
+        consecutiveZeroYield: 3,
+        reason: 'cooldown-expired',
+        probeUnits: 1,
+      },
+    ]);
+
+    // Deterministic under reversed input order and zero PII/unit keys.
+    expect(
+      recoveryProbeCandidates([...history].reverse(), {
+        day: '2027-05-01',
+        parserUpdatedOn: { 'body-page': '2027-04-28', 'roster-page': '2027-04-28' },
+      }),
+    ).toEqual(report);
+    expect(JSON.stringify(report)).not.toMatch(/district:one|https?:/u);
+  });
+
+  it('does not demote a healthy high-yield method on a single 1-attempt zero-yield edition', () => {
+    const history: Outcome[] = [
+      // Healthy historical performance (39 verified across 40 attempts at cost 10 -> 3.9 yield/cost).
+      outcome('roster-page', 39, { state: 'OR', edition: '2027-04-28', attempted: 40, cost: 10 }),
+      // One small 1-attempt zero-yield edition -> recentAttempted = 1 < 5 and overall yieldPerCost = 3.55 >= 0.1.
+      outcome('roster-page', 0, { state: 'OR', edition: '2027-04-29', attempted: 1, cost: 1 }),
+      // Contrast: sustained recent collapse (>= 5 recent attempts at 0 yield) MUST still demote.
+      outcome('roster-page', 20, { state: 'NV', edition: '2027-04-28', attempted: 20, cost: 10 }),
+      outcome('roster-page', 0, { state: 'NV', edition: '2027-04-29', attempted: 5, cost: 5 }),
+    ];
+
+    const trends = methodTrend(history);
+    const orTrend = trends.find((t) => t.state === 'OR');
+    expect(orTrend).toMatchObject({
+      state: 'OR',
+      method: 'roster-page',
+      consecutiveZeroYield: 1,
+      status: 'healthy',
+      reason: null,
+    });
+    expect(orTrend?.yieldPerCost).toBeGreaterThan(3);
+
+    const nvTrend = trends.find((t) => t.state === 'NV');
+    expect(nvTrend).toMatchObject({
+      state: 'NV',
+      method: 'roster-page',
+      status: 'demoted',
+      reason: 'low_yield_per_cost',
+    });
+    expect(demotedMethods(history).map((d) => d.state)).toEqual(['NV']);
   });
 });

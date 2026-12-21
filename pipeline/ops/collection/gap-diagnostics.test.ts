@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { ResultRoute } from './contest-feedback.ts';
 import { dispatchFor } from './dispatch.ts';
 import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
 import {
+  classifyParserFailureReason,
   computeGapDiagnostics,
   createGapDiagnosticsAccumulator,
+  parseLocalFailureCounts,
   renderGapDiagnosticsMarkdown,
 } from './gap-diagnostics.ts';
 
@@ -205,5 +208,311 @@ describe('automated gap-closure priority diagnostics (ENG-09)', () => {
     expect(md).toContain('#### Coverage gaps without automated reader');
     expect(md).not.toMatch(/census:|tx-council|ia-board|https?:/u);
     expect(JSON.stringify(report)).not.toMatch(/census:|tx-council|ia-board|https?:/u);
+  });
+
+  it('aggregates s09-local parser/matching failure reasons and s07-results unmapped contest backlogs without PII', () => {
+    expect(classifyParserFailureReason('body_member_not_a_member')).toBe('parser-fix');
+    expect(classifyParserFailureReason('body_member_unreadable_name')).toBe('parser-fix');
+    expect(classifyParserFailureReason('body_pages_unread')).toBe('parser-fix');
+    expect(classifyParserFailureReason('body_meeting_no_time')).toBe('parser-fix');
+    expect(classifyParserFailureReason('body_meeting_ambiguous')).toBe('parser-fix');
+    expect(classifyParserFailureReason('body_bodies_no_offices')).toBe('office-matching');
+    expect(classifyParserFailureReason('roster_page_ambiguous')).toBe('office-matching');
+    expect(classifyParserFailureReason('sd_district_no_unit')).toBe('unit-matching');
+    expect(classifyParserFailureReason('directory_unit_unmatched')).toBe('unit-matching');
+    // Informational/non-failure tokens and invalid strings are ignored.
+    expect(classifyParserFailureReason('pages_read')).toBeNull();
+    expect(classifyParserFailureReason('roster_new')).toBeNull();
+    expect(classifyParserFailureReason('https://example.gov')).toBeNull();
+
+    const parsedTx = parseLocalFailureCounts([
+      {
+        name: 'rosters',
+        detail:
+          'body_member_not_a_member=42 body_pages_unread=18 body_bodies_no_offices=15 sd_district_no_unit=7 pages_read=200 roster_new=50 body_meeting_no_time=0',
+      },
+      {
+        name: 'local',
+        detail: 'clients=10 clients_failed=2 wikidata_no_office=11 stopped=no',
+      },
+      {
+        name: 'member_types',
+        detail: 'Council Member; Mayor',
+      },
+    ]);
+    expect(parsedTx).toEqual({
+      body_member_not_a_member: 42,
+      body_pages_unread: 18,
+      body_bodies_no_offices: 15,
+      sd_district_no_unit: 7,
+      clients_failed: 2,
+      wikidata_no_office: 11,
+    });
+
+    const parsedNy = parseLocalFailureCounts([
+      {
+        name: 'rosters',
+        detail: 'body_member_not_a_member=60 roster_page_ambiguous=9 sd_district_no_unit=14',
+      },
+    ]);
+
+    const resultRoutes: ResultRoute[] = [
+      {
+        state: 'CT',
+        source: 'ct-sots-results',
+        checked: '2027-05-01T00:00:00Z',
+        dates: 2,
+        contests: 40,
+        mapped: 10,
+        unmapped: 30,
+        reasons: {
+          empty: 2,
+          writeInOnly: 3,
+          unresolved: 20,
+          magnitude: 5,
+          turnout: 0,
+          sharedKey: 0,
+        },
+        skipped: 0,
+        next: 'inspect-map',
+        movement: 'baseline',
+      },
+      {
+        state: 'CT',
+        source: 'ct-local-results',
+        checked: '2027-05-01T00:00:00Z',
+        dates: 1,
+        contests: 10,
+        mapped: 5,
+        unmapped: 5,
+        reasons: {
+          empty: 0,
+          writeInOnly: 0,
+          unresolved: 5,
+          magnitude: 0,
+          turnout: 0,
+          sharedKey: 0,
+        },
+        skipped: 0,
+        next: 'inspect-map',
+        movement: 'baseline',
+      },
+      {
+        state: 'WA',
+        source: 'wa-sos-results',
+        checked: '2027-05-01T00:00:00Z',
+        dates: 1,
+        contests: 25,
+        mapped: 25,
+        unmapped: 0,
+        skipped: 0,
+        next: 'monitor',
+        movement: 'unchanged-totals',
+      },
+      {
+        state: 'NY',
+        source: 'ny-boe-results',
+        checked: '2027-05-01T00:00:00Z',
+        dates: 1,
+        contests: 20,
+        mapped: 4,
+        unmapped: 16,
+        reasons: {
+          empty: 10,
+          writeInOnly: 6,
+          unresolved: 0,
+          magnitude: 0,
+          turnout: 0,
+          sharedKey: 0,
+        },
+        skipped: 0,
+        next: 'check-candidate-evidence',
+        movement: 'baseline',
+      },
+    ];
+
+    const acc = createGapDiagnosticsAccumulator();
+    acc.addParserDiagnostics('TX', parsedTx);
+    acc.addParserDiagnostics('NY', parsedNy);
+    acc.addResultRoutes(resultRoutes);
+    const report = acc.finish();
+
+    expect(report.parserFailures.totalCount).toBe(178);
+    expect(report.parserFailures.byCategory).toEqual([
+      {
+        category: 'parser-fix',
+        count: 122,
+        reasons: 3,
+        states: 2,
+        topReason: 'body_member_not_a_member',
+      },
+      {
+        category: 'office-matching',
+        count: 35,
+        reasons: 3,
+        states: 2,
+        topReason: 'body_bodies_no_offices',
+      },
+      {
+        category: 'unit-matching',
+        count: 21,
+        reasons: 1,
+        states: 2,
+        topReason: 'sd_district_no_unit',
+      },
+    ]);
+    expect(report.parserFailures.topReasons.slice(0, 3)).toEqual([
+      {
+        reason: 'body_member_not_a_member',
+        category: 'parser-fix',
+        count: 102,
+        states: 2,
+        topState: 'NY',
+        topStateCount: 60,
+      },
+      {
+        reason: 'sd_district_no_unit',
+        category: 'unit-matching',
+        count: 21,
+        states: 2,
+        topState: 'NY',
+        topStateCount: 14,
+      },
+      {
+        reason: 'body_pages_unread',
+        category: 'parser-fix',
+        count: 18,
+        states: 1,
+        topState: 'TX',
+        topStateCount: 18,
+      },
+    ]);
+
+    expect(report.resultsBacklog).toEqual({
+      statesWithBacklog: 2,
+      totalContests: 95,
+      totalMapped: 44,
+      totalUnmapped: 51,
+      mappedRatio: 0.4632,
+      unmappedRatio: 0.5368,
+      topStates: [
+        {
+          state: 'CT',
+          sources: 2,
+          contests: 50,
+          mapped: 15,
+          unmapped: 35,
+          mappedRatio: 0.3,
+          unmappedRatio: 0.7,
+          topAction: 'inspect-map',
+          topReason: 'unresolved',
+        },
+        {
+          state: 'NY',
+          sources: 1,
+          contests: 20,
+          mapped: 4,
+          unmapped: 16,
+          mappedRatio: 0.2,
+          unmappedRatio: 0.8,
+          topAction: 'check-candidate-evidence',
+          topReason: 'noChoice',
+        },
+      ],
+    });
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Parser and matching failure bottlenecks');
+    expect(md).toContain('| body_member_not_a_member | parser-fix | 102 | 2 | NY | 60 |');
+    expect(md).toContain('| sd_district_no_unit | unit-matching | 21 | 2 | NY | 14 |');
+    expect(md).toContain('#### Certified-results unmapped contest backlog');
+    expect(md).toContain('| CT | 2 | 50 | 15 | 35 | 30.0% | 70.0% | inspect-map | unresolved |');
+    expect(md).toContain(
+      '| NY | 1 | 20 | 4 | 16 | 20.0% | 80.0% | check-candidate-evidence | noChoice |',
+    );
+    // Strict D-116 privacy: no source names, URLs, slugs, or unit keys.
+    expect(md).not.toMatch(/ct-sots-results|ny-boe-results|https?:|census:/u);
+    expect(JSON.stringify(report)).not.toMatch(/ct-sots-results|ny-boe-results|https?:|census:/u);
+  });
+
+  it('separates public-office bottlenecks from party-committee bottlenecks so large party cohorts cannot drown out public offices', () => {
+    const nyOffices = new Map<string, Observation>([
+      ['ny-council-1', obs('census:360001', 'city-council', bit('nonPlaceholder'))],
+      ['ny-council-2', obs('census:360002', 'city-council', bit('nonPlaceholder'))],
+    ]);
+    for (let i = 0; i < 20; i++) {
+      nyOffices.set(
+        `ny-party-${String(i)}`,
+        obs(`party:NY:${String(i)}`, 'party-precinct-committee', bit('nonPlaceholder')),
+      );
+    }
+    const { plan: nyPlan } = prepare({
+      state: 'NY',
+      version,
+      day,
+      offices: nyOffices,
+      previous: null,
+      receipts: [],
+      pending: 0,
+      access: [],
+    });
+    const nyQueue = dispatchFor(nyPlan);
+    nyQueue.note(
+      { unit: 'census:360001', type: 'city-council', due: null },
+      'sourcedRoster',
+      'body-page',
+      '2027-04-15',
+      false,
+      true,
+      false,
+    );
+    nyQueue.note(
+      { unit: 'census:360002', type: 'city-council', due: null },
+      'sourcedRoster',
+      'body-page',
+      '2027-04-15',
+      false,
+      true,
+      false,
+    );
+    for (let i = 0; i < 20; i++) {
+      nyQueue.note(
+        { unit: `party:NY:${String(i)}`, type: 'party-precinct-committee', due: null },
+        'sourcedRoster',
+        'party-roster',
+        '2027-04-10',
+        false,
+        true,
+        false,
+      );
+    }
+    const { dispatch: nyDispatch } = nyQueue.finish(22);
+
+    const report = computeGapDiagnostics([{ dispatch: nyDispatch, plan: nyPlan }]);
+    expect(report.topPublicBottlenecks).toEqual([
+      expect.objectContaining({
+        state: 'NY',
+        field: 'sourcedRoster',
+        topOfficeType: 'city-council',
+        missing: 2,
+        deficit: 2,
+      }),
+    ]);
+    expect(report.topPartyBottlenecks).toEqual([
+      expect.objectContaining({
+        state: 'NY',
+        field: 'sourcedRoster',
+        topOfficeType: 'party-precinct-committee',
+        missing: 20,
+        deficit: 19,
+      }),
+    ]);
+
+    const md = renderGapDiagnosticsMarkdown(report).join('\n');
+    expect(md).toContain('#### Automated gap-closure repair queue (public offices)');
+    expect(md).toContain('| NY | sourcedRoster | city-council | 2 |');
+    expect(md).toContain('#### Automated gap-closure repair queue (party committees)');
+    expect(md).toContain('| NY | sourcedRoster | party-precinct-committee | 20 |');
+    expect(md).not.toMatch(/census:|party:NY|ny-council|ny-party/u);
   });
 });

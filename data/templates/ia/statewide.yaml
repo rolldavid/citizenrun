@@ -483,7 +483,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/97A.7.pdf'
         quote: 'The board of trustees shall be the trustees of the retirement fund created by this chapter as provided in section 97A.8 and shall have full power to invest and reinvest funds'
         citation: 'Iowa Code 97A.7(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/code/97A.5.pdf'
+      quote: 'The trustees shall serve as such without compensation, but they shall be reimbursed from the retirement fund for all necessary expenses which they may incur through service on the board.'
+      citation: 'Iowa Code § 97A.5(3)'
     pay_range: null
     benefits: null
     eligibility:
@@ -526,7 +532,13 @@ statewide:
         source_url: 'https://www.legis.iowa.gov/docs/code/97A.7.pdf'
         quote: 'The board of trustees shall be the trustees of the retirement fund created by this chapter as provided in section 97A.8 and shall have full power to invest and reinvest funds'
         citation: 'Iowa Code 97A.7(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.iowa.gov/docs/code/97A.5.pdf'
+      quote: 'The trustees shall serve as such without compensation, but they shall be reimbursed from the retirement fund for all necessary expenses which they may incur through service on the board.'
+      citation: 'Iowa Code § 97A.5(3)'
     pay_range: null
     benefits: null
     eligibility:

@@ -350,25 +350,27 @@ function computeMethodTrends(
       }
     }
 
-    const active = ordered.length >= 2 && recentBucket.totalCost > 0 ? recentBucket : total;
-    const activeYieldPerCost = active.totalCost > 0 ? active.verified / active.totalCost : null;
-    const hasEnoughForLowEfficiency =
-      active.attempted >= minAttemptsForEfficiency ||
-      (ordered.length >= 2 &&
-        total.attempted >= minAttemptsForEfficiency &&
-        activeYieldPerCost !== null &&
-        activeYieldPerCost < minYieldPerCost);
+    const overallYieldPerCost = total.totalCost > 0 ? total.verified / total.totalCost : null;
+    const recentRawYieldPerCost =
+      ordered.length >= 2 && recentBucket.totalCost > 0
+        ? recentBucket.verified / recentBucket.totalCost
+        : null;
+    const lowRecentEfficiency =
+      ordered.length >= 2 &&
+      recentBucket.attempted >= minAttemptsForEfficiency &&
+      recentRawYieldPerCost !== null &&
+      recentRawYieldPerCost < minYieldPerCost;
+    const lowOverallEfficiency =
+      total.attempted >= minAttemptsForEfficiency &&
+      overallYieldPerCost !== null &&
+      overallYieldPerCost < minYieldPerCost;
 
     let status: MethodHealthStatus = 'healthy';
     let reason: DemotionReason | null = null;
     if (consecutiveZeroYield >= minZeroYieldForDemotion) {
       status = 'demoted';
       reason = 'consecutive_zero_yield';
-    } else if (
-      hasEnoughForLowEfficiency &&
-      activeYieldPerCost !== null &&
-      activeYieldPerCost < minYieldPerCost
-    ) {
+    } else if (lowRecentEfficiency || lowOverallEfficiency) {
       status = 'demoted';
       reason = 'low_yield_per_cost';
     } else if (
@@ -539,4 +541,194 @@ export function yieldDiagnostics(
     .slice(0, topDemoted);
 
   return { byMethod, topZeroYieldHotspots, demotedMethods: flagged };
+}
+
+export type RecoveryProbeReason = 'parser-upgrade' | 'cooldown-expired';
+
+export type RecoveryProbeCandidate = {
+  readonly state: string;
+  readonly method: string;
+  readonly status: MethodHealthStatus;
+  readonly lastZeroYieldDate: string;
+  readonly daysSinceLastAttempt: number;
+  readonly zeroYield: number;
+  readonly consecutiveZeroYield: number;
+  readonly reason: RecoveryProbeReason;
+  readonly probeUnits: number;
+};
+
+export type CooldownMethod = {
+  readonly state: string;
+  readonly method: string;
+  readonly status: 'demoted';
+  readonly reason: DemotionReason;
+  readonly lastAttemptDate: string;
+  readonly daysSinceLastAttempt: number;
+  readonly cooldownRemainingDays: number;
+};
+
+export type RecoveryProbeOptions = MethodTrendOptions & {
+  readonly day: string;
+  /** Optional ISO date (YYYY-MM-DD) or per-method map recording when parser improvements landed. */
+  readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+  /** Minimum days before a demoted method may receive a bounded recovery probe (default 14). */
+  readonly demotedCooldownDays?: number;
+  /** Minimum days before a non-demoted zero-yield cohort receives a cooldown-expiry probe (default 7). */
+  readonly recoveryCooldownDays?: number;
+  /** Bounded probe slot size for parser-upgraded recovery candidates (default 3). */
+  readonly maxProbeUnits?: number;
+  /** Bounded probe slot size for cooldown-expired demoted candidates (default 1). */
+  readonly demotedProbeUnits?: number;
+};
+
+export type RecoveryProbeReport = {
+  readonly candidates: readonly RecoveryProbeCandidate[];
+  readonly coolingDown: readonly CooldownMethod[];
+};
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/u;
+
+function resolveParserUpdateDate(
+  parserUpdatedOn: RecoveryProbeOptions['parserUpdatedOn'],
+  method: string,
+): string | null {
+  if (parserUpdatedOn === undefined) return null;
+  const raw = typeof parserUpdatedOn === 'string' ? parserUpdatedOn : parserUpdatedOn[method];
+  return raw !== undefined && ISO_DAY.test(raw) ? raw : null;
+}
+
+/**
+ * Identifies zero-yield `(state, method)` cohorts eligible for bounded recovery probes after
+ * a parser upgrade or cooldown expiry, while explicitly tracking actively demoted methods
+ * still within their cooldown window so dispatch respects `demotedMethods` cooldowns.
+ * Strict D-116 privacy: emits only state codes, method tokens, dates, and aggregate counts.
+ */
+export function recoveryProbeCandidates(
+  history: readonly Outcome[],
+  opts: RecoveryProbeOptions,
+): RecoveryProbeReport {
+  if (!ISO_DAY.test(opts.day)) return { candidates: [], coolingDown: [] };
+  const dayMs = Date.parse(`${opts.day}T00:00:00Z`);
+  const demotedCooldownDays = Math.max(1, Math.floor(opts.demotedCooldownDays ?? 14));
+  const recoveryCooldownDays = Math.max(1, Math.floor(opts.recoveryCooldownDays ?? 7));
+  const maxProbeUnits = Math.max(1, Math.floor(opts.maxProbeUnits ?? 3));
+  const demotedProbeUnits = Math.max(
+    1,
+    Math.min(maxProbeUnits, Math.floor(opts.demotedProbeUnits ?? 1)),
+  );
+
+  const deduped = deduplicate(history);
+  const trends = computeMethodTrends(deduped, opts);
+  const datesByCohort = new Map<
+    string,
+    { lastAttemptDate: string | null; lastZeroYieldDate: string | null }
+  >();
+  for (const row of deduped) {
+    if (!ISO_DAY.test(row.edition)) continue;
+    const key = `${row.state}|${row.method}`;
+    const entry = datesByCohort.get(key) ?? { lastAttemptDate: null, lastZeroYieldDate: null };
+    if (entry.lastAttemptDate === null || row.edition > entry.lastAttemptDate) {
+      entry.lastAttemptDate = row.edition;
+    }
+    const zeroYield = row.attempted - row.verified - row.rejected;
+    if (
+      zeroYield > 0 &&
+      (entry.lastZeroYieldDate === null || row.edition > entry.lastZeroYieldDate)
+    ) {
+      entry.lastZeroYieldDate = row.edition;
+    }
+    datesByCohort.set(key, entry);
+  }
+
+  const candidates: RecoveryProbeCandidate[] = [];
+  const coolingDown: CooldownMethod[] = [];
+
+  for (const trend of trends) {
+    const dates = datesByCohort.get(`${trend.state}|${trend.method}`);
+    if (!dates?.lastAttemptDate) continue;
+    const daysSinceLastAttempt = Math.max(
+      0,
+      Math.floor((dayMs - Date.parse(`${dates.lastAttemptDate}T00:00:00Z`)) / 86_400_000),
+    );
+    const methodParserDate = resolveParserUpdateDate(opts.parserUpdatedOn, trend.method);
+    const parserUpgraded =
+      dates.lastZeroYieldDate !== null &&
+      methodParserDate !== null &&
+      methodParserDate <= opts.day &&
+      dates.lastZeroYieldDate < methodParserDate;
+
+    if (trend.status === 'demoted' && trend.reason !== null) {
+      if (daysSinceLastAttempt < demotedCooldownDays) {
+        coolingDown.push({
+          state: trend.state,
+          method: trend.method,
+          status: 'demoted',
+          reason: trend.reason,
+          lastAttemptDate: dates.lastAttemptDate,
+          daysSinceLastAttempt,
+          cooldownRemainingDays: demotedCooldownDays - daysSinceLastAttempt,
+        });
+        continue;
+      }
+      if (dates.lastZeroYieldDate !== null) {
+        candidates.push({
+          state: trend.state,
+          method: trend.method,
+          status: trend.status,
+          lastZeroYieldDate: dates.lastZeroYieldDate,
+          daysSinceLastAttempt,
+          zeroYield: trend.zeroYield,
+          consecutiveZeroYield: trend.consecutiveZeroYield,
+          reason: parserUpgraded ? 'parser-upgrade' : 'cooldown-expired',
+          probeUnits: parserUpgraded ? maxProbeUnits : demotedProbeUnits,
+        });
+      }
+      continue;
+    }
+
+    if (dates.lastZeroYieldDate === null) continue;
+    if (trend.consecutiveZeroYield <= 0 && trend.status === 'healthy') continue;
+
+    if (parserUpgraded) {
+      candidates.push({
+        state: trend.state,
+        method: trend.method,
+        status: trend.status,
+        lastZeroYieldDate: dates.lastZeroYieldDate,
+        daysSinceLastAttempt,
+        zeroYield: trend.zeroYield,
+        consecutiveZeroYield: trend.consecutiveZeroYield,
+        reason: 'parser-upgrade',
+        probeUnits: maxProbeUnits,
+      });
+    } else if (daysSinceLastAttempt >= recoveryCooldownDays) {
+      candidates.push({
+        state: trend.state,
+        method: trend.method,
+        status: trend.status,
+        lastZeroYieldDate: dates.lastZeroYieldDate,
+        daysSinceLastAttempt,
+        zeroYield: trend.zeroYield,
+        consecutiveZeroYield: trend.consecutiveZeroYield,
+        reason: 'cooldown-expired',
+        probeUnits: demotedProbeUnits,
+      });
+    }
+  }
+
+  candidates.sort(
+    (a, b) =>
+      Number(a.reason !== 'parser-upgrade') - Number(b.reason !== 'parser-upgrade') ||
+      b.consecutiveZeroYield - a.consecutiveZeroYield ||
+      b.zeroYield - a.zeroYield ||
+      a.state.localeCompare(b.state) ||
+      a.method.localeCompare(b.method),
+  );
+  coolingDown.sort(
+    (a, b) =>
+      a.cooldownRemainingDays - b.cooldownRemainingDays ||
+      a.state.localeCompare(b.state) ||
+      a.method.localeCompare(b.method),
+  );
+  return { candidates, coolingDown };
 }

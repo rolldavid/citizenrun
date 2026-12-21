@@ -1,0 +1,357 @@
+// Iowa's results contest map (PIPE-results-state): federal, statewide, legislative, county, and
+// municipal contests from Iowa Clarity ENR exports (`ia-clarity-results`) and Secretary of State
+// canvass files (`ia-sos-results`). Every office type and title matches data/templates/ia/*.yaml
+// and s04-expand; placeholder offices never qualify. Presidential tickets, judicial retention
+// ballots, public measures, and ambiguous or out-of-range contests return null.
+import type { AllowedFilingRow } from '@citizenrun/shared';
+import { normaliseOfficeText } from '../../../filings/filing-key.ts';
+import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
+
+const STATE_KEY = 'state:IA';
+const STATE_FIPS = '19';
+
+/** One family of IA results contest names: its test over normalised text and resolver. */
+export type IaResultsContestRule = {
+  readonly id: string;
+  readonly test: RegExp;
+  readonly resolve: (
+    m: RegExpExecArray,
+    row: AllowedFilingRow,
+    parse: ParseContext,
+  ) => string | null;
+};
+
+/** Optional trailing party marker in Clarity primary exports (` - Democratic`, ` (REP)`). */
+const PARTY_TAIL = String.raw`(?: (?:- )?(?:democratic|republican|libertarian|dem|rep|lib)| \((?:dem|rep|lib)\))?`;
+/** Optional vacancy marker on single-seat county or legislative contests (`To Fill a Vacancy`). */
+const VACANCY_TAIL = String.raw`(?: (?:- )?to fill (?:a )?vacancy)?`;
+
+function rx(source: string): RegExp {
+  return new RegExp(`^${source}$`, 'u');
+}
+
+function group(m: RegExpExecArray, name: string): string {
+  return m.groups?.[name] ?? '';
+}
+
+/** The one qualifying non-placeholder office's slug: alone, or the only one with an election on the row's date; else null. */
+function pickOne(
+  offices: readonly ContestOffice[],
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): string | null {
+  const real = offices.filter((office) => !office.placeholder);
+  const [only] = real;
+  if (real.length === 1 && only !== undefined) {
+    return only.slug;
+  }
+  const dated = real.filter((office) =>
+    parse.elections.some(
+      (election) => election.officeSlug === office.slug && election.date === row.election_date,
+    ),
+  );
+  const [first] = dated;
+  return dated.length === 1 && first !== undefined ? first.slug : null;
+}
+
+/** A positive integer district number from the regex capture or from `row.district_text`. */
+function readNumber(m: RegExpExecArray, row: AllowedFilingRow, name = 'n'): number | null {
+  const fromTitle = group(m, name);
+  if (fromTitle !== '') {
+    const n = Number(fromTitle);
+    return Number.isSafeInteger(n) && n >= 1 ? n : null;
+  }
+  if (row.district_text === null) return null;
+  const norm = normaliseOfficeText(row.district_text);
+  const parsed = /^(?:(?:congressional |senate |house )?district |ward )?0*(\d{1,3})$/u.exec(
+    norm,
+  )?.[1];
+  if (parsed === undefined) return null;
+  const n = Number(parsed);
+  return Number.isSafeInteger(n) && n >= 1 ? n : null;
+}
+
+function statewideByTitle(officeTypeId: string, title: string) {
+  return (_m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null =>
+    pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === STATE_KEY &&
+          office.officeTypeId === officeTypeId &&
+          normaliseOfficeText(office.title) === title,
+      ),
+      row,
+      parse,
+    );
+}
+
+function tigerSeat(
+  officeTypeId: string,
+  layer: 'cd' | 'sldu' | 'sldl',
+  width: 2 | 3,
+  maxDistrict: number,
+) {
+  return (m: RegExpExecArray, row: AllowedFilingRow, parse: ParseContext): string | null => {
+    const n = readNumber(m, row);
+    if (n === null || n < 1 || n > maxDistrict) return null;
+    const key = `tiger:${layer}:${STATE_FIPS}${String(n).padStart(width, '0')}`;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === STATE_KEY &&
+          office.officeTypeId === officeTypeId &&
+          office.districtKey === key,
+      ),
+      row,
+      parse,
+    );
+  };
+}
+
+function countyBase(name: string): string {
+  return normaliseOfficeText(name).replace(/\s+county$/u, '');
+}
+
+/** The one Iowa county matching `named` or `row.jurisdiction_text`; null for none or several. */
+function iaCounty(
+  named: string,
+  row: AllowedFilingRow,
+  parse: ParseContext,
+): ContestJurisdiction | null {
+  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
+  const wanted = countyBase(raw);
+  if (wanted === '') return null;
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'county' && countyBase(unit.name) === wanted,
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/** The one Iowa city matching `raw` (`Des Moines`, `Des Moines city`, `City of Des Moines`). */
+function iaCity(raw: string, parse: ParseContext): ContestJurisdiction | null {
+  const norm = normaliseOfficeText(raw)
+    .replace(/^city of /u, '')
+    .replace(/ city$/u, '')
+    .trim();
+  if (norm === '') return null;
+  const names = new Set([norm, `${norm} city`]);
+  const found = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
+  );
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+const COUNTY_ROW_ROLES: Readonly<
+  Record<string, { readonly officeTypeId: string; readonly suffix: string }>
+> = {
+  auditor: { officeTypeId: 'county-clerk', suffix: 'auditor' },
+  sheriff: { officeTypeId: 'sheriff', suffix: 'sheriff' },
+  treasurer: { officeTypeId: 'county-treasurer', suffix: 'treasurer' },
+  recorder: { officeTypeId: 'county-row-other', suffix: 'recorder' },
+  attorney: { officeTypeId: 'district-attorney', suffix: 'attorney' },
+  'agricultural extension council': {
+    officeTypeId: 'special-district-other',
+    suffix: 'agricultural extension council',
+  },
+};
+
+export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
+  {
+    id: 'us-senate',
+    test: rx(`(?:united states|u\\.? ?s\\.?) (?:senator|senate)${PARTY_TAIL}`),
+    resolve: (_m, row, parse) => {
+      const placed = pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === STATE_KEY &&
+            office.officeTypeId === 'us-senate',
+        ),
+        row,
+        parse,
+      );
+      return placed ?? senateSeatOfYear(row, parse);
+    },
+  },
+  {
+    id: 'us-house',
+    test: rx(
+      `(?:(?:united states|u\\.? ?s\\.?) representative|representative in congress)(?:,? (?:congressional )?district 0*(?<n>\\d{1,2}))?${PARTY_TAIL}`,
+    ),
+    resolve: tigerSeat('us-house', 'cd', 2, 4),
+  },
+  {
+    id: 'governor',
+    test: rx(
+      `governor(?: (?:and|\\/) lieutenant governor|\\s*\\/\\s*lieutenant governor)?${PARTY_TAIL}`,
+    ),
+    resolve: statewideByTitle('governor', 'governor of iowa'),
+  },
+  {
+    id: 'lieutenant-governor',
+    test: rx(`(?:lieutenant|lt\\.?) governor${PARTY_TAIL}`),
+    resolve: statewideByTitle('statewide-executive-other', 'lieutenant governor of iowa'),
+  },
+  {
+    id: 'secretary-of-state',
+    test: rx(`(?:iowa )?secretary of state${PARTY_TAIL}`),
+    resolve: statewideByTitle('secretary-of-state', 'iowa secretary of state'),
+  },
+  {
+    id: 'auditor-of-state',
+    test: rx(`(?:(?:iowa )?auditor of state|state auditor)${PARTY_TAIL}`),
+    resolve: statewideByTitle('statewide-executive-other', 'iowa auditor of state'),
+  },
+  {
+    id: 'treasurer-of-state',
+    test: rx(`(?:(?:iowa )?treasurer of state|state treasurer)${PARTY_TAIL}`),
+    resolve: statewideByTitle('state-treasurer', 'iowa treasurer of state'),
+  },
+  {
+    id: 'secretary-of-agriculture',
+    test: rx(`(?:iowa )?secretary of agriculture${PARTY_TAIL}`),
+    resolve: statewideByTitle('statewide-executive-other', 'iowa secretary of agriculture'),
+  },
+  {
+    id: 'attorney-general',
+    test: rx(`(?:iowa )?attorney general${PARTY_TAIL}`),
+    resolve: statewideByTitle('attorney-general', 'iowa attorney general'),
+  },
+  {
+    id: 'state-senate',
+    test: rx(
+      `(?:iowa )?state (?:senator|senate)(?:,? district 0*(?<n>\\d{1,2}))?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: tigerSeat('state-senate', 'sldu', 3, 50),
+  },
+  {
+    id: 'state-house',
+    test: rx(
+      `(?:iowa )?state (?:representative|house)(?:,? district 0*(?<n>\\d{1,3}))?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: tigerSeat('state-house', 'sldl', 3, 100),
+  },
+  {
+    id: 'county-supervisor',
+    test: rx(
+      `(?:(?:(?<county>(?!county\\b).+?) )?county )?(?:board of supervisors|supervisors?)(?:,? district 0*(?<n>\\d{1,2}))?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = iaCounty(group(m, 'county'), row, parse);
+      if (county === null) return null;
+      const districtNum = readNumber(m, row);
+      const countyName = normaliseOfficeText(county.name);
+      const expectedTitle =
+        districtNum === null
+          ? `${countyName} board of supervisors`
+          : `${countyName} board of supervisors, district ${String(districtNum)}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === 'county-commission' &&
+            normaliseOfficeText(office.title) === expectedTitle,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'county-row-office',
+    test: rx(
+      `(?:(?<county>(?!county\\b).+?) )?county (?<role>auditor|sheriff|treasurer|recorder|attorney|agricultural extension council)${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const county = iaCounty(group(m, 'county'), row, parse);
+      const role = COUNTY_ROW_ROLES[group(m, 'role')];
+      if (county === null || role === undefined) return null;
+      const expectedTitle = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === role.officeTypeId &&
+            normaliseOfficeText(office.title) === expectedTitle,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-mayor',
+    test: rx(`(?:(?<city>.+?) )?mayor${VACANCY_TAIL}${PARTY_TAIL}`),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'mayor',
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+  {
+    id: 'municipal-council',
+    test: rx(
+      `(?:(?<city>.+?) )?(?:city )?council(?: member)?(?:,? (?:(?<atlarge>at[- ]large)|ward 0*(?<ward>\\d{1,2})))?${VACANCY_TAIL}${PARTY_TAIL}`,
+    ),
+    resolve: (m, row, parse) => {
+      const cityName = group(m, 'city') || (row.jurisdiction_text ?? '');
+      const city = iaCity(cityName, parse);
+      if (city === null) return null;
+      const cityTitle = normaliseOfficeText(city.name);
+      const ward = group(m, 'ward');
+      const atLarge = group(m, 'atlarge') !== '';
+      const expectedTitle =
+        ward !== ''
+          ? `${cityTitle} council, ward ${String(Number(ward))}`
+          : atLarge
+            ? `${cityTitle} council, at large`
+            : `${cityTitle} council`;
+      return pickOne(
+        parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === city.key &&
+            office.officeTypeId === 'city-council' &&
+            normaliseOfficeText(office.title) === expectedTitle,
+        ),
+        row,
+        parse,
+      );
+    },
+  },
+];
+
+/** The first rule whose test matches the contest name, with its match; null when none does. */
+export function iaResultsRuleOf(
+  contestName: string,
+): { rule: IaResultsContestRule; match: RegExpExecArray } | null {
+  const text = normaliseOfficeText(contestName);
+  for (const rule of IA_RESULTS_CONTEST_RULES) {
+    const match = rule.test.exec(text);
+    if (match !== null) return { rule, match };
+  }
+  return null;
+}
+
+/** The slug of the one Iowa office a results contest places; null when none or several fit. */
+export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+  if (parse.state !== 'IA') return null;
+  const found = iaResultsRuleOf(row.office_text);
+  if (found === null) return null;
+  return found.rule.resolve(found.match, row, parse);
+}

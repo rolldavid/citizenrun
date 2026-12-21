@@ -29,6 +29,7 @@ import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveDe } from './contest-maps/de.ts';
+import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
@@ -38,6 +39,7 @@ import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
@@ -88,6 +90,7 @@ const CONTEST_MAPS: Readonly<
   CA: resolveCa,
   CO: resolveCo,
   DE: resolveDe,
+  IA: resolveIa,
   ID: resolveId,
   KS: resolveKs,
   LA: resolveLa,
@@ -97,6 +100,7 @@ const CONTEST_MAPS: Readonly<
   NM: resolveNm,
   RI: resolveRi,
   SC: resolveSc,
+  TX: resolveTx,
   VA: resolveVa,
   WA: resolveWa,
   WY: resolveWy,

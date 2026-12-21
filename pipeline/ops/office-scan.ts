@@ -27,7 +27,7 @@ import type { HolderSignals } from './collection/holder-signals.ts';
 import { combineRefresh, refreshCounts, refreshLine } from './collection/refresh.ts';
 import type { Evidence } from './collection/refresh.ts';
 import { publishLedger } from './collection/office-ledger.ts';
-import { reportResults } from './collection/contest-feedback.ts';
+import { publishResultReport } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { calendarClaims, type CalendarClaims } from '../templates/calendar-evidence.ts';
@@ -49,7 +49,7 @@ import {
   createGapDiagnosticsAccumulator,
   renderGapDiagnosticsMarkdown,
 } from './collection/gap-diagnostics.ts';
-import { yieldDiagnostics } from './collection/learning.ts';
+import { recoveryProbeCandidates, yieldDiagnostics } from './collection/learning.ts';
 import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
@@ -602,7 +602,10 @@ export async function publishPriorities(
   ctx: RunContext,
   version: string,
   day: string,
-  opts: { readonly dispatchBudget?: number } = {},
+  opts: {
+    readonly dispatchBudget?: number;
+    readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+  } = {},
 ) {
   const { bucket } = ctx;
   const assignments = holderSignals(day);
@@ -659,6 +662,7 @@ export async function publishPriorities(
   const allOutcomes: Outcome[] = [];
   const allDispatches: Dispatch[] = [];
   const partyRoutes = new Set<string>();
+  const untriedUnitsByRoute = new Map<string, number>();
   const gapAcc = createGapDiagnosticsAccumulator();
   const starvedByRoute = new Map<
     string,
@@ -724,19 +728,34 @@ export async function publishPriorities(
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        gapAcc.addParserDiagnostics(code, feedback.localDiagnostics);
         for (const r of feedback.plan.receipts) {
           if (r.rejected) rejectedReceipts++;
           else if (r.outcome === 'zero_yield') zeroYieldReceipts++;
           else verifiedReceipts++;
         }
-        allOutcomes.push(...outcomes(code, feedback.plan.receipts));
+        const stateOutcomes = outcomes(code, feedback.plan.receipts);
+        allOutcomes.push(...stateOutcomes);
+        const stateRecovery = recoveryProbeCandidates(stateOutcomes, {
+          day,
+          ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+        });
+        const stateRecoveryProbes = new Map(
+          stateRecovery.candidates.map((c) => [c.method, c.probeUnits]),
+        );
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
-          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity, {
+            recoveryProbes: stateRecoveryProbes,
+          });
           allDispatches.push(ledger.dispatch);
           for (const key of ledger.partyRoutes) partyRoutes.add(key);
+          for (const [routeKey, count] of ledger.untriedByRoute) {
+            const fullKey = `${code}|${routeKey}`;
+            untriedUnitsByRoute.set(fullKey, (untriedUnitsByRoute.get(fullKey) ?? 0) + count);
+          }
           gapAcc.add(ledger.dispatch, feedback.plan);
           noReaderDue += ledger.health.noReaderDue;
           noReaderOverdue += ledger.health.noReaderOverdue;
@@ -814,6 +833,14 @@ export async function publishPriorities(
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
+  const recovery = recoveryProbeCandidates(allOutcomes, {
+    day,
+    ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+  });
+  const recoveryProbeByMethod = new Map(
+    recovery.candidates.map((c) => [`${c.state}|${c.method}`, c.probeUnits]),
+  );
+  const coolingDownMethods = new Set(recovery.coolingDown.map((c) => `${c.state}|${c.method}`));
   const demands = dispatchDemands(allDispatches, {
     scopeFor: ({ state, lane, method, field }) => {
       if (state === 'US') return 'federal';
@@ -821,10 +848,13 @@ export async function publishPriorities(
       if (lane === 'pipeline-local') return 'local';
       return 'state';
     },
+    untriedUnitsByRoute,
+    recoveryProbeByMethod,
   });
   const nationalSchedule = allocateDispatchBudget(demands, {
     day,
     budget: opts.dispatchBudget ?? DEFAULT_NATIONAL_DISPATCH_BUDGET,
+    coolingDownMethods,
   });
   const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
   const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
@@ -909,8 +939,32 @@ export async function publishPriorities(
         a.method.localeCompare(b.method),
     )
     .slice(0, 10);
+  let resultsLines: readonly string[] = [];
+  try {
+    const activePointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+    if (activePointer?.version === version) {
+      const resultsReport = await publishResultReport(
+        bucket,
+        version,
+        PIPELINE_STATES.map((s) => s.code),
+      );
+      gapAcc.addResultRoutes(resultsReport.rows);
+      resultsLines = resultsReport.lines;
+    }
+  } catch {
+    ctx.log.warn('collection.results_unavailable');
+    resultsLines = [
+      '',
+      'Result placement measurements unavailable. Check the source stage metadata.',
+    ];
+  }
   const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
-  const gapReport = gapAcc.finish({ topBottlenecks: 15, topNoReaderFields: 15 });
+  const gapReport = gapAcc.finish({
+    topBottlenecks: 15,
+    topNoReaderFields: 15,
+    topParserReasons: 15,
+    topResultsStates: 15,
+  });
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
   const engineHealth = {
@@ -928,6 +982,10 @@ export async function publishPriorities(
     allocatedTotal: dispatchMetrics.allocatedTotal,
     protectedAllocated: dispatchMetrics.protectedAllocated,
     starvedAllocated: dispatchMetrics.starvedAllocated,
+    untriedAllocated: dispatchMetrics.untriedAllocated,
+    recoveryProbeAllocated: dispatchMetrics.recoveryProbeAllocated,
+    recoveryProbeCandidateCount: recovery.candidates.length,
+    coolingDownMethodCount: recovery.coolingDown.length,
     deferredDemands: dispatchMetrics.deferredDemands,
     demotedMethodCount: diagnostics.demotedMethods.length,
     demotedMethods: diagnostics.demotedMethods,
@@ -939,9 +997,19 @@ export async function publishPriorities(
       noReaderMissing: gapReport.noReaderMissing,
       noReaderFields: gapReport.noReaderByField.length,
       bottlenecks: gapReport.topBottlenecks.length,
+      publicBottlenecks: gapReport.topPublicBottlenecks.length,
+      partyBottlenecks: gapReport.topPartyBottlenecks.length,
+      parserFailureCount: gapReport.parserFailures.totalCount,
+      parserFailureReasons: gapReport.parserFailures.topReasons.length,
+      resultsUnmappedContests: gapReport.resultsBacklog.totalUnmapped,
+      resultsBacklogStates: gapReport.resultsBacklog.statesWithBacklog,
     },
     noReaderByField: gapReport.noReaderByField,
     topGapBottlenecks: gapReport.topBottlenecks,
+    topPublicGapBottlenecks: gapReport.topPublicBottlenecks,
+    topPartyGapBottlenecks: gapReport.topPartyBottlenecks,
+    parserFailures: gapReport.parserFailures,
+    resultsBacklog: gapReport.resultsBacklog,
     methodYield: diagnostics.byMethod,
     topZeroYieldHotspots: diagnostics.topZeroYieldHotspots,
   };
@@ -973,6 +1041,10 @@ export async function publishPriorities(
       ' starved-oldest, ' +
       String(dispatchMetrics.protectedAllocated) +
       ' protected local/party, ' +
+      String(dispatchMetrics.untriedAllocated) +
+      ' untried-discovery, ' +
+      String(dispatchMetrics.recoveryProbeAllocated) +
+      ' parser-recovery, ' +
       String(dispatchMetrics.deferredDemands) +
       ' deferred routes).',
     'Gap-closure backlog: ' +
@@ -1048,20 +1120,7 @@ export async function publishPriorities(
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...reports,
   );
-  try {
-    const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
-    if (pointer?.version === version)
-      lines.push(
-        ...(await reportResults(
-          bucket,
-          version,
-          PIPELINE_STATES.map((s) => s.code),
-        )),
-      );
-  } catch {
-    ctx.log.warn('collection.results_unavailable');
-    lines.push('', 'Result placement measurements unavailable. Check the source stage metadata.');
-  }
+  lines.push(...resultsLines);
   if (disputes.length)
     lines.push(
       '',

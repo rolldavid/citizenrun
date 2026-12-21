@@ -160,4 +160,37 @@ describe('records', () => {
     ).toBeNull();
     expect(officeLabel('Fixtureville City Council', 'tiger:place:9900100')).toBeNull();
   });
+
+  it('matches case-insensitive, punctuated, zero-padded, abbreviated and ordinal Legistar seat labels and alderperson/selectboard bodies', () => {
+    expect(mainBody([body('5', 'Board of Alderpersons')], new Map([['5', 10]]))).toBe('5');
+    expect(mainBody([body('6', 'Selectboard')], new Map([['6', 10]]))).toBe('6');
+    expect(recordRole({ title: 'City Mayor' }, 'city')).toBe('mayor');
+    expect(recordRole({ title: 'Village Mayor' }, 'city')).toBe('mayor');
+    expect(recordRole({ title: 'Mayor Pro Tem' }, 'city')).toBe('seat');
+    expect(recordRole({ title: 'County Judge-Executive' }, 'county')).toBe('county_executive');
+
+    expect(seatLabel(record('COUNCILMEMBER, DISTRICT 3'))).toBe('District 3');
+    expect(seatLabel(record('Councilmember Dist. 02'))).toBe('District 2');
+    expect(seatLabel(record('Alderperson, 3rd District'))).toBe('District 3');
+    expect(seatLabel(record('Alderperson, Second Ward'))).toBe('Ward 2');
+    expect(seatLabel(record('Council Member, District #1'))).toBe('District 1');
+    expect(seatLabel(record('Council Member, District No. 03'))).toBe('District 3');
+    expect(seatLabel(record('Director, Division 2'))).toBe('Division 2');
+    // Ordinary words following a seat kind must not become seat labels.
+    expect(seatLabel(record('District Office'))).toBeNull();
+    expect(seatLabel(record('Ward Member'))).toBeNull();
+
+    expect(matchRecord(record('COUNCILMEMBER, DIST. 03'), WARDS)).toEqual({
+      slug: 'zz-fixtureville-city-council-district-3',
+      seatLabel: 'District 3',
+    });
+    expect(matchRecord(record('Councilmember, 2nd District'), WARDS)).toEqual({
+      slug: 'zz-fixtureville-city-council-district-2',
+      seatLabel: 'District 2',
+    });
+    // A ward label still does not match a district office.
+    expect(matchRecord(record('Alderperson, 2nd Ward'), WARDS)).toEqual({
+      unmatched: 'seat_unknown',
+    });
+  });
 });

@@ -389,9 +389,36 @@ type Selection = ReturnType<CheerioAPI>;
 /** The lines the page text has for this element: the text extraction run on its markup alone. */
 function linesOf($: CheerioAPI, el: Selection): string[] {
   const inner = el.html() ?? '';
-  return extractHtmlText(`<main><div>${inner}</div></main>`)
+  const wrapped = el.is('tr')
+    ? `<main><table><tbody><tr>${inner}</tr></tbody></table></main>`
+    : el.is('table')
+      ? `<main><table>${inner}</table></main>`
+      : el.is('tbody, thead, tfoot')
+        ? `<main><table><tbody>${inner}</tbody></table></main>`
+        : `<main><div>${inner}</div></main>`;
+  return extractHtmlText(wrapped)
     .split('\n')
     .filter((line) => line !== '');
+}
+
+/** The page's main content root, matching `extractHtmlText` (main, role=main vs lone article, body). */
+function mainContentRoot($: CheerioAPI): Selection {
+  const main = $('main').first();
+  if (main.length > 0) return main;
+  const region = $('[role=main]').first();
+  const articles = $('article');
+  const article = articles.length === 1 ? articles.first() : null;
+  const regionLen = region.length > 0 ? linesOf($, region).join('\n').length : -1;
+  const articleLen = article !== null ? linesOf($, article).join('\n').length : -1;
+  if (regionLen >= 0 && (articleLen < 0 || regionLen >= articleLen)) return region;
+  if (article !== null) return article;
+  const body = $('body').first();
+  return body.length > 0 ? body : $.root();
+}
+
+/** Direct table cells not removed by `extractHtmlText` (`[aria-hidden="true"]` is stripped before joining). */
+function visibleRowCells($: CheerioAPI, row: Selection): Selection {
+  return row.children('td, th').filter((_, el) => !$(el).is('[aria-hidden="true"]'));
 }
 
 /** An element's text as one line, as the page text writes a table cell. */
@@ -535,9 +562,12 @@ function span(lines: readonly string[], from: number, to: number): string | null
 
 function cardMembers($: CheerioAPI, spec: CardSpec, pageUrl: string): Found[] {
   const out: Found[] = [];
-  $(spec.card).each((_, node) => {
+  const root = mainContentRoot($);
+  const cards = root.is(spec.card) ? root : root.find(spec.card);
+  cards.each((_, node) => {
     const card = $(node);
     if (card.parents(spec.card).length > 0) return;
+    if (card.closest(ROSTER_EXCLUDED).length > 0) return;
     const nameEl = card.find(spec.name).first();
     if (nameEl.length === 0) return;
     const nameText = oneLine($, nameEl);
@@ -690,8 +720,9 @@ function headerOf(
   // First pass: standard <th>-only header row in the first 3 rows.
   for (let i = 0; i < Math.min(3, rowsArr.length); i += 1) {
     const row = $(rowsArr[i]);
-    const ths = row.children('th');
-    if (ths.length >= 2 && ths.length === row.children('th, td').length) {
+    const visible = visibleRowCells($, row);
+    const ths = visible.filter('th');
+    if (ths.length >= 2 && ths.length === visible.length) {
       return { cells: ths.toArray().map((th) => oneLine($, $(th))), row, index: i };
     }
   }
@@ -708,7 +739,7 @@ function headerOf(
   }
   for (const idx of candidates) {
     const row = $(rowsArr[idx]);
-    const cellEls = row.children('td, th');
+    const cellEls = visibleRowCells($, row);
     if (cellEls.length < 2) continue;
     const cells = cellEls.toArray().map((el) => oneLine($, $(el)));
     if (cells.some((c) => looksPersonal(c))) continue;
@@ -723,9 +754,10 @@ function headerOf(
 function tableMembers($: CheerioAPI, pageUrl: string): Found[] {
   const legistar = /(?:^|\.)legistar\.com$/i.test(new URL(pageUrl).hostname);
   const out: Found[] = [];
-  $('table').each((_, node) => {
+  const root = mainContentRoot($);
+  root.find('table').each((_, node) => {
     const table = $(node);
-    if (table.find('table').length > 0) return;
+    if (table.find('table').length > 0 || table.closest(ROSTER_EXCLUDED).length > 0) return;
     const allRows = table.find('tr').filter((__, tr) => $(tr).closest('table').is(table));
     const header = headerOf($, table, allRows);
     if (header === null) return;
@@ -738,11 +770,11 @@ function tableMembers($: CheerioAPI, pageUrl: string): Found[] {
     const rows = allRows.filter((index, tr) => {
       if (index === header.index) return false;
       if (header.index <= 2 && index < header.index) return false;
-      return $(tr).children('td').length > 0;
+      if ($(tr).closest(ROSTER_EXCLUDED).length > 0) return false;
+      return visibleRowCells($, $(tr)).filter('td').length > 0;
     });
     rows.each((__, tr) => {
-      const cellEls = $(tr)
-        .children('td, th')
+      const cellEls = visibleRowCells($, $(tr))
         .toArray()
         .map((el) => $(el));
       const cells = cellEls.map((el) => oneLine($, el));
@@ -823,10 +855,11 @@ function isContactActionCell(cell: Selection, text: string): boolean {
 /** CivicPlus directory rows (and non-table EID item cards): a link to `Directory.aspx?EID=` with an adjacent plain title. */
 function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
   const out: Found[] = [];
-  $('tr').each((_, tr) => {
+  const root = mainContentRoot($);
+  root.find('tr').each((_, tr) => {
     const row = $(tr);
-    const cellEls = row
-      .children('td, th')
+    if (row.closest(ROSTER_EXCLUDED).length > 0 || row.find('table').length > 0) return;
+    const cellEls = visibleRowCells($, row)
       .toArray()
       .map((el) => $(el));
     const nameColumn = cellEls.findIndex(
@@ -877,7 +910,7 @@ function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
   if (out.length > 0) return out;
   // Non-table CivicPlus EID item cards (`.directory-item`, `.staff-member`, `.bio-card`, `li`, `div`, `article`).
   const seenItems = new Set<unknown>();
-  $('a[href*="directory.aspx?eid=" i]').each((_, a) => {
+  root.find('a[href*="directory.aspx?eid=" i]').each((_, a) => {
     const link = $(a);
     if (link.closest(ROSTER_EXCLUDED).length > 0) return;
     const container = link
@@ -1035,8 +1068,7 @@ const TITLED_COUNCIL_MEMBER =
 const LISTED_EXPIRY = new RegExp('^Term expires: (' + WRITTEN_DATE + ')$', 'iu');
 
 function titledCouncil($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
-  const main = $('main').first();
-  const root = main.length ? main : $('body');
+  const root = mainContentRoot($);
   const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s';
   const heading = root.find('h1').filter((_, h) => !$(h).closest(excluded).length);
   if (
@@ -1757,8 +1789,7 @@ function detailsAccordionRoster(
 
 function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
   if (!ROSTER_FAST_GATE.test(keys.tight)) return [];
-  const main = $('main').first();
-  const root = main.length ? main : $('body');
+  const root = mainContentRoot($);
   const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]';
   const pageTitle = $('title').text();
   if (OTHER_ROSTER.test(pageTitle) || /\b(?:19|20)\d{2}\b/u.test(pageTitle)) return [];

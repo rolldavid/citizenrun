@@ -2,7 +2,7 @@
 // registration and annual financial reports. They are leads until the separate
 // fiscal-year table shows the same officer for that government after turnover.
 import { load } from 'cheerio';
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, namesShareKey, parseName } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import { holderName, words } from './types.ts';
@@ -22,8 +22,12 @@ const ALLOWED_TITLES = [
   'Village Mayor',
   'President',
   'Village President',
+  'Village Board President',
   'Board President',
+  'Library President',
   'Library Board President',
+  'Library District President',
+  'President of the Board',
   'Clerk',
   'Township Clerk',
   'City Clerk',
@@ -34,6 +38,69 @@ const ALLOWED_TITLES = [
 const TITLE_CANONICAL = new Map<string, (typeof ALLOWED_TITLES)[number]>(
   ALLOWED_TITLES.map((t) => [t.toLowerCase(), t]),
 );
+const BLOCKED_NAME =
+  /\b(?:unknown|none|vacant|vacancy|pending|unfilled|former|deceased|open|tbd|acting|interim|appoint(?:ed)?|mayor|chair|supervisor|president|clerk|treasurer|office|village|township|deputy|fiscal|finance|secretary)\b/i;
+const TRAILING_SUFFIX = /\s+(?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/u;
+const SAFE_SUFFIX_COMMA = /^[^,]+,\s*(?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/iu;
+const HEADING_PATTERN = /^(.+?)\s*[-–—]\s*a\s+(.+?)\s+in\s+(.+?)\s+county$/iu;
+
+export function ilCountyKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’.-]/gu, ' ')
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\s+/gu, '');
+}
+export function ilUnitKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/&/gu, ' and ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\bmt\b/gu, 'mount')
+    .replace(/\bft\b/gu, 'fort')
+    .replace(/\bhts\b/gu, 'heights')
+    .replace(/\bpublic library dist\b/gu, 'public library district')
+    .replace(/\blibrary dist\b/gu, 'library district')
+    .replace(/\s+/gu, '');
+}
+function middlesCompatible(a: string | null, b: string | null) {
+  if (a === null || b === null) return true;
+  const x = a.toLowerCase().replace(/[^a-z]/gu, '');
+  const y = b.toLowerCase().replace(/[^a-z]/gu, '');
+  if (x === '' || y === '' || x === y) return true;
+  return (x.length === 1 && y.startsWith(x)) || (y.length === 1 && x.startsWith(y));
+}
+export function sameIllinoisOfficer(
+  officer: Pick<IllinoisOfficer, 'first' | 'last'>,
+  candidate: string,
+) {
+  const text = words(candidate);
+  if (
+    text === '' ||
+    looksPersonal(text) ||
+    BLOCKED_NAME.test(text) ||
+    (text.includes(',') && !SAFE_SUFFIX_COMMA.test(text))
+  )
+    return false;
+  const reported = parseName(officer.first + ' ' + officer.last, 'first_last');
+  const found = parseName(text, 'first_last');
+  if (
+    reported.first === null ||
+    reported.last === null ||
+    found.first === null ||
+    found.last === null
+  )
+    return false;
+  return (
+    namesShareKey(reported, found) &&
+    middlesCompatible(reported.middle, found.middle) &&
+    (reported.suffix ?? null) === (found.suffix ?? null)
+  );
+}
 export const IllinoisOfficer = z.strictObject({
   county: label,
   unit: label,
@@ -89,6 +156,7 @@ export function illinoisTitle(kind: IllinoisOfficer['kind'], title: string) {
     if (
       lower === 'president' ||
       lower === 'village president' ||
+      lower === 'village board president' ||
       lower === 'mayor' ||
       lower === 'village mayor'
     )
@@ -96,7 +164,14 @@ export function illinoisTitle(kind: IllinoisOfficer['kind'], title: string) {
     if (lower === 'clerk' || lower === 'village clerk') return 'Clerk';
     return title;
   }
-  if (lower === 'president' || lower === 'board president' || lower === 'library board president')
+  if (
+    lower === 'president' ||
+    lower === 'board president' ||
+    lower === 'library president' ||
+    lower === 'library board president' ||
+    lower === 'library district president' ||
+    lower === 'president of the board'
+  )
     return 'President';
   return title;
 }
@@ -106,6 +181,17 @@ export function validOfficer(r: IllinoisOfficer) {
   const canonical = illinoisTitle(r.kind, r.title);
   const full = r.first + ' ' + r.last;
   const name = holderName(full);
+  const expectedFirst = name?.first
+    ? name.middle
+      ? name.first + ' ' + name.middle
+      : name.first
+    : null;
+  const lastMatches =
+    name?.last !== null &&
+    name?.last !== undefined &&
+    name.last.replace(/[^A-Za-z]/gu, '').length >= 2 &&
+    (r.last === name.last ||
+      (name.suffix !== null && r.last.replace(TRAILING_SUFFIX, '') === name.last));
   return (
     r.code.endsWith('/' + record.number) &&
     (r.kind === 'Township'
@@ -116,11 +202,9 @@ export function validOfficer(r: IllinoisOfficer) {
           (r.kind === 'City' && canonical === 'Treasurer')) &&
     !looksPersonal(officerText(r)) &&
     name?.full === full &&
-    name.first === r.first &&
-    name.last === r.last &&
-    !/\b(?:unknown|none|vacant|vacancy|pending|unfilled|former|deceased|open|tbd|acting|interim|appoint(?:ed)?|mayor|chair|supervisor|president|clerk|treasurer|office|village|township|deputy|fiscal|finance|secretary)\b/i.test(
-      full,
-    )
+    expectedFirst === r.first &&
+    lastMatches &&
+    !BLOCKED_NAME.test(full)
   );
 }
 
@@ -189,11 +273,11 @@ export function illinoisOfficials(csv: string) {
         (p) => illinoisTitle(r.kind, get(p + 'Title')).toLowerCase() === canonical.toLowerCase(),
       );
       if (
-        sameTitle.some(
-          (p) =>
-            get(p ? p + 'FName' : 'FirstName').toLowerCase() !== r.first.toLowerCase() ||
-            get(p ? p + 'LName' : 'LastName').toLowerCase() !== r.last.toLowerCase(),
-        )
+        sameTitle.some((p) => {
+          const otherFirst = get(p ? p + 'FName' : 'FirstName');
+          const otherLast = get(p ? p + 'LName' : 'LastName');
+          return !otherFirst || !otherLast || !sameIllinoisOfficer(r, otherFirst + ' ' + otherLast);
+        })
       )
         continue;
       // The registration column identifies the fiscal report line to
@@ -205,10 +289,13 @@ export function illinoisOfficials(csv: string) {
         const primary = canonical === 'Supervisor' ? 'CEO' : 'CFO';
         const otherTitle = illinoisTitle(r.kind, get(other + 'Title')).toLowerCase();
         if (role !== primary && otherTitle === canonical.toLowerCase()) continue;
+        const otherFirst = get(other + 'FName');
+        const otherLast = get(other + 'LName');
         if (
           otherTitle === (canonical === 'Supervisor' ? 'clerk' : 'supervisor') &&
-          get(other + 'FName').toLowerCase() === r.first.toLowerCase() &&
-          get(other + 'LName').toLowerCase() === r.last.toLowerCase()
+          otherFirst &&
+          otherLast &&
+          sameIllinoisOfficer(r, otherFirst + ' ' + otherLast)
         )
           continue;
       }
@@ -220,37 +307,48 @@ export function illinoisOfficials(csv: string) {
 
 export function fiscalEvidence(html: string, r: IllinoisOfficer) {
   const $ = load(html);
-  const heading = r.unit + ' - a ' + r.kind + ' in ' + r.county + ' County';
   const ids = $('input[type=hidden][name=Code]')
     .toArray()
     .map((el) => $(el).val());
-  if (
-    !ids.length ||
-    !ids.every((id) => id === r.code) ||
-    $('h1')
-      .toArray()
-      .filter((el) => words($(el).text()).toLowerCase() === heading.toLowerCase()).length !== 1
-  )
+  const matchingHeadings = $('h1')
+    .toArray()
+    .filter((el) => {
+      const m = HEADING_PATTERN.exec(words($(el).text()));
+      return (
+        m?.[1] !== undefined &&
+        m[2] !== undefined &&
+        m[3] !== undefined &&
+        m[2].toLowerCase() === r.kind.toLowerCase() &&
+        ilUnitKey(m[1]) === ilUnitKey(r.unit) &&
+        ilCountyKey(m[3]) === ilCountyKey(r.county)
+      );
+    });
+  if (!ids.length || !ids.every((id) => id === r.code) || matchingHeadings.length !== 1)
     return null;
   const fiscal = $('tr').filter(
-    (_, el) => words($(el).children().first().text()) === 'For Fiscal Year',
+    (_, el) =>
+      words($(el).children().first().text()).replace(/:$/u, '').toLowerCase() === 'for fiscal year',
   );
-  if (fiscal.length !== 1 || fiscal.children('td').length !== 2) return null;
+  if (fiscal.length !== 1 || fiscal.children('td,th').length !== 2) return null;
   const year = words(fiscal.children().last().text());
   if (year !== '2026') return null;
   const label = r.role === 'CEO' ? 'Chief Executive Officer' : 'Chief Financial Officer';
   const officer = fiscal
     .closest('table')
     .find('tr')
-    .filter((_, el) => words($(el).children().first().text()) === label);
+    .filter(
+      (_, el) =>
+        words($(el).children().first().text()).replace(/:$/u, '').toLowerCase() ===
+        label.toLowerCase(),
+    );
   if (
     officer.length !== 1 ||
-    officer.children('td').length !== 2 ||
+    officer.children('td,th').length !== 2 ||
     officer.closest('[hidden],[aria-hidden=true]').length
   )
     return null;
   const name = words(officer.children().last().text());
-  if (name.toLowerCase() !== (r.first + ' ' + r.last).toLowerCase()) return null;
+  if (!sameIllinoisOfficer(r, name)) return null;
   return { year, quote: ['For Fiscal Year', year, label, name].join(' … ') };
 }
 

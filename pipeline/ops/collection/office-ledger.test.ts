@@ -290,4 +290,79 @@ describe('source channels in office ledgers', () => {
       }),
     ).toBe(false);
   });
+
+  it('tracks untried newly-discovered official routes and boosts their unit scores without affecting tried or verified offices', () => {
+    const paged: Observation = {
+      ...office,
+      page: true,
+      hits: bit('nonPlaceholder') | bit('bodyPage'),
+    };
+    const firstBuild = buildLedger(first, data(paged), null);
+    expect(firstBuild.untriedByRoute.get('pipeline-crawl|roster-page|sourcedRoster')).toBe(1);
+    expect(firstBuild.scores.get(office.unit)).toBe(1);
+
+    // Once a prior receipt exists for (office, sourcedRoster, roster-page), it is no longer untried.
+    const triedPlan: Plan = {
+      ...first,
+      receipts: [
+        {
+          office: 'mayor',
+          seats: 1,
+          unit: office.unit,
+          district: null,
+          type: office.type,
+          method: 'roster-page',
+          date: first.day,
+          digest: 'b'.repeat(64),
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+      ],
+    };
+    const triedBuild = buildLedger(triedPlan, data(paged), null);
+    expect(
+      triedBuild.untriedByRoute.get('pipeline-crawl|roster-page|sourcedRoster'),
+    ).toBeUndefined();
+
+    // Newly gaining a bodyPage on a previously unpaged office marks it as an untried newly-discovered route.
+    const unpagedPrior = buildLedger(first, data(office), null).book;
+    expect(
+      buildLedger(first, data(office), null).untriedByRoute.get(
+        'pipeline-crawl|roster-page|sourcedRoster',
+      ),
+    ).toBeUndefined();
+    const newlyPaged = buildLedger(second, data(paged), unpagedPrior);
+    expect(newlyPaged.untriedByRoute.get('pipeline-crawl|roster-page|sourcedRoster')).toBe(1);
+    expect(newlyPaged.scores.get(office.unit)).toBe(1);
+
+    // Bounded recovery probe temporarily promotes an upgraded method for up to N units only.
+    const multi = new Map<string, Observation>([
+      ['mayor-a', { ...office, unit: 'census:111111' }],
+      ['mayor-b', { ...office, unit: 'census:111112' }],
+    ]);
+    const zeroPlan: Plan = {
+      ...first,
+      receipts: [
+        {
+          office: 'mayor-a',
+          seats: 1,
+          unit: 'census:111111',
+          district: null,
+          type: office.type,
+          method: 'roster-page',
+          date: first.day,
+          digest: 'c'.repeat(64),
+          rejected: false,
+          outcome: 'zero_yield',
+        },
+      ],
+    };
+    const withoutProbe = buildLedger(zeroPlan, multi, null);
+    expect(read(withoutProbe.book, 'sourcedRoster', 0)?.methods[0]).toBe('body-page');
+    const withProbe = buildLedger(zeroPlan, multi, null, undefined, {
+      recoveryProbes: new Map([['roster-page', 1]]),
+    });
+    expect(read(withProbe.book, 'sourcedRoster', 0)?.methods[0]).toBe('roster-page');
+    expect(read(withProbe.book, 'sourcedRoster', 1)?.methods[0]).toBe('body-page');
+  });
 });

@@ -295,11 +295,20 @@ export type DispatchDemand = {
   readonly unitsDue: number;
   readonly oldest: string;
   readonly loss?: number;
+  /** Due units on untried newly-discovered official routes (zero prior attempts, high expected yield). */
+  readonly untriedUnits?: number;
+  /** Bounded probe slots for zero-yield recovery candidates after parser upgrade or cooldown expiry. */
+  readonly recoveryProbeUnits?: number;
 };
 
 export type AllocatedRoute = DispatchDemand & {
   readonly allocated: number;
-  readonly reason: 'starved-oldest' | 'underserved-lane' | 'priority-backlog';
+  readonly reason:
+    | 'starved-oldest'
+    | 'underserved-lane'
+    | 'untried-discovery'
+    | 'parser-recovery'
+    | 'priority-backlog';
   readonly ageDays: number;
 };
 
@@ -308,6 +317,8 @@ export type BudgetedDispatch = {
   readonly budget: number;
   readonly allocatedTotal: number;
   readonly reservedUsed: number;
+  readonly untriedAllocated: number;
+  readonly recoveryProbeAllocated: number;
   readonly items: readonly AllocatedRoute[];
   readonly deferred: readonly DispatchDemand[];
   readonly byLane: Readonly<Record<string, number>>;
@@ -320,6 +331,12 @@ export type DispatchBudgetOptions = {
   readonly staleDays?: number;
   /** Fraction of budget reserved for oldest-missed & protected scopes (default 0.3). */
   readonly reserveShare?: number;
+  /** Fraction of budget reserved for untried newly-discovered official routes (default 0.25). */
+  readonly untriedShare?: number;
+  /** Fraction of budget reserved for bounded parser-recovery probes (default 0.1). */
+  readonly recoveryProbeShare?: number;
+  /** Maximum bounded recovery probe units granted per `(state, method)` per run (default 3). */
+  readonly maxRecoveryProbePerRoute?: number;
   /** Maximum fraction of budget a single lane may consume while other lanes wait (default 0.7). */
   readonly maxSharePerLane?: number;
   /** Underserved lanes guaranteed a slice when overdue/due (default: pipeline-local). */
@@ -328,6 +345,8 @@ export type DispatchBudgetOptions = {
   readonly blockedLanes?: ReadonlySet<string>;
   /** Methods temporarily blocked by rate/terms/refusal controls. */
   readonly blockedMethods?: ReadonlySet<string>;
+  /** `(state|method)` or `method` keys currently in demotion cooldown; excluded from recovery probes and deprioritized in general backlog. */
+  readonly coolingDownMethods?: ReadonlySet<string>;
 };
 
 const DEFAULT_PROTECTED_LANES: ReadonlySet<string> = new Set(['pipeline-local']);
@@ -335,7 +354,9 @@ export const DEFAULT_NATIONAL_DISPATCH_BUDGET = 2000;
 const REASON_ORDER: Readonly<Record<AllocatedRoute['reason'], number>> = {
   'starved-oldest': 0,
   'underserved-lane': 1,
-  'priority-backlog': 2,
+  'untried-discovery': 2,
+  'parser-recovery': 3,
+  'priority-backlog': 4,
 };
 
 export type DispatchBudgetSummary = {
@@ -344,6 +365,8 @@ export type DispatchBudgetSummary = {
   readonly reservedUsed: number;
   readonly protectedAllocated: number;
   readonly starvedAllocated: number;
+  readonly untriedAllocated: number;
+  readonly recoveryProbeAllocated: number;
   readonly deferredDemands: number;
   readonly deferredUnits: number;
   readonly byLane: Readonly<Record<string, number>>;
@@ -366,6 +389,10 @@ export function dispatchDemands(
       readonly method: string;
       readonly field: string;
     }) => DispatchScope | undefined;
+    /** Optional untried newly-discovered official units keyed by `state|lane|method|field`. */
+    readonly untriedUnitsByRoute?: ReadonlyMap<string, number>;
+    /** Optional bounded recovery-probe unit allowance keyed by `state|method`. */
+    readonly recoveryProbeByMethod?: ReadonlyMap<string, number>;
   } = {},
 ): DispatchDemand[] {
   const list: readonly Dispatch[] = isDispatchArray(dispatches) ? dispatches : [dispatches];
@@ -382,6 +409,8 @@ export function dispatchDemands(
       unitsDue: number;
       oldest: string;
       loss: number;
+      untriedUnits: number;
+      recoveryProbeUnits: number;
     }
   >();
   for (const d of list) {
@@ -395,6 +424,12 @@ export function dispatchDemands(
           method: route.method,
           field: field.field,
         });
+        const routeUnitsDue = Math.min(route.unitsDue, field.due);
+        const untriedRaw =
+          opts.untriedUnitsByRoute?.get(
+            `${d.state}|${route.lane}|${route.method}|${field.field}`,
+          ) ?? 0;
+        const recoveryRaw = opts.recoveryProbeByMethod?.get(`${d.state}|${route.method}`) ?? 0;
         const key = `${d.state}|${route.lane}|${route.method}|${field.field}|${scope ?? ''}`;
         const existing = coalesced.get(key);
         if (!existing) {
@@ -406,21 +441,37 @@ export function dispatchDemands(
             ...(scope !== undefined ? { scope } : {}),
             due: field.due,
             overdue: field.overdue,
-            unitsDue: Math.min(route.unitsDue, field.due),
+            unitsDue: routeUnitsDue,
             oldest: field.oldest,
             loss: field.lost,
+            untriedUnits: Math.min(routeUnitsDue, Math.max(0, Math.floor(untriedRaw))),
+            recoveryProbeUnits: Math.min(routeUnitsDue, Math.max(0, Math.floor(recoveryRaw))),
           });
         } else {
           existing.due += field.due;
           existing.overdue += field.overdue;
-          existing.unitsDue += Math.min(route.unitsDue, field.due);
+          existing.unitsDue += routeUnitsDue;
           if (field.oldest < existing.oldest) existing.oldest = field.oldest;
           existing.loss += field.lost;
+          existing.untriedUnits = Math.min(
+            existing.unitsDue,
+            existing.untriedUnits + Math.max(0, Math.floor(untriedRaw)),
+          );
+          existing.recoveryProbeUnits = Math.min(
+            existing.unitsDue,
+            Math.max(existing.recoveryProbeUnits, Math.max(0, Math.floor(recoveryRaw))),
+          );
         }
       }
     }
   }
-  return [...coalesced.values()];
+  return [...coalesced.values()].map(
+    ({ untriedUnits, recoveryProbeUnits, ...rest }): DispatchDemand => ({
+      ...rest,
+      ...(untriedUnits > 0 ? { untriedUnits } : {}),
+      ...(recoveryProbeUnits > 0 ? { recoveryProbeUnits } : {}),
+    }),
+  );
 }
 
 function demandKey(d: DispatchDemand): string {
@@ -442,9 +493,11 @@ function compareLexical(a: DispatchDemand, b: DispatchDemand): number {
  * 1. Coalesces duplicate demands and enforces rate/terms/refusal/no-reader exclusions.
  * 2. Reserves a guaranteed slice for the oldest missed checks (`oldestMissed`) and
  *    protected underserved scopes (especially `pipeline-local` and `party` scopes).
- * 3. Guarantees every waiting lane/protected scope at least a minimal slice before
- *    high-volume lanes fill the remaining backlog under a fair-share lane cap.
- * 4. Remains work-conserving when only one lane has remaining demand, and 100% deterministic.
+ * 3. Guarantees every waiting lane/protected scope at least a minimal slice.
+ * 4. Boosts untried newly-discovered official routes and bounded parser-recovery probes
+ *    (respecting demotion cooldowns) ahead of steady-state re-crawls.
+ * 5. Fills remaining backlog under a fair-share lane cap, remaining work-conserving
+ *    when only one lane has demand and 100% deterministic.
  */
 export function allocateDispatchBudget(
   demands: readonly DispatchDemand[],
@@ -453,18 +506,25 @@ export function allocateDispatchBudget(
   const budget = Math.max(0, Math.floor(opts.budget));
   const staleDays = opts.staleDays ?? 14;
   const reserveShare = Math.min(1, Math.max(0, opts.reserveShare ?? 0.3));
+  const untriedShare = Math.min(1, Math.max(0, opts.untriedShare ?? 0.25));
+  const recoveryProbeShare = Math.min(1, Math.max(0, opts.recoveryProbeShare ?? 0.1));
+  const maxRecoveryProbePerRoute = Math.max(0, Math.floor(opts.maxRecoveryProbePerRoute ?? 3));
   const maxSharePerLane = Math.min(1, Math.max(0.1, opts.maxSharePerLane ?? 0.7));
   const protectedLanes = opts.protectedLanes ?? DEFAULT_PROTECTED_LANES;
+  const coolingDown = opts.coolingDownMethods;
   const dayMs = Date.parse(`${opts.day}T00:00:00Z`);
 
   type Entry = {
     demand: DispatchDemand;
     remaining: number;
+    untriedRemaining: number;
+    recoveryProbeRemaining: number;
     allocated: number;
     reason: AllocatedRoute['reason'] | null;
     ageDays: number;
     isProtected: boolean;
     isStarved: boolean;
+    isCoolingDown: boolean;
   };
 
   // Coalesce duplicate route demands and enforce no-reader/refusal/terms exclusions.
@@ -481,6 +541,8 @@ export function allocateDispatchBudget(
       unitsDue: number;
       oldest: string;
       loss: number;
+      untriedUnits: number;
+      recoveryProbeUnits: number;
     }
   >();
   for (const d of demands) {
@@ -494,6 +556,8 @@ export function allocateDispatchBudget(
       continue;
     }
     const key = demandKey(d);
+    const untried = Math.max(0, Math.floor(d.untriedUnits ?? 0));
+    const recovery = Math.max(0, Math.floor(d.recoveryProbeUnits ?? 0));
     const existing = merged.get(key);
     if (!existing) {
       merged.set(key, {
@@ -507,6 +571,8 @@ export function allocateDispatchBudget(
         unitsDue: d.unitsDue,
         oldest: d.oldest,
         loss: d.loss ?? 0,
+        untriedUnits: Math.min(d.unitsDue, untried),
+        recoveryProbeUnits: Math.min(d.unitsDue, recovery),
       });
     } else {
       existing.due += d.due;
@@ -514,36 +580,65 @@ export function allocateDispatchBudget(
       existing.unitsDue += d.unitsDue;
       if (d.oldest < existing.oldest) existing.oldest = d.oldest;
       existing.loss += d.loss ?? 0;
+      existing.untriedUnits = Math.min(existing.unitsDue, existing.untriedUnits + untried);
+      existing.recoveryProbeUnits = Math.min(
+        existing.unitsDue,
+        existing.recoveryProbeUnits + recovery,
+      );
     }
   }
 
-  const entries: Entry[] = [...merged.values()].map((d) => {
-    const ageDays = Math.max(
-      0,
-      Math.floor((dayMs - Date.parse(`${d.oldest}T00:00:00Z`)) / 86_400_000),
-    );
-    const isProtected = d.scope === 'party' || d.scope === 'local' || protectedLanes.has(d.lane);
-    const isStarved = d.overdue > 0 && ageDays >= staleDays;
-    return {
-      demand: d,
-      remaining: d.unitsDue,
-      allocated: 0,
-      reason: null,
-      ageDays,
-      isProtected,
-      isStarved,
-    };
-  });
+  const entries: Entry[] = [...merged.values()].map(
+    ({ untriedUnits, recoveryProbeUnits, ...rest }) => {
+      const d: DispatchDemand = {
+        ...rest,
+        ...(untriedUnits > 0 ? { untriedUnits } : {}),
+        ...(recoveryProbeUnits > 0 ? { recoveryProbeUnits } : {}),
+      };
+      const ageDays = Math.max(
+        0,
+        Math.floor((dayMs - Date.parse(`${d.oldest}T00:00:00Z`)) / 86_400_000),
+      );
+      const isProtected = d.scope === 'party' || d.scope === 'local' || protectedLanes.has(d.lane);
+      const isStarved = d.overdue > 0 && ageDays >= staleDays;
+      const isCoolingDown = Boolean(
+        coolingDown?.has(`${d.state}|${d.method}`) || coolingDown?.has(d.method),
+      );
+      return {
+        demand: d,
+        remaining: d.unitsDue,
+        untriedRemaining: untriedUnits,
+        recoveryProbeRemaining: recoveryProbeUnits,
+        allocated: 0,
+        reason: null,
+        ageDays,
+        isProtected,
+        isStarved,
+        isCoolingDown,
+      };
+    },
+  );
 
   const laneAllocated = new Map<string, number>();
   let remainingBudget = budget;
   let reservedUsed = 0;
+  let untriedAllocated = 0;
+  let recoveryProbeAllocated = 0;
 
   const grant = (entry: Entry, countToGive: number, reason: AllocatedRoute['reason']): number => {
     const actual = Math.min(countToGive, entry.remaining, remainingBudget);
     if (actual <= 0) return 0;
     entry.remaining -= actual;
     entry.allocated += actual;
+    if (reason === 'untried-discovery') {
+      entry.untriedRemaining = Math.max(0, entry.untriedRemaining - actual);
+      untriedAllocated += actual;
+    } else if (reason === 'parser-recovery') {
+      entry.recoveryProbeRemaining = Math.max(0, entry.recoveryProbeRemaining - actual);
+      recoveryProbeAllocated += actual;
+    }
+    entry.untriedRemaining = Math.min(entry.untriedRemaining, entry.remaining);
+    entry.recoveryProbeRemaining = Math.min(entry.recoveryProbeRemaining, entry.remaining);
     if (entry.reason === null || REASON_ORDER[reason] < REASON_ORDER[entry.reason]) {
       entry.reason = reason;
     }
@@ -602,9 +697,75 @@ export function allocateDispatchBudget(
     }
   }
 
+  // Pass 2b: Priority boost for untried newly-discovered official routes (zero prior attempts).
+  if (remainingBudget > 0 && untriedShare > 0) {
+    const untriedCandidates = entries
+      .filter((e) => e.remaining > 0 && e.untriedRemaining > 0 && !e.isCoolingDown)
+      .sort(
+        (a, b) =>
+          Number(b.isProtected) - Number(a.isProtected) ||
+          b.untriedRemaining - a.untriedRemaining ||
+          a.demand.oldest.localeCompare(b.demand.oldest) ||
+          compareLexical(a.demand, b.demand),
+      );
+    if (untriedCandidates.length > 0) {
+      let slice = Math.min(remainingBudget, Math.max(1, Math.ceil(budget * untriedShare)));
+      let progressed = true;
+      while (slice > 0 && progressed) {
+        progressed = false;
+        for (const entry of untriedCandidates) {
+          if (slice <= 0) break;
+          if (entry.remaining <= 0 || entry.untriedRemaining <= 0) continue;
+          const gave = grant(entry, 1, 'untried-discovery');
+          if (gave > 0) {
+            slice -= gave;
+            progressed = true;
+          }
+        }
+      }
+    }
+  }
+
+  // Pass 2c: Bounded recovery probe slots for parser-upgraded / cooldown-expired zero-yield routes.
+  // Strictly skips cohorts still inside `coolingDownMethods` cooldowns.
+  if (remainingBudget > 0 && recoveryProbeShare > 0 && maxRecoveryProbePerRoute > 0) {
+    const probeCandidates = entries
+      .filter((e) => e.remaining > 0 && e.recoveryProbeRemaining > 0 && !e.isCoolingDown)
+      .sort(
+        (a, b) =>
+          Number(b.isProtected) - Number(a.isProtected) ||
+          a.demand.oldest.localeCompare(b.demand.oldest) ||
+          b.demand.overdue - a.demand.overdue ||
+          compareLexical(a.demand, b.demand),
+      );
+    if (probeCandidates.length > 0) {
+      let slice = Math.min(remainingBudget, Math.max(1, Math.ceil(budget * recoveryProbeShare)));
+      const usedByStateMethod = new Map<string, number>();
+      let progressed = true;
+      while (slice > 0 && progressed) {
+        progressed = false;
+        for (const entry of probeCandidates) {
+          if (slice <= 0) break;
+          if (entry.remaining <= 0 || entry.recoveryProbeRemaining <= 0) continue;
+          const smKey = `${entry.demand.state}|${entry.demand.method}`;
+          const used = usedByStateMethod.get(smKey) ?? 0;
+          if (used >= maxRecoveryProbePerRoute) continue;
+          const gave = grant(entry, 1, 'parser-recovery');
+          if (gave > 0) {
+            slice -= gave;
+            usedByStateMethod.set(smKey, used + gave);
+            progressed = true;
+          }
+        }
+      }
+    }
+  }
+
   // Pass 3: General priority backlog with fair-share lane cap, then work-conserving fill.
   const sortBacklog = (a: Entry, b: Entry) =>
+    Number(a.isCoolingDown) - Number(b.isCoolingDown) ||
     (b.demand.loss ?? 0) - (a.demand.loss ?? 0) ||
+    Number(b.untriedRemaining > 0) - Number(a.untriedRemaining > 0) ||
     a.demand.oldest.localeCompare(b.demand.oldest) ||
     b.demand.overdue - a.demand.overdue ||
     b.demand.due - a.demand.due ||
@@ -654,10 +815,18 @@ export function allocateDispatchBudget(
     .filter((e) => e.remaining > 0)
     .sort(sortOldestProtected)
     .map((e) => ({
-      ...e.demand,
+      state: e.demand.state,
+      lane: e.demand.lane,
+      method: e.demand.method,
+      field: e.demand.field,
+      ...(e.demand.scope !== undefined ? { scope: e.demand.scope } : {}),
+      oldest: e.demand.oldest,
+      ...(e.demand.loss !== undefined ? { loss: e.demand.loss } : {}),
       unitsDue: e.remaining,
       due: Math.max(0, e.demand.due - e.allocated),
       overdue: Math.max(0, e.demand.overdue - e.allocated),
+      ...(e.untriedRemaining > 0 ? { untriedUnits: e.untriedRemaining } : {}),
+      ...(e.recoveryProbeRemaining > 0 ? { recoveryProbeUnits: e.recoveryProbeRemaining } : {}),
     }));
 
   const byLane: Record<string, number> = {};
@@ -671,6 +840,8 @@ export function allocateDispatchBudget(
     budget,
     allocatedTotal: budget - remainingBudget,
     reservedUsed,
+    untriedAllocated,
+    recoveryProbeAllocated,
     items,
     deferred,
     byLane,
@@ -700,6 +871,8 @@ export function summarizeBudgetedDispatch(
     reservedUsed: schedule.reservedUsed,
     protectedAllocated,
     starvedAllocated,
+    untriedAllocated: schedule.untriedAllocated,
+    recoveryProbeAllocated: schedule.recoveryProbeAllocated,
     deferredDemands: schedule.deferred.length,
     deferredUnits,
     byLane: schedule.byLane,

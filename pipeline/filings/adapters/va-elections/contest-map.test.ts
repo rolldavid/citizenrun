@@ -237,6 +237,41 @@ describe('the Virginia contest map', () => {
     ).toBeNull();
   });
 
+  it('places historical va-results office captions, bare district numbers, and archived Senate seats', () => {
+    expect(
+      resolveOffice(
+        fixtureFilingRow({
+          office_text: 'United States Senate',
+          district_text: null,
+          jurisdiction_text: null,
+          election_date: '2024-11-05',
+        }),
+        vaParseContext,
+      ),
+    ).toBe('va-virginia-u-s-senator-class-1');
+    expect(resolveOffice(row('U.S. House of Representatives', '11', null), vaParseContext)).toBe(
+      'va-virginia-u-s-representative-congressional-district-11',
+    );
+    expect(resolveOffice(row('State Senate', '1', null), vaParseContext)).toBe(
+      'va-virginia-state-senate-district-1',
+    );
+    expect(resolveOffice(row('House of Delegates', '20', null), vaParseContext)).toBe(
+      'va-virginia-state-house-district-20',
+    );
+    expect(resolveOffice(row('City Council', 'District 3', 'RICHMOND CITY'), vaParseContext)).toBe(
+      'va-richmond-city-council-member-district-3',
+    );
+    expect(
+      resolveOffice(row('Town Council', 'Jarratt', 'GREENSVILLE COUNTY'), vaParseContext),
+    ).toBe('va-jarratt-town');
+    expect(
+      resolveOffice(row('School Board', 'Arlington County', 'ARLINGTON COUNTY'), vaParseContext),
+    ).toBe('va-arlington-county-public-schools');
+    expect(resolveOffice(row('Mayor', 'Richmond City', null), vaParseContext)).toBe(
+      'va-richmond-city-mayor',
+    );
+  });
+
   it('a row outside the rules, or in a locality with no such office, keeps a null hint', () => {
     expect(
       resolveOffice(row('Recorder', 'Town of Troutdale', 'GRAYSON COUNTY'), vaParseContext),
