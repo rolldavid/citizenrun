@@ -1,0 +1,11 @@
+{
+  "url": "https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/",
+  "fetchedAt": "2026-12-21T08:12:47.874Z",
+  "sha256": "90d0d887488ed53b777ac971f50295737eb5d25508a1771d74b2fde104f94c38",
+  "contentType": "text/html",
+  "originalSha256": "72d3eb83e74adf3b65651fd8906c661b9a360ef70514211bcf743f8befbf0c31",
+  "transformations": [
+    "cut to the heading \"Itemized general expenditures and contributions made of over $200\" and its table, as served",
+    "redacted: replaced by fixture values: each link's download number, by the link's place in the table"
+  ]
+}
