@@ -1,3 +1,4 @@
+import type { BundleLoadStatus } from '@citizenrun/shared';
 import {
   BUNDLE_LOAD_STATUS_KEY,
   BundleLoadStatusSchema,
@@ -49,7 +50,7 @@ describe('daily data delivery', () => {
       },
     };
     const loads = { checked_at: now, loads: [attempt] };
-    await bucket.putJson(BUNDLE_LOAD_STATUS_KEY, loads, BundleLoadStatusSchema);
+    await bucket.putJson<BundleLoadStatus>(BUNDLE_LOAD_STATUS_KEY, loads, BundleLoadStatusSchema);
     const report = await deliverySummary(bucket, snapshot);
     expect(report.warnings).toContain(
       'full publication ' +
@@ -69,7 +70,7 @@ describe('daily data delivery', () => {
       failed_gate: null,
       active: { ...attempt.active, version: FIXTURE_VERSION },
     };
-    await bucket.putJson(
+    await bucket.putJson<BundleLoadStatus>(
       BUNDLE_LOAD_STATUS_KEY,
       { checked_at: now, loads: [accepted] },
       BundleLoadStatusSchema,
