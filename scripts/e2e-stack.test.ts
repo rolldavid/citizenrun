@@ -144,6 +144,15 @@ describe('stackEnv', () => {
     expect(env.REVIEW_SIGNIN_CODE).toBeUndefined();
   });
 
+  it('the api gets the fixture claims address', () => {
+    for (const mode of ['seeded', 'standIn'] as const) {
+      const api = stackEnv({ mode, role: 'api', base: BASE, reviewCode: '123456' });
+      expect(api.CLAIMS_EMAIL, mode).toBe('claims@example.test');
+      const worker = stackEnv({ mode, role: 'worker', base: BASE, reviewCode: '123456' });
+      expect('CLAIMS_EMAIL' in worker, mode).toBe(false);
+    }
+  });
+
   it('gives the seeded worker its three bucket sets and no dev routes', () => {
     const env = stackEnv({ mode: 'seeded', role: 'worker', base: BASE, reviewCode: null });
     expect(env.LEGAL_BUCKET).toBe('e2e-legal');

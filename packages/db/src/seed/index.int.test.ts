@@ -25,6 +25,7 @@ import {
   runSeed,
 } from './index.ts';
 import type { SeedMedia, SeedStep } from './index.ts';
+import { seedId } from './ids.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
 import { seedMoneyRecords } from './steps/090-money-records.ts';
@@ -37,11 +38,27 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010, 030, 040, 050, 060 and 070 write.
+
+/**
+ * The declarations of a run at `now` other than step 080's own: the private one it gives
+ * seed_user_09 when step 040 gave none on the claimed office.
+ */
+async function declarationCounts(db: Db, now: Date): Promise<{ n: number; public: number }> {
+  const anchor = Math.floor(now.getTime() / 60_000) * 60_000;
+  const own = seedId('declaration-080', 1, new Date(anchor - 3 * 24 * 60 * 60_000));
+  const [found] = await db.execute<{ n: number; public: number }>(
+    sql`select count(*)::int as n, count(*) filter (where is_public)::int as public
+        from declarations where id <> ${own}::uuid`,
+    'objects',
+  );
+  return found ?? { n: -1, public: -1 };
+}
+// The tables steps 010, 030, 040, 050, 060, 070 and 080 write.
 const SEEDED_TABLES = [
   'auth_identities',
   'blocks',
   'bookmarks',
+  'claims',
   'comments',
   'conversation_members',
   'conversations',
@@ -49,6 +66,7 @@ const SEEDED_TABLES = [
   'declarations',
   'field_reports',
   'follows',
+  'help_offers',
   'likes',
   'messages',
   'moderation_flags',
@@ -224,6 +242,7 @@ describe('runSeed', () => {
       '050-posts',
       '060-feed',
       '070-reposts-conversations',
+      '080-candidates',
       '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
@@ -293,11 +312,8 @@ describe('runSeed', () => {
     // Step 060 replaces each seed user's suggestions: the same rows after a run at another anchor.
     expect(await suggestionKeys(db)).toEqual(firstSuggestions);
     // Step 040's rows: ten declarations, one copy of each seed notification, one export.
-    const [declarations] = await db.execute<{ n: number }>(
-      sql`select count(*)::int as n from declarations`,
-      'objects',
-    );
-    expect(declarations?.n).toBe(10);
+    const declarations = await declarationCounts(db, new Date(NOW.getTime() + 60 * 60_000));
+    expect(declarations.n).toBe(10);
     const dedupe = await db.execute<{ key: string; n: number }>(
       sql`select dedupe_key as key, count(*)::int as n from notifications group by 1`,
       'objects',
@@ -551,12 +567,7 @@ describe('runSeed', () => {
     );
     expect(located?.n).toBe(40);
     expect(withDistricts?.n).toBe(40);
-    const [declared] = await db.execute<{ n: number; public: number }>(
-      sql`select count(*)::int as n, count(*) filter (where is_public)::int as public
-          from declarations`,
-      'objects',
-    );
-    expect(declared).toEqual({ n: 10, public: 4 });
+    expect(await declarationCounts(db, NOW)).toEqual({ n: 10, public: 4 });
     const [posted] = await db.execute<{
       live: number;
       held: number;
