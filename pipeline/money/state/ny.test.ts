@@ -23,6 +23,8 @@ import {
   NY_BOE_CF_FILERS,
   NY_BOE_METADATA,
   NY_COLUMNS,
+  NY_LISTED_OFFICE_TEXTS,
+  NY_STATEWIDE_OFFICE_TEXTS,
   NY_TEXT_COLUMNS,
   NyBoeError,
   NyFieldsChanged,
@@ -944,6 +946,133 @@ describe('the ny-boe join and links', () => {
       expect(receipt.source_url).toBe(testScope.state_site_url);
       expect(hostAllowed(receipt.source_url, testScope.official_hosts)).toBe(true);
     }
+  });
+});
+
+describe('the ny-boe statewide campaigns', () => {
+  /** The captured statewide campaign: a statewide candidate's own record and its committees. */
+  const statewideRows = (): Row[] => fixtureRows('statewide-filers.json');
+  const statewideCandidate = (): StateFiler => {
+    const found = parseFilerRows(statewideRows()).filers.find(
+      (filer) => nyBoeProfile.statewideOfficeOf?.(filer.officeText) != null,
+    );
+    if (found === undefined) throw new Error('statewide-filers.json holds no statewide candidate');
+    return found;
+  };
+  const statewideRoute = (): Route =>
+    dataRoute({
+      filers: fixtureText('statewide-filers.json'),
+      activity: fixtureText('statewide-activity.json'),
+      reports: fixtureText('statewide-reports.json'),
+      org: fixtureText('statewide-contributions-org.json'),
+      sums: fixtureText('statewide-individual-sums.json'),
+    });
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'first_last')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    // Every office text the filer list gives a state candidate's own record, as captured.
+    const texts = fixtureRows('statewide-codes.json').map((row) => str(row, 'office_desc'));
+    for (const [text, type] of Object.entries(NY_STATEWIDE_OFFICE_TEXTS)) {
+      expect(texts, text).toContain(text);
+      expect(nyBoeProfile.statewideOfficeOf?.(text)).toBe(type);
+      expect(nyBoeProfile.statewideOfficeOf?.(` ${text.toLowerCase()} `)).toBe(type);
+      expect(nyBoeProfile.chamberOf(text)).toBeNull();
+    }
+    for (const text of texts) {
+      const chamber = nyBoeProfile.chamberOf(text);
+      const office = nyBoeProfile.statewideOfficeOf?.(text) ?? null;
+      expect(chamber === null || office === null, text).toBe(true);
+      if (!Object.hasOwn(NY_STATEWIDE_OFFICE_TEXTS, text)) expect(office, text).toBeNull();
+    }
+    // The Supreme Court is New York's trial court: no statewide office.
+    expect(nyBoeProfile.statewideOfficeOf?.('Supreme Court Justice')).toBeNull();
+    expect(nyBoeProfile.statewideOfficeOf?.('State Senator')).toBeNull();
+    expect(nyBoeProfile.statewideOfficeOf?.('Member of Assembly')).toBeNull();
+    expect(nyBoeProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const candidate = statewideCandidate();
+    expect(nyBoeProfile.chamberOf(candidate.officeText)).toBeNull();
+    expect(candidate.district).toBeNull();
+
+    // The filer list query asks for the statewide candidates' own records beside the chambers'.
+    const fetcher = fakeFetcher([metadataRoute(), statewideRoute()]);
+    const adapter = createNyBoeAdapter({ recordedFields: RECORDED });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    const filerQuery = fetcher.urls
+      .map((href) => new URL(href))
+      .find((url) => base(url) === NY_BOE_CF_FILERS && select(url) === SELECT_FILERS);
+    const where = filerQuery?.searchParams.get('$where') ?? '';
+    for (const text of NY_LISTED_OFFICE_TEXTS) {
+      expect(where).toContain(`'${text}'`);
+    }
+    // Only filers with a contribution since the floor are listed: the committees that file.
+    const active = new Set(filersOf(fixtureRows('statewide-activity.json')));
+    expect(filers.map((f) => f.filerId)).toEqual(
+      filersOf(statewideRows()).filter((id) => active.has(id)),
+    );
+    expect(filers.length).toBeGreaterThan(0);
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', () => {
+    const filers = parseFilerRows(statewideRows()).filers;
+    const candidate = statewideCandidate();
+    const office = nyBoeProfile.statewideOfficeOf?.(candidate.officeText) ?? null;
+    expect(office).not.toBeNull();
+    const statewide = person({
+      ...namesOf(candidate),
+      personKey: 'wikidata:Q-fixture-ny-statewide',
+      officeKey: 'ny-statewide-fixture',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const run = (who: StatePerson, among: readonly StateFiler[] = filers) =>
+      proposeLinks({
+        persons: [who],
+        filers: among,
+        profile: nyBoeProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    // The candidate's own record names the office: office_full_name decides, before full_name.
+    const own = run(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([candidate.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+
+    // A committee names no office: the same person reaches it through full_name only.
+    const committees = filers.filter((filer) => filer.officeText === null);
+    expect(committees.length).toBeGreaterThan(0);
+    const viaName = run(statewide, committees);
+    expect(viaName.proposals.length).toBeGreaterThan(0);
+    expect(new Set(viaName.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = run({ ...statewide, officeTypeId: 'attorney-general' });
+    expect(other.proposals.length).toBeGreaterThan(0);
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // A legislator of the same name is never tried on office_full_name.
+    const legislator = run(person({ ...namesOf(candidate), chamber: 'senate' }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+  });
+
+  it("the statewide committee's window yields its rows", async () => {
+    const fetcher = fakeFetcher([metadataRoute(), statewideRoute()]);
+    const adapter = createNyBoeAdapter({ recordedFields: RECORDED });
+    const committees = filersOf(fixtureRows('statewide-activity.json'));
+    const rows = await collect(adapter.contributions(context(fetcher), window(committees)));
+    const named = rows.filter((row) => row.organisationName !== null);
+    expect(named.length).toBeGreaterThan(0);
+    expect(rows.some((row) => row.organisationName === null)).toBe(true);
+    expect(rows.every((row) => committees.includes(row.filerId))).toBe(true);
+    const classified = classify(rows, nyBoeProfile);
+    expect(classified.unknownClasses).toEqual([]);
   });
 });
 
