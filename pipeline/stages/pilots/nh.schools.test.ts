@@ -7,10 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import { nhSchoolsPart } from '@citizenrun/rules/states/nh/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -293,5 +296,225 @@ describe('NH school and education boards', () => {
       'city-school-board': 10,
       'interstate-school-board': 1,
     });
+  });
+});
+
+// The statute pass (D-942): the merged folder data/templates/nh/ expanded with the registered
+// module over the same saved units. Every expected value is written by hand from the section the
+// fragment cites, read on the General Court's RSA pages.
+const rsa = (path: string): string => `https://gc.nh.gov/rsa/html/${path}`;
+
+/** A power row as [power id, relevance, source_url, citation]. */
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, citation: string];
+
+/** An office's or an entry's power row as [power id, relevance, quote, source_url]. */
+type QuotedRow = readonly [
+  power: string,
+  relevance: number,
+  quote: string | null,
+  url: string | null,
+];
+
+const BARGAINING: PowerRow = [
+  'public-employee-bargaining',
+  2,
+  rsa('XXIII/273-A/273-A-1.htm'),
+  'RSA 273-A:1, II',
+];
+
+/**
+ * A school district's board: it governs instruction in its schools (RSA 189:1-a, II), states the
+ * sums the district must raise, which the district's voters appropriate (RSA 198:4, 197:1), and is
+ * the board of the public employer whose cost items go to the voters (RSA 273-A:1, II; 273-A:3, II).
+ */
+const REGULAR_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, rsa('XV/189/189-mrg.htm'), 'RSA 189:1-a, II'],
+  ['property-tax-levy', 2, rsa('XV/198/198-mrg.htm'), 'RSA 198:4'],
+  BARGAINING,
+];
+
+/** A cooperative district's board: RSA 189's powers by RSA 195:5, and its budget by RSA 195:12. */
+const COOPERATIVE_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, rsa('XV/195/195-mrg.htm'), 'RSA 195:5'],
+  ['property-tax-levy', 2, rsa('XV/195/195-mrg.htm'), 'RSA 195:12'],
+  BARGAINING,
+];
+
+const BARGAINING_QUOTE =
+  '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.';
+
+/** The school and education office types no New Hampshire voter elects. */
+const NOT_ELECTED_TYPES = [
+  'community-college-board',
+  'school-superintendent',
+  'state-education-board',
+  'university-regent',
+];
+
+const byId = <T extends readonly unknown[]>(a: T, b: T): number =>
+  String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+describe('New Hampshire statute pass, school', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'nh');
+  let template: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    template = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/nh'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nhRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function schoolEntries(): OfficeEntry[] {
+    return template.government_types
+      .filter((t) => t.key === 'school-district')
+      .flatMap((t) => t.offices);
+  }
+
+  function entry(key: string): OfficeEntry {
+    const found = schoolEntries().filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  const rowsOf = (e: OfficeEntry): PowerRow[] =>
+    e.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]);
+
+  /** The one office of a saved unit. */
+  function officeOf(unit: string): ReturnType<typeof officesOf>[number] {
+    const found = officesOf(merged, unit);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office of ${unit}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  /** An office's power rows, by power id (the expansion's order). */
+  function officeRows(unit: string): QuotedRow[] {
+    const slug = officeOf(unit).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): QuotedRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byId);
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(rowsOf(entry('school-board'))).toEqual(REGULAR_POWERS);
+    expect(rowsOf(entry('oyster-river-cooperative-school-board'))).toEqual(COOPERATIVE_POWERS);
+    expect(rowsOf(entry('cooperative-school-board'))).toEqual(COOPERATIVE_POWERS);
+    // Each counted board's office carries the rows of its entry, each with the quote and page.
+    const regular: QuotedRow[] = [
+      [
+        'property-tax-levy',
+        2,
+        'The school board of each district in its annual report shall state in detail the additional sums of money, if any, which will be required during the ensuing fiscal year for the support of the public schools',
+        rsa('XV/198/198-mrg.htm'),
+      ],
+      ['public-employee-bargaining', 2, BARGAINING_QUOTE, rsa('XXIII/273-A/273-A-1.htm')],
+      [
+        'school-governance',
+        3,
+        'Elected school boards shall be responsible for establishing the structure, accountability, advocacy, and delivery of instruction in each school operated and governed in its district.',
+        rsa('XV/189/189-mrg.htm'),
+      ],
+    ];
+    for (const [key, name] of REGULAR) {
+      expect(officeOf(key).office_type_id, name).toBe('school-board');
+      expect(officeRows(key), name).toEqual(regular);
+    }
+    expect(officeRows(OYSTER_RIVER)).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'At least 30 days prior to the annual meeting, the cooperative school board shall prepare a budget for the ensuing year',
+        rsa('XV/195/195-mrg.htm'),
+      ],
+      ['public-employee-bargaining', 2, BARGAINING_QUOTE, rsa('XXIII/273-A/273-A-1.htm')],
+      [
+        'school-governance',
+        3,
+        'The cooperative school board shall have the same powers and duties as school boards in school districts as prescribed by RSA 189',
+        rsa('XV/195/195-mrg.htm'),
+      ],
+    ]);
+    // The city and interstate boards' powers are their charters' and articles', not read here; and
+    // a placeholder board's office has no powers (PIPE-expand step 2).
+    for (const key of ['city-school-board', 'interstate-school-board']) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+    for (const key of [SHAKER, MERRIMACK_VALLEY, LACONIA, DOVER, CONCORD, DRESDEN]) {
+      expect(officeOf(key).placeholder, key).toBe(true);
+      expect(officeRows(key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // RSA 671:3: "the term of any officer elected under the provisions of this chapter shall begin
+    // upon the officer's election and qualification for office", and a cooperative's officers
+    // "assume office at the close of the annual meeting" (RSA 195:5): no fixed day, so no entry of
+    // this family carries a term start.
+    expect(schoolEntries().map((e) => [e.key, e.term_start])).toEqual([
+      ['school-board', null],
+      ['oyster-river-cooperative-school-board', null],
+      ['cooperative-school-board', null],
+      ['city-school-board', null],
+      ['interstate-school-board', null],
+    ]);
+  });
+
+  it('school and district pay and ceilings', () => {
+    // RSA 194:10: "At its annual meeting each school district shall determine the salaries of its
+    // school board"; RSA 195:4, V: a cooperative's members serve "with or without remuneration as
+    // the district shall determine". No statute fixes an amount or a maximum.
+    expect(schoolEntries().map((e) => [e.key, e.pay, e.pay_range])).toEqual([
+      ['school-board', { local: true }, null],
+      ['oyster-river-cooperative-school-board', { local: true }, null],
+      ['cooperative-school-board', { local: true }, null],
+      ['city-school-board', null, null],
+      ['interstate-school-board', null, null],
+    ]);
+    for (const key of [...REGULAR.map(([k]) => k), OYSTER_RIVER]) {
+      const office = officeOf(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elects no superintendent, regent, college trustee or state board member', () => {
+    // The governor appoints the commissioner (RSA 21-N:3, I) and, with the council, the State Board
+    // of Education (RSA 21-N:10, III); each school administrative unit's board removes its
+    // superintendents (RSA 194-C:5, III); the University System's trustees are ex officio,
+    // appointed or elected by the alumni (RSA 187-A:13), and the Community College System's are
+    // appointed or ex officio (RSA 188-F:4).
+    const types = new Set(
+      [
+        ...template.government_types.flatMap((t) => t.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => o.office_type),
+    );
+    const expanded = new Set(merged.expand.offices.map((o) => o.office_type_id));
+    for (const type of NOT_ELECTED_TYPES) {
+      expect([types.has(type), expanded.has(type)], type).toEqual([false, false]);
+    }
   });
 });
