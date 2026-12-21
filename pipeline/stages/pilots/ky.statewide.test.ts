@@ -387,11 +387,13 @@ describe('Kentucky statute pass, statewide', () => {
   it('statute powers carry their quotes', () => {
     // The veto (Ky. Const. § 88), and the appointment of the bodies that decide: the State Board of
     // Elections' eight voting members (KRS 117.015(2)), six of the Kentucky Retirement Systems' nine
-    // trustees (KRS 61.645(1)(c)), the Kentucky Board of Education (KRS 156.029(1)) and the Public
-    // Service Commission (KRS 278.038(1)), which has "exclusive jurisdiction over the regulation of
-    // rates and service of utilities" (KRS 278.040).
+    // trustees (KRS 61.645(1)(c)), the Kentucky Board of Education (KRS 156.029(1)), the
+    // commissioner of insurance (KRS 304.2-020(2)), who disapproves rates (KRS 304.13-071), and the
+    // Public Service Commission (KRS 278.038(1)), which has "exclusive jurisdiction over the
+    // regulation of rates and service of utilities" (KRS 278.040).
     expect(summary('governor')).toEqual([
       ['election-administration', 1, `${KRS}53154`],
+      ['insurance-rate-review', 1, `${KRS}50927`],
       ['pension-investment', 1, `${KRS}54857`],
       ['state-education-policy', 1, `${KRS}58164`],
       ['state-legislation', 2, `${CONST}96`],

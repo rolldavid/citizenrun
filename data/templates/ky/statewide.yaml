@@ -60,6 +60,11 @@ statewide:
         source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53154'
         quote: '(b) Two (2) voting members appointed by the Governor as provided in subsection (5) of this section; (c) Six (6) voting members appointed by the Governor as provided in subsection (4) of this section;'
         citation: 'KRS 117.015(2)(b), (c)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50927'
+        quote: 'The commissioner shall be appointed by the Governor with the consent of the Senate, for a term not to exceed four (4) years on the basis of his or her merit and fitness to perform the duties of the office as provided in KRS 12.040.'
+        citation: 'KRS 304.2-020(2)'
       - power: 'pension-investment'
         relevance: 1
         source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
