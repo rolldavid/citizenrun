@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ndRules } from '@citizenrun/rules/states/nd';
 import {
   ND_SCHOOL_BOARD,
   ND_SCHOOL_STATEWIDE,
@@ -22,8 +23,8 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
-import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -357,5 +358,238 @@ describe('North Dakota school and education boards fragment', () => {
     expect(placeholder?.applies_to?.name_pattern).toBe(
       '^(?!(Grand Forks Afb Sch Dist 140|Minot Afb 160 School District)$)',
     );
+  });
+});
+
+describe('North Dakota statute pass, school', () => {
+  // The merged folder (every family's fragment) with the registered module, expanded over the same
+  // saved school districts and the state. Every expected value is written by hand from the cited
+  // sections.
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nd');
+  const CODE = (chapter: string) => `https://ndlegis.gov/cencode/${chapter}.pdf`;
+  const ARTICLE = (n: string) => `https://ndlegis.gov/constit/a${n}.pdf`;
+  const BOARD_KEYS = [
+    'minot-school-board',
+    'mandan-school-board',
+    'dickinson-school-board',
+    'school-board',
+  ] as const;
+  const SUPERINTENDENT_KEY = 'superintendent-of-public-instruction';
+  const MINOT_BOARD = 'Minot Public School District 1 School Board';
+  const MANDAN_BOARD = 'Mandan Public School District 1 School Board';
+  const DICKINSON_BOARD = 'Dickinson Public School District 1 School Board';
+  const NEDROSE_BOARD = 'Nedrose Public School District 4 School Board';
+  const SUPERINTENDENT = 'North Dakota Superintendent of Public Instruction';
+
+  type PowerRow = readonly [string, number, string, string];
+
+  /** Every school board's list: Title 15.1, the depositories chapter and the exemption act. */
+  const BOARD_POWERS: readonly PowerRow[] = [
+    ['school-governance', 3, CODE('t15-1c09'), 'N.D.C.C. § 15.1-09-33(1)'],
+    ['property-tax-levy', 2, CODE('t15-1c09'), 'N.D.C.C. § 15.1-09-33(31)'],
+    ['public-employee-bargaining', 2, CODE('t15-1c09'), 'N.D.C.C. § 15.1-09-33(20)'],
+    ['school-tax-abatements', 1, CODE('t40c57-1'), 'N.D.C.C. § 40-57.1-03(7)'],
+    ['public-fund-investment', 3, CODE('t21c04'), 'N.D.C.C. § 21-04-15'],
+  ];
+
+  /** The Superintendent: the department's duties and two boards of state officers. */
+  const SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+    ['state-education-policy', 3, CODE('t15-1c02'), 'N.D.C.C. § 15.1-02-04(1)'],
+    ['state-land-leasing', 2, ARTICLE('09'), 'N.D. Const. art. IX, § 3'],
+    [
+      'public-fund-investment',
+      2,
+      CODE('t15c03'),
+      'N.D.C.C. § 15-03-04 (the board is the governor, secretary of state, state treasurer, attorney general and superintendent of public instruction, § 15-01-01)',
+    ],
+    [
+      'pension-investment',
+      2,
+      CODE('t15c39-1'),
+      "N.D.C.C. § 15-39.1-05.2(2) (the teachers' fund for retirement board, of which the superintendent of public instruction is a member, § 15-39.1-05.1(1)(d))",
+    ],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ndRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((entry) => entry.key === key);
+    const [entry] = found;
+    if (entry === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  const entryPowers = (key: string): PowerRow[] =>
+    mergedEntry(key).powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]);
+
+  /** An office's power rows as [power, relevance, source, quote], in its entry's order. */
+  function rowsOf(title: string, key: string) {
+    const slug = mergedOffice(title).slug;
+    const order = mergedEntry(key).powers.map((p) => p.power);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of BOARD_KEYS) {
+      expect(entryPowers(key), key).toEqual(BOARD_POWERS);
+    }
+    expect(entryPowers(SUPERINTENDENT_KEY)).toEqual(SUPERINTENDENT_POWERS);
+    // The school board names a nonvoting member of the city or county body that negotiates a
+    // property tax exemption (40-57.1-03(7)): it advises and does not decide, so 1.
+    expect(mergedEntry('school-board').powers[3]?.quote).toBe(
+      'During the negotiation and deliberation of a property tax exemption or the option to make payments in lieu of taxes under this chapter, a municipality shall include, as nonvoting ex officio members of its governing body, a representative appointed by the school board of each school district affected by the proposed action and a representative appointed by the board of township supervisors of each township affected by the proposed action.',
+    );
+    // The board alone names the banks that hold the district's money (21-04-15).
+    expect(mergedEntry('minot-school-board').powers[4]?.quote).toBe(
+      'The board of supervisors of any township and the school board of any public school district may designate depositories at any meeting of such board and no notice to financial institutions need be given and no formal proposals need be received.',
+    );
+    expect(mergedEntry(SUPERINTENDENT_KEY).powers[3]?.quote).toBe(
+      'Shall establish investment policy for the trust fund under section 21-10-02.1.',
+    );
+    // The sized boards and the Superintendent carry their entry's rows, quote and page included.
+    for (const [title, key] of [
+      [MINOT_BOARD, 'minot-school-board'],
+      [MANDAN_BOARD, 'mandan-school-board'],
+      [DICKINSON_BOARD, 'dickinson-school-board'],
+      [SUPERINTENDENT, SUPERINTENDENT_KEY],
+    ] as const) {
+      expect(rowsOf(title, key), title).toEqual(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]),
+      );
+    }
+    expect(rowsOf(MINOT_BOARD, 'minot-school-board').map((r) => [r[0], r[1]])).toEqual([
+      ['school-governance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-tax-abatements', 1],
+      ['public-fund-investment', 3],
+    ]);
+    // A placeholder board takes no power rows until its seats are known (PIPE-expand step 2).
+    const nedrose = mergedOffice(NEDROSE_BOARD);
+    expect(nedrose.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === nedrose.slug)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect([...(defaults.get('school-board') ?? new Map<string, number>())].sort()).toEqual([
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-governance', 3],
+      ['school-tax-abatements', 2],
+    ]);
+    // Every default is carried with its quote; the abatement row at 1, not the default's 2.
+    for (const title of [MINOT_BOARD, MANDAN_BOARD, DICKINSON_BOARD]) {
+      const slug = mergedOffice(title).slug;
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(rows.map((r) => [r.power_id, r.relevance]).sort(), title).toEqual([
+        ['property-tax-levy', 2],
+        ['public-employee-bargaining', 2],
+        ['public-fund-investment', 3],
+        ['school-governance', 3],
+        ['school-tax-abatements', 1],
+      ]);
+      expect(
+        rows.filter((r) => r.quote === null),
+        title,
+      ).toEqual([]);
+    }
+    // The Superintendent's one default, carried at the 3 the department's duties give it.
+    expect([...(defaults.get('state-education-board') ?? new Map<string, number>())]).toEqual([
+      ['state-education-policy', 2],
+    ]);
+    expect(rowsOf(SUPERINTENDENT, SUPERINTENDENT_KEY)[0]?.slice(0, 2)).toEqual([
+      'state-education-policy',
+      3,
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // 44-01-03.1: the Superintendent qualifies on the first day of December after the election.
+    const rule = mergedEntry(SUPERINTENDENT_KEY).term_start;
+    expect([rule?.citation, rule?.source_url]).toEqual(['N.D.C.C. § 44-01-03.1', CODE('t44c01')]);
+    expect(rule === null ? null : termStartDate(rule.value, 2028)).toBe('2028-12-01');
+    expect(rule === null ? null : termStartDate(rule.value, 2032)).toBe('2032-12-01');
+    // 15.1-09-02: a board member's term begins at the annual meeting in July, on a day the board's
+    // president selects (15.1-09-30(1)): no calendar rule, so no board has one.
+    for (const key of BOARD_KEYS) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 15.1-09-06: each board sets its members' compensation, and no section read caps it, so every
+    // board keeps { local: true } and no office carries a pay figure or a maximum.
+    for (const key of BOARD_KEYS) {
+      expect([mergedEntry(key).pay, mergedEntry(key).pay_range], key).toEqual([
+        { local: true },
+        null,
+      ]);
+    }
+    for (const title of [MINOT_BOARD, MANDAN_BOARD, DICKINSON_BOARD, NEDROSE_BOARD]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The county commissioners employ the county superintendent (11-10-10.5), a board contracts
+    // for its district superintendent (15.1-09-33(25)), the Governor appoints the State Board of
+    // Higher Education (Const. art. VIII, § 6(2)(a)) and the State Board of Public School
+    // Education (15.1-01-01(3)), and the two-year colleges are institutions of the higher
+    // education board (15-10-01(5)): no entry and no office of these types. Township officers
+    // are the municipal family's.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'community-college-board',
+    ]);
+    expect(
+      templateOfficeEntries(merged.template.template).filter(({ entry }) =>
+        types.has(entry.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
+    // The Superintendent of Public Instruction is the state's one elected education office.
+    expect(
+      merged.expand.offices
+        .filter((o) => o.office_type_id === 'state-education-board')
+        .map((o) => [o.title, o.seats]),
+    ).toEqual([[SUPERINTENDENT, 1]]);
   });
 });
