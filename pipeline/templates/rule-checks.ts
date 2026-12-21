@@ -15,9 +15,12 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
+import { readTemplateChecks } from './checked.ts';
 import type { TemplateChecksFile } from './checked.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
+import { extensionChecks } from './rule-extension.ts';
+import type { ExtendedCheck } from './rule-extension.ts';
 import { calendarSource, isCurrentAct } from './calendar-source.ts';
 
 export const RULE_CHECKS_FILE = 'calendar_rule_checks';
@@ -242,6 +245,19 @@ function currentCheck(checked: string, now: Date): boolean {
   );
 }
 
+function changedPages(templateChecks: TemplateChecksFile | null) {
+  const changed = new Map<string, string>();
+  for (const [url, page] of Object.entries(templateChecks?.pages ?? {})) {
+    if (!page.unchanged) changed.set(url, page.checked_at);
+  }
+  for (const entry of Object.values(templateChecks?.nodes ?? {})) {
+    if (entry.source_changed && (changed.get(entry.source_url) ?? '') < entry.checked_at)
+      changed.set(entry.source_url, entry.checked_at);
+  }
+
+  return changed;
+}
+
 async function priorReceipts(ctx: RunContext, state: string) {
   const rows = await loadStageRows(ctx, 's03-templates', state, RULE_CHECKS_FILE, RuleCheckSchema);
   const byId = new Map<string, RuleCheck>();
@@ -271,14 +287,7 @@ export async function preserveRuleChecks(
     >();
     const targets = new Map(probes.map(({ path, node }) => [path, node]));
     const texts = new Map<string, string>();
-    const changed = new Map<string, string>();
-    for (const [url, page] of Object.entries(templateChecks?.pages ?? {})) {
-      if (!page.unchanged) changed.set(url, page.checked_at);
-    }
-    for (const entry of Object.values(templateChecks?.nodes ?? {})) {
-      if (entry.source_changed && (changed.get(entry.source_url) ?? '') < entry.checked_at)
-        changed.set(entry.source_url, entry.checked_at);
-    }
+    const changed = changedPages(templateChecks);
     for (const row of receipts) {
       const previous = prior.get(row.id),
         node = targets.get(row.id);
@@ -376,10 +385,19 @@ export async function preserveRuleChecks(
   }
 }
 
-export async function readRuleChecks(ctx: RunContext, state: string): Promise<RuleChecks> {
+export async function readRuleChecks(
+  ctx: RunContext,
+  state: string,
+  next?: {
+    readonly elections?: readonly BElection[];
+    readonly tracks?: readonly BFilingTrack[];
+    readonly receipts: ExtendedCheck[];
+  },
+): Promise<RuleChecks> {
   try {
     const checked = new Map<string, string>();
-    for (const row of (await priorReceipts(ctx, state)).values()) {
+    const prior = await priorReceipts(ctx, state);
+    for (const row of prior.values()) {
       if (
         row.reason === 'carried' &&
         row.checked_at &&
@@ -397,6 +415,24 @@ export async function readRuleChecks(ctx: RunContext, state: string): Promise<Ru
         Date.parse(row.checked_at) <= ctx.now.getTime()
       )
         checked.set(row.id, row.checked_at);
+    }
+    if (next && prior.size && checked.size && state !== 'NY') {
+      // An extension can be checked against the same download. A failure here must not
+      // take away a direct proof, or bypass New York's independent disagreement check.
+      try {
+        const items = await extensionChecks(ctx, state, next, prior, {
+          identity,
+          current: (url) => Boolean(currentUrl(state, url, ctx.now.getUTCFullYear())),
+          currentCheck,
+          changed: async () => changedPages(await readTemplateChecks(ctx, state)),
+        });
+        for (const item of items) {
+          checked.set(item.id, item.checked_at);
+          next.receipts.push(item);
+        }
+      } catch {
+        ctx.log.warn('templates.calendar_extension_unavailable', { state });
+      }
     }
     return checked;
   } catch {

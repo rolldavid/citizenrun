@@ -9,6 +9,8 @@ import type { RunContext, StageModule } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
+import { templateChecksKey } from './checked.ts';
+import type { ExtendedCheck } from './rule-extension.ts';
 import { groundCited } from './ground.ts';
 import type { GroundItem } from './ground.ts';
 import {
@@ -462,4 +464,129 @@ describe('temporary calendar source outages', () => {
       expect((await replay(bucket)).checks.size).toBe(0);
     },
   );
+});
+
+describe('check a longer citation emitted after the document read', () => {
+  const full = sentence + ' Except when the local election office is closed.';
+  const evidence = { ...p, quote: full };
+  const election = row(evidence);
+  const amount = { ...track, field_meta: { fee_cents: evidence } };
+  const eligible = { elections: [election, election], tracks: [amount] };
+  async function prepare() {
+    const { ctx, fetcher, items } = await setup(full);
+    const marks = await groundCited(ctx, items, {
+      state: 'ZZ',
+      previous: null,
+      rulePaths: new Set(items.map((r) => r.path)),
+    });
+    const previous = ruleReceipts('ZZ', items, marks, now);
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, previous);
+    return { ctx, fetcher, previous };
+  }
+  it('checks a longer exact passage once, records both IDs and keeps the original time', async () => {
+    const { ctx, fetcher, previous } = await prepare();
+    const receipts: ExtendedCheck[] = [];
+    const checked = await readRuleChecks(
+      { ...ctx, now: new Date('2026-12-20T11:00:00.000Z') },
+      'ZZ',
+      { ...eligible, receipts },
+    );
+    const expected = { ...evidence, checked_at: now.toISOString() };
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toMatchObject({
+      state: 'ZZ',
+      checked_at: now.toISOString(),
+      prior_id: previous.find((r) => r.reason === 'grounded')?.id,
+      text_sha256: textSha256(full),
+    });
+    expect(receipts[0]?.id).not.toBe(receipts[0]?.prior_id);
+    expect(JSON.stringify(receipts)).not.toContain(source);
+    expect(electionCheck('ZZ', election, checked)).toEqual(row(expected));
+    expect(trackCheck('ZZ', amount, checked)).toEqual({
+      ...amount,
+      field_meta: { fee_cents: expected },
+    });
+    expect(fetcher.requests).toHaveLength(1);
+  });
+  it('does not extend a denial, changed page or unavailable document', async () => {
+    const { ctx, previous } = await prepare();
+    const receipts: ExtendedCheck[] = [];
+    const good = await readRuleChecks(ctx, 'ZZ', { ...eligible, receipts });
+    const extended = receipts[0];
+    if (!extended) throw Error('missing fixture proof');
+    expect(good.size).toBe(2);
+    const denied = {
+      ...previous[0],
+      id: extended.id,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'not_found',
+    };
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, [...previous, denied]);
+    expect((await readRuleChecks(ctx, 'ZZ', { ...eligible, receipts: [] })).size).toBe(1);
+    await table(ctx, 's03-templates', RULE_CHECKS_FILE, previous);
+    await ctx.bucket.putBytes(
+      templateChecksKey('ZZ'),
+      new TextEncoder().encode(
+        JSON.stringify({
+          schema_version: 1,
+          state: 'ZZ',
+          written_at: now.toISOString(),
+          pages: { [source]: { checked_at: now.toISOString(), unchanged: false } },
+          nodes: {},
+        }),
+      ),
+      'application/json',
+    );
+    expect((await readRuleChecks(ctx, 'ZZ', { ...eligible, receipts: [] })).size).toBe(1);
+  });
+  it.each(['digest', 'gzip', 'clock', 'carried', 'future'])(
+    'cannot use %s as an extension',
+    async (mode) => {
+      const { ctx, previous } = await prepare();
+      const key = bucketKeys.textCache(textSha256(full));
+      if (mode === 'digest')
+        await ctx.bucket.putBytes(key, gzipSync(full + ' Other words.'), 'application/gzip');
+      if (mode === 'gzip')
+        await ctx.bucket.putBytes(key, new Uint8Array([1, 2]), 'application/gzip');
+      if (mode === 'carried')
+        await table(
+          ctx,
+          's03-templates',
+          RULE_CHECKS_FILE,
+          previous.map((r) => ({ ...r, reason: 'carried', carried_uses: [r.id] })),
+        );
+      const at =
+        mode === 'clock'
+          ? '2026-12-24T11:00:00.000Z'
+          : mode === 'future'
+            ? '2026-12-20T09:59:00.000Z'
+            : now;
+      const receipts: ExtendedCheck[] = [];
+      const checked = await readRuleChecks({ ...ctx, now: new Date(at) }, 'ZZ', {
+        ...eligible,
+        receipts,
+      });
+      expect(receipts).toEqual([]);
+      expect(electionCheck('ZZ', election, checked)).toBe(election);
+    },
+  );
+  it('requires identical provision, publisher and punctuation, and an eligible computed field', async () => {
+    const { ctx } = await prepare();
+    const elections = [
+      { rule_citation: 'Other law' },
+      { source_url: source + '/else' },
+      { quote: full.replace('closed.', 'closed!') },
+      { quote: full.replace('10.50', '1050') },
+      { confidence: 'low' as const },
+      { second_source_url: 'https://example.test/other' },
+    ].map((v) => row({ ...evidence, ...v }));
+    const receipts: ExtendedCheck[] = [];
+    await readRuleChecks(ctx, 'ZZ', {
+      elections,
+      tracks: [{ ...amount, basis: 'scraped' }],
+      receipts,
+    });
+    expect(receipts).toEqual([]);
+  });
 });

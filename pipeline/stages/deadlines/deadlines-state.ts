@@ -70,6 +70,15 @@ function countsDetail(counts: Readonly<Record<string, number>>): string {
  * fails, naming the first five dropped track keys.
  */
 export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
+  return draftDeadlines(input).finish(input.ruleChecks);
+}
+
+// Generate once. The stage can now check the actual computed evidence against the same
+// set of source documents before the headline facts inherit any track timestamps.
+export function draftDeadlines(input: DeadlinesInput): {
+  tracks: readonly BFilingTrack[];
+  finish: (checks?: RuleChecks) => DeadlinesOutput;
+} {
   const counts = {
     elections: input.elections.length,
     tracks: 0,
@@ -82,13 +91,16 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
   if (rules === null) {
     return {
       tracks: [],
-      facts: [],
-      certification: [],
-      checks: [
-        { name: RULES_PLAUSIBLE, passed: true, detail: 'no rules module' },
-        { name: 'deadlines', passed: true, detail: countsDetail(counts) },
-      ],
-      counts,
+      finish: () => ({
+        tracks: [],
+        facts: [],
+        certification: [],
+        checks: [
+          { name: RULES_PLAUSIBLE, passed: true, detail: 'no rules module' },
+          { name: 'deadlines', passed: true, detail: countsDetail(counts) },
+        ],
+        counts,
+      }),
     };
   }
   const refs = new Map<string, OfficeRefRow>();
@@ -138,7 +150,7 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
       else municipal.municipal_confirmed += 1;
     }
     for (const track of result.kept) {
-      tracks.push(input.ruleChecks ? trackCheck(input.state, track, input.ruleChecks) : track);
+      tracks.push(track);
     }
     dropped.push(...result.implausible.map((item) => item.sourceKey));
     const certified = rules.certificationDate({
@@ -152,32 +164,40 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
   tracks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   certification.sort((a, b) => byteOrder(a.election_key, b.election_key));
   dropped.sort(byteOrder);
-  const facts = headlineFacts(
-    [...refs.values()],
-    input.elections,
-    tracks,
-    input.today,
-    input.placeholders,
-  );
-  if (Object.values(municipal).some((n) => n > 0)) Object.assign(counts, municipal);
-  counts.tracks = tracks.length;
-  counts.rule_implausible = dropped.length;
-  counts.facts = facts.length;
-  const plausible: DeadlinesCheck =
-    dropped.length === 0
-      ? { name: RULES_PLAUSIBLE, passed: true, detail: 'rule_implausible=0' }
-      : {
-          name: RULES_PLAUSIBLE,
-          passed: false,
-          detail: `rule_implausible=${String(dropped.length)} keys=${dropped
-            .slice(0, DETAIL_KEYS)
-            .join(',')}`.slice(0, DETAIL_MAX),
-        };
   return {
     tracks,
-    facts,
-    certification,
-    checks: [plausible, { name: 'deadlines', passed: true, detail: countsDetail(counts) }],
-    counts,
+    finish: (checks) => {
+      const verified = checks?.size
+        ? tracks.map((track) => trackCheck(input.state, track, checks))
+        : tracks;
+      const facts = headlineFacts(
+        [...refs.values()],
+        input.elections,
+        verified,
+        input.today,
+        input.placeholders,
+      );
+      if (Object.values(municipal).some((n) => n > 0)) Object.assign(counts, municipal);
+      counts.tracks = tracks.length;
+      counts.rule_implausible = dropped.length;
+      counts.facts = facts.length;
+      const plausible: DeadlinesCheck =
+        dropped.length === 0
+          ? { name: RULES_PLAUSIBLE, passed: true, detail: 'rule_implausible=0' }
+          : {
+              name: RULES_PLAUSIBLE,
+              passed: false,
+              detail: `rule_implausible=${String(dropped.length)} keys=${dropped
+                .slice(0, DETAIL_KEYS)
+                .join(',')}`.slice(0, DETAIL_MAX),
+            };
+      return {
+        tracks: verified,
+        facts,
+        certification,
+        checks: [plausible, { name: 'deadlines', passed: true, detail: countsDetail(counts) }],
+        counts,
+      };
+    },
   };
 }
