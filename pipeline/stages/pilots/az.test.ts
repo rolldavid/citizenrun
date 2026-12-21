@@ -134,7 +134,7 @@ function stateYear(
   primary: string,
   general: string,
   window: [string, string],
-  writeIn: [string, string],
+  writeIn: [[string, string], [string, string]],
 ): ElectionRow[] {
   return [
     ...PARTIES.map((party): ElectionRow => [
@@ -143,7 +143,7 @@ function stateYear(
       party,
       [
         ['party_primary', ...window],
-        ['write_in', null, writeIn[0]],
+        ['write_in', ...writeIn[0]],
       ],
     ]),
     [
@@ -152,7 +152,7 @@ function stateYear(
       null,
       [
         ['independent', ...window],
-        ['write_in', null, writeIn[1]],
+        ['write_in', ...writeIn[1]],
       ],
     ],
   ];
@@ -161,13 +161,19 @@ const STATE_2026 = stateYear(
   '2026-07-21',
   '2026-11-03',
   ['2026-02-23', '2026-03-23'],
-  ['2026-05-22', '2026-09-04'],
+  [
+    ['2026-02-21', '2026-05-22'],
+    ['2026-06-06', '2026-09-04'],
+  ],
 );
 const STATE_2028 = stateYear(
   '2028-07-18',
   '2028-11-07',
   ['2028-02-22', '2028-03-20'],
-  ['2028-05-19', '2028-09-08'],
+  [
+    ['2028-02-19', '2028-05-19'],
+    ['2028-06-10', '2028-09-08'],
+  ],
 );
 
 /**
