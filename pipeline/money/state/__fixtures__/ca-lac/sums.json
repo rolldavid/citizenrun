@@ -1,0 +1,202 @@
+[
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2020-12-31T00:00:00.000",
+    "schedule": "A",
+    "positive": false,
+    "amount_sum": "-619.00",
+    "row_count": "2",
+    "last_date": "2020-12-21T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2020-12-31T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "108257.00",
+    "row_count": "198",
+    "last_date": "2020-12-31T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2020-12-31T00:00:00.000",
+    "schedule": "B",
+    "positive": false,
+    "amount_sum": "0.00",
+    "row_count": "1",
+    "last_date": "2020-01-01T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2020-12-31T00:00:00.000",
+    "schedule": "I",
+    "positive": false,
+    "amount_sum": "0.00",
+    "row_count": "1",
+    "last_date": "2020-01-01T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2021-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "180934.00",
+    "row_count": "317",
+    "last_date": "2021-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2021-12-31T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "124901.00",
+    "row_count": "234",
+    "last_date": "2021-12-31T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-04-23T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "103976.00",
+    "row_count": "209",
+    "last_date": "2022-04-23T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-05-21T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "57536.00",
+    "row_count": "98",
+    "last_date": "2022-05-20T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-05-21T00:00:00.000",
+    "schedule": "C",
+    "positive": true,
+    "amount_sum": "1329.80",
+    "row_count": "2",
+    "last_date": "2022-05-20T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-06-01T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "23125.94",
+    "row_count": "50",
+    "last_date": "2022-06-01T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "20457.00",
+    "row_count": "39",
+    "last_date": "2022-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-09-24T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "6455.00",
+    "row_count": "13",
+    "last_date": "2022-09-21T00:00:00.000"
+  },
+  {
+    "cmt_id": "1432537",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-10-22T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "60.00",
+    "row_count": "2",
+    "last_date": "2022-10-09T00:00:00.000"
+  },
+  {
+    "cmt_id": "1433376",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2021-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "123255.00",
+    "row_count": "175",
+    "last_date": "2021-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1439296",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2021-12-31T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "175735.12",
+    "row_count": "551",
+    "last_date": "2021-12-31T00:00:00.000"
+  },
+  {
+    "cmt_id": "1444519",
+    "election_date": "2022-06-07T00:00:00.000",
+    "per_end_date": "2022-04-23T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "55013.56",
+    "row_count": "187",
+    "last_date": "2022-04-21T00:00:00.000"
+  },
+  {
+    "cmt_id": "1449017",
+    "election_date": "2022-11-08T00:00:00.000",
+    "per_end_date": "2022-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "14547.97",
+    "row_count": "58",
+    "last_date": "2022-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1449034",
+    "election_date": "2022-11-08T00:00:00.000",
+    "per_end_date": "2022-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "153835.11",
+    "row_count": "304",
+    "last_date": "2022-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1449110",
+    "election_date": "2022-11-08T00:00:00.000",
+    "per_end_date": "2022-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "13750.00",
+    "row_count": "12",
+    "last_date": "2022-06-30T00:00:00.000"
+  },
+  {
+    "cmt_id": "1449316",
+    "election_date": "2022-11-08T00:00:00.000",
+    "per_end_date": "2022-06-30T00:00:00.000",
+    "schedule": "A",
+    "positive": true,
+    "amount_sum": "3250.00",
+    "row_count": "5",
+    "last_date": "2022-06-30T00:00:00.000"
+  }
+]
