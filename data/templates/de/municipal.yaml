@@ -4,7 +4,9 @@
 # (15 Del. C. § 7550(h)). Wilmington elects its mayor, council and treasurer at the general election
 # under Title 15 (§ 7521). Dover, Middletown and Milford are written from their charters on the
 # Delaware Code's municipal charters site, with no computed contest (D-330); every other
-# municipality takes PIPE-expand step 3's placeholder office.
+# municipality takes PIPE-expand step 3's placeholder office. Powers (D-942): each council's from its
+# charter and 22 Del. C. § 301 (zoning, every city and incorporated town); each mayor's from its
+# charter; Wilmington's mayor keeps the national defaults (its charter is not on a government host).
 schema_version: 1
 state: 'DE'
 calendar_pages:
@@ -101,7 +103,12 @@ government_types:
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '22 Del. C. § 301'
         pay:
           local: true
         pay_range: null
@@ -142,7 +149,12 @@ government_types:
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '22 Del. C. § 301'
         pay:
           local: true
         pay_range: null
@@ -183,7 +195,12 @@ government_types:
           source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
           quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
           citation: '15 Del. C. § 3101A'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '22 Del. C. § 301'
         pay:
           local: true
         pay_range: null
@@ -258,10 +275,31 @@ government_types:
           quote: 'The term of mayor shall be for a period of four years'
           citation: 'Dover Charter § 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
+          citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The mayor shall appoint a chief of police, subject to confirmation by city council with the affirmative vote of two-thirds of the members elected to city council.'
+            citation: 'Dover Charter § 53'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'No ordinance, resolution, motion or order shall be valid unless it shall have (1) the affirmative vote of a majority of the members elected to the council, and (2) the written approval of the mayor'
+            citation: 'Dover Charter § 10'
         pay:
           local: true
         pay_range: null
@@ -299,10 +337,66 @@ government_types:
           quote: 'The terms of the councilmembers shall be for a period of four years'
           citation: 'Dover Charter § 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
+          citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.'
+            citation: 'Dover Charter § 22'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.'
+            citation: 'Dover Charter § 28'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.'
+            citation: 'Dover Charter § 53'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.'
+            citation: 'Dover Charter § 48'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.'
+            citation: 'Dover Charter § 32'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.'
+            citation: 'Dover Charter § 25'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals'
+            citation: 'Dover Charter § 18'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof'
+            citation: 'Dover Charter § 25'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.'
+            citation: 'Dover Charter § 21'
         pay:
           local: true
         pay_range: null
@@ -341,10 +435,66 @@ government_types:
           quote: 'The terms of the councilmembers shall be for a period of four years'
           citation: 'Dover Charter § 5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 0
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'On the second Monday in May, the mayor and council shall meet at the usual place for holding council meetings and the newly elected officers shall assume the duties of office'
+          citation: 'Dover Charter § 9'
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The power of the council to adopt ordinances for the safety of the city and its population shall be deemed to embrace the right to prescribe the height and thickness of the walls of any building and the kind and grade of materials used in the construction thereof.'
+            citation: 'Dover Charter § 22'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to pave or repave, or to cause to be paved, or repaved, the streets and sidewalks of the city, or any part or portion thereof, with such material or materials as it shall determine.'
+            citation: 'Dover Charter § 28'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'There shall be a city police force, the number thereof and their salaries shall be determined by the council, but they shall be chosen and appointed by the mayor.'
+            citation: 'Dover Charter § 53'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The amounts determined as aforesaid together with any additional sum or sums authorized to be levied and collected, as in this section hereinafter provided, shall be levied and collected by the council on the property and persons assessed as aforesaid and in accordance with such assessment and according to a rate established by the council.'
+            citation: 'Dover Charter § 48'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The salaries or emoluments of all city appointees and city employees shall be determined by the council through the pay system and Collective Bargaining Agreements as amended.'
+            citation: 'Dover Charter § 32'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to operate a light, power and water plant for the city, and to do all things necessary for its maintenance and operation.'
+            citation: 'Dover Charter § 25'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council is hereby vested with the authority to adopt ordinances of every kind relating to any subject coming within the powers and functions of the city, or relating to the government of the city, its peace and order, its sanitation, appearance and beauty, the health, safety, convenience and comfort of its population, and the protection and preservation of property, to include regulation of rental properties, safe communities, and land rentals'
+            citation: 'Dover Charter § 18'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council shall have power to adopt ordinances, rules and regulations in regard to the use for public or private purposes of electric current distributed and or water furnished by the city and the amount to be paid by the users thereof'
+            citation: 'Dover Charter § 25'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The council may adopt zoning ordinances limiting and restricting to specified districts, and regulating therein, buildings and structures according to their construction and the nature and extent of their use.'
+            citation: 'Dover Charter § 21'
         pay:
           local: true
         pay_range: null
@@ -389,7 +539,12 @@ government_types:
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'He shall approve or veto all ordinances, acts or resolutions of Council.'
+            citation: 'Middletown Charter § 7'
         pay:
           local: true
         pay_range: null
@@ -438,7 +593,47 @@ government_types:
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'To regulate and control the erection of buildings within said Town, and to require licenses or permits to be taken out before the erection or repair of any building:'
+            citation: 'Middletown Charter § 3'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'No road tax shall be levied upon any of the property within the limits of said Town by any other taxing authority within the State of Delaware than the Council of said Town, which shall levy all taxes necessary for the maintenance of the streets, lanes and alleys of said Town.'
+            citation: 'Middletown Charter § 13'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'the said Council shall proceed to levy a tax on the real and personal state, thus valued and assessed, in just and equal portions and rates, sufficient to cover the aggregate of said budget.'
+            citation: 'Middletown Charter § 14'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'The salaries, fees, or compensation of appointed officers shall be fixed by resolution of Council.'
+            citation: 'Middletown Charter § 5'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'The streets, sidewalks, lanes, alleys, pavements, curbs, gutters, light, power, sewer, and water, in the Town of Middletown shall be under the supervision, management and control of the Council.'
+            citation: 'Middletown Charter § 10'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'If any person or persons or corporation shall hereafter set up a plant for manufacturing purposes within the limits of said Town, the Council shall have power to remit the levying of taxes imposed thereon for Town purposes for a period not exceeding ten years; but such remission of taxes shall remain in the discretion of Council.'
+            citation: 'Middletown Charter § 11'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'To supply said Town and its inhabitants with water, and wastewater treatment facilities, and to protect the water to be used from contamination; to provide for the acquisition or erection and maintenance of such works as may be necessary or convenient for supplying water, and to fix, alter, regulate and control the price and use of water and wastewater treatment so supplied:'
+            citation: 'Middletown Charter § 3'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '22 Del. C. § 301'
         pay:
           local: true
         pay_range: null
@@ -479,7 +674,12 @@ government_types:
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 1
+            source_url: https://charters.delaware.gov/milford.html
+            quote: 'The City Planning Commission shall consist of no less than 5 and no more than 9 members recommended by the Mayor and appointed by City Council.'
+            citation: 'Milford Charter § 5.12'
         pay:
           local: true
         pay_range: null
@@ -521,7 +721,27 @@ government_types:
         schedule: de_muni_charter
         track_set: de_muni_charter
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://charters.delaware.gov/milford.html
+            quote: 'The City Council shall, from time to time, make rules and regulations (which may be proposed by the Chief of Police) as may be necessary for the organization, government and control of the Police Department.'
+            citation: 'Milford Charter § 5.08(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://charters.delaware.gov/milford.html
+            quote: 'The City Council shall determine and fix a rate of taxation which with other anticipated revenue will produce approximately the amount of money necessary to defray the expenses of the City for the current year'
+            citation: 'Milford Charter § 7.09'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://charters.delaware.gov/milford.html
+            quote: '(e) Regulate the rate charged for its services or as a public utility.'
+            citation: 'Milford Charter § 4.09(e)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title22/c003/sc01/index.html
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of cities and incorporated towns may regulate and restrict the height, number of stories and size of buildings and other structures, percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '22 Del. C. § 301'
         pay:
           local: true
         pay_range: null
