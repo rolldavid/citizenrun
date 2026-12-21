@@ -28,6 +28,7 @@ import { spellingKey } from '../../money/state/rows.ts';
 import type { StateSummaryRow } from '../../money/state/types.ts';
 import { writeFixture } from '../../testing/money-fixtures.ts';
 import {
+  NYC_INDEPENDENT_SPENDER,
   NYC_LIBRARY_PAGE,
   NYC_MAX_BYTES,
   NYC_OFFICES,
@@ -507,10 +508,12 @@ async function captureFixtures(ctx: RunContext, out: string): Promise<void> {
   const undeclared = table.rows.find((row) => {
     const code = at(table, row, 'OFFICECD');
     return (
-      !Object.hasOwn(NYC_OFFICES, code) && code !== 'IS' && at(table, row, 'SCHEDULE') === 'ABC'
+      !Object.hasOwn(NYC_OFFICES, code) &&
+      code !== NYC_INDEPENDENT_SPENDER &&
+      at(table, row, 'SCHEDULE') === 'ABC'
     );
   });
-  const spender = table.rows.find((row) => at(table, row, 'OFFICECD') === 'IS');
+  const spender = table.rows.find((row) => at(table, row, 'OFFICECD') === NYC_INDEPENDENT_SPENDER);
   kept = addClean(
     table,
     kept,
