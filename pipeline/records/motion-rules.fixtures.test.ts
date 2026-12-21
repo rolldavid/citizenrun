@@ -99,6 +99,8 @@ const BODIES = [
   'vt-house',
   'vt-senate',
   'wa-house',
+  'wi-house',
+  'wi-senate',
   'wv-house',
   'wv-senate',
 ] as const;

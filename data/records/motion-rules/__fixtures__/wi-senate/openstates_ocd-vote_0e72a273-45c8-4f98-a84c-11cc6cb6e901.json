@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:01:39.792425+00",
+      "2025-01-06 07:50:53.863484+00",
+      "{}",
+      "ocd-vote/0e72a273-45c8-4f98-a84c-11cc6cb6e901",
+      "",
+      "SUSPEND THE RULES TO MESSSAGE TO THE ASSEMBL",
+      "{}",
+      "2023-11-14T06:00:00+00:00",
+      "pass",
+      "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0158-AB438"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a3ec8d51-e971-448b-8061-31e0cbffa00d",
+        "yes",
+        "26",
+        "ocd-vote/0e72a273-45c8-4f98-a84c-11cc6cb6e901"
+      ],
+      [
+        "50da4a1a-6332-4dfa-a694-1f92ba19b259",
+        "no",
+        "7",
+        "ocd-vote/0e72a273-45c8-4f98-a84c-11cc6cb6e901"
+      ],
+      [
+        "603e377b-e3f4-4302-94ff-0e38695380fb",
+        "not voting",
+        "0",
+        "ocd-vote/0e72a273-45c8-4f98-a84c-11cc6cb6e901"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-09-28 19:26:38.199318+00",
+      "2024-05-08 07:34:04.817682+00",
+      "{\"status\": \"Status: A - Enacted into Law\"}",
+      "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+      "AB 438",
+      "Relating to: baseball park district administration and funding for improvement of professional baseball park facilities. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-09-28T05:00:00+00:00",
+      "2023-12-05T06:00:00+00:00",
+      "Published 12-6-2023",
+      "2023-10-17T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c2bb26bb-a641-4500-844c-20b6967bbcab",
+        "Bill Text",
+        "",
+        "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+        "{}",
+        ""
+      ],
+      [
+        "25f01041-86a3-4ce5-b858-c682f73bf494",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+        "{}",
+        ""
+      ],
+      [
+        "ee8ac794-5734-4119-a89b-ac6c5aaf273c",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+        "{}",
+        ""
+      ],
+      [
+        "db2005ff-ffc3-4629-ad28-e363daac1ece",
+        "Senate Substitute Amendment 1",
+        "",
+        "ocd-bill/5de99222-4d19-424a-968c-f8890e763c91",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

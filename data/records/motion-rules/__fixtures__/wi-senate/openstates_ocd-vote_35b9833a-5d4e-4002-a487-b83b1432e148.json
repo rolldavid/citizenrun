@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:51.460663+00",
+      "2025-01-06 07:48:37.83256+00",
+      "{}",
+      "ocd-vote/35b9833a-5d4e-4002-a487-b83b1432e148",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-03-22T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0014-SB75"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7f4157dd-f448-40ea-8bb0-25f1b2f026ba",
+        "yes",
+        "21",
+        "ocd-vote/35b9833a-5d4e-4002-a487-b83b1432e148"
+      ],
+      [
+        "3a2583cd-2f7c-4ef1-8dca-64d29918858a",
+        "no",
+        "10",
+        "ocd-vote/35b9833a-5d4e-4002-a487-b83b1432e148"
+      ],
+      [
+        "5cb51c84-9517-44c6-8c1c-a7dc23c9cd3c",
+        "not voting",
+        "1",
+        "ocd-vote/35b9833a-5d4e-4002-a487-b83b1432e148"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-22 01:00:29.256433+00",
+      "2023-04-21 04:10:30.454624+00",
+      "{\"status\": \"Status: S - Enacted into law\"}",
+      "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+      "SB 75",
+      "Relating to: statutory changes to implement the constitutional amendment relating to conditions of release.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-21T06:00:00+00:00",
+      "2023-04-06T05:00:00+00:00",
+      "Published 4-6-2023",
+      "2023-03-22T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "383938b9-4b12-4f99-8a1e-2dcc93bc368c",
+        "Bill Text",
+        "",
+        "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+        "{}",
+        ""
+      ],
+      [
+        "d5454b0a-c59b-467a-bd46-28e56329bd55",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/7ca1e610-b27a-4cd4-a08d-c4581585326d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

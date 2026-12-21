@@ -1,0 +1,196 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:36.060023+00",
+      "2023-11-15 20:02:36.06004+00",
+      "{}",
+      "ocd-vote/599681d3-5487-4e2b-a695-db3760671d99",
+      "",
+      "Assembly Amendment 1 adopted, Ayes 63, Noes 35",
+      "{}",
+      "2023-09-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "AB415-AA1-AB415"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "603dbb7a-b308-4674-bdf2-6ae56ba14dea",
+        "yes",
+        "63",
+        "ocd-vote/599681d3-5487-4e2b-a695-db3760671d99"
+      ],
+      [
+        "6deb21d1-c632-42ac-ab57-30de255cd62e",
+        "no",
+        "35",
+        "ocd-vote/599681d3-5487-4e2b-a695-db3760671d99"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-09-12 22:25:37.566494+00",
+      "2024-05-16 07:28:09.227057+00",
+      "{\"status\": \"Status: A - Veto Sustained\"}",
+      "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+      "AB 415",
+      "Relating to: legislative redistricting. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-09-12T05:00:00+00:00",
+      "2024-05-15T05:00:00+00:00",
+      "Failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule 82",
+      "2024-01-23T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2d8d3b39-51cb-4092-b908-396e0cabaf06",
+        "Text as Enrolled",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "88ce42f5-9d3d-4d61-951b-9f18f086eb6c",
+        "Bill Text",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "149c41ac-914c-48a1-ac23-690f4f83ca4d",
+        "Bill Text Engrossed",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "f99a21c7-a9c1-466c-867a-af59c647d40c",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "0bd279b0-6b57-4820-ade2-cf5b67d35ab6",
+        "Assembly Amendment 2",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "0f61d788-0f1d-4170-ba97-faaea0bd03f5",
+        "Assembly Amendment 3",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "1a130007-3dd1-42be-b06a-cb40a7f989dc",
+        "Assembly Amendment 4",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "485be217-d009-41cd-955f-02f8db4f20d0",
+        "Assembly Amendment 5",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "9057f484-f96c-4e5d-9c0d-8f2df2c7ac07",
+        "Assembly Amendment 6",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "c893ce2c-6532-4651-bdd7-d643b366e633",
+        "Assembly Amendment 7",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ],
+      [
+        "89c42e45-2750-48c0-b761-6a2bcac08fca",
+        "Senate Substitute Amendment 1",
+        "",
+        "ocd-bill/06882e2b-c990-483b-8fcf-a5bbb9bfcab4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

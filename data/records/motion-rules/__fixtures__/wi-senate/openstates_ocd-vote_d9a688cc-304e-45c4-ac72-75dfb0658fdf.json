@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:04.521382+00",
+      "2023-11-15 20:02:04.521399+00",
+      "{}",
+      "ocd-vote/d9a688cc-304e-45c4-ac72-75dfb0658fdf",
+      "",
+      "Public hearing requirement waived by committee on Senate Organization, pursuant to Senate Rule 18 (1m), Ayes 3, Noes 2",
+      "{}",
+      "2023-06-05T05:00:00+00:00",
+      "pass",
+      "ocd-bill/8612187f-3529-4da1-8ad5-22d7071a0dc1",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "hist168299-AB131"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5cf4a170-cab4-4ed1-91f2-afe2f0f909e3",
+        "yes",
+        "3",
+        "ocd-vote/d9a688cc-304e-45c4-ac72-75dfb0658fdf"
+      ],
+      [
+        "986b486f-b858-4942-a0ad-b2b745a26512",
+        "no",
+        "2",
+        "ocd-vote/d9a688cc-304e-45c4-ac72-75dfb0658fdf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-28 19:05:07.301066+00",
+      "2024-02-23 20:23:49.218939+00",
+      "{\"status\": \"Status: A - Enacted into Law\"}",
+      "ocd-bill/8612187f-3529-4da1-8ad5-22d7071a0dc1",
+      "AB 131",
+      "Relating to: membership in county land conservation committees.",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-03-28T05:00:00+00:00",
+      "2023-08-04T05:00:00+00:00",
+      "Published 8-5-2023",
+      "2023-06-07T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dcecd2ce-f0e9-4003-9404-6d8f5e702bf6",
+        "Bill Text",
+        "",
+        "ocd-bill/8612187f-3529-4da1-8ad5-22d7071a0dc1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

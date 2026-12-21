@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:44.228715+00",
+      "2023-11-15 20:02:44.228733+00",
+      "{}",
+      "ocd-vote/3594ee74-0b62-4156-8c12-44ea0b485652",
+      "",
+      "Referred to committee on Administrative Rules, Ayes 20, Noes 11",
+      "{}",
+      "2023-03-22T05:00:00+00:00",
+      "pass",
+      "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "hist163917-SB4"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4d184018-6f55-417c-8849-785cff3abc8b",
+        "yes",
+        "20",
+        "ocd-vote/3594ee74-0b62-4156-8c12-44ea0b485652"
+      ],
+      [
+        "0f6d6446-e472-48ee-9e1d-f25619ef1ae3",
+        "no",
+        "11",
+        "ocd-vote/3594ee74-0b62-4156-8c12-44ea0b485652"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-28 00:03:25.800526+00",
+      "2024-04-24 07:32:20.199078+00",
+      "{\"status\": \"Status: S - Administrative Rules\"}",
+      "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+      "SB 4",
+      "Relating to: rules defining unprofessional conduct by marriage and family therapists, professional counselors, and social workers and suspension of a portion of a rule of the Marriage and Family Therapy, Professional Counseling, and Social Work Examining Board.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-01-27T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to pass pursuant to Senate Joint Resolution 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98c87a06-858f-4405-8200-1b7954a6d96c",
+        "Bill Text",
+        "",
+        "ocd-bill/fccfa9f2-5289-4234-871d-68e2e8e78578",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

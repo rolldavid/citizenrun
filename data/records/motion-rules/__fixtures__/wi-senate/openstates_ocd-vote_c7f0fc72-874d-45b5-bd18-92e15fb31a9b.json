@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-16 23:11:15.079616+00",
+      "2024-01-16 23:11:15.079638+00",
+      "{}",
+      "ocd-vote/c7f0fc72-874d-45b5-bd18-92e15fb31a9b",
+      "",
+      "Motion for reconsideration of the vote by which Senate Bill 52 was passed offered by Senator Feyen, Ayes 19, Noes 13",
+      "{}",
+      "2024-01-16T06:00:00+00:00",
+      "pass",
+      "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "2418-SB52"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e5489752-637b-4586-9fe9-f6f571ab35b3",
+        "yes",
+        "19",
+        "ocd-vote/c7f0fc72-874d-45b5-bd18-92e15fb31a9b"
+      ],
+      [
+        "9621d533-a2d2-4ff2-ae50-7a2713b4f61c",
+        "no",
+        "13",
+        "ocd-vote/c7f0fc72-874d-45b5-bd18-92e15fb31a9b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 21:41:52.864801+00",
+      "2024-05-30 07:23:37.196442+00",
+      "{\"status\": \"Status: S - Veto Sustained\"}",
+      "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+      "SB 52",
+      "Relating to: creating a deicer applicators certification program and making an appropriation. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-14T06:00:00+00:00",
+      "2024-05-14T05:00:00+00:00",
+      "Failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule 82",
+      "2024-02-22T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fe7dc9f5-5640-4b3e-863b-19a7ed2d324d",
+        "Text as Enrolled",
+        "",
+        "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+        "{}",
+        ""
+      ],
+      [
+        "753021e0-339f-4e8f-920c-4014aecdc0da",
+        "Bill Text",
+        "",
+        "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+        "{}",
+        ""
+      ],
+      [
+        "1504a8e5-bc1f-4fe6-820a-79cc1453bff3",
+        "Senate Substitute Amendment 1",
+        "",
+        "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+        "{}",
+        ""
+      ],
+      [
+        "bea715f3-d361-45b9-b69f-b1e9ea5ea1cc",
+        "Senate Substitute Amendment 2",
+        "",
+        "ocd-bill/f0f3efe2-016e-4277-a8ed-58720fb940f0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-20 20:25:42.756605+00",
+      "2024-02-20 20:25:42.75665+00",
+      "{}",
+      "ocd-vote/cced1e30-4f25-4ac4-ab5b-e4848ea93f57",
+      "",
+      "Report of Joint Survey Committee on Tax Exemptions received, Ayes 8, Noes 1",
+      "{}",
+      "2024-02-19T06:00:00+00:00",
+      "pass",
+      "ocd-bill/382f19de-3990-4626-aa33-74bbcf4eb089",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "hist189923-AB29"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ae81b109-8acf-42c6-a73d-95404e090774",
+        "yes",
+        "8",
+        "ocd-vote/cced1e30-4f25-4ac4-ab5b-e4848ea93f57"
+      ],
+      [
+        "da58acf1-efa5-4959-8310-847912b2a7cc",
+        "no",
+        "1",
+        "ocd-vote/cced1e30-4f25-4ac4-ab5b-e4848ea93f57"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-10 20:44:28.296076+00",
+      "2024-05-08 07:34:19.672702+00",
+      "{\"status\": \"Status: A - Enacted into Law\"}",
+      "ocd-bill/382f19de-3990-4626-aa33-74bbcf4eb089",
+      "AB 29",
+      "Relating to: a sales and use tax exemption for precious metal bullion. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-10T06:00:00+00:00",
+      "2024-03-21T05:00:00+00:00",
+      "Published 3-22-2024",
+      "2024-03-12T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "767d6fee-265b-4483-a82a-b611b765d8f1",
+        "Bill Text",
+        "",
+        "ocd-bill/382f19de-3990-4626-aa33-74bbcf4eb089",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:59.043751+00",
+      "2023-11-15 20:02:59.043768+00",
+      "{}",
+      "ocd-vote/e7cc9547-9d23-4dd2-8ccb-a4c5da6509b4",
+      "",
+      "Referred to Family Law, Ayes 61, Noes 35",
+      "{}",
+      "2023-03-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/ebe0529e-4e63-4b9e-93c9-f2c4290d3d3b",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "2638-AB3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c9b4dbd2-d8bc-40d2-a464-f8b5f26ad078",
+        "yes",
+        "61",
+        "ocd-vote/e7cc9547-9d23-4dd2-8ccb-a4c5da6509b4"
+      ],
+      [
+        "7c126002-f7d9-4a29-b688-d296747994b2",
+        "no",
+        "35",
+        "ocd-vote/e7cc9547-9d23-4dd2-8ccb-a4c5da6509b4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 00:50:15.314332+00",
+      "2024-04-17 07:22:08.5042+00",
+      "{\"status\": \"Status: A - Family Law\"}",
+      "ocd-bill/ebe0529e-4e63-4b9e-93c9-f2c4290d3d3b",
+      "AB 3",
+      "Relating to: rules defining unprofessional conduct by marriage and family therapists, professional counselors, and social workers and suspension of a portion of a rule of the Marriage and Family Therapy, Professional Counseling, and Social Work Examining Board.",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-06T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to pass pursuant to Senate Joint Resolution 1",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a4fba72d-9f7d-494d-bf45-97734a6e6f02",
+        "Bill Text",
+        "",
+        "ocd-bill/ebe0529e-4e63-4b9e-93c9-f2c4290d3d3b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

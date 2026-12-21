@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:12.665568+00",
+      "2025-01-06 07:50:56.371458+00",
+      "{}",
+      "ocd-vote/e8b0f824-e402-4846-b305-6c42cee8480c",
+      "",
+      "CALL THE QUESTION",
+      "{}",
+      "2023-06-28T05:00:00+00:00",
+      "pass",
+      "ocd-bill/fe7dc511-3597-4151-9f4b-004a84a29e19",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0081-SR3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2f8870a9-5091-4e4e-acd9-221d8317b22c",
+        "yes",
+        "22",
+        "ocd-vote/e8b0f824-e402-4846-b305-6c42cee8480c"
+      ],
+      [
+        "8fff29c9-51a5-49b5-8498-7f94879fc3b1",
+        "no",
+        "11",
+        "ocd-vote/e8b0f824-e402-4846-b305-6c42cee8480c"
+      ],
+      [
+        "ec1576d8-d878-44c4-a0fa-2cc979c2b972",
+        "not voting",
+        "0",
+        "ocd-vote/e8b0f824-e402-4846-b305-6c42cee8480c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-06-29 03:05:53.731621+00",
+      "2023-06-29 19:20:03.192601+00",
+      "{\"status\": \"Status: S - Adopted\"}",
+      "ocd-bill/fe7dc511-3597-4151-9f4b-004a84a29e19",
+      "SR 3",
+      "Relating to: nomination of Meagan Wolfe as Wisconsin Elections Commission administrator.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-06-28T05:00:00+00:00",
+      "2023-06-28T05:00:00+00:00",
+      "Adopted",
+      "2023-06-28T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "312db8d7-4073-45a0-a961-8f3da9b25835",
+        "Engrossed Resolution",
+        "",
+        "ocd-bill/fe7dc511-3597-4151-9f4b-004a84a29e19",
+        "{}",
+        ""
+      ],
+      [
+        "03badd6b-b389-472a-9ff6-2f5be814dd01",
+        "Resolution Text",
+        "",
+        "ocd-bill/fe7dc511-3597-4151-9f4b-004a84a29e19",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

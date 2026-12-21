@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:10.089355+00",
+      "2023-11-15 20:02:10.089373+00",
+      "{}",
+      "ocd-vote/dc3a6a69-9b9f-47ae-96fa-ed375ed7df68",
+      "",
+      "Passed partial veto as it relates to Housing rehabilitation (C-16 as it effects Sections 51 [as it relates to s. 20.490 (6)(d)] and 134), Ayes 22, Noes 10",
+      "{}",
+      "2023-10-17T05:00:00+00:00",
+      "pass",
+      "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "20.490(6)(d)-SB70"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "312780de-c837-4db2-a1bd-b631d78c094d",
+        "yes",
+        "22",
+        "ocd-vote/dc3a6a69-9b9f-47ae-96fa-ed375ed7df68"
+      ],
+      [
+        "24a1572c-451d-48f1-8e05-6e36abf2ba12",
+        "no",
+        "10",
+        "ocd-vote/dc3a6a69-9b9f-47ae-96fa-ed375ed7df68"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 03:49:44.383536+00",
+      "2024-06-19 07:37:47.366937+00",
+      "{\"status\": \"Status: A - Veto Sustained\"}",
+      "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+      "SB 70",
+      "Relating to: state finances and appropriations, constituting the executive budget act of the 2023 legislature. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-15T06:00:00+00:00",
+      "2024-05-15T05:00:00+00:00",
+      "Partial veto failed to pass notwithstanding the objections of the Governor pursuant to Joint Rule 82",
+      "2023-06-29T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "828dc132-8f7c-4665-a52c-7d0199532f22",
+        "Bill Text",
+        "",
+        "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+        "{}",
+        ""
+      ],
+      [
+        "f46e12c7-5ed8-40fe-a358-0e814fcdd37d",
+        "Senate Substitute Amendment 1",
+        "",
+        "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+        "{}",
+        ""
+      ],
+      [
+        "9265b048-78bc-43a4-b864-2f11b8fd6be4",
+        "Senate Substitute Amendment 2",
+        "",
+        "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+        "{}",
+        ""
+      ],
+      [
+        "a9f94b55-2460-49c6-a7fa-8822111af9f7",
+        "Senate Amendment 13",
+        "",
+        "ocd-bill/14a97875-4733-49e2-a97e-ee324715c4e4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

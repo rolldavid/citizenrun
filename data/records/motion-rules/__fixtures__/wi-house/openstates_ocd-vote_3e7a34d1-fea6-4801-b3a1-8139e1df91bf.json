@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:01:18.31299+00",
+      "2025-01-06 07:50:23.93616+00",
+      "{}",
+      "ocd-vote/3e7a34d1-fea6-4801-b3a1-8139e1df91bf",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-04-18T05:00:00+00:00",
+      "pass",
+      "ocd-bill/7912aca8-c14d-4f8b-98ae-5ddbfe1c1d6b",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "av0024-AB49"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5be087ca-7aaa-4885-9dd1-caa3092c94b7",
+        "yes",
+        "87",
+        "ocd-vote/3e7a34d1-fea6-4801-b3a1-8139e1df91bf"
+      ],
+      [
+        "85eefb49-ff22-492b-8d73-ff3682b50883",
+        "no",
+        "8",
+        "ocd-vote/3e7a34d1-fea6-4801-b3a1-8139e1df91bf"
+      ],
+      [
+        "12cd34d1-3d18-40b3-84ef-72abefa5574f",
+        "not voting",
+        "4",
+        "ocd-vote/3e7a34d1-fea6-4801-b3a1-8139e1df91bf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 00:59:06.719585+00",
+      "2024-02-23 20:07:17.809453+00",
+      "{\"status\": \"Status: A - Enacted into Law\"}",
+      "ocd-bill/7912aca8-c14d-4f8b-98ae-5ddbfe1c1d6b",
+      "AB 49",
+      "Relating to: disabled parking privileges on University of Wisconsin System campuses. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-20T06:00:00+00:00",
+      "2023-12-06T06:00:00+00:00",
+      "Published 12-7-2023",
+      "2023-10-17T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "821caa25-7d79-4c39-ba5d-c1fa514f19fb",
+        "Bill Text",
+        "",
+        "ocd-bill/7912aca8-c14d-4f8b-98ae-5ddbfe1c1d6b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
