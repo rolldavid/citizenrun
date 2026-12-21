@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 20:12:57.71089+00",
+      "2024-12-18 21:01:25.167963+00",
+      "{}",
+      "ocd-vote/db48cdc3-1a76-462d-8c6b-d570721602b7",
+      "",
+      "FINAL PASSAGE-RECONSIDERED",
+      "{}",
+      "2023-11-13T21:23:00+00:00",
+      "pass",
+      "ocd-bill/18bdd375-8008-40f8-95ea-23eba6df0150",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=305#SB 690"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dbfc84e6-30f4-4082-a5ce-a9ceac505b34",
+        "yes",
+        "33",
+        "ocd-vote/db48cdc3-1a76-462d-8c6b-d570721602b7"
+      ],
+      [
+        "555aafa3-835b-42ec-80c1-572ae40a11e0",
+        "no",
+        "17",
+        "ocd-vote/db48cdc3-1a76-462d-8c6b-d570721602b7"
+      ],
+      [
+        "f5d4e3d1-5fc3-4f2a-ba3c-dab7849800c8",
+        "other",
+        "0",
+        "ocd-vote/db48cdc3-1a76-462d-8c6b-d570721602b7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-06 05:26:56.695054+00",
+      "2024-12-03 05:02:55.517162+00",
+      "{}",
+      "ocd-bill/18bdd375-8008-40f8-95ea-23eba6df0150",
+      "SB 690",
+      "An Act amending the act of November 26, 1978 (P.L.1375, No.325), known as the Dam Safety and Encroachments Act, providing for county conservation district stream reconstruction emergency permit authorizations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-05-05T04:00:00+00:00",
+      "2023-11-14T05:00:00+00:00",
+      "Referred to Environmental Resources & Energy",
+      "2023-11-13T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "57c87526-710f-462b-a263-122f99ab3812",
+        "Printer's No. PN0714",
+        "",
+        "ocd-bill/18bdd375-8008-40f8-95ea-23eba6df0150",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

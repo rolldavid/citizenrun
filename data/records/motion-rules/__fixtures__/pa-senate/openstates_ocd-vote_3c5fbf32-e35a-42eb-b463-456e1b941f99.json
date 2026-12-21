@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-08-13 05:53:37.330859+00",
+      "2026-10-24 05:26:36.420946+00",
+      "{}",
+      "ocd-vote/3c5fbf32-e35a-42eb-b463-456e1b941f99",
+      "RC#202",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2025-08-13T00:06:00+00:00",
+      "pass",
+      "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=202#HB 257"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6335d1cc-211b-41ac-9679-bb1782ab104b",
+        "yes",
+        "27",
+        "ocd-vote/3c5fbf32-e35a-42eb-b463-456e1b941f99"
+      ],
+      [
+        "12359359-3683-45a0-86f8-e1dbc98c1b8a",
+        "no",
+        "22",
+        "ocd-vote/3c5fbf32-e35a-42eb-b463-456e1b941f99"
+      ],
+      [
+        "79fb787d-706b-4bc3-a84d-967ba12e4bf8",
+        "other",
+        "1",
+        "ocd-vote/3c5fbf32-e35a-42eb-b463-456e1b941f99"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-17 20:43:44.012354+00",
+      "2026-11-29 06:49:54.813293+00",
+      "{}",
+      "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+      "HB 257",
+      "An Act amending Titles 4 (Amusements), 74 (Transportation) and 75 (Vehicles) of the Pennsylvania Consolidated Statutes, in interactive gaming, further providing for interactive gaming tax; in sustainable mobility options, further providing for definitions, for fund and for operating program and providing for annual performance evaluation and for operating a controlled substance injection site near infrastructure of a local transportation organization; in metropolitan transportation authorities, further providing for special prosecutor for mass transit; in public-private transportation partnerships, providing for metropolitan transportation authority projects; in licensing of drivers, further providing for persons ineligible for licensing, license issuance to minors and junior driver's license, for learners' permits, for application for driver's license or learner's permit by minor and for examination of applicant for driver's license; in miscellaneous provisions relating to operation of vehicles, providing for the offense of interference with operation or movement of a public transit vehicle and for sentencing enhancement for drug delivery on transit; in lighting equipment, further providing for use and display of illuminated signs; in taxes for highway maintenance and construction, providing for supplemental funding for three and four digit highway construction; and establishing the Supplemental Funding for Three and Four Digit State Routes Account in the Motor License Fund.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-01-22T05:00:00+00:00",
+      "2025-09-09T04:00:00+00:00",
+      "Referred to Rules",
+      "2025-08-12T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "852e1213-adcd-496c-a9a8-6b592998bba3",
+        "Printer's No. PN2211",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        ""
+      ],
+      [
+        "aa7a4ec2-6464-43ea-b073-0b8f1ef1f5b8",
+        "Printer's No. PN0203",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        ""
+      ],
+      [
+        "7ec03c8e-1115-4347-a251-87767944d434",
+        "Senate Amendment A01615",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        "amendment"
+      ],
+      [
+        "d10abc3e-c743-4b67-929b-8547e15f4cac",
+        "Senate Amendment A01617",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        "amendment"
+      ],
+      [
+        "2c024e89-8616-4622-99c2-6fbaaeb175bb",
+        "Senate Amendment A01637",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        "amendment"
+      ],
+      [
+        "d49e4980-cdca-4bc0-821c-1c51a363c238",
+        "Senate Amendment A01640",
+        "",
+        "ocd-bill/462a406e-5652-4341-8e2f-6c90bcdfe937",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

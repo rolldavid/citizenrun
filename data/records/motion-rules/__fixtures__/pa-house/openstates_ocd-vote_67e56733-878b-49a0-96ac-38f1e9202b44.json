@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-12-24 22:51:26.761437+00",
+      "2022-12-24 22:51:26.761454+00",
+      "{}",
+      "ocd-vote/67e56733-878b-49a0-96ac-38f1e9202b44",
+      "",
+      "HB 140 PN 3601, CONCURRENCE",
+      "{}",
+      "2022-11-15T05:00:00+00:00",
+      "pass",
+      "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+      null,
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.legis.state.pa.us/CFDOCS/Legis/RC/Public/rc_view_action2.cfm?sess_yr=2021&sess_ind=0&rc_body=H&rc_nbr=1278#HB 140"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f1de8dbe-2fda-449c-ae4e-a47be8077f44",
+        "yes",
+        "108",
+        "ocd-vote/67e56733-878b-49a0-96ac-38f1e9202b44"
+      ],
+      [
+        "fd985477-c95c-4cfb-800f-b6691a30f1b0",
+        "no",
+        "89",
+        "ocd-vote/67e56733-878b-49a0-96ac-38f1e9202b44"
+      ],
+      [
+        "5faeaef2-6e02-4b49-8806-260327a8c334",
+        "other",
+        "4",
+        "ocd-vote/67e56733-878b-49a0-96ac-38f1e9202b44"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2021-01-13 16:15:53.403019+00",
+      "2022-11-18 20:44:17.59404+00",
+      "{}",
+      "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+      "HB 140",
+      "An Act amending Title 75 (Vehicles) of the Pennsylvania Consolidated Statutes, in rules of the road in general, further providing for additional parking regulations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "05d635ac-c504-4f81-9be0-88748e16b79a",
+      "2021-01-13T05:00:00+00:00",
+      "2022-11-17T05:00:00+00:00",
+      "Vetoed by the Governor",
+      "2022-10-25T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3100d625-ac47-42c3-9b01-b1d6b83f6612",
+        "Printer's No. 3601",
+        "",
+        "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+        "{}",
+        ""
+      ],
+      [
+        "d6e50d46-d637-4731-87ee-98b6cee2ec6d",
+        "Printer's No. 3333",
+        "",
+        "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+        "{}",
+        ""
+      ],
+      [
+        "b43b2bb8-0536-40d3-967a-d1069441f48a",
+        "Printer's No. 0387",
+        "",
+        "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+        "{}",
+        ""
+      ],
+      [
+        "2a14b816-8012-4c9f-8310-9496bbff89ef",
+        "Printer's No. 0106",
+        "",
+        "ocd-bill/fd670bcc-8101-4d86-ae00-193fbcb69ccb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

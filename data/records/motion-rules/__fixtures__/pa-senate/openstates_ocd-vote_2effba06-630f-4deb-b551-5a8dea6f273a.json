@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-11 13:11:14.538472+00",
+      "2026-10-24 05:29:45.384476+00",
+      "{}",
+      "ocd-vote/2effba06-630f-4deb-b551-5a8dea6f273a",
+      "RC#409",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2026-06-10T18:00:00+00:00",
+      "fail",
+      "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=409#SB 49"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3aa0cb5e-52cb-4915-9113-679b0a50b469",
+        "yes",
+        "23",
+        "ocd-vote/2effba06-630f-4deb-b551-5a8dea6f273a"
+      ],
+      [
+        "aa217d03-6619-4b67-956e-226d27df489d",
+        "no",
+        "27",
+        "ocd-vote/2effba06-630f-4deb-b551-5a8dea6f273a"
+      ],
+      [
+        "dc81dc11-0677-4a9c-a67c-fd37294c2182",
+        "other",
+        "0",
+        "ocd-vote/2effba06-630f-4deb-b551-5a8dea6f273a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-30 23:24:24.13963+00",
+      "2026-11-29 17:57:01.023125+00",
+      "{}",
+      "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+      "SB 49",
+      "An Act establishing the Cannabis Control Board; providing for powers and duties of the Cannabis Control Board; establishing the Cannabis Regulation Fund; providing for permits and for dispensing cannabis to patients and caregivers; and making repeals.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-06-30T04:00:00+00:00",
+      "2026-09-28T04:00:00+00:00",
+      "Removed from table",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f17e1471-8dc2-4b26-938a-dbab3333f9cc",
+        "Printer's No. PN1805",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        ""
+      ],
+      [
+        "36299dad-87da-4f12-ae6d-bd9aaa5d6e80",
+        "Printer's No. PN1680",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        ""
+      ],
+      [
+        "d36528c0-6f08-4945-91f0-2b18ef415375",
+        "Senate Amendment A03388",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        "amendment"
+      ],
+      [
+        "6d6a77e0-c542-48cb-9be5-a782c9b7bd6b",
+        "Printer's No. PN1506",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        ""
+      ],
+      [
+        "64614f7f-7a63-4d94-a1db-9be25308da8e",
+        "Senate Amendment A03155",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        "amendment"
+      ],
+      [
+        "262caf89-a1c1-44a2-ae03-543af09c3a4d",
+        "Senate Amendment A03203",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        "amendment"
+      ],
+      [
+        "07fb54c2-6b5e-4f40-b884-99f7cb502f38",
+        "Printer's No. PN1020",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        ""
+      ],
+      [
+        "69246006-17e3-44bd-89fc-39f7ac18af3c",
+        "Senate Amendment A02574",
+        "",
+        "ocd-bill/8754dc47-1835-4118-a5d5-ede2d9f3afc4",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:51:01.472907+00",
+      "2024-11-13 21:51:01.472934+00",
+      "{}",
+      "ocd-vote/d6339ffc-6e01-463f-af6d-45c815d3a55e",
+      "",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2023-06-26T21:51:00+00:00",
+      "pass",
+      "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=343#HB 897"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c355b4b2-e0fc-4a0d-aecd-1cc14b8a5924",
+        "yes",
+        "203",
+        "ocd-vote/d6339ffc-6e01-463f-af6d-45c815d3a55e"
+      ],
+      [
+        "a7443d0c-7cba-48c8-8958-b721de9f1a1a",
+        "no",
+        "0",
+        "ocd-vote/d6339ffc-6e01-463f-af6d-45c815d3a55e"
+      ],
+      [
+        "5435fd00-0625-4055-b07b-8e2e78f3df02",
+        "other",
+        "0",
+        "ocd-vote/d6339ffc-6e01-463f-af6d-45c815d3a55e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-11 18:41:52.247562+00",
+      "2024-12-19 11:39:52.054124+00",
+      "{}",
+      "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+      "HB 897",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, in transfers of credits between\r\n institutions of higher education, further providing for\r\n definitions and for duties of public institutions of higher\r\n education, providing for guaranteed admission and further\r\n providing for applicability; in higher education\r\n accountability and transparency, further providing for\r\n definitions and providing for transparency and\r\n accountability; in miscellaneous provisions relating to\r\n institutions of higher education, providing for Dual Credit\r\n Innovation Grant Program; providing for institutions of\r\n higher education and for coordination of higher education;\r\n and making editorial changes.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-04-17T04:00:00+00:00",
+      "2024-07-17T04:00:00+00:00",
+      "Act No. 69 of 2024",
+      "2024-07-11T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7000aa5f-e8a1-4715-a36e-3eb822312d30",
+        "Printer's No. PN3505",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "2b953022-a2b9-4469-a61f-856b61a87d17",
+        "Printer's No. PN3424",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "0b6cd0b9-a864-458c-b886-8ddf78891f12",
+        "Senate Amendment A05536",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "9bb5338c-cd30-4c0d-9fd9-ff0435b6e0b8",
+        "Printer's No. PN1676",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "0d2c9501-d948-4da3-bc93-24a304ba5242",
+        "Senate Amendment A05256",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "98b0b425-0c10-469c-aa9c-916addbead2f",
+        "Printer's No. PN0895",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ],
+      [
+        "e6a0c1c3-3689-464c-b996-44411d3d0e45",
+        "House Amendment A01097",
+        "",
+        "ocd-bill/5ff5b8c5-b09d-4d03-87dd-af45aa9ad4b0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

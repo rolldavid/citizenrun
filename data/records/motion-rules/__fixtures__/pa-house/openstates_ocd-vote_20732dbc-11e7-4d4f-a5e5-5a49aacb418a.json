@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:16:07.245689+00",
+      "2025-01-07 13:48:50.688643+00",
+      "{}",
+      "ocd-vote/20732dbc-11e7-4d4f-a5e5-5a49aacb418a",
+      "",
+      "EXECUTIVE NOMINATIONS (ATTACHED) - OPENS IN A NEW TAB",
+      "{}",
+      "2024-06-27T18:02:00+00:00",
+      "pass",
+      "ocd-bill/5c07e769-1402-49ad-b6e9-136f4f674f2a",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=557#HB 251"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "43a6dd5b-09d2-4db8-8433-4b777e227c32",
+        "yes",
+        "47",
+        "ocd-vote/20732dbc-11e7-4d4f-a5e5-5a49aacb418a"
+      ],
+      [
+        "fd5f2f84-6847-4cef-939a-913d38727ee6",
+        "no",
+        "1",
+        "ocd-vote/20732dbc-11e7-4d4f-a5e5-5a49aacb418a"
+      ],
+      [
+        "036d3e79-a31c-4b22-832d-1c52a1457452",
+        "other",
+        "0",
+        "ocd-vote/20732dbc-11e7-4d4f-a5e5-5a49aacb418a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-10 05:19:01.216512+00",
+      "2024-12-03 06:33:56.102674+00",
+      "{}",
+      "ocd-bill/5c07e769-1402-49ad-b6e9-136f4f674f2a",
+      "HB 251",
+      "An Act amending the act of April 9, 1929 (P.L.177, No.175), known as The Administrative Code of 1929, in powers and duties of the Department of General Services and its departmental administrative and advisory boards and commissions, providing for program for sale of used pursuit vehicles.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-10T05:00:00+00:00",
+      "2023-10-19T04:00:00+00:00",
+      "Referred to State Government",
+      "2023-10-03T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d7d16122-3490-4b90-8fa3-6bcc96cc6869",
+        "Printer's No. PN0214",
+        "",
+        "ocd-bill/5c07e769-1402-49ad-b6e9-136f4f674f2a",
+        "{}",
+        ""
+      ],
+      [
+        "f30c047f-0e36-43b4-ba74-94e21c5cc133",
+        "House Amendment A01376",
+        "",
+        "ocd-bill/5c07e769-1402-49ad-b6e9-136f4f674f2a",
+        "{}",
+        ""
+      ],
+      [
+        "83f2092f-5df5-4d4d-a4ea-872b696007d6",
+        "House Amendment A02069",
+        "",
+        "ocd-bill/5c07e769-1402-49ad-b6e9-136f4f674f2a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

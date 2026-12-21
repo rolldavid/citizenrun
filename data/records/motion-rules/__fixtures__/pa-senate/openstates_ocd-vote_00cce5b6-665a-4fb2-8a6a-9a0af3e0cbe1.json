@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:01:12.024458+00",
+      "2024-12-18 20:52:47.752506+00",
+      "{}",
+      "ocd-vote/00cce5b6-665a-4fb2-8a6a-9a0af3e0cbe1",
+      "",
+      "RECONSIDERATION",
+      "{}",
+      "2024-09-16T19:48:00+00:00",
+      "pass",
+      "ocd-bill/9ed6e058-ab33-48a6-a1e2-8df6755c2833",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=641#SR 311"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bb98cfeb-802b-45ad-875e-050e1dbc9bd4",
+        "yes",
+        "44",
+        "ocd-vote/00cce5b6-665a-4fb2-8a6a-9a0af3e0cbe1"
+      ],
+      [
+        "4e831cbe-7ae7-4dd4-b1e1-a24f08439aa0",
+        "no",
+        "4",
+        "ocd-vote/00cce5b6-665a-4fb2-8a6a-9a0af3e0cbe1"
+      ],
+      [
+        "ed32ba89-b623-48ad-9918-cb11c268e9f8",
+        "other",
+        "0",
+        "ocd-vote/00cce5b6-665a-4fb2-8a6a-9a0af3e0cbe1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-06-25 02:09:24.955352+00",
+      "2024-12-03 06:15:36.453401+00",
+      "{}",
+      "ocd-bill/9ed6e058-ab33-48a6-a1e2-8df6755c2833",
+      "SR 311",
+      "A Resolution urging the Congress of the United States to pass H.R. 3023, the Treatment and Relief through Emerging and Accessible Therapy for PTSD Act.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2024-06-24T04:00:00+00:00",
+      "2024-09-27T04:00:00+00:00",
+      "Transmitted as directed",
+      "2024-09-16T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c30e9453-e328-47f8-b88b-b3fa73c8f0eb",
+        "Printer's No. PN1755",
+        "",
+        "ocd-bill/9ed6e058-ab33-48a6-a1e2-8df6755c2833",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

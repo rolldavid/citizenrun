@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-26 03:18:03.070774+00",
+      "2026-10-24 05:44:38.040603+00",
+      "{}",
+      "ocd-vote/25915d67-64ae-4dd5-92bd-76069188aff1",
+      "RC#145",
+      "RECONSIDERATION OF REQUEST TO GO OVER",
+      "{}",
+      "2025-06-25T18:46:00+00:00",
+      "pass",
+      "ocd-bill/230461ff-c6fd-4629-903d-6510bd1de56f",
+      null,
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=145#SB 840"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c2cde8c2-081d-4514-8ebf-5b6bed24ab76",
+        "yes",
+        "26",
+        "ocd-vote/25915d67-64ae-4dd5-92bd-76069188aff1"
+      ],
+      [
+        "c5a9f63b-9c07-42bd-b557-171ad088edf3",
+        "no",
+        "24",
+        "ocd-vote/25915d67-64ae-4dd5-92bd-76069188aff1"
+      ],
+      [
+        "b3d8d8dd-e675-41af-a695-3b4a0665c3d1",
+        "other",
+        "0",
+        "ocd-vote/25915d67-64ae-4dd5-92bd-76069188aff1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-10 01:21:03.06848+00",
+      "2026-11-21 02:09:22.915958+00",
+      "{}",
+      "ocd-bill/230461ff-c6fd-4629-903d-6510bd1de56f",
+      "SB 840",
+      "An Act amending Title 4 (Amusements) of the Pennsylvania Consolidated Statutes, in Pennsylvania Gaming Control Board, further providing for regulatory authority of board and for number of slot machines.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "8b51a2bd-0867-4f55-a3c4-a23f29fb9492",
+      "2025-06-09T04:00:00+00:00",
+      "2025-06-30T04:00:00+00:00",
+      "Re-referred to Appropriations",
+      "2025-06-25T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ff593303-1d4f-4ef4-b018-46065b707fc7",
+        "Printer's No. PN0931",
+        "",
+        "ocd-bill/230461ff-c6fd-4629-903d-6510bd1de56f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
