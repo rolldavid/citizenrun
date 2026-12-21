@@ -21,6 +21,11 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { schoolBoardOffice } from './school-boards.ts';
 import { readRosterState, writeRosterState } from './state.ts';
 
+// A complete approved district menu has at most 900 entries. Requests
+// stay serial through the usual host lock. Weekly eligibility, explicit
+// refusals and the per-run deadline can each reduce this maximum.
+const maxDistricts = 900;
+const sweepMs = 40 * 60 * 1000;
 const Attempt = z.strictObject({
   slug: SlugSchema,
   district: District,
@@ -39,7 +44,8 @@ export const IasbState = z
     index: IsoDateSchema.nullable(),
     stopped: z.boolean(),
     complete: z.boolean(),
-    entries: z.array(Attempt).max(900),
+    sweep: z.literal(true).optional(),
+    entries: z.array(Attempt).max(maxDistricts),
   })
   .refine((s) => new Set(s.entries.map((r) => r.slug)).size === s.entries.length);
 type State = z.infer<typeof IasbState>;
@@ -156,7 +162,7 @@ export function iasbQueue(
     if (b) queue.push(b);
   }
   const spent = [...entries.values()].filter((e) => e.tried === today).length;
-  return queue.slice(0, Math.max(0, 140 - spent));
+  return queue.slice(0, Math.max(0, maxDistricts - spent));
 }
 
 export function iasbHoldings(
@@ -220,6 +226,19 @@ export function iasbHoldings(
   return out;
 }
 
+// Before statewide sweeps, reaching the first 140 was marked complete.
+// Reopen only that capped pass, never a refusal or failed index read.
+export function pendingIasb(today: string, state: State | null) {
+  if (!state) return true;
+  if (state.stopped) return false;
+  return (
+    !state.complete ||
+    (!state.sweep &&
+      state.index === today &&
+      state.entries.filter((r) => r.tried === today).length === 140)
+  );
+}
+
 export async function rotateIasb(options: {
   today: string;
   at: string;
@@ -228,11 +247,13 @@ export async function rotateIasb(options: {
   blocked: ReadonlySet<string>;
   page: (district: string) => ReturnType<typeof readIasbPage>;
   save: (state: State) => Promise<void>;
+  clock?: () => number;
 }) {
   const { today, at, previous, targets, blocked, save } = options;
   const entries = new Map<string, Entry>();
   const old = unique(previous?.entries ?? [], (r) => r.slug);
-  const started = performance.now();
+  const clock = options.clock ?? (() => performance.now());
+  const started = clock();
   for (const t of targets) {
     const r = old.get(t.slug);
     if (r && aligned(t, r)) entries.set(t.slug, r);
@@ -241,15 +262,20 @@ export async function rotateIasb(options: {
   let attempted = 0,
     temporary = 0,
     missing = 0,
+    timedOut = false,
     stopped = false;
   const snapshot = (complete: boolean) => ({
     complete,
+    sweep: true as const,
     entries: [...entries.values()],
     index: today,
     stopped,
   });
   for (const t of queue) {
-    if (performance.now() - started >= 600000) break;
+    if (clock() - started >= sweepMs) {
+      timedOut = true;
+      break;
+    }
     const page = await options.page(t.district);
     if (page.kind === 'hold') {
       stopped = true;
@@ -271,7 +297,9 @@ export async function rotateIasb(options: {
     if (attempted % 10 === 0 && attempted < queue.length) await save(snapshot(false));
     if (temporary >= 3) break;
   }
-  const state = snapshot(true);
+  // Only a time limit can reopen this run's final checkpoint today.
+  // A transport circuit break or a host refusal must not be retried.
+  const state = snapshot(!timedOut);
   await save(state);
   return { state, attempted, temporary, missing };
 }
@@ -304,7 +332,7 @@ export async function checkIasb(ctx: RunContext, input: Input, dryRun: boolean) 
     temporary = 0,
     missing = 0;
   let targets = iasbTargets(input, agencies, prior?.entries.map((r) => r.district) ?? []);
-  if (stored?.read_on !== today || !prior?.complete) {
+  if (stored?.read_on !== today || pendingIasb(today, prior)) {
     const index = await readIasbPage(ctx);
     const labels = index.kind === 'ok' ? iasbIndex(index.html) : null;
     if (labels) {
@@ -322,6 +350,7 @@ export async function checkIasb(ctx: RunContext, input: Input, dryRun: boolean) 
     } else {
       state = {
         complete: true,
+        sweep: true,
         index: prior?.index ?? null,
         entries: prior?.entries ?? [],
         stopped: index.kind !== 'temporary' || !!prior?.stopped,
@@ -340,6 +369,7 @@ export async function checkIasb(ctx: RunContext, input: Input, dryRun: boolean) 
       missing,
       stopped: Number(state.stopped),
       tracked: state.entries.length,
+      unfinished: Number(!state.complete),
       placed: holdings.length,
     },
   };
