@@ -80,3 +80,44 @@ describe('chamber work routing', () => {
       expect(BodyEvidenceSchema.safeParse({ ...item, ...patch }).success).toBe(false);
   });
 });
+
+describe('missing evidence or outside the claim rule', () => {
+  const routing = {
+    unknownMotion: 1,
+    otherMotion: 1,
+    excludedDecision: 0,
+    changedText: 1,
+    needVersion: 0,
+    needTopic: 0,
+    needService: 0,
+    needAudit: 0,
+    reviewed: 1,
+  };
+  const mixed = { ...clean, missingVersion: 2, needsReview: 1, reviewed: 1, routing };
+  it('does not order bill text or topic audits for motions that need classification', () => {
+    expect(voteWork(BodyEvidenceSchema.parse(mixed))).toEqual([
+      'review-motion-rule',
+      'recover-earlier-text',
+    ]);
+    const rows = [{ ...row, votes: [mixed] }, row];
+    expect(voteGroups(rows)[0]).toMatchObject({
+      routing,
+      unrouted: 4,
+      missingVersion: 3,
+      needsReview: 2,
+    });
+    expect(voteSummary(rows).join('\n')).toContain('| 1 | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 4 |');
+  });
+  it('does not allow double counting, spurious audit or incomplete routes', () => {
+    for (const bad of [
+      { needTopic: 1, changedText: 0 },
+      { unknownMotion: 0 },
+      { otherMotion: 2 },
+      { otherMotion: 0, reviewed: 2 },
+      { needService: 2, unknownMotion: 0, otherMotion: 0 },
+    ])
+      expect(
+        BodyEvidenceSchema.safeParse({ ...mixed, routing: { ...routing, ...bad } }).success,
+      ).toBe(false);
+  });
+});

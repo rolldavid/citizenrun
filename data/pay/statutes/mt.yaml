@@ -65,3 +65,197 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'A larger monthly salary proposed by the board president stands when the district voters approve it (7-13-2273(3)).'
+
+  # The seventh dollars column is New MT Salaries, after the five survey
+  # states and their average. Only the rates for July 2025 through June 2027.
+  # Omit PSC seats (presiding office not identified) and the governor
+  # (unresolved asterisk). No expense, reimbursement or take-home component.
+  - key: mt-district-judge-base
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-court-judge-(?:(?:[3569]|1[024579]|22)-1|(?:[27]|16|2[01])-[12]|(?:[18]|18)-[1-4]|(?:4|11)-[1-5]|13-(?:[1-9]|10))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15981300
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'DISTRICT JUDGE# $148,872 $151,212 $164,532 $174,448 $160,000 $159,813 $159,813 $10,941 7.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 3-5-211.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-chief-justice-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-chief-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17523600
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'SUPREME COURT CHIEF JUSTICE $164,814 $165,212 $184,383 $186,770 $175,000 $175,236 $175,236 $10,422 6.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-justice-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice-[1-6]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17375900
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'SUPREME COURT JUSTICE $162,503 $165,212 $179,312 $186,770 $175,000 $173,759 $173,759 $11,256 6.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-403.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-clerk-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^clerk-of-the-supreme-court$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11832500
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'CLERK OF THE SUPREME COURT $109,263 $140,971 $137,988 $114,983 $88,420 $118,325 $118,325 $9,062 8.3%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-lieutenant-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11420400
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'LIEUTENANT GOVERNOR $99,543 $128,690 $130,000 $120,788 $92,000 $114,204 $114,204 $14,661 14.7%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-attorney-base
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16462700
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'ATTORNEY GENERAL $150,876 $146,730 $179,312 $133,750 $212,465 $164,627 $164,627 $13,751 9.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-secretary-base
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12174800
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'SECRETARY OF STATE $104,140 $128,690 $130,000 $120,910 $125,000 $121,748 $121,748 $17,608 16.9%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-instruction-base
+    office_types: ['state-education-board']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superintendent-of-public-instruction$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12610800
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'SUPERINTENDENT OF PUBLIC INSTRUCTION $117,796 $128,690 $138,142 $120,910 $125,000 $126,108 $126,108 $8,312 7.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: mt-auditor-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-auditor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12170100
+      period: year
+      source_url: https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf
+      quote: 'STATE AUDITOR $103,905 $128,690 $130,000 $120,910 $125,000 $121,701 $121,701 $17,796 17.1%'
+      citation: 'Montana State Human Resources Division, 2024 Elected State Officials Salary Survey, New MT Salaries column effective July 1, 2025 through June 30, 2027. MCA 2-16-405.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

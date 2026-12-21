@@ -119,6 +119,16 @@ import {
   ohCourtPeriod,
   readOhCourts,
 } from '../sources/state-local-rosters/oh-courts.ts';
+import {
+  AK_COUNCILS,
+  akCouncilPeriod,
+  readAkCouncils,
+} from '../sources/state-local-rosters/ak-councils.ts';
+import { akCouncilSeats } from './local/ak-councils.ts';
+import { IN_AIM, aimPeriod, readInAim } from '../sources/state-local-rosters/in-aim.ts';
+import { aimSeats } from './local/in-aim.ts';
+import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-courts.ts';
+import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
 import { coSeats } from './local/co-courts.ts';
@@ -434,6 +444,14 @@ import {
   inWisconsinCircuitScope,
 } from '../sources/state-local-rosters/wi-circuit.ts';
 import {
+  WI_COUNTY_OFFICERS,
+  readWisconsinCountyOfficers,
+  wiCountyOfficeType,
+  wiCountyPeriod,
+  wiCountyTitle,
+  wiCountyScope,
+} from '../sources/state-local-rosters/wi-county.ts';
+import {
   wiTownBooks,
   wiTownBook,
   wiTownPeriod,
@@ -523,6 +541,7 @@ import type {
   SiteCandidates,
   StoredJudges,
 } from './local/state.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
@@ -1374,6 +1393,7 @@ const exactTitles = new Map<
   [TN_SHERIFFS.key, tennesseeOfficeTitle],
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
+  [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
   [TWIN_FALLS.key, twinFallsTitle],
@@ -1560,6 +1580,9 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === AK_COUNCILS.key ||
+      row.directory === IN_AIM.key ||
+      row.directory === KY_COURTS.key ||
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
@@ -1768,6 +1791,22 @@ export function placeDirectoryRows(input: {
     if (
       row.directory === WI_CIRCUIT_CLERKS.key &&
       (unit?.state !== 'WI' || unit.kind !== 'county' || !inWisconsinCircuitScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === WI_COUNTY_OFFICERS.key &&
+      (unit?.state !== 'WI' ||
+        unit.kind !== 'county' ||
+        checkedAt.slice(0, 10) !== row.read_on ||
+        (status !== 'ok' && status !== 'fetch_error' && status !== 'deferred') ||
+        !wiCountyScope(row, input.today) ||
+        unitOffices.find(
+          (o) =>
+            input.records?.get(o.slug)?.title ===
+            wiCountyTitle(row.unit_name, row.office_title ?? ''),
+        )?.officeTypeId !== wiCountyOfficeType(row.office_title))
     ) {
       bump('directory_out_of_scope');
       continue;
@@ -3168,6 +3207,9 @@ async function runRosters(
           wiTownPeriod(ctx.today) &&
           wiTownBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'WI' &&
+          wiCountyPeriod(ctx.today) &&
+          stored?.payload.outcomes[WI_COUNTY_OFFICERS.key] === undefined) ||
+        (state === 'WI' &&
           inWisconsinCircuitPeriod(ctx.today) &&
           stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
         (state === 'MN' &&
@@ -3205,7 +3247,8 @@ async function runRosters(
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'KY' &&
           kyPeriod(ctx.today) &&
-          kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          (stored?.payload.outcomes[KY_COURTS.key] === undefined ||
+            kySources.some((s) => stored.payload.outcomes[s.key] === undefined))) ||
         (state === 'NJ' &&
           sussexPeriod(ctx.today) &&
           stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined) ||
@@ -3218,6 +3261,12 @@ async function runRosters(
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
+        (state === 'AK' &&
+          akCouncilPeriod(ctx.today) &&
+          stored?.payload.outcomes[AK_COUNCILS.key] === undefined) ||
+        (state === 'IN' &&
+          aimPeriod(ctx.today) &&
+          stored?.payload.outcomes[IN_AIM.key] === undefined) ||
         (state === 'OH' &&
           ohCourtPeriod(ctx.today) &&
           stored?.payload.outcomes[OH_COURTS.key] === undefined) ||
@@ -3635,12 +3684,12 @@ async function runRosters(
 
   const template = await readTemplateOutput(ctx, state);
   if (
-    (state === 'WV' || state === 'CO' || state === 'OH') &&
+    (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY') &&
     directories.read &&
     template?.state === state &&
     template.template.state === state
   ) {
-    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats }[state]({
+    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats, KY: kyCourtSeats }[state]({
       read: directories.read,
       now: ctx.now,
       units,
@@ -3657,6 +3706,46 @@ async function runRosters(
       ]),
     });
     counts[state.toLowerCase() + '_courts_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
+  if (state === 'AK' && directories.read) {
+    const found = akCouncilSeats({
+      units,
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['ak_councils_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
+  if (state === 'IN' && directories.read) {
+    const found = aimSeats({
+      units,
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['in_aim_supplemental'] = found.length;
     appendAll(holdings, found);
   }
 
@@ -3940,6 +4029,7 @@ type DirectoryReader = readonly [
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
+  AK: [[AK_COUNCILS.key, readAkCouncils]],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
@@ -3953,6 +4043,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [[TWIN_FALLS.key, readTwinFalls]],
+  IN: [[IN_AIM.key, readInAim]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
@@ -3974,7 +4065,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_DCA, readNjMayors],
     [SUSSEX_COMMITTEE.key, readSussex],
   ],
-  KY: kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
+  KY: [
+    ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
+    [KY_COURTS.key, readKyCourts],
+  ],
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
@@ -4052,6 +4146,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+    [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
 };
@@ -4316,14 +4411,14 @@ async function runState(
   const discovery = await deps.loadDiscovery();
   const clients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
   counts['clients'] = clients.length;
-  const refs = [
-    ...(await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)),
-    ...(await rowsOf(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)),
-  ];
-  const officeRows = [
-    ...(await rowsOf(ctx, 's04-expand', state, 'offices', BOfficeSchema)),
-    ...(await rowsOf(ctx, 's02-known', state, 'offices', BOfficeSchema)),
-  ];
+  const expandedRefs = await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
+  const knownRefs = await rowsOf(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
+  const expandedRows = await rowsOf(ctx, 's04-expand', state, 'offices', BOfficeSchema);
+  const knownRows = await rowsOf(ctx, 's02-known', state, 'offices', BOfficeSchema);
+  const refs = [...expandedRefs, ...knownRefs];
+  const officeRows = [...expandedRows, ...knownRows];
+  const expandedIndex = rosterInput('s04-expand', expandedRefs, expandedRows);
+  const knownIndex = rosterInput('s02-known', knownRefs, knownRows);
   const officesByJurisdiction = localOffices(refs, officeRows);
   const previousPeople = await rowsOf(
     ctx,
@@ -4758,6 +4853,8 @@ async function runState(
                 .slice(0, 2000),
             },
           ]),
+      expandedIndex,
+      knownIndex,
       { name: 'photos', passed: true, detail: localPhotosDetail(outcomes) },
       {
         name: 'member_types',

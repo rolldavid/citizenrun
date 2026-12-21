@@ -2595,7 +2595,13 @@ describe('the records ingest commands', () => {
       expect(await main(args, deps)).toBe(2);
     expect(await main(['records-openstates', '--scope', 'IA', '--dry-run'], deps)).toBe(0);
     expect(stubs.made[1]).toEqual({ states: ['IA'], restore: null, repairScope: 'IA' });
-    expect(stubs.ran).toEqual(['s13-records-openstates:CA', 's13-records-openstates:IA']);
+    expect(await main(['records-openstates', '--scope', 'CO', '--dry-run'], deps)).toBe(0);
+    expect(stubs.made[2]).toEqual({ states: ['CO'], restore: null, repairScope: 'CO' });
+    expect(stubs.ran).toEqual([
+      's13-records-openstates:CA',
+      's13-records-openstates:IA',
+      's13-records-openstates:CO',
+    ]);
   });
 
   it('records-congress runs scope US and refuses --state', async () => {

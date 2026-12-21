@@ -18,10 +18,17 @@ import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
+import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
+import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
-import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
-import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
+import type { StatutePayFile } from '../../pay/data-files.ts';
+import {
+  citedParts,
+  PAY_FILES,
+  PayRegisterRowSchema,
+  StatutePayRowSchema,
+} from '../../pay/schema.ts';
 import type { PayRegisterRow, StatuteMark, StatutePart, StatutePayRow } from '../../pay/schema.ts';
 import { loadStageRows } from '../shared/stage-io.ts';
 import { patternMatches } from './match.ts';
@@ -33,23 +40,6 @@ export type PayInputs = {
 
 /** No register row and no statute entry: every office keeps its template and county pay. */
 export const NO_PAY_INPUTS: PayInputs = Object.freeze({ register: [], statute: [] });
-
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of a statute pay entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
-  );
-}
 
 /**
  * The statute rows the join reads: one per entry of the state's statute pay file as the repository
@@ -120,6 +110,7 @@ export async function readPayInputs(
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
+  readonly body_size?: number | null;
   readonly source_key: string;
   readonly template_key?: string;
   readonly jurisdiction_key: string;
@@ -690,6 +681,12 @@ export function officePay(input: OfficePayInput): OfficePay {
       )
         continue;
       let mark = row.grounded.pay;
+      if (row.pay.period === 'day' || row.pay.source_url === WA_ADJUSTMENT) {
+        const checked = serviceCheck(row, office, now.toISOString().slice(0, 10));
+        // A separately reported rate, including zero, needs its own resolution.
+        if (!checked || !mark || payItems.length || register.some((r) => r.pay !== null)) continue;
+        mark = { ...mark, checked_at: checked };
+      }
       if (row.pay.source_url === KS_JUDICIARY) {
         const checked = kansasJudicialCheck(row, inputs.statute);
         if (checked === null || !mark) continue;
@@ -716,6 +713,16 @@ export function officePay(input: OfficePayInput): OfficePay {
           citation: row.pay.citation + ', January 1, ' + String(now.getUTCFullYear()) + ' column',
         };
       }
+      if (
+        row.pay.source_url === NE_COURTS &&
+        (row.state !== 'NE' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          row.applies_to.template_key_pattern === undefined ||
+          nebraskaSalary(row.pay.quote, office.office_type_id, row.pay.citation, row.key) !== cents)
+      )
+        continue;
       if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
         if (
           row.state !== 'OH' ||
@@ -789,7 +796,9 @@ export function officePay(input: OfficePayInput): OfficePay {
         (item) =>
           item.source === 'statute_file' &&
           item.evidence.kind === 'statute' &&
-          (item.stated.kind === 'salary' || membershipOnly(item.evidence.source_url)) &&
+          (item.stated.kind === 'salary' ||
+            item.stated.period === 'day' ||
+            membershipOnly(item.evidence.source_url)) &&
           item.evidence.source_url === resolved.meta.source_url &&
           item.evidence.quote === resolved.meta.quote,
       );
@@ -818,6 +827,11 @@ export function officePay(input: OfficePayInput): OfficePay {
   // The maximum (D-942 O-C): statute only, never pay.
   const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
     if (row.pay_max === null) return [];
+    if (
+      row.pay_max.source_url === WA_ADJUSTMENT &&
+      !payInForce(WA_ADJUSTMENT, now.toISOString().slice(0, 10))
+    )
+      return [];
     // Like a template-specific rate, a scoped ceiling requires a checked quote.
     // An unverified ceiling must not suppress actual pay in the comparison below.
     if (

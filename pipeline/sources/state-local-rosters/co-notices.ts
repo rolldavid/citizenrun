@@ -121,16 +121,29 @@ export const NoticeEvidence = z
   );
 export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 
-export function personOf(name: string) {
+// Some districts append an explicit board title in the Name field. Keep
+// the whole field in the stored notice and quotation, and parse only the
+// person's name for the holder. Never reverse or split comma names.
+const boardTitle = /^(?:(?:Vice )?President|Secretary|Treasurer|Chair|Director)$/iu;
+export function personOf(raw: string) {
+  const ending = /(?:, ([A-Za-z /-]+)| \(([A-Za-z /-]+)\))$/u.exec(raw);
+  const name =
+    ending && boardTitle.test(ending[1] ?? ending[2] ?? '') ? raw.slice(0, ending.index) : raw;
+  const comma = name.includes(',');
   if (
-    name.includes(',') ||
+    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV)$/u.test(name)) ||
+    ((name !== raw || comma) &&
+      (!/^[\p{L} .’',-]+$/u.test(name) ||
+        /\b(?:deceased|acting|retired|temporary|assistant|elect|former|deputy|vice|also|and|or|appointed|alternate|representative)\b/iu.test(
+          name,
+        ))) ||
     /\b(?:vacan\w*|no|officer|board|position|not|seat|unoccupied|unassigned|unavailable|interim|unopposed|will|director|chair\w*|appointment|to be|member|pending|resigned|office|expired|unknown|none|open|unfilled|applicable|secretary|president|treasurer|district|candidate|tbd)\b/iu.test(
       name,
     )
   )
     return null;
   const p = holderName(name);
-  if (!p?.first || !p.last || p.full !== name) return null;
+  if (!p?.first || !p.last || p.full !== name || (comma && !p.suffix)) return null;
   const key = nameKey(p.first, p.last);
   return key ? { ...p, key } : null;
 }

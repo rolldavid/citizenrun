@@ -42,6 +42,20 @@ const NONE = { kind: 'none', amount_cents: 0, period: 'year' } as const;
 /** Every entry the record lists as written, with the figures its statute states. */
 const EXPECTED: Readonly<Record<(typeof STATES)[number], Readonly<Record<string, Expected>>>> = {
   WA: {
+    'water-sewer-commissioner-service-day': {
+      office_types: ['water-district-board'],
+      pay: { kind: 'stipend', amount_cents: 16_100, period: 'day' },
+      pay_max: null,
+      citation:
+        'RCW 57.12.010 and WSR 23-23-158. Official service day or part, 2024–28. Written waiver and joint service limits apply. Annual limit $15,456. Excludes any separate compensation for clerical services.',
+    },
+    'fire-commissioner-service-day': {
+      office_types: ['fire-district-board'],
+      pay: { kind: 'stipend', amount_cents: 16_100, period: 'day' },
+      pay_max: null,
+      citation:
+        'RCW 52.14.010 and WSR 23-23-158. Official service day or part, 2024–28. Written waiver and joint service limits apply. Elected commissioners only. Ex officio service is unpaid. Annual limits vary with the operating budget.',
+    },
     'superior-court-judge': {
       office_types: ['trial-judge'],
       pay: { kind: 'salary', amount_cents: 24_463_100, period: 'year' },
@@ -210,6 +224,7 @@ function citedNodes(entry: StatutePayEntry): { source_url: string; quote: string
   return [
     entry.pay,
     entry.pay_max,
+    entry.service_basis ?? null,
     entry.benefits?.health ?? null,
     entry.benefits?.retirement ?? null,
     entry.full_time,
@@ -271,7 +286,7 @@ describe('the statute pay files of WA, NC, TX, LA, VA and IN', () => {
     }
   });
 
-  it('no office type takes both a pay and a maximum', async () => {
+  it('a rate and a ceiling are never asserted for the same full set of criteria', async () => {
     const loaded = await files();
     for (const state of STATES) {
       const paid = new Set<string>();
@@ -570,6 +585,7 @@ function groundedRows(file: StatutePayFile, checkedAt: string): StatutePayRow[] 
     const parts: Partial<Record<StatutePart, unknown>> = {
       pay: entry.pay,
       pay_max: entry.pay_max,
+      service_basis: entry.service_basis ?? null,
       'benefits.health': entry.benefits?.health ?? null,
       'benefits.retirement': entry.benefits?.retirement ?? null,
       full_time: entry.full_time,
@@ -586,7 +602,7 @@ function groundedRows(file: StatutePayFile, checkedAt: string): StatutePayRow[] 
 }
 
 describe('the Washington statute pay file on the pilot fixture', () => {
-  it('a fire district office gets the RCW 52.14.010 maximum and no pay', async () => {
+  it('without a template key a fire district gets the RCW 52.14.010 maximum only', async () => {
     const file = (await files()).get('WA');
     expect(file).toBeDefined();
     if (file === undefined) return;

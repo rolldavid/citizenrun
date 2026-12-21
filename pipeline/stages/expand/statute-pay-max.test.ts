@@ -297,8 +297,15 @@ describe('currentStatuteRows', () => {
     });
     const moved = { ...row, pay_max: row.pay_max === null ? null : { ...row.pay_max, quote: 'x' } };
     const current = currentStatuteRows([moved], file, 'NE');
-    expect(current.rows[0]?.grounded).toEqual({});
-    expect(current.unmarkedParts).toBe(2);
+    // Neither the two maxima nor the three new judicial rates inherit a changed mark.
+    expect(current.rows.map((r) => [r.key, r.grounded])).toEqual([
+      ['ne-fire-protection-district-maximum', {}],
+      ['ne-natural-resources-district-maximum', {}],
+      ['ne-district-juvenile', {}],
+      ['ne-county', {}],
+      ['ne-appeals', {}],
+    ]);
+    expect(current.unmarkedParts).toBe(5);
   });
 
   it('an entry the file no longer holds is dropped, and with no file the stored rows stand', async () => {
@@ -342,6 +349,15 @@ describe('readPayInputs', () => {
       'mt-county-water-sewer-district-maximum-500',
       'mt-county-water-sewer-district-maximum-5000',
       'mt-county-water-sewer-district-maximum-over-5000',
+      'mt-district-judge-base',
+      'mt-chief-justice-base',
+      'mt-justice-base',
+      'mt-clerk-base',
+      'mt-lieutenant-base',
+      'mt-attorney-base',
+      'mt-secretary-base',
+      'mt-instruction-base',
+      'mt-auditor-base',
     ]);
     // An injected file stands in for the repository's.
     const none = await readPayInputs(ctx, 'MT', () => Promise.resolve(null));

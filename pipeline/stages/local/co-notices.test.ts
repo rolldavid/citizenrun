@@ -206,6 +206,76 @@ describe('Colorado transparency notices', () => {
       expect(parseCoNotice(bad, link, 'Adams', today).kind).not.toBe('ok');
     expect(parseCoNotice(notice, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
   });
+  it('keeps the original role and suffix evidence but only the name as holder, also on a cached read', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const marked = notice
+      .replace('Avery Example', 'Avery Example, President')
+      .replace('Drew Sample', 'Drew Sample Jr. (Vice President)')
+      .replace('Jamie Baker', 'Jamie Baker, II')
+      .replace('Riley Wilson', 'Riley Wilson (Treasurer)');
+    const { holdings } = await coloradoNotices(ctx, input, false, page(marked));
+    expect(holdings.map((h) => h.name)).toEqual([
+      'Avery Example',
+      'Drew Sample Jr.',
+      'Jamie Baker, II',
+      'Riley Wilson',
+    ]);
+    expect(holdings.map((h) => h.suffix)).toEqual([null, 'jr', 'ii', null]);
+    expect(holdings[0]?.proof.quote).toContain('Avery Example, President');
+    expect(holdings[1]?.proof.quote).toContain('Drew Sample Jr. (Vice President)');
+    expect(holdings[2]?.proof.quote).toContain('Jamie Baker, II');
+    expect(holdings[3]?.proof.quote).toContain('Riley Wilson (Treasurer)');
+    const cached = await coloradoNotices(
+      { ...ctx, today: '2026-12-22', now: new Date('2026-12-22T12:00:00Z') },
+      input,
+      true,
+      page(''),
+    );
+    expect(cached.holdings).toEqual(holdings);
+    const first = holdings[0];
+    if (!first) throw new Error('missing holder');
+    const other = 'co-separate-example-board';
+    const distinct = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [first, { ...first, officeKey: other }],
+      seats: new Map([
+        [board.slug, 5],
+        [other, 5],
+      ]),
+      derived: [],
+    });
+    expect(new Set(distinct.officeholders.map((r) => r.person_key)).size).toBe(2);
+  });
+  it('withholds ambiguous, incomplete or conflicting boards even with a recognized role', () => {
+    for (const who of [
+      'Sample, Drew',
+      'Drew Sample, President-elect',
+      'Drew Sample, Former President',
+      'Drew Sample (Acting Chair)',
+      'Drew Sample, Assistant Secretary',
+      'Drew Sample, Secretary, Director',
+      'Drew Sample (Chair) (Treasurer)',
+      'Drew Sample And Alex Baker, Director',
+      'Vacant, Director',
+      'No Officer (President)',
+      'Drew Sample, Director omit@example.test',
+      'Avery Example (Chair)',
+      'Avery Example, Jr.',
+      'Avery Example, III, Treasurer',
+      'Drew Sample, JD',
+      'Drew Sample (Treasurer, exp. 2027)',
+    ]) {
+      expect(
+        parseCoNotice(notice.replace('Drew Sample', who), link, 'Adams', today).kind,
+        who,
+      ).not.toBe('ok');
+    }
+    const marked = notice.replace('Drew Sample', 'Drew Sample, Secretary');
+    expect(parseCoNotice(marked.replace('Vacant', ''), link, 'Adams', today).kind).not.toBe('ok');
+    expect(parseCoNotice(marked, link, 'Eagle', today).kind).not.toBe('ok');
+    expect(parseCoNotice(marked, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+  });
   it('passes explicit ballot claims with their citation through the shared roster merge', async () => {
     const { ctx, bucket } = harness({}, new Date(at));
     const { counts, holdings } = await coloradoNotices(ctx, input, true, page(notice));
