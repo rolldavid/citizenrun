@@ -252,6 +252,17 @@ describe('Florida school and education family rules', () => {
     expect(rules.contests({ office: office(ORANGE_BOARD, 'odd'), year: 2025 })).toEqual([]);
   });
 
+  it('routes a superintendent write-in to the county under chapter 99', () => {
+    const t = trackOf(
+      LIBERTY_SUPERINTENDENT,
+      { date: '2028-11-07', kind: 'general', party: null },
+      'write_in',
+    );
+    expect(t.whereToFile?.value).toBe('The supervisor of elections of the county');
+    expect(t.whereToFile?.citation.citation).toContain('99.061(2)');
+    expect(t.closesOn.citation.citation).toBe('s. 99.061(4)(a), F.S.');
+  });
+
   it('a superintendent is elected in years that are multiples of four', () => {
     const contests = rules.contests({ office: office(LIBERTY_SUPERINTENDENT, 'c'), year: 2024 });
     expect(contests.map((c) => [c.date, c.kind, c.party])).toEqual([
