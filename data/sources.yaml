@@ -7780,6 +7780,125 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ky-eec-conservation-0
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 0'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 0. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-1
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 1'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 1. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-2
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 2'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 2. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-3
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 3'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 3. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-4
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 4'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 4. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-5
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 5'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 5. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-6
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 6'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 6. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ky-sos
   kind: adapter
   name: Candidate Filings with the County Clerk

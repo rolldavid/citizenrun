@@ -113,6 +113,13 @@ import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/
 import { arCounties, arPeriod, readArkansas } from '../sources/state-local-rosters/ar.ts';
 import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
 import { kentuckySeats } from './local/kentucky.ts';
+import {
+  conservationDay,
+  conservationGroups,
+  readConservation,
+} from '../sources/state-local-rosters/ky-conservation.ts';
+import { weeklyRotation } from '../sources/state-local-rosters/weekly.ts';
+import { conservationSeats } from './local/ky-conservation.ts';
 import { arkansasSeats } from './local/arkansas.ts';
 import { okCounties, okCurrent, readOklahoma } from '../sources/state-local-rosters/ok.ts';
 import { oklahomaSeats } from './local/oklahoma.ts';
@@ -1531,8 +1538,14 @@ export function placeDirectoryRows(input: {
     }
   }
   for (const row of input.rows) {
-    // Connecticut and Vermont registers are supplemental only after all current sources.
-    if (isCtBook(row.directory) || vtBook(row.directory) || row.directory === VT_JP) continue;
+    // These registers are supplemental only after all current sources.
+    if (
+      isCtBook(row.directory) ||
+      vtBook(row.directory) ||
+      row.directory === VT_JP ||
+      conservationGroups.includes(row.directory)
+    )
+      continue;
     const status = input.outcomes?.[row.directory];
     const carried = status !== undefined && interrupted.has(status);
     const original = input.retainedChecks?.[row.directory];
@@ -3081,20 +3094,31 @@ async function runRosters(
       last = stored?.read_at;
     if (state === 'IA' || state === 'SC')
       return leagueRotation(ctx.today, outcomes, state, attempted, last);
+    if (state === 'KY')
+      return weeklyRotation(
+        conservationGroups,
+        conservationDay(ctx.today),
+        ctx.today,
+        outcomes,
+        attempted,
+        last,
+      );
     if (state === 'MI') return mtaRotation(ctx.today, outcomes, attempted, last);
     if (state === 'TX') return txTaxRotation(ctx.today, outcomes, attempted, last);
     return { missing: false, skip: [] };
   };
   const profileGroups =
-    state === 'MI'
-      ? mtaDays
-      : state === 'IA'
-        ? leagueDays
-        : state === 'SC'
-          ? mascDays
-          : state === 'TX'
-            ? txTaxDays
-            : [];
+    state === 'KY'
+      ? conservationGroups
+      : state === 'MI'
+        ? mtaDays
+        : state === 'IA'
+          ? leagueDays
+          : state === 'SC'
+            ? mascDays
+            : state === 'TX'
+              ? txTaxDays
+              : [];
   let manualAvailable = false;
   const idleWa = state === 'WA' ? waInactiveReports(input.refs) : new Set<string>();
   const directories = await refreshed(
@@ -3577,6 +3601,24 @@ async function runRosters(
       record(CO_NOTICE_SOURCE, { read_on: ctx.today }, CO_NOTICE_INDEX);
   }
 
+  if (state === 'KY' && directories.read) {
+    const found = conservationSeats({
+      read: directories.read,
+      today: ctx.today,
+      units,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['ky_conservation_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'CT' && directories.read) {
     const found = ctHoldings({
       read: directories.read,
@@ -4021,6 +4063,11 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         reads.push({ kind: 'failed', directory });
       }
     }
+    if (
+      state === 'KY' &&
+      !reads.some((r) => r.directory === kySources[2].key && r.kind === 'refused')
+    )
+      appendAll(reads, await readConservation(ctx, skip));
     if (state === 'IA' && league.length) appendAll(reads, await readIaGroups(ctx, league, skip));
     if (state === 'SC' && league.length) appendAll(reads, await readMascGroups(ctx, league, skip));
     if (state === 'MI' && michigan.length)

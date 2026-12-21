@@ -246,7 +246,11 @@ export function kyRows(
   }
   return rows.length >= 50 ? rows : null;
 }
-async function stream(ctx: RunContext, url: string): Promise<Buffer | FetchFailure> {
+export async function kyStream(
+  ctx: RunContext,
+  url: string,
+  maxBytes = 5_000_000,
+): Promise<Buffer | FetchFailure> {
   const chunks: Uint8Array[] = [];
   const r = await ctx.fetcher.stream(
     {
@@ -254,7 +258,7 @@ async function stream(ctx: RunContext, url: string): Promise<Buffer | FetchFailu
       state: 'KY',
       class: 'adapter',
       transientStream: true,
-      maxBytes: 5000000,
+      maxBytes,
       followRedirect: () => false,
       ...(url === kySources[1].url
         ? { headers: { Accept: 'application/json;odata=nometadata' } }
@@ -275,7 +279,7 @@ async function stream(ctx: RunContext, url: string): Promise<Buffer | FetchFailu
 // One association request for all three state directories, only in this run.
 const checks = new WeakMap<RunContext, Promise<Index | null | FetchFailure>>();
 async function loadIndex(ctx: RunContext) {
-  const r = await stream(ctx, KACO);
+  const r = await kyStream(ctx, KACO);
   return Buffer.isBuffer(r) ? kacoOfficers(r.toString('utf8')) : r;
 }
 export async function readKentucky(ctx: RunContext, s: Source): Promise<DirectoryRead> {
@@ -286,7 +290,7 @@ export async function readKentucky(ctx: RunContext, s: Source): Promise<Director
   const index = await pending;
   if (!index) return { kind: 'format', directory, url: KACO };
   if (!(index instanceof Map)) return readFailure(directory, index);
-  const bytes = await stream(ctx, url);
+  const bytes = await kyStream(ctx, url);
   if (!Buffer.isBuffer(bytes)) return readFailure(directory, bytes);
   try {
     const entries =
