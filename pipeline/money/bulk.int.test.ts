@@ -136,6 +136,10 @@ async function standardFec(): Promise<FakeFec> {
   fec.set(`${BULK}/2026/ccl26.zip`, zipOf('ccl.txt', await fixtureText('ccl26.txt')));
   fec.set(`${BULK}/2026/pas226.zip`, zipOf('itpas2.txt', await fixtureText('pas2-26.txt')));
   fec.set(`${BULK}/2026/oth26.zip`, zipOf('itoth.txt', await fixtureText('oth-26.txt')));
+  fec.set(
+    `${BULK}/2026/oppexp26.zip`,
+    zipOf('oppexp.txt', await fixtureText('oppexp/oppexp26.excerpt.txt')),
+  );
   fec.set(`${BULK}/2026/webk26.zip`, zipOf('webk26.txt', await fixtureText('webk26.txt')));
   fec.set(`${BULK}/2026/weball26.zip`, zipOf('weball26.txt', 'not parsed here\n'));
   fec.set(
@@ -249,6 +253,7 @@ describe('money-bulk', () => {
         'fec_leadership_2026',
         'fec_lobbyist',
         'fec_lobbyist_bundle',
+        'fec_oppexp_2026',
         'fec_oth_2026',
         'fec_pas2_2026',
         'fec_webk_2026',
@@ -268,6 +273,8 @@ describe('money-bulk', () => {
       'fec-pas2@2026': 50,
       'fec-oth@2026': 44 - 35,
       'fec-lobbyist': 10,
+      // The operating expenditures file's reports: two campaign committees' 3 and 8 reports.
+      'fec-oppexp@2026': 11,
     });
     expect(runReport.dup_sub_id).toEqual({ '2026': 35 });
     // The candidate's own contributions and loans travel with the candidate summary rows (D-943).
@@ -285,7 +292,7 @@ describe('money-bulk', () => {
       candidateContributionsCents: 10_100,
       candidateLoansCents: 5_632_266,
     });
-    expect(runReport.memo_dropped).toEqual({ 'fec-oth@2026': 3 });
+    expect(runReport.memo_dropped).toEqual({ 'fec-oth@2026': 3, 'fec-oppexp@2026': 23 });
     expect(runReport.stale).toBe(false);
     expect(result.checks).toContainEqual({ name: 'dup_sub_id:2026', passed: true, detail: '35' });
     const cache = await statusCache(bucket);
@@ -427,8 +434,8 @@ describe('money-bulk', () => {
     const { bucket } = await getTestBucket('data');
     const run = await context(bucket, await standardFec(), 'run-1');
     await runMoneyBulk(run.ctx, ALL_2026);
-    expect(run.downloads).toHaveLength(15);
-    expect(run.downloads.map((req) => req.maxBytes)).toEqual(Array(15).fill(BULK_MAX_BYTES));
+    expect(run.downloads).toHaveLength(16);
+    expect(run.downloads.map((req) => req.maxBytes)).toEqual(Array(16).fill(BULK_MAX_BYTES));
     expect(BULK_MAX_BYTES).toBeGreaterThan(210_000_000);
     expect(run.downloads.every((req) => req.class === 'dataset')).toBe(true);
     expect(run.downloads.some((req) => /api_key|FEC_API_KEY/i.test(req.url))).toBe(false);
@@ -461,7 +468,7 @@ describe('money-bulk', () => {
     expect((await statusCache(bucket))?.datasets['fec-cm@2024']).toMatchObject({ rows: 32 });
   });
 
-  it('the RSS log appends new F3X, F3L and F1 items once and keeps earlier ones; an F99 item is not logged', async () => {
+  it('the RSS log appends new F3X, F3, F3L and F1 items once and keeps earlier ones; an F99 item is not logged', async () => {
     const { bucket } = await getTestBucket('data');
     const fec = await standardFec();
     const first = await context(bucket, fec, 'run-1');
@@ -479,6 +486,7 @@ describe('money-bulk', () => {
       [9_000_001, 'F3XN'],
       [9_000_002, 'F3LN'],
       [9_000_003, 'F1N'],
+      [9_000_005, 'F3N'],
     ]);
     expect(entries[0]).toEqual({
       committeeId: 'C99999001',
@@ -490,7 +498,7 @@ describe('money-bulk', () => {
       filedOn: '2026-12-03',
       seenAt: '2026-12-04T12:00:00.000Z',
     });
-    expect((await report(first.ctx)).rss_appended).toBe(3);
+    expect((await report(first.ctx)).rss_appended).toBe(4);
     const second = await context(bucket, fec, 'run-2', '2026-12-05T12:00:00.000Z');
     await runMoneyBulk(second.ctx, { datasets: ['fec-lobbyist'], cycle: null });
     expect(await log()).toEqual(entries);

@@ -2485,6 +2485,51 @@
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
+- id: fec-oppexp
+  kind: dataset
+  name: Operating expenditures
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/oppexp<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-20
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file lists committees' payments, and the reader keeps no individual payee's name or address, no purpose text and no memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Verified on 2026-12-20 against oppexp26.zip (58,972,433 bytes; one member, oppexp.txt, 375,126,124 bytes unpacked, 1,953,867 lines): pipe-delimited, no header, line feed line ends, 26 fields per line, the 25 of the description page in the order below and an empty last field after a final delimiter (TRAILING_EMPTY). TRANSACTION_DT is MM/DD/YYYY; TRANSACTION_AMT is dollars and cents as filed, with one or two decimals or none, and a leading point without a zero (.8). SUB_ID appears once per line. Superseded amendments: the file mostly holds only the latest version of a report, but 92 of its 51,773 report keys (CMTE_ID, RPT_YR, RPT_TP) carry more than one FILE_NUM; most are distinct reports for different elections (12P, 12S, 30S), and some are an original or termination report kept beside its amendment filed under another form (F3P or F3X to F3) with the same dates, so the file does hold superseded amendments. Second source: the committee summary column OP_EXP (operating expenditures, Form 3 line 17), which agreed within 0.1% with the itemised rows for 578 of 3,385 House and Senate campaign committees with rows in 2025-26, was below them by more than 0.1% for 59, and above them (the part not itemised) for the rest. Only CMTE_ID, AMNDT_IND, RPT_YR, RPT_TP, TRANSACTION_DT, TRANSACTION_AMT, CATEGORY, MEMO_CD, ENTITY_TP, SUB_ID and FILE_NUM are kept; PURPOSE is read only to place an uncoded row by the reviewed purpose map, NAME is kept only for an organisation payee, ZIP_CODE is read only to count distinct individuals in memory, and CITY, STATE and MEMO_TEXT are never read. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket, which has no robots.txt.'
+  fetch_class: dataset
+  credit: false
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_YR
+    - RPT_TP
+    - IMAGE_NUM
+    - LINE_NUM
+    - FORM_TP_CD
+    - SCHED_TP_CD
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - TRANSACTION_PGI
+    - PURPOSE
+    - CATEGORY
+    - CATEGORY_DESC
+    - MEMO_CD
+    - MEMO_TEXT
+    - ENTITY_TP
+    - SUB_ID
+    - FILE_NUM
+    - TRAN_ID
+    - BACK_REF_TRAN_ID
+    - TRAILING_EMPTY
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
 - id: fec-raw
   kind: dataset
   name: Raw electronic filings

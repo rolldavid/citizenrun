@@ -123,8 +123,12 @@ async function readFeed(ctx: RunContext): Promise<{ filings: RssFiling[]; skippe
 // ---------------------------------------------------------------------------------------------
 // The money pipeline's filings log (PIPE-money-bulk step 5)
 
-/** The forms the filings log keeps: F3X, F3L and F1 with their suffixes, never F13 (`F1` then a digit). */
-const LOGGED_FORM = /^(?:F3X|F3L|F1(?!\d))/;
+/**
+ * The forms the filings log keeps: F3X, F3L and F1 with their suffixes, never F13 (`F1` then a
+ * digit), and the Form 3 reports of candidate committees (F3, F3N, F3A, F3T; D-942 O-O), whose
+ * operating expenditures are read daily until the bulk file holds them.
+ */
+const LOGGED_FORM = /^(?:F3X|F3L|F3[NAT]?$|F1(?!\d))/;
 
 /** An item of the feed with its publication instant and the UTC date it gives. */
 export type FeedFiling = RssFiling & { publishedAt: string | null; filedOn: string | null };
@@ -207,7 +211,7 @@ export function isLoggedForm(form: string): boolean {
 }
 
 /**
- * The filings log with the feed's new items: F3X, F3L and F1 forms of committees, one entry per
+ * The filings log with the feed's new items: F3X, F3, F3L and F1 forms of committees, one entry per
  * file number, the first sighting kept with `seenAt`. Sorted by file number.
  */
 export function mergeFilingsLog(
