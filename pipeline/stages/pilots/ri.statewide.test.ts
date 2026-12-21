@@ -11,18 +11,22 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riRules } from '@citizenrun/rules/states/ri';
 import { riHolidays } from '@citizenrun/rules/states/ri/holidays';
 import { riStatewidePart } from '@citizenrun/rules/states/ri/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun, PilotUnits } from './harness.ts';
@@ -329,6 +333,263 @@ describe('RI statewide family', () => {
       const text = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(text, name).not.toContain('2028-06-26');
       expect(text, name).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+describe('Rhode Island statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ri');
+  const CONST = (article: string) =>
+    `https://rilegislature.gov/riconstitution/Constitution/${article}.aspx`;
+  const LAW = (section: string) => {
+    const chapter = section.split('-').slice(0, 2).join('-');
+    const title = chapter.split('-')[0] ?? '';
+    return `https://webserver.rilegislature.gov/Statutes/TITLE${title}/${chapter}/${section}.htm`;
+  };
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module, over this family's saved units.
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: riRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  /** The expansion's rows of the one office the entry gives, sorted by power id. */
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The Governor returns bills with objections (R.I. Const. art. IX, § 14) and nominates the
+    // trial judges (art. X, § 4); appoints the Public Utilities Commission (§ 39-1-4(a)), the health
+    // insurance commissioner (§ 42-14.5-1), the director of labor and training (§ 42-16.1-1) and the
+    // board of education (§ 16-97-1(b)).
+    expect(summary('governor')).toEqual([
+      ['bail-and-sentencing', 1, CONST('C10')],
+      ['insurance-rate-review', 1, LAW('42-14.5-1')],
+      ['labor-law-enforcement', 1, LAW('42-16.1-1')],
+      ['state-education-policy', 1, LAW('16-97-1')],
+      ['state-legislation', 2, CONST('C09')],
+      ['utility-rates', 1, LAW('39-1-4')],
+    ]);
+    expect(powerRows('governor').find((r) => r[0] === 'state-legislation')?.[3]).toBe(
+      'If the governor approve it the governor shall sign it, and thereupon it shall become operative, but if the governor does not approve it the governor shall return it, accompanied by the governor’s objections in writing to the house in which it originated, which shall enter the governor’s objections in full upon its journal and proceed to reconsider it.',
+    );
+    // The Secretary of State keeps the central voter register as the local boards and the state
+    // board certify it (§ 17-6-1(a)).
+    expect(summary('secretary-of-state')).toEqual([['election-administration', 2, LAW('17-6-1')]]);
+    // The Attorney General prosecutes all informations and indictments (§ 42-9-4(a)) and enforces
+    // the wage payment chapter beside the director of labor and training (§ 28-14-22).
+    expect(summary('attorney-general')).toEqual([
+      ['charging-decisions', 3, LAW('42-9-4')],
+      ['labor-law-enforcement', 2, LAW('28-14-22')],
+    ]);
+    // The General Treasurer chooses the banks of all state money (§ 42-10-23(a)) and, as trustee,
+    // invests the retirement money under the state investment commission's guidelines
+    // (§ 36-8-15(a)).
+    expect(summary('general-treasurer')).toEqual([
+      ['pension-investment', 2, LAW('36-8-15')],
+      ['public-fund-investment', 3, LAW('42-10-23')],
+    ]);
+    expect(powerRows('general-treasurer').find((r) => r[0] === 'public-fund-investment')?.[3]).toBe(
+      'The general treasurer shall designate the banks or trust companies in which all monies of the state, including pension funds, shall be deposited, and may change the banks and trust companies previously designated.',
+    );
+    // Every row of every entry carries its entry's quote and page.
+    const withPowers = fragment.template.statewide.filter((e) => e.powers.length > 0);
+    for (const entry of withPowers) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+      for (const power of entry.powers) {
+        expect(power.quote.length, `${entry.key} ${power.power}`).toBeGreaterThan(0);
+      }
+    }
+    expect(withPowers.map((e) => e.key)).toEqual([
+      'governor',
+      'secretary-of-state',
+      'attorney-general',
+      'general-treasurer',
+    ]);
+    // One body's quote is never another body's.
+    const quoteOwners = new Map<string, Set<string>>();
+    for (const entry of fragment.template.statewide) {
+      for (const power of entry.powers) {
+        quoteOwners.set(power.quote, (quoteOwners.get(power.quote) ?? new Set()).add(entry.key));
+      }
+    }
+    for (const [quote, owners] of quoteOwners) {
+      expect([...owners], quote).toHaveLength(1);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Secretary's type has both election defaults; the rules and campaign finance belong to the
+    // state board of elections (§ 17-7-5), so only the administration is carried.
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect(summary('secretary-of-state').map((r) => r[0])).toEqual(['election-administration']);
+    // The Lieutenant Governor's type has no default and the entry writes no power: no rows.
+    expect(defaults.get('statewide-executive-other')).toBeUndefined();
+    expect(mergedEntry('lieutenant-governor').powers).toEqual([]);
+    expect(powerRows('lieutenant-governor')).toEqual([]);
+    // The retirement board's member-elected seats write no powers, so they keep their type's
+    // default with no quote.
+    expect([...(defaults.get('pension-board') ?? [])]).toEqual([['pension-investment', 3]]);
+    for (const key of [
+      'retirement-board-active-state-employee-members',
+      'retirement-board-active-teacher-members',
+      'retirement-board-active-municipal-employee-member',
+      'retirement-board-retired-members',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powerRows(key), key).toEqual([['pension-investment', 3, null, null]]);
+    }
+    // The chambers carry both national defaults, quoted from the vesting clause (art. VI, § 2).
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect([...(defaults.get(type) ?? [])], type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+      expect(
+        chamber(type).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        type,
+      ).toEqual([
+        ['state-legislation', 2, CONST('C06'), 'R.I. Const. art. VI, § 2'],
+        ['state-health-law', 2, CONST('C06'), 'R.I. Const. art. VI, § 2'],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, § 1 (a qualified elector for the office), § 2 (the conviction rule) and
+    // § 17-14-1.2 (qualified to vote in the district) are the common rows; art. III, § 6 adds the
+    // incompatible offices. The constitution states no age, residence term or citizenship for a
+    // member beyond the elector's.
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const shape = chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+      expect(shape, type).toEqual([
+        [
+          'registered_voter',
+          'qualified to vote, when the declaration is filed, in the election within the district of the office',
+          LAW('17-14-1.2'),
+        ],
+        [
+          'outside_employment_ban',
+          'may not hold an office under the government of the United States or of another state or country while a member',
+          CONST('C03'),
+        ],
+        [
+          'outside_employment_ban',
+          'may not, during the term, be appointed to a state office, board, commission or other state or quasi-public entity exercising executive power, nor hold such an office or membership while a member',
+          CONST('C03'),
+        ],
+        ['other', 'a qualified elector for the office', CONST('C03')],
+        [
+          'other',
+          'not convicted of, and no plea of nolo contendere to, a felony, or a misdemeanor resulting in a jail sentence of six months or more',
+          CONST('C03'),
+        ],
+      ]);
+      expect(chamber(type).eligibility, type).toEqual([]);
+      expect(
+        chamber(type).job_restrictions.map((e) => e.citation),
+        type,
+      ).toEqual(['R.I. Const. art. III, § 6', 'R.I. Const. art. III, § 6']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // § 17-3-1: the senators and representatives hold office "for two (2) years beginning on the
+    // first Tuesday of January, next succeeding their election": 7 January 2025 and 5 January 2027.
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const start = chamber(type).term_start;
+      expect(start?.value, type).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'tue' },
+        year_offset: 1,
+      });
+      expect(start?.source_url, type).toBe(LAW('17-3-1'));
+      expect(
+        start ? [termStartDate(start.value, 2024), termStartDate(start.value, 2026)] : [],
+        type,
+      ).toEqual(['2025-01-07', '2027-01-05']);
+    }
+    // § 17-2-1: the five general officers hold office "for four (4) years beginning on the first
+    // Tuesday of January next succeeding their election": 3 January 2023 and 5 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'general-treasurer',
+    ]) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.source_url, key).toBe(LAW('17-2-1'));
+      expect(start?.citation, key).toBe('R.I. Gen. Laws § 17-2-1');
+      expect(start ? termStartDate(start.value, 2022) : null, key).toBe('2023-01-03');
+      expect(start ? termStartDate(start.value, 2026) : null, key).toBe('2027-01-05');
+    }
+    // § 36-8-4(c)(2) gives the elected retirement board members four-year terms and has the board
+    // give each election; it fixes no day the term begins.
+    for (const key of [
+      'retirement-board-active-state-employee-members',
+      'retirement-board-active-teacher-members',
+      'retirement-board-active-municipal-employee-member',
+      'retirement-board-retired-members',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
 });
