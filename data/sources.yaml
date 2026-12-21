@@ -30066,7 +30066,7 @@
   terms_read_on: 2026-12-21
   basis: 'The county permits public review and retrieval of government information. Its District Lookup Tool links the public ArcGIS map. Credit the county and keep its accuracy disclaimer with the source.'
   licence_spdx: null
-  attribution: Lane County GIS, election precincts. Provided as is. Official county publications take precedence.
+  attribution: Lane County GIS, election precincts (provided as is, official county publications take precedence)
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: OR
