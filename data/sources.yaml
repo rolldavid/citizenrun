@@ -12546,6 +12546,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: sd-open-executive-salaries
+  kind: crawl_host
+  name: 'Open SD executive and judicial salaries'
+  publisher: 'State of South Dakota'
+  url: https://open.sd.gov/executive_salaries.aspx
+  terms_url: 'https://www.sd.gov/bit?id=sdrs_kb_article_view&spa=1&sys_kb_id=d9449aa41b8c811062c8a8eae54bcbf2&sysparm_article=KB0010221'
+  terms_read_on: 2026-12-21
+  basis: 'Official public salary disclosure under SDCL 4-7-10.1. State terms allow informational use. Credit and link the state without implying endorsement.'
+  licence_spdx: null
+  attribution: 'State of South Dakota, Open SD'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  notes: 'Published office rates only. Preserve the table labels and check the current quote for each role independently. Omit housing and other benefits.'
+  hosts: [open.sd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: sd-board-of-finance
   kind: crawl_host
   name: 'South Dakota State Board of Finance legislative salary vote'
