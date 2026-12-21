@@ -401,7 +401,7 @@ import {
   inAncScope,
   readAncDirectory,
 } from '../sources/state-local-rosters/dc-anc.ts';
-import { readRegistryRosters } from '../sources/state-local-rosters/registries.ts';
+import { readRegistryRosters, SC_SPD_DIRECTORY } from '../sources/state-local-rosters/registries.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import {
   TN_COMPTROLLER,
@@ -1975,6 +1975,25 @@ export function placeDirectoryRows(input: {
       (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length))
     ) {
       bump('not_current');
+      continue;
+    }
+    // The biennial SPD directory lists entire boards, including appointees.
+    // Its district number has no verified office crosswalk. Matching a name
+    // alone must never fill a placeholder or an individual elected seat.
+    if (row.directory === SC_SPD_DIRECTORY.key) {
+      const reason = bodyOffices.some((o) => input.records?.get(o.slug)?.placeholder === false)
+        ? 'seat_unknown'
+        : 'no_office';
+      bump(reason);
+      listed.push({
+        source: 'directory',
+        unit_key: unitKey,
+        office_key: null,
+        name: row.name,
+        seat_label: row.seat,
+        reason,
+        source_url: row.source_url,
+      });
       continue;
     }
     const placement = countySeat
