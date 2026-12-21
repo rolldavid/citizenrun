@@ -58,9 +58,8 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return pickOne(seats, row, parse) ?? senateSeatOfYear(row, parse);
   }
 
-  const house = /^united states representative, ([1-7])(?:st|nd|rd|th) congressional district$/u.exec(
-    text,
-  );
+  const house =
+    /^united states representative, ([1-7])(?:st|nd|rd|th) congressional district$/u.exec(text);
   if (house?.[1] !== undefined) {
     if (row.election_date < '2024-01-01') {
       return null;

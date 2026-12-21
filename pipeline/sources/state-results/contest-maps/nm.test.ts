@@ -204,20 +204,22 @@ describe('New Mexico results contest map', () => {
       ),
     ).toBeNull();
     expect(
-      resolveOffice(
-        { ...row, office_text: 'State Representative', district_text: '8' },
-        PARSE,
-      ),
+      resolveOffice({ ...row, office_text: 'State Representative', district_text: '8' }, PARSE),
     ).toBeNull();
     expect(
       resolveOffice(
-        { ...row, office_text: 'County Clerk', district_text: null, jurisdiction_text: 'Bernalillo' },
+        {
+          ...row,
+          office_text: 'County Clerk',
+          district_text: null,
+          jurisdiction_text: 'Bernalillo',
+        },
         PARSE,
       ),
     ).toBe('nm-bernalillo-clerk');
-    expect(
-      resolveOffice({ ...row, office_text: 'Governor', district_text: null }, PARSE),
-    ).toBe('nm-governor');
+    expect(resolveOffice({ ...row, office_text: 'Governor', district_text: null }, PARSE)).toBe(
+      'nm-governor',
+    );
     expect(
       resolveOffice({ ...row, office_text: 'United States Senator', district_text: null }, PARSE),
     ).toBe('nm-us-senator-class-1');

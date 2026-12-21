@@ -764,7 +764,10 @@ describe('nd-results contest map', () => {
   it('a contest no rule places gets null', () => {
     expect(ndContestText('State Senator Unexpired 2-Year Term')).toBe('state senator');
     expect(
-      resolveOffice(rowOf('Supervisor, Soil Conservation District', 'Mouse River District'), ndContext),
+      resolveOffice(
+        rowOf('Supervisor, Soil Conservation District', 'Mouse River District'),
+        ndContext,
+      ),
     ).toBeNull();
     expect(resolveOffice(rowOf('County Sheriff', 'Billings'), ndContext)).toBeNull();
   });

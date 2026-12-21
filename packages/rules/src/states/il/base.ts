@@ -799,7 +799,7 @@ const STATE_SENATE_SIGNATURES = cite(
 const STATE_HOUSE_SIGNATURES = cite(
   '10 ILCS 5/7-10(c)',
   ilcsUrl(ELECTION_CODE, '7-10'),
-  'Except as otherwise provided in this Code, all petitions for nomination for the office of Representative in the General Assembly shall be signed by at least 500 but not more than 1,500 of the qualified primary electors of the candidate\'s party in his or her representative district.',
+  "Except as otherwise provided in this Code, all petitions for nomination for the office of Representative in the General Assembly shall be signed by at least 500 but not more than 1,500 of the qualified primary electors of the candidate's party in his or her representative district.",
   '2022-01-07',
 );
 const ARTICLE_10_CIRCULATION = code(

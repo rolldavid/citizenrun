@@ -186,7 +186,8 @@ export function judicialFilings(
     const track = out.track;
     if (track !== 'party_primary' && track !== 'independent' && track !== 'write_in') return out;
     const due = out.closesOn.value;
-    const computedFee = due >= FEE_VALID_FROM ? fee(supreme ? 'statewide' : 'judicial_local', track) : null;
+    const computedFee =
+      due >= FEE_VALID_FROM ? fee(supreme ? 'statewide' : 'judicial_local', track) : null;
     const candidateWhere = supreme ? STATEWIDE[track] : null;
     const destination =
       candidateWhere !== null && contestDate >= candidateWhere.citation.validFrom

@@ -260,7 +260,9 @@ describe('legislative and statewide rows', () => {
         ['ASSOCIATE JUSTICE OF THE SUPREME COURT', 'state-appellate-judge'],
       ]),
     });
-    expect(resolveOffice(row({ dataverse: 'STATE', office: 'LIEUTENANT GOVERNOR' }), alabama)).toEqual({
+    expect(
+      resolveOffice(row({ dataverse: 'STATE', office: 'LIEUTENANT GOVERNOR' }), alabama),
+    ).toEqual({
       slug: 'al-lt-gov',
     });
     expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE AUDITOR' }), alabama)).toEqual({

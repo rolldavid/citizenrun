@@ -1156,7 +1156,10 @@ describe('Illinois statutory petition windows and primary signature ranges', () 
           schedule: officeTypeId === 'state-senate' ? 'il_senate' : 'il_general',
           trackSet: 'il_established_party',
         });
-        const primary = trackOf(ilRules.filingTracks({ office: ref, contest: primary2028 }), 'party_primary');
+        const primary = trackOf(
+          ilRules.filingTracks({ office: ref, contest: primary2028 }),
+          'party_primary',
+        );
         expect(primary.signatures?.value).toEqual(expectedSig);
         expect(primary.signatures?.citation.citation).toBe(expectedCitation);
         expect(primary.petitionDue?.value).toBe('2027-11-08');

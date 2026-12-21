@@ -50,7 +50,11 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   if (text === 'county commissioner') {
-    if (row.election_date < '2022-01-01' || row.district_text === null || row.jurisdiction_text === null) {
+    if (
+      row.election_date < '2022-01-01' ||
+      row.district_text === null ||
+      row.jurisdiction_text === null
+    ) {
       return null;
     }
     const match = /^(?<county>.+) - (?<number>[1-9]\d?)$/u.exec(row.district_text.trim());

@@ -335,7 +335,10 @@ function nonpartisanPrimaryTracks(
   }
   const window = selectVersion(NONPARTISAN_WINDOWS, contest.date);
   const papers = signatures(office);
-  const closesOn = computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation);
+  const closesOn = computed(
+    businessDay(daysBefore(contest.date, window.to), holidays),
+    window.citation,
+  );
   const nonpartisan: TrackOut = {
     ...emptyTrack('nonpartisan', closesOn),
     opensOn: computed(

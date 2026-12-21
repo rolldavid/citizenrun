@@ -131,7 +131,10 @@ function collegeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
     return [];
   }
   const window = selectVersion(COLLEGE_WINDOWS, contest.date);
-  const closesOn = computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation);
+  const closesOn = computed(
+    businessDay(daysBefore(contest.date, window.to), holidays),
+    window.citation,
+  );
   const nonpartisanBase = track(
     'nonpartisan',
     computed(businessDay(daysBefore(contest.date, window.from), holidays), window.citation),
