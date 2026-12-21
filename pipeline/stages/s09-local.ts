@@ -114,6 +114,8 @@ import {
   paPleasPeriod,
   readPaPleas,
 } from '../sources/state-local-rosters/pa-common-pleas.ts';
+import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
+import { coSeats } from './local/co-courts.ts';
 import { WV_COURTS, wvPeriod, readWvCourts } from '../sources/state-local-rosters/wv-courts.ts';
 import { wvSeats } from './local/wv-courts.ts';
 import { paPleasSeats } from './local/pa-common-pleas.ts';
@@ -1552,6 +1554,7 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
       conservationGroups.includes(row.directory)
     )
@@ -3219,6 +3222,9 @@ async function runRosters(
         (state === 'OR' &&
           lanePeriod(ctx.today) &&
           stored?.payload.outcomes[LANE_PCP.key] === undefined) ||
+        (state === 'CO' &&
+          coPeriod(ctx.today) &&
+          stored?.payload.outcomes[CO_COURTS.key] === undefined) ||
         (state === 'WV' &&
           wvPeriod(ctx.today) &&
           stored?.payload.outcomes[WV_COURTS.key] === undefined) ||
@@ -3619,12 +3625,12 @@ async function runRosters(
 
   const template = await readTemplateOutput(ctx, state);
   if (
-    state === 'WV' &&
+    (state === 'WV' || state === 'CO') &&
     directories.read &&
-    template?.state === 'WV' &&
-    template.template.state === 'WV'
+    template?.state === state &&
+    template.template.state === state
   ) {
-    const found = wvSeats({
+    const found = (state === 'WV' ? wvSeats : coSeats)({
       read: directories.read,
       now: ctx.now,
       units,
@@ -3640,7 +3646,7 @@ async function runRosters(
         ...holdings.map((h) => h.officeKey),
       ]),
     });
-    counts['wv_courts_supplemental'] = found.length;
+    counts[state === 'WV' ? 'wv_courts_supplemental' : 'co_courts_supplemental'] = found.length;
     appendAll(holdings, found);
   }
 
@@ -3928,6 +3934,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
   ],
+  CO: [[CO_COURTS.key, readCoCourts]],
   CT: ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
   DC: [[DC_ANC.key, readAncDirectory]],
   GA: [

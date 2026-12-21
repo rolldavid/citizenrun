@@ -15606,9 +15606,9 @@
   basis: 'Public government records: official pages of the Colorado courts, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Colorado Judicial Branch'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-21
   ci_status: unknown
-  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. Terms page not read."
+  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. The homepage, trial court index and footer link no site terms. Public Judges and Staff cards are read weekly via pipeline-local.yml for the 64 trial court areas. Keep only current judge name, court, role and source evidence. No case or contact data. Denver County Court, probate and juvenile courts excluded."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
