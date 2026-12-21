@@ -515,7 +515,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://dccouncil.gov/secretary/
   coverage: votes
   coverage_reason: null
   stage_target: listed

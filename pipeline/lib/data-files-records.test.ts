@@ -112,6 +112,7 @@ describe('the record reference files', () => {
       'co-senate',
       'ct-house',
       'ct-senate',
+      'dc-legislature',
       'de-house',
       'de-senate',
       'fl-house',

@@ -1,0 +1,52 @@
+# DATA-records-motion-rules
+# The Council of the District of Columbia sits as one chamber. An act is read twice, at least 13 days
+# apart; an act passed on a single reading when two-thirds find an emergency is an emergency act
+# (Home Rule Act sec. 412(a), D.C. Official Code 1-204.12(a); Council Rules 412 and 413). A resolution is
+# adopted on one reading (Council Rule 315). The source writes the first reading as "First Reading" and
+# the last as "Final Reading", with ", CC" when the measure was approved on the consent agenda (Council
+# Rule 411); an emergency act, a congressional review emergency act and a resolution have only the
+# final one. A first reading is not final action. Amendments, amendments in the nature of a substitute
+# and committee prints are written with the member who moved them ("Amendment (<member>)",
+# "<member> Oral Amendment", "ANS (<member>)"). A motion to postpone indefinitely ends the question
+# (Council Rule 352); a motion to postpone to a date, to reconsider (Council Rule 345) or to recommit,
+# a waiver of a rule, and the source's records of an item withdrawn or not considered are procedure.
+# Reenacting an act over the Mayor's veto takes two-thirds (Council Rule 416). The source does not say
+# whether a vote was taken in a legislative meeting or in the Committee of the Whole.
+body: dc-legislature
+version: '2026.1'
+rules:
+  - id: dc-legislature-not-considered-or-withdrawn
+    match:
+      {
+        question_pattern: '^(?:Agendized; not considered at the request of .*|(?:REMOVED - )?NOT CONSIDERED(?: at COW)?|WITHDRAWN)$',
+      }
+    kind: procedure
+  - id: dc-legislature-amendment
+    match: { question_pattern: "^.*\\b(?:amendments?|ANS|Committee Print)\\b.*$" }
+    kind: amendment
+  - id: dc-legislature-postpone-indefinitely
+    match: { question: 'Postponed Indefinitely' }
+    kind: killing
+  - id: dc-legislature-postpone-to-a-date
+    match: { question_pattern: '^(?:.* )?(?:Motion to Postpone|Postponed to)\b.*$' }
+    kind: procedure
+  - id: dc-legislature-reconsider
+    match:
+      { question_pattern: '^(?:.* )?(?:(?:Motion|Request) to Reconsider|Reconsideration)\b.*$' }
+    kind: procedure
+  - id: dc-legislature-recommit
+    match: { question: 'Recommitted to Committee' }
+    kind: procedure
+  - id: dc-legislature-rule-waiver
+    match: { question_pattern: '^Waiver Council Rule \d+$' }
+    kind: procedure
+  - id: dc-legislature-first-reading
+    match: { question_pattern: '^First Reading(?:, CC)?$' }
+    kind: procedure
+  - id: dc-legislature-veto-override
+    match: { question_pattern: "^(?:Veto Override|Override of (?:the )?Mayor's Veto)$" }
+    kind: passage
+  - id: dc-legislature-final-reading
+    match: { question_pattern: '^Final Reading(?:, CC)?$' }
+    kind: passage
+default: unknown
