@@ -5,14 +5,16 @@
 // the seat, never the committee's name); the receipts table gives each filing's Schedule A rows: an
 // organisation's row by its name as filed, an individual's row only into an in-memory total per
 // filer, contributor class and category: the name and ZIP code are hashed and the employer and
-// occupation classified inside the reading function, then dropped (12b invariant 6; D-946). Each
-// filing is read at its latest amendment only. The summary table gives each report's own
-// contributions line, the second source of the totals check (D-944). No row carries a per-report
-// link: every California row links to the scope's `state_site_url` (D-583). Only the columns named
-// below are ever read from a row (INV-75, INV-86).
+// occupation classified inside the reading function, then dropped (12b invariant 6; D-946). A
+// transfer in from another committee is not a contribution and is dropped. Each filing is read at
+// its latest amendment only. The summary table gives each report's own contributions line, the
+// second source of the totals check (D-944); a filer with a transfer in offers none, since line 1
+// counts the transfer and the rows do not. No row carries a per-report link: every California row
+// links to the scope's `state_site_url` (D-583). Only the columns named below are ever read from a
+// row (INV-75, INV-86).
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
-import { IsoDateSchema } from '@citizenrun/shared';
+import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { joinNameColumns } from '../../filings/name-parts.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -101,7 +103,14 @@ export const CA_RECEIPT_COLUMNS = [
   'AMOUNT',
   'RCPT_DATE',
   'MEMO_CODE',
+  'TRAN_TYPE',
 ] as const;
+/**
+ * The receipts' transaction type of a transfer in (`TRAN_TYPE` X): money moved in from another
+ * committee, such as the candidate's own earlier one, and counted where it was first given; not a
+ * contribution, so it is dropped (PIPE-money-state). Form 460 line 1 still counts it.
+ */
+export const CA_TRANSFER_TYPE = 'X';
 /** An individual's name and ZIP code, hashed in memory to count contributors and dropped. */
 export const CA_COUNT_COLUMNS = {
   first: 'CTRIB_NAMF',
@@ -492,7 +501,14 @@ export function caFilersOf(filings: ReadonlyMap<string, Amended>): {
 export type CaReader = { readonly classifier: StateClassifier; readonly readable: CaReadable };
 
 export type CaRowOutcome =
-  | { kind: 'named'; filingId: string; amend: number; row: StateContributionRow }
+  | {
+      kind: 'named';
+      filingId: string;
+      amend: number;
+      row: StateContributionRow;
+      /** True when the filed name looked like a person's or an address and was withheld. */
+      nameWithheld: boolean;
+    }
   | {
       kind: 'individual';
       filingId: string;
@@ -511,11 +527,71 @@ export type CaRowOutcome =
   | { kind: 'invalid' }
   | { kind: 'skip' };
 
+/** True for a Schedule A row that is not a memo entry and files the transfer type. */
+function isTransfer(record: readonly string[], cols: Columns): boolean {
+  return (
+    cell(record, cols.at('FORM_TYPE')).toUpperCase() === CA_RECEIPT_SCHEDULE &&
+    cell(record, cols.at('MEMO_CODE')) === '' &&
+    cell(record, cols.at('TRAN_TYPE')).toUpperCase() === CA_TRANSFER_TYPE
+  );
+}
+
+/** A transfer in on a wanted filing, whatever its date: Form 460 line 1 counts it, the rows do not. */
+export type CaTransfer = {
+  readonly filingId: string;
+  readonly amend: number;
+  /** True when the row is dated in the window, so the window's read dropped it. */
+  readonly inWindow: boolean;
+};
+
+/** The transfer in a receipts row of a wanted filing records, or null for any other row. */
+export function caTransferOf(
+  record: readonly string[],
+  cols: Columns,
+  window: StateWindow,
+  filings: ReadonlyMap<string, CaFiling>,
+): CaTransfer | null {
+  const filingId = cell(record, cols.at('FILING_ID'));
+  if (!filings.has(filingId) || !isTransfer(record, cols)) {
+    return null;
+  }
+  const amendText = cell(record, cols.at('AMEND_ID'));
+  if (!AMEND_ID.test(amendText)) {
+    return null;
+  }
+  const date = parseCaDate(cell(record, cols.at('RCPT_DATE')));
+  return {
+    filingId,
+    amend: Number.parseInt(amendText, 10),
+    inWindow: date !== null && date >= window.from && date <= window.to,
+  };
+}
+
+/**
+ * The organisation's name a non-individual row files in its last-name column, or null when that
+ * column holds an address, a phone number or an email (`looksPersonal`) or the row also fills the
+ * first-name column, which only a person's name does: such a name is never yielded or classified.
+ */
+function organisationNameOf(
+  record: readonly string[],
+  cols: Columns,
+): { name: string | null; withheld: boolean } {
+  const filed = optional(record, cols.at('CTRIB_NAML'));
+  if (filed === null) {
+    return { name: null, withheld: false };
+  }
+  if (looksPersonal(filed) || optional(record, cols.at(CA_COUNT_COLUMNS.first)) !== null) {
+    return { name: null, withheld: true };
+  }
+  return { name: filed, withheld: false };
+}
+
 /**
  * One receipts row of a wanted filing: a row dated outside the window is skipped; in the window,
- * another schedule's row and a memo entry are dropped; an organisation's or party's row is named with the
- * classifier's proposal, the name taken from the last-name column, which holds a non-individual
- * contributor's name; an individual's is a total's part with no name: its name and ZIP code hashed
+ * another schedule's row, a memo entry and a transfer in are dropped; an organisation's or party's
+ * row is named with the classifier's proposal, the name taken from the last-name column, which
+ * holds a non-individual contributor's name (withheld, unclassified, when it looks like a person's
+ * name or an address); an individual's is a total's part with no name: its name and ZIP code hashed
  * and its employer and occupation classified here, then dropped; a row that files no class is a
  * total's part with no category; any other class is yielded with no name, so the run reports the
  * code. The amendment rule is applied by the caller.
@@ -549,6 +625,9 @@ export function parseCaReceipt(
   }
   if (cell(record, cols.at('MEMO_CODE')) !== '') {
     return { kind: 'drop', filingId, amend, reason: 'memo' };
+  }
+  if (isTransfer(record, cols)) {
+    return { kind: 'drop', filingId, amend, reason: 'transfer' };
   }
   const amountCents = centsOf(cell(record, cols.at('AMOUNT')));
   if (amountCents === null) {
@@ -610,13 +689,17 @@ export function parseCaReceipt(
     };
   }
   let organisationName: string | null = null;
+  let nameWithheld = false;
   if (category === 'organisation' || category === 'party_caucus') {
-    organisationName = optional(record, cols.at('CTRIB_NAML'));
+    const filed = organisationNameOf(record, cols);
+    organisationName = filed.name;
+    nameWithheld = filed.withheld;
   }
   return {
     kind: 'named',
     filingId,
     amend,
+    nameWithheld,
     row: {
       filerId: filing.filerId,
       reportId: filingId,
@@ -673,18 +756,49 @@ export function parseCaSummary(
   };
 }
 
+/** Why a filer's summaries were not offered for a window, with the filers withheld for each. */
+export type CaSummariesWithheld = Readonly<Record<string, number>>;
+
+/**
+ * The filers whose summaries a window withholds (D-944): a filer with a transfer in on a filing at
+ * its latest amendment, the transfer dated in the window or its filing's period ending in it.
+ * Form 460 line 1 counts the transfer and the rows do not, so the two would not count the same
+ * money.
+ */
+function transferFilers(
+  transfers: readonly CaTransfer[],
+  filings: ReadonlyMap<string, CaFiling>,
+  window: StateWindow,
+  latest: (filingId: string) => number,
+): Set<string> {
+  const out = new Set<string>();
+  for (const transfer of transfers) {
+    const filing = filings.get(transfer.filingId);
+    if (filing === undefined || transfer.amend < latest(transfer.filingId)) {
+      continue;
+    }
+    const endsIn = filing.thru !== null && filing.thru >= window.from && filing.thru <= window.to;
+    if (transfer.inWindow || endsIn) {
+      out.add(filing.filerId);
+    }
+  }
+  return out;
+}
+
 /**
  * The window's report summaries: per filing of the index whose period ends in the window, at the
  * filing's latest amendment (the greatest of the cover's and every line's), the contributions
  * line and, when the filing states one, its unitemised line. A filing with no readable
- * contributions line at that amendment yields nothing. Ascending report id.
+ * contributions line at that amendment yields nothing. A filer with a transfer in that the rows
+ * dropped (`transferFilers`) yields none, counted under `transfer`. Ascending report id.
  */
 export function caSummariesOf(
   lines: readonly CaSummaryLine[],
   filings: ReadonlyMap<string, CaFiling>,
   window: StateWindow,
   latest: (filingId: string) => number,
-): StateSummaryRow[] {
+  transfers: readonly CaTransfer[] = [],
+): { rows: StateSummaryRow[]; withheld: CaSummariesWithheld } {
   const at = new Map<string, { contributions: number | null; unitemised: number | null }>();
   for (const line of lines) {
     if (line.amend !== latest(line.filingId) || line.cents === null) {
@@ -699,6 +813,7 @@ export function caSummariesOf(
     at.set(line.filingId, entry);
   }
   const wanted = new Set(window.filerIds);
+  const withheldFilers = transferFilers(transfers, filings, window, latest);
   const rows: StateSummaryRow[] = [];
   for (const [filingId, entry] of [...at].sort(([a], [b]) => idOrder(a, b))) {
     const filing = filings.get(filingId);
@@ -706,6 +821,7 @@ export function caSummariesOf(
       filing === undefined ||
       entry.contributions === null ||
       !wanted.has(filing.filerId) ||
+      withheldFilers.has(filing.filerId) ||
       filing.from === null ||
       filing.thru === null ||
       filing.thru < window.from ||
@@ -723,7 +839,8 @@ export function caSummariesOf(
       unitemisedCents: entry.unitemised,
     });
   }
-  return rows;
+  const withheld = [...withheldFilers].filter((filerId) => wanted.has(filerId)).length;
+  return { rows, withheld: withheld === 0 ? {} : { transfer: withheld } };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1023,6 +1140,7 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     const counts: TsvCounts = { malformed: 0 };
     const pending: Pending[] = [];
     const lines: CaSummaryLine[] = [];
+    const transfers: CaTransfer[] = [];
     const seenAmend = new Map<string, number>();
     const see = (filingId: string, amend: number): void => {
       if (amend > (seenAmend.get(filingId) ?? -1)) {
@@ -1055,6 +1173,10 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
               (record) => {
                 if (cols === null) {
                   return;
+                }
+                const transfer = caTransferOf(record, cols, window, filings);
+                if (transfer !== null) {
+                  transfers.push(transfer);
                 }
                 const outcome = parseCaReceipt(record, cols, window, filings, reader);
                 if (outcome.kind === 'skip') {
@@ -1113,7 +1235,9 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
           bump(dropped, outcome.reason);
           break;
         case 'named':
-          if (
+          if (outcome.nameWithheld) {
+            bump(dropped, 'organisation_name_personal');
+          } else if (
             outcome.row.organisationName === null &&
             (CLASSES[outcome.row.contributorClass] === 'organisation' ||
               CLASSES[outcome.row.contributorClass] === 'party_caucus')
@@ -1138,24 +1262,30 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
       }
     }
     rowsRead += rows;
-    summaryCache.set(windowKey(window), caSummariesOf(lines, filings, window, latest));
+    const summaries = caSummariesOf(lines, filings, window, latest, transfers);
+    summaryCache.set(windowKey(window), summaries.rows);
     ctx.log.info('ca_calaccess.pass', {
       dataset: CA_DATASET_ID,
       entries,
       members: 2,
       rows_read: rows,
       summary_lines: lines.length,
+      summaries_withheld: summaries.withheld,
       seconds: Math.round((performance.now() - started) / 1000),
     });
     return { named, individuals: sums.rows() };
   };
 
-  /** The window's summaries alone, when no contributions pass read them. */
+  /**
+   * The window's summaries alone, when no contributions pass read them: the summary lines, and the
+   * receipts only for their transfers in, which withhold a filer's summaries.
+   */
   const readSummaries = async (
     ctx: RunContext,
     window: StateWindow,
   ): Promise<StateSummaryRow[]> => {
     const { index } = await readCovers(ctx);
+    await checkRecorded(ctx, CA_RECEIPTS_MEMBER, CA_RECEIPT_COLUMNS);
     await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
     const wanted = new Set(window.filerIds);
     const filings = new Map<string, CaFiling>();
@@ -1166,9 +1296,33 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     }
     const counts: TsvCounts = { malformed: 0 };
     const lines: CaSummaryLine[] = [];
+    const transfers: CaTransfer[] = [];
     await stream(
       ctx,
       new Map<string, MemberReader>([
+        [
+          CA_RECEIPTS_MEMBER,
+          async (open) => {
+            let cols: Columns | null = null;
+            return readMember(
+              open(),
+              counts,
+              (header) => {
+                cols = columnsOf(header, CA_RECEIPT_COLUMNS);
+                return cols.missing;
+              },
+              (record) => {
+                if (cols === null) {
+                  return;
+                }
+                const transfer = caTransferOf(record, cols, window, filings);
+                if (transfer !== null) {
+                  transfers.push(transfer);
+                }
+              },
+            );
+          },
+        ],
         [
           CA_SUMMARY_MEMBER,
           async (open) => {
@@ -1199,9 +1353,19 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     for (const line of lines) {
       seen.set(line.filingId, Math.max(seen.get(line.filingId) ?? -1, line.amend));
     }
-    return caSummariesOf(lines, filings, window, (filingId) =>
-      Math.max(filings.get(filingId)?.amend ?? -1, seen.get(filingId) ?? -1),
+    const summaries = caSummariesOf(
+      lines,
+      filings,
+      window,
+      (filingId) => Math.max(filings.get(filingId)?.amend ?? -1, seen.get(filingId) ?? -1),
+      transfers,
     );
+    ctx.log.info('ca_calaccess.summaries', {
+      dataset: CA_DATASET_ID,
+      summaries: summaries.rows.length,
+      summaries_withheld: summaries.withheld,
+    });
+    return summaries.rows;
   };
 
   const adapter: CaCalaccessAdapter = {

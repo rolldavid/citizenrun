@@ -167,11 +167,12 @@ function centsOf(row: Row, column = 'AMOUNT'): number {
   return parseCents(cleanAmount(row[column] ?? ''));
 }
 
-/** The receipts the adapter keeps: Schedule A, no memo, the filing's latest amendment, in the period. */
+/** The receipts the adapter keeps: Schedule A, no memo, no transfer, the filing's latest amendment, in the period. */
 function kept(row: Row): boolean {
   return (
     row['FORM_TYPE'] === 'A' &&
     (row['MEMO_CODE'] ?? '') === '' &&
+    (row['TRAN_TYPE'] ?? '') !== 'X' &&
     amendOf(row) === LATEST.get(row['FILING_ID'] ?? '') &&
     inPeriod(row)
   );
@@ -606,6 +607,85 @@ describe('the ca-calaccess parsers', () => {
     );
   });
 
+  it("a transfer from the candidate's own other committee is dropped: a PAC gift and the transfer give $5,000, not $10,000", async () => {
+    const gift = RECEIPTS.rows.find((row) => kept(row) && row['ENTITY_CD'] === 'COM');
+    if (gift === undefined) throw new Error("no committee's receipt");
+    const filingId = gift['FILING_ID'] ?? '';
+    const filerId = filerOfFiling(filingId);
+    const cover = coverOf(filingId);
+    if (cover === undefined) throw new Error('no cover of the gift');
+    // The candidate's other committee: another listed filer, its covers naming the same candidate.
+    const otherFiler = '900000010';
+    const covers: Table = {
+      header: COVERS.header,
+      rows: [...COVERS.rows, { ...cover, FILING_ID: '900000011', FILER_ID: otherFiler }],
+    };
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...gift, AMOUNT: '5000.00', TRAN_TYPE: '' },
+        {
+          ...gift,
+          CTRIB_NAML: 'Fixture Candidate Committee 2020',
+          AMOUNT: '5000.00',
+          TRAN_TYPE: 'X',
+          CMTE_ID: otherFiler,
+        },
+      ],
+    };
+    const { filers, rows, report } = await run({
+      zip: testZip({ covers, receipts }),
+      filerIds: [filerId],
+    });
+    const candidateOf = (id: string): string | undefined =>
+      filers.find((filer) => filer.filerId === id)?.candidateName;
+    expect(candidateOf(otherFiler)).toBeDefined();
+    expect(candidateOf(otherFiler)).toBe(candidateOf(filerId));
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(500_000);
+    expect(rows.map((row) => row.organisationName)).toEqual([gift['CTRIB_NAML']]);
+    expect(report.rowsDropped).toContainEqual({ reason: 'transfer', count: 1 });
+  });
+
+  it("a non-individual's last-name column holding a person's name or an address is never named or classified", async () => {
+    const org = RECEIPTS.rows.find((row) => kept(row) && row['ENTITY_CD'] === 'COM');
+    if (org === undefined) throw new Error("no committee's receipt");
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [
+        { ...org, AMOUNT: '100.00' },
+        // A person filed as another entity: the first-name column is filled.
+        { ...org, ENTITY_CD: 'OTH', CTRIB_NAML: 'Person', CTRIB_NAMF: 'Fixture', AMOUNT: '200.00' },
+        // An address in the name column.
+        { ...org, ENTITY_CD: 'OTH', CTRIB_NAML: '123 Fixture St', AMOUNT: '400.00' },
+        { ...org, ENTITY_CD: 'PTY', CTRIB_NAML: 'Fixture Party (916) 555-0100', AMOUNT: '800.00' },
+      ],
+    };
+    const classifier = recordingClassifier();
+    const { rows, report } = await run({
+      zip: testZip({ receipts }),
+      filerIds: [filerOfFiling(org['FILING_ID'] ?? '')],
+      deps: { ...RECORDED, classifier },
+    });
+    expect(
+      rows.map((row) => [row.contributorClass, row.amountCents, row.organisationName]),
+    ).toEqual([
+      ['COM', 10_000, org['CTRIB_NAML']],
+      ['OTH', 20_000, null],
+      ['OTH', 40_000, null],
+      ['PTY', 80_000, null],
+    ]);
+    expect(rows.slice(1).every((row) => row.industryKey === null)).toBe(true);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: org['CTRIB_NAML'], connectedOrg: null },
+    ]);
+    for (const text of stringsOf(rows)) {
+      expect(looksPersonal(text), text).toBe(false);
+      expect(text).not.toBe('Person');
+    }
+    expect(report.rowsDropped).toContainEqual({ reason: 'organisation_name_personal', count: 3 });
+    expect(report.rowsDropped.some((entry) => entry.reason === 'entity_unnamed')).toBe(false);
+  });
+
   it('a row that files no class counts in one total with no name and no category', async () => {
     const template = RECEIPTS.rows.find((row) => row['ENTITY_CD'] === 'IND' && kept(row));
     if (template === undefined) throw new Error("no individual's receipt");
@@ -795,6 +875,118 @@ describe('the ca-calaccess summaries and the totals check', () => {
       second_source_url: testScope.state_site_url,
       totals_agreement: 'conflict',
     });
+  });
+
+  it('a filer whose rows dropped a transfer offers no summary, so the check reads no_second_source and not conflict', async () => {
+    const filings = periodFilings().filter((f) => f.cents > 0);
+    const filerId = filings[0]?.filerId;
+    if (filerId === undefined) throw new Error('no fixture filing with receipts in the period');
+    const own = filings.filter((f) => f.filerId === filerId);
+    const template = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === own[0]?.filingId,
+    );
+    if (template === undefined) throw new Error('no kept receipt of the filing');
+    const transferCents = 250_000;
+    // Form 460 line 1 counts the transfer with the filing's itemised contributions.
+    const summaries = summaryTable(
+      own.map((f, i) => ({
+        filingId: f.filingId,
+        form: 'F460',
+        line: '1',
+        cents: f.cents + (i === 0 ? transferCents : 0),
+      })),
+    );
+    const transfer: Row = {
+      ...template,
+      ENTITY_CD: 'COM',
+      CTRIB_NAML: 'Fixture Candidate Committee 2020',
+      CTRIB_NAMF: '',
+      AMOUNT: (transferCents / 100).toFixed(2),
+      TRAN_TYPE: 'X',
+    };
+    const check = async (receipts: Table) => {
+      const { rows, summaries: out } = await run({
+        zip: testZip({ receipts, summaries }),
+        filerIds: [filerId],
+      });
+      const w = window([filerId]);
+      const totals = personTotals([filerId], w, classify(rows, caCalaccessProfile).rows);
+      const second = secondSourceSum([filerId], w, latestSummaries(out));
+      return {
+        summaries: out.length,
+        totalCents: totals.totalCents,
+        fields: totalsCheckFields(
+          totals.totalCents,
+          second === null ? null : { cents: second.cents, url: testScope.state_site_url },
+        ),
+      };
+    };
+    const total = own.reduce((sum, f) => sum + f.cents, 0);
+    expect(await check({ header: RECEIPTS.header, rows: [...RECEIPTS.rows, transfer] })).toEqual({
+      summaries: 0,
+      totalCents: total,
+      fields: {
+        second_source_cents: null,
+        second_source_url: null,
+        totals_agreement: 'no_second_source',
+      },
+    });
+    // Dated outside the window, the transfer still sits in line 1 of a filing ending in it.
+    const early = { ...transfer, RCPT_DATE: `1/1/${String(PERIOD.cycle - 3)} 12:00:00 AM` };
+    expect(
+      (await check({ header: RECEIPTS.header, rows: [...RECEIPTS.rows, early] })).summaries,
+    ).toBe(0);
+    // A transfer of a superseded amendment withholds nothing.
+    const latest = LATEST.get(template['FILING_ID'] ?? '') ?? 0;
+    if (latest < 1) throw new Error('the filing has no earlier amendment');
+    const superseded = { ...transfer, AMEND_ID: String(latest - 1) };
+    expect(
+      (await check({ header: RECEIPTS.header, rows: [...RECEIPTS.rows, superseded] })).summaries,
+    ).toBe(own.length);
+  });
+
+  it("a transfer withholds only its own filer's summaries", async () => {
+    const withTransfer = periodFilings().find((f) => f.cents > 0);
+    if (withTransfer === undefined)
+      throw new Error('no fixture filing with receipts in the period');
+    const template = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === withTransfer.filingId,
+    );
+    if (template === undefined) throw new Error('no kept receipt of the filing');
+    const others = periodFilings().filter((f) => f.filerId !== withTransfer.filerId);
+    expect(others.length).toBeGreaterThan(0);
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [...RECEIPTS.rows, { ...template, ENTITY_CD: 'COM', CTRIB_NAMF: '', TRAN_TYPE: 'X' }],
+    };
+    const { summaries: before } = await run();
+    const { summaries: after } = await run({ zip: testZip({ receipts }) });
+    expect(after).toEqual(before.filter((row) => row.filerId !== withTransfer.filerId));
+    expect(new Set(after.map((row) => row.filerId))).toEqual(new Set(others.map((f) => f.filerId)));
+  });
+
+  it('the summaries read alone, with no contributions pass, are withheld for a transfer too', async () => {
+    const withTransfer = periodFilings().find((f) => f.cents > 0);
+    if (withTransfer === undefined)
+      throw new Error('no fixture filing with receipts in the period');
+    const template = RECEIPTS.rows.find(
+      (row) => kept(row) && row['FILING_ID'] === withTransfer.filingId,
+    );
+    if (template === undefined) throw new Error('no kept receipt of the filing');
+    const receipts: Table = {
+      header: RECEIPTS.header,
+      rows: [...RECEIPTS.rows, { ...template, ENTITY_CD: 'COM', CTRIB_NAMF: '', TRAN_TYPE: 'X' }],
+    };
+    const alone = async (zip: Buffer) => {
+      const adapter = makeCaCalaccessAdapter(RECORDED);
+      const ctx = context(fakeFetcher(zip));
+      return collect(adapter.summaries?.(ctx, window()) ?? NO_ROWS());
+    };
+    const before = await alone(testZip());
+    expect(before.some((row) => row.filerId === withTransfer.filerId)).toBe(true);
+    expect(await alone(testZip({ receipts }))).toEqual(
+      before.filter((row) => row.filerId !== withTransfer.filerId),
+    );
   });
 
   it('the summaries a contributions pass read are served without another request', async () => {
