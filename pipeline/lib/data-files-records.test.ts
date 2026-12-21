@@ -181,6 +181,8 @@ describe('the record reference files', () => {
       'vt-house',
       'vt-senate',
       'wa-house',
+      'wv-house',
+      'wv-senate',
     ]);
     expect(Object.isFrozen(rules.get('us-senate'))).toBe(true);
     // Absent files are allowed: each loader gives an empty map or null for them.

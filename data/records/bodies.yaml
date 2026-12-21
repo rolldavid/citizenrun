@@ -1782,13 +1782,14 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://home.wvlegislature.gov/house-clerk/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-08
   minutes_url: null
-  official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
+  official_hosts:
+    [www.wvlegislature.gov, wvlegislature.gov, home.wvlegislature.gov, www.legis.state.wv.us]
   sort: 3410
 - key: wv-senate
   name: West Virginia Senate
@@ -1800,13 +1801,14 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://home.wvlegislature.gov/senate-clerk/
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-08
   minutes_url: null
-  official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
+  official_hosts:
+    [www.wvlegislature.gov, wvlegislature.gov, home.wvlegislature.gov, www.legis.state.wv.us]
   sort: 3420
 - key: wi-house
   name: Wisconsin State Assembly
