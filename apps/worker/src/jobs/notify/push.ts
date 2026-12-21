@@ -18,7 +18,6 @@ import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
-import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import {
   PUSH_CREDENTIALS_THROTTLE_SECONDS,
@@ -37,7 +36,7 @@ type NotifyPushPayload = JobPayload<'notify.push'>;
 type NotificationPush = Extract<NotifyPushPayload, { kind: 'notification' }>;
 type GroupPush = Extract<NotifyPushPayload, { kind: 'group' }>;
 
-/** The notification types pushed so far; an admin alert never is (D-801). */
+/** The notification types that are pushed; an admin alert never is (D-801). */
 type PushType = PushRow['type'];
 
 const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
@@ -47,6 +46,8 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'repost',
   'follow',
   'tag',
+  'help_offer',
+  'claim_decision',
   'report_outcome',
   'public_declaration',
   'new_filing',
@@ -328,7 +329,7 @@ async function pushNotification(
     }
   }
   const { type } = row;
-  // No other type is pushed yet.
+  // No other type is pushed.
   if (!isPushType(type)) {
     return;
   }
@@ -418,7 +419,6 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     return;
   }
   const { type } = payload;
-  if (type === 'help_offer') throw new PermanentJobError('handler_not_built');
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }
