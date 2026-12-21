@@ -472,6 +472,53 @@ describe('repeated council labels', () => {
       '<div class="h-card"><p class="p-name">Emery Vance</p><p class="p-role">Council Member</p></div>';
     expect(page(`<main>${heading}${list}${card}</main>`).family).toBe('hcard');
   });
+
+  it('reads numbered places, districts, positions, county commissions, boards of trustees and aldermen', () => {
+    const txPlaces = page(
+      `<main><h1>City Council</h1><ul>
+        <li>Place 1: Avery Quill</li>
+        <li>Place 2: Blake Marrow</li>
+        <li>Place 3: Dana Okafor-Reyes</li>
+      </ul></main>`,
+    );
+    expect(txPlaces.family).toBe('council_roster');
+    expect(txPlaces.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Avery Quill', 'Place 1'],
+      ['Blake Marrow', 'Place 2'],
+      ['Dana Okafor-Reyes', 'Place 3'],
+    ]);
+
+    const commission = page(
+      `<main><h1>Board of County Commissioners</h1><ul>
+        <li>District 1 - Avery Quill</li>
+        <li>District 2 - Blake Marrow</li>
+        <li>District 3 - Dana Okafor-Reyes</li>
+      </ul></main>`,
+    );
+    expect(commission.family).toBe('council_roster');
+    expect(commission.members.map((m) => [m.name.full, m.seat])).toEqual([
+      ['Avery Quill', 'District 1'],
+      ['Blake Marrow', 'District 2'],
+      ['Dana Okafor-Reyes', 'District 3'],
+    ]);
+
+    const trustees = page(
+      `<main><h1>Village Board of Trustees</h1>
+        <p>Trustee Avery Quill</p>
+        <p>Trustee Blake Marrow</p>
+      </main>`,
+    );
+    expect(trustees.family).toBe('council_roster');
+    expect(trustees.members.map((m) => m.name.full)).toEqual(['Avery Quill', 'Blake Marrow']);
+
+    const formerCommission = page(
+      `<main><h1>Former County Commissioners</h1><ul>
+        <li>District 1 - Avery Quill</li>
+        <li>District 2 - Blake Marrow</li>
+      </ul></main>`,
+    );
+    expect(formerCommission.members).toEqual([]);
+  });
 });
 
 describe('council member lists with an explicit mayor', () => {
