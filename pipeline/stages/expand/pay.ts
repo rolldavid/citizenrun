@@ -16,6 +16,7 @@ import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
+import { UT_BUDGET, UT_JUDGES, utahCourtCheck } from '../../pay/utah-salary.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
 import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
@@ -685,6 +686,11 @@ export function officePay(input: OfficePayInput): OfficePay {
         const checked = serviceCheck(row, office, now.toISOString().slice(0, 10));
         // A separately reported rate, including zero, needs its own resolution.
         if (!checked || !mark || payItems.length || register.some((r) => r.pay !== null)) continue;
+        mark = { ...mark, checked_at: checked };
+      }
+      if (row.pay.source_url === UT_BUDGET || row.pay.source_url === UT_JUDGES) {
+        const checked = utahCourtCheck(row, inputs.statute);
+        if (checked === null || !mark) continue;
         mark = { ...mark, checked_at: checked };
       }
       if (row.pay.source_url === KS_JUDICIARY) {

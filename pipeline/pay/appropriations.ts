@@ -10,6 +10,7 @@ import {
   countyCacheInForce,
   floridaFiscalPay,
 } from './county-period.ts';
+import { UT_BUDGET, UT_JUDGES } from './utah-salary.ts';
 import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
 import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
@@ -191,6 +192,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // K.S.A. 75-3101a and 75-3120n reset on January 1. The December
   // briefing book reports current dollars, including for its 2027 edition.
+  [UT_BUDGET, { from: '2026-07-01', through: '2027-06-30' }],
+  [UT_JUDGES, { from: '2026-07-01', through: '2027-06-30' }],
   [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
   [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
   // The July LCC minutes identify the current base. Withhold the 2027
