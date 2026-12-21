@@ -102,6 +102,7 @@ import { federalCycles, filedCandidatesOf } from './links.ts';
 import { cycleOfDate } from './period.ts';
 import { REPORT_NAMES, REPORT_SCHEMAS, buildReports, reportFileName } from './reports.ts';
 import type { HeldSpenderQueueItem, ReportName } from './reports.ts';
+import { spendingSnapshot } from './spending-snapshot.ts';
 import { buildSpendingRows } from './spending.ts';
 import type { SpenderFacts, SpendingBuild } from './spending.ts';
 import { buildWindows } from './windows.ts';
@@ -2282,8 +2283,21 @@ async function readPrevious(ctx: RunContext): Promise<Previous> {
 }
 
 async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
-  const { files, cycles, currentCycle, idx, now } = shared;
+  const { files, cycles, currentCycle, now } = shared;
   const prev = await readPrevious(ctx);
+  const prevScope = (prev.money_scopes as BMoneyScope[])[0];
+  if (prevScope === undefined) {
+    throw new MissingInput(FUNDING_STAGE, 'money_scopes has no row');
+  }
+  const financeLinks = prev.finance_filer_links as BFinanceFilerLink[];
+  const { idx, deferredCandidateCycles } = spendingSnapshot(prevScope, financeLinks, {
+    cycles,
+    currentCycle,
+    links: shared.linkOut.links,
+  });
+  if (deferredCandidateCycles > 0) {
+    ctx.log.info('money.spending_links_deferred', { deferredCandidateCycles });
+  }
   const raw = await loadRawOutputs(ctx, cycles).catch((error: unknown) => {
     if (error instanceof MissingInput) {
       const empty: RawOutputs = { rows: [], checks: new Map<string, RawCheckLine>() };
@@ -2293,7 +2307,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
   });
   const line23 = line23Facts(shared, raw, ctx);
   const platforms = platformCommittees(files);
-  const spending = spendingOf(shared, ctx);
+  const spending = spendingOf({ ...shared, idx }, ctx);
   const kept = keepRows(spending.rows, idx, platforms);
 
   const prevEntities = prev.donor_entities as BDonorEntity[];
@@ -2387,7 +2401,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     ...(prev.money_comparisons as BMoneyComparison[]).filter((row) => !isSpendingAll(row)),
     ...buildComparisons({
       rows: receipts,
-      links: shared.linkOut.links,
+      links: financeLinks,
       currentOfficeholders: federalHolders(shared.holders, shared.offices).map((h) => ({
         personKey: h.personKey,
         officeType: h.officeType,
@@ -2398,10 +2412,6 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
   ];
 
   // The scope's spending dates.
-  const prevScope = (prev.money_scopes as BMoneyScope[])[0];
-  if (prevScope === undefined) {
-    throw new MissingInput(FUNDING_STAGE, 'money_scopes has no row');
-  }
   const scope = BMoneyScopeSchema.parse({
     ...prevScope,
     periods: prevScope.periods.map((p) => ({
@@ -2487,7 +2497,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     entityLinks: transfers.links,
     scope,
     filers: bySourceKey(filers),
-    financeLinks: prev.finance_filer_links as BFinanceFilerLink[],
+    financeLinks,
     receipts: bySourceKey(receipts),
     personCycles: prev.money_person_cycles as BMoneyPersonCycle[],
     comparisons: bySourceKey(comparisons),
