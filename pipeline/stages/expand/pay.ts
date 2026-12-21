@@ -982,7 +982,9 @@ export function officePay(input: OfficePayInput): OfficePay {
   const fullTime = resolveComposite(
     'full_time',
     statute.flatMap((row) =>
-      row.full_time === null
+      row.full_time === null ||
+      (row.applies_to.template_key_pattern !== undefined &&
+        row.grounded.full_time?.grounded !== true)
         ? []
         : [
             {

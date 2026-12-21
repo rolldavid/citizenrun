@@ -1,0 +1,94 @@
+# Sheriffs and district attorneys are state-placed offices on county unions.
+# These rates attach to the offices, never to similarly named local placeholders.
+# M.G.L. c. 37 § 17 separately describes conditional in-kind maintenance.
+schema_version: 1
+state: MA
+entries:
+  - key: sheriffs
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:barnstable|bristol|norfolk|plymouth|suffolk|berkshire|essex|franklin|hampden|hampshire|middlesex|worcester)-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19100000
+      period: year
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter37/Section17
+      quote: 'The sheriffs of the counties of Barnstable, Bristol, Norfolk, Plymouth and Suffolk and of the former counties of Berkshire, Essex, Franklin, Hampden, Hampshire, Middlesex and Worcester shall each receive a salary of $191,000.'
+      citation: 'M.G.L. c. 37, § 17, sheriff salary excluding conditional maintenance'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: dukes-sheriff
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^dukes-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15052700
+      period: year
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter37/Section17
+      quote: 'The sheriff of the county of Dukes shall receive a salary of $150,527.'
+      citation: 'M.G.L. c. 37, § 17, sheriff salary excluding conditional maintenance'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: nantucket-sheriff
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^nantucket-sheriff$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12084600
+      period: year
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter37/Section17
+      quote: 'The sheriff of the county of Nantucket shall receive a salary of $120,846.'
+      citation: 'M.G.L. c. 37, § 17, sheriff salary excluding conditional maintenance'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-attorneys
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:suffolk|northern|eastern|norfolk|plymouth|bristol|cape-and-islands|middle|berkshire|hampden|northwestern)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22344200
+      period: year
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section15
+      quote: 'District attorneys shall devote their full time during ordinary business hours to their duties, shall neither directly nor indirectly engage in the practice of law, and shall receive from the commonwealth a salary of $223,442 annually.'
+      citation: 'M.G.L. c. 12, § 15'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section15
+      quote: 'District attorneys shall devote their full time during ordinary business hours to their duties'
+      citation: 'M.G.L. c. 12, § 15'
+    hours_per_week: null
+    note: null
