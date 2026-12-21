@@ -10,10 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { deRules } from '@citizenrun/rules/states/de';
 import { deSchoolsPart } from '@citizenrun/rules/states/de/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -345,6 +350,187 @@ describe('Delaware schools family', () => {
       const fixtureText = await readFile(join(RULES_FIXTURES, name), 'utf8');
       expect(fixtureText, name).not.toContain('2028-01-01');
       expect(fixtureText, name).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+// The statute pass (D-942): the merged folder data/templates/de/ expanded with the registered
+// module over the same saved units. Every expected value is written by hand from the section the
+// fragment cites, read on the Delaware Code site.
+const MERGED = join(repoRoot(), 'data', 'templates', 'de');
+const SUBCHAPTER_III = 'https://delcode.delaware.gov/title14/c010/sc03/index.html';
+const SCHOOL_TAXES = 'https://delcode.delaware.gov/title14/c019/sc01/index.html';
+const EMPLOYMENT_RELATIONS = 'https://delcode.delaware.gov/title14/c040/index.html';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, citation: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/**
+ * Every reorganized district's board: it administers and supervises the district's schools and
+ * determines their policy (14 Del. C. § 1043); it levies the district's school tax, but a new or
+ * higher tax waits for the district's voters (§§ 1903, 1911); and as the public school employer it
+ * bargains with its employees' exclusive representative (§ 4002(f), (q)).
+ */
+const BOARD_POWERS: readonly PowerRow[] = [
+  ['school-governance', 3, SUBCHAPTER_III, '14 Del. C. § 1043'],
+  ['property-tax-levy', 2, SCHOOL_TAXES, '14 Del. C. § 1903(a)'],
+  ['public-employee-bargaining', 2, EMPLOYMENT_RELATIONS, '14 Del. C. § 4002(f), (q)'],
+];
+
+const BOARD_KEYS = [
+  'school-board',
+  'new-castle-reorganized-school-board',
+  'indian-river-school-board',
+  'cape-henlopen-school-board',
+  'milford-school-board',
+];
+
+/** The school and education office types no Delaware voter elects. */
+const NOT_ELECTED_TYPES = [
+  'community-college-board',
+  'school-superintendent',
+  'state-education-board',
+  'university-regent',
+];
+
+describe('Delaware statute pass, school', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: deRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'de'));
+  }, 120_000);
+
+  function boardEntry(key: string): OfficeEntry {
+    const found = template.government_types
+      .filter((t) => t.key === 'school-district')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  /** The office's power rows, each with the citation of the entry row whose quote it carries. */
+  function powersOf(slug: string): PowerRow[] {
+    const citations = new Map<string, string>();
+    for (const key of BOARD_KEYS) {
+      for (const p of boardEntry(key).powers) {
+        citations.set(`${p.power}|${p.quote}`, p.citation);
+      }
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [
+        p.power_id,
+        p.relevance,
+        p.source_url ?? '',
+        citations.get(`${p.power_id}|${p.quote ?? ''}`) ?? '',
+      ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of BOARD_KEYS) {
+      expect(
+        boardEntry(key).powers.map((p): PowerRow => [
+          p.power,
+          p.relevance,
+          p.source_url,
+          p.citation,
+        ]),
+        key,
+      ).toEqual(BOARD_POWERS);
+    }
+    expect(boardEntry('school-board').powers.map((p) => p.quote)).toEqual([
+      'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.',
+      '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:',
+      '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.',
+    ]);
+    // Each board office of the saved units carries the three rows with its entry's quotes:
+    // Capital, Red Clay Consolidated, Cape Henlopen, Milford and Indian River's five district offices.
+    const offices = [CAPITAL, RED_CLAY, CAPE_HENLOPEN, MILFORD, INDIAN_RIVER].flatMap((key) =>
+      officesOf(merged, key),
+    );
+    expect(offices).toHaveLength(9);
+    for (const office of offices) {
+      expect(office.office_type_id, office.title).toBe('school-board');
+      expect(powersOf(office.slug).sort(byPower), office.title).toEqual(
+        [...BOARD_POWERS].sort(byPower),
+      );
+    }
+    // § 1064(a): the vocational-technical boards are appointed, so no office and no powers.
+    expect(officesOf(merged, POLYTECH)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // § 1052(d): "each school board member is elected for a term of 4 years commencing on July 1
+    // following the member's election"; Indian River's own § 1068(f) says the same.
+    const general = boardEntry('school-board').term_start;
+    expect([general?.value, general?.source_url, general?.citation]).toEqual([
+      { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+      SUBCHAPTER_III,
+      '14 Del. C. § 1052(d)',
+    ]);
+    expect(boardEntry('indian-river-school-board').term_start?.citation).toBe(
+      '14 Del. C. § 1068(f)',
+    );
+    // A member elected on 11 May 2027 takes office on 1 July 2027.
+    expect(general === null ? null : termStartDate(general.value, 2027)).toBe('2027-07-01');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // § 1046: "A school board member shall receive no compensation for that member's services."
+    for (const key of BOARD_KEYS) {
+      expect(boardEntry(key).pay, key).toMatchObject({
+        kind: 'none',
+        amount_cents: 0,
+        source_url: SUBCHAPTER_III,
+        citation: '14 Del. C. § 1046',
+      });
+    }
+    const offices = [CAPITAL, RED_CLAY, INDIAN_RIVER, CAPE_HENLOPEN, MILFORD].flatMap((key) =>
+      officesOf(merged, key),
+    );
+    expect(offices).toHaveLength(9);
+    for (const office of offices) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+  });
+
+  it('elects no superintendent, regent, college trustee or state board member', () => {
+    // The board appoints each district's superintendent (§ 1091); the Governor appoints the State
+    // Board of Education (§ 104(a)) and the Secretary of Education (§ 102(a)(1)); the universities'
+    // and the community college's trustees are appointed or chosen by their boards (§§ 5105, 6504,
+    // 9103(b)).
+    const types = new Set(
+      [
+        ...template.government_types.flatMap((t) => t.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => o.office_type),
+    );
+    const expanded = new Set(merged.expand.offices.map((o) => o.office_type_id));
+    for (const type of NOT_ELECTED_TYPES) {
+      expect([types.has(type), expanded.has(type)], type).toEqual([false, false]);
     }
   });
 });

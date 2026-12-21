@@ -4,9 +4,10 @@
 # A reorganized district's board is elected on the second Tuesday of May (14 Del. C. § 1072(c)),
 # five members by default (§ 1052(a)) and seven or ten where chapter 10 provides (§§ 1066A, 1068,
 # 1069, 1070); a vocational-technical board is appointed by the Governor (§ 1064(a)). No statewide
-# education office is elected: the State Board of Education, the Secretary of Education and the
-# trustees of the University of Delaware, Delaware State University and Delaware Technical and
-# Community College are appointed or chosen by their boards.
+# education office is elected: the State Board of Education (§ 104(a)), the Secretary of Education
+# (§ 102(a)(1)), each district's superintendent (§ 1091) and the trustees of the University of
+# Delaware (§ 5105), Delaware State University (§ 6504) and Delaware Technical and Community College
+# (§ 9103(b)) are appointed or chosen by their boards.
 schema_version: 1
 state: 'DE'
 calendar_pages:
@@ -79,6 +80,16 @@ government_types:
             source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
             quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
             citation: '14 Del. C. § 1043'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c019/sc01/index.html
+            quote: '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:'
+            citation: '14 Del. C. § 1903(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c040/index.html
+            quote: '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.'
+            citation: '14 Del. C. § 4002(f), (q)'
         pay:
           kind: none
           amount_cents: 0
@@ -166,6 +177,16 @@ government_types:
             source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
             quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
             citation: '14 Del. C. § 1043'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c019/sc01/index.html
+            quote: '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:'
+            citation: '14 Del. C. § 1903(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c040/index.html
+            quote: '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.'
+            citation: '14 Del. C. § 4002(f), (q)'
         pay:
           kind: none
           amount_cents: 0
@@ -250,6 +271,16 @@ government_types:
             source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
             quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
             citation: '14 Del. C. § 1043'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c019/sc01/index.html
+            quote: '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:'
+            citation: '14 Del. C. § 1903(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c040/index.html
+            quote: '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.'
+            citation: '14 Del. C. § 4002(f), (q)'
         pay:
           kind: none
           amount_cents: 0
@@ -337,6 +368,16 @@ government_types:
             source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
             quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
             citation: '14 Del. C. § 1043'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c019/sc01/index.html
+            quote: '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:'
+            citation: '14 Del. C. § 1903(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c040/index.html
+            quote: '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.'
+            citation: '14 Del. C. § 4002(f), (q)'
         pay:
           kind: none
           amount_cents: 0
@@ -424,6 +465,16 @@ government_types:
             source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
             quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
             citation: '14 Del. C. § 1043'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c019/sc01/index.html
+            quote: '(a) Except as specifically provided under this title, before a school board levies or increases a tax under § 1902 of this title, the school board must do all of the following:'
+            citation: '14 Del. C. § 1903(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://delcode.delaware.gov/title14/c040/index.html
+            quote: '(f) “Collective bargaining” means the performance of the mutual obligation of a school employer through its designated representatives and the exclusive bargaining representative to confer and negotiate in good faith with respect to terms and conditions of employment, and to execute a written contract incorporating any agreements reached.'
+            citation: '14 Del. C. § 4002(f), (q)'
         pay:
           kind: none
           amount_cents: 0
