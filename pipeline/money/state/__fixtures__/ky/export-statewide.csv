@@ -1,0 +1,13 @@
+To Organization,From Organization Name,Contributor Last Name,Contributor First Name,Recipient Last Name,Recipient First Name,Office Sought,Location,Election Date,Election Type,Exemption Status,OtherText,Address 1,Address 2,City,State,Zip,Amount,Contribution Type,Contribution Mode,Occupation,Other Occupation,Employer,Spouse Prefix,Spouse Last Name,Spouse First Name,Spouse Middle Initial,Spouse Suffix,Spouse Occupation,Spouse Employer,Number Of Contributors,In kind Description,Receipt Date,Statement Type
+,Republican Party of Kentucky,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,13890.70,EXECUTIVECOMM,DIRECT,,,,,,,,,,,0,Fixture in-kind,11/21/2023,30 DAY POST
+,,Person,Fixture,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,1000.00,INDIVIDUAL,DIRECT,Fixture,,Fixture Organisation,,,,,,,,0,,11/7/2023,30 DAY POST
+,,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,,,,35.00,UNITEMIZED,DIRECT,,,,,,,,,,,1,,11/6/2023,30 DAY POST
+,The Home Depot Inc. Political Action Committee,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,1000.00,KYPAC,DIRECT,,,,,,,,,,,0,,11/4/2023,30 DAY POST
+,Clark County Republican Women's Club,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,200.00,CONTRIBUTINGORGANIZATION,DIRECT,,,,,,,,,,,0,,10/31/2023,30 DAY POST
+,,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,,,,48.00,CASH,DIRECT,,,,,,,,,,,1,,10/26/2023,30 DAY POST
+,,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,,,,100.00,ANONYMOUS,DIRECT,,,,,,,,,,,1,,10/26/2023,30 DAY POST
+,,Person,Fixture,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,500.00,INDIVIDUAL,EVENT_FUNDRAISING,Fixture,,Fixture Organisation,,,,,,,,0,,10/24/2023,30 DAY POST
+,,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,,,,100.00,UNITEMIZED,EVENT_FUNDRAISING,,,,,,,,,,,1,,10/24/2023,30 DAY POST
+,Kentucky REaltors PAC,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,2100.00,KYPAC,EVENT_FUNDRAISING,,,,,,,,,,,0,,10/13/2023,15 DAY PRE
+,Phillip Wheeler Campaign Fund,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,200.00,CONTRIBUTINGORGANIZATION,EVENT_FUNDRAISING,,,,,,,,,,,0,,10/12/2023,15 DAY PRE
+,Fixture Organisation,,,Coleman,Russell,ATTORNEY GENERAL,STATEWIDE,11/7/2023,GENERAL,False,,,,Testville,ZZ,00000,100.00,OTHER,EVENT_FUNDRAISING,,,,,,,,,,,0,,9/22/2023,30 DAY PRE
