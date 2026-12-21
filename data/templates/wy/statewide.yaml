@@ -63,6 +63,46 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
         citation: 'Wyo. Const. art. 18, § 3'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The board, in consultation with the investment funds committee, shall adopt investment policy statements for state funds and shall review those policy statements at least annually.'
+        citation: 'W.S. 9-4-716(a)'
+      - power: 'oil-gas-permits'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title30.pdf'
+        quote: 'The governor shall serve as chairman of the Wyoming oil and gas conservation commission.'
+        citation: 'W.S. 30-5-103(c)'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'A vacancy in the office of justice of the supreme court or judge of any district court or of such other courts that may be made subject to this provision by law, shall be filled by a qualified person appointed by the governor from a list of three nominees that shall be submitted by the judicial nominating commission.'
+        citation: 'Wyo. Const. art. 5, § 4(b)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title37.pdf'
+        quote: 'The commission shall consist of three (3) members appointed by the governor, by and with the advice and consent of the senate.'
+        citation: 'W.S. 37-2-101(a)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title26.pdf'
+        quote: 'The commissioner shall be appointed by the governor.'
+        citation: 'W.S. 26-2-102(b)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'With the advice and consent of the senate the governor shall appoint a director for the department who shall serve under the direction of the governor and who may be removed by the governor as provided in W.S. 9-1-202.'
+        citation: 'W.S. 9-2-2602(a)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The governor, with the consent of the Wyoming senate, shall appoint all board members other than the state treasurer.'
+        citation: 'W.S. 9-3-404(b)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title21.pdf'
+        quote: 'Members shall be appointed by the governor with the approval of the senate.'
+        citation: 'W.S. 21-2-301(a)'
     pay:
       kind: 'salary'
       amount_cents: 14000000
@@ -149,6 +189,16 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
         citation: 'Wyo. Const. art. 18, § 3'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The secretary of state shall promulgate such rules as are necessary to maintain uniform voting and vote counting procedures and orderly voting.'
+        citation: 'W.S. 22-2-121(b)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The board, in consultation with the investment funds committee, shall adopt investment policy statements for state funds and shall review those policy statements at least annually.'
+        citation: 'W.S. 9-4-716(a)'
     pay:
       kind: 'salary'
       amount_cents: 12500000
@@ -220,6 +270,11 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
         citation: 'Wyo. Const. art. 18, § 3'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The board, in consultation with the investment funds committee, shall adopt investment policy statements for state funds and shall review those policy statements at least annually.'
+        citation: 'W.S. 9-4-716(a)'
     pay:
       kind: 'salary'
       amount_cents: 12500000
@@ -291,6 +346,16 @@ statewide:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
         citation: 'Wyo. Const. art. 18, § 3'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The state treasurer, or his designee, which shall be registered under the Investment Advisers Act of 1940 as amended if required to be registered by the terms of that act as amended, may invest the permanent funds in equities, including stocks of corporations in accordance with subsections (a) through (e) of this section, W.S. 9-4-716 and 9-4-722.'
+        citation: 'W.S. 9-4-715(b)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+        quote: 'The members shall be: (i) The state treasurer;'
+        citation: 'W.S. 9-3-404(a)(i)'
     pay:
       kind: 'salary'
       amount_cents: 12500000
@@ -353,6 +418,11 @@ legislature:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
         citation: 'Wyo. Const. art. 3, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
+        citation: 'Wyo. Const. art. 3, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -374,6 +444,21 @@ legislature:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
         citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'other'
+        value: 'not eligible to either house after expulsion from the legislature for corruption'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'A member expelled for corruption shall not thereafter be eligible to either house of the legislature'
+        citation: 'Wyo. Const. art. 3, § 12'
+      - kind: 'other'
+        value: 'not eligible to the legislature after expulsion for bribery or solicitation of bribery (trading votes on measures)'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'any member of the legislature, or person elected thereto, who shall be guilty of either of such offenses, shall be expelled and shall not thereafter be eligible to the legislature'
+        citation: 'Wyo. Const. art. 3, § 42'
+      - kind: 'other'
+        value: 'a person convicted of bribery or corrupt solicitation may not hold any office of honor, trust or profit in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'any person convicted of either of the offenses aforesaid shall, as part of the punishment therefor, be disqualified from holding any office or position of honor, trust or profit in this state.'
+        citation: 'Wyo. Const. art. 3, § 44'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member'
@@ -413,6 +498,11 @@ legislature:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
         citation: 'Wyo. Const. art. 3, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
+        citation: 'Wyo. Const. art. 3, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -434,6 +524,21 @@ legislature:
         source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
         quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
         citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'other'
+        value: 'not eligible to either house after expulsion from the legislature for corruption'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'A member expelled for corruption shall not thereafter be eligible to either house of the legislature'
+        citation: 'Wyo. Const. art. 3, § 12'
+      - kind: 'other'
+        value: 'not eligible to the legislature after expulsion for bribery or solicitation of bribery (trading votes on measures)'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'any member of the legislature, or person elected thereto, who shall be guilty of either of such offenses, shall be expelled and shall not thereafter be eligible to the legislature'
+        citation: 'Wyo. Const. art. 3, § 42'
+      - kind: 'other'
+        value: 'a person convicted of bribery or corrupt solicitation may not hold any office of honor, trust or profit in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'any person convicted of either of the offenses aforesaid shall, as part of the punishment therefor, be disqualified from holding any office or position of honor, trust or profit in this state.'
+        citation: 'Wyo. Const. art. 3, § 44'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member'
