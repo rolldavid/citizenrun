@@ -53,6 +53,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
   [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
+  // Montana's salary survey specifies a new-pay column and a biennial
+  // period independent of the survey year and the individual office term.
+  [
+    'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
+    { from: '2025-07-01', through: '2027-06-30' },
+  ],
   // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
   // these bases to the reviewed period, before each adjustment.
   ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
