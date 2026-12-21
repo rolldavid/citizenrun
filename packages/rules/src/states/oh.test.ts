@@ -832,7 +832,11 @@ describe('Ohio rules beyond the fixtures', () => {
           alternatives: [],
           opensOn: null,
         });
-        expect(result['write_in']?.fee).toBeNull();
+        expect(result['write_in']?.fee).toEqual(result['party_primary']?.fee);
+        expect(result['write_in']?.fee?.citation.quote).toContain(
+          'member of the county central committee',
+        );
+        expect(result['write_in']).toMatchObject({ signatures: null, petitionDue: null });
       }
     }
     const franklin = {
@@ -842,6 +846,9 @@ describe('Ohio rules beyond the fixtures', () => {
       schedule: 'oh_committee_presidential',
     };
     expect(tracks(franklin)['party_primary']?.fee?.value).toEqual({ kind: 'none' });
+    expect(tracks(franklin)['write_in']?.fee?.value).toEqual({ kind: 'none' });
+    expect(tracks(franklin, '2028-03-21', 'republican')['write_in']?.fee).toBeNull();
+    expect(tracks(franklin, '2026-05-05')['write_in']?.fee).toBeNull();
     expect(tracks(franklin, '2028-03-21', 'republican')['party_primary']?.fee).toBeNull();
     expect(tracks(franklin, '2026-05-05')['party_primary']?.fee).toBeNull();
     for (const o of [
@@ -852,12 +859,13 @@ describe('Ohio rules beyond the fixtures', () => {
       { ...ref, schedule: 'oh_general' },
       { ...ref, officeTypeId: 'party-committee' },
     ]) {
-      expect(tracks(o)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(o))) expect(track.fee).toBeNull();
     }
     for (const date of ['2024-03-19', '2027-05-04', '2028-03-22'])
-      expect(tracks(ref, date)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(ref, date))) expect(track.fee).toBeNull();
     for (const party of [null, 'other'])
-      expect(tracks(ref, '2028-03-21', party)['party_primary']?.fee).toBeNull();
+      for (const track of Object.values(tracks(ref, '2028-03-21', party)))
+        expect(track.fee).toBeNull();
   });
 
   it('uses only the county, party and election for which the board actually published Form 2-L', () => {

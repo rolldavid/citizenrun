@@ -836,7 +836,7 @@ function primarySigners(
 const COUNTY_COMMITTEE_FEE = cite(
   'R.C. 3513.10(C) (member of the county central committee of a political party)',
   `${ORC}/section-3513.10`,
-  'No fee shall be required of candidates filing for the office',
+  'No fee shall be required of candidates filing for the office of delegate or alternate to the national convention of political parties, member of the state central committee of a political party, or member of the county central committee of a political party.',
   '2025-09-30',
 );
 
@@ -1003,10 +1003,11 @@ function independentTrack(office: OfficeRef, contestRef: ContestRef): TrackOut {
 }
 
 /** The declaration of intent, due before 4 p.m. on the 72nd day before the election (R.C. 3513.041). */
-function writeInTrack(office: OfficeRef, election: IsoDate): TrackOut {
+function writeInTrack(office: OfficeRef, election: IsoDate, fee: TrackOut['fee'] = null): TrackOut {
   const due = lastDay(daysBefore(election, 72), WRITE_IN_DEADLINE, election);
   return {
     ...emptyTrack('write_in', due),
+    fee,
     closesTime: { value: SIXTEEN, citation: WRITE_IN_DEADLINE },
     whereToFile: filesWithCounty(office)
       ? { value: 'the board of elections of that county', citation: WRITE_IN_FILED_WITH }
@@ -1113,10 +1114,10 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
     case 'oh_precinct_committee': {
       if (contestRef.kind !== 'primary') return [];
       const primary = partyPrimaryTrack(office, contestRef, true);
-      // Ohio Election Official Manual, ch. 15, pp. 15-511–512: the county
-      // exception (1970 Ohio Atty.Gen.Ops. No. 1970-11) does not extend to state seats.
+      // Ohio Election Official Manual (Dir. 2026-42), p. 15-516 permits only county
+      // write-ins. R.C. 3513.10(C) exempts that office regardless of filing method.
       return office.officeTypeId === 'party-precinct-committee'
-        ? [primary, writeInTrack(office, contestRef.date)]
+        ? [primary, writeInTrack(office, contestRef.date, primary.fee)]
         : [primary];
     }
     case 'oh_nonpartisan': {

@@ -259,10 +259,15 @@ describe('Ohio party family', () => {
     // 2026-primary fixtures: "Filing Deadline (90 days) … 4:00 p.m., February 4, 2026"; the write-in
     // deadline of the 72nd day, Sunday 22 February, moved to Monday 23 February (R.C. 1.14).
     expect(
-      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+      ]),
     ).toEqual([
-      ['party_primary', '2026-02-04', '16:00'],
-      ['write_in', '2026-02-23', '16:00'],
+      ['party_primary', '2026-02-04', '16:00', 0],
+      ['write_in', '2026-02-23', '16:00', 0],
     ]);
   });
 });
