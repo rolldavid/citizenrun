@@ -61,7 +61,7 @@ export const EFFECTIVE_CRONS: Readonly<Record<string, readonly string[]>> = {
  */
 export const RESOURCE_CRONS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> =
   {
-    'pipeline-local.yml#local-bodies': { 'corpus-law-ledger': ['17 3 * * 1-6'] },
+    'pipeline-local.yml#charters': { 'corpus-law-ledger': ['17 3 * * 1-6'] },
     'pipeline-results.yml#money': { 'fec-api-key': ['37 11 * * 1'] },
   };
 
