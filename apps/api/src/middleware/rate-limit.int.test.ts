@@ -1,7 +1,18 @@
-import { comments, follows, likes, posts, rateLimits, reports } from '@citizenrun/db';
+import {
+  claims,
+  comments,
+  follows,
+  helpOffers,
+  likes,
+  posts,
+  rateLimits,
+  reports,
+} from '@citizenrun/db';
 import {
   idAt,
+  insertCandidacy,
   insertDistrict,
+  insertElection,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -433,6 +444,73 @@ const REPORTS: DailyLimit = {
     ),
 };
 
+/** A user who owns a claimed person with a candidacy in the test state: one who can receive offers. */
+async function helpCandidate(testApp: TestApp): Promise<string> {
+  const { db } = testApp.deps;
+  const owner = await insertUser(db);
+  const jurisdiction = await insertJurisdiction(db, { state: 'ZZ' });
+  const office = await insertOffice(db, { jurisdictionId: jurisdiction.id });
+  const election = await insertElection(db, { officeId: office.id });
+  const person = await insertPerson(db, { claimedBy: owner.id });
+  await insertCandidacy(db, { personId: person.id, electionId: election.id });
+  return owner.id;
+}
+
+const HELP_OFFERS: DailyLimit = {
+  name: 'help offers',
+  insertRows: async (testApp, userId, times) => {
+    // One candidate per offer: a user offers to a candidate once.
+    for (const createdAt of times) {
+      const candidate = await insertUser(testApp.deps.db);
+      await testApp.deps.db
+        .insert(helpOffers)
+        .values({ userId, candidateUserId: candidate.id, createdAt, notifiedAt: createdAt });
+    }
+  },
+  send: async (testApp, viewer) => {
+    const candidate = await helpCandidate(testApp);
+    return testApp.request.post(`/v1/users/${candidate}/help`, {
+      auth: viewer.auth,
+      ip: dailyIp(),
+    });
+  },
+  successStatus: 200,
+  count: (testApp, userId) =>
+    firstCount(
+      testApp.deps.db.select({ n: COUNT }).from(helpOffers).where(eq(helpOffers.userId, userId)),
+    ),
+};
+
+const FOLLOW_KINDS = ['office', 'user', 'person'] as const;
+
+// Office, user and person follows together, and the next follow a person's (E-PPL-03).
+const PERSON_FOLLOWS: DailyLimit = {
+  name: 'follows of people',
+  insertRows: async (testApp, userId, times) => {
+    await testApp.deps.db.insert(follows).values(
+      times.map((createdAt, index) =>
+        makeFollow({
+          followerId: userId,
+          targetType: FOLLOW_KINDS[index % FOLLOW_KINDS.length] ?? 'person',
+          createdAt,
+        }),
+      ),
+    );
+  },
+  send: async (testApp, viewer) => {
+    const person = await insertPerson(testApp.deps.db);
+    return testApp.request.post(`/v1/people/${person.id}/follow`, {
+      auth: viewer.auth,
+      ip: dailyIp(),
+    });
+  },
+  successStatus: 200,
+  count: (testApp, userId) =>
+    firstCount(
+      testApp.deps.db.select({ n: COUNT }).from(follows).where(eq(follows.followerId, userId)),
+    ),
+};
+
 /** The request at the limit succeeds; the next is 429 with the wait until the oldest row leaves. */
 async function expectLimitAt(
   testApp: TestApp,
@@ -482,6 +560,67 @@ describe('daily limits from the real rows', () => {
     for (const [limit, ageMs, allowed] of cases) {
       await expectLimitAt(testApp, limit, ageMs, allowed);
     }
+  });
+
+  it('help offers: the 20th in 24 hours succeeds and the 21st answers 429 daily_limit_reached', async () => {
+    const testApp = await createTestApp();
+    expect(LIMITS.helpOffersPerDay).toBe(20);
+    await expectLimitAt(testApp, HELP_OFFERS, ESTABLISHED_AGE_MS, 20);
+    // A new account has the same 20.
+    await expectLimitAt(testApp, HELP_OFFERS, NEW_ACCOUNT_AGE_MS, 20);
+  });
+
+  it('claims: the fourth in 30 days answers 429 claim_limit', async () => {
+    const testApp = await createTestApp({ env: { CLAIMS_EMAIL: 'claims@example.test' } });
+    expect(LIMITS.claimsPer30Days).toBe(3);
+    const viewer = await agedMember(testApp, ESTABLISHED_AGE_MS);
+    const body = {
+      website: 'https://campaign.example.test',
+      senderEmail: 'press@campaign.example.test',
+    };
+    const claimOn = async (): Promise<TestResponse> => {
+      const candidate = await insertPerson(testApp.deps.db);
+      const election = await insertElection(testApp.deps.db);
+      await insertCandidacy(testApp.deps.db, { personId: candidate.id, electionId: election.id });
+      return testApp.request.post(`/v1/people/${candidate.id}/claims`, {
+        auth: viewer.auth,
+        ip: dailyIp(),
+        body,
+      });
+    };
+    // Three claims on three candidates, each decided before the next (one open claim at a time).
+    for (let n = 1; n <= 3; n += 1) {
+      const made = await claimOn();
+      expect(made.status, `claim ${String(n)}: ${await made.text()}`).toBe(201);
+      await testApp.deps.db.execute(
+        sql`update claims set status = 'rejected' where user_id = ${viewer.id}::uuid`,
+      );
+    }
+    const over = await claimOn();
+    expect(over.status).toBe(429);
+    expect(await over.json()).toMatchObject({ error: { code: 'claim_limit' } });
+    const [oldest] = await testApp.deps.db
+      .select({ at: sql<string>`min(${claims.createdAt})::text` })
+      .from(claims)
+      .where(eq(claims.userId, viewer.id));
+    const wait = Math.ceil(
+      (new Date(oldest?.at ?? '').getTime() + 30 * DAY_MS - testApp.deps.clock.now().getTime()) /
+        SECOND_MS,
+    );
+    expect(wait).toBeGreaterThan(0);
+    expect(over.headers.get('retry-after')).toBe(String(wait));
+    // The refused claim wrote nothing.
+    const [made] = await testApp.deps.db
+      .select({ n: COUNT })
+      .from(claims)
+      .where(eq(claims.userId, viewer.id));
+    expect(made?.n).toBe(3);
+  });
+
+  it('person follows count toward the follow limit', async () => {
+    const testApp = await createTestApp();
+    await expectLimitAt(testApp, PERSON_FOLLOWS, NEW_ACCOUNT_AGE_MS, 100);
+    await expectLimitAt(testApp, PERSON_FOLLOWS, ESTABLISHED_AGE_MS, 400);
   });
 
   it('new-account limits use account age', async () => {
