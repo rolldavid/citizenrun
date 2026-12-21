@@ -1392,7 +1392,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(29);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(30);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
