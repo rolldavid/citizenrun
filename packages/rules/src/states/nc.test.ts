@@ -299,6 +299,21 @@ describe('NC deadline rules: the cases of the state', () => {
       expect(track.closesOn.value).toBe('2026-07-17');
       expect(track.closesTime?.value).toBe('12:00');
       expect(track.withdrawalDeadline?.value).toBe('2026-07-14');
+      const partisanMuni = {
+        ...COUNCIL,
+        schedule: 'nc_municipal_partisan',
+        partisan: true,
+      };
+      const primary = ncRules
+        .contests({ office: partisanMuni, year: 2027 })
+        .find((c) => c.kind === 'primary');
+      expect(primary).toBeDefined();
+      if (primary !== undefined) {
+        const partyTrack = only(ncRules.filingTracks({ office: partisanMuni, contest: primary }));
+        expect(partyTrack.track).toBe('party_primary');
+        expect(partyTrack.withdrawalDeadline?.value).toBe('2027-07-13');
+        expect(partyTrack.withdrawalDeadline?.citation.citation).toBe('N.C.G.S. § 163-106.4');
+      }
     });
   });
 

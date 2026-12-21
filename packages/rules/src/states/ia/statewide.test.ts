@@ -228,8 +228,9 @@ describe('IA statewide part, rules', () => {
       expect(in2024?.closesOn.value).toBe('2024-08-24');
       expect(in2024?.closesOn.citation.validTo).toBe('2025-06-30');
       expect(in2024?.signatures?.value).toEqual({ kind: 'fixed', count: 100 });
+      expect(in2024?.withdrawalDeadline).toBeNull();
       // 2026 (Iowa Code 44.4(1) as amended in 2025): from Monday, February 23 to 5:00 p.m. on the
-      // primary day, Tuesday, June 2, 2026.
+      // primary day, Tuesday, June 2, 2026; withdrawal 81 days before the general (Iowa Code 44.9(1)).
       const in2026 = trackOf(office(GOVERNOR), GENERAL_2026, 'independent');
       expect(in2026?.opensOn?.value).toBe('2026-02-23');
       expect(in2026?.closesOn.value).toBe('2026-06-02');
@@ -237,6 +238,8 @@ describe('IA statewide part, rules', () => {
       expect(in2026?.closesOn.citation.validFrom).toBe('2025-07-01');
       expect(in2026?.whereToFile?.value).toBe('the Secretary of State');
       expect(in2026?.fee?.value).toEqual({ kind: 'none' });
+      expect(in2026?.withdrawalDeadline?.value).toBe('2026-08-14');
+      expect(in2026?.withdrawalDeadline?.citation.citation).toBe('Iowa Code 44.9(1)');
       // The Lieutenant Governor files as a team with the Governor, on the Governor's petition.
       const team = trackOf(office(LIEUTENANT_GOVERNOR), GENERAL_2026, 'independent');
       expect(team?.signatures?.value).toEqual({ kind: 'fixed', count: 3500 });

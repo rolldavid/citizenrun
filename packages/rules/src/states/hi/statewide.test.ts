@@ -282,8 +282,68 @@ describe('HI statewide part', () => {
       ]);
       const tracks = rules.filingTracks({ office: TRUSTEE, contest: primary('2026-08-08', null) });
       const paper = byKind(tracks, 'nonpartisan');
-      expect([paper.closesOn.value, paper.closesTime?.value]).toEqual(['2026-06-02', '16:30']);
+      expect([paper.petitionOpens?.value, paper.closesOn.value, paper.closesTime?.value]).toEqual([
+        '2026-02-02',
+        '2026-06-02',
+        '16:30',
+      ]);
+      expect(paper.fee?.value).toEqual({ kind: 'fixed', cents: 25_000 });
+      expect(paper.fee?.citation.citation).toBe('HRS § 12-6(c)(4)');
+      expect(paper.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+      expect(paper.signatures?.citation.citation).toBe('HRS § 12-5(c)');
+      expect(paper.alternatives[0]).toMatchObject({
+        kind: 'petition_in_lieu_of_fee',
+        signatures: { value: { kind: 'percent_of_registered', percent: 0.5 } },
+      });
+      expect(paper.withdrawalDeadline?.value).toBe('2026-06-03');
+      expect(paper.withdrawalDeadline?.citation.citation).toBe('HRS § 11-117(a)');
       expect(rules.filingTracks({ office: TRUSTEE, contest: general('2026-11-03') })).toEqual([]);
+    });
+  });
+
+  it('filing fees, signatures, petition availability and withdrawal follow HRS §§ 12-2.5, 12-5, 12-6 and 11-117', async () => {
+    await eachZone(() => {
+      const gov = byKind(
+        rules.filingTracks({ office: office('governor'), contest: primary('2026-08-08') }),
+        'party_primary',
+      );
+      expect(gov.opensOn).toBeNull();
+      expect(gov.petitionOpens?.value).toBe('2026-02-02');
+      expect(gov.petitionOpens?.citation.citation).toBe('HRS § 12-2.5');
+      expect(gov.petitionDue).toEqual(gov.closesOn);
+      expect(gov.fee?.value).toEqual({ kind: 'fixed', cents: 75_000 });
+      expect(gov.fee?.citation.citation).toBe('HRS § 12-6(c)(2)');
+      expect(gov.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+      expect(gov.signatures?.citation.citation).toBe('HRS § 12-5(a)');
+      expect(gov.withdrawalDeadline?.value).toBe('2026-06-03');
+
+      const lg = byKind(
+        rules.filingTracks({
+          office: office('statewide-executive-other', { templateKey: 'lieutenant-governor' }),
+          contest: primary('2026-08-08'),
+        }),
+        'party_primary',
+      );
+      expect(lg.fee?.value).toEqual({ kind: 'fixed', cents: 75_000 });
+      expect(lg.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+
+      const usHouse = byKind(
+        rules.filingTracks({ office: office('us-house'), contest: primary('2026-08-08') }),
+        'party_primary',
+      );
+      expect(usHouse.fee?.value).toEqual({ kind: 'fixed', cents: 7_500 });
+      expect(usHouse.fee?.citation.citation).toBe('HRS § 12-6(c)(1)');
+      expect(usHouse.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
+
+      const house2022 = byKind(
+        rules.filingTracks({ office: HOUSE, contest: primary('2022-08-13') }),
+        'party_primary',
+      );
+      // Act 14, SLH 2021 moved 2022 availability to the first working day of March.
+      expect(house2022.petitionOpens?.value).toBe('2022-03-01');
+      expect(house2022.fee?.value).toEqual({ kind: 'fixed', cents: 25_000 });
+      expect(house2022.signatures?.value).toEqual({ kind: 'fixed', count: 15 });
+      expect(house2022.signatures?.citation.citation).toBe('HRS § 12-5(b)');
     });
   });
 

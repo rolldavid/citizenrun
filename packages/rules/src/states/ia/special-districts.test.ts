@@ -177,7 +177,8 @@ describe('IA special-district rules', () => {
     expect(weekdayOf('2028-08-30')).toBe(WEDNESDAY);
     expect(swcd2028?.closesTime?.value).toBe('17:00');
     expect(swcd2028?.opensOn).toBeNull();
-    expect(swcd2028?.fee).toBeNull();
+    expect(swcd2028?.fee?.value).toEqual({ kind: 'none' });
+    expect(swcd2028?.fee?.citation.sourceUrl).toBe('https://sos.iowa.gov/iowans/candidate-faq');
     expect(swcd2028?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
     expect(swcd2028?.whereToFile?.value).toBe('the county commissioner of elections');
     expect(swcd2028?.closesOn.citation.citation).toBe('Iowa Code § 161A.5(3)(c)');
