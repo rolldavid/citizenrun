@@ -112,8 +112,31 @@ function petitionLimit(state: string, out: TrackOut): Citation | null {
     rule.citation.citation === 'Iowa Code § 277.4(2)(a)'
   )
     return rule.citation;
+  // New Jersey uses a party's previous Assembly primary vote within
+  // this jurisdiction for both countywide and election-district petitions.
+  if (state === 'NJ' && out.track === 'party_primary' && rule?.value.kind === 'range') {
+    const { min, max } = rule.value;
+    const section = rule.citation.citation;
+    if (section === 'N.J.S.A. 19:23-8(b)' && min === 150 && max === 300) return rule.citation;
+    if (
+      min === 1 &&
+      max === 10 &&
+      (section === 'N.J.S.A. 19:23-8(d), (e)' ||
+        section === 'N.J.S.A. 19:23-8, as amended by P.L.2023, c.288')
+    )
+      return rule.citation;
+  }
   if (rule?.value.kind !== 'fixed') return null;
   const section = rule.citation.citation;
+  // Direct nominations depend on the last Assembly general election.
+  // The primary's fixed minima under 19:23-8(a) remain exact.
+  if (
+    state === 'NJ' &&
+    out.track === 'independent' &&
+    section === 'N.J.S.A. 19:13-5' &&
+    (rule.value.count === 250 || rule.value.count === 2000)
+  )
+    return rule.citation;
   // New York P6 item 5. Section 6-164 adopts the designating threshold.
   // Signature and deadline sources differ. The run plan cites the formula
   // directly, without attaching it to the section 6-158 deadline.
