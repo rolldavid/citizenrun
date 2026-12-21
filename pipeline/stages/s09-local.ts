@@ -55,7 +55,12 @@ import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { stateByCode } from '../lib/states.ts';
-import { ATTEMPTS_FILE, evidenceDigest, fieldDigest } from '../ops/collection/attempts.ts';
+import {
+  ATTEMPTS_FILE,
+  evidenceDigest,
+  fieldDigest,
+  zeroYieldDigest,
+} from '../ops/collection/attempts.ts';
 import type { Attempt } from '../ops/collection/attempts.ts';
 import { CAPACITY_FILE, capacityCheck } from '../ops/collection/roster-capacity.ts';
 import type { CapacityCheck } from '../ops/collection/roster-capacity.ts';
@@ -551,7 +556,7 @@ import { coloradoNotices } from './local/co-notices.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
 import { schoolBoardOffice, unoccupiedSchoolBoards } from './local/school-boards.ts';
-import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
+import type { BodyMemberRow, BodyOffice, BodyZeroYield, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   isCurrentRecord,
@@ -3151,6 +3156,7 @@ async function runRosters(
         officeTypeId: office.officeTypeId,
         title: titles.get(office.slug)?.title ?? '',
         label: office.label,
+        seats: office.seats,
       }));
     const placed = placeJudges(judges.read.payload.entries, new Map([[state, judicial]]));
     add('judges_', placed.counts);
@@ -3796,6 +3802,7 @@ async function runRosters(
 
   // The governing bodies' own pages (stored by the daily crawl; no request here).
   const schoolMembers: BodyMemberRow[] = [];
+  const bodyZeroYields: BodyZeroYield[] = [];
   const bodies = await deps.bodies(ctx, state);
   if (bodies.bodies.length > 0) {
     const read = bodyFacts({
@@ -3807,6 +3814,7 @@ async function runRosters(
     add('body_', read.counts);
     appendAll(facts, read.facts);
     for (const fact of read.facts) observeLink(linkAttempts, fact, 'body-page');
+    appendAll(bodyZeroYields, read.zeroYields);
     appendAll(
       schoolMembers,
       read.members.filter((m) => m.family === 'school_board'),
@@ -4295,12 +4303,49 @@ async function runRosters(
   appendAll(facts, electorates.facts);
   counts['election_targets'] = electionRows.length;
 
+  const observedBodyPage = new Set<string>();
+  for (const attempt of [...merged.attempts, ...linkAttempts]) {
+    if (attempt.method === 'body-page') {
+      observedBodyPage.add(`${attempt.office}|${attempt.field ?? 'sourcedRoster'}`);
+    }
+  }
+  const zeroYieldByScope = new Map<
+    string,
+    { office: string; field?: 'bodyPage' | 'contact'; checked: string; cost: number }
+  >();
+  for (const item of bodyZeroYields) {
+    const key = `${item.office}|${item.field ?? 'sourcedRoster'}`;
+    if (observedBodyPage.has(key)) continue;
+    const existing = zeroYieldByScope.get(key);
+    if (!existing) {
+      zeroYieldByScope.set(key, {
+        office: item.office,
+        ...(item.field ? { field: item.field } : {}),
+        checked: item.checked,
+        cost: item.cost,
+      });
+    } else {
+      if (item.checked > existing.checked) existing.checked = item.checked;
+      existing.cost += item.cost;
+    }
+  }
+  const zeroYieldAttempts: Attempt[] = [...zeroYieldByScope.values()].map((item) => ({
+    office: item.office,
+    ...(item.field ? { field: item.field } : {}),
+    method: 'body-page',
+    checked: item.checked,
+    digest: zeroYieldDigest(item.office, 'body-page', item.field ?? 'sourcedRoster', item.checked),
+    rejected: false,
+    outcome: 'zero_yield',
+    cost: item.cost,
+  }));
+
   const aliases = merged.people.flatMap(personAliases);
   return {
     people: merged.people,
     aliases,
     officeholders: merged.officeholders,
-    attempts: [...merged.attempts, ...linkAttempts],
+    attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
     facts,
     listed,

@@ -19,7 +19,10 @@ import {
   AttemptSchema,
   evidenceDigest,
   fieldDigest,
+  zeroYieldDigest,
 } from '../ops/collection/attempts.ts';
+import { outcomes, reconcile } from '../ops/collection/feedback.ts';
+import { learn } from '../ops/collection/learning.ts';
 import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { localPastHoldersUrl, parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -1070,6 +1073,80 @@ describe('s09-local roster sources (B4)', () => {
         });
       }
     }
+  });
+
+  it('emits zero-yield body-page attempts with cost that demote non-yielding methods in learning', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const membersUrl = R_SITE + 'members';
+    const checkedAt = '2026-11-25T06:10:04.027Z';
+    const body: GoverningBodyRow = {
+      ...BODY,
+      pages: [{ url: membersUrl, role: 'members', page_kind: 'roster' }],
+    };
+    const emptyHtml = '<main><h1>City Council</h1><p>Meetings are held monthly.</p></main>';
+    const module = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        directories: () => Promise.resolve([]),
+        bodies: () =>
+          Promise.resolve({
+            bodies: [body],
+            pages: new Map([[membersUrl, { url: membersUrl, html: emptyHtml, checkedAt }]]),
+          }),
+      },
+    });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const attempts = await rows(bucket, ATTEMPTS_FILE, AttemptSchema);
+    expect(attempts).toContainEqual({
+      office: R_COUNCIL(4),
+      method: 'body-page',
+      checked: checkedAt,
+      rejected: false,
+      outcome: 'zero_yield',
+      cost: 1,
+      digest: zeroYieldDigest(R_COUNCIL(4), 'body-page', 'sourcedRoster', checkedAt),
+    });
+    const officeObs = new Map([
+      [
+        R_COUNCIL(4),
+        {
+          unit: BODY.unit_key,
+          district: null,
+          type: 'city-council',
+          seats: 1,
+          hits: 0,
+          due: null,
+          page: true,
+        },
+      ],
+    ]);
+    const reconciled = reconcile(
+      [],
+      attempts.filter((r) => r.office === R_COUNCIL(4) && !r.field),
+      officeObs,
+      new Set(),
+      '2026-11-26',
+      1,
+    );
+    expect(reconciled.receipts).toHaveLength(1);
+    expect(reconciled.receipts[0]?.outcome).toBe('zero_yield');
+    const ranked = learn(
+      outcomes(STATE, reconciled.receipts),
+      {
+        state: STATE,
+        unit: BODY.unit_key,
+        district: null,
+        office: R_COUNCIL(4),
+        seats: 1,
+        type: 'city-council',
+        field: 'sourcedRoster',
+      },
+      ['body-page', 'state-directory'],
+    );
+    expect(ranked[0]).toBe('state-directory');
   });
 
   it('observes accepted directory links once, excluding foreign hosts and failed refreshes', async () => {

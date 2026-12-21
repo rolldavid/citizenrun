@@ -430,6 +430,33 @@ describe('seat placement', () => {
       ['Blake Marrow', 'over_seats'],
     ]);
   });
+
+  it('records zero-yield body-page attempts when fetched roster pages produce no placement', () => {
+    const emptyRoster = stored(
+      'https://www.fixturecity.example.gov/council',
+      '<main><h1>City Council</h1><p>Meetings are held on the first Tuesday.</p></main>',
+    );
+    const out = bodyFacts({
+      bodies: [
+        body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+          { url: emptyRoster.url, role: 'members' },
+          { url: 'https://www.fixturecity.example.gov/contact', role: 'contact' },
+        ]),
+      ],
+      offices: byDistrict,
+      pages: new Map([[emptyRoster.url, emptyRoster]]),
+      today: TODAY,
+    });
+    expect(out.members).toEqual([]);
+    expect(out.counts['body_roster_zero_yield']).toBe(byDistrict.length);
+    expect(out.zeroYields.filter((z) => z.field === undefined)).toEqual(
+      byDistrict.map((o) => ({ office: o.slug, checked: CHECKED, cost: 1 })),
+    );
+    expect(out.zeroYields.filter((z) => z.field === 'contact')).toEqual(
+      byDistrict.map((o) => ({ office: o.slug, field: 'contact', checked: CHECKED, cost: 1 })),
+    );
+    expect(out.zeroYields.filter((z) => z.field === 'bodyPage')).toEqual([]);
+  });
 });
 
 describe('pay kind and plausibility', () => {

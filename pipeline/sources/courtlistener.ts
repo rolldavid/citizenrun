@@ -590,9 +590,12 @@ export type JudicialOffice = {
   readonly officeTypeId: string;
   readonly title: string;
   readonly label: string | null;
+  /** Optional seat count; when provided, over-capacity placements on this office are withheld. */
+  readonly seats?: number;
 };
 
-export type JudgeSkipReason = 'no_office' | 'court_ambiguous' | 'seat_unknown' | 'seat_ambiguous';
+export type JudgeSkipReason =
+  'no_office' | 'court_ambiguous' | 'seat_unknown' | 'seat_ambiguous' | 'over_seats';
 
 export type JudgeMatch =
   | { readonly slug: string; readonly seatLabel: string | null }
@@ -861,12 +864,18 @@ export function placeJudges(
     court_ambiguous: 0,
     seat_unknown: 0,
     seat_ambiguous: 0,
+    over_seats: 0,
   };
   const placed: JudgePlacement[] = [];
   const skipped: JudgeSkip[] = [];
   const leaders = new Set<string>();
-  for (const offices of officesByState.values())
-    for (const office of offices) if (leadership(office)) leaders.add(office.slug);
+  const seatsByOffice = new Map<string, number>();
+  for (const offices of officesByState.values()) {
+    for (const office of offices) {
+      if (leadership(office)) leaders.add(office.slug);
+      if (office.seats !== undefined) seatsByOffice.set(office.slug, office.seats);
+    }
+  }
   const claims = new Map<string, JudgeEntry[]>();
   for (const entry of entries) {
     const offices = officesByState.get(entry.judge.state);
@@ -905,8 +914,36 @@ export function placeJudges(
         skipped.push({ ...entry, reason: 'seat_ambiguous', candidates: [officeKey] });
       }
   }
-  counts['placed'] = placed.length;
-  return { placed, skipped, counts };
+  // Withhold stale CourtListener cohorts when distinct placed judges exceed office capacity.
+  const peopleByOffice = new Map<string, Set<string>>();
+  for (const entry of placed) {
+    const set = peopleByOffice.get(entry.officeKey) ?? new Set<string>();
+    set.add(judgePersonKey(entry.judge, entry.officeKey));
+    peopleByOffice.set(entry.officeKey, set);
+  }
+  const overCapacity = new Set<string>();
+  for (const [officeKey, people] of peopleByOffice) {
+    const seats = seatsByOffice.get(officeKey);
+    if (seats !== undefined && people.size > seats) {
+      overCapacity.add(officeKey);
+    }
+  }
+  const kept: JudgePlacement[] = [];
+  for (const entry of placed) {
+    if (overCapacity.has(entry.officeKey)) {
+      counts['over_seats'] = (counts['over_seats'] ?? 0) + 1;
+      skipped.push({
+        judge: entry.judge,
+        second: entry.second,
+        reason: 'over_seats',
+        candidates: [entry.officeKey],
+      });
+    } else {
+      kept.push(entry);
+    }
+  }
+  counts['placed'] = kept.length;
+  return { placed: kept, skipped, counts };
 }
 
 // --- holder rows ---
