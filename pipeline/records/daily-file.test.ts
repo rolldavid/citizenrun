@@ -156,6 +156,34 @@ describe('DailyRecordsFileSchema', () => {
     expect(DailyRecordsFileSchema.safeParse(VALID).success).toBe(true);
   });
 
+  it('accepts DC with its district ocd-jurisdiction and rejects state:dc (DL-S21-C7)', () => {
+    const dcValid = {
+      state: 'DC',
+      openstates: {
+        jurisdiction: 'ocd-jurisdiction/country:us/district:dc/government',
+        sessions: [{ id: '26', name: 'Council Period 26', start: '2025-01-02', end: '2026-12-31' }],
+      },
+      own_source: {
+        host: 'lims.dccouncil.gov',
+        listing_url: 'https://lims.dccouncil.gov/',
+        format: 'json',
+        parser: null,
+        reason: 'Open States API covers DC Council daily.',
+      },
+      chambers: ['dc-legislature'],
+    };
+    expect(DailyRecordsFileSchema.safeParse(dcValid).success).toBe(true);
+    expect(
+      DailyRecordsFileSchema.safeParse({
+        ...dcValid,
+        openstates: {
+          ...dcValid.openstates,
+          jurisdiction: 'ocd-jurisdiction/country:us/state:dc/government',
+        },
+      }).success,
+    ).toBe(false);
+  });
+
   it('an http listing fails', () => {
     const result = DailyRecordsFileSchema.safeParse(
       withSource({ listing_url: 'http://www.ncleg.gov/Legislation/Votes' }),

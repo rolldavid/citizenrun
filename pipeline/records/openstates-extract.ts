@@ -18,17 +18,12 @@ import type { DumpRow, DumpTableName } from '../sources/openstates-dump/tables.t
 import { DUMP_TABLES } from '../sources/openstates-dump/tables.ts';
 import { bump, fullDate, isArtefactRow } from './openstates-build.ts';
 import type { Counts, RawBill, RawEvent, RawMembership } from './openstates-build.ts';
+import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
+
+export { stateJurisdictionId };
 
 /** The first day of the window when a body's `window_from` is not known. */
 export const DEFAULT_WINDOW_FROM = '2023-01-01';
-
-/** `ocd-jurisdiction/country:us/state:<st>/government` (or `district:dc` for DC). */
-export function stateJurisdictionId(state: string): string {
-  const st = state.toLowerCase();
-  return st === 'dc'
-    ? 'ocd-jurisdiction/country:us/district:dc/government'
-    : `ocd-jurisdiction/country:us/state:${st}/government`;
-}
 
 export type StateExtract = {
   readonly state: string;
@@ -59,19 +54,6 @@ export type ExtractInput = {
   /** The state's `source: openstates` bodies of `bodies.yaml`. */
   readonly bodies: readonly RecordsBodyEntry[];
 };
-
-function chamberKey(state: string, classification: string | null): string | null {
-  switch (classification ?? '') {
-    case 'lower':
-      return `${state.toLowerCase()}-house`;
-    case 'upper':
-      return `${state.toLowerCase()}-senate`;
-    case 'legislature':
-      return `${state.toLowerCase()}-legislature`;
-    default:
-      return null;
-  }
-}
 
 const isTrue = (value: string | null): boolean => value === 't' || value === 'true';
 
@@ -180,9 +162,10 @@ function scopeHandlers(scope: Scope): Handlers {
         }
         const state = stateOf(scope, row['jurisdiction_id'] ?? null);
         if (state === null) return;
-        const key = chamberKey(state.state, row['classification'] ?? null);
         const input = scope.byJurisdiction.get(row['jurisdiction_id'] ?? '');
-        if (key !== null && input?.bodies.some((body) => body.key === key) === true) {
+        const registered = new Set((input?.bodies ?? []).map((body) => body.key));
+        const key = chamberBodyKey(state.state, row['classification'] ?? '', { registered });
+        if (key !== null && registered.has(key)) {
           state.chambers.set(id, key);
           scope.chamberState.set(id, state);
         } else {
@@ -230,14 +213,31 @@ function keptEvent(
     return null;
   }
   const state = scope.chamberState.get(orgId);
-  const bodyKey = state?.chambers.get(orgId);
+  let bodyKey = state?.chambers.get(orgId);
   if (state === undefined || bodyKey === undefined) return null;
+  let effectiveOrgId = orgId;
+  const dedupeKey = row['dedupe_key'] ?? null;
+  // DL-S21-C8: Open States files 764 RI House roll calls on Senate bills under the Senate org,
+  // while their source URL / dedupe_key explicitly carries `/HVotes/votereport.asp`.
+  if (
+    bodyKey === 'ri-senate' &&
+    dedupeKey !== null &&
+    /\/HVotes\/votereport\.asp\b/i.test(dedupeKey)
+  ) {
+    const houseOrg = [...state.chambers.entries()].find(([, key]) => key === 'ri-house')?.[0];
+    if (houseOrg !== undefined) {
+      effectiveOrgId = houseOrg;
+      bodyKey = 'ri-house';
+      bump(state.counts, 'ri_house_rehomed');
+    }
+  }
   const sessionId = row['legislative_session_id'] ?? '';
   if (scope.sessionState.get(sessionId) !== state) {
     bump(state.counts, 'vote_events_no_session');
     return null;
   }
-  const voteDate = fullDate((row['start_date'] ?? '').slice(0, 10));
+  const startDateRaw = row['start_date'] ?? null;
+  const voteDate = fullDate((startDateRaw ?? '').slice(0, 10));
   if (voteDate === null) {
     bump(state.counts, 'vote_events_no_date');
     return null;
@@ -250,12 +250,15 @@ function keptEvent(
     state,
     event: {
       id: row['id'] ?? '',
-      orgId,
+      orgId: effectiveOrgId,
       bodyKey,
       sessionId,
       motionText: row['motion_text'] ?? null,
       motionClassification: row['motion_classification'] ?? null,
       voteDate,
+      startDateRaw,
+      identifier: row['identifier'] ?? null,
+      dedupeKey,
       result: row['result'] ?? null,
       billId: row['bill_id'] ?? null,
       counts: new Map(),
@@ -652,6 +655,9 @@ type SpoolRecord =
       voteDate: string,
       result: string | null,
       billId: string | null,
+      startDateRaw: string | null,
+      identifier: string | null,
+      dedupeKey: string | null,
     ]
   | readonly ['c', eventId: string, option: string, value: number]
   | readonly ['v', eventId: string, option: string, voterId: string | null, artefact: boolean]
@@ -779,6 +785,9 @@ async function readSpooled(
           voteDate,
           result: record[8],
           billId: record[9],
+          startDateRaw: record[10] ?? null,
+          identifier: record[11] ?? null,
+          dedupeKey: record[12] ?? null,
           counts: new Map(),
           votes: [],
           sources: [],
@@ -900,6 +909,9 @@ export async function readStateSessions(
             event.voteDate,
             event.result,
             event.billId,
+            event.startDateRaw ?? null,
+            event.identifier ?? null,
+            event.dedupeKey ?? null,
           ]);
           if (event.billId !== null) {
             const sessions = billSessions.get(event.billId) ?? new Set<string>();

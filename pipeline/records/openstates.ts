@@ -636,7 +636,39 @@ export function ingestStateVotes(input: {
   const linkedNames: StateVotes['names']['linked'][number][] = [];
   let aliasRows = 0;
   let aliasRowsOutside = 0;
+  // DL-S21-C8: Vermont House veto votes appear twice in Open States dumps ("overridden" and
+  // "overriden") for the same bill, date and roll-call sequence URL. Keep the canonical spelling.
+  const vtCanonicalVetoKeys = new Set<string>();
+  if (input.state === 'VT') {
+    const vtRollUrl = /\/loadBillRollCallDetails\/\d{4}\/\d+/i;
+    for (const raw of state.events) {
+      if (raw.bodyKey !== 'vt-house' || !/\boverridden\b/i.test(raw.motionText ?? '')) continue;
+      const seq =
+        vtRollUrl.exec(raw.identifier ?? '')?.[0] ??
+        raw.sources.map((u) => vtRollUrl.exec(u)?.[0]).find((u) => u !== undefined);
+      if (seq !== undefined) {
+        vtCanonicalVetoKeys.add(`${raw.billId ?? ''}|${raw.voteDate}|${seq.toLowerCase()}`);
+      }
+    }
+  }
+  const vtRollUrl = /\/loadBillRollCallDetails\/\d{4}\/\d+/i;
   for (const raw of state.events) {
+    if (
+      input.state === 'VT' &&
+      raw.bodyKey === 'vt-house' &&
+      /\boverriden\b/i.test(raw.motionText ?? '')
+    ) {
+      const seq =
+        vtRollUrl.exec(raw.identifier ?? '')?.[0] ??
+        raw.sources.map((u) => vtRollUrl.exec(u)?.[0]).find((u) => u !== undefined);
+      if (
+        seq !== undefined &&
+        vtCanonicalVetoKeys.has(`${raw.billId ?? ''}|${raw.voteDate}|${seq.toLowerCase()}`)
+      ) {
+        bump(counts, 'vt_veto_deduped');
+        continue;
+      }
+    }
     const names = rows.voterNames.get(raw.id);
     const { event, links } = linkVotes(raw, names, index, rows.memberships);
     const built = buildRollCall(

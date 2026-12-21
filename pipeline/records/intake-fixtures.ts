@@ -15,7 +15,7 @@ import type { ExtractMeta } from './intake-schemas.ts';
 import { restoreColumns, scanRestoreTable } from './intake-source.ts';
 import { isArtefactRow, resolveMemberVotes } from './openstates-build.ts';
 import type { RawVote } from './openstates-build.ts';
-import { stateJurisdictionId } from './openstates-extract.ts';
+import { stateJurisdictionId } from './openstates-jurisdictions.ts';
 
 export type SavedFixture = {
   readonly file: string;
