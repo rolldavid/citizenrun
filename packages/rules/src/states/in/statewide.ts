@@ -443,6 +443,33 @@ function due(date: IsoDate, holidays: StateHolidays): IsoDate {
 }
 
 const DIVISION = 'the Indiana Election Division';
+const DECLARATION_WITHDRAWN = cite(
+  'IC 3-8-2-20',
+  MANUAL_2026,
+  'The deadline to withdraw a declaration of candidacy is noon (prevailing local time) eighty-one (81) days before the primary election.',
+);
+const NO_PRIMARY_PETITION = cite(
+  'IC 3-8-2-5',
+  GUIDE_2026,
+  '(Petitions signed by registered voters are NOT required of Democratic or Republican Party candidates for these offices.)',
+);
+const PETITION_FIRST_DAY = cite(
+  'IC 3-8-6-10',
+  CALENDAR_2026,
+  'First day a minor party candidate (other than a Libertarian Party candidate) or an independent candidate wishing to be placed on the 2026 general election ballot may file a petition of nomination with a county voter registration office for certification of signatures. (IC 3-8-6-10)',
+  '2026-01-01',
+);
+const PETITION_WITHDRAWN = cite(
+  'IC 3-8-6-13.5',
+  MANUAL_2026,
+  'A candidate may withdraw a petition of nomination not later than noon (prevailing local time), July 15, before the General or Municipal Election.',
+  '2023-01-01',
+);
+const WRITE_IN_WITHDRAWN = cite(
+  'IC 3-8-2-2.7(a)',
+  MANUAL_2026,
+  'A write-in candidate may withdraw not later than noon (prevailing local time), July 15.',
+);
 
 function blankTrack(kind: TrackKind, closesOn: Computed<IsoDate>, noon: Citation): TrackOut {
   return {
@@ -478,9 +505,10 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     petitionDue: petition?.due ?? null,
     signatures:
       signatures === undefined
-        ? null
+        ? computed<SignatureRule>({ kind: 'none' }, NO_PRIMARY_PETITION)
         : computed<SignatureRule>({ kind: 'fixed', count: 4500 }, signatures),
     whereToFile: computed(DIVISION, WITH_THE_DIVISION),
+    withdrawalDeadline: computed(due(daysBefore(primary, 81), ctx.holidays), DECLARATION_WITHDRAWN),
   };
 }
 
@@ -506,9 +534,17 @@ function independent(ctx: FilingContext): TrackOut {
   const division = due(dayIn(year, '07-15'), ctx.holidays);
   return {
     ...blankTrack('independent', computed(division, independentToDivision(ctx.contest.date)), NOON),
+    petitionOpens:
+      ctx.contest.date >= PETITION_FIRST_DAY.validFrom
+        ? computed(daysBefore(inPrimaryDay(year), 118), PETITION_FIRST_DAY)
+        : null,
     petitionDue: computed(county, independentToCounty(ctx.contest.date)),
     signatures: statewidePetitionCount(ctx.office, year),
     whereToFile: computed(DIVISION, independentToDivision(ctx.contest.date)),
+    withdrawalDeadline:
+      ctx.contest.date >= PETITION_WITHDRAWN.validFrom
+        ? computed(division, PETITION_WITHDRAWN)
+        : null,
   };
 }
 
@@ -523,6 +559,7 @@ function writeIn(ctx: FilingContext): TrackOut {
     ...blankTrack('write_in', closes, NOON),
     opensOn: computed(daysBefore(inPrimaryDay(year), 118), writeInOpens(ctx.contest.date)),
     whereToFile: computed(DIVISION, writeInCloses(ctx.contest.date)),
+    withdrawalDeadline: computed(due(dayIn(year, '07-15'), ctx.holidays), WRITE_IN_WITHDRAWN),
   };
 }
 

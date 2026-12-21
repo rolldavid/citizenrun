@@ -125,7 +125,8 @@ describe('NJ special-district rules', () => {
     expect(track?.closesOn.citation.citation).toBe('N.J.S.A. 40A:14-71(a)');
     expect(track?.opensOn).toBeNull();
     expect(track?.closesTime).toBeNull();
-    expect(track?.petitionDue).toBeNull();
+    expect(track?.petitionDue?.value).toBe('2028-01-21');
+    expect(track?.petitionDue?.citation.citation).toBe('N.J.S.A. 40A:14-71(a)');
     expect(track?.fee).toBeNull();
     expect(track?.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
     expect(track?.whereToFile?.value).toBe(

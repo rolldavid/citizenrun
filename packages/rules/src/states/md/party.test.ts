@@ -249,14 +249,17 @@ describe('Maryland party part', () => {
       value: 'The local board of elections of the county',
       citation: LOCAL_BOARD,
     });
-    // No opening day, petition, signature or withdrawal rule was written for the party office.
-    expect([
-      track?.opensOn,
-      track?.petitionOpens,
-      track?.petitionDue,
-      track?.signatures,
-      track?.withdrawalDeadline,
-    ]).toEqual([null, null, null, null, null]);
+    expect(track?.withdrawalDeadline?.value).toBe('2026-03-06');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe(
+      'Md. Code, Election Law §§ 5-502(a), 1-301(b)',
+    );
+    // No opening day, petition or signature rule was written for the party office.
+    expect([track?.opensOn, track?.petitionOpens, track?.petitionDue, track?.signatures]).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('one-time dates come from their versions', async () => {

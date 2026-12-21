@@ -59,6 +59,11 @@ const WHERE_TO_FILE = cite(
   'S.C. Code § 48-9-1220',
   'To be placed on the ballot for county offices, each candidate shall submit to the county election commission a nominating petition with the signatures of one hundred qualified registered electors or one percent of the qualified registered electors of the district, whichever is lesser.',
 );
+const WITHDRAWAL = cite(
+  TITLE_7,
+  'S.C. Code § 7-13-390',
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
+);
 
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
@@ -116,7 +121,7 @@ function nonpartisanTracks(contestRef: ContestRef): readonly TrackOut[] {
       signatures: null,
       alternatives: [],
       whereToFile: computed('the county election commission', WHERE_TO_FILE),
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(addDays(contestRef.date, -30), WITHDRAWAL),
     },
   ];
 }

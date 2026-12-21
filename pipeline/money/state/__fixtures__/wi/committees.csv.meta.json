@@ -1,0 +1,11 @@
+{
+  "url": "https://campaignfinance.wi.gov/api/data-download/committees?queryParams=%7B%22committeeTypeId%22%3A%5B1%5D%7D",
+  "fetchedAt": "2026-12-21T12:15:10.041Z",
+  "sha256": "698a921b97dfc9b591c10bd64df73333932f0e4dd4307fe1a2bf194bf578ddac",
+  "contentType": "text/csv",
+  "originalSha256": "c5e05be4dc3b01c0e76a60ae3b75b66fd7693d0b58d485e04e32ed162e5757e7",
+  "transformations": [
+    "cut to 6 rows: the registrations of the contributions cut and two registrations that are not covered",
+    "redacted: every registrant address replaced by a fixture value; emails and phones emptied"
+  ]
+}

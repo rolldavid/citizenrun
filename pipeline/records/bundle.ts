@@ -1056,6 +1056,7 @@ export async function runRecordsBundle(
     });
   }
   const serviceFailures = new Map<string, number>();
+  const documentFailures = new Map<string, number>();
   const checks: GateResult[] = [
     ...checkRecordsGates(rows, { families: assembled.families, previous: loaded.previous }),
     ...perBodyChecks(
@@ -1066,6 +1067,9 @@ export async function runRecordsBundle(
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
+      onFailure: (reason) => {
+        documentFailures.set(reason, (documentFailures.get(reason) ?? 0) + 1);
+      },
     }),
     serviceGate(service, {
       onFailure: (scope, reason) => {
@@ -1086,6 +1090,9 @@ export async function runRecordsBundle(
           executiveLabelsGate(executive.parts, rows.issue_families),
         ]),
   ];
+  if (documentFailures.size > 0) {
+    ctx.log.warn('records.documents_gate_failed', { counts: Object.fromEntries(documentFailures) });
+  }
   if (serviceFailures.size > 0) {
     ctx.log.warn('records.service_gate_failed', { counts: Object.fromEntries(serviceFailures) });
   }

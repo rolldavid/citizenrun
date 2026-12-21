@@ -169,7 +169,7 @@ function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut 
     petitionOpens: null,
     petitionDue: null,
     fee,
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: DECLARATION_PERIOD },
     alternatives: [],
     whereToFile: feeText
       ? {

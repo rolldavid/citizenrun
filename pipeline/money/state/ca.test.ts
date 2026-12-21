@@ -23,6 +23,7 @@ import {
   CA_PAYEE_ENTITY_CLASSES,
   CA_PURPOSE_CLASSES,
   CA_RECEIPTS_MEMBER,
+  CA_STATEWIDE_OFFICES,
   CA_SUMMARY_MEMBER,
   CaCalaccessError,
   CaFieldsChanged,
@@ -797,7 +798,7 @@ describe('the ca-calaccess covers', () => {
     const covers: Table = {
       header: COVERS.header,
       rows: [
-        { ...template, FILING_ID: '900000001', FILER_ID: '900000001', OFFICE_CD: 'GOV' },
+        { ...template, FILING_ID: '900000001', FILER_ID: '900000001', OFFICE_CD: 'SCJ' },
         { ...template, FILING_ID: '900000002', FILER_ID: '900000002', ENTITY_CD: 'RCP' },
         { ...template, FILING_ID: '900000003', FILER_ID: '900000003', FORM_TYPE: 'F450' },
         { ...template, FILING_ID: '900000004', FILER_ID: '900000004' },
@@ -805,6 +806,150 @@ describe('the ca-calaccess covers', () => {
     };
     const { filers } = await run({ zip: testZip({ covers }) });
     expect(filers.map((filer) => filer.filerId)).toEqual(['900000004']);
+  });
+});
+
+describe('the ca-calaccess statewide campaigns', () => {
+  /** The captured statewide campaign's tables, cut and redacted as the chambers'. */
+  const SW_COVERS = tsvTable(tableBytes('statewide-CVR_CAMPAIGN_DISCLOSURE_CD.TSV'));
+  const SW_RECEIPTS = tsvTable(tableBytes('statewide-RCPT_CD.TSV'));
+  const SW_SUMMARIES = tsvTable(tableBytes('statewide-SMRY_CD.TSV'));
+  const merged = (base: Table, extra: Table): Table => ({
+    header: base.header,
+    rows: [...base.rows, ...extra.rows],
+  });
+  const bothZip = (): Buffer =>
+    testZip({
+      covers: merged(COVERS, SW_COVERS),
+      receipts: merged(RECEIPTS, SW_RECEIPTS),
+      summaries: merged(SUMMARIES, SW_SUMMARIES),
+    });
+  const statewideIds = [...new Set(SW_COVERS.rows.map((row) => row['FILER_ID'] ?? ''))]
+    .filter((id) => id !== '')
+    .sort();
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, caCalaccessProfile.nameFormat)[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+  const readCodes = (name: string): Record<string, Record<string, number>> =>
+    JSON.parse(readFileSync(fixtureFile(name), 'utf8')) as Record<string, Record<string, number>>;
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    expect(SW_COVERS.header).toEqual(COVERS.header);
+    expect(SW_RECEIPTS.header).toEqual(RECEIPTS.header);
+    expect(SW_SUMMARIES.header).toEqual(SUMMARIES.header);
+    // Every statewide office code the capture counted is one the export's covers file, and each
+    // resolves to an office type and to no chamber.
+    const filed = new Set(
+      Object.keys(readCodes('codes.json').coverOffices ?? {}).map((key) => key.split('|')[1]),
+    );
+    const counted = Object.keys(readCodes('statewide-codes.json').statewideOffices ?? {});
+    expect(counted.length).toBeGreaterThan(0);
+    for (const code of counted) {
+      expect(filed.has(code), code).toBe(true);
+      expect(caCalaccessProfile.statewideOfficeOf?.(code), code).toBe(CA_STATEWIDE_OFFICES[code]);
+      expect(caCalaccessProfile.chamberOf(code), code).toBeNull();
+    }
+    expect(caCalaccessProfile.statewideOfficeOf?.(' gov ')).toBe('governor');
+    expect(caCalaccessProfile.statewideOfficeOf?.('BOE')).toBe('statewide-executive-other');
+    // Chamber, trial court, local and retirement board codes name no statewide office.
+    for (const code of ['ASM', 'SEN', 'SCJ', 'MAY', 'CSU', 'PER', 'OTH', '']) {
+      expect(caCalaccessProfile.statewideOfficeOf?.(code), code).toBeNull();
+    }
+    expect(caCalaccessProfile.statewideOfficeOf?.(null)).toBeNull();
+
+    const { filers } = await run({ zip: bothZip() });
+    expect(filers.map((filer) => filer.filerId).sort()).toEqual(
+      [...FIXTURE_FILER_IDS, ...statewideIds].sort(),
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = caCalaccessProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(caCalaccessProfile.chamberOf(filer.officeText) === null, filer.filerId).toBe(
+        statewide,
+      );
+      expect(filer.electionYear).toBeNull();
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run({ zip: bothZip() });
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = caCalaccessProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    const statewide = person({
+      ...namesOf(statewideFiler),
+      personKey: 'wikidata:Q-fixture-ca-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: caCalaccessProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({ ...statewide, officeTypeId: 'governor' });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(
+      person({ ...namesOf(statewideFiler), chamber: 'house', district: 1 }),
+    );
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier.startsWith('chamber_'))).toBe(false);
+  });
+
+  it("the statewide filer's window yields its rows and its summaries", async () => {
+    const { rows, summaries } = await run({ zip: bothZip(), filerIds: statewideIds });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const latest = latestAmends([SW_COVERS, SW_RECEIPTS, SW_SUMMARIES]);
+    const keptHere = (row: Row): boolean =>
+      row['FORM_TYPE'] === 'A' &&
+      (row['MEMO_CODE'] ?? '') === '' &&
+      amendOf(row) === latest.get(row['FILING_ID'] ?? '') &&
+      inPeriod(row);
+    const organisations = SW_RECEIPTS.rows
+      .filter((row) => keptHere(row) && row['ENTITY_CD'] !== 'IND')
+      .map((row) => row['CTRIB_NAML'] ?? '')
+      .sort();
+    expect(organisations.length).toBeGreaterThan(0);
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(organisations);
+    const total = rows.reduce((sum, row) => sum + row.amountCents, 0);
+    expect(total).toBe(
+      SW_RECEIPTS.rows.filter(keptHere).reduce((sum, row) => sum + centsOf(row), 0),
+    );
+    // Each filing's own contributions line at its latest amendment, as filed.
+    const lines = SW_SUMMARIES.rows.filter(
+      (row) =>
+        row['FORM_TYPE'] === 'F460' &&
+        row['LINE_ITEM'] === '1' &&
+        amendOf(row) === latest.get(row['FILING_ID'] ?? ''),
+    );
+    expect(lines.length).toBeGreaterThan(0);
+    expect(summaries.map((s) => [s.reportId, s.contributionsCents]).sort()).toEqual(
+      lines.map((row) => [row['FILING_ID'] ?? '', centsOf(row, 'AMOUNT_A')]).sort(),
+    );
+    expect(summaries.every((s) => statewideIds.includes(s.filerId))).toBe(true);
   });
 });
 
@@ -1279,7 +1424,9 @@ describe('the ca-calaccess entry and the saved files', () => {
       if (
         name === 'CVR_CAMPAIGN_DISCLOSURE_CD.TSV' ||
         name === 'RCPT_CD.TSV' ||
-        name === 'EXPN_CD.TSV'
+        name === 'EXPN_CD.TSV' ||
+        name === 'statewide-CVR_CAMPAIGN_DISCLOSURE_CD.TSV' ||
+        name === 'statewide-RCPT_CD.TSV'
       ) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);

@@ -111,6 +111,18 @@ const NOMINATION_PETITION_OPENS = cite(
   'A nomination petition may not be signed before January 1st of the election year in which it is to be used.',
   '2022-01-01',
 );
+const PRIMARY_WITHDRAWAL = cite(
+  '21-A M.R.S. §371(4)',
+  statute('21-A', '371'),
+  'The Secretary of State shall remove the name of a candidate for nomination from the primary election ballot but is not required to declare a vacancy if, 70 days or more before the primary election, the candidate dies, becomes disqualified or withdraws and another candidate from the same political party will appear on the ballot for that office.',
+  '2022-01-01',
+);
+const GENERAL_WITHDRAWAL = cite(
+  '21-A M.R.S. §374-A(3)(A)',
+  statute('21-A', '374-A'),
+  'A. The name of a candidate for an office on the general election ballot who withdraws for any reason 70 days or more before the general election must be removed from the ballot.',
+  '2022-01-01',
+);
 
 /**
  * The write-in declaration's last day: 60 days before the election in 2022 and 70 days from 2024,
@@ -399,6 +411,7 @@ type TrackFields = Pick<
   | 'petitionDue'
   | 'signatures'
   | 'whereToFile'
+  | 'withdrawalDeadline'
 >;
 
 function track(fields: TrackFields): TrackOut {
@@ -408,7 +421,6 @@ function track(fields: TrackFields): TrackOut {
     // No section read fixes a filing fee for a county candidate.
     fee: null,
     alternatives: [],
-    withdrawalDeadline: null,
   };
 }
 
@@ -427,8 +439,9 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: statuteText ? computed('17:00', citation) : null,
     petitionOpens: null,
     petitionDue: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: statuteText ? computed('the Secretary of State', citation) : null,
+    withdrawalDeadline: null,
   });
 }
 
@@ -457,10 +470,12 @@ function nominationSignatures(office: OfficeRef): Computed<SignatureRule> | null
 function nominationTrack(
   kind: 'independent' | 'nonpartisan',
   office: OfficeRef,
-  year: number,
+  contest: ContestRef,
   holidays: StateHolidays,
 ): TrackOut {
+  const year = Number(contest.date.slice(0, 4));
   const due = computed(rolledDay(year, 6, 1, holidays), NOMINATION_PETITION_DUE);
+  const withdrawal = addDays(contest.date, -70);
   return track({
     track: kind,
     closesOn: due,
@@ -469,6 +484,10 @@ function nominationTrack(
     petitionDue: due,
     signatures: nominationSignatures(office),
     whereToFile: computed('the Secretary of State', WHERE_TO_FILE_NOMINATION),
+    withdrawalDeadline: computed(
+      roll(withdrawal, 'next_business_day', holidays(Number(withdrawal.slice(0, 4)))),
+      GENERAL_WITHDRAWAL,
+    ),
   });
 }
 
@@ -484,11 +503,12 @@ function filingTracks(
   assertServed(year);
   if (office.trackSet === ME_COUNTY_NONPARTISAN) {
     return contest.kind === 'general'
-      ? [nominationTrack('nonpartisan', office, year, holidays), writeInTrack(contest, holidays)]
+      ? [nominationTrack('nonpartisan', office, contest, holidays), writeInTrack(contest, holidays)]
       : [];
   }
   if (contest.kind === 'primary') {
     const due = computed(rolledDay(year, 3, 15, holidays), PRIMARY_PETITION_DUE);
+    const withdrawal = addDays(contest.date, -70);
     return [
       track({
         track: 'party_primary',
@@ -498,13 +518,17 @@ function filingTracks(
         petitionDue: due,
         signatures: primarySignatures(office),
         whereToFile: computed('the Secretary of State', WHERE_TO_FILE),
+        withdrawalDeadline: computed(
+          roll(withdrawal, 'next_business_day', holidays(Number(withdrawal.slice(0, 4)))),
+          PRIMARY_WITHDRAWAL,
+        ),
       }),
       writeInTrack(contest, holidays),
     ];
   }
   if (contest.kind === 'general') {
     return [
-      nominationTrack('independent', office, year, holidays),
+      nominationTrack('independent', office, contest, holidays),
       writeInTrack(contest, holidays),
     ];
   }

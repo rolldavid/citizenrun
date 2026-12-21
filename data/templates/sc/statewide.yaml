@@ -434,7 +434,17 @@ legislature:
       citation: 'S.C. Act 259 of 2026, Part IA, § 91A.I (FY 2026-27 base salary)'
     schedule: 'sc_senate'
     track_set: 'sc_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'The legislative power of this State shall be vested in two distinct branches, the one to be styled the "Senate" and the other the "House of Representatives," and both together the "General Assembly of the State of South Carolina."'
+        citation: 'S.C. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'The legislative power of this State shall be vested in two distinct branches, the one to be styled the "Senate" and the other the "House of Representatives," and both together the "General Assembly of the State of South Carolina."'
+        citation: 'S.C. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -500,7 +510,17 @@ legislature:
       citation: 'S.C. Act 259 of 2026, Part IA, § 91B.I (FY 2026-27 base salary)'
     schedule: 'sc_state_federal'
     track_set: 'sc_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'The legislative power of this State shall be vested in two distinct branches, the one to be styled the "Senate" and the other the "House of Representatives," and both together the "General Assembly of the State of South Carolina."'
+        citation: 'S.C. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'The legislative power of this State shall be vested in two distinct branches, the one to be styled the "Senate" and the other the "House of Representatives," and both together the "General Assembly of the State of South Carolina."'
+        citation: 'S.C. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

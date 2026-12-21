@@ -10,6 +10,8 @@
 // the run's purpose lookup only, a payee is named only when the schedule flags it as no individual,
 // and an individual payee's name and ZIP code go to the run's in-memory count only. Every file is
 // streamed through the fetcher and parsed in memory; nothing is stored (INV-75, INV-86).
+// A statewide campaign's office label is read as a statewide office by the same majority and
+// recency.
 import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
@@ -67,11 +69,34 @@ export function vaReportUrl(reportId: string): string | null {
 
 /** Months after a window's end whose folders can still hold its reports. */
 export const VA_SCHEDULE_A_TAIL_MONTHS = 3;
-/** The regular election years of each chamber: the anchor plus a multiple of the interval. */
+/**
+ * The regular election years of each chamber and of the statewide offices (governor, lieutenant
+ * governor, attorney general): the anchor plus a multiple of the interval.
+ */
 export const VA_ELECTIONS = {
   house: { anchor: 2025, every: 2 },
   senate: { anchor: 2023, every: 4 },
+  statewide: { anchor: 2025, every: 4 },
 } as const;
+/** The statewide offices' term, in years. */
+export const VA_STATEWIDE_TERM_YEARS = 4;
+
+/**
+ * The free-text `OfficeSought` spellings of the three statewide offices, as normalised by
+ * `vaOfficeKey`, and the office type each names (STATE_SCOPE_STATEWIDE_TYPES).
+ */
+export const VA_STATEWIDE_SPELLINGS: Readonly<Record<string, string>> = {
+  GOVERNOR: 'governor',
+  GOV: 'governor',
+  'LIEUTENANT GOVERNOR': 'statewide-executive-other',
+  'LIEUTENANT GOV': 'statewide-executive-other',
+  'LIEUT GOVERNOR': 'statewide-executive-other',
+  'LT GOVERNOR': 'statewide-executive-other',
+  'LT GOV': 'statewide-executive-other',
+  'ATTORNEY GENERAL': 'attorney-general',
+  'ATTY GENERAL': 'attorney-general',
+  'ATTY GEN': 'attorney-general',
+};
 export const VA_CANDIDATE_COMMITTEE = 'Candidate Campaign Committee';
 /** The only columns of `Report.csv` this adapter reads. */
 export const VA_REPORT_COLUMNS = [
@@ -327,13 +352,35 @@ function monthOf(date: string): string {
   return `${date.slice(0, 4)}_${date.slice(5, 7)}`;
 }
 
-export type VaOfficeClass = 'house' | 'senate' | 'other' | 'blank';
+/**
+ * A free-text office label as the spellings table reads it: upper case, every run of characters
+ * other than letters and digits one space, and a trailing `OF VIRGINIA`, `VIRGINIA` or `OF THE
+ * COMMONWEALTH` dropped.
+ */
+export function vaOfficeKey(text: string | null): string {
+  return (text ?? '')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/gu, ' ')
+    .trim()
+    .replace(/\s+(OF\s+)?(VIRGINIA|VA|THE\s+COMMONWEALTH)$/u, '');
+}
+
+/** The statewide office type a free-text office label names; null for any other office. */
+export function vaStatewideOfficeOf(text: string | null): string | null {
+  const key = vaOfficeKey(text);
+  return Object.hasOwn(VA_STATEWIDE_SPELLINGS, key) ? (VA_STATEWIDE_SPELLINGS[key] ?? null) : null;
+}
+
+export type VaOfficeClass = 'house' | 'senate' | 'statewide' | 'other' | 'blank';
 
 /** The office class of a free-text office label; the source's flags are never read. */
 export function classifyVaOffice(text: string | null): VaOfficeClass {
   const trimmed = (text ?? '').trim();
   if (trimmed === '') {
     return 'blank';
+  }
+  if (vaStatewideOfficeOf(trimmed) !== null) {
+    return 'statewide';
   }
   if (/house|delegate|^\s*hd\s*$/iu.test(trimmed)) {
     return 'house';
@@ -474,17 +521,17 @@ export function keepLatestAmendments(reports: readonly VaReport[]): {
 }
 
 /**
- * A filer's election year: the greatest regular election year of the chamber, at most this year and
- * no earlier than STATE_MONEY_FIRST_YEAR (D-1024), whose window holds one of the end dates; null
- * when none does.
+ * A filer's election year: the greatest regular election year of the chamber or the statewide
+ * offices, at most this year and no earlier than STATE_MONEY_FIRST_YEAR (D-1024), whose window
+ * holds one of the end dates; null when none does.
  */
 export function vaElectionYear(
-  chamber: 'house' | 'senate',
+  group: 'house' | 'senate' | 'statewide',
   endDates: readonly string[],
   today: string,
 ): number | null {
-  const election = VA_ELECTIONS[chamber];
-  const term = TERM_YEARS[chamber];
+  const election = VA_ELECTIONS[group];
+  const term = group === 'statewide' ? VA_STATEWIDE_TERM_YEARS : TERM_YEARS[group];
   const year = Number(today.slice(0, 4));
   const floor = STATE_MONEY_FIRST_YEAR;
   const offset = (((year - election.anchor) % election.every) + election.every) % election.every;
@@ -498,7 +545,7 @@ export function vaElectionYear(
   return null;
 }
 
-const CLASS_ORDER: readonly VaOfficeClass[] = ['house', 'senate', 'other', 'blank'];
+const CLASS_ORDER: readonly VaOfficeClass[] = ['house', 'senate', 'statewide', 'other', 'blank'];
 
 /** The latest report by end date, then report id. */
 function latestOf(reports: readonly VaReport[]): VaReport | undefined {
@@ -516,9 +563,10 @@ function latestOf(reports: readonly VaReport[]): VaReport | undefined {
 }
 
 /**
- * The filers of the kept reports: one per committee whose majority office class is house or senate
- * (ties: house, senate, other, blank). Its office text is the most frequent label of that class,
- * its district the latest non-blank label's number, its name the latest report's. Sorted by filer id.
+ * The filers of the kept reports: one per committee whose majority office class is house, senate or
+ * statewide (ties: house, senate, statewide, other, blank). Its office text is the most frequent
+ * label of that class, its district the latest non-blank label's number (none for a statewide
+ * office), its name the latest report's. Sorted by filer id.
  */
 export function vaFilers(
   kept: readonly VaReport[],
@@ -560,7 +608,10 @@ export function vaFilers(
     const officeText =
       [...labels.entries()].sort((a, b) => b[1] - a[1] || byteOrder(a[0], b[0]))[0]?.[0] ?? null;
     const latest = latestOf(reports);
-    const districted = latestOf(reports.filter((report) => report.district !== null));
+    const districted =
+      majority === 'statewide'
+        ? undefined
+        : latestOf(reports.filter((report) => report.district !== null));
     filers.push({
       filerId: committeeCode,
       officeText,
@@ -583,12 +634,14 @@ export function vaFilers(
 export const vaElectProfile: StateAdapterProfile = {
   // IsIndividual is True or False only. Virginia files no party or caucus category.
   classes: { True: 'individual', False: 'organisation' },
-  tiers: ['chamber_district_family', 'chamber_full_name'],
+  tiers: ['chamber_district_family', 'chamber_full_name', 'office_full_name'],
   chamberOf(officeText) {
     const officeClass = classifyVaOffice(officeText);
     return officeClass === 'house' || officeClass === 'senate' ? officeClass : null;
   },
+  statewideOfficeOf: (officeText) => vaStatewideOfficeOf(officeText),
   termYears: TERM_YEARS,
+  statewideTermYears: VA_STATEWIDE_TERM_YEARS,
   duplicateRule: 'superseded_original',
   reportUrl: (reportId) => vaReportUrl(reportId),
   nameFormat: 'first_last',

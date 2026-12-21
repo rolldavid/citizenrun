@@ -73,7 +73,8 @@ export function vtMember(
     holder.full !== name ||
     !/^[A-Za-z][A-Za-z .'-]+$/.test(town) ||
     (book.role === 'Selectboard' ? county !== null : !county || !/^[A-Za-z ]+$/.test(county)) ||
-    /,|\b(?:deputy|acting|vacant|vacancy|unknown|interim|appointment|elect|unfilled|appointed|pending|selectboard|clerk|treasurer|assistant|resigned|office|deceased|former|board|town|contact|open|none|tbd)\b/i.test(
+    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
+    /\b(?:deputy|acting|vacant|vacancy|unknown|interim|appointment|elect|unfilled|appointed|pending|selectboard|clerk|treasurer|assistant|resigned|office|deceased|former|board|town|contact|open|none|tbd)\b/i.test(
       name,
     )
   )
@@ -152,7 +153,7 @@ export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
       // a numbered office, a term or a service start from the optional note.
       const supported =
         !position ||
-        /^(?:Selectboard|Select Board|Selectman|Selectperson|Select Person|Member|Chair|Chairman|Vice[ -]Chair(?:man)?|Selectboard (?:Chair(?:person)?|Vice[ -]Chair|Member)|Select Board (?:Chair|Member)|Vice Chair Selectboard|Vice Chair of Selectboard)$/i.test(
+        /^(?:Select ?board|Select(?:man|woman|person| Man| Woman| Person)|Member|Chair(?:man|woman|person)?|Vice[ -]Chair(?:man|woman|person)?|Select ?board (?:Chair(?:man|woman|person)?|Vice[ -]Chair(?:man|woman|person)?|Member)|Vice[ -]Chair(?:man|woman|person)? (?:of )?Select ?board)$/i.test(
           position,
         );
       group.push(

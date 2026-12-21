@@ -1,0 +1,12 @@
+{
+  "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/2024.zip",
+  "fetchedAt": "2026-12-21T08:19:21.624Z",
+  "sha256": "87850bb1a907bb36354dba19eb01da94ff24b5ee110499d66f07b0b9e0080367",
+  "contentType": "text/csv",
+  "originalSha256": "639d684b733dac951b5bf8d584c3aa836a7eb8e6ade08c07e7e40802c18afaa1",
+  "transformations": [
+    "cut to the 7 reports of statewide filer 20200025 in 2024",
+    "redacted: replaced by fixture values: CITY, COUNTY, STATE, ZIPCODE",
+    "filer names, offices, districts, codes, dates and totals are as filed"
+  ]
+}

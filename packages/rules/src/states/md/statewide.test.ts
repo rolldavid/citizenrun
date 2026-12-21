@@ -249,6 +249,8 @@ describe('MD statewide part', () => {
     expect(fee(office(DELEGATE))?.value).toEqual({ kind: 'fixed', cents: 5_000 });
     const [, writeIn] = rules.filingTracks({ office: GOVERNOR_REF, contest: GENERAL_2026 });
     expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.whereToFile?.value).toBe('State Board of Elections');
+    expect(writeIn?.whereToFile?.citation.citation).toBe('Md. Code, Election Law § 5-302(b)');
   });
 
   it('pension trustees have no contest', () => {

@@ -32,6 +32,9 @@ export type NoticeLink = z.infer<typeof NoticeLink>;
 export function noticeName(s: string) {
   return words(s.normalize('NFKC'))
     .toLowerCase()
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/\bft\.?\s+/gu, 'fort ')
     .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
     .replace(/ & /gu, ' and ')
     .replace(/ metro\.? dist(?:rict|\.)?(?=(?: \d+)?$)/u, ' metropolitan district')
@@ -124,16 +127,17 @@ export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 // Some districts append an explicit board title in the Name field. Keep
 // the whole field in the stored notice and quotation, and parse only the
 // person's name for the holder. Never reverse or split comma names.
-const boardTitle = /^(?:(?:Vice )?President|Secretary|Treasurer|Chair|Director)$/iu;
+const boardTitle =
+  /^(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Secretary(?:[/-]Treasurer)?|Treasurer|Director)$/iu;
 export function personOf(raw: string) {
   const ending = /(?:, ([A-Za-z /-]+)| \(([A-Za-z /-]+)\))$/u.exec(raw);
   const name =
     ending && boardTitle.test(ending[1] ?? ending[2] ?? '') ? raw.slice(0, ending.index) : raw;
   const comma = name.includes(',');
   if (
-    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV)$/u.test(name)) ||
+    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
     ((name !== raw || comma) &&
-      (!/^[\p{L} .’',-]+$/u.test(name) ||
+      (!/^[\p{L} .’'"“”,-]+$/u.test(name) ||
         /\b(?:deceased|acting|retired|temporary|assistant|elect|former|deputy|vice|also|and|or|appointed|alternate|representative)\b/iu.test(
           name,
         ))) ||

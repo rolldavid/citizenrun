@@ -233,6 +233,16 @@ describe('Maryland municipal family', () => {
     );
     expect(independent?.signatures?.value).toEqual({ kind: 'fixed', count: 10_000 });
     expect(independent?.signatures?.citation.quote).toContain('the lesser of 10,000');
+    expect(independent?.fee?.value).toEqual({ kind: 'fixed', cents: 5_000 });
+    expect(independent?.whereToFile?.value).toBe('the Baltimore City Board of Elections');
+    const [writeIn] = rules
+      .filingTracks({
+        office: COUNCIL,
+        contest: { date: '2024-11-05', kind: 'general', party: null },
+      })
+      .filter((t) => t.track === 'write_in');
+    expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.whereToFile?.value).toBe('the Baltimore City Board of Elections');
   });
 
   it('filing fees follow the office', () => {
@@ -240,6 +250,9 @@ describe('Maryland municipal family', () => {
     const fee = (target: OfficeRef) =>
       rules.filingTracks({ office: target, contest: primary })[0]?.fee?.value ?? null;
     expect(fee(MAYOR)).toEqual({ kind: 'fixed', cents: 15_000 });
+    expect(rules.filingTracks({ office: MAYOR, contest: primary })[0]?.whereToFile?.value).toBe(
+      'the Baltimore City Board of Elections',
+    );
     expect(fee(COMPTROLLER)).toEqual({ kind: 'fixed', cents: 15_000 });
     expect(fee(PRESIDENT)).toEqual({ kind: 'fixed', cents: 15_000 });
     expect(fee(COUNCIL)).toEqual({ kind: 'fixed', cents: 5_000 });

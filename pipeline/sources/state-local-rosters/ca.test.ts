@@ -48,6 +48,18 @@ describe('findRosterFiles', () => {
   it('returns null for a page that links no sections', () => {
     expect(findRosterFiles('<p>The roster has moved.</p>')).toBeNull();
   });
+
+  it('finds year-prefixed, cal-roster, and uppercase PDF section links', () => {
+    const html = [
+      '<a href="https://admin.cdn.sos.ca.gov/cal-roster/2027/2027-counties.PDF">Counties</a>',
+      '<a href="https://admin.cdn.sos.ca.gov/cal-roster/2027/2027-cities-towns.pdf">Cities</a>',
+    ].join('');
+    expect(findRosterFiles(html)).toEqual({
+      year: 2027,
+      counties: 'https://admin.cdn.sos.ca.gov/cal-roster/2027/2027-counties.PDF',
+      cities: 'https://admin.cdn.sos.ca.gov/cal-roster/2027/2027-cities-towns.pdf',
+    });
+  });
 });
 
 describe('parseCountiesText', () => {
@@ -137,6 +149,27 @@ describe('parseCountiesText', () => {
       unread: [],
     });
   });
+
+  it('handles V suffixes, J.D./CPA credentials, em-dashes, and Honorable prefixes', () => {
+    const sample = [
+      'Fixture',
+      'Address: 100 Main St',
+      'Board of Supervisors',
+      'District 1 — Honorable Avery Sample, V',
+      'District 2: Casey Example, J.D., CPA',
+      'Superior Court Judges',
+      'Judge Morgan Fixture, V, Jordan Sample, PhD',
+    ].join('\n');
+    const { rows } = parseCountiesText(sample, SOURCE);
+    expect(holders(rows, 'Fixture', 'Board of Supervisors')).toEqual([
+      ['District 1', 'Avery Sample V', null],
+      ['District 2', 'Casey Example', null],
+    ]);
+    expect(holders(rows, 'Fixture', 'Superior Court Judges')).toEqual([
+      [null, 'Morgan Fixture V', null],
+      [null, 'Jordan Sample', null],
+    ]);
+  });
 });
 
 describe('splitCouncil', () => {
@@ -171,6 +204,15 @@ describe('splitCouncil', () => {
     ).toEqual([
       ['Faye Maloney', 'District 1', null],
       ["Pa'tanisha Pierson", 'District 2', 'Vice Mayor'],
+    ]);
+    expect(
+      splitCouncil([
+        'District 1 - Vice Mayor Avery Sample',
+        'District 2 - Mayor Pro Tem Casey Test',
+      ]).map((m) => [m.name, m.seat, m.role]),
+    ).toEqual([
+      ['Avery Sample', 'District 1', 'Vice Mayor'],
+      ['Casey Test', 'District 2', 'Mayor Pro Tem'],
     ]);
   });
 });
@@ -318,5 +360,63 @@ describe('readCaliforniaRoster', () => {
         ctx({ [CA_ROSTER_PAGE]: { body: '<p>Moved.</p>', contentType: 'text/html' } }),
       ),
     ).toEqual({ kind: 'not_found', directory: 'ca-roster', url: CA_ROSTER_PAGE });
+  });
+
+  it('never reports silent ok when section PDFs fail, are both refused, or parse zero rows', async () => {
+    const page = await readSavedSample(join(DIR, 'california-roster.html'));
+    const counties = await savedText('counties.txt');
+    const bucket = createMemoryBucket();
+    const ctx = (answer: Parameters<typeof fakeFetcher>[1]) =>
+      fixtureContext({ bucket, fetcher: fakeFetcher(bucket, answer), now: NOW });
+
+    // Both PDFs refused -> refused (not ok_partly_refused with 0 rows).
+    expect(
+      await readCaliforniaRoster(
+        ctx({
+          [CA_ROSTER_PAGE]: { body: page.bytes, contentType: 'text/html' },
+          [COUNTIES_URL]: { kind: 'challenge', status: 403 },
+          [CITIES_URL]: { kind: 'challenge', status: 403 },
+        }),
+      ),
+    ).toEqual({ kind: 'refused', directory: 'ca-roster', url: COUNTIES_URL, status: null });
+
+    // Transient fetch failure on either PDF -> fetch_error (retains prior rows and retries).
+    expect(
+      await readCaliforniaRoster(
+        ctx({
+          [CA_ROSTER_PAGE]: { body: page.bytes, contentType: 'text/html' },
+          [COUNTIES_URL]: { body: 'counties-pdf', contentType: 'application/pdf' },
+          [CITIES_URL]: { kind: 'error', status: 503, reason: 'http_status' },
+        }),
+        { pdfText: () => Promise.resolve(counties) },
+      ),
+    ).toEqual({ kind: 'fetch_error', directory: 'ca-roster', url: CITIES_URL });
+
+    // Unreadable or layout-changed PDFs yielding zero rows -> format (not silent empty ok).
+    expect(
+      await readCaliforniaRoster(
+        ctx({
+          [CA_ROSTER_PAGE]: { body: page.bytes, contentType: 'text/html' },
+          [COUNTIES_URL]: { body: 'bad-pdf', contentType: 'application/pdf' },
+          [CITIES_URL]: { body: 'bad-pdf', contentType: 'application/pdf' },
+        }),
+        { pdfText: () => Promise.reject(new Error('unreadable')) },
+      ),
+    ).toEqual({ kind: 'format', directory: 'ca-roster', url: COUNTIES_URL });
+
+    // One PDF refused while the other succeeds still returns ok with refused recorded.
+    const partial = await readCaliforniaRoster(
+      ctx({
+        [CA_ROSTER_PAGE]: { body: page.bytes, contentType: 'text/html' },
+        [COUNTIES_URL]: { body: 'counties-pdf', contentType: 'application/pdf' },
+        [CITIES_URL]: { kind: 'challenge', status: 403 },
+      }),
+      { pdfText: () => Promise.resolve(counties) },
+    );
+    expect(partial.kind).toBe('ok');
+    if (partial.kind === 'ok') {
+      expect(partial.refused).toEqual([CITIES_URL]);
+      expect(partial.rows.length).toBeGreaterThan(0);
+    }
   });
 });

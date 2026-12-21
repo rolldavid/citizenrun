@@ -2,6 +2,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   countsOf,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   type DirectoryRead,
@@ -14,7 +15,7 @@ const reject =
 
 export function mayorName(name: string) {
   const holder = holderName(name);
-  return holder && holder.full === name && !name.includes(',') && !reject.test(name)
+  return holder && holder.full === name && !hasUnsafeComma(name, holder) && !reject.test(name)
     ? holder
     : null;
 }

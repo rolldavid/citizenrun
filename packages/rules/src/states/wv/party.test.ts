@@ -228,6 +228,11 @@ describe('West Virginia party part', () => {
     // • Judicial races • Board of Education Member • Executive committee"; § 3-6-4a(c)(1): "the
     // close of business on the forty-ninth day before the election", so no hour.
     const contest: ContestRef = { date: '2026-05-12', kind: 'primary', party: 'republican' };
+    const primary = onlyTrack(stateMember, contest, 'party_primary');
+    expect(primary?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+      ['petition_in_lieu_of_fee', { kind: 'fixed', count: 80 }],
+    ]);
+    expect(primary?.alternatives[0]?.signatures.citation.citation).toBe('W. Va. Code § 3-5-8a');
     const writeIn = onlyTrack(stateMember, contest, 'write_in');
     expect(writeIn?.closesOn.value).toBe('2026-03-24');
     expect(writeIn?.closesTime).toBeNull();

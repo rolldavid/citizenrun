@@ -8,6 +8,7 @@
 // so the template gives no stagger and stage 4 counts the years unknown (D-923).
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
+import { localNominationFee } from './local-fee.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
   Citation,
@@ -114,15 +115,16 @@ export function declarationDue(electionDate: IsoDate): Computed<IsoDate> {
 
 /** The judge's declaration of candidacy: the incumbent's track, filed with the state commissioner. */
 function retentionTrack(contest: ContestRef): TrackOut {
+  const closesOn = declarationDue(contest.date);
   return {
     track: 'incumbent',
     opensOn: null,
-    closesOn: declarationDue(contest.date),
+    closesOn,
     // 46.20 states no hour.
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
+    fee: localNominationFee(closesOn.value),
     signatures: null,
     alternatives: [],
     whereToFile: { value: 'the state commissioner of elections', citation: DECLARATION },

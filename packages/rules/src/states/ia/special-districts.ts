@@ -9,6 +9,7 @@
 import { addDays, daysBefore, novemberElectionDay, selectVersion } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { localNominationFee } from './local-fee.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -189,7 +190,7 @@ function tracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
       petitionOpens: null,
       // Each cited section in the 2027 Code dates receipt of the petition.
       petitionDue: deadline.value >= '2027-01-01' ? deadline : null,
-      fee: null,
+      fee: localNominationFee(deadline.value),
       signatures: rule.signatures,
       alternatives: [],
       whereToFile: rule.whereToFile,

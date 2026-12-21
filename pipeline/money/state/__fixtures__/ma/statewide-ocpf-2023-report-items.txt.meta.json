@@ -1,0 +1,14 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2023-reports.zip",
+  "fetchedAt": "2026-12-21T08:25:11.801Z",
+  "sha256": "626628e49e996f5ccb061d0a4e54145b8100483b436d83a4e6f726394a7989e6",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "f165bade7083cf56c09ce9da6be6216eb9c2580aba24143c3a460a987bbbc1e3",
+  "transformations": [
+    "cut to 8 items of statewide filer 15710 (2023-01-01 to 2024-12-31)",
+    "redacted: replaced by fixture values: City, Employer, First_Name, Name, Occupation, State, Zip",
+    "redacted: emptied: Street_Address",
+    "line ends written as LF",
+    "Item_ID replaced by FIXTURE-<year>-<n>; organisation names, record types, dates and amounts are as filed"
+  ]
+}

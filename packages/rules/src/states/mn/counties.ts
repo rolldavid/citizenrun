@@ -22,6 +22,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -110,6 +111,12 @@ const WITHDRAWAL = cite(
   'Minn. Stat. 204B.12, subd. 1',
   `${REVISOR}/cite/204B.12`,
   "A candidate may withdraw from the primary ballot by filing an affidavit of withdrawal with the same official who received the affidavit of candidacy. The affidavit shall request that official to withdraw the candidate's name from the ballot and shall be filed no later than two days after the last day for filing for the office.",
+  IN_FORCE,
+);
+const BY_PRIMARY = cite(
+  'Minn. Stat. 204B.03',
+  `${REVISOR}/cite/204B.03`,
+  'Candidates of a major political party for any partisan office except presidential elector and all candidates for nonpartisan office shall apply for a place on the primary ballot by filing an affidavit of candidacy as provided in section 204B.06,',
   IN_FORCE,
 );
 
@@ -252,7 +259,7 @@ function affidavitTrack(primary: IsoDate): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 5000 }, FEE),
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, BY_PRIMARY),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',

@@ -410,6 +410,7 @@ function judicialDeclaration(
   return track('nonpartisan', {
     ...windowTrack(window, primary, holidays),
     fee: fee?.fee ?? null,
+    signatures: computed({ kind: 'none' }, PETITION_STATEWIDE),
     alternatives: signatures === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures }],
     whereToFile: computed(SECRETARY_OF_STATE, WITH_SECRETARY),
   });
@@ -422,6 +423,7 @@ function magistrateDeclaration(general: IsoDate, holidays: StateHolidays): Track
   return track('incumbent', {
     ...windowTrack(window, general, holidays),
     fee: computed({ kind: 'fixed', cents: 4_000 }, declaration),
+    signatures: computed({ kind: 'none' }, declaration),
     whereToFile: computed(COUNTY_CLERK, declaration),
   });
 }

@@ -252,6 +252,18 @@ const CERTIFICATION = cite(
   'Within 20 days after an election, the Secretary of State shall tabulate the election returns and submit a certified copy of the tabulation to the Governor.',
   SEPTEMBER_2019_TEXT,
 );
+const PRIMARY_WITHDRAWAL = cite(
+  '21-A M.R.S. §371(4)',
+  statute('21-A', '371'),
+  'The Secretary of State shall remove the name of a candidate for nomination from the primary election ballot but is not required to declare a vacancy if, 70 days or more before the primary election, the candidate dies, becomes disqualified or withdraws and another candidate from the same political party will appear on the ballot for that office.',
+  FIRST_SERVED_DATE,
+);
+const GENERAL_WITHDRAWAL = cite(
+  '21-A M.R.S. §374-A(3)(A)',
+  statute('21-A', '374-A'),
+  'A. The name of a candidate for an office on the general election ballot who withdraws for any reason 70 days or more before the general election must be removed from the ballot.',
+  FIRST_SERVED_DATE,
+);
 
 const FIVE_PM = '17:00';
 const SECRETARY_OF_STATE = 'the Secretary of State';
@@ -275,6 +287,7 @@ type TrackFields = Pick<
   | 'petitionDue'
   | 'signatures'
   | 'whereToFile'
+  | 'withdrawalDeadline'
 >;
 
 function track(fields: TrackFields): TrackOut {
@@ -284,7 +297,6 @@ function track(fields: TrackFields): TrackOut {
     // No section read sets a filing fee for a county candidate.
     fee: null,
     alternatives: [],
-    withdrawalDeadline: null,
   };
 }
 
@@ -293,7 +305,8 @@ function range(min: number, max: number, citation: Citation): Computed<Signature
 }
 
 /** The primary petition, filed with the Secretary of State by 5 p.m. on March 15 (21-A M.R.S. §335). */
-function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
+function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+  const year = yearOf(contest.date);
   const due = dueDate(`${String(year)}-03-15`, PRIMARY_PETITION_DUE, holidays);
   return track({
     track: 'party_primary',
@@ -303,6 +316,7 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
     petitionDue: due,
     signatures: range(150, 200, PRIMARY_SIGNATURES),
     whereToFile: computed(SECRETARY_OF_STATE, PRIMARY_PETITION_DUE),
+    withdrawalDeadline: dueDate(daysBefore(contest.date, 70), PRIMARY_WITHDRAWAL, holidays),
   });
 }
 
@@ -313,9 +327,10 @@ function partyPrimaryTrack(year: number, holidays: StateHolidays): TrackOut {
  */
 function nominationTrack(
   kind: 'independent' | 'nonpartisan',
-  year: number,
+  contest: ContestRef,
   holidays: StateHolidays,
 ): TrackOut {
+  const year = yearOf(contest.date);
   const due = dueDate(`${String(year)}-06-01`, NOMINATION_PETITION_DUE, holidays);
   return track({
     track: kind,
@@ -325,6 +340,7 @@ function nominationTrack(
     petitionDue: due,
     signatures: kind === 'independent' ? range(300, 400, NOMINATION_SIGNATURES) : null,
     whereToFile: computed(SECRETARY_OF_STATE, NOMINATION_PETITION_DUE),
+    withdrawalDeadline: dueDate(daysBefore(contest.date, 70), GENERAL_WITHDRAWAL, holidays),
   });
 }
 
@@ -337,8 +353,9 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
     closesTime: computed(FIVE_PM, citation),
     petitionOpens: null,
     petitionDue: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed(SECRETARY_OF_STATE, citation),
+    withdrawalDeadline: null,
   });
 }
 
@@ -353,18 +370,17 @@ function filingTracks(
   if (contest.date < FIRST_SERVED_DATE) {
     return [];
   }
-  const year = yearOf(contest.date);
   if (isNonPartisan(office)) {
     // Somerset County's offices appear on the November ballot only.
     return contest.kind === 'general'
-      ? [nominationTrack('nonpartisan', year, holidays), writeInTrack(contest, holidays)]
+      ? [nominationTrack('nonpartisan', contest, holidays), writeInTrack(contest, holidays)]
       : [];
   }
   if (contest.kind === 'primary') {
-    return [partyPrimaryTrack(year, holidays), writeInTrack(contest, holidays)];
+    return [partyPrimaryTrack(contest, holidays), writeInTrack(contest, holidays)];
   }
   if (contest.kind === 'general') {
-    return [nominationTrack('independent', year, holidays), writeInTrack(contest, holidays)];
+    return [nominationTrack('independent', contest, holidays), writeInTrack(contest, holidays)];
   }
   // The judges have no runoff and no special contest of their own.
   return [];

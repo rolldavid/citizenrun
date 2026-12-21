@@ -296,6 +296,12 @@ const WITHDRAWAL = cite(
   "Any person who has filed a declaration of candidacy for nomination and who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the primary election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
   '2018-11-07',
 );
+const WITHDRAWAL_GENERAL = cite(
+  'RSMo 115.359.1',
+  `${REVISOR}115.359`,
+  "Any person nominated for an office who wishes to withdraw as a candidate shall, not later than the eleventh Tuesday prior to the general election, file a written, sworn statement of withdrawal in the office of the official who accepted such candidate's declaration of candidacy.",
+  '2018-11-07',
+);
 
 const FIVE_PM = '17:00';
 
@@ -402,6 +408,8 @@ function independent(office: OfficeRef, contest: ContestRef): TrackOut {
       statewide ? STATEWIDE_SIGNATURES : DISTRICT_SIGNATURES,
     ),
     whereToFile: computed(SECRETARY, INDEPENDENT_WITH_SECRETARY),
+    // The eleventh Tuesday before the general election, a Tuesday: 77 days.
+    withdrawalDeadline: computed(daysBefore(novemberElectionDay(year), 77), WITHDRAWAL_GENERAL),
   };
 }
 

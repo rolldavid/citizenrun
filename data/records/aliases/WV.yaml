@@ -1,0 +1,17 @@
+# DATA-records-aliases
+- source_name: CHAPMAN
+  person: openstates:ocd-person/599fd572-0475-4215-8d43-1474237f5a78
+- source_name: Coop-Gonzalez
+  person: openstates:ocd-person/0714e7e4-9da4-46bf-a8f5-e48be1af2242
+- source_name: HAMILTON
+  person: openstates:ocd-person/8bd21671-34c1-4ba3-aced-0dcaa110029c
+- source_name: JEFFRIES
+  person: openstates:ocd-person/de2f5e4b-192a-463d-91b0-73f212e8f953
+- source_name: MARTIN
+  person: openstates:ocd-person/69547a9d-4e96-4ea8-94eb-528e40d5d004
+- source_name: PHILLIPS
+  person: openstates:ocd-person/c1187148-471e-4bdc-acf5-16fa0d5d998e
+- source_name: SMITH
+  person: openstates:ocd-person/28321ca7-5b8c-4b1a-9a85-2ae30e52045b
+- source_name: Speaker Hanshaw
+  person: openstates:ocd-person/a5fb80fa-41db-4bb7-8d0c-9f643b029b86

@@ -1136,3 +1136,93 @@ describe('Illinois judicial retention through the composed module', () => {
     });
   });
 });
+
+describe('Illinois statutory petition windows and primary signature ranges', () => {
+  it('applies 10 ILCS 5/7-10 signature ranges and 90-day circulation to statewide and legislative primaries', async () => {
+    await eachZone(() => {
+      const primary2028: ContestRef = { date: '2028-03-21', kind: 'primary', party: 'democratic' };
+      const cases: readonly [string, { kind: 'range'; min: number; max: number }, string][] = [
+        ['governor', { kind: 'range', min: 5000, max: 10000 }, '10 ILCS 5/7-10(a)'],
+        ['us-senate', { kind: 'range', min: 5000, max: 10000 }, '10 ILCS 5/7-10(a)'],
+        ['attorney-general', { kind: 'range', min: 5000, max: 10000 }, '10 ILCS 5/7-10(a)'],
+        ['state-senate', { kind: 'range', min: 1000, max: 3000 }, '10 ILCS 5/7-10(c)'],
+        ['state-house', { kind: 'range', min: 500, max: 1500 }, '10 ILCS 5/7-10(c)'],
+      ];
+      for (const [officeTypeId, expectedSig, expectedCitation] of cases) {
+        const ref = office({
+          templateKey: officeTypeId,
+          officeTypeId,
+          jurisdictionKind: 'state',
+          schedule: officeTypeId === 'state-senate' ? 'il_senate' : 'il_general',
+          trackSet: 'il_established_party',
+        });
+        const primary = trackOf(
+          ilRules.filingTracks({ office: ref, contest: primary2028 }),
+          'party_primary',
+        );
+        expect(primary.signatures?.value).toEqual(expectedSig);
+        expect(primary.signatures?.citation.citation).toBe(expectedCitation);
+        expect(primary.petitionDue?.value).toBe('2027-11-08');
+        expect(primary.petitionOpens?.value).toBe('2027-08-10');
+        expect(primary.petitionOpens?.citation.citation).toBe('10 ILCS 5/7-10');
+      }
+      // 2022 general primary used P.A. 102-15 one-time windows; keep post-2022 rules off 2022.
+      const primary2022 = trackOf(
+        ilRules.filingTracks({
+          office: office({
+            templateKey: 'state-house',
+            officeTypeId: 'state-house',
+            jurisdictionKind: 'state',
+            schedule: 'il_general',
+            trackSet: 'il_established_party',
+          }),
+          contest: { date: '2022-06-28', kind: 'primary', party: 'democratic' },
+        }),
+        'party_primary',
+      );
+      expect(primary2022.signatures).toBeNull();
+      expect(primary2022.petitionOpens).toBeNull();
+    });
+  });
+
+  it('applies 10 ILCS 5/10-4 90-day petition circulation to independent and consolidated local filings', async () => {
+    await eachZone(() => {
+      const indep = trackOf(
+        ilRules.filingTracks({
+          office: office({
+            templateKey: 'state-house',
+            officeTypeId: 'state-house',
+            jurisdictionKind: 'state',
+            schedule: 'il_general',
+            trackSet: 'il_established_party',
+          }),
+          contest: { date: '2028-11-07', kind: 'general', party: null },
+        }),
+        'independent',
+      );
+      expect(indep.petitionDue?.value).toBe(indep.closesOn.value);
+      expect(indep.petitionOpens?.value).toBe('2028-03-01');
+      expect(indep.petitionOpens?.citation).toMatchObject({
+        citation: '10 ILCS 5/10-4',
+        sourceUrl: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-4.htm',
+      });
+
+      const school = trackOf(
+        ilRules.filingTracks({
+          office: office({
+            templateKey: 'school-board-member',
+            officeTypeId: 'school-board',
+            jurisdictionKind: 'school_district',
+            schedule: 'il_consolidated',
+            trackSet: 'il_consolidated_nonpartisan',
+          }),
+          contest: { date: '2027-04-06', kind: 'general', party: null },
+        }),
+        'nonpartisan',
+      );
+      expect(school.petitionDue?.value).toBe(school.closesOn.value);
+      expect(school.petitionOpens?.value).toBe('2026-08-25');
+      expect(school.petitionOpens?.citation.citation).toBe('10 ILCS 5/10-4');
+    });
+  });
+});

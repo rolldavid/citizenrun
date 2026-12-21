@@ -174,6 +174,7 @@ describe('MS statewide part', () => {
       );
       // "no such assessments may be paid before January 1 of the year".
       expect(track?.opensOn?.value).toBe('2023-01-01');
+      expect(track?.signatures?.value).toEqual({ kind: 'none' });
       const [independent] = rules.filingTracks({
         office: governor,
         contest: contest('2023-11-07', 'general', null),

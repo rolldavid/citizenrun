@@ -258,6 +258,7 @@ describe('Mississippi courts part', () => {
       'the State Board of Election Commissioners',
     ]);
     expect(track?.closesOn.citation.citation).toBe('2026 Laws, H.B. 1, § 2');
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
     // The other places of the district, and Place Three from 2030, file by February 1.
     const [other] = rules.filingTracks({
       office: chancellor('chancellor-district-3'),

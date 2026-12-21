@@ -1,0 +1,26 @@
+{
+  "years": [
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "statewideSeatReports": {
+    "Attorney General": 937,
+    "Auditor": 416,
+    "Governor": 3508,
+    "Governor's Council": 2582,
+    "Lieutenant Governor": 1244,
+    "Secretary of State": 499,
+    "Treasurer of the Commonwealth": 433
+  },
+  "statewideFilers": {
+    "Attorney General": 6,
+    "Auditor": 8,
+    "Governor": 23,
+    "Governor's Council": 43,
+    "Lieutenant Governor": 15,
+    "Secretary of State": 6,
+    "Treasurer of the Commonwealth": 4
+  }
+}

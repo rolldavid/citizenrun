@@ -306,6 +306,50 @@ describe('co contest map', () => {
     );
   });
 
+  it('places archived Senate classes, alternate US House titles, and county row offices', () => {
+    const archived: ParseContext = {
+      ...PARSE,
+      jurisdictions: [
+        ...PARSE.jurisdictions,
+        { key: 'census:08001', name: 'Adams County', kind: 'county', parentKey: 'state:CO' },
+      ],
+      offices: [
+        ...PARSE.offices,
+        {
+          slug: 'co-adams-county-sheriff',
+          title: 'Adams County Sheriff',
+          jurisdictionKey: 'census:08001',
+          districtKey: 'tiger:county:08001',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'co-adams-county-clerk',
+          title: 'Adams County Clerk and Recorder',
+          jurisdictionKey: 'census:08001',
+          districtKey: 'tiger:county:08001',
+          officeTypeId: 'county-clerk',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+    expect(resolveOffice(row('United States Senator', '2022-11-08'), archived)).toBe(
+      'co-colorado-u-s-senator-class-3',
+    );
+    expect(resolveOffice(row('United States Representative - District 5'), archived)).toBe(
+      'co-colorado-u-s-representative-congressional-district-5',
+    );
+    expect(resolveOffice({ ...row('County Sheriff'), jurisdiction_text: 'Adams' }, archived)).toBe(
+      'co-adams-county-sheriff',
+    );
+    expect(resolveOffice(row('Adams County Clerk and Recorder'), archived)).toBe(
+      'co-adams-county-clerk',
+    );
+  });
+
   it('a contest no rule rewrites gets null', () => {
     expect(resolveOffice(row('Amendment D (CONSTITUTIONAL)'), PARSE)).toBeNull();
     expect(resolveOffice(row('Town of Erie Council Member - District 2'), PARSE)).toBeNull();

@@ -187,6 +187,10 @@ const DECLARATION = statute(
   'NRS 293.177(1)(b)',
   'For all other candidates, the first Monday in March of the year in which the election is to be held and not later than 5 p.m. on the second Friday after the first Monday in March.',
 );
+const NO_PETITION = statute(
+  'NRS 293.177(1)',
+  'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193',
+);
 const INDEPENDENT_DECLARATION = statute(
   'NRS 293.200(11)',
   'An independent candidate for partisan office must file a declaration of candidacy with the appropriate filing officer and pay the filing fee required by NRS 293.193 not earlier than the first Monday in March of the year in which the election is held and not later than 5 p.m. on the second Friday after the first Monday in March.',
@@ -376,7 +380,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(rules),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, NO_PETITION),
     alternatives: [],
     whereToFile: whereToFile(rules),
     withdrawalDeadline: withdrawal(closes, ctx.holidays),

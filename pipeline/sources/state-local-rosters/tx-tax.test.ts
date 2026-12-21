@@ -120,6 +120,10 @@ it('keeps only the actual tax section date and exact corroborated name', () => {
     expect(taxRow(bad, county, key, today, name)).toBeNull();
   for (const n of ['Jamie Example', 'Jamie X. Example', 'Jamie Q. Example Jr.'])
     expect(taxRow(html, county, key, today, n)).toBeNull();
+  expect(
+    taxRow(html.replace(name, 'Jamie Q. Example, Jr.'), county, key, today, 'Jamie Q. Example Jr')
+      ?.holder,
+  ).toMatchObject({ full: 'Jamie Q. Example, Jr.', suffix: 'jr' });
   for (const n of [
     'Deputy Jamie Example',
     'Sheriff Jamie Example',

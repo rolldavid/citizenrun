@@ -393,6 +393,7 @@ function writeInTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return {
     ...emptyTrack('write_in', computed(closesOn, closesCitation)),
     closesTime: computed('17:00', citation),
+    signatures: computed({ kind: 'none' }, citation),
     whereToFile: computed('the appropriate filing officer', citation),
   };
 }

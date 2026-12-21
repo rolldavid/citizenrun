@@ -41,12 +41,15 @@ export function txCourtName(value: string) {
     )
   )
     return null;
-  if (value.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/u.test(value)) return null;
+  if (value.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(value)) return null;
   const h = holderName(value);
   return h?.first && h.last && h.full === value ? h : null;
 }
 function normal(s: string) {
-  return words(s).replaceAll('’', "'").toLowerCase();
+  return words(s)
+    .replaceAll('’', "'")
+    .replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/iu, ' $1')
+    .toLowerCase();
 }
 function equal(a: HolderName | null, b: HolderName | null) {
   return a !== null && b !== null && normal(a.full) === normal(b.full);
@@ -166,10 +169,12 @@ export function txClerkNames(pages: readonly Page[]) {
         const m = /^(Dist Clk|Co Clk), ([A-Za-z .'-]+)$/u.exec(tag.str);
         if (!m?.[2]) continue;
         const names = p.filter((t) => t.x === left && Math.abs(t.y - tag.y) <= 1);
-        const parts = /^([^,]+), ([^,]+)$/u.exec(names[0]?.str ?? '');
+        const parts = /^([^,]+), ([^,]+)(?:, (Jr\.?|Sr\.?|II|III|IV|V))?$/iu.exec(
+          names[0]?.str ?? '',
+        );
         const holder =
           names.length === 1 && parts?.[1] && parts[2]
-            ? txCourtName(parts[2] + ' ' + parts[1])
+            ? txCourtName(parts[2] + ' ' + parts[1] + (parts[3] ? ', ' + parts[3] : ''))
             : null;
         result.push({
           county: m[2] + ' County',

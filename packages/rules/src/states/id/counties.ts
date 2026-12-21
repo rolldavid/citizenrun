@@ -505,7 +505,12 @@ function independentTrack(section: string, contest: ContestRef): TrackOut {
     petitionDue: computed(closes.value, INDEPENDENT_PETITION),
     fee: feeOf(section),
     signatures: computed({ kind: 'fixed', count: 5 } as const, INDEPENDENT_SIGNATURES),
-    alternatives: [],
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed({ kind: 'fixed', count: 5 } as const, PETITION_IN_LIEU),
+      },
+    ],
     whereToFile: whereOf(section),
     withdrawalDeadline:
       withdrawal.generalFridays === null
@@ -520,7 +525,10 @@ function independentTrack(section: string, contest: ContestRef): TrackOut {
 function writeInTrack(contest: ContestRef): TrackOut {
   const year = Number(contest.date.slice(0, 4));
   const rule = selectVersion(WRITE_IN, contest.date);
+  const withdrawal = selectVersion(WITHDRAWAL, contest.date);
   const anchor = rule.fromPrimary ? primaryDate(year) : contest.date;
+  const withdrawalFridays =
+    contest.kind === 'primary' ? withdrawal.primaryFridays : withdrawal.generalFridays;
   return {
     track: 'write_in',
     opensOn: null,
@@ -530,10 +538,13 @@ function writeInTrack(contest: ContestRef): TrackOut {
     petitionDue: null,
     // 34-702(2) prices only the write-ins who file with the Secretary of State.
     fee: null,
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, rule.deadline),
     alternatives: [],
     whereToFile: computed(COUNTY_CLERK, rule.filedWith),
-    withdrawalDeadline: null,
+    withdrawalDeadline:
+      contest.date >= CH_113_FROM && withdrawalFridays !== null
+        ? computed(nthWeekdayBefore(contest.date, FRIDAY, withdrawalFridays), withdrawal.citation)
+        : null,
   };
 }
 

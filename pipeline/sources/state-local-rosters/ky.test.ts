@@ -257,6 +257,46 @@ describe('current Kentucky county officials', () => {
     }
     expect(placeDirectoryRows({ ...m, outcomes: { [clerk.key]: 'refused' } }).holdings).toEqual([]);
     expect(kyFact(clerk, ['Adair', name, stamp], clerk.url, '2027-01-04')).toBeNull();
+    expect(kyFact(clerk, ['LaRue', 'Jamie "Jay" Example', stamp], clerk.url, today)).toMatchObject({
+      county: 'Larue County',
+      fips: '21123',
+    });
+    expect(
+      kyFact(attorney, ['LaRue', 'County Attorney', 'Honorable ' + name], attorney.url, today),
+    ).toMatchObject({ county: 'Larue County', fips: '21123', person: { full: name } });
+    const larueUnit = jurisdiction('census:100123', {
+      name: 'LaRue County',
+      kind: 'county',
+      state: 'KY',
+      census_active: true,
+    });
+    const larueRef = officeRef('ky-larue-' + clerk.template, {
+      jurisdiction_kind: 'county',
+      jurisdiction_key: larueUnit.source_key,
+      district_key: 'tiger:county:21123',
+      office_type_id: clerk.type,
+      seats: 1,
+      county_geoid: '21123',
+      template_key: clerk.template,
+    });
+    const larueOffice = office(larueRef.slug, {
+      title: 'LaRue ' + clerk.title,
+      office_type_id: larueRef.office_type_id,
+      jurisdiction_key: larueUnit.source_key,
+      district_key: larueRef.district_key,
+    });
+    const larueRow = r.rows.find((row) => row.unit.name === 'Larue County');
+    const larueHolder = larueRow && directoryHolderOf(larueRow);
+    if (!larueHolder) throw Error('missing larue fixture');
+    expect(
+      kentuckySeats({
+        today,
+        rows: [larueHolder],
+        units: [larueUnit],
+        refs: [larueRef],
+        records: new Map([[larueOffice.slug, larueOffice]]),
+      }).size,
+    ).toBe(1);
     const { ctx, calls } = context();
     expect((await readKentucky({ ...ctx, today: '2027-01-04' }, clerk)).kind).toBe('not_found');
     expect(calls).toHaveLength(0);

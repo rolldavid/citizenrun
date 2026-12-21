@@ -105,6 +105,11 @@ const PAPERS_FEE = cite(
   ELECTION_CODE,
   'The same filing fee shall be paid for each candidate nominated by a nomination paper as required in section 913 for the filing of nomination petitions by candidates for nomination to the same office.',
 );
+const PAPERS_WITHDRAWAL = cite(
+  '25 P.S. § 2938(b) (Election Code sec. 978(b))',
+  ELECTION_CODE,
+  'Such written withdrawals shall be filed with the Secretary of the Commonwealth or the county board of elections, as the case may be, not later than the ordinary closing hour of said office on the seventh day next succeeding the last day for filing nomination papers for said office.',
+);
 /**
  * The August deadline is the Department of State's: the Code's own text on the General Assembly's
  * site still reads the second Friday after the primary, so the deadline is cited to the
@@ -357,6 +362,8 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
   const unrolled: IsoDate = `${String(year)}-08-01`;
   const due = roll(unrolled, 'next_business_day', holidays(year));
   const dueCitation = due === unrolled ? PAPERS_DUE : NEXT_BUSINESS_DAY;
+  const unrolledWithdrawal = addDays(due, 7);
+  const withdrawal = roll(unrolledWithdrawal, 'next_business_day', holidays(year));
   return {
     track: 'independent',
     opensOn: computed(opens, PAPERS_OPEN),
@@ -370,7 +377,10 @@ function independentTrack(year: number, holidays: StateHolidays): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county board of elections', PAPERS_COUNTY_BOARD),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      withdrawal,
+      withdrawal === unrolledWithdrawal ? PAPERS_WITHDRAWAL : NEXT_BUSINESS_DAY,
+    ),
   };
 }
 

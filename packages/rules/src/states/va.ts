@@ -565,23 +565,27 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
   )
     return track;
 
-  const { officeTypeId: type, jurisdictionKind: kind, templateKey: key } = office;
+  const { officeTypeId: type, jurisdictionKind: kind } = office;
   const statewide =
-    kind === 'state' && ['us-senate', 'governor', 'attorney-general'].includes(type);
+    kind === 'state' &&
+    (['us-senate', 'governor', 'attorney-general'].includes(type) ||
+      (type === 'statewide-executive-other' && office.templateKey === 'lieutenant-governor'));
   const congress = kind === 'state' && type === 'us-house';
   const assembly = kind === 'state' && (type === 'state-senate' || type === 'state-house');
   const suffix = CONSTITUTIONAL_KEYS.get(type);
   const constitutional =
-    (kind === 'county' || kind === 'city') && suffix !== undefined && key === `${kind}-${suffix}`;
+    (kind === 'county' || kind === 'city') &&
+    suffix !== undefined &&
+    office.templateKey === `${kind}-${suffix}`;
   const governing =
     ((kind === 'county' && type === 'county-commission') ||
       (kind === 'city' && type === 'city-council') ||
       (kind === 'school_district' && type === 'school-board')) &&
-    KEY_CYCLES.has(key);
+    KEY_CYCLES.has(office.templateKey);
   const mayor =
     kind === 'city' &&
     type === 'mayor' &&
-    ['richmond-mayor', 'virginia-beach-mayor', 'norfolk-mayor'].includes(key);
+    ['richmond-mayor', 'virginia-beach-mayor', 'norfolk-mayor'].includes(office.templateKey);
   const soil =
     kind === 'special_district' &&
     type === 'soil-water-conservation-board' &&
@@ -590,7 +594,7 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
       'prince-william-swcd-director',
       'loudoun-swcd-director',
       'henricopolis-swcd-director',
-    ].includes(key);
+    ].includes(office.templateKey);
   if (!(statewide || congress || assembly || constitutional || governing || mayor || soil))
     return track;
   if ((statewide || congress || assembly || constitutional) && track.track === 'nonpartisan')
@@ -641,7 +645,11 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
       9,
       'For a candidate for director of a soil and water conservation district created pursuant to Article 3 (§ 10.1-506 et seq.) of Chapter 5 of Title 10.1, 25 signatures',
     );
-  if (governing && type === 'school-board' && key === 'virginia-beach-school-board-at-large')
+  if (
+    governing &&
+    type === 'school-board' &&
+    office.templateKey === 'virginia-beach-school-board-at-large'
+  )
     signatures = fixed(
       125,
       5,

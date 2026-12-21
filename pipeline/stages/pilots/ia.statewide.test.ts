@@ -431,10 +431,15 @@ describe('Iowa statute pass, statewide', () => {
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
     expect(powersOf('Lieutenant Governor of Iowa')).toEqual([]);
     expect(powersOf('Iowa Auditor of State')).toEqual([]);
-    // No section read grants either chamber a power beyond lawmaking that an id names, so each
-    // keeps the national defaults (an empty list).
+    // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
     }
   });
 

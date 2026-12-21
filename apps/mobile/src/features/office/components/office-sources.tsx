@@ -3,19 +3,21 @@ import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { Button } from '@/ui/components/button';
+import { ConfidenceBadge } from '@/ui/components/confidence-badge';
 import { SectionHeader } from '@/ui/components/section-header';
 import { space } from '@/ui/tokens';
 
 import { useOfficeSheets } from './office-sheets';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { presentPageSources } from './present-office';
+import { presentPageSources, presentRecordMark } from './present-office';
 
 const REPORT: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
 
 /**
- * Block 14: one way into the complete source list, and for a signed-in person the
- * way to report a mistake. A report is a write, so its button waits for a connection.
+ * Block 14: how complete the record is, at the right of the head when the office carries the
+ * label; one way into the complete source list; and for a signed-in person the way to report a
+ * mistake. A report is a write, so its button waits for a connection.
  */
 export function OfficeSources({
   data,
@@ -26,9 +28,19 @@ export function OfficeSources({
   const page = useOfficeSheets();
   const sources = presentPageSources(data.office, t, ctx);
   const title = t('office:sources.title');
+  const mark = presentRecordMark(data.office);
   return (
     <View>
-      <SectionHeader label={t('office:section.sources')} />
+      <SectionHeader
+        label={t('office:section.sources')}
+        trailing={
+          mark === null ? null : (
+            <View testID={OFFICE_TEST_IDS.recordMark}>
+              <ConfidenceBadge {...mark} />
+            </View>
+          )
+        }
+      />
       {sources.length === 0 ? null : (
         <Button
           variant="secondary"

@@ -21,9 +21,9 @@ import { siteByKey, currentSite, type OfficerSite } from './officer-sites.ts';
 
 const roles = ['Clerk', 'Supervisor', 'Treasurer', 'Trustee'];
 const township = /\b(?:Clerk|Supervisor|Treasurer|Trustee)\b(?!@)/iu;
-const borough = /\b(?:Mayor|Council(?:member|woman|man)?)\b(?!@)/iu;
+const borough = /\b(?:Mayor|Council(?:member|woman|man|person)?)\b(?!@)/iu;
 const invalid =
-  /\b(?:mayors?|mayoral|borough|council(?:members?|woman|man)?|president|government|administration|minutes|agenda|meet|court|clerk|supervisor|treasurer|trustee|township|administrator|deputy|elect|board|members?|term|finance|office|staff|meetings?|hours|click|here|information|forms?|county|city|phone|contact|email|more|read|call|about|open|vacan\w*|building|public|service|business|tax|pay|department|road|street|address|office|district|planning|commission|deceased|secretary|director|acting|interim|former|candidate|student|appointed|resigned|retired|alternate|assistant|applications?|assessor|zoning|superintendent|chief|facilities|fire|other|officials?|elections?|contact|services?|town|hall|website|link|vacancies|reports?|documents?|details|send|profile|view|bio|staff|mail|annual|general)\b/iu;
+  /\b(?:mayors?|mayoral|borough|council(?:members?|woman|man|person)?|president|government|administration|minutes|agenda|meet|court|clerk|supervisor|treasurer|trustee|township|administrator|deputy|elect|board|members?|term|finance|office|staff|meetings?|hours|click|here|information|forms?|county|city|phone|contact|email|more|read|call|about|open|vacan\w*|building|public|service|business|tax|pay|department|road|street|address|office|district|planning|commission|deceased|secretary|director|acting|interim|former|candidate|student|appointed|resigned|retired|alternate|assistant|applications?|assessor|zoning|superintendent|chief|facilities|fire|other|officials?|elections?|contact|services?|town|hall|website|link|vacancies|reports?|documents?|details|send|profile|view|bio|staff|mail|annual|general)\b/iu;
 
 const sep = '(?:, | +[-–—|] +|: | +)';
 function labels(title: string) {
@@ -33,7 +33,7 @@ function labels(title: string) {
   return { before, after };
 }
 const mi = labels('(?:Township )?(?:Clerk|Supervisor|Treasurer|Trustee)');
-const nj = labels('(?:Borough )?(?:Mayor|Council ?(?:Woman|Man|Member|President))');
+const nj = labels('(?:Borough )?(?:Mayor|Council ?(?:Woman|Man|Person|Member|President))');
 export function officerCard(quote: string, s: OfficerSite) {
   const { after, before } = s.state === 'MI' ? mi : nj;
   const a = after.exec(quote),
@@ -45,8 +45,8 @@ export function officerCard(quote: string, s: OfficerSite) {
     !label ||
     invalid.test(raw) ||
     raw.length > 65 ||
-    raw.split(' ').length > 4 ||
-    !/^[\p{L}.'’ -]+$/u.test(raw)
+    raw.split(' ').length > 5 ||
+    !/^[\p{L}.'’ -]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(raw)
   )
     return null;
   const holder = holderName(raw);

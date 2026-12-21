@@ -116,8 +116,11 @@ import {
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
+  mergedValueOf,
   previousPrecincts,
+  readFieldReportMerge,
 } from './merge.ts';
+import { resolutionRows } from './field-report-resolutions.ts';
 import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
 export { versionStamp } from './publish.ts';
@@ -648,19 +651,28 @@ export async function runBundle(
     });
   }
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
+  // From revision 5, the correction loop's evidence joins the merge (PIPE-field-report-loop).
+  const withResolutions =
+    opts.kind === 'full' && FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision;
+  const reports = withResolutions ? await readFieldReportMerge(ctx.bucket, assembled.states) : null;
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
     const input = stateInputs.get(state.state);
     const finished = input?.expand.meta?.finished_at;
+    const reportNotices = reports?.notices.get(state.state) ?? [];
     const noticed = applyDeadlineNotices(
       state.rows,
-      input?.notices ?? [],
+      reportNotices.length === 0
+        ? (input?.notices ?? [])
+        : [...(input?.notices ?? []), ...reportNotices],
       ctx.today,
       ctx.now,
       new Map(finished === undefined ? [] : [[state.state, finished]]),
     );
-    const merged = mergeFacts(noticed.rows, state.facts, state.origins, ctx.now);
-    const fresh = freshenRows(merged.rows, state.facts, ctx.now, noticed.settled);
+    const reportFacts = reports?.facts.get(state.state) ?? [];
+    const facts = reportFacts.length === 0 ? state.facts : [...state.facts, ...reportFacts];
+    const merged = mergeFacts(noticed.rows, facts, state.origins, ctx.now);
+    const fresh = freshenRows(merged.rows, facts, ctx.now, noticed.settled);
     const derived = { ...fresh, offices: fresh.offices.map(deriveFitsDayJob) };
     const plausible = applyPlausibility(derived, assembled.officeRefs, ctx.today);
     const kept = keepResults(plausible.rows.results, plausible.rows);
@@ -892,9 +904,16 @@ export async function runBundle(
       fileRows['filings'] = encoded.rows;
     }
     // From revision 5, the reports this bundle resolves (B-field_report_resolutions), after
-    // filings. The correction loop's evidence fills it; until then it has no row.
-    if (FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision) {
-      const resolutions: readonly BFieldReportResolution[] = [];
+    // filings: every report whose values the merged rows hold; with no state file it has no row.
+    if (withResolutions) {
+      const resolutions: readonly BFieldReportResolution[] =
+        reports?.state == null
+          ? []
+          : resolutionRows(
+              reports.state,
+              mergedValueOf(rows),
+              new Set(rows.offices.map((office) => office.slug)),
+            );
       const encoded = await encodeFileAsync(
         resolutions,
         BFieldReportResolutionSchema,

@@ -1,0 +1,12 @@
+{
+  "url": "https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx",
+  "fetchedAt": "2026-12-21T12:17:25.995Z",
+  "sha256": "e9c964a1589825661a5c8c9a7fa197ae314e41a3f459aa46b3b02accb1448bf3",
+  "contentType": "text/plain",
+  "originalSha256": "6ee637d569510063cc2fed9ec6808b06e49478dfcb48721a769abdf73b501921",
+  "transformations": [
+    "cut to 16 rows of the 2026 election year cycle's export: recipients BRENT BIEN FOR GOVERNOR and NEIL JESKE",
+    "redacted: every contributor's name and city, state and ZIP code replaced by fixture values",
+    "recipients, recipient types, contribution types, dates, filing statuses and amounts as filed; CRLF lines written as LF"
+  ]
+}

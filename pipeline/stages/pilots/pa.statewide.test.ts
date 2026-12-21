@@ -529,6 +529,16 @@ describe('Pennsylvania statute pass, statewide', () => {
         'The members of the board shall be the trustees of the fund. Regardless of any other provision of law governing the investments of funds under the control of an administrative board of the State government, the trustees shall have exclusive control and management of the said fund and full power to invest the same',
       );
     }
+    // Pa. Const. art. II, § 1: the General Assembly holds the Commonwealth's legislative power.
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, CONSTITUTION, 'Pa. Const. art. II, § 1'],
+        ['state-health-law', 2, CONSTITUTION, 'Pa. Const. art. II, § 1'],
+      ]);
+    }
   });
 
   it('defaults are replaced only where the statute speaks', () => {

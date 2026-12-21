@@ -1,7 +1,8 @@
 // The `ma-ocpf` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/ma-ocpf-capture.ts <mode> ...
 // Modes: `fixtures --out <dir>` (the adapter's saved samples, the files' codes and the totals
-// check counts), `check-sum` (the totals check counts alone) and `check-links --report <id>` (the
+// check counts), `statewide --out <dir>` (one statewide campaign's saved reports and items beside
+// them, and the statewide seats' report counts), `check-sum` (the totals check counts alone) and `check-links --report <id>` (the
 // status of the MA scope's search page and of one report's page, which the adapter links only once
 // it answers 200). Test and capture code only: no
 // command imports it. Every request goes through the pipeline's fetcher (`stream`), with the
@@ -52,6 +53,7 @@ import {
   maOcpfCfZipUrl,
   maOcpfEntry,
   maReportPage,
+  maSeat,
   maWindowYears,
   parseMaDate,
   readMaZip,
@@ -65,6 +67,10 @@ const HOME_BUCKET = 'data';
 const ROWS_MAX = 20;
 /** The filers per chamber whose items the fixture choice looks at. */
 const POOL_PER_CHAMBER = 12;
+/** The statewide filers whose items the statewide fixture choice looks at. */
+const POOL_STATEWIDE = 12;
+/** The statewide fixture's items: organisations' and individuals'. */
+const STATEWIDE_ROWS_MAX = 8;
 
 /** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
 export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
@@ -392,16 +398,32 @@ type YearRead = {
 
 type Codes = {
   offices: Record<string, number>;
+  /** The statewide seats' reports, by the seat's office text (`maSeat`). */
+  statewideSeats: Record<string, number>;
   reportTypes: Record<string, number>;
   itemTypesByReportType: Record<string, number>;
   receiptTypes: Record<string, number>;
 };
 
 function emptyCodes(): Codes {
-  return { offices: {}, reportTypes: {}, itemTypesByReportType: {}, receiptTypes: {} };
+  return {
+    offices: {},
+    statewideSeats: {},
+    reportTypes: {},
+    itemTypesByReportType: {},
+    receiptTypes: {},
+  };
 }
 
-/** One year's reports of the chamber campaigns and, for the filers `keepItems` accepts, their items. */
+function isChamber(office: string): boolean {
+  return Object.hasOwn(MA_CHAMBER_OFFICES, office);
+}
+
+/**
+ * One year's reports of the chamber and statewide campaigns (each report's office its seat's,
+ * `maSeat`) and, for the filers `keepItems` accepts, their items. The codes count the chamber
+ * reports' types and items, and the statewide seats' reports.
+ */
 async function readYear(
   year: number,
   zip: Buffer,
@@ -427,11 +449,15 @@ async function readYear(
           },
           onRecord: (record: string[]) => {
             if (rc === null) return;
-            const office = at(rc('OCPF_Office'), record);
-            count(codes.offices, office);
-            if (!Object.hasOwn(MA_CHAMBER_OFFICES, office)) return;
+            const filed = at(rc('OCPF_Office'), record);
+            count(codes.offices, filed);
+            const district = at(rc('OCPF_District'), record);
+            const seat = maSeat(filed, district === '' ? null : district);
+            if (seat === null) return;
+            const office = seat.officeText;
             const type = at(rc('Report_Type_ID'), record);
-            count(codes.reportTypes, type);
+            if (isChamber(office)) count(codes.reportTypes, type);
+            else count(codes.statewideSeats, office);
             const reportId = at(rc('Report_ID'), record);
             reports.set(reportId, {
               year,
@@ -456,8 +482,10 @@ async function readYear(
             const report = reports.get(at(ic('Report_ID'), record));
             if (report === undefined) return;
             const type = at(ic('Record_Type_ID'), record);
-            count(codes.itemTypesByReportType, `${type}|${report.type}`);
-            if (type.startsWith('2')) count(codes.receiptTypes, type);
+            if (isChamber(report.office)) {
+              count(codes.itemTypesByReportType, `${type}|${report.type}`);
+              if (type.startsWith('2')) count(codes.receiptTypes, type);
+            }
             const date = parseMaDate(at(ic('Date'), record));
             if (
               itemsOfFiler !== null &&
@@ -864,7 +892,13 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
       chamberOf.set(report.filerId, report.office);
     }
   }
-  const filerIds = [...new Set([...allReports.values()].map((report) => report.filerId))].sort();
+  const filerIds = [
+    ...new Set(
+      [...allReports.values()]
+        .filter((report) => isChamber(report.office))
+        .map((report) => report.filerId),
+    ),
+  ].sort();
   const windowZips = new Map(
     [...zips].filter(([year]) =>
       maWindowYears(
@@ -1052,6 +1086,228 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * The statewide fixture's filer and at most STATEWIDE_ROWS_MAX of its items dated in the period on
+ * a report that is not a late contribution report: organisations' items by an organisation word
+ * and individuals' items. The filer is the pool's one with most such organisations' items (then
+ * the lowest id).
+ */
+export function chooseStatewideItems(
+  pool: ReadonlyMap<string, ItemRow[]>,
+  reports: ReadonlyMap<string, ReportRow>,
+  period: { from: string; to: string },
+): { filer: string; items: ItemRow[]; unmet: string[] } {
+  const classes = maOcpfEntry.profile.classes;
+  const usable = (row: ItemRow): boolean =>
+    row.date !== null &&
+    row.date >= period.from &&
+    row.date <= period.to &&
+    reports.get(row.reportId)?.type !== MA_LATE_REPORT_TYPE;
+  const orgRow = (row: ItemRow): boolean =>
+    usable(row) && classes[row.type] === 'organisation' && hasOrganisationWord(row.name);
+  const best = [...pool]
+    .map(([filerId, own]) => ({ filerId, own, orgs: own.filter(orgRow).length }))
+    .sort(
+      (a, b) =>
+        b.orgs - a.orgs || a.filerId.length - b.filerId.length || byteOrder(a.filerId, b.filerId),
+    )[0];
+  if (best === undefined) {
+    throw new CaptureUsageError('no statewide filer with items in the period');
+  }
+  const unmet: string[] = [];
+  const orgs = best.own.filter(orgRow).slice(0, 4);
+  if (orgs.length === 0) unmet.push("an organisation's item");
+  const people = best.own.filter((row) => usable(row) && classes[row.type] === 'individual');
+  if (people.length === 0) unmet.push("an individual's item");
+  return {
+    filer: best.filerId,
+    items: [...orgs, ...people.slice(0, 4)].slice(0, STATEWIDE_ROWS_MAX),
+    unmet,
+  };
+}
+
+/**
+ * One statewide campaign's reports and items, redacted as the fixtures mode's, in files of their
+ * own beside them (`statewide-ocpf-<year>-reports.txt`, `statewide-ocpf-<year>-report-items.txt`,
+ * for each year holding a chosen item), and the statewide seats' report counts.
+ */
+async function captureStatewide(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const period = lastCompletePeriod(ctx.today);
+  const zips = await downloadAll(ctx, captureYears(ctx.today, period));
+  const codes = emptyCodes();
+  // First pass: every chamber and statewide report and, per filer, its contributions in the period.
+  const itemsOfFiler = new Map<string, number>();
+  const allReports = new Map<string, ReportRow>();
+  for (const [year, zip] of zips) {
+    const read = await readYear(year, zip, codes, () => false, itemsOfFiler, period);
+    for (const [id, report] of read.reports) allReports.set(id, report);
+  }
+  // Each filer's seat: its newest report's.
+  const seatOf = new Map<string, string>();
+  const newestEnd = new Map<string, string>();
+  for (const report of allReports.values()) {
+    const end = report.end ?? '';
+    if (end >= (newestEnd.get(report.filerId) ?? '')) {
+      newestEnd.set(report.filerId, end);
+      seatOf.set(report.filerId, report.office);
+    }
+  }
+  const statewide = (filerId: string): boolean =>
+    (maOcpfEntry.profile.statewideOfficeOf?.(seatOf.get(filerId) ?? null) ?? null) !== null;
+  const poolFilers = new Set(
+    [...itemsOfFiler]
+      .filter(([filerId]) => statewide(filerId))
+      .sort(([a, x], [b, y]) => y - x || byteOrder(a, b))
+      .slice(0, POOL_STATEWIDE)
+      .map(([filerId]) => filerId),
+  );
+  // Second pass: the pool's items.
+  const reads: YearRead[] = [];
+  for (const [year, zip] of zips) {
+    reads.push(await readYear(year, zip, emptyCodes(), (id) => poolFilers.has(id), null, period));
+  }
+  const pool = new Map<string, ItemRow[]>();
+  for (const read of reads) {
+    for (const [filerId, rows] of read.items)
+      pool.set(filerId, [...(pool.get(filerId) ?? []), ...rows]);
+  }
+  const choice = chooseStatewideItems(pool, allReports, period);
+  for (const unmet of choice.unmet) fail(`statewide report-items: no row found for ${unmet}`);
+  const fetchedAt = ctx.now.toISOString();
+  const classes = maOcpfEntry.profile.classes;
+  let written = 0;
+  for (const read of reads) {
+    const items = choice.items.filter((row) => row.year === read.year);
+    // The reports of the chosen items, and the filer's newest report of the year (which lists the
+    // filer in a run reading only the latest years).
+    const wanted = new Set(items.map((row) => row.reportId));
+    const newest = [...read.reports.values()]
+      .filter((report) => report.filerId === choice.filer)
+      .sort((a, b) => byteOrder(b.end ?? '', a.end ?? '') || byteOrder(b.reportId, a.reportId))[0];
+    if (newest !== undefined) wanted.add(newest.reportId);
+    if (wanted.size === 0) continue;
+    const reports = [...read.reports.values()]
+      .filter((report) => wanted.has(report.reportId))
+      .slice(0, ROWS_MAX);
+    const url = maOcpfCfZipUrl(read.year);
+
+    const reportRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
+    const reportKept = (column: string): boolean => REPORT_KEPT.has(column);
+    const reportOut = reports.map((report) =>
+      redactCells(read.reportHeader, report.values, reportKept, false, reportRedaction),
+    );
+    const reportOriginals = originalTokens(
+      read.reportHeader,
+      reports.map((report) => report.values),
+      (_, column) => reportKept(column),
+    );
+    if (
+      remaining(reportOut, (_, c) => reportKept(read.reportHeader[c] ?? ''), reportOriginals) > 0
+    ) {
+      throw new CaptureUsageError('statewide reports: an original value remains; nothing written');
+    }
+    await writeFixture(
+      join(out, `statewide-ocpf-${String(read.year)}-reports.txt`),
+      tsv(read.reportHeader, reportOut.map(twoDecimals)),
+      {
+        url,
+        fetchedAt,
+        contentType: 'text/tab-separated-values',
+        originalSha256: read.reportSha,
+        transformations: [
+          `cut to the header and the ${String(reportOut.length)} reports of statewide filer ${choice.filer}'s fixture items and its newest of ${String(read.year)}`,
+          ...redactedLines(reportRedaction),
+          'amounts written with two decimals where the last two of four are zero; line ends written as LF',
+          'candidate and committee names, offices, districts, dates, totals and report ids are as filed',
+        ],
+      },
+    );
+    written += 1;
+
+    const itemRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
+    const individual = (row: ItemRow): boolean => classes[row.type] === 'individual';
+    const itemKept =
+      (row: ItemRow) =>
+      (column: string): boolean =>
+        ITEM_KEPT.has(column) ||
+        column === 'Item_ID' ||
+        (column === 'Name' &&
+          classes[row.type] === 'organisation' &&
+          hasOrganisationWord(row.name));
+    const itemOut = items.map((row, i) => {
+      const cells = redactCells(
+        read.itemHeader,
+        row.values,
+        itemKept(row),
+        individual(row),
+        itemRedaction,
+      );
+      const idAt = read.itemHeader.indexOf('Item_ID');
+      if (idAt >= 0) cells[idAt] = `FIXTURE-${String(read.year)}-${String(900 + i + 1)}`;
+      return cells;
+    });
+    const itemOriginals = originalTokens(
+      read.itemHeader,
+      items.map((row) => row.values),
+      (r, column) => {
+        const row = items[r];
+        return row !== undefined && itemKept(row)(column);
+      },
+    );
+    const itemPublic = (r: number, c: number): boolean => {
+      const row = items[r];
+      return row !== undefined && itemKept(row)(read.itemHeader[c] ?? '');
+    };
+    if (remaining(itemOut, itemPublic, itemOriginals) > 0) {
+      throw new CaptureUsageError('statewide items: an original value remains; nothing written');
+    }
+    await writeFixture(
+      join(out, `statewide-ocpf-${String(read.year)}-report-items.txt`),
+      tsv(read.itemHeader, itemOut),
+      {
+        url,
+        fetchedAt,
+        contentType: 'text/tab-separated-values',
+        originalSha256: read.itemSha,
+        transformations: [
+          `cut to ${String(itemOut.length)} items of statewide filer ${choice.filer} (${period.from} to ${period.to})`,
+          ...redactedLines(itemRedaction),
+          'line ends written as LF',
+          'Item_ID replaced by FIXTURE-<year>-<n>; organisation names, record types, dates and amounts are as filed',
+        ],
+      },
+    );
+    written += 1;
+  }
+  const filers: Record<string, number> = {};
+  for (const [filerId, office] of seatOf) if (statewide(filerId)) count(filers, office);
+  await writeFixture(
+    join(out, 'statewide-codes.json'),
+    Buffer.from(
+      `${JSON.stringify(
+        {
+          years: [...zips.keys()],
+          statewideSeatReports: sorted(codes.statewideSeats),
+          statewideFilers: sorted(filers),
+        },
+        null,
+        2,
+      )}\n`,
+      'utf8',
+    ),
+    { url: maOcpfCfZipUrl(period.cycle), fetchedAt, contentType: 'application/json' },
+  );
+  written += 1;
+  print(
+    `wrote ${String(written)} fixtures: ${String(choice.items.length)} items of statewide filer ${choice.filer}, ${String(choice.unmet.length)} unmet`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The check-sum mode
 
 async function checkSum(ctx: RunContext): Promise<void> {
@@ -1119,7 +1375,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: ma-ocpf-capture.ts <fixtures|check-sum|check-links> ...');
+    throw new CaptureUsageError(
+      'usage: ma-ocpf-capture.ts <fixtures|statewide|check-sum|check-links> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -1143,6 +1401,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-sum': checkSum,
   'check-links': checkLinks,
 };

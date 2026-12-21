@@ -141,6 +141,7 @@ describe('SD statewide part', () => {
       // The 2026 calendar: circulation from January 1; petitions by March 31 at five p.m.
       expect(track?.petitionOpens?.value).toBe('2026-01-01');
       expect(track?.closesOn.value).toBe('2026-03-31');
+      expect(track?.petitionDue?.value).toBe('2026-03-31');
       expect(track?.closesTime?.value).toBe('17:00');
       expect(track?.closesOn.citation.citation).toBe('SDCL 12-6-4 (before SL 2026, ch 35)');
       expect(track?.closesOn.citation.quote).toContain('by the last Tuesday of March at five p.m.');
@@ -214,6 +215,10 @@ describe('SD statewide part', () => {
       expect(tracks.map((t) => [t.track, t.closesOn.value])).toEqual([
         ['independent', '2026-04-28'],
       ]);
+      expect(tracks[0]?.petitionDue?.value).toBe('2026-04-28');
+      // SDCL 12-6-55: first Tuesday in August (August 4, 2026).
+      expect(tracks[0]?.withdrawalDeadline?.value).toBe('2026-08-04');
+      expect(tracks[0]?.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-55');
       expect(tracks[0]?.closesOn.citation.citation).toBe('SDCL 12-7-1');
       // 49-1-2: one commissioner at each general election.
       const years = [2026, 2027, 2028, 2029, 2030].filter((y) => dates(commissioner, y).length > 0);

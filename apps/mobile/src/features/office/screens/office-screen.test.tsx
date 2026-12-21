@@ -1548,7 +1548,7 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.notice-retired')).toBeTruthy();
     draw(fixtures.officeMinimal);
     expect(screen.getByTestId('office.notice-minimal').textContent).toContain(
-      'Not known yet: pay, filing fee, and where to file.',
+      'Not known yet: pay, filing fee, signatures, and where to file.',
     );
     draw(fixtures.officeReady);
     expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
@@ -1626,6 +1626,172 @@ describe('OfficeScreenView', () => {
       expect(screen.queryByTestId('office.bookmark-button')).toBeNull();
       expect(screen.queryByTestId('office.hero')).toBeNull();
     }
+    setViewport(...COMPACT);
+  });
+});
+
+describe('the record mark and the minimal notice', () => {
+  /** The head of the sources section: the line that holds its label and whatever trails it. */
+  function sourcesHead(): HTMLElement {
+    const heading = screen.getByRole('heading', { level: 2, name: 'Sources' });
+    const block = sectionOf(heading);
+    let head: HTMLElement = heading;
+    // The head is the widest part around the label that the rest of the section stands outside of.
+    while (
+      head.parentElement !== null &&
+      head.parentElement !== block &&
+      block.contains(head.parentElement) &&
+      !head.parentElement.contains(block.querySelector('[data-testid^="office.sources-open"]'))
+    ) {
+      head = head.parentElement;
+    }
+    return head;
+  }
+
+  /** What a screen reader reads in a part: its words, less whatever is hidden from it. */
+  function spokenText(part: HTMLElement): string {
+    const copy = part.cloneNode(true) as HTMLElement; // a copy of an element is an element
+    for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) {
+      hidden.remove();
+    }
+    return copy.textContent.trim();
+  }
+
+  /** A ready state from one fixture's data with its office changed, and the Run slot left as it is. */
+  function officeOf(
+    vm: OfficeViewModel,
+    over: Partial<OfficeReadyData['office']>,
+  ): OfficeViewModel {
+    const data = dataOf(vm);
+    return {
+      status: 'ready',
+      data: { ...data, office: { ...data.office, ...over } },
+      refreshing: false,
+      stale: false,
+    };
+  }
+
+  it('record mark, complete', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRecordComplete);
+    const mark = screen.getByTestId('office.record-mark');
+    expect(mark.textContent).toBe('Complete record');
+    // It stands on the line of the section's head, and nowhere else on the page.
+    expect(sourcesHead().contains(mark)).toBe(true);
+    expect(sourcesHead().textContent).toBe('SourcesComplete record');
+    expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
+    expect(screen.queryByTestId('office.notice-minimal')).toBeNull();
+    expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
+  });
+
+  it('record mark, partial', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRecordPartial);
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Partial record');
+    expect(sourcesHead().textContent).toBe('SourcesPartial record');
+    expect(screen.queryByTestId('office.notice-minimal')).toBeNull();
+  });
+
+  it('record mark, minimal, with the notice', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeMinimal);
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Minimal record');
+    const notice = screen.getByTestId('office.notice-minimal');
+    expect(notice.textContent).toBe(
+      'Not known yet: pay, filing fee, signatures, and where to file.',
+    );
+    // One status sentence under the hero, with nothing to press in it.
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(within(notice).queryByRole('button')).toBeNull();
+    expect(within(notice).queryByRole('link')).toBeNull();
+    expect(sectionOf(notice)).not.toBe(sectionOf(screen.getByTestId('office.record-mark')));
+    expect(follows(screen.getByTestId('office.hero'), notice)).toBe(true);
+    expect(follows(notice, screen.getByTestId('office.deal-line'))).toBe(true);
+  });
+
+  it('no mark before the label exists', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    expect(screen.queryByTestId('office.record-mark')).toBeNull();
+    expect(sourcesHead().textContent).toBe('Sources');
+    expect(sectionOf(sourcesHead()).textContent).not.toMatch(/\brecord\b/iu);
+    expect(screen.queryByText(/(Complete|Partial|Minimal) record/u)).toBeNull();
+  });
+
+  it('a placeholder keeps its own notice', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePlaceholder);
+    expect(screen.getByTestId('office.notice-placeholder').textContent).toContain(
+      'We know this office exists, but not its details yet.',
+    );
+    expect(screen.queryByTestId('office.notice-minimal')).toBeNull();
+    expect(screen.queryByText(/^Not known yet: /u)).toBeNull();
+    expect(screen.getByTestId('office.record-mark').textContent).toBe('Minimal record');
+  });
+
+  it('notice order', () => {
+    setViewport(...COMPACT);
+    draw(
+      officeOf(fixtures.officeMinimal, {
+        retiredAt: '2026-10-01T00:00:00.000Z',
+        filingStatus: 'closed',
+      }),
+    );
+    const retired = screen.getByTestId('office.notice-retired');
+    const minimal = screen.getByTestId('office.notice-minimal');
+    const closed = screen.getByTestId('office.notice-closed');
+    expect(follows(retired, minimal)).toBe(true);
+    expect(follows(minimal, closed)).toBe(true);
+    expect(screen.getAllByTestId(/^office\.notice-(retired|minimal|closed)$/u)).toEqual([
+      retired,
+      minimal,
+      closed,
+    ]);
+
+    // It stands before the notice of an office with no election too.
+    draw(officeOf(fixtures.officeMinimal, { filingStatus: 'no_election' }));
+    expect(
+      follows(
+        screen.getByTestId('office.notice-minimal'),
+        screen.getByTestId('office.notice-no-election'),
+      ),
+    ).toBe(true);
+  });
+
+  it('the pips are hidden from screen readers', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRecordPartial);
+    const mark = screen.getByTestId('office.record-mark');
+    const hidden = mark.querySelectorAll('[aria-hidden="true"]');
+    expect(hidden.length).toBeGreaterThan(0);
+    for (const part of hidden) {
+      expect(part.textContent).toBe('');
+    }
+    expect(spokenText(mark)).toBe('Partial record');
+    // The heading is read first, then the record's words.
+    const heading = screen.getByRole('heading', { level: 2, name: 'Sources' });
+    expect(follows(heading, mark)).toBe(true);
+    expect(heading.contains(mark)).toBe(false);
+  });
+
+  it('the mark is no target and adds no stop', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRecordComplete);
+    const mark = screen.getByTestId('office.record-mark');
+    expect(mark.closest('[role="button"], [role="link"], a, button')).toBeNull();
+    expect(mark.querySelector('[role="button"], [role="link"], a, button, [tabindex]')).toBeNull();
+    expect(mark.getAttribute('tabindex')).toBeNull();
+  });
+
+  it('beside the action card the mark and the notice stay in the content', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.officeMinimal);
+    const card = screen.getByTestId('office.action-card');
+    expect(screen.getAllByTestId('office.record-mark')).toHaveLength(1);
+    expect(card.contains(screen.getByTestId('office.record-mark'))).toBe(false);
+    expect(card.contains(screen.getByTestId('office.notice-minimal'))).toBe(false);
+    expect(card.textContent).not.toMatch(/Minimal record|Not known yet: /u);
+    expect(sourcesHead().textContent).toBe('SourcesMinimal record');
     setViewport(...COMPACT);
   });
 });

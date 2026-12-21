@@ -584,7 +584,10 @@ describe('Hawaii statute pass, statewide', () => {
       ['pension-investment', 1, HRS_88_24, RETIREMENT_APPOINTEES],
     ]);
     expect(house?.office_type).toBe('state-house');
-    expect(house?.powers).toEqual([]);
+    expect(house?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

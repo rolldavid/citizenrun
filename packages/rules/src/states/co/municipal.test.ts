@@ -190,6 +190,8 @@ describe('Colorado municipal family', () => {
     const [track] = rules.filingTracks({ office: TOWN_TRUSTEES, contest: general('2026-04-07') });
     expect(track?.whereToFile?.value).toBe('the clerk');
     expect(track?.closesOn.citation.citation).toBe('C.R.S. 31-10-302(6)');
+    expect(track?.withdrawalDeadline?.value).toBe('2026-02-03');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('C.R.S. 31-10-303(1)');
     expect(track?.closesTime).toBeNull();
     expect(track?.opensOn).toBeNull();
     expect(track?.fee).toBeNull();

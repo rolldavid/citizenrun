@@ -1,0 +1,6 @@
+{
+  "url": "https://data.ny.gov/resource/7x2g-h32p.json?%24select=office_desc%2Ccount%28filer_id%29+AS+row_count&%24where=filer_type_desc%3D%27State%27+AND+compliance_type_desc%3D%27CANDIDATE%27&%24group=office_desc&%24order=office_desc",
+  "fetchedAt": "2026-12-21T07:47:38.905Z",
+  "sha256": "3e8187e7ade6105143046a281c0a8152fb9da5cd5a41946d69f47c454ff5b997",
+  "contentType": "application/json;charset=utf-8"
+}

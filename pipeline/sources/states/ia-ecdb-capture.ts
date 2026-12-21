@@ -1,7 +1,9 @@
 // The `ia-ecdb` capture tool, run by hand on the owner's machine (after
 // `pnpm --filter @citizenrun/pipeline exec playwright install chromium` if Chromium is missing):
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/ia-ecdb-capture.ts <mode> ...
-// Modes: `fixtures --out <dir>` (the adapter's saved samples), `check-sum` (the period's rows of the
+// Modes: `fixtures --out <dir>` (the adapter's saved samples), `statewide --out <dir>` (one
+// statewide committee's saved rows and registration beside them, and the statewide committee
+// types' counts), `check-sum` (the period's rows of the
 // chamber committees by contributor form and transaction type: counts only) and `check-links` (the
 // statuses of the scope's search page and the two dataset pages). Test and capture code only: no
 // command imports it. Every export is made by pressing the data hub pages' own Download controls in
@@ -48,6 +50,7 @@ import {
   iaContributorClass,
   iaEcdbEntry,
   iaEcdbProfile,
+  iaSeatType,
   parseIaDate,
   readIaCsv,
 } from './ia-ecdb.ts';
@@ -56,11 +59,19 @@ import type { Columns, CsvCounts } from './ia-ecdb.ts';
 export const SOURCE_IDS = ['ia-ecdb-cf'] as const;
 
 const ROWS_MAX = 20;
+/** The statewide fixture's rows: organisations', a party's and individuals'. */
+const STATEWIDE_ROWS_MAX = 8;
 const FAMILIES_MAX = 200;
 const HOME_BUCKET = 'data';
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
 export const IA_FIXTURE_NAMES = ['committees.csv', 'contributions.csv', 'codes.json'] as const;
+/** The fixture files `statewide` writes beside them, each with its sidecar. */
+export const IA_STATEWIDE_FIXTURE_NAMES = [
+  'statewide-committees.csv',
+  'statewide-contributions.csv',
+  'statewide-codes.json',
+] as const;
 
 /** The words that mark a name as an organisation's; a row whose name holds none is kept by name only with a committee code. */
 export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
@@ -890,7 +901,7 @@ async function captureFixtures(
     ...committees.rows
       .filter(
         (row) =>
-          iaEcdbProfile.chamberOf(row.type) === null &&
+          !iaSeatType(row.type) &&
           !IA_PARTY_COMMITTEE_TYPES.includes(row.type) &&
           row.candidate !== '',
       )
@@ -980,6 +991,167 @@ async function captureFixtures(
 }
 
 // ---------------------------------------------------------------------------------------------
+// The statewide mode
+
+/**
+ * The statewide fixture's committee and at most STATEWIDE_ROWS_MAX of its usable rows in the
+ * period: organisations' and committees' rows by an organisation word, a party's, and individuals'.
+ * The committee is the one with most such organisations' rows (then the lowest code).
+ */
+export function chooseStatewideRows(
+  rows: readonly Row[],
+  period: { from: string; to: string },
+): { filer: string; rows: Row[]; unmet: string[] } {
+  const named = (row: Row): boolean =>
+    usable(row, period) &&
+    (row.form === IA_CLASS.organisation || row.form === IA_CLASS.committee) &&
+    hasOrganisationWord(row.name);
+  const byFiler = new Map<string, Row[]>();
+  for (const row of rows) byFiler.set(row.filerId, [...(byFiler.get(row.filerId) ?? []), row]);
+  const best = [...byFiler]
+    .map(([filerId, own]) => ({ filerId, own, orgs: own.filter(named).length }))
+    .sort(
+      (a, b) =>
+        b.orgs - a.orgs || a.filerId.length - b.filerId.length || byteOrder(a.filerId, b.filerId),
+    )[0];
+  if (best === undefined) {
+    throw new CaptureUsageError('no statewide committee with rows in the period');
+  }
+  const unmet: string[] = [];
+  const orgs = best.own.filter(named).slice(0, 3);
+  if (orgs.length === 0) unmet.push("an organisation's row");
+  const partyRow = best.own.find((row) => usable(row, period) && row.form === IA_CLASS.party);
+  if (partyRow === undefined) unmet.push("a party's row");
+  const people = best.own
+    .filter((row) => usable(row, period) && row.form === IA_CLASS.individual)
+    .slice(0, 4);
+  if (people.length === 0) unmet.push("an individual's row");
+  return {
+    filer: best.filerId,
+    rows: [...orgs, ...(partyRow === undefined ? [] : [partyRow]), ...people].slice(
+      0,
+      STATEWIDE_ROWS_MAX,
+    ),
+    unmet,
+  };
+}
+
+/**
+ * One statewide committee's rows and registration, redacted as the fixtures mode's, in files of
+ * their own beside them (`statewide-contributions.csv`, `statewide-committees.csv`), and the counts
+ * of the statewide committee types in both files.
+ */
+async function captureStatewide(
+  ctx: RunContext,
+  args: CaptureArgs,
+  fetcher: PipelineFetcher,
+): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  await mkdir(out, { recursive: true });
+  const period = lastCompletePeriod(ctx.today);
+  const exports = await withSession(ctx, fetcher, (session) => exportBoth(ctx, session, 'both'));
+  const fetchedAt = ctx.now.toISOString();
+
+  const committees = await readCommittees(exports.committees);
+  const party = await partyCodes(exports.contributions, committees);
+  const statewide = (type: string): boolean =>
+    (iaEcdbProfile.statewideOfficeOf?.(type) ?? null) !== null;
+  const registered = new Map(
+    committees.rows
+      .filter((row) => statewide(row.type) && row.candidate !== '')
+      .map((row) => [row.code, row]),
+  );
+  const codes: Record<string, Record<string, number>> = {
+    committeeTypes: {},
+    recipientTypes: {},
+  };
+  for (const row of committees.rows)
+    if (statewide(row.type)) count(codes.committeeTypes ?? {}, row.type);
+  const rows: Row[] = [];
+  const { header } = await eachRecord(
+    exports.contributions,
+    IA_CONTRIBUTION_COLUMNS,
+    { malformed: 0, csvErrors: 0 },
+    (record, cols) => {
+      const type = at(cols, record, 'committee_type').replace(/\s+/gu, ' ');
+      if (!statewide(type)) return;
+      count(codes.recipientTypes ?? {}, type);
+      const filerId = at(cols, record, 'committee_cd');
+      if (registered.has(filerId)) rows.push(rowOf(record, cols, party, type));
+    },
+  );
+  const choice = chooseStatewideRows(rows, period);
+  for (const missing of choice.unmet)
+    fail(`statewide-contributions.csv: no row found for ${missing}`);
+
+  const redaction: Redaction = { replaced: new Set(), emptied: new Set(), ids: 0 };
+  const written = choice.rows.map((row) => redactContribution(header, row, redaction));
+  const keptContribution = (r: number, column: string): boolean => {
+    const row = choice.rows[r];
+    return row !== undefined && contributionsKept(row, column);
+  };
+  const originals = originalTokens(header, choice.rows, keptContribution);
+  if (remaining(header, written, keptContribution, originals) > 0) {
+    throw new CaptureUsageError(
+      'statewide contributions: an original value remains; nothing written',
+    );
+  }
+  const committeeRows = committees.rows.filter((row) => row.code === choice.filer);
+  const committeeRedaction: Redaction = { replaced: new Set(), emptied: new Set(), ids: 0 };
+  const committeesWritten = committeeRows.map((row) =>
+    redactCommittee(committees.header, row, committeeRedaction),
+  );
+  const keptCommittee = (_r: number, column: string): boolean => COMMITTEES_KEPT.has(column);
+  const committeeOriginals = originalTokens(committees.header, committeeRows, keptCommittee);
+  if (remaining(committees.header, committeesWritten, keptCommittee, committeeOriginals) > 0) {
+    throw new CaptureUsageError('statewide committees: an original value remains; nothing written');
+  }
+
+  await writeFixture(join(out, 'statewide-contributions.csv'), csv(header, written), {
+    url: exports.contributionsUrl,
+    fetchedAt,
+    contentType: 'text/csv',
+    originalSha256: sha256(exports.contributions),
+    transformations: [
+      `cut to ${String(written.length)} rows of statewide committee ${choice.filer} (rows dated ${period.from} to ${period.to}), one header`,
+      ...redactedLines(redaction),
+      'ids replaced by FIXTURE-<n> (check_number)',
+      'recipients, transaction types, committee codes, dates and amounts are as filed; organisations keep their names',
+    ],
+  });
+  await writeFixture(
+    join(out, 'statewide-committees.csv'),
+    csv(committees.header, committeesWritten),
+    {
+      url: exports.committeesUrl,
+      fetchedAt,
+      contentType: 'text/csv',
+      originalSha256: sha256(exports.committees),
+      transformations: [
+        `cut to the ${String(committeesWritten.length)} registrations of statewide committee ${choice.filer}`,
+        ...redactedLines(committeeRedaction),
+        'committees, offices, districts, elections and candidates are as filed',
+      ],
+    },
+  );
+  await writeFixture(
+    join(out, 'statewide-codes.json'),
+    Buffer.from(
+      `${JSON.stringify(
+        Object.fromEntries(Object.entries(codes).map(([key, counts]) => [key, sorted(counts)])),
+        null,
+        2,
+      )}\n`,
+      'utf8',
+    ),
+    { url: exports.contributionsUrl, fetchedAt, contentType: 'application/json' },
+  );
+  print(
+    `wrote 3 fixtures: ${String(written.length)} rows of statewide committee ${choice.filer}, ${String(committeesWritten.length)} registrations, ${String(choice.unmet.length)} unmet`,
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
 // The check-sum mode
 
 /**
@@ -1048,7 +1220,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: ia-ecdb-capture.ts <fixtures|check-sum|check-links> ...');
+    throw new CaptureUsageError(
+      'usage: ia-ecdb-capture.ts <fixtures|statewide|check-sum|check-links> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -1074,6 +1248,7 @@ type Mode = (ctx: RunContext, args: CaptureArgs, fetcher: PipelineFetcher) => Pr
 
 const MODES: Readonly<Record<string, Mode>> = {
   fixtures: captureFixtures,
+  statewide: captureStatewide,
   'check-sum': checkSum,
   'check-links': checkLinks,
 };

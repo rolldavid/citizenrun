@@ -512,6 +512,12 @@ const DISTRICT_DECLARATION = statute(
   '(a)Forms for declarations of candidacy for all district offices shall be obtained from the office of the county elections official. The county elections official may, for convenience or necessity, authorize the district secretary to issue declarations of candidacy. The forms shall first be available on the 113th day prior to the general district election and shall be filed not later than 5 p.m. on the 88th day prior to the general district election in the office of the county elections official',
   '2005-07-19',
 );
+const DISTRICT_WITHDRAWAL = statute(
+  'ELEC',
+  '10510(a)',
+  'No candidate shall withdraw his or her declaration of candidacy after 5 p.m. on the 88th day prior to the general district election.',
+  '2005-07-19',
+);
 
 const FILED_WITH_COUNTY = statute(
   'ELEC',
@@ -530,6 +536,24 @@ const FEE_ONE_PERCENT = statute(
   'ELEC',
   '8103(a)(2)',
   '(2)One percent of the first-year salary for the office of Representative in Congress, member of the State Board of Equalization, or justice of the court of appeal. (3)One percent of the first-year salary for the office of state Senator or Member of the Assembly.',
+  '1995-01-01',
+);
+const FEE_NO_COMPENSATION = statute(
+  'ELEC',
+  '8104(a)',
+  '(a)No filing fee is required from any candidate for an office for which no fixed compensation is payable, or for which the annual salary is two thousand five hundred dollars ($2,500) or less.',
+  '1995-01-01',
+);
+const FEE_COUNTY_OR_JUDICIAL = statute(
+  'ELEC',
+  '8104(b)',
+  '(b)A filing fee of 1 percent of the annual salary of the office shall be paid to the county elections official by each candidate for a judicial office or for a county office. This subdivision shall not apply to any candidate for any office for which the annual salary is two thousand five hundred dollars ($2,500) or less.',
+  '1995-01-01',
+);
+const WRITE_IN_NO_FEE = statute(
+  'ELEC',
+  '8604',
+  'No fee or charge shall be required of a write-in candidate except in the case of a candidate for city office, as provided in Section 10228.',
   '1995-01-01',
 );
 
@@ -584,6 +608,18 @@ function fee(office: OfficeRef): Computed<FeeRule> | null {
   }
   if (ONE_PERCENT_TYPES.has(office.officeTypeId)) {
     return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_ONE_PERCENT);
+  }
+  if (office.officeTypeId === 'state-appellate-judge') {
+    if (office.templateKey === 'supreme-court') {
+      return computed({ kind: 'percent_of_annual_pay', percent: 2 }, FEE_STATE_OFFICE);
+    }
+    if (office.templateKey.startsWith('court-of-appeal')) {
+      return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_ONE_PERCENT);
+    }
+    return null;
+  }
+  if (office.jurisdictionKind === 'county') {
+    return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_COUNTY_OR_JUDICIAL);
   }
   return null;
 }
@@ -713,17 +749,18 @@ function primaryWindow(
     ...emptyTrack(track, computed(closesOn, citation)),
     opensOn: computed(daysBefore(contest.date, committee ? 158 : 113), citation),
     closesTime: computed('17:00', citation),
-    fee: committee ? null : fee(office),
+    fee: committee ? computed({ kind: 'none' }, FEE_NO_COMPENSATION) : fee(office),
     signatures: committee ? null : nominationSigners(office),
     alternatives: committee ? [] : inLieu(office, contest.date),
     whereToFile: computed('the county elections official', FILED_WITH_COUNTY),
   };
 }
 
-function writeIn(contest: ContestRef): TrackOut {
+function writeIn(office: OfficeRef, contest: ContestRef): TrackOut {
   return {
     ...emptyTrack('write_in', computed(daysBefore(contest.date, 14), WRITE_IN_WINDOW)),
     opensOn: computed(daysBefore(contest.date, 57), WRITE_IN_WINDOW),
+    fee: office.jurisdictionKind !== 'city' ? computed({ kind: 'none' }, WRITE_IN_NO_FEE) : null,
     whereToFile: computed(
       'the elections official responsible for the conduct of the election',
       WRITE_IN_WINDOW,
@@ -741,10 +778,11 @@ const RETENTION_DECLARATION: Citation = {
 };
 
 /** The retention declaration closes on 15 August, the day before August 16, and the Constitution moves no day. */
-function retentionTrack(contest: ContestRef): TrackOut {
+function retentionTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const closesOn = `${contest.date.slice(0, 4)}-08-15`;
   return {
     ...emptyTrack('nonpartisan', computed(closesOn, RETENTION_DECLARATION)),
+    fee: fee(office),
     whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),
   };
 }
@@ -856,15 +894,19 @@ function intentionWindow(office: OfficeRef, contest: ContestRef): TrackOut {
 }
 
 function superiorCourtTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
-  return contest.kind === 'primary' ? [intentionWindow(office, contest), writeIn(contest)] : [];
+  return contest.kind === 'primary'
+    ? [intentionWindow(office, contest), writeIn(office, contest)]
+    : [];
 }
 
 function districtWindow(contest: ContestRef): TrackOut {
+  const closesOn = daysBefore(contest.date, 88);
   return {
-    ...emptyTrack('nonpartisan', computed(daysBefore(contest.date, 88), DISTRICT_DECLARATION)),
+    ...emptyTrack('nonpartisan', computed(closesOn, DISTRICT_DECLARATION)),
     opensOn: computed(daysBefore(contest.date, 113), DISTRICT_DECLARATION),
     closesTime: computed('17:00', DISTRICT_DECLARATION),
     whereToFile: computed('the county elections official', DISTRICT_DECLARATION),
+    withdrawalDeadline: computed(closesOn, DISTRICT_WITHDRAWAL),
   };
 }
 
@@ -874,7 +916,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
     case VOTER_NOMINATED:
       // § 8606: no write-in at the general for a voter-nominated office, and its general has no filing.
       return contest.kind === 'primary'
-        ? [primaryWindow(office, contest, 'nonpartisan', false), writeIn(contest)]
+        ? [primaryWindow(office, contest, 'nonpartisan', false), writeIn(office, contest)]
         : [];
     case PARTY_COMMITTEE:
       return contest.kind === 'primary'
@@ -882,19 +924,19 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
         : [];
     case LOCAL_NONPARTISAN:
       if (contest.kind === 'primary') {
-        return [primaryWindow(office, contest, 'nonpartisan', false), writeIn(contest)];
+        return [primaryWindow(office, contest, 'nonpartisan', false), writeIn(office, contest)];
       }
       if (
         contest.kind === 'general' &&
         (office.jurisdictionKind === 'special_district' ||
           office.jurisdictionKind === 'school_district')
       ) {
-        return [districtWindow(contest), writeIn(contest)];
+        return [districtWindow(contest), writeIn(office, contest)];
       }
       return [];
     case JUDICIAL_TRACKS:
       if (office.officeTypeId === 'state-appellate-judge') {
-        return contest.kind === 'retention' ? [retentionTrack(contest)] : [];
+        return contest.kind === 'retention' ? [retentionTrack(office, contest)] : [];
       }
       // A superior court judge named on this track set files as on its own one.
       return superiorCourtTracks(office, contest);

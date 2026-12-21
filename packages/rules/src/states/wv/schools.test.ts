@@ -141,12 +141,18 @@ describe('WV school and education rules', () => {
     expect(nonpartisan?.closesOn.citation.citation).toBe('W. Va. Code § 3-5-7(c)');
     expect(nonpartisan?.fee?.value).toEqual({ kind: 'fixed', cents: 2500 });
     expect(nonpartisan?.fee?.citation.quote).toContain('shall pay a fee of $25');
+    expect(nonpartisan?.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+      ['petition_in_lieu_of_fee', { kind: 'fixed', count: 100 }],
+    ]);
+    expect(nonpartisan?.alternatives[0]?.signatures.citation.citation).toBe('W. Va. Code § 3-5-8a');
     expect(nonpartisan?.signatures).toBeNull();
     expect(nonpartisan?.whereToFile?.value).toBe('the clerk of the county commission');
     expect(nonpartisan?.withdrawalDeadline?.value).toBe('2026-02-17');
     expect(writeIn?.track).toBe('write_in');
     expect(writeIn?.closesOn.value).toBe('2026-03-24');
     expect(writeIn?.closesTime).toBeNull();
+    expect(writeIn?.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('the 2030 window, worked by hand', () => {

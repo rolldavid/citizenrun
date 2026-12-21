@@ -1,0 +1,110 @@
+// A registry match is a route to test. Only the government's own page can
+// establish body ownership, terms, office identity and service.
+import type { BJurisdiction } from '@citizenrun/shared';
+import type { DotgovRow } from '../sources/dotgov.ts';
+
+type Unit = Pick<
+  BJurisdiction,
+  'source_key' | 'state' | 'name' | 'kind' | 'website' | 'census_id' | 'census_active'
+>;
+const family = (kind: Unit['kind']) => {
+  switch (kind) {
+    case 'city':
+    case 'township':
+      return 'City';
+    case 'county':
+      return 'County';
+    case 'school_district':
+      return 'School District';
+    case 'special_district':
+      return 'Special District';
+    case 'nation':
+    case 'state':
+    case 'party':
+    case 'coop':
+      return null;
+  }
+};
+
+// Move one legal designator from the front of the name to its Census
+// position. Do not erase embedded names (e.g. Kansas City), district numbers,
+// direction, or a city/town/village distinction within a county.
+function key(type: string, name: string) {
+  const value = name
+    .toLowerCase()
+    .replaceAll('&', ' and ')
+    .replace(/[.'’]/gu, '')
+    .replace(/[-,]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (!/^[a-z0-9 ]+$/u.test(value)) return null;
+  if (type === 'School District' || type === 'Special District') {
+    return value.length >= 8 && value.includes(' ') ? type + ':' + value : null;
+  }
+  const edge =
+    type === 'County' ? 'county|parish|borough' : 'city|village|township|town|borough|municipality';
+  const front = new RegExp('^(?:the )?(' + edge + ') of (.+)$', 'u').exec(value);
+  const end = new RegExp('^(.+) (' + edge + ')$', 'u').exec(value);
+  const unit = front?.[1] ?? end?.[2],
+    place = front?.[2] ?? end?.[1];
+  if (!unit || !place || !/[a-z]{3}/u.test(place)) return null;
+  return type + ':' + unit + ':' + place;
+}
+
+function claim(m: Map<string, string | null>, id: string, value: string) {
+  m.set(id, m.has(id) ? null : value);
+}
+
+export function unitDomains(
+  state: string,
+  jurisdictions: readonly Unit[],
+  rows: readonly DotgovRow[],
+) {
+  const byName = new Map<string, string | null>();
+  const domains = new Map<string, string | null>();
+  const taken = new Set<string>();
+  const available = new Set<string>();
+  for (const j of jurisdictions) {
+    if (j.website) taken.add(new URL(j.website).hostname.split('.').slice(-2).join('.'));
+    const type = family(j.kind);
+    if (j.state !== state || !type) continue;
+    const id = key(type, j.name);
+    if (!id) continue;
+    // Inactive namesakes and sites already identified for other units
+    // participate in collision checks, but never get an extra visit.
+    claim(byName, id, j.source_key);
+    if (
+      !j.website &&
+      j.census_active &&
+      j.census_id !== null &&
+      /^\d{6}$/u.test(j.census_id) &&
+      j.source_key === 'census:' + j.census_id
+    )
+      available.add(j.source_key);
+  }
+  for (const row of rows) {
+    if (domains.has(row.domain)) {
+      domains.set(row.domain, null);
+      continue;
+    }
+    const id = key(row.domainType, row.organization);
+    const owner = id && row.state === state ? byName.get(id) : null;
+    domains.set(row.domain, owner ?? null);
+  }
+  const matched = new Map<string, string | null>();
+  for (const [domain, owner] of domains) {
+    if (owner) claim(matched, owner, domain);
+  }
+  const routes = new Map<string, string>();
+  for (const [owner, domain] of matched) {
+    if (
+      !domain ||
+      !available.has(owner) ||
+      taken.has(domain) ||
+      !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.gov$/u.test(domain)
+    )
+      continue;
+    routes.set(owner, 'https://' + domain + '/');
+  }
+  return routes;
+}

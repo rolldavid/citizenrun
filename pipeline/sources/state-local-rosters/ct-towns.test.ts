@@ -125,8 +125,23 @@ describe('Connecticut municipal registers', () => {
     const second = identical[1]?.[3];
     if (second) Object.assign(second, { str: 'Avery Example' });
     expect(ctPages(registrar, identical, day)).toHaveLength(336);
-    for (const name of ['Vacant Seat', 'Acting Clerk', 'Open Position', 'Deputy Registrar'])
+    for (const name of [
+      'Vacant Seat',
+      'Acting Clerk',
+      'Open Position',
+      'Deputy Registrar',
+      'Example, Avery',
+      'Avery Example, Esq.',
+    ])
       expect(ctOfficer(clerk, 'Sample', name, 'Elec', day)).toBeNull();
+    expect(ctOfficer(clerk, 'Sample', 'Avery Example, Jr.', 'Elec', day)?.holder).toMatchObject({
+      full: 'Avery Example, Jr.',
+      suffix: 'jr',
+    });
+    const suffixed = pages(registrar);
+    const first = suffixed[1]?.[0];
+    if (first) Object.assign(first, { str: 'Avery Example, III' });
+    expect(ctPages(registrar, suffixed, day)).toHaveLength(338);
   });
   it('matches only exact active town offices, both clerk cycles, and intact registrar pairs', () => {
     for (const town of ['Example', 'Union']) {
@@ -175,6 +190,24 @@ describe('Connecticut municipal registers', () => {
         ).toHaveLength(1);
       }
     }
+    const f = fixture('North Haven');
+    const baseUnit = f.units[0];
+    if (!baseUnit) throw new Error('Missing fixture unit');
+    const casedUnit = { ...baseUnit, name: 'North-Haven town' };
+    const casedRecords = new Map(
+      [...f.records].map(([k, v]) => [
+        k,
+        { ...v, title: v.title.replace('North Haven', 'North-Haven') },
+      ]),
+    );
+    expect(ctHoldings({ ...f, units: [casedUnit], records: casedRecords })).toHaveLength(3);
+    expect(
+      ctHoldings({
+        ...f,
+        units: [casedUnit, { ...baseUnit, source_key: 'census:990002' }],
+        records: casedRecords,
+      }),
+    ).toEqual([]);
   });
   it('rejects altered proofs, retained rows, stale reads and the January registrar turnover', () => {
     const f = fixture(),

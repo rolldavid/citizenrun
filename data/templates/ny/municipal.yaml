@@ -382,7 +382,28 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
           quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
           citation: N.Y. Election Law § 15-108(2)(a)
-        powers: []
+        # Under N.Y. Village Law § 3-301(4), the mayor and trustees constitute the board of trustees.
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL7-700/'
+            quote: 'the board of trustees of a village is hereby empowered, by local law, to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'N.Y. Village Law §§ 3-301(4), 7-700'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT1420/'
+            quote: 'On or before the fifteenth day of May or such other date as may be applicable pursuant to section 5-510 or section 17-1729 of the village law, the board of trustees shall levy the tax for the ensuing fiscal year.'
+            citation: 'N.Y. Real Property Tax Law § 1420(1); N.Y. Village Law § 3-301(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL8-800/'
+            quote: 'The board of trustees of a village may, by resolution, establish a police department in such village and appoint a chief of police and such personnel as may be needed, and fix their compensation.'
+            citation: 'N.Y. Village Law §§ 3-301(4), 8-800'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Property Tax Law § 485-b(7); N.Y. Village Law § 3-301(4)'
         pay: null
         pay_range: null
         benefits: null
@@ -432,6 +453,21 @@ government_types:
             source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL7-700/'
             quote: 'the board of trustees of a village is hereby empowered, by local law, to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
             citation: 'N.Y. Village Law § 7-700'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT1420/'
+            quote: 'On or before the fifteenth day of May or such other date as may be applicable pursuant to section 5-510 or section 17-1729 of the village law, the board of trustees shall levy the tax for the ensuing fiscal year.'
+            citation: 'N.Y. Real Property Tax Law § 1420(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL8-800/'
+            quote: 'The board of trustees of a village may, by resolution, establish a police department in such village and appoint a chief of police and such personnel as may be needed, and fix their compensation.'
+            citation: 'N.Y. Village Law § 8-800'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Property Tax Law § 485-b(7)'
         pay: null
         pay_range: null
         benefits: null

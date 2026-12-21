@@ -1,0 +1,23 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Lieutenant Governor's "State of Utah 2026 Financial Disclosure Dates"
+# (subject to change during the 2026 legislative session). The dates below are those its table marks
+# for state constitutional (statewide) and legislative candidates on a fixed date: the primary, the
+# September 30th, the general and the year-end reports. The convention reports fall seven days
+# before each party's or county's convention and have no one date. Each quote is the table's
+# heading for the report: its name, the day it is due, then the period it covers.
+state: UT
+source_url: https://disclosures.utah.gov/File/308
+checked_on: 2026-12-21
+dates:
+  - date: 2026-06-16
+    report: Primary Report
+    quote: 'Primary Report Due: June 16 (Convention – June 11)'
+  - date: 2026-09-30
+    report: September 30th Report
+    quote: 'September 30th Report Due: September 30 (June 12 September 25)'
+  - date: 2026-10-27
+    report: General Report
+    quote: 'General Report Due: October 27 (September 26 – October 22)'
+  - date: 2027-01-10
+    report: Year End Report
+    quote: 'Year End Report Due: January 10, 2027 (October 23 - December 31)'

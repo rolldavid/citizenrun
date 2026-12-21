@@ -3251,7 +3251,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -3291,7 +3296,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -3331,7 +3341,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -3368,7 +3383,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-201&enactments=false'
+            quote: 'The sheriff of a county shall keep safely each individual committed by lawful authority to the custody of the sheriff until the individual is discharged by due course of law.'
+            citation: 'Md. Code, Correctional Services § 11-201(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -3548,7 +3568,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-201&enactments=false'
+            quote: 'The sheriff of a county shall keep safely each individual committed by lawful authority to the custody of the sheriff until the individual is discharged by due course of law.'
+            citation: 'Md. Code, Correctional Services § 11-201(a)'
         pay:
           rule: 'county_pay'
         pay_range: null

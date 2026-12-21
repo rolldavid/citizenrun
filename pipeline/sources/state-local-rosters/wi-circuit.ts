@@ -117,11 +117,14 @@ export function readWisconsinCircuitTable(
   for (const [county, raw] of pairs) {
     if (HELD.has(county)) continue;
     const parts = raw.split(', ');
-    const full = parts.reverse().join(' ');
+    const hasSuffix = parts.length === 3 && /^(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(parts[2] ?? '');
+    const full = hasSuffix
+      ? (parts[1] ?? '') + ' ' + (parts[0] ?? '') + ', ' + (parts[2] ?? '')
+      : [...parts].reverse().join(' ');
     const holder = holderName(full);
     if (
-      parts.length !== 2 ||
-      raw.replace(', ', '').includes(',') ||
+      !(parts.length === 2 || hasSuffix) ||
+      parts.some((p) => p.includes(',')) ||
       !holder ||
       holder.full !== full ||
       /\b(acting|appointed|deputy|interim|vacant|vacancy|unknown|clerk|office|court|county|street|road|avenue|box|and)\b/iu.test(

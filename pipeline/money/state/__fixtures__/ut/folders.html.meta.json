@@ -1,0 +1,12 @@
+{
+  "url": "https://disclosures.utah.gov/Search/AdvancedSearch/GetEntityReportList?Search=&EntityType=PCC&ReportYear=2026&PageNumber=1",
+  "fetchedAt": "2026-12-21T11:53:19.034Z",
+  "sha256": "5b9583916c12708b35b81a8832d4fcafb7ea0d419f80d5fcea1b5a6d9f32947c",
+  "contentType": "text/html",
+  "originalSha256": "dfdcc2ce9d8a7b9745fa94a6918bfb58300bce122e7619bf69371783d703dac6",
+  "transformations": [
+    "cut to the 4 candidates of the report-year cut, from 97 pages, under the first page's head",
+    "redacted: none: the list names candidates, their offices and report totals only",
+    "pager replaced by a single page"
+  ]
+}

@@ -25,6 +25,15 @@ export const leagueDay = (day: string) =>
     : undefined;
 
 const profilePattern = /^https:\/\/iowaleague\.org\/cities\/[1-9]\d{0,5}\/$/;
+const cityKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   const $ = load(html);
   const table = $('table');
@@ -38,7 +47,7 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
     headers.slice(0, 3).join('|') !== 'City|Organization|County'
   )
     return [];
-  const chosen = new Map(targets.map((t) => [t.city, t]));
+  const chosen = new Map(targets.map((t) => [cityKey(t.city), t]));
   if (chosen.size !== targets.length) return [];
   const used = new Set<string>(),
     seen = new Set<string>(),
@@ -46,26 +55,27 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   const links: { target: LeagueTarget; url: string }[] = [];
   for (const tr of table.children('tbody').children('tr')) {
     const cells = $(tr).children('td'),
-      city = words(cells.eq(0).text());
+      city = words(cells.eq(0).text()),
+      key = cityKey(city);
     const link = cells.eq(0).find('a');
     const path = link.attr('href') ?? '';
-    if (seen.has(city)) ambiguous.add(city);
-    seen.add(city);
+    if (seen.has(key)) ambiguous.add(key);
+    seen.add(key);
     if (!/^\/cities\/[1-9]\d{0,5}$/.test(path) || link.length !== 1) continue;
     if (used.has(path)) return [];
     used.add(path);
-    const target = chosen.get(city);
+    const target = chosen.get(key);
     if (
       !target ||
       cells.length !== 6 ||
       words(link.text()) !== city ||
-      words(cells.eq(1).text()) !== city ||
+      cityKey(words(cells.eq(1).text())) !== key ||
       words(cells.eq(2).text()) !== target.county
     )
       continue;
     links.push({ target, url: 'https://iowaleague.org' + path + '/' });
   }
-  return links.filter(({ target }) => !ambiguous.has(target.city));
+  return links.filter(({ target }) => !ambiguous.has(cityKey(target.city)));
 }
 
 export function leagueFact(t: LeagueTarget, url: string, name: string, day: string) {
@@ -105,7 +115,7 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
   // wards, so a plain list of council members cannot establish their seats.
   if (
     title.length !== 1 ||
-    words(title.text()) !== t.city ||
+    cityKey(words(title.text())) !== cityKey(t.city) ||
     field('County') !== t.county ||
     field('Type of Government') !== 'Mayor-council'
   )

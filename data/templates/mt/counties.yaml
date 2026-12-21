@@ -840,7 +840,42 @@ government_types:
         schedule: 'mt_county_charter'
         track_set: 'mt_county_charter'
         partisan: null
-        powers: []
+        powers:
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html'
+            quote: 'The local legislative body of a county, city, or town may adopt a building code to apply to the county, city, or town by an ordinance or resolution, as appropriate:'
+            citation: 'MCA 50-60-301(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The governing body of the affected county or the incorporated city or town must have approved by separate resolution for each project, following due notice as provided in 7-1-2121 if a county or 7-1-4127 if an incorporated city or town and a public hearing, the use of the schedule provided for in subsection (1) for its respective jurisdiction.'
+            citation: 'MCA 15-24-1402(2)(a)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The tax benefit described in subsection (1) applies only to the number of mills levied and assessed for local high school district and elementary school district purposes and to the number of mills levied and assessed by the governing body approving the benefit over which the governing body has sole discretion.'
+            citation: 'MCA 15-24-1402(4)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html'
+            quote: 'The governing body shall fix the tax levy for each taxing jurisdiction within the county or municipality:'
+            citation: 'MCA 7-6-4036(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0020/0070-0060-0020-0020.html'
+            quote: 'A local governing body may invest public money not necessary for immediate use by the county, city, or town in the following eligible securities:'
+            citation: 'MCA 7-6-202(2)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html'
+            quote: 'The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.'
+            citation: 'MCA 13-15-401(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
+            quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
+            citation: 'MCA 13-4-101'
         pay: null
         pay_range: null
         benefits: null

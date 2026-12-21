@@ -1,0 +1,26 @@
+{
+  "years": [
+    2023,
+    2024
+  ],
+  "statewideOfficeReports": {
+    "ATT": 76,
+    "AUD": 35,
+    "CCJ": 42,
+    "GOV": 2,
+    "LTG": 8,
+    "SPM": 41,
+    "SPR": 59,
+    "TRE": 45
+  },
+  "statewideFilers": {
+    "ATT": 23,
+    "AUD": 8,
+    "CCJ": 9,
+    "GOV": 2,
+    "LTG": 3,
+    "SPM": 8,
+    "SPR": 12,
+    "TRE": 12
+  }
+}

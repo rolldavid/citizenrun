@@ -157,5 +157,9 @@ describe('IL school and education rules', () => {
     expect(rules.filingTracks({ office, contest: CONSOLIDATED_2027 })).toEqual(
       tracksFor(CONSOLIDATED_2027),
     );
+    const [nonpartisan] = tracksFor(CONSOLIDATED_2027);
+    expect(nonpartisan?.petitionDue?.value).toBe('2026-11-23');
+    expect(nonpartisan?.petitionOpens?.value).toBe('2026-08-25');
+    expect(nonpartisan?.petitionOpens?.citation.citation).toBe('10 ILCS 5/10-4');
   });
 });

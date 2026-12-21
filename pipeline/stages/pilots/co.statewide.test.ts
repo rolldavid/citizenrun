@@ -523,9 +523,19 @@ describe('Colorado statute pass, statewide', () => {
     expect(entry('lieutenant-governor').powers).toEqual([]);
     const lieutenant = slugOf('Lieutenant Governor of Colorado');
     expect(merged.expand.officePowers.filter((p) => p.office_key === lieutenant)).toEqual([]);
-    // The chambers keep their national defaults: the constitution gives them no power an id
-    // names beyond lawmaking (Q4 item 7).
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(
+      merged.template.template.legislature.map((c) => c.powers.map((p) => [p.power, p.relevance])),
+    ).toEqual([
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+      [
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

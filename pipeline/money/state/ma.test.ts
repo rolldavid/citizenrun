@@ -23,6 +23,7 @@ import {
   MA_REPORTS_MEMBER,
   MA_SPEND_COLUMNS,
   MA_SPEND_REPORT_TYPES,
+  MA_STATEWIDE_OFFICES,
   MaFieldsChanged,
   MaOcpfError,
   MaSourceRefused,
@@ -33,6 +34,7 @@ import {
   maOcpfEntry,
   maOcpfProfile,
   maReportPage,
+  maSeat,
   maWindowYears,
   parseMaDate,
 } from '../../sources/states/ma-ocpf.ts';
@@ -841,6 +843,183 @@ describe('the ma-ocpf filers', () => {
     expect(
       maWindowYears({ ...window(), from: '2025-01-01', to: '2026-12-31' }, '2026-03-01'),
     ).toEqual([2025, 2026]);
+  });
+});
+
+describe('the ma-ocpf statewide campaigns', () => {
+  /** The captured statewide campaign's reports and items, by year, cut and redacted as the chambers'. */
+  const STATEWIDE_YEARS = readdirSync(FIXTURE_DIR)
+    .map((name) => /^statewide-ocpf-(\d{4})-reports\.txt$/u.exec(name)?.[1])
+    .filter((year): year is string => year !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const statewideReports = (year: number): Table =>
+    tsvTable(readFileSync(fixtureFile(`statewide-ocpf-${String(year)}-reports.txt`)));
+  const statewideItems = (year: number): Table =>
+    tsvTable(readFileSync(fixtureFile(`statewide-ocpf-${String(year)}-report-items.txt`)));
+  const statewideIds = [
+    ...new Set(
+      STATEWIDE_YEARS.flatMap((year) => statewideReports(year).rows.map((row) => v(row, 'CPF_ID'))),
+    ),
+  ]
+    .filter((id) => id !== '')
+    .sort();
+  /** Every fixture year's zip, the statewide campaign's reports and items added to their years'. */
+  const both = (): Map<number, Buffer> =>
+    zips(
+      Object.fromEntries(
+        STATEWIDE_YEARS.map((year) => [
+          year,
+          {
+            reports: {
+              header: reportsOf(year).header,
+              rows: [...reportsOf(year).rows, ...statewideReports(year).rows],
+            },
+            items: {
+              header: itemsOf(year).header,
+              rows: [...itemsOf(year).rows, ...statewideItems(year).rows],
+            },
+          },
+        ]),
+      ),
+    );
+  const namesOf = (filer: StateFiler): { firstName: string | null; lastName: string | null } => {
+    const variant = filerNameVariants(filer.candidateName, 'last_first')[0];
+    return { firstName: variant?.first ?? null, lastName: variant?.last ?? null };
+  };
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    expect(STATEWIDE_YEARS.length).toBeGreaterThan(0);
+    for (const year of STATEWIDE_YEARS) {
+      expect(statewideReports(year).header).toEqual(reportsOf(year).header);
+      expect(statewideItems(year).header).toEqual(itemsOf(year).header);
+    }
+    expect(statewideIds).toHaveLength(1);
+    // Every statewide seat the capture counted in the reports files is mapped, and no other.
+    const { statewideSeatReports } = JSON.parse(
+      readFileSync(fixtureFile('statewide-codes.json'), 'utf8'),
+    ) as { statewideSeatReports: Record<string, number> };
+    expect(Object.keys(statewideSeatReports).sort()).toEqual(
+      Object.keys(MA_STATEWIDE_OFFICES).sort(),
+    );
+    for (const [office, type] of Object.entries(MA_STATEWIDE_OFFICES)) {
+      expect(maOcpfProfile.statewideOfficeOf?.(office)).toBe(type);
+      expect(maOcpfProfile.statewideOfficeOf?.(` ${office} `)).toBe(type);
+      expect(maOcpfProfile.chamberOf(office)).toBeNull();
+    }
+    for (const office of ['House', 'Senate', 'Statewide', 'Treasurer', 'Sheriff', 'Mayoral']) {
+      expect(maOcpfProfile.statewideOfficeOf?.(office), office).toBeNull();
+    }
+    expect(maOcpfProfile.statewideOfficeOf?.(null)).toBeNull();
+    // A statewide executive's seat is the office its district names; the Council's keeps its district.
+    expect(maSeat('Statewide', 'Attorney General')).toEqual({
+      officeText: 'Attorney General',
+      district: null,
+    });
+    expect(maSeat("Governor's Council", 'Fixture District')).toEqual({
+      officeText: "Governor's Council",
+      district: 'Fixture District',
+    });
+    expect(maSeat('Statewide', '18th Suffolk')).toBeNull();
+    expect(maSeat('Statewide', "Governor's Council")).toBeNull();
+    expect(maSeat('Statewide', null)).toBeNull();
+    expect(maSeat('Treasurer', 'Fixture County')).toBeNull();
+
+    const { filers } = await run({ zips: both() });
+    expect(filers.map((filer) => filer.filerId)).toEqual(
+      [...FIXTURE_FILER_IDS, ...statewideIds].sort(
+        (a, b) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0),
+      ),
+    );
+    for (const filer of filers) {
+      const statewide = statewideIds.includes(filer.filerId);
+      const office = maOcpfProfile.statewideOfficeOf?.(filer.officeText) ?? null;
+      const chamber = maOcpfProfile.chamberOf(filer.officeText);
+      expect(office === null, filer.filerId).toBe(!statewide);
+      expect(chamber === null, filer.filerId).toBe(statewide);
+      expect(filer.electionYear).toBeNull();
+      if (statewide) {
+        const own = STATEWIDE_YEARS.flatMap((year) => statewideReports(year).rows);
+        expect(filer.officeText).toBe(v(own[0], 'OCPF_District'));
+        expect(filer.district).toBeNull();
+        expect(filer.candidateName.startsWith(`${v(own[0], 'OCPF_Candidate_Last_Name')}, `)).toBe(
+          true,
+        );
+      }
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name', async () => {
+    const { filers } = await run({ zips: both() });
+    const statewideFiler = filers.find((filer) => statewideIds.includes(filer.filerId));
+    if (statewideFiler === undefined) throw new Error('no statewide filer');
+    const office = maOcpfProfile.statewideOfficeOf?.(statewideFiler.officeText) ?? null;
+    expect(office).not.toBeNull();
+    const names = namesOf(statewideFiler);
+    const statewide = person({
+      ...names,
+      personKey: 'wikidata:Q-fixture-ma-statewide',
+      chamber: null,
+      officeTypeId: office ?? '',
+    });
+    const propose = (who: StatePerson) =>
+      proposeLinks({
+        persons: [who],
+        filers,
+        profile: maOcpfProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+
+    const own = propose(statewide);
+    expect(own.noFiler).toEqual([]);
+    expect(new Set(own.proposals.map((p) => p.tier))).toEqual(new Set(['office_full_name']));
+    expect(new Set(own.proposals.map((p) => p.filerId))).toEqual(new Set([statewideFiler.filerId]));
+    expect(new Set(own.proposals.map((p) => p.outcome))).toEqual(new Set(['proposed']));
+    expect(own.proposals.map((p) => p.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Another statewide office of the same name: the office disagrees, so full_name decides.
+    const other = propose({ ...statewide, officeTypeId: 'attorney-general' });
+    expect(new Set(other.proposals.map((p) => p.tier))).toEqual(new Set(['full_name']));
+
+    // The same office and family name with another given name is never proposed.
+    const stranger = propose({ ...statewide, firstName: 'Fixture', name: 'Fixture' });
+    expect(stranger.proposals.some((p) => p.outcome === 'proposed')).toBe(false);
+
+    // A legislator of the same name is never tried on office_full_name, nor matched by chamber.
+    const legislator = propose(person({ ...names, chamber: 'senate', district: 1 }));
+    expect(legislator.proposals.some((p) => p.tier === 'office_full_name')).toBe(false);
+    expect(legislator.proposals.some((p) => p.tier.startsWith('chamber_'))).toBe(false);
+  });
+
+  it("the statewide campaign's window yields its rows: organisations named, individuals as totals", async () => {
+    const { rows } = await run({ zips: both(), filerIds: statewideIds });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => statewideIds.includes(row.filerId))).toBe(true);
+    const saved = STATEWIDE_YEARS.flatMap((year) => statewideItems(year).rows);
+    const organisations = saved
+      .filter((row) => maOcpfProfile.classes[v(row, 'Record_Type_ID')] === 'organisation')
+      .map((row) => v(row, 'Name'))
+      .sort();
+    expect(organisations.length).toBeGreaterThan(0);
+    expect(
+      rows
+        .map((row) => row.organisationName)
+        .filter((name): name is string => name !== null)
+        .sort(),
+    ).toEqual(organisations);
+    const individuals = saved.filter(
+      (row) => maOcpfProfile.classes[v(row, 'Record_Type_ID')] === 'individual',
+    );
+    expect(individuals.length).toBeGreaterThan(0);
+    const individualRows = rows.filter(
+      (row) => maOcpfProfile.classes[row.contributorClass] === 'individual',
+    );
+    expect(individualRows.every((row) => row.organisationName === null)).toBe(true);
+    expect(individualRows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
+      individuals.reduce((sum, row) => sum + centsOf(row), 0),
+    );
   });
 });
 

@@ -527,7 +527,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
         quote: "There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee, the state treasurer, ex officio, or his designee, who shall serve as chairman of the board, a private citizen experienced in the field of investment or financial management appointed by the state treasurer, an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine, an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine, the elected member of the state retirement board"
         citation: 'M.G.L. c. 32, § 23(2A)(a)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section19'
+      quote: "The members of the state board of retirement shall serve without compensation, but they shall be reimbursed from the expense fund of the state employees' retirement system for any expense or loss of salary or wages which they may incur through serving on the board."
+      citation: 'M.G.L. c. 10, § 19'
     pay_range: null
     benefits: null
     eligibility: []
@@ -565,7 +571,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
         quote: "There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee, the state treasurer, ex officio, or his designee, who shall serve as chairman of the board, a private citizen experienced in the field of investment or financial management appointed by the state treasurer, an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine, an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine, the elected member of the state retirement board, one of the elected members of the teachers' retirement board, who shall be chosen by the members of the teachers' retirement board"
         citation: 'M.G.L. c. 32, § 23(2A)(a)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15/Section17'
+      quote: "The members of the teachers' retirement board shall serve without compensation, but they shall be reimbursed from the expense fund of the teachers' retirement system for any expense or loss of salary or wages which they may incur through service on the board"
+      citation: 'M.G.L. c. 15, § 17'
     pay_range: null
     benefits: null
     eligibility: []
@@ -603,7 +615,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
         quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
         citation: 'M.G.L. c. 32, § 23(2A)(a)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -641,7 +659,13 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
         quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
         citation: 'M.G.L. c. 32, § 23(2A)(a)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -692,7 +716,17 @@ legislature:
       citation: 'Massachusetts Comptroller, CTHRU 2026. Same Annual Rate for all 40 Senate records, checked Dec 21 for periods ending Nov 28 or later. Excludes leadership pay and earnings. Recheck in January under Mass. Const. amend. CXVIII.'
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
     eligibility:
       - kind: 'residency'
         value: 'an inhabitant of Massachusetts for the five years before the election, and of the district when elected'
@@ -753,7 +787,17 @@ legislature:
     pay: null
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
     eligibility:
       - kind: 'residency'
         value: 'an inhabitant of the district for the year before the election'

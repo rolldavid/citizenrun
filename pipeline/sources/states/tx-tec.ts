@@ -1,13 +1,13 @@
 // Texas Ethics Commission campaign finance (PIPE-money-state-tx): the `tx-tec` state funding
 // adapter. It streams the commission's whole CSV zip through the fetcher without storing it, lists
-// the state legislators' officeholder and speaker accounts and every specific-purpose committee
-// from `filers.csv`, and reads their contributions from the `contribs_##.csv` entries: an
-// organisation's row by its name as filed, an individual's row only into an in-memory total per
-// filer, contributor class and category: the name and ZIP code are hashed and the employer and
-// occupation classified inside the reading function, then dropped (12b invariant 6; D-946). Rows
-// the commission marks information-only are dropped. No row carries a per-report link: every Texas
-// row links to the scope's `state_site_url` (D-583). Only the columns named below are ever read
-// from a row (INV-75, INV-86).
+// the officeholder and speaker accounts of state legislators and statewide officers and every
+// specific-purpose committee from `filers.csv`, and reads their contributions from the
+// `contribs_##.csv` entries: an organisation's row by its name as filed, an individual's row only
+// into an in-memory total per filer, contributor class and category: the name and ZIP code are
+// hashed and the employer and occupation classified inside the reading function, then dropped (12b
+// invariant 6; D-946). Rows the commission marks information-only are dropped. No row carries a
+// per-report link: every Texas row links to the scope's `state_site_url` (D-583). Only the columns
+// named below are ever read from a row (INV-75, INV-86).
 //
 // The same pass reads the filers' own expenditures from the `expend_##.csv` entries and each
 // report's own total of political expenditures from `cover.csv` (PIPE-money-state step 4b), so
@@ -60,6 +60,26 @@ export const TX_CONTRIBS_RECORDED = 'contribs_01.csv';
 export const TX_CHAMBER_OFFICES: Readonly<Record<string, 'house' | 'senate'>> = {
   STATEREP: 'house',
   STATESEN: 'senate',
+};
+/**
+ * The statewide office codes of `filers.csv` (as the capture's `office-codes.json` records them)
+ * and the office type each names (STATE_SCOPE_STATEWIDE_TYPES).
+ */
+export const TX_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOVERNOR: 'governor',
+  LTGOVERNOR: 'statewide-executive-other',
+  ATTYGEN: 'attorney-general',
+  COMPTROLLER: 'state-treasurer',
+  LANDCOMM: 'oil-gas-land-commission',
+  AGRICULTUR: 'statewide-executive-other',
+  RRCOMM: 'oil-gas-land-commission',
+  STATEEDU: 'state-education-board',
+  CHIEFJUSTICE_SC: 'state-appellate-judge',
+  JUSTICE_SC: 'state-appellate-judge',
+  PRESIDINGJUDGE_COCA: 'state-appellate-judge',
+  JUDGE_COCA: 'state-appellate-judge',
+  CHIEFJUSTICE_COA: 'state-appellate-judge',
+  JUSTICE_COA: 'state-appellate-judge',
 };
 /** Officeholder and speaker accounts (PIPE-money-state step 2). */
 export const TX_JOIN_FILER_TYPES: readonly string[] = ['COH', 'SPK'];
@@ -285,13 +305,20 @@ export const TX_PAYEE_ENTITY_CLASSES: Readonly<Record<string, 'organisation' | '
 
 export const txTecProfile: StateAdapterProfile = {
   classes: CLASSES,
-  tiers: ['chamber_district_family', 'full_name'],
+  tiers: ['chamber_district_family', 'office_full_name', 'full_name'],
   chamberOf(officeText): Chamber | null {
     if (officeText === null) {
       return null;
     }
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(TX_CHAMBER_OFFICES, code) ? (TX_CHAMBER_OFFICES[code] ?? null) : null;
+  },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(TX_STATEWIDE_OFFICES, code) ? (TX_STATEWIDE_OFFICES[code] ?? null) : null;
   },
   termYears: null,
   duplicateRule: 'info_only_flag',
@@ -362,7 +389,15 @@ function field(row: Readonly<Record<string, string>>, column: string): string | 
 
 type FilerChoice = { readonly filer: StateFiler; readonly rank: number };
 
-/** The join role of a COH or SPK row: hold office first, then seek office; null for any other office. */
+/** True for a House, Senate or statewide office code. */
+function joinOffice(office: string): boolean {
+  return Object.hasOwn(TX_CHAMBER_OFFICES, office) || Object.hasOwn(TX_STATEWIDE_OFFICES, office);
+}
+
+/**
+ * The join role of a COH or SPK row: a House, Senate or statewide office held first, then one
+ * sought; null for any other office.
+ */
 function joinRole(
   row: Readonly<Record<string, string>>,
 ): { office: string; district: string | null; rank: number } | null {
@@ -371,7 +406,7 @@ function joinRole(
     ['ctaSeekOfficeCd', 'ctaSeekOfficeDistrict', 1],
   ] as const) {
     const office = (field(row, officeColumn) ?? '').trim();
-    if (office !== '' && Object.hasOwn(TX_CHAMBER_OFFICES, office)) {
+    if (office !== '' && joinOffice(office)) {
       const district = (field(row, districtColumn) ?? '').trim();
       return { office, district: district === '' ? null : district, rank };
     }
@@ -381,8 +416,9 @@ function joinRole(
 
 /**
  * The filers of `filers.csv`: one per `filerIdent`, an officeholder or speaker account of a House
- * or Senate seat (hold office before seek office) before a specific-purpose committee, the first
- * row read on a tie. Every other role is dropped and counted. Ascending `filerId`.
+ * or Senate seat or a statewide office (hold office before seek office) before a specific-purpose
+ * committee, the first row read on a tie. Every other role is dropped and counted. Ascending
+ * `filerId`.
  */
 export function parseTxFilerRows(rows: Iterable<Readonly<Record<string, string>>>): {
   filers: StateFiler[];

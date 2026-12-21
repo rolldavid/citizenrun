@@ -119,6 +119,34 @@ describe('elected school lists in the Maryland Manual', () => {
       seats: new Map([['md-fixture-1', 5]]),
     });
     expect(merge.officeholders).toHaveLength(5);
+    const honorsHtml =
+      '<h2>BOARD OF EDUCATION</h2><p><i>Elected by Voters to 4-year terms:</i><br>' +
+      [
+        'Avery Sample, Esq., <i>Chairperson (chosen by Board in Dec., 1-year term), </i>2030',
+        'Casey Example, Jr., <i>Vice Chair (chosen by Board in Dec., 1-year term), </i>2028',
+        'Jordan Fixture, M.D., 2030',
+        'Remy Example, CPA, 2028',
+        'Skyler Sample, 2030',
+      ].join('<br>') +
+      '</p>';
+    const honorsRows = readElectedLists(honorsHtml, {
+      unit: { kind: 'county', county: null, name: 'Carroll', state: 'MD' },
+      sourceUrl: 'https://msa.maryland.gov/msa/mdmanual/36loc/carr/html/carre.html',
+      municipal: false,
+      electionMonth: null,
+      readOn: date,
+    })
+      .rows.map(directoryHolderOf)
+      .filter((r) => r !== null);
+    const honorsHoldings = marylandSchoolHoldings({
+      ...set,
+      read: { ...set.read, payload: { ...set.read.payload, rows: honorsRows } },
+    });
+    expect(honorsHoldings).toHaveLength(5);
+    expect(honorsHoldings.find((h) => h.last === 'Example')).toMatchObject({
+      name: 'Casey Example, Jr.',
+      suffix: 'jr',
+    });
   });
   it('resolves the specific district label for both councilmanic notes and the new Wicomico districts', () => {
     for (const county of ['Howard', 'Wicomico', 'Anne Arundel'] as const) {

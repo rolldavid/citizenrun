@@ -116,6 +116,22 @@ describe('officialName', () => {
       role: 'Vice-Chairman',
     });
     expect(officialName('Rick Leese, Acting Chair').role).toBe('Acting Chair');
+    expect(officialName('JOHN A. SMITH, JR.')).toMatchObject({
+      holder: { full: 'JOHN A. SMITH JR.', suffix: 'jr' },
+      role: null,
+    });
+    expect(officialName('ROBERT JONES, SR., President Pro Tem')).toMatchObject({
+      holder: { full: 'ROBERT JONES SR.', suffix: 'sr' },
+      role: 'President Pro Tem',
+    });
+    expect(officialName("Mary 'Peg' d'Amico, Pro-Tem")).toMatchObject({
+      holder: { full: "Mary 'Peg' d'Amico", nickname: 'Peg', last: "d'Amico" },
+      role: 'Pro-Tem',
+    });
+    expect(officialName('Ana das Neves').holder).toMatchObject({
+      first: 'Ana',
+      last: 'das Neves',
+    });
     expect(officialName('Mrs. M. Wildena Truax').holder?.last).toBe('Truax');
     expect(officialName('Keller Engineers').holder).toBeNull();
     expect(officialName('DSS Law/Paul Schemel').holder).toBeNull();

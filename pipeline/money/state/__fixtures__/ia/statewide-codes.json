@@ -1,0 +1,18 @@
+{
+  "committeeTypes": {
+    "Attorney General": 2,
+    "Auditor of State": 3,
+    "Governor": 10,
+    "Secretary of Agriculture": 3,
+    "Secretary of State": 2,
+    "Treasurer of State": 3
+  },
+  "recipientTypes": {
+    "Attorney General": 33623,
+    "Auditor of State": 7655,
+    "Governor": 589413,
+    "Secretary of Agriculture": 25758,
+    "Secretary of State": 52233,
+    "Treasurer of State": 7488
+  }
+}

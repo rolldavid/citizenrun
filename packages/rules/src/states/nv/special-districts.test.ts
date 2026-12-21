@@ -186,7 +186,8 @@ describe('NV special-district rules', () => {
     expect(weekdayOf('2028-03-28')).toBe(TUESDAY);
     expect(track?.whereToFile?.value).toBe('the county clerk');
     expect(track?.fee).toBeNull();
-    expect(track?.signatures).toBeNull();
+    expect(track?.signatures?.value).toEqual({ kind: 'none' });
+    expect(track?.signatures?.citation.citation).toBe('NRS 293.177(1)');
     // Nothing is filed for the general election: the primary nominates (293.175(2), 293.260(4)).
     expect(
       rules.filingTracks({ office: GID, contest: { ...primary('2028-11-07'), kind: 'general' } }),

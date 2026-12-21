@@ -7,12 +7,14 @@
 // and the run plans of the family's office types. The Hawaii Revised Statutes could not be read on
 // the Legislature's host, so the election sections are cited to the Office of Elections'
 // publications that state the dates and name the sections.
-import type { StateRulesPart } from '../../compose.ts';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   SATURDAY,
   TUESDAY,
+  addDays,
   novemberElectionDay,
   nthWeekdayOfMonth,
+  roll,
   selectVersion,
 } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
@@ -22,8 +24,10 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -55,6 +59,8 @@ export const HI_RUN_PLAN_OFFICE_TYPES: readonly string[] = [
 ];
 
 const CONSTITUTION = 'https://lrb.hawaii.gov/constitution/';
+const HRS = 'https://www.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F';
+const ACT_14_2021 = 'https://www.capitol.hawaii.gov/sessions/session2021/bills/SB1350_CD1_.htm';
 const UPLOADS = 'https://elections.hawaii.gov/wp-content/uploads';
 const CALENDAR_2022 = `${UPLOADS}/FS100BO011-Election-Calendar-2022.pdf`;
 const MANUAL_2022 = `${UPLOADS}/Candidates-Manual.pdf`;
@@ -63,6 +69,8 @@ const MANUAL_2026 = `${UPLOADS}/2026-Candidates-Manual.pdf`;
 
 /** The part serves the elections from the 2022 reapportionment on. */
 const SERVED_FROM: IsoDate = '2022-01-01';
+const ACT_14_LAST_DAY: IsoDate = '2023-06-30';
+const REENACTED_FROM: IsoDate = '2023-07-01';
 const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
 
@@ -71,8 +79,9 @@ function cite(
   sourceUrl: string,
   quote: string,
   validFrom = SERVED_FROM,
+  validTo: IsoDate | null = null,
 ): Citation {
-  return { citation, sourceUrl, quote, validFrom, validTo: null };
+  return { citation, sourceUrl, quote, validFrom, validTo };
 }
 
 /** The primary: the Office of Elections' 2022 calendar names the section that sets its day. */
@@ -97,6 +106,77 @@ const WHERE_TO_FILE = cite(
   'HRS § 12-6',
   MANUAL_2026,
   'The Office of Elections will accept nomination papers for all federal and state elective offices, including the Office of Hawaiian Affairs (OHA).',
+);
+
+// HRS § 12-2.5: first working day of March in 2022 (Act 14, SLH 2021), February thereafter.
+type OpeningRule = { readonly month: number; readonly citation: Citation };
+const OPENING: readonly Versioned<OpeningRule>[] = [
+  {
+    validFrom: SERVED_FROM,
+    validTo: ACT_14_LAST_DAY,
+    rule: {
+      month: 3,
+      citation: cite(
+        'HRS § 12-2.5, as amended by Act 14, SLH 2021 (S.B. 1350, C.D. 1, section 4)',
+        ACT_14_2021,
+        'Nomination papers shall be made available from the first working day of [February] March in every even-numbered year',
+        SERVED_FROM,
+        ACT_14_LAST_DAY,
+      ),
+    },
+  },
+  {
+    validFrom: REENACTED_FROM,
+    validTo: null,
+    rule: {
+      month: 2,
+      citation: cite(
+        'HRS § 12-2.5',
+        `${HRS}/HRS0012/HRS_0012-0002_0005.htm`,
+        'Nomination papers shall be made available from the first working day of February in every even-numbered year',
+        REENACTED_FROM,
+      ),
+    },
+  },
+];
+
+const HRS_12_6 = `${HRS}/HRS0012/HRS_0012-0006.htm`;
+const HRS_12_5 = `${HRS}/HRS0012/HRS_0012-0005.htm`;
+const FEE_CONGRESS = cite(
+  'HRS § 12-6(c)(1)',
+  HRS_12_6,
+  'For United States senators and United States representatives--$75;',
+);
+const FEE_GOVERNOR_LG = cite(
+  'HRS § 12-6(c)(2)',
+  HRS_12_6,
+  'For governor and lieutenant governor--$750;',
+);
+const FEE_OTHER = cite('HRS § 12-6(c)(4)', HRS_12_6, 'For all other offices--$250.');
+const INDIGENT_PETITION = cite(
+  'HRS § 12-6(f)',
+  HRS_12_6,
+  'The chief election officer or clerk shall waive the filing fee in the case of a person who declares, by affidavit, that the person is indigent and who has filed a petition signed by currently registered voters who constitute at least one-half of one per cent of the total voters registered at the last preceding general election in the respective district or districts which correspond to the specific office for which the indigent person is a candidate.',
+);
+const SIGNERS_CONGRESS_EXECUTIVE = cite(
+  'HRS § 12-5(a)',
+  HRS_12_5,
+  'Nomination papers for candidates for members of Congress, governor, and lieutenant governor shall be signed by not less than twenty-five registered voters of the State or of the Congressional district from which the candidates are running in the case of candidates for the United States House of Representatives.',
+);
+const SIGNERS_LEGISLATURE = cite(
+  'HRS § 12-5(b)',
+  HRS_12_5,
+  'Nomination papers for candidates for either branch of the legislature and for county office shall be signed by not less than fifteen registered voters of the district or county or subdivision thereof for which the person nominated is a candidate.',
+);
+const SIGNERS_OHA = cite(
+  'HRS § 12-5(c)',
+  HRS_12_5,
+  'Nomination papers for candidates for members of the board of trustees of the office of Hawaiian affairs shall be signed by not less than twenty-five persons registered to vote.',
+);
+const WITHDRAWAL = cite(
+  'HRS § 11-117(a)',
+  `${HRS}/HRS0011/HRS_0011-0117.htm`,
+  'Any candidate may withdraw in writing not later than 4:30 p.m. on the day immediately following the close of filing for any reason',
 );
 
 /** The deadline's hour, from the manual of each cycle (LR-2: only where the text states it). */
@@ -251,25 +331,95 @@ function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
 
+function papersAvailable(contestDate: IsoDate, holidays: StateHolidays): Computed<IsoDate> {
+  const rule = selectVersion(OPENING, contestDate);
+  const year = yearOf(contestDate);
+  const first = `${String(year)}-${String(rule.month).padStart(2, '0')}-01`;
+  return computed(roll(first, 'next_business_day', holidays(year)), rule.citation);
+}
+
+function feeFor(office: OfficeRef): Computed<FeeRule> | null {
+  if (office.officeTypeId === 'us-senate' || office.officeTypeId === 'us-house') {
+    return computed({ kind: 'fixed', cents: 7_500 }, FEE_CONGRESS);
+  }
+  if (
+    office.officeTypeId === 'governor' ||
+    (office.officeTypeId === 'statewide-executive-other' &&
+      office.templateKey === 'lieutenant-governor')
+  ) {
+    return computed({ kind: 'fixed', cents: 75_000 }, FEE_GOVERNOR_LG);
+  }
+  if (
+    office.officeTypeId === 'state-senate' ||
+    office.officeTypeId === 'state-house' ||
+    office.schedule === HI_OHA
+  ) {
+    return computed({ kind: 'fixed', cents: 25_000 }, FEE_OTHER);
+  }
+  return null;
+}
+
+function signaturesFor(office: OfficeRef): Computed<SignatureRule> | null {
+  if (office.schedule === HI_OHA) {
+    return computed({ kind: 'fixed', count: 25 }, SIGNERS_OHA);
+  }
+  if (
+    office.officeTypeId === 'us-senate' ||
+    office.officeTypeId === 'us-house' ||
+    office.officeTypeId === 'governor' ||
+    (office.officeTypeId === 'statewide-executive-other' &&
+      office.templateKey === 'lieutenant-governor')
+  ) {
+    return computed({ kind: 'fixed', count: 25 }, SIGNERS_CONGRESS_EXECUTIVE);
+  }
+  if (office.officeTypeId === 'state-senate' || office.officeTypeId === 'state-house') {
+    return computed({ kind: 'fixed', count: 15 }, SIGNERS_LEGISLATURE);
+  }
+  return null;
+}
+
 /** The nomination paper: filed by 4:30 p.m. on the first Tuesday in June of the election year. */
-function nominationPaper(kind: TrackKind, contest: ContestRef): TrackOut {
+function nominationPaper(
+  kind: TrackKind,
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): TrackOut {
   const year = yearOf(contest.date);
+  const available = papersAvailable(contest.date, holidays);
+  const closes = computed(nominationDeadline(year), NOMINATION_DUE);
+  const fee = feeFor(office);
   return {
     track: kind,
     opensOn: null,
-    closesOn: computed(nominationDeadline(year), NOMINATION_DUE),
+    closesOn: closes,
     closesTime: computed('16:30', selectVersion(NOMINATION_HOUR, contest.date)),
-    petitionOpens: null,
-    petitionDue: null,
-    fee: null,
-    signatures: null,
-    alternatives: [],
+    petitionOpens: available,
+    petitionDue: closes,
+    fee,
+    signatures: signaturesFor(office),
+    alternatives:
+      fee === null
+        ? []
+        : [
+            {
+              kind: 'petition_in_lieu_of_fee',
+              signatures: computed(
+                { kind: 'percent_of_registered', percent: 0.5 },
+                INDIGENT_PETITION,
+              ),
+            },
+          ],
     whereToFile: computed('Office of Elections', WHERE_TO_FILE),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(closes.value, 1), WITHDRAWAL),
   };
 }
 
-function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+function filingTracks(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): readonly TrackOut[] {
   assertServed(yearOf(contest.date));
   switch (office.trackSet) {
     case HI_PARTISAN:
@@ -277,11 +427,15 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       // the same day and reaches the general through the primary's nonpartisan ballot (HRS
       // § 12-41(b)), so the paper is that candidate's track on the general.
       if (contest.kind === 'primary' && contest.party !== null) {
-        return [nominationPaper('party_primary', contest)];
+        return [nominationPaper('party_primary', office, contest, holidays)];
       }
-      return contest.kind === 'general' ? [nominationPaper('independent', contest)] : [];
+      return contest.kind === 'general'
+        ? [nominationPaper('independent', office, contest, holidays)]
+        : [];
     case HI_NONPARTISAN:
-      return contest.kind === 'primary' ? [nominationPaper('nonpartisan', contest)] : [];
+      return contest.kind === 'primary'
+        ? [nominationPaper('nonpartisan', office, contest, holidays)]
+        : [];
     default:
       return [];
   }
@@ -351,7 +505,7 @@ export const hiStatewidePart: StateRulesPart = {
   trackSets: [HI_PARTISAN, HI_NONPARTISAN, HI_PENSION_BOARD_TRACKS],
   runPlanOfficeTypes: HI_RUN_PLAN_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }) => filingTracks(office, contest),
+  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
   // No canvass or certification section could be read (D-322): null.
   certificationDate: () => null,
   runPlan,

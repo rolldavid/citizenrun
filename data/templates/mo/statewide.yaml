@@ -537,7 +537,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.440'
         quote: 'The board shall have power, in the name and on behalf of the system, to purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.440.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.470'
+      quote: 'The trustees shall serve the system without compensation but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.470.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -580,7 +586,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.440'
         quote: 'The board shall have power, in the name and on behalf of the system, to purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.440.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.470'
+      quote: 'The trustees shall serve the system without compensation but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.470.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -623,7 +635,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
         quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.150.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.180'
+      quote: 'The trustees shall serve without compensation, but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.180.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -666,7 +684,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
         quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.150.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.180'
+      quote: 'The trustees shall serve without compensation, but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.180.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -709,7 +733,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
         quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.150.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.180'
+      quote: 'The trustees shall serve without compensation, but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.180.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -752,7 +782,13 @@ statewide:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
         quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
         citation: 'RSMo 104.150.1'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.180'
+      quote: 'The trustees shall serve without compensation, but shall receive their necessary expenses incurred in the performance of their duties for the system.'
+      citation: 'RSMo 104.180.3'
     pay_range: null
     benefits: null
     eligibility:
@@ -1041,7 +1077,17 @@ legislature:
       citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Senator'
     schedule: 'mo_senate'
     track_set: 'mo_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -1106,7 +1152,17 @@ legislature:
       citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Representative'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '24'

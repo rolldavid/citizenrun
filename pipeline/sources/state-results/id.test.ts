@@ -292,6 +292,16 @@ describe('id contest map', () => {
     expect(resolveOffice(row('County Commissioner District 1', 'Ada County'), idParseContext)).toBe(
       'id-ada-county-board-of-county-commissioners',
     );
+    // County Clerk alias and archived Senate class fallback.
+    expect(resolveOffice(row('County Clerk', 'Ada County'), idParseContext)).toBe(
+      'id-ada-county-clerk-of-the-district-court',
+    );
+    expect(
+      resolveOffice(row('UNITED STATES SENATOR', null, '2022-11-08'), {
+        ...idParseContext,
+        elections: [],
+      }),
+    ).toBe('id-idaho-u-s-senator-class-3');
   });
 
   it('a contest no rule places gets null', () => {

@@ -842,6 +842,19 @@ describe('VA regular filings from 2027', () => {
     const senator = filings({ ...us, officeTypeId: 'us-senate' }, next);
     expect(senator.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(C)');
     expect(senator.signatures).toBeNull();
+    const lg = {
+      jurisdictionKind: 'state',
+      officeTypeId: 'statewide-executive-other',
+      templateKey: 'lieutenant-governor',
+    } as const;
+    const lgPrimary = filings(lg, { ...primary, date: '2029-06-19' });
+    expect(lgPrimary.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(C)');
+    expect(lgPrimary.petitionOpens?.value).toBe('2029-01-01');
+    expect(lgPrimary.petitionDue).toEqual(lgPrimary.closesOn);
+    const lgGeneral = filings(lg, { ...general, date: '2029-11-06' });
+    expect(lgGeneral.whereToFile?.citation.citation).toBe('Va. Code § 24.2-505(A)');
+    expect(lgGeneral.petitionOpens?.value).toBe('2029-01-01');
+    expect(lgGeneral.petitionDue).toEqual(lgGeneral.closesOn);
   });
   it('requires a constitutional role for a miscellaneous county row', () => {
     const city = { jurisdictionKind: 'city', officeTypeId: 'county-row-other' } as const;

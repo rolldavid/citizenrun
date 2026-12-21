@@ -396,6 +396,14 @@ const STATUTE_POWERS: Record<string, readonly PowerRef[]> = {
     ['public-hospital-governance', 3, section('HSC', '32125')],
     ['public-employee-bargaining', 3, section('HSC', '32121')],
   ],
+  'community-services-district-director': [
+    ['public-employee-bargaining', 3, section('GOV', '61060')],
+    ['property-tax-levy', 2, section('GOV', '61121')],
+  ],
+  'sanitary-district-director': [
+    ['property-tax-levy', 3, section('HSC', '6697')],
+    ['public-employee-bargaining', 3, section('HSC', '6517')],
+  ],
   'sacramento-municipal-utility-district-director': [
     ['public-power-governance', 3, section('PUC', '12809')],
     ['large-load-contracts', 2, section('PUC', '12809')],
@@ -645,15 +653,38 @@ describe('California statute pass, special-district', () => {
         'The rates and charges for service furnished pursuant to this part shall be fixed by the board and shall be reasonable.',
       ],
     ]);
+    expectRows('Del Rey Community Services District', [
+      [
+        'public-employee-bargaining',
+        3,
+        section('GOV', '61060'),
+        '(f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.',
+      ],
+      [
+        'property-tax-levy',
+        2,
+        section('GOV', '61121'),
+        'A district may levy special taxes pursuant to: (a) Article 3.5 (commencing with Section 50075) of Chapter 1 of Part 1 of Division 1 of Title 5. The special taxes shall be applied uniformly to all taxpayers or all real property within the district, except that unimproved property may be taxed at a lower rate than improved property.',
+      ],
+    ]);
+    expectRows('Castro Valley Sanitary District', [
+      [
+        'property-tax-levy',
+        3,
+        section('HSC', '6697'),
+        'District taxes may be assessed, levied, and collected for any or all of the following purposes: (a) To pay the principal and interest of the bonds issued by the district. (b) To raise money for any of the purposes stated in Sections 6512 and 6660 hereof. (c) To pay any lawful claims against the district. (d) To pay the running expenses of the district.',
+      ],
+      [
+        'public-employee-bargaining',
+        3,
+        section('HSC', '6517'),
+        'It may employ and pay necessary agents and assistants.',
+      ],
+    ]);
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // A sanitary director's entry has no powers: the type's default stays, unquoted.
-    expect(powerRows('Castro Valley Sanitary District')).toEqual([
-      [['water-supply-rates', 3, null, null]],
-    ]);
-    // Community services and memorial directors: no power written and no default for the type.
-    expect(powerRows('Del Rey Community Services District')).toEqual([[]]);
+    // Memorial directors: no power written and no default for the type.
     expect(powerRows('Clovis Memorial District')).toEqual([[]]);
   });
 

@@ -205,7 +205,9 @@ describe('Illinois statewide family', () => {
       'treasurer.pay',
       'treasurer.eligibility',
       'treasurer.roster_url',
+      'trs-teacher-trustees.pay',
       'trs-teacher-trustees.term_years',
+      'trs-annuitant-trustees.pay',
       'trs-annuitant-trustees.term_years',
     ]);
     // Each chamber kept its three art. IV, sec. 2(c) items and gained art. XIII, sec. 1's bar,
@@ -237,7 +239,7 @@ describe('Illinois statewide family', () => {
         'pension-board',
         1,
         4,
-        null,
+        0,
       ],
       ['Governor of Illinois', 'governor', 1, 4, 24_560_000],
       ['Illinois Comptroller', 'statewide-executive-other', 1, 4, 19_210_000],
@@ -319,15 +321,9 @@ describe('Illinois statewide family', () => {
         'pension-board',
         2,
         4,
-        null,
+        0,
       ],
-      [
-        "Teachers' Retirement System Board of Trustees, teacher trustees",
-        'pension-board',
-        5,
-        4,
-        null,
-      ],
+      ["Teachers' Retirement System Board of Trustees, teacher trustees", 'pension-board', 5, 4, 0],
     ]);
   });
 
@@ -480,8 +476,9 @@ describe('Illinois statute pass, statewide', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // A pension board's entry has no powers: the national default (pension-investment, 3) with
-    // no quote. The Lieutenant Governor's duties (art. V, sec. 14) name no power id, and
+    // SURS directly invests its reserves (40 ILCS 5/15-167), replacing the unquoted national
+    // default with a quoted statutory power; SERS invests through ISBI and keeps the default.
+    // The Lieutenant Governor's duties (art. V, sec. 14) name no power id, and
     // statewide-executive-other has no default, so that office has no rows.
     const surs = slugOf(
       'State Universities Retirement System Board of Trustees, participant trustees',
@@ -489,6 +486,22 @@ describe('Illinois statute pass, statewide', () => {
     expect(
       merged.expand.officePowers
         .filter((p) => p.office_key === surs)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([
+      [
+        'pension-investment',
+        3,
+        'To invest the funds of the system, subject to the requirements and restrictions set forth in Sections 1A-108.5, 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, 1-115, and 15-158.2(d) of this Code',
+        'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-167.htm',
+        'low',
+      ],
+    ]);
+    const sers = slugOf(
+      "State Employees' Retirement System Board of Trustees, participant trustees",
+    );
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === sers)
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
     ).toEqual([['pension-investment', 3, null, null, 'low']]);
     expect(entry('lieutenant-governor').powers).toEqual([]);

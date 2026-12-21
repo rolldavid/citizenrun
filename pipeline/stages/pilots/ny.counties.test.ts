@@ -766,12 +766,17 @@ describe('New York statute pass, county', () => {
         'low',
       ]),
     );
-    // New York County's district attorney: the County Law does not reach a county wholly within a
-    // city (§ 2(a)), so no section read is quoted and the type's default stays.
-    expect(entry('city', 'nyc-district-attorney-new-york').powers).toEqual([]);
+    // New York County's district attorney carries the NYC-specific County Law § 927 prosecutorial duty.
+    expect(
+      entry('city', 'nyc-district-attorney-new-york').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.citation,
+      ]),
+    ).toEqual([['charging-decisions', 3, 'N.Y. County Law § 927']]);
     const nycDa = powersOf(mergedOffice(NEW_YORK_CITY, 'New York County District Attorney').slug);
-    expect(nycDa.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual([
-      ['charging-decisions', 3, null, 'low'],
+    expect(nycDa.map((r) => [r.power_id, r.relevance, r.source_url, r.quote !== null])).toEqual([
+      ['charging-decisions', 3, 'https://legislation.nysenate.gov/pdf/laws/CNT927', true],
     ]);
     // The county executive's powers are each charter's; its type has no national default, so the
     // office has no power rows.

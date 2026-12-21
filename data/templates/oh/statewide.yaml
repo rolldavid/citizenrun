@@ -480,7 +480,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.11'
         quote: 'The members of the public employees retirement board shall be the trustees of the funds created by section 145.23 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 145.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.08'
+      quote: 'The members of the public employees retirement board shall serve without compensation but shall suffer no loss or penalty whatsoever because of absence from their regular employment to attend meetings authorized and called by the board.'
+      citation: 'R.C. 145.08'
     pay_range: null
     benefits: null
     eligibility: []
@@ -527,7 +533,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.11'
         quote: 'The members of the public employees retirement board shall be the trustees of the funds created by section 145.23 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 145.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.08'
+      quote: 'The members of the public employees retirement board shall serve without compensation but shall suffer no loss or penalty whatsoever because of absence from their regular employment to attend meetings authorized and called by the board.'
+      citation: 'R.C. 145.08'
     pay_range: null
     benefits: null
     eligibility: []
@@ -668,7 +680,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.15'
         quote: 'The members of the school employees retirement board shall be the trustees of the funds created by section 3309.60 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 3309.15(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.10'
+      quote: 'Members of the board shall serve without compensation from the retirement system'
+      citation: 'R.C. 3309.10(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -715,7 +733,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.15'
         quote: 'The members of the school employees retirement board shall be the trustees of the funds created by section 3309.60 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 3309.15(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.10'
+      quote: 'Members of the board shall serve without compensation from the retirement system'
+      citation: 'R.C. 3309.10(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -764,7 +788,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
         quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 742.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.08'
+      quote: '(A) The members of the board of trustees of the Ohio police and fire pension fund shall serve without compensation but shall be reimbursed for their necessary expenses incurred in the performance of their official duties.'
+      citation: 'R.C. 742.08(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -813,7 +843,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
         quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 742.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.08'
+      quote: '(A) The members of the board of trustees of the Ohio police and fire pension fund shall serve without compensation but shall be reimbursed for their necessary expenses incurred in the performance of their official duties.'
+      citation: 'R.C. 742.08(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -862,7 +898,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
         quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 742.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.08'
+      quote: '(A) The members of the board of trustees of the Ohio police and fire pension fund shall serve without compensation but shall be reimbursed for their necessary expenses incurred in the performance of their official duties.'
+      citation: 'R.C. 742.08(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -911,7 +953,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
         quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 742.11(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.08'
+      quote: '(A) The members of the board of trustees of the Ohio police and fire pension fund shall serve without compensation but shall be reimbursed for their necessary expenses incurred in the performance of their official duties.'
+      citation: 'R.C. 742.08(A)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -949,7 +997,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.06'
         quote: 'The members of the state highway patrol retirement board shall be the trustees of the funds created by section 5505.03 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 5505.06(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.05'
+      quote: '(B) The members of the board shall serve without compensation, except that they shall suffer no loss because of absence from their regular employment while engaged in official duties as board members.'
+      citation: 'R.C. 5505.05(B)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -987,7 +1041,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.06'
         quote: 'The members of the state highway patrol retirement board shall be the trustees of the funds created by section 5505.03 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 5505.06(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.05'
+      quote: '(B) The members of the board shall serve without compensation, except that they shall suffer no loss because of absence from their regular employment while engaged in official duties as board members.'
+      citation: 'R.C. 5505.05(B)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -1041,7 +1101,17 @@ legislature:
       citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a General Assembly consisting of a Senate and House of Representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a General Assembly consisting of a Senate and House of Representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'
@@ -1115,7 +1185,17 @@ legislature:
       citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a General Assembly consisting of a Senate and House of Representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a General Assembly consisting of a Senate and House of Representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'

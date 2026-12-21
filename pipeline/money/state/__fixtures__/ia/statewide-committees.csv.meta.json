@@ -1,0 +1,13 @@
+{
+  "url": "https://data.iowa.gov/api/dataset-download?path=datasets%2F704%2Frows.csv",
+  "fetchedAt": "2026-12-21T08:27:45.371Z",
+  "sha256": "379cc5081cbeb5ed0b1503f3e7b287982b9d36d1e600f0dfc79b1f32d3200060",
+  "contentType": "text/csv",
+  "originalSha256": "2227b4388a533d4b0503d6e34f14dfda2cdc909069443eff1de79e273537d5fd",
+  "transformations": [
+    "cut to the 1 registrations of statewide committee 5173",
+    "redacted: replaced by fixture values: candidate_address, candidate_city_state_zip, candidate_email, candidate_phone, chair_address, chair_city_state_zip, chair_email, chair_name, chair_phone",
+    "redacted: replaced by fixture values: contact_address, contact_city_state_zip, contact_name, treasurer_address, treasurer_city_state_zip, treasurer_email, treasurer_name, treasurer_phone",
+    "committees, offices, districts, elections and candidates are as filed"
+  ]
+}

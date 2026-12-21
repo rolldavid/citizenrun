@@ -31,10 +31,21 @@ export const scDistricts = scCounties.map((county, i) => {
 type District = (typeof scDistricts)[number];
 const positions = new Set([
   'Commissioner',
-  'Vice Chairman',
-  'Vice Chair',
+  'Chair',
   'Chairman',
+  'Chairperson',
+  'Chairwoman',
+  'Vice Chair',
+  'Vice-Chair',
+  'Vice Chairman',
+  'Vice-Chairman',
+  'Vice Chairperson',
+  'Vice-Chairperson',
+  'Vice Chairwoman',
+  'Vice-Chairwoman',
+  'Secretary',
   'Secretary/Treasurer',
+  'Secretary-Treasurer',
   'Treasurer',
 ]);
 const unsafe =
@@ -55,8 +66,8 @@ export function scDnrFact(d: District, day: string, quote: string) {
     !position ||
     !positions.has(position) ||
     unsafe.test(name) ||
-    !/^[\p{L}.'’, -]+$/u.test(name) ||
-    /,(?! (?:Jr\.?|Sr\.?|II|III|IV)$)/iu.test(name)
+    !/^[\p{L}.'’"“”, -]+$/u.test(name) ||
+    /,(?! (?:Jr\.?|Sr\.?|II|III|IV|V)$)/iu.test(name)
   )
     return null;
   const holder = holderName(name);

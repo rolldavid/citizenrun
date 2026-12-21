@@ -254,6 +254,20 @@ describe('West Virginia counties family rules', () => {
     expect(track.closesOn.citation.citation).toBe('W. Va. Code § 3-5-7(c)');
     expect(track.closesTime?.citation.quote).toContain('before midnight');
     expect(track.whereToFile?.value).toBe('the clerk of the county commission');
+    const surveyor = trackOf(
+      { ...COMMISSION, templateKey: 'surveyor', officeTypeId: 'county-row-other' },
+      { date: '2026-05-12', kind: 'primary', party: 'republican' },
+      'party_primary',
+    );
+    expect(surveyor.alternatives.map((a) => [a.kind, a.signatures.value])).toEqual([
+      ['petition_in_lieu_of_fee', { kind: 'fixed', count: 40 }],
+    ]);
+    const independent = trackOf(
+      COMMISSION,
+      { date: '2026-11-03', kind: 'general', party: null },
+      'independent',
+    );
+    expect(independent.petitionDue?.value).toBe(independent.closesOn.value);
   });
 
   it('uses the county clerk for write-in receipt without a primary postmark or clock', () => {

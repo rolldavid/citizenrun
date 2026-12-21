@@ -584,6 +584,12 @@ describe('Ohio statute pass, county', () => {
       ],
       [MERCER_COUNTY, 'Mercer County Sheriff', 'sheriff', [['jail-and-patrol', 3]]], // R.C. 341.01
       [
+        MERCER_COUNTY,
+        'Mercer County Engineer',
+        'county-engineer',
+        [['local-transport-funding', 2]], // R.C. 5543.01(A)(1)
+      ],
+      [
         SUMMIT_COUNTY,
         'Summit County Executive',
         'summit-county-executive',

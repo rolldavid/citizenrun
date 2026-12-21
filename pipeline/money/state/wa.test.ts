@@ -30,9 +30,11 @@ import {
   WA_PDC_EXPENDITURES,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_IE_OFFICE_TYPES,
   WA_PDC_SUMMARY,
   WA_PDC_SUMMARY_PREFIX,
   WA_PURPOSE_CLASSES,
+  WA_STATEWIDE_OFFICES,
   WA_TEXT_COLUMNS,
   WaPdcError,
   createWaPdcAdapter,
@@ -44,6 +46,9 @@ import {
   parseSummaryRows,
   spendingCampaignOf,
   sumSelect,
+  WA_FILER_OFFICE_GROUPS,
+  WA_FILER_OFFICES,
+  waFilerWhere,
   waPdcC6DocumentUrl,
   waPdcEntry,
   waPdcProfile,
@@ -57,6 +62,7 @@ import { readSavedSample, SidecarSchema } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, givenNameRule, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -182,6 +188,9 @@ function fakeFetcher(routes: readonly Route[]): FakeFetcher {
 
 const SELECT_FILERS =
   'committee_id,filer_id,filer_name,office,legislative_district,election_year,count(id) AS row_count';
+/** The filer query's condition for the legislative group and for the statewide group. */
+const LEGISLATIVE_FILER_WHERE = waFilerWhere(WA_FILER_OFFICE_GROUPS[0] ?? []);
+const STATEWIDE_FILER_WHERE = waFilerWhere(WA_FILER_OFFICE_GROUPS[1] ?? []);
 const SELECT_ORG =
   'id,report_number,origin,committee_id,election_year,amount,receipt_date,code,contributor_category,contributor_name';
 /** The individuals' sums query when the recorded fields name the employer and occupation columns. */
@@ -244,6 +253,7 @@ function metadataRoute(
 /** The data queries, each answered by one saved file. */
 function dataRoute(files: {
   filers?: string;
+  statewideFilers?: string;
   org?: string;
   sums?: string;
   ie?: string;
@@ -261,6 +271,9 @@ function dataRoute(files: {
     [SELECT_SUMMARY]: files.summary ?? fixtureText('summary.json'),
   };
   return (url) => {
+    if (select(url) === SELECT_FILERS && url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) {
+      return { body: files.statewideFilers ?? '[]', lastModified: files.lastModified ?? null };
+    }
     const chosen = bySelect[select(url) ?? ''];
     return chosen === undefined ? null : { body: chosen, lastModified: files.lastModified ?? null };
   };
@@ -604,7 +617,7 @@ describe('the wa-pdc queries', () => {
     const data = fetcher.urls
       .map((url) => new URL(url))
       .filter((url) => url.pathname.startsWith('/resource/'));
-    expect(data.length).toBe(4);
+    expect(data.length).toBe(5);
     const allowed = new Set([SELECT_FILERS, SELECT_ORG, SELECT_SUMS, SELECT_IE]);
     for (const url of data) {
       const list = select(url) ?? '';
@@ -627,7 +640,7 @@ describe('the wa-pdc queries', () => {
     );
     const base = (url: URL): string => `${url.origin}${url.pathname}`;
     expect(data.filter((url) => select(url) === SELECT_IE).map(base)).toEqual([WA_PDC_IE]);
-    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(3);
+    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(4);
   });
 
   it('the employer and occupation columns are requested only when the recorded fields name them', async () => {
@@ -743,6 +756,7 @@ describe('the wa-pdc queries, continued', () => {
     }));
     const pages: Route = (url) => {
       if (select(url) !== SELECT_FILERS) return null;
+      if (url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) return { body: '[]' };
       return { body: JSON.stringify(url.searchParams.get('$offset') === '0' ? full : rows) };
     };
     const fetcher = fakeFetcher([metadataRoute(), pages]);
@@ -751,7 +765,11 @@ describe('the wa-pdc queries, continued', () => {
     );
     const data = fetcher.urls
       .map((url) => new URL(url))
-      .filter((url) => select(url) === SELECT_FILERS);
+      .filter(
+        (url) =>
+          select(url) === SELECT_FILERS &&
+          url.searchParams.get('$where') === LEGISLATIVE_FILER_WHERE,
+      );
     expect(data).toHaveLength(2);
     expect(data.map((url) => url.searchParams.get('$offset'))).toEqual([
       '0',
@@ -1167,6 +1185,154 @@ describe('the wa-pdc join and links', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Statewide campaigns
+
+/** The legislative fixture filers and the statewide campaign's, as one filer response. */
+function allFilerRows(): Row[] {
+  return [...fixtureRows('filers.json'), ...fixtureRows('statewide-filers.json')];
+}
+
+describe('the wa-pdc statewide campaigns', () => {
+  it("every statewide office the adapter lists is an office value of the capture's offices.json and names a statewide office type, and chamberOf stays null for it", () => {
+    const offices = new Set(fixtureRows('offices.json').map((row) => str(row, 'office')));
+    for (const [office, type] of Object.entries(WA_STATEWIDE_OFFICES)) {
+      expect(offices.has(office), office).toBe(true);
+      expect(STATE_SCOPE_STATEWIDE_TYPES, office).toContain(type);
+      expect(waPdcProfile.statewideOfficeOf?.(` ${office.toLowerCase()} `)).toBe(type);
+      expect(waPdcProfile.chamberOf(office), office).toBeNull();
+    }
+    for (const office of [
+      'STATE REPRESENTATIVE',
+      'STATE SENATOR',
+      'SUPERIOR COURT JUDGE',
+      'MAYOR',
+    ]) {
+      expect(offices.has(office), office).toBe(true);
+      expect(waPdcProfile.statewideOfficeOf?.(office) ?? null, office).toBeNull();
+    }
+    expect(waPdcProfile.chamberOf('STATE SENATOR')).toBe('senate');
+    expect(waPdcProfile.statewideOfficeOf?.(null) ?? null).toBeNull();
+    const ieTypes = new Set(
+      fixtureRows('ie-offices.json')
+        .map((row) => row['candidate_office_type'])
+        .filter((type): type is string => typeof type === 'string'),
+    );
+    for (const type of WA_IE_OFFICE_TYPES) {
+      expect(ieTypes.has(type), type).toBe(true);
+    }
+    expect(WA_IE_OFFICE_TYPES).toEqual(expect.arrayContaining(['Legislative', 'Statewide']));
+  });
+
+  it('the filer query asks for both chambers and every statewide office, and the spending query for the statewide campaigns too', async () => {
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({ statewideFilers: fixtureText('statewide-filers.json') }),
+    ]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+    const ctx = context(fetcher);
+    const filers = await collect(adapter.filers(ctx));
+    await collect(adapter.spending(ctx, window(filers.map((filer) => filer.filerId))));
+    const urls = fetcher.urls.map((url) => new URL(url));
+    const filerQueries = urls.filter((url) => select(url) === SELECT_FILERS);
+    expect(filerQueries.map((url) => url.searchParams.get('$where'))).toEqual(
+      WA_FILER_OFFICE_GROUPS.map((offices) => waFilerWhere(offices)),
+    );
+    expect(WA_FILER_OFFICE_GROUPS.flat()).toEqual(WA_FILER_OFFICES);
+    expect(filers.length).toBe(parseFilerRows(allFilerRows()).filers.length);
+    for (const office of [
+      'STATE REPRESENTATIVE',
+      'STATE SENATOR',
+      ...Object.keys(WA_STATEWIDE_OFFICES),
+    ]) {
+      expect(waFilerWhere()).toContain(`'${office}'`);
+    }
+    const spending = urls.find((url) => select(url) === SELECT_IE);
+    expect(spending?.searchParams.get('$where')).toContain("'Statewide'");
+    // The saved statewide campaign was captured through the adapter's own filer condition.
+    const sidecar = JSON.parse(fixtureText('statewide-filers.json.meta.json')) as { url: string };
+    expect(new URL(sidecar.url).searchParams.get('$where')?.startsWith(waFilerWhere())).toBe(true);
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', () => {
+    const parsed = parseFilerRows(allFilerRows());
+    const statewideIds = new Set(committeesOf(fixtureRows('statewide-filers.json')));
+    const statewide = parsed.filers.filter((filer) => statewideIds.has(filer.filerId));
+    const legislative = parsed.filers.filter((filer) => !statewideIds.has(filer.filerId));
+    expect(statewide.length).toBeGreaterThan(1);
+    expect(legislative.length).toBeGreaterThan(1);
+    for (const filer of statewide) {
+      expect(filer.officeText).toBe('GOVERNOR');
+      expect(waPdcProfile.statewideOfficeOf?.(filer.officeText)).toBe('governor');
+      expect(waPdcProfile.chamberOf(filer.officeText)).toBeNull();
+      expect(filer.district).toBeNull();
+      expect(filer.electionYear).toBe(2024);
+    }
+    for (const filer of legislative) {
+      expect(waPdcProfile.chamberOf(filer.officeText)).not.toBeNull();
+      expect(waPdcProfile.statewideOfficeOf?.(filer.officeText) ?? null).toBeNull();
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name, and a legislator never through it', () => {
+    const filers = parseFilerRows(allFilerRows()).filers;
+    const statewide = filers.filter(
+      (filer) => (waPdcProfile.statewideOfficeOf?.(filer.officeText) ?? null) !== null,
+    );
+    const familyOf = (filer: StateFiler): string =>
+      filerNameVariants(filer.candidateName, 'first_last')[0]?.last ?? '';
+    const filer = statewide.find(
+      (item) =>
+        familyOf(item) !== '' &&
+        filers.filter((other) => familyOf(other) === familyOf(item)).length === 1,
+    );
+    const parts =
+      filer === undefined ? undefined : filerNameVariants(filer.candidateName, 'first_last')[0];
+    if (filer === undefined || parts === undefined) {
+      throw new Error('statewide-filers.json holds no campaign with a family name of its own');
+    }
+    const governor = person({
+      personKey: 'roster:fixture-wa-governor',
+      firstName: parts.first,
+      lastName: parts.last,
+      chamber: null,
+      officeTypeId: 'governor',
+    });
+    const propose = (persons: StatePerson[]) =>
+      proposeLinks({
+        persons,
+        filers,
+        profile: waPdcProfile,
+        rule: 'latest_campaign',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      });
+    const linked = propose([governor]);
+    expect(linked.proposals).toEqual([
+      expect.objectContaining({
+        personKey: governor.personKey,
+        filerId: filer.filerId,
+        cycle: 2024,
+        tier: 'office_full_name',
+        outcome: 'proposed',
+      }),
+    ]);
+    // Washington lists no full_name tier: another statewide office of the same name finds no filer.
+    const general = propose([{ ...governor, officeTypeId: 'attorney-general' }]);
+    expect(general.proposals).toEqual([]);
+    expect(general.noFiler).toEqual([governor.personKey]);
+    // A legislator of the same name is never tried on office_full_name.
+    const member = propose([
+      { ...governor, chamber: 'senate', district: 99, officeTypeId: 'state-senate' },
+    ]);
+    expect(member.proposals).toEqual([]);
+    // The given-name rule holds: the family name alone matches no statewide filer.
+    const other = propose([{ ...governor, firstName: 'Fixture' }]);
+    expect(other.proposals).toEqual([]);
+    expect(other.noFiler).toEqual([governor.personKey]);
+  });
+});
+
 describe('the wa-pdc registry entry', () => {
   it("wa-pdc is the first entry of STATE_ADAPTERS and stateAdapterFor('WA') returns it", () => {
     expect(STATE_ADAPTERS[0]).toBe(waPdcEntry);
@@ -1204,8 +1370,8 @@ describe('the wa-pdc registry entry', () => {
     expect(names.filter((name) => name.startsWith('zz-'))).toEqual([]);
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(sidecars).toHaveLength(15);
-    expect(files).toHaveLength(15);
+    expect(sidecars).toHaveLength(18);
+    expect(files).toHaveLength(18);
     const redactedCopies = new Set([
       'contributions-full.json',
       'ie-full.json',

@@ -569,8 +569,19 @@ describe('Ohio statute pass, municipal', () => {
       ['public-fund-investment', 2, `${RC}135.14`],
     ]);
     expectQuotesOf(COLDWATER_VILLAGE, 'Coldwater village Treasurer', 'larger-village-treasurer');
-    // The clerk, auditor and director of law have no entry powers: the city-officer default stays,
-    // with no quote (D-319).
+    // The president of council casts the tie-breaking vote on the city's legislative authority
+    // (R.C. 733.09(A)), and the director of law prosecutes mayor's court cases (R.C. 733.52).
+    expect(ids(CELINA_CITY, 'Celina city President of Council')).toEqual([
+      ['property-tax-levy', 1, `${RC}733.09`],
+      ['zoning-land-use', 1, `${RC}733.09`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city President of Council', 'city-council-president');
+    expect(ids(CELINA_CITY, 'Celina city Director of Law')).toEqual([
+      ['charging-decisions', 3, `${RC}733.52`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Director of Law', 'city-director-of-law');
+    // The clerk and auditor have no entry powers: the city-officer default stays, with no quote
+    // (D-319).
     expect(
       powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
     ).toEqual([['public-fund-investment', 2, null]]);

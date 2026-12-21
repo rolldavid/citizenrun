@@ -8,7 +8,7 @@
 // forty-ninth day before the election (3-6-4a(c)). The fragment's other kinds are appointed and name
 // no schedule.
 import { writeInRecipient } from './write-in.ts';
-import { MONDAY, SATURDAY, TUESDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
+import { MONDAY, SATURDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
@@ -19,12 +19,14 @@ import type {
   FeeRule,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
 
 const STATE = 'WV';
 const CODE = 'https://code.wvlegislature.gov/';
+const GUIDE_2026 = 'https://sos.wv.gov/media/468/download?inline=';
 const HB4301 =
   'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB4301+ENR.htm&yr=2022&sesstype=RS&i=4301';
 
@@ -84,6 +86,23 @@ const WRITE_IN_DUE = cite(
   'W. Va. Code § 3-6-4a(c)(1)',
   'Except as provided in subdivision (2) of this subsection, the certificate of announcement for any office shall be received no later than the close of business on the forty-ninth day before the election at which the office is to be filled;',
 );
+const PETITION_IN_LIEU = cite(
+  '3-5-8a',
+  'W. Va. Code § 3-5-8a',
+  'The number of required signatures shall be four qualified voters for each whole dollar of the filing fee: Provided, That the filing fee shall be waived, in whole and not in part.',
+);
+const PRIMARY_WITHDRAWAL = cite(
+  '3-5-11',
+  'W. Va. Code § 3-5-11(b)(1)',
+  'For primary or special primary elections or nonpartisan elections held in conjunction with a primary election: The notarized statement of withdrawal must be received by the same officer with whom the certificate of announcement was filed by the close of business of that officer not later than the third Tuesday following the close of the candidate filing period.',
+);
+const WRITE_IN_NO_FEE: Citation = {
+  citation: 'W. Va. Code § 3-6-4a',
+  sourceUrl: GUIDE_2026,
+  quote: 'Write-in candidates are not required to pay a filing fee or collect signatures.',
+  validFrom: VALID_FROM,
+  validTo: null,
+};
 
 function isPark(office: OfficeRef): boolean {
   return office.templateKey.startsWith(PARK_KEY_PREFIX);
@@ -123,10 +142,11 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 /** 3-5-7(c): from the second Monday to the last Saturday in January before the primary. */
 function nonpartisanTrack(office: OfficeRef, year: number): TrackOut {
+  const closesOn = nthWeekdayOfMonth(year, 1, SATURDAY, -1);
   return {
     track: 'nonpartisan',
     opensOn: computed(nthWeekdayOfMonth(year, 1, MONDAY, 2), FILING_PERIOD),
-    closesOn: computed(nthWeekdayOfMonth(year, 1, SATURDAY, -1), FILING_PERIOD),
+    closesOn: computed(closesOn, FILING_PERIOD),
     // Two hours apply on the last day (the clerk's office closes at noon; a mailed certificate may
     // be postmarked until midnight), so no one closing hour is given.
     closesTime: null,
@@ -134,13 +154,19 @@ function nonpartisanTrack(office: OfficeRef, year: number): TrackOut {
     petitionDue: null,
     fee: computed<FeeRule>({ kind: 'fixed', cents: 1000 }, TEN_DOLLARS),
     signatures: null,
-    alternatives: [],
+    alternatives: [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed<SignatureRule>({ kind: 'fixed', count: 40 }, PETITION_IN_LIEU),
+      },
+    ],
     // A supervisor is elected by the voters of one county (19-21A-6(a)); the park district's
     // voters live in two counties, and no section read names its filing officer.
     whereToFile: isPark(office)
       ? null
       : computed('the clerk of the county commission', COUNTY_CLERK),
-    withdrawalDeadline: null,
+    // Third Tuesday after the last Saturday in January (§ 3-5-11(b)(1)): Saturday + 3 + 14 days.
+    withdrawalDeadline: computed(addDays(closesOn, 17), PRIMARY_WITHDRAWAL),
   };
 }
 
@@ -153,8 +179,8 @@ function writeInTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
     closesTime: null,
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
+    fee: computed<FeeRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
+    signatures: computed<SignatureRule>({ kind: 'none' }, WRITE_IN_NO_FEE),
     alternatives: [],
     // § 19-21A-6(a) has voters in each county elect its own supervisors.
     // The park district has a separate act and mixed county representation.

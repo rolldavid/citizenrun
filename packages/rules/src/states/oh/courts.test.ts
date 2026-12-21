@@ -345,4 +345,44 @@ describe('Ohio courts part, statute pass', () => {
       ohRules.contests({ office: cityCourt, year: 2027 }).map(({ date, kind }) => [date, kind]),
     ).toEqual([['2027-11-02', 'general']]);
   });
+
+  it('applies R.C. 3513.10 fees to Supreme Court, Court of Appeals, Common Pleas, and county trial judges', () => {
+    const primary2028: ContestRef = { date: '2028-03-21', kind: 'primary', party: 'democratic' };
+    const general2028: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+    for (const contest of [primary2028, general2028]) {
+      for (const track of composedRules.filingTracks({ office: supreme, contest })) {
+        expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 15000 });
+        expect(track.whereToFile?.value).toBe('the Ohio Secretary of State');
+      }
+      for (const track of composedRules.filingTracks({ office: appeals, contest })) {
+        expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 8000 });
+      }
+    }
+    const commonPleas: OfficeRef = {
+      ...OTHER_TRACK_SET,
+      templateKey: 'common-pleas-judge-1a',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'county',
+      countyGeoid: '39049',
+      partisan: false,
+      schedule: 'oh_judicial',
+      trackSet: 'oh_judicial',
+    };
+    for (const contest of [primary2028, general2028]) {
+      for (const track of ohRules.filingTracks({ office: commonPleas, contest })) {
+        expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 8000 });
+        expect(track.fee?.citation.sourceUrl).toBe(
+          'https://codes.ohio.gov/ohio-revised-code/section-3513.10',
+        );
+      }
+    }
+    const [countyWriteIn] = ohRules.filingTracks({ office: countyCourt, contest: general2028 });
+    expect(countyWriteIn?.fee?.value).toEqual({ kind: 'fixed', cents: 8000 });
+    // Before R.C. 3513.10's 2025-09-30 effective date, no current-text fee is returned.
+    const [earlierAppeals] = composedRules.filingTracks({
+      office: appeals,
+      contest: { date: '2024-03-19', kind: 'primary', party: 'democratic' },
+    });
+    expect(earlierAppeals?.fee).toBeNull();
+  });
 });

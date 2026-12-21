@@ -429,8 +429,50 @@ describe('New York municipal family', () => {
       kind: 'fixed',
       count: 450,
     });
-    // A town office's count is five per centum of enrolment capped by the larger subdivision's.
-    expect(trackOf(SUPERVISOR, primary, 'party_primary').signatures).toBeNull();
+    // A town office's designating count is five per centum of enrolment capped by the larger
+    // subdivision's; its independent petition caps at 1,500 outside NYC (§ 6-142(2)(a)).
+    const townPrimary = trackOf(SUPERVISOR, primary, 'party_primary');
+    expect(townPrimary.signatures).toBeNull();
+    expect(townPrimary.withdrawalDeadline?.value).toBe('2025-04-07');
+    expect(townPrimary.withdrawalDeadline?.citation.citation).toBe('N.Y. Election Law § 6-158(2)');
+    const townIndependent = trackOf(SUPERVISOR, general, 'independent');
+    expect(townIndependent.signatures).toMatchObject({
+      value: { kind: 'fixed', count: 1500 },
+      citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
+    });
+    expect(townIndependent.withdrawalDeadline?.value).toBe('2025-05-30');
+    expect(townIndependent.withdrawalDeadline?.citation.citation).toBe(
+      'N.Y. Election Law § 6-158(11)',
+    );
+    // Charter city outside NYC: councilmanic district caps at 500 (§ 6-136(2)(f)); city-wide follows population.
+    const buffaloCouncil = office({
+      templateKey: 'buffalo-council-north',
+      officeTypeId: 'city-council',
+      jurisdictionKind: 'city',
+      schedule: NY_MUNI_CHARTER,
+      trackSet: NY_MUNI_PARTISAN,
+      population: 278_000,
+    });
+    expect(trackOf(buffaloCouncil, primary, 'party_primary').signatures).toMatchObject({
+      value: { kind: 'fixed', count: 500 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(f)' },
+    });
+    const buffaloMayor = office({
+      templateKey: 'buffalo-mayor',
+      officeTypeId: 'mayor',
+      jurisdictionKind: 'city',
+      schedule: NY_MUNI_CHARTER,
+      trackSet: NY_MUNI_PARTISAN,
+      population: 278_000,
+    });
+    expect(trackOf(buffaloMayor, primary, 'party_primary').signatures).toMatchObject({
+      value: { kind: 'fixed', count: 2000 },
+      citation: { citation: 'N.Y. Election Law § 6-136(2)(d)' },
+    });
+    expect(trackOf(buffaloMayor, general, 'independent').signatures).toMatchObject({
+      value: { kind: 'fixed', count: 1500 },
+      citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
+    });
   });
 
   it('the even-year act moves town offices', () => {
@@ -478,8 +520,13 @@ describe('New York municipal family', () => {
       { date: '2026-03-18', kind: 'general', party: null },
       'independent',
     );
-    expect([track.opensOn?.value, track.closesOn.value]).toEqual(['2026-02-03', '2026-02-10']);
+    expect([track.opensOn?.value, track.closesOn.value, track.withdrawalDeadline?.value]).toEqual([
+      '2026-02-03',
+      '2026-02-10',
+      '2026-02-13',
+    ]);
     expect(track.opensOn?.citation.citation).toBe('N.Y. Election Law § 15-104(1)(b)');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('N.Y. Election Law § 15-108(8)(b)');
   });
 
   it("a village's signers follow the decennial place census, never the listing estimate", () => {

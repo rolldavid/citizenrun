@@ -1,0 +1,49 @@
+# DATA-funding-state-report-dates
+# Read on 2026-12-21 from the Citizens Clean Elections Commission's page of campaign finance
+# reporting periods, the chart of the 2025-2026 reporting dates. Each report is filed with the
+# Secretary of State within the window the chart's last column prints; the date below is the last
+# day of that window. Each quote is the chart's row for the report. The independent expenditure
+# trigger report dates below the chart are left out: they are not candidates' reports.
+state: AZ
+source_url: https://www.azcleanelections.gov/run-for-office/campaign-finance-reporting-periods
+checked_on: 2026-12-21
+dates:
+  - date: 2025-04-21
+    report: 2025 Statewide 1st Quarter Report
+    quote: '2025 Statewide 1st Quarter Report Jan. 1, 2025 – March 31, 2025 April 1, 2025 – April 21, 2025'
+  - date: 2025-07-21
+    report: 2025 Statewide 2nd Quarter Report
+    quote: '2025 Statewide 2nd Quarter Report April 1, 2025 – June 30, 2025 July 1, 2025 – July 21, 2025'
+  - date: 2025-10-20
+    report: 2025 Statewide 3rd Quarter Report
+    quote: '2025 Statewide 3rd Quarter Report July 1, 2025 – Sept. 30, 2025 Oct. 1, 2025 – Oct. 20, 2025'
+  - date: 2026-01-15
+    report: 2025 Cumulative Report
+    quote: '2025 Cumulative Report 1 Jan. 1, 2025 - Dec. 31, 2025 Jan. 1, 2026 - Jan. 15, 2026'
+  - date: 2026-01-20
+    report: 2025 Statewide 4th Quarter Report
+    quote: '2025 Statewide 4th Quarter Report Oct. 1, 2025 – Dec. 31, 2025 Jan. 1, 2026 – Jan. 20, 2026'
+  - date: 2026-04-15
+    report: 2026 1st Quarter Report
+    quote: '2026 1st Quarter Report Jan. 1, 2026 - Mar. 31, 2026 Apr. 1, 2026 - Apr. 15, 2026'
+  - date: 2026-07-15
+    report: 2026 2nd Quarter Report
+    quote: '2026 2nd Quarter Report Apr. 1, 2026 - Jun. 30, 2026 Jul. 1, 2026 - Jul. 15, 2026'
+  - date: 2026-07-20
+    report: Qualifying Period Recap Report
+    quote: 'Qualifying Period Recap Report Covering all campaign transactions through July 14, 2026 Jul. 15, 2026 - July 20, 2026'
+  - date: 2026-07-26
+    report: Primary Recap Report
+    quote: 'Primary Recap Report July 15, 2026 - Jul. 22, 2026 Jul. 22, 2026 - Jul. 26, 2026'
+  - date: 2026-08-05
+    report: Post Primary Election Report
+    quote: 'Post Primary Election Report Jul. 1, 2026 - Jul. 21, 2026 Jul. 22, 2026 - Aug. 5, 2026'
+  - date: 2026-10-15
+    report: 2026 3rd Quarter Report
+    quote: '2026 3rd Quarter Report Jul. 22, 2026 - Sep. 30, 2026 Oct. 1, 2026 - Oct. 15, 2026'
+  - date: 2026-11-08
+    report: General Recap Report
+    quote: 'General Recap Report Oct. 18, 2026 - Nov. 3, 2026 Nov. 4, 2026 - Nov. 8, 2026'
+  - date: 2027-01-15
+    report: 2026 4th Quarter Report
+    quote: '2026 4th Quarter Report Oct. 1, 2026 - Dec. 31, 2026 Jan. 1, 2027 - Jan. 15, 2027'

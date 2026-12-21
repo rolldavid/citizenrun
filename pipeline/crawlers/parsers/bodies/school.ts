@@ -8,18 +8,26 @@ import type { BodyMember } from './members.ts';
 import { termFromText, WRITTEN_DATE, writtenDate } from './terms.ts';
 
 const heading =
-  /^(?:(?:current|20\d\d) )?(?:school board(?: of directors)?|board of (?:education|school directors|trustees|directors)|boe|board members|(?:school board|board of education|boe) members):?$/i;
+  /^(?:(?:current|20\d\d|meet (?:the|your|our)) )?(?:school board(?: of directors)?|board of (?:education|school directors|school trustees|trustees|directors)|governing board|school committee|boe|board members|school board (?:trustees|directors)|board (?:trustees|directors)|(?:school board|board of (?:education|school directors|school trustees|trustees|directors)|governing board|school committee|boe) members):?$/i;
 const status =
-  /\b(?:foundation|parent teacher|pta|pto|athletic\w*|booster\w*|alumni|student|committee\w*|campaign|appointed|advisory|histor\w*|minutes|archiv\w*|emeritus|election results?|officers?[- ]elect|elect|former|previous|past|proposed|retiring|nominees?|candidate\w*|resign\w*|retired|vacan\w*|open seat|interim|deceased|unfilled|honorary|student (?:board |school board )?(?:members?|representative)|ex[- ]?officio|non[- ]?voting|division [0-9]|trustee area|electoral area|region \w+|ward \w+|precinct \w+|zone \w+|seat \w+|district [0-9]\s*[:–-])\b/i;
+  /\b(?:foundation|parent teacher|pta|pto|athletic\w*|booster\w*|alumni|student|(?<!school )committee\w*|subcommittee\w*|campaign|appointed|advisory|histor\w*|minutes|archiv\w*|emeritus|election results?|officers?[- ]elect|elect|former|previous|past|proposed|retiring|nominees?|candidate\w*|resign\w*|retired|vacan\w*|open seat|interim|deceased|unfilled|honorary|student (?:board |school board )?(?:members?|representative)|ex[- ]?officio|non[- ]?voting|division [0-9]|trustee area|electoral area|region \w+|ward \w+|precinct \w+|zone \w+|seat \w+|district [0-9]\s*[:–-])\b/i;
 const rejected =
   /\b(?:board|council|commission|directory|government|office|class|meeting\w*|staff|athletic\w*|transportation|services|director|president|secretary|chair\w*|superintendent|leadership|legal|administrat\w*|about|us|student|member\w*|districts?|school\w*|program\w*|education|trustee|contact|academy|parent|high|committee|agenda\w*|public|current|term|years?|position|applications?|communications?|polic\w*|report|profile|finance|facilities|treasurer|counsel|principal|vice|bio|minutes|support|candidates?|employees?|calendar|elected|appointed|representative|resources|executive|library|information|website|welcome|community|links?|department|page|county|area|regional|township|events?|action|notice|clerk|union|center|financial|email|phone|address|read|more|click|here|all|officer\w*|zone|region|seat|division|assistant|interested|learning|governance|acting|newly|open|vacancy|trustees|schoolhouse|roster|vacancies)\b/i;
 const role =
-  '(?:(?:school board|board(?: of education)?|boe) )?(?:(?:vice[ -])?(?:president|chair(?:man|woman|person)?)|member|director|trustee|secretary|treasurer)';
-const position = new RegExp('^' + role + '$', 'i');
+  '(?:(?:school board|governing board|school committee|board(?: of (?:education|trustees|directors))?|boe) )?(?:(?:vice[ -])?(?:president|chair(?:man|woman|person)?)|member|director|trustee|secretary|treasurer)|school (?:trustee|director)';
+const position = new RegExp('^(?:' + role + ')$', 'i');
 const suffix = new RegExp('^(.+?)(?:, | [–—-] | )(' + role + ')$', 'i');
 const parenthetical = new RegExp('^(.+?) \\((' + role + ')\\)$', 'i');
 const prefix = new RegExp('^(' + role + ')(?:: | [–—-] | )(.+)$', 'i');
-const expiry = new RegExp('^(?:current )?term (?:expires?|ends?):? ' + WRITTEN_DATE + '$', 'i');
+const expiry = new RegExp(
+  '^(?:(?:current )?term (?:expires?|expiration(?: date)?|ends?|ending)|expires):? ' +
+    WRITTEN_DATE +
+    '$',
+  'i',
+);
+const tableHeader =
+  /^(?:(?:school |governing )?board members?|school committee members?|trustees?|directors?) \| (?:current )?term (?:expires?|ends?|expiration)$/i;
+const HONORIFIC = /^(?:Mr|Mrs|Ms|Mx|Dr|Rev|Hon|Prof)\.? /u;
 const end =
   /^(?:(?:school )?board (?:of education )?(?:meetings?|policies|agendas?|minutes|contact|documents?|resources|committees?|calendar|goals|schedule|information|members? contact|packets|links|news)|contact|meetings?|minutes|agendas?|policies|quick links|related links|find us|stay connected|useful links|district office|administration|back to top|copyright|our mission|regular meetings|the (?:school )?board (?:of education )?meets)\b/i;
 
@@ -29,9 +37,10 @@ function named(v: string) {
     v.length > 90 ||
     status.test(v) ||
     rejected.test(v) ||
-    !/^[\p{Lu}][\p{L}. ’'-]+$/u.test(v)
+    !/^[\p{Lu}][\p{L}. ’'"“”,-]+$/u.test(v)
   )
     return null;
+  if (v.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V|VI)$/u.test(v)) return null;
   const h = holderName(v);
   return h?.first && h.last && h.full === v ? h : null;
 }
@@ -45,7 +54,7 @@ function parse(
 ): BodyMember[] {
   const label = lines[anchor] ?? '';
   const explicit = /members/i.test(label);
-  const table = /^(?:school )?board members? \| (?:current )?term expires$/i.test(label);
+  const table = tableHeader.test(label);
   const out: BodyMember[] = [];
   const keysSeen = new Set<string>();
   const layouts = new Set<string>();
@@ -87,7 +96,7 @@ function parse(
       title = lines[at++] ?? null;
     }
     if (layouts.size > 1) return [];
-    const h = named(who),
+    const h = named(who.replace(HONORIFIC, '')),
       k = h && nameKey(h.first, h.last);
     if (!h || !k || keysSeen.has(k)) return [];
     keysSeen.add(k);
@@ -151,7 +160,11 @@ function parse(
 // caption is only a delimiter, never a name, a source URL or evidence.
 function boardCards(lines: string[], seats: number, today: string, keys: TextKeys): BodyMember[] {
   const titles = lines.flatMap((line, i) =>
-    /^(?:school )?board (?:president|vice[ -]president|member)$/i.test(line) ? [i] : [],
+    /^(?:(?:school |governing )?board(?: of education)?|school committee) (?:president|vice[ -]president|chair(?:man|woman|person)?|vice[ -]chair(?:man|woman|person)?|member|trustee|director)$/i.test(
+      line,
+    )
+      ? [i]
+      : [],
   );
   const first = titles[0];
   if (!first || titles.length !== seats) return [];
@@ -175,14 +188,14 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
     if (i !== at + 1) return [];
     const raw = lines[at] ?? '',
       title = lines[i] ?? '';
-    const name = named(raw.replace(/^(?:Mr|Mrs|Ms|Dr)\. /u, ''));
+    const name = named(raw.replace(HONORIFIC, ''));
     if (!name) return [];
     const id = nameKey(name.first, name.last);
     const quote = raw + ' ' + title;
     if (!id || seen.has(id) || looksPersonal(quote) || !isQuoteGrounded(quote, keys)) return [];
     seen.add(id);
     if (/vice/i.test(title)) vice++;
-    else if (/president/i.test(title)) president++;
+    else if (/president|chair/i.test(title)) president++;
     at = i + 1;
     const caption = lines[at] ?? '';
     const hasContact =
@@ -209,7 +222,9 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
     vice !== 1 ||
     (next &&
       !end.test(next) &&
-      !/^(?:school board|board of education|(?:20\d\d )?board of education meetings)$/i.test(next))
+      !/^(?:school board|governing board|school committee|board of education|(?:20\d\d )?board of education meetings)$/i.test(
+        next,
+      ))
   )
     return [];
   return members;
@@ -226,7 +241,13 @@ function membershipPanel(
   keys: TextKeys,
   html: string,
 ): BodyMember[] {
-  const anchors = lines.flatMap((s, i) => (/^(?:school )?board members$/i.test(s) ? [i] : []));
+  const anchors = lines.flatMap((s, i) =>
+    /^(?:(?:school |governing )?board|school committee|board of (?:education|trustees|directors)) members$/i.test(
+      s,
+    )
+      ? [i]
+      : [],
+  );
   const start = anchors[0];
   if (anchors.length !== 1 || start === undefined) return [];
   const label = lines[start] ?? '';
@@ -286,10 +307,10 @@ function membershipPanel(
     const [raw = '', title = '', delimiter = ''] = cards.slice(i * 3, i * 3 + 3);
     const role =
       i === 0
-        ? /^(?:board )?president$/i
+        ? /^(?:(?:school |governing )?board |school committee )?(?:president|chair(?:man|woman|person)?)$/i
         : i === 1
-          ? /^(?:board )?vice[- ]president$/i
-          : /^board member$/i;
+          ? /^(?:(?:school |governing )?board |school committee )?vice[- ](?:president|chair(?:man|woman|person)?)$/i
+          : /^(?:(?:school |governing )?board (?:member|trustee|director)|school committee member)$/i;
     if (
       !cell ||
       !role.test(title) ||
@@ -297,7 +318,7 @@ function membershipPanel(
       compact($(cell).text()) !== compact(raw + title + delimiter)
     )
       return [];
-    const name = named(raw);
+    const name = named(raw.replace(HONORIFIC, ''));
     const id = name && nameKey(name.first, name.last);
     const quote = (i === 0 ? label + ' ' : '') + raw + ' ' + title;
     if (!name || !id || seen.has(id) || looksPersonal(quote) || !isQuoteGrounded(quote, keys))
@@ -350,17 +371,13 @@ export function schoolList(
   today: string,
   html: string,
 ): BodyMember[] {
-  if (text.length > 100000 || ![5, 7, 9].includes(seats) || !/(?:president|chair)/i.test(text))
+  if (text.length > 100000 || seats < 3 || seats > 15 || !/(?:president|chair)/i.test(text))
     return [];
   const lines = text.split('\n');
   const accepted: BodyMember[][] = [];
   for (let i = 0; i < lines.length; i++) {
     const label = lines[i] ?? '';
-    if (
-      !heading.test(label) &&
-      !/^(?:school )?board members? \| (?:current )?term expires$/i.test(label)
-    )
-      continue;
+    if (!heading.test(label) && !tableHeader.test(label)) continue;
     const scope = lines.slice(Math.max(0, i - 3), i + 1);
     if (
       scope.some(
@@ -392,7 +409,7 @@ export function schoolList(
   if (
     labelledCards &&
     ($('main').length > 1 ||
-      !/\b(?:school board|board of (?:education|school directors|trustees)|boe|board members)\b/i.test(
+      !/\b(?:school board|governing board|school committee|board of (?:education|school directors|school trustees|trustees|directors)|boe|board members)\b/i.test(
         title + ' ' + text,
       ))
   )

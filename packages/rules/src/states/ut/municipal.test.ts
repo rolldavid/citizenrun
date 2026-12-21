@@ -285,6 +285,8 @@ describe('Utah municipal family', () => {
     // August 29 to Friday August 27).
     expect(writeIn('2025-11-04')).toEqual(['write_in', '2025-08-29', '17:00']);
     expect(writeIn('2027-11-02')).toEqual(['write_in', '2027-08-27', '17:00']);
+    const [w2027] = rules.filingTracks({ office: TOWN_COUNCIL, contest: general('2027-11-02') });
+    expect(w2027?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('the canvass ends 14 days after the election', () => {

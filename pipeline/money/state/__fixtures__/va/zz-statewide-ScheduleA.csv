@@ -1,0 +1,5 @@
+ScheduleAId,ReportId,CommitteeContactId,FirstName,MiddleName,LastOrCompanyName,Prefix,Suffix,AddressLine1,AddressLine2,City,StateCode,ZipCode,IsIndividual,TransactionDate,Amount,TotalToDate,NameOfEmployer,OccupationOrTypeOfBusiness,PrimaryCityAndStateOfEmploymentOrBusiness,ReportUID
+FIXTURE-31,1101,,,,Fixture Builders PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-08-05 00:00:00,5000.00,5000.00,,,,FIXTURE-U21
+FIXTURE-32,1101,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-08-06 00:00:00,250.00,250.00,Fixture,Fixture,Fixture,FIXTURE-U21
+FIXTURE-33,1103,,,,Fixture Energy PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-09-01 00:00:00,1000.00,1000.00,,,,FIXTURE-U23
+FIXTURE-34,1104,,,,Fixture Realtors PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-09-02 00:00:00,300.00,300.00,,,,FIXTURE-U24

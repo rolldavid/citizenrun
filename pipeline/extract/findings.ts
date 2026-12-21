@@ -25,7 +25,7 @@ import type { CanonicalValue } from './canonical.ts';
 import type { Finding } from './findings-file.ts';
 import { groundFinding, textKeys, valueInQuote } from './grounding.ts';
 import type { TextKeys } from './grounding.ts';
-import { namedHolder } from './holder-details.ts';
+import { cleanHolderName, namedHolder } from './holder-details.ts';
 import type { QueueRef } from './queue.ts';
 
 export type PlausibilityContext = {
@@ -122,6 +122,15 @@ function plausibility(
   if (finding.field === 'candidate_name') {
     return typeof value === 'string' ? checkCandidateName(value) : null;
   }
+  if (finding.field === 'holder_name') {
+    if (typeof value !== 'string') return null;
+    if (looksPersonal(value)) {
+      return { check: PERSONAL_DATA_CHECK, detail: 'holder name matches personal data' };
+    }
+    return cleanHolderName(value) === null
+      ? { check: 'holder_name', detail: 'not a valid current holder name' }
+      : null;
+  }
   if (typeof value !== 'number') {
     return null;
   }
@@ -178,7 +187,6 @@ function plausibility(
     case 'filing_closes_time':
     case 'where_to_file':
     case 'pay_change_note':
-    case 'holder_name':
     case 'holder_seat':
       return null;
   }
