@@ -10,6 +10,7 @@ import {
   topicOf,
   voteFocusStep,
 } from './record-issue.build';
+import { recordPriorOffice } from './record-section.fixtures';
 import { voteRow } from './vote-fixture-builders';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -31,6 +32,13 @@ describe('topicOf', () => {
 });
 
 describe('issueBodies', () => {
+  it('an earlier office is a body of the votes screen', () => {
+    const bodies = issueBodies(recordPriorOffice.data.record);
+    expect(bodies.map((body) => body.bodyKey)).toEqual(['zz-senate', 'zz-house']);
+    expect(initialBody(bodies, null)).toBe('zz-senate');
+    expect(initialBody(bodies, 'zz-house')).toBe('zz-house');
+  });
+
   it('keeps the order sent', () => {
     expect(BODIES).toEqual([
       { bodyKey: 'zz-senate', name: 'Fixture Senate', stage: 'directed', asOf: '2026-11-01' },
@@ -67,6 +75,7 @@ describe('toPagedStatus', () => {
     isError: false,
     hasData: true,
     isFetchingNextPage: false,
+    isRefetching: false,
     hasNextPage: true,
     isFetchNextPageError: false,
   };
@@ -76,6 +85,7 @@ describe('toPagedStatus', () => {
     expect(toPagedStatus({ ...idle, isError: true, hasData: false })).toBe('moreFailed');
     expect(toPagedStatus({ ...idle, isFetchNextPageError: true })).toBe('moreFailed');
     expect(toPagedStatus({ ...idle, isFetchingNextPage: true })).toBe('loadingMore');
+    expect(toPagedStatus({ ...idle, isRefetching: true, hasNextPage: false })).toBe('loadingMore');
     expect(toPagedStatus({ ...idle, hasNextPage: false })).toBe('end');
     expect(toPagedStatus(idle)).toBe('ready');
   });

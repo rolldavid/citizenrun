@@ -2,6 +2,7 @@ import type { PostView } from '@citizenrun/shared';
 import { likePost, unlikePost } from '@citizenrun/shared/api';
 
 import { useOptimisticToggle } from '@/lib/optimistic';
+import { feedCachePlaces } from '@/lib/optimistic-feed';
 import { isCacheUnder, patchPostLiked, POST_CACHE_PREFIXES } from '@/lib/social-cache';
 import { useIsOnline } from '@/lib/view-models/query';
 
@@ -18,6 +19,7 @@ export function usePostLikeToggle(): { toggle: (post: PostView) => void; pending
     action: ({ liked }) => (liked ? 'like' : 'unlike'),
     places: ({ postId, liked }) => [
       { filters: POSTS, patch: (data) => patchPostLiked(data, postId, liked) },
+      ...feedCachePlaces({ entity: 'post', id: postId, liked, likesDelta: liked ? 1 : -1 }),
     ],
     invalidate: () => [POSTS],
   });

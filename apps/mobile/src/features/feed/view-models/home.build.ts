@@ -1,148 +1,433 @@
-import type { Me, OfficeListPage, OfficeSummary, PostView } from '@citizenrun/shared';
+import { FEED_CONSTANTS } from '@citizenrun/shared';
+import type {
+  ErrorCode,
+  FeedItem,
+  FeedPage,
+  OfficeSummary,
+  PersonSummary,
+  PostView,
+  SuggestionView,
+  UserSummary,
+} from '@citizenrun/shared';
 
-import type { OfficeToggles, RunOffice } from '@/features/office';
-import { buildPostEntry, postMenu } from '@/features/post';
-import type { OfficeEntry, Paged, PostEntry } from '@/lib/view-models/common.types';
-import { runStateFor } from '@/lib/view-models/run-state';
+import type { FeedOrigin } from '@/lib/navigation';
+import type {
+  Href,
+  ItemMenu,
+  OfficeActions,
+  OfficeEntry,
+  PersonEntry,
+  PostEntry,
+  SuggestionEntry,
+  UserEntry,
+} from '@/lib/view-models/common.types';
 
-import type { HomeOfficesData } from './home.types';
+import type { HomeItem, HomeToastBody } from './home.types';
 
-type PagedStatus = Paged<unknown>['status'];
+// SCR-home: the pure half of the feed's view-model. No React, no clock, no t(), no navigation.
 
-const SET_LOCATION_HREF = '/settings/location';
+export type ShareTarget =
+  { kind: 'office'; office: OfficeSummary } | { kind: 'post'; post: PostView };
+export type MenuTargets = {
+  share: ShareTarget | null;
+  report: { type: 'post'; id: string } | null; // a ReportTarget; posts only (SCR-home)
+  block: { userId: string; handle: string } | null;
+  removeTag: { postId: string } | null;
+  delete: { postId: string } | null;
+};
+export type FeedAction =
+  | { action: 'follow'; following: boolean }
+  | { action: 'bookmark'; bookmarked: boolean }
+  | { action: 'run'; runState: OfficeActions['runState'] }
+  | { action: 'like'; liked: boolean };
+/** What a press on an item does before its link navigates (SCR-home). */
+export type OpenAction = { path: Href; origin: FeedOrigin; reportOpen: boolean };
+export type HomeBinders = {
+  office: (office: OfficeSummary, item: FeedItem, pageOfficeId: string | null) => OfficeEntry;
+  post: (post: PostView, item: FeedItem | null) => PostEntry; // null: the viewer's new post, outside the feed
+  user: (user: UserSummary, item: FeedItem | null) => UserEntry; // null: the aside, which has no origin
+  person: (person: PersonSummary) => PersonEntry;
+  menu: (item: FeedItem, targets: MenuTargets) => ItemMenu;
+  pageChange: (item: FeedItem) => (index: number) => void;
+  prompt: () => Pick<
+    Extract<HomeItem, { kind: 'prompt' }>,
+    'device' | 'onUseDevice' | 'addressHref'
+  >;
+};
 
-/** The offices Home lists: the viewer's districts once a location is set, else the nation. */
-export function homeScopeOf(me: Me): 'mine' | 'nation' {
-  return me.location.isSet ? 'mine' : 'nation';
-}
+const HOUR_MS = 3_600_000;
 
-/** The list's status from its query, the first rule that applies. */
-export function pagedStatusOf(input: {
-  hasPages: boolean;
-  isFetchingNextPage: boolean;
-  nextPageFailed: boolean;
-  hasNextPage: boolean;
-}): PagedStatus {
-  if (!input.hasPages) return 'loading';
-  if (input.isFetchingNextPage) return 'loadingMore';
-  if (input.nextPageFailed) return 'moreFailed';
-  if (input.hasNextPage) return 'ready';
-  return 'end';
-}
+const NO_TARGETS: MenuTargets = {
+  share: null,
+  report: null,
+  block: null,
+  removeTag: null,
+  delete: null,
+};
 
-/** One office of the list with its link and its action row. */
-export function officeEntryOf(
-  office: OfficeSummary,
-  toggles: OfficeToggles,
-  runOffice: RunOffice['run'],
-): OfficeEntry {
-  const run = runStateFor(office, true);
-  return {
-    office,
-    href: `/office/${office.slug}`,
-    itemKey: `office:${office.id}`,
-    actions: {
-      runState: run.runState,
-      runUnavailable: run.runUnavailable,
-      following: office.viewer.following,
-      bookmarked: office.viewer.bookmarked,
-      onRun: () => {
-        runOffice(office, { openPlan: true });
-      },
-      onToggleFollow: () => {
-        toggles.setFollowing(office.id, !office.viewer.following);
-      },
-      onToggleBookmark: () => {
-        toggles.setBookmarked(office.id, !office.viewer.bookmarked);
-      },
-    },
-  };
-}
-
-/** The pages' offices in order; an office a later page repeats keeps its first place. */
-function uniqueOffices(pages: readonly OfficeListPage[]): OfficeSummary[] {
+/** The items of the loaded pages in page order; an item whose id was already seen is left out. */
+export function flattenFeed(pages: readonly FeedPage[]): readonly FeedItem[] {
   const seen = new Set<string>();
-  const offices: OfficeSummary[] = [];
-  for (const office of pages.flatMap((page) => page.items)) {
-    if (seen.has(office.id)) continue;
-    seen.add(office.id);
-    offices.push(office);
+  const items: FeedItem[] = [];
+  for (const page of pages) {
+    for (const item of page.items) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      items.push(item);
+    }
   }
-  return offices;
+  return items;
 }
 
-/** The upload row and the viewer's new posts on Home (SCR-home). */
-export type HomeSocial = Pick<
-  HomeOfficesData,
-  'upload' | 'ownPosts' | 'postedSeq' | 'shareMenu' | 'confirmDelete' | 'notice' | 'onRetryMedia'
->;
-
-function nothing(): void {
-  // the author's own post offers no report, block or tag removal
-}
-
-/**
- * The posts this session created, as Home lists them: the author's menu offers Share while a post
- * is live, and Delete; the comment control opens the post page.
- */
-export function ownPostEntries(
-  posts: readonly PostView[],
-  ctx: {
-    viewerId: string;
-    onToggleLike: (post: PostView) => void;
-    onOpenComments: (postId: string) => void;
-    onShare: (post: PostView) => void;
-    onDelete: (post: PostView) => void;
-  },
-): PostEntry[] {
-  return posts.map((post) =>
-    buildPostEntry(post, {
-      onToggleLike: ctx.onToggleLike,
-      onOpenComments: ctx.onOpenComments,
-      onShare: ctx.onShare,
-      menu: postMenu(post, {
-        viewerId: ctx.viewerId,
-        onShare: () => {
-          ctx.onShare(post);
-        },
-        onReport: nothing,
-        onBlock: nothing,
-        onRemoveTag: nothing,
-        onDelete: () => {
-          ctx.onDelete(post);
-        },
-      }),
-    }),
+/** True when the snapshot is more than FEED_CONSTANTS.snapshotReuseHours hours older than now. */
+export function isStaleSnapshot(snapshotCreatedAt: string, now: Date): boolean {
+  // D-179; an unparsable time gives NaN, which compares false.
+  return (
+    now.getTime() - Date.parse(snapshotCreatedAt) > FEED_CONSTANTS.snapshotReuseHours * HOUR_MS
   );
 }
 
-/** Home's offices, built apart from the upload row and the new posts so the office entries keep their identity. */
-export type HomeOfficesBase = Omit<HomeOfficesData, keyof HomeSocial>;
+/** The HomeItem kind of a FeedItem type, or null for a type this build does not know. */
+export function homeItemKind(type: string): HomeItem['kind'] | null {
+  switch (type) {
+    case 'post':
+    case 'repost':
+      return 'post';
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline':
+    case 'new_filing':
+    case 'office_share':
+      return 'office';
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story':
+      return 'carousel';
+    case 'suggested_follows':
+      return 'suggestions';
+    case 'set_location':
+    case 'confirm_districts':
+      return 'prompt';
+    default:
+      // The value came from the API: a type added later is dropped.
+      return null;
+  }
+}
 
-/** SCR-home's offices. */
-export function buildHomeOffices(input: {
-  me: Me;
-  pages: readonly OfficeListPage[];
-  status: PagedStatus;
-  toggles: OfficeToggles;
-  run: RunOffice['run'];
-  onEndReached: () => void;
-  onRetryMore: () => void;
-  onRefresh: () => void;
-}): HomeOfficesBase {
+function officePath(office: { slug: string }): Href {
+  return `/office/${office.slug}`;
+}
+
+function postPath(post: { id: string }): Href {
+  return `/p/${post.id}`;
+}
+
+/** Where a press on an office item's box goes; null for every other type, and for an office share without its office. */
+export function boxHrefFor(item: FeedItem): Href | null {
+  switch (item.type) {
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+      return officePath(item.office);
+    case 'deadline':
+      return `${officePath(item.office)}#filing`;
+    case 'new_filing':
+      // A roster-only person has no page of their own.
+      return item.candidacy.person.rosterOnly
+        ? officePath(item.office)
+        : `/c/${item.candidacy.person.slug}`;
+    case 'office_share':
+      return item.post.sharedOffice === null ? null : officePath(item.post.sharedOffice);
+    case 'post':
+    case 'repost':
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story':
+    case 'suggested_follows':
+    case 'set_location':
+    case 'confirm_districts':
+    default:
+      return null;
+  }
+}
+
+/** The path a press on the item opens: a post's page, an office item's box, a carousel's office page; null otherwise. */
+export function openPathFor(item: FeedItem, pageOfficeId: string | null): Href | null {
+  switch (item.type) {
+    case 'post':
+      return postPath(item.post);
+    case 'repost':
+      return postPath(item.original);
+    case 'office_share':
+      return item.post.sharedOffice === null ? postPath(item.post) : boxHrefFor(item);
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline':
+    case 'new_filing':
+      return boxHrefFor(item);
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story': {
+      if (pageOfficeId === null) return null;
+      const office = item.offices.find((each) => each.id === pageOfficeId);
+      return office === undefined ? null : officePath(office);
+    }
+    case 'suggested_follows':
+    case 'set_location':
+    case 'confirm_districts':
+    default:
+      return null;
+  }
+}
+
+/** The key an event about this item names: office:<id> for a carousel's office page, else item.key. */
+export function eventKeyFor(item: FeedItem, pageOfficeId: string | null): string {
+  return pageOfficeId === null ? item.key : `office:${pageOfficeId}`;
+}
+
+/** The feed origin of the item, or of one office page of a carousel. */
+export function originFor(item: FeedItem, pageOfficeId: string | null): FeedOrigin {
   return {
-    kind: 'offices',
-    scope: homeScopeOf(input.me),
-    offices: {
-      items: uniqueOffices(input.pages).map((office) =>
-        officeEntryOf(office, input.toggles, input.run),
-      ),
-      status: input.status,
-      onEndReached: input.onEndReached,
-      onRetryMore: input.onRetryMore,
-    },
-    viewerIssueIds: input.me.issues.map((issue) => issue.issueId),
-    setLocationHref: SET_LOCATION_HREF,
-    onRefresh: input.onRefresh,
+    snapshotId: item.snapshotId,
+    position: item.position,
+    itemKey: eventKeyFor(item, pageOfficeId),
   };
+}
+
+/** The open event and origin of a press; null when the press opens no page. */
+export function openActionFor(item: FeedItem, pageOfficeId: string | null): OpenAction | null {
+  const path = openPathFor(item, pageOfficeId);
+  if (path === null) return null;
+  // A carousel's office page reported its open when it came into view.
+  return { path, origin: originFor(item, pageOfficeId), reportOpen: pageOfficeId === null };
+}
+
+/** The post an item shows: the item's post, or a repost's original; null for a generated card. */
+function postOf(item: FeedItem): PostView | null {
+  switch (item.type) {
+    case 'post':
+    case 'office_share':
+      return item.post;
+    case 'repost':
+      return item.original;
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline':
+    case 'new_filing':
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story':
+    case 'suggested_follows':
+    case 'set_location':
+    case 'confirm_districts':
+    default:
+      return null;
+  }
+}
+
+/** The items without those whose author, or whose original's author, is blocked; same order. */
+export function visibleFeedItems(
+  items: readonly FeedItem[],
+  blockedUserIds: ReadonlySet<string>,
+): readonly FeedItem[] {
+  return items.filter((item) => {
+    const post = postOf(item);
+    return post === null || !blockedUserIds.has(post.author.id);
+  });
+}
+
+/** What the item's menu offers besides Why and Not interested. */
+export function menuTargetsFor(item: FeedItem, viewerId: string): MenuTargets {
+  switch (item.type) {
+    case 'post':
+    case 'repost':
+    case 'office_share': {
+      const post = item.type === 'repost' ? item.original : item.post;
+      const isAuthor = post.viewer.isAuthor;
+      let share: ShareTarget | null = { kind: 'post', post };
+      if (item.type === 'office_share') {
+        share = post.sharedOffice === null ? null : { kind: 'office', office: post.sharedOffice };
+      }
+      const tagsViewer = post.tags.some((tag) => tag.targetType === 'user' && tag.id === viewerId);
+      return {
+        share,
+        report: isAuthor ? null : { type: 'post', id: post.id },
+        block: isAuthor ? null : { userId: post.author.id, handle: post.author.handle },
+        removeTag: tagsViewer && !isAuthor ? { postId: post.id } : null,
+        delete: isAuthor ? { postId: post.id } : null,
+      };
+    }
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline':
+    case 'new_filing':
+      // No report target for an office (SCR-home); a wrong fact is reported from its page.
+      return { ...NO_TARGETS, share: { kind: 'office', office: item.office } };
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story':
+    case 'suggested_follows':
+    case 'set_location':
+    case 'confirm_districts':
+    default:
+      // Carousels offer nothing more; prompts and the module have no menu.
+      return NO_TARGETS;
+  }
+}
+
+/** Suggested users and people, in order; office targets and blocked users left out. */
+export function suggestionEntriesFor(
+  views: readonly SuggestionView[],
+  blockedUserIds: ReadonlySet<string>,
+  bind: Pick<HomeBinders, 'user' | 'person'>,
+  item: FeedItem | null,
+): SuggestionEntry[] {
+  const entries: SuggestionEntry[] = [];
+  for (const view of views) {
+    switch (view.targetType) {
+      case 'user':
+        if (!blockedUserIds.has(view.user.id)) {
+          entries.push({ kind: 'user', entry: bind.user(view.user, item), reason: view.reason });
+        }
+        break;
+      case 'person':
+        entries.push({ kind: 'person', entry: bind.person(view.person), reason: view.reason });
+        break;
+      case 'office':
+      default:
+        // Office suggestions are not drawn yet (R-077).
+        break;
+    }
+  }
+  return entries;
+}
+
+/** The feed event a press on Home reports, or null when it reports none. */
+export function feedActionEvent(a: FeedAction): 'follow' | 'bookmark' | 'run' | 'like' | null {
+  switch (a.action) {
+    case 'follow':
+      return a.following ? null : 'follow';
+    case 'bookmark':
+      return a.bookmarked ? null : 'bookmark';
+    case 'run':
+      return a.runState === 'idle' ? 'run' : null;
+    case 'like':
+      return a.liked ? null : 'like';
+  }
+}
+
+/** The list status from the last loaded page and the feed query's next-page flags. */
+export function homeListStatus(input: {
+  endOfFeed: boolean;
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+}): 'ready' | 'loadingMore' | 'moreFailed' | 'end' {
+  if (input.endOfFeed) return 'end';
+  if (input.isFetchingNextPage) return 'loadingMore';
+  if (input.isFetchNextPageError) return 'moreFailed';
+  return 'ready';
+}
+
+/** False once a loaded item holds the viewer's new post. */
+export function ownNewPostPending(postId: string, items: readonly FeedItem[]): boolean {
+  const keys = new Set([`post:${postId}`, `share:${postId}`]);
+  return !items.some((item) => keys.has(item.key));
+}
+
+/** The toast for a refused request of this screen, or null when the global handler shows it. */
+export function toastForError(code: ErrorCode): HomeToastBody | null {
+  // rate_limited: the global handler already shows it.
+  if (code === 'rate_limited') return null;
+  if (code === 'outside_us') return { kind: 'usOnly' };
+  if (code === 'unavailable_in_state') return { kind: 'stateUnavailable' };
+  return { kind: 'error', code };
+}
+
+/** The HomeItem of one visible item, or null when the builder drops it. */
+function homeItemOf(
+  item: FeedItem,
+  viewerId: string,
+  blockedUserIds: ReadonlySet<string>,
+  bind: HomeBinders,
+): HomeItem | null {
+  switch (item.type) {
+    case 'post':
+      return { kind: 'post', item, post: bind.post(item.post, item) };
+    case 'repost':
+      // PostEntry.post of a repost is its original.
+      return { kind: 'post', item, post: bind.post(item.original, item) };
+    case 'run_against':
+    case 'sleeper_win':
+    case 'results':
+    case 'deadline':
+    case 'new_filing': {
+      // A deadline whose filing has closed has nothing left to count down to.
+      if (item.type === 'deadline' && item.election.filingStatus === 'closed') return null;
+      const boxHref = boxHrefFor(item);
+      if (boxHref === null) return null;
+      return {
+        kind: 'office',
+        item,
+        office: bind.office(item.office, item, null),
+        boxHref,
+        sharer: null,
+        menu: bind.menu(item, menuTargetsFor(item, viewerId)),
+      };
+    }
+    case 'office_share': {
+      const boxHref = boxHrefFor(item);
+      const shared = item.post.sharedOffice;
+      // CARD-office-share: an office share whose office is gone is skipped.
+      if (boxHref === null || shared === null) return null;
+      return {
+        kind: 'office',
+        item,
+        office: bind.office(shared, item, null),
+        boxHref,
+        sharer: bind.user(item.post.author, item),
+        menu: bind.menu(item, menuTargetsFor(item, viewerId)),
+      };
+    }
+    case 'issue_spotlight':
+    case 'paid_offices':
+    case 'nationwide_story':
+      if (item.offices.length < FEED_CONSTANTS.carouselMinOffices) return null;
+      return {
+        kind: 'carousel',
+        item,
+        offices: item.offices.map((office) => bind.office(office, item, office.id)),
+        menu: bind.menu(item, menuTargetsFor(item, viewerId)),
+        onPageChange: bind.pageChange(item),
+      };
+    case 'suggested_follows': {
+      const people = suggestionEntriesFor(item.suggestions, blockedUserIds, bind, item);
+      return people.length === 0 ? null : { kind: 'suggestions', item, people };
+    }
+    case 'set_location':
+    case 'confirm_districts':
+      return { kind: 'prompt', item, ...bind.prompt() };
+    default:
+      // A type this build does not know is dropped.
+      return null;
+  }
+}
+
+/** One HomeItem per known FeedItem, in order. */
+export function buildHomeItems(
+  items: readonly FeedItem[],
+  viewerId: string,
+  blockedUserIds: ReadonlySet<string>,
+  bind: HomeBinders,
+): HomeItem[] {
+  const built: HomeItem[] = [];
+  for (const item of visibleFeedItems(items, blockedUserIds)) {
+    if (homeItemKind(item.type) === null) continue;
+    const home = homeItemOf(item, viewerId, blockedUserIds, bind);
+    if (home !== null) built.push(home);
+  }
+  return built;
 }

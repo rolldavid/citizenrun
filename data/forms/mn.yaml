@@ -1,8 +1,8 @@
 # Minnesota's official candidate forms (PIPE-forms, D-334): the Secretary of State's affidavits of candidacy and
 # petitions, and the Campaign Finance and Public Disclosure Board's committee registration. The Secretary of State's
 # web site terms prohibit data collection with automatic tools and automated browsers, and its host answers automated
-# requests with a bot-manager challenge, so each of its forms is link only until the owner seeds a copy saved in a
-# browser.
+# requests with a bot-manager challenge, so its official forms remain external links. A manually saved copy can
+# verify an edition, but does not grant redistribution rights (site terms §B.5).
 - id: mn-affidavit-federal
   kind: declaration
   title: Affidavit of Candidacy for Federal

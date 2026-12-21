@@ -7,7 +7,8 @@
 // seat by the position the row names (the House position is not part of the district: a row with no
 // position matches no rule); the statewide, judicial, county and precinct committee offices by the
 // titles the template gives them; a college or highway district board by the district its row names.
-import type { AllowedFilingRow } from '@citizenrun/shared';
+import { filingPrecinct } from '../../party-precinct.ts';
+import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestOffice, ParseContext } from '../../types.ts';
 
@@ -259,8 +260,7 @@ export const ID_SOS_CONTEST_RULES: readonly ContestRule[] = [
     },
   },
   {
-    // The template holds one precinct committee office per county and party; the precinct after
-    // ` - ` is the seat. A row with no party is not placed.
+    // County-only form. resolveOffice binds an admitted precinct first.
     id: 'precinct-committee',
     test: rx(String.raw`precinct committeemen, ${COUNTY} - [^()]+`),
     resolve: (m, row, parse) => {
@@ -311,8 +311,19 @@ function firstMatch(officeText: string): { rule: ContestRule; match: RegExpExecA
 }
 
 /** The slug of the one office the first matching rule places; null when no rule matches or a rule finds none or several. */
-export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
+export function resolveOffice(
+  row: AllowedFilingRow,
+  parse: ParseContext,
+  kind: ElectionKind = 'primary',
+): string | null {
   const found = firstMatch(row.office_text);
+  if (found?.rule.id === 'precinct-committee') {
+    const county = named(found.match, 'county') + ' county';
+    if (row.jurisdiction_text !== null && normaliseOfficeText(row.jurisdiction_text) !== county)
+      return null;
+    const exact = filingPrecinct({ ...row, jurisdiction_text: county }, parse, 'ID', kind);
+    if (exact !== undefined) return row.jurisdiction_text === null ? null : exact;
+  }
   return found === null ? null : found.rule.resolve(found.match, row, parse);
 }
 

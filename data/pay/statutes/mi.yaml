@@ -1,0 +1,216 @@
+# Annual salary column, not the total appropriation. Exclude Keweenaw, the
+# part-time court identified in the 2025 Judicial Resources Recommendations,
+# page 41 n. 20. MCL 600.822(3) allows separate county pay there.
+schema_version: 1
+state: MI
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18148300
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Supreme Court 7 $181,483.00'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Supreme Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge-district-[2-4]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20753812
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Court of Appeals 25 $207,538.12'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Court of Appeals annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-circuit-(?:1|2|[4-9]|1[0-7]|19|20|22|24|2[6-9]|3[0-4]|3[6-9]|4[0-3]|45|47|5[0-4]|57)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Circuit Court 223 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Circuit Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-district-(?:1|4|5|7|8|10|12|53|57|58|60|6[45][ab]|71[ab]|72|74|7[6-9]|80|84|86|89|90|92|94|95[ab]|96|97)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'District Court 232 $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, District Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: probate-court-a-c
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^probate-judge-(?:alcona|allegan|alpena|antrim|arenac|baraga|barry|bay|benzie|berrien|branch|calhoun|cass|cheboygan|chippewa|clinton|crawford)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: probate-court-d-k
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^probate-judge-(?:delta|dickinson|eaton|genesee|gogebic|grand-traverse|gratiot|hillsdale|houghton|ingham|ionia|iosco|iron|isabella|jackson|kalamazoo|kalkaska|kent)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: probate-court-l-n
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^probate-judge-(?:lake|lapeer|leelanau|lenawee|livingston|macomb|manistee|marquette|mason|menominee|midland|missaukee|monroe|montcalm|montmorency|muskegon|newaygo)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: probate-court-o-w
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^probate-judge-(?:oakland|oceana|ogemaw|ontonagon|oscoda|otsego|ottawa|presque-isle|roscommon|saginaw|sanilac|shiawassee|st-clair|st-joseph|tuscola|van-buren|washtenaw|wayne|wexford)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: probate-court-districts
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^probate-judge-(?:district-(?:5|6|7|17|18))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19174801
+      period: year
+      source_url: https://www.house.mi.gov/HFA/PDF/FiscalSnapshot/Judiciary_Justices%27_and_Judges%27_Compensation_Nov2026.pdf
+      quote: 'Probate Court 103 full-time $191,748.01'
+      citation: 'Michigan House Fiscal Agency, November 2026 Fiscal Snapshot, FY2026-27, Full-time Probate Court annual salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: community-college-trustees
+    office_types: ['community-college-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^(?:wayne-county-)?community-college-trustees$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://www.legislature.mi.gov/documents/mcl/pdf/mcl-389-112.pdf
+      quote: 'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.'
+      citation: 'Michigan Community College Act of 1966, MCL 389.112. Ordinary trustee service only, excluding secretary and treasurer.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Effective October 1, 1966. Expenses may be reimbursed when authorized. Excludes K–12 districts and university boards.'

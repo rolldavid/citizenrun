@@ -9,9 +9,11 @@ import {
 } from '../funding/keys.ts';
 import type { RecordTargetType } from '../schemas/record.ts';
 import {
+  isLocalItemKey,
   parseBodyKey,
   parseClaimKey,
   parseFamilyKey,
+  parseLocalMemberVoteKey,
   parseMemberVoteKey,
   parsePersonQuoteKey,
   parseRollCallKey,
@@ -77,7 +79,8 @@ export function itemUrl(target: {
     case 'entity_platform':
       return `/committees/${needed(target.committeeFecId, 'committee')}?platform=1`;
     case 'member_vote': {
-      const parts = parseMemberVoteKey(target.targetKey);
+      const parts =
+        parseMemberVoteKey(target.targetKey) ?? parseLocalMemberVoteKey(target.targetKey);
       if (parts === null) {
         throw new RangeError('not a member vote key');
       }
@@ -210,7 +213,7 @@ function parseRecordPath(
   };
   const vote = params.get('vote');
   if (vote !== undefined && hasExactly(params, ['vote'])) {
-    return parseRollCallKey(vote) === null
+    return parseRollCallKey(vote) === null && !isLocalItemKey(vote)
       ? null
       : { ...base, targetType: 'member_vote', rollCallKey: vote };
   }

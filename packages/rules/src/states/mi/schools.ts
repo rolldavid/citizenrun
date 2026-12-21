@@ -37,6 +37,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { writeInPlan } from './write-in-plan.ts';
 
 const STATE = 'MI';
 
@@ -518,6 +519,9 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (!MI_SCHOOL_RUN_PLAN_TYPES.includes(officeTypeId) || on < RULES_FROM) {
     return null;
+  }
+  if (kind === 'write_in') {
+    return writeInPlan(WRITE_IN);
   }
   if (MI_SCHOOL_CONVENTION_TYPES.includes(officeTypeId)) {
     if (kind === null) {

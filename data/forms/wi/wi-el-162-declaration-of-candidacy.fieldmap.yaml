@@ -1,0 +1,55 @@
+form_id: 'wi-el-162-declaration-of-candidacy'
+sha256: 'dca08a3dad95146044a37f2e64473166c18b532a76383b13bbab0c27db62cf34'
+flatten: true
+rows_per_sheet: null
+never_fill:
+  [
+    'Yes if you have already filed a DOC for this election',
+    'No if this is the first DOC you have filed for this election',
+    'Town of',
+    'Town of Village of City of',
+    'Any combination of first name middle name or initials with surname A nickname may replace a legal name',
+    'County where oath administered',
+    'day of',
+    'undefined',
+    'undefined_2',
+    'Notary Public or',
+    'other official',
+    'Official title if not a notary',
+    'or',
+    'If Notary Public My commission expires',
+    'is permanent',
+    'Village of',
+    'City of',
+    'House #',
+    'Strret Name',
+    'Mailing Address',
+    'Zipcode',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Candidates name',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'Official name of office Include district branch or seat number',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Official office title including any required district, branch or seat number.',
+    },
+    {
+      'pdf_name': 'If partisan election name of political party or statement of principle five words or less Candidates for nonpartisan office may leave blank',
+      'type': 'text',
+      'source': 'party',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Party, if applicable.',
+    },
+  ]

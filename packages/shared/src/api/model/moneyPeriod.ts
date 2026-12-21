@@ -36,6 +36,7 @@ export interface MoneyPeriod {
   typeBreakdownRows: RenderedLine[];
   registrantTotal: MoneyPeriodRegistrantTotal;
   individualsTotal: MoneyPeriodIndividualsTotal;
+  platformTotals: RenderedLine[];
   sources: MoneySources | null;
   groups: MoneyGroup[];
   ieNone: MoneyPeriodIeNone;

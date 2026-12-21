@@ -19,6 +19,7 @@ import {
   personQuotes,
   personReplies,
   positionClaimEvidence,
+  positionSummaries,
   positionClaims,
   recordBodies,
   recordBodyMembers,
@@ -48,6 +49,8 @@ import type {
   PersonReplyRow,
   PositionClaimEvidenceRow,
   PositionClaimRow,
+  NewPositionSummaryRow,
+  PositionSummaryRow,
   RecordBodyMemberRow,
   RecordBodyRow,
   RollCallRow,
@@ -948,4 +951,56 @@ export async function setRecordScopeRule(
   if (rows.length === 0) {
     throw new RangeError(`no record scope rule for ${scope}`);
   }
+}
+
+/**
+ * A position summary of the person on the first issue (T-position_summaries): tier 1, one fixture
+ * sentence citing `cites` (default: one fixture key), generated at the context's time. Its id is
+ * the civic id of `<person key>|<issue id>`.
+ */
+export function makePositionSummary(
+  overrides: PersonWordsOverrides<NewPositionSummaryRow> & { cites?: readonly string[] } = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewPositionSummaryRow & { id: string } {
+  const { person: givenPerson, cites, ...columns } = overrides;
+  const person = givenPerson ?? madePerson();
+  const seq = nextSequence();
+  const issueId = columns.issueId ?? FIXTURE_RECORD_ISSUE_ID;
+  const sourceKey = columns.sourceKey ?? `${person.sourceKey}|${issueId}`;
+  return {
+    inputHash: seq.toString(16).padStart(64, '0'),
+    tier: 1,
+    model: 'fixture-model',
+    promptVersion: 'fixture-summary-v1',
+    generatedAt: ctx.now,
+    sentences: [
+      {
+        text: `Fixture summary sentence ${String(seq)}.`,
+        cites: [...(cites ?? [`fixture-cite-${String(seq)}`])],
+      },
+    ],
+    ...columns,
+    personId: person.id,
+    issueId,
+    id: columns.id ?? civicId('position_summaries', sourceKey),
+    sourceKey,
+  };
+}
+
+/** Writes makePositionSummary, creating its person when none is given. */
+export async function insertPositionSummary(
+  db: Db | Tx,
+  overrides: PersonWordsOverrides<NewPositionSummaryRow> & { cites?: readonly string[] } = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<PositionSummaryRow> {
+  return db.transaction(async (tx) => {
+    const person = overrides.person ?? personRefOf(await insertPerson(tx));
+    return firstRow(
+      await tx
+        .insert(positionSummaries)
+        .values(makePositionSummary({ ...overrides, person }, ctx))
+        .returning(),
+      'position_summaries',
+    );
+  });
 }

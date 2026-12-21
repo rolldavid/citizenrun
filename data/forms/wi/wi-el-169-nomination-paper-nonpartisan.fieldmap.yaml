@@ -1,0 +1,39 @@
+form_id: 'wi-el-169-nomination-paper-nonpartisan'
+sha256: 'befcd7ba40b47bc3fbc34772ec3498596f5b2e59dc9bfbec5e523282b0ad41f2'
+flatten: true
+rows_per_sheet: 10
+never_fill:
+  [
+    'candidate_residence',
+    'candidate_muni_type',
+    'candidate_residence_muni',
+    'candidate_mailing',
+    'candidate_zip',
+    'election_type',
+    'election_date',
+    'candidate_office_type',
+    'candidate_office_number',
+    'candidate_jurisdiction',
+    'candidate_pronoun',
+    'circulator_name',
+    'circulator_residence',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'candidate_name',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'candidate_office',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+  ]

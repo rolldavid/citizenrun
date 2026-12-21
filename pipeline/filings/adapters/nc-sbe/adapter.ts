@@ -351,6 +351,7 @@ export function createNcSbe(deps: { fetcher: Fetcher | null }): FilingAdapter {
     class: 'single_file',
     conditional: true,
     coversLocalOffices: true,
+    recheckPlacement: true,
     fetch: (ctx) => fetchNcList(ctx, deps.fetcher ?? ctx.run.fetcher),
     parse: parseNcList,
   };

@@ -1,6 +1,6 @@
 // L-money-topic-line: the line under a topic that names the listed committees that gave to a
 // person's campaign, or passed on earmarked contributions to it, in the window; or says none did,
-// and from how many committees' reports. One function for every person, committee and race.
+// and from how many committees' reports. One function for every person, committee, race and scope.
 // Pure: no clock, no environment, no logging.
 import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
@@ -12,7 +12,7 @@ export type TopicMoneyLineStatus =
 
 export type TopicMoneyLine = {
   status: TopicMoneyLineStatus;
-  /** `names` only: the listed committees, in FEC committee id order. */
+  /** `names` only: the listed committees, in FEC committee id order (a state scope's donors by entity key). */
   committees: Array<{ key: string; name: string }>;
   /** Null for `not_live`. */
   window: { fromCycle: number; toCycle: number } | null;
@@ -37,19 +37,19 @@ type Listed = {
   terminated: boolean;
 };
 
-const QUALIFYING_CHANNELS: ReadonlySet<MoneyChannel> = new Set(['direct', 'earmarked_through']);
+// state_direct is a state donor's own contribution to the campaign, the state form of direct;
+// state_ie, like every spending channel, never qualifies.
+const QUALIFYING_CHANNELS: ReadonlySet<MoneyChannel> = new Set([
+  'direct',
+  'earmarked_through',
+  'state_direct',
+]);
 const CHECKED_STATUSES: ReadonlySet<FilerStatus> = new Set(['reconciled', 'complete', 'no_report']);
 
-/** FEC committee id order (byte order of the id); a committee with no FEC id after, by entity key. */
+/** FEC committee id order (byte order of the id) when both have one; otherwise entity key order (a state scope's donors). */
 function byFecId(a: Listed, b: Listed): number {
   if (a.fecId !== null && b.fecId !== null) {
     return a.fecId < b.fecId ? -1 : a.fecId > b.fecId ? 1 : 0;
-  }
-  if (a.fecId !== null) {
-    return -1;
-  }
-  if (b.fecId !== null) {
-    return 1;
   }
   return a.entityKey < b.entityKey ? -1 : a.entityKey > b.entityKey ? 1 : 0;
 }

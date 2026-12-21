@@ -1,0 +1,182 @@
+# Delaware: special districts (the special-districts fragment, D-950). The listing's special
+# districts are water and sewer authorities, tax ditches, district libraries, housing authorities,
+# a park district, a municipal electric company and the Delaware River and Bay Authority; the blocks
+# below take them in D-321's order (water first; no fire, hospital or conservation district is a
+# unit of the listing), then by unit count. Only a park district's commissioners are chosen by the
+# district's voters; every other kind is appointed or chosen by landowners and gets no office.
+schema_version: 1
+state: DE
+special_districts:
+  # Water and sewer authorities: the board is the creating municipality's governing body or is
+  # appointed by the governing bodies (16 Del. C. § 1405(a)).
+  - key: water-and-sewer-authority
+    enabling_statute:
+      value: '16 Del. C. ch. 14 (water and sewer authorities)'
+      source_url: https://delcode.delaware.gov/title16/c014/index.html
+      quote: 'the governing body of a municipality or the governing bodies of 2 or more municipalities may by ordinances or resolutions signify their intention to create an authority to acquire, construct, reconstruct, extend, repair, improve, maintain and operate a project under an appropriate name and title, containing the word “authority,” which shall be a public body politic and corporate.'
+      citation: '16 Del. C. § 1402(a)(1)'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title16/c014/index.html
+      quote: 'The members of the board shall be appointed, their terms staggered and vacancies filled, and where the number of municipalities joining is less than 5, shall be apportioned in such manner as the articles of incorporation shall provide.'
+      citation: '16 Del. C. § 1405(a)(2)'
+    classifier:
+      function_names:
+        ['98 - SEWERAGE AND WATER SUPPLY', '80 - SEWERAGE', '91 - WATER SUPPLY UTILITY']
+      name_patterns: ['(sewer and water|water and sewer|sewer|water) authority$']
+    offices: []
+  # Tax ditches: the managers are elected at the taxables' meeting, where each landowner votes the
+  # dollars assessed against the land (the landowner-electorate default).
+  - key: tax-ditch
+    enabling_statute:
+      value: '7 Del. C. ch. 41 (drainage of lands and management of waters; tax ditches)'
+      source_url: https://delcode.delaware.gov/title7/c041/sc01/index.html
+      quote: 'to provide a basis for a uniform system for establishing, financing, administering, maintaining and dissolving tax ditch organizations in the State under the supervision of the Department of Natural Resources and Environmental Control'
+      citation: '7 Del. C. § 4102'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title7/c041/sc04/index.html
+      quote: 'At all meetings, each landowner shall be entitled to the same number of votes as the number of dollars assessed against the land of such owner in the ditch order.'
+      citation: '7 Del. C. § 4154'
+    classifier:
+      function_names: ['51 - DRAINAGE']
+      name_patterns: ['tax ditch']
+    offices: []
+  # District libraries: each commission's members are appointed by the Resident Judge of the
+  # Superior Court.
+  - key: district-library
+    enabling_statute:
+      value: '14 Del. C. ch. 71 (district library commissions)'
+      source_url: https://delcode.delaware.gov/title14/c071/index.html
+      quote: 'Any district library commission, heretofore established to administer and supervise a free public library established by a school district pursuant to this chapter'
+      citation: '14 Del. C. § 7101'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title14/c071/index.html
+      quote: 'Upon the expiration of the term of any member, such member’s successor shall be appointed by the Resident Judge of the Superior Court of the State for the county in which the school district is located for a term of 5 years.'
+      citation: '14 Del. C. § 7102'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: []
+    offices: []
+  # Housing authorities: commissioners appointed by the Governor and a mayor, or by the County
+  # Executive in New Castle County (§ 4303); Wilmington's and Newark's by §§ 4304 and 4304A.
+  - key: housing-authority
+    enabling_statute:
+      value: '31 Del. C. ch. 43 (housing authority)'
+      source_url: https://delcode.delaware.gov/title31/c043/index.html
+      quote: 'as soon as possible thereafter an authority shall be created by the appointment of commissioners who shall constitute the authority'
+      citation: '31 Del. C. § 4303'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title31/c043/index.html
+      quote: 'In the case of a New Castle County housing authority, there shall be 7 commissioners who shall be appointed by the County Executive with the advice and consent of the County Council'
+      citation: '31 Del. C. § 4303'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing auth(ority)?$']
+    offices: []
+  # Park districts: seven commissioners elected by the district's legal voters for six-year terms,
+  # part of the board at each even-year election on the first Tuesday in November.
+  - key: park-district
+    enabling_statute:
+      value: '9 Del. C. ch. 7 (park districts)'
+      source_url: https://delcode.delaware.gov/title9/c007/sc01/index.html
+      quote: 'The purpose of this chapter is to provide a procedure whereby any territory so lying as to form 1 connected area (no portion of which shall be already included in an incorporated park district established under the provisions of this chapter) may be incorporated as a park district to establish and maintain parks and other recreational facilities'
+      citation: '9 Del. C. § 701(a)'
+    elected:
+      value: true
+      source_url: https://delcode.delaware.gov/title9/c007/sc02/index.html
+      quote: 'Nominations of candidates for the office of park commissioners in any park district at all succeeding elections shall be made by petition signed in the aggregate for each candidate by legal voters of such districts'
+      citation: '9 Del. C. § 718(a)'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['park district$']
+    offices:
+      - key: park-district-commissioners
+        office_type: special-district-other
+        applies_to: null
+        title: 'Park commissioner, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://delcode.delaware.gov/title9/c007/sc02/index.html
+            quote: 'at which an election may be held to determine such question and to elect 7 commissioners as provided in this chapter.'
+            citation: '9 Del. C. § 712(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://delcode.delaware.gov/title9/c007/sc02/index.html
+          quote: 'the 7 persons elected as commissioners shall meet and decide by lot the term for which each shall hold office.'
+          citation: '9 Del. C. § 717'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://delcode.delaware.gov/title9/c007/sc02/index.html
+          quote: 'The commissioners shall be elected for 6-year terms in all districts now organized or organized after May 20, 1959'
+          citation: '9 Del. C. § 719(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: de_district_park
+        track_set: de_district_park
+        partisan: null
+        powers: []
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title9/c007/sc03/index.html
+          quote: 'The members of such governing board shall act as such without compensation'
+          citation: '9 Del. C. § 740'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'legal voter of and resident within the park district'
+            source_url: https://delcode.delaware.gov/title9/c007/sc03/index.html
+            quote: 'each member of the board shall be a legal voter of and reside within such district.'
+            citation: '9 Del. C. § 740'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://delcode.delaware.gov/title9/c007/sc02/index.html
+          quote: 'In all park districts, commissioners shall be elected biennially in even years to take the place of those whose terms expire.'
+          citation: '9 Del. C. § 719(b)'
+  # Municipal electric companies: each contracting municipality appoints a director.
+  - key: municipal-electric-company
+    enabling_statute:
+      value: '22 Del. C. ch. 13 (municipal electric companies)'
+      source_url: https://delcode.delaware.gov/title22/c013/index.html
+      quote: 'Any combination of municipalities engaged in or desiring to engage in the transmission or distribution of electric power and energy may, by contract with each other, establish a separate governmental entity to be known as a municipal electric company'
+      citation: '22 Del. C. § 1303(a)'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title22/c013/index.html
+      quote: 'Each contracting municipality shall have the power to appoint 1 member to the board of directors and shall be entitled to remove that member at will.'
+      citation: '22 Del. C. § 1304(3)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['^delaware municipal electric corporation$']
+    offices: []
+  # The Delaware River and Bay Authority: six commissioners from each state, appointed.
+  - key: delaware-river-and-bay-authority
+    enabling_statute:
+      value: '17 Del. C. ch. 17 (Delaware-New Jersey Compact)'
+      source_url: https://delcode.delaware.gov/title17/c017/sc01/index.html
+      quote: 'The 2 states agree that there shall be created and they do hereby create a body politic, to be known as “The Delaware River and Bay Authority”'
+      citation: '17 Del. C. § 1701 (Compact, art. IV)'
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title17/c017/sc01/index.html
+      quote: 'The Authority shall consist of twelve Commissioners, 6 of whom shall be residents of and qualified to vote in and shall be appointed from the state of Delaware, and 6 of whom shall be residents of and qualified to vote in and shall be appointed from the state of New Jersey'
+      citation: '17 Del. C. § 1701 (Compact, art. V)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^delaware river and bay authority$']
+    offices: []

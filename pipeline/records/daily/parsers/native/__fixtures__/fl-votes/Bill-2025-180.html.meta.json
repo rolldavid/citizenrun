@@ -1,0 +1,11 @@
+{
+  "url": "https://www.flsenate.gov/Session/Bill/2025/180",
+  "fetchedAt": "2026-12-16T12:24:21.363Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "ad36788227a61be068aa3775124d835f137d76bab56dfc9dd70efcc87333d4dd",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending",
+    "kept the Vote History - Floor heading and its table (lines 1441 to 1501), byte for byte"
+  ],
+  "sha256": "dfd0d33fd98e1ea0d568f756173d09c04af7bf0bb685818ee96ce16aa8ad653f"
+}

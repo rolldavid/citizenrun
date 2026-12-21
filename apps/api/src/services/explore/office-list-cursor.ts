@@ -40,8 +40,11 @@ function keyFitsSort(k: OfficeListCursor['k'], sort: OfficeSort): boolean {
     case 'deadline':
       return typeof k === 'string' && isCalendarDate(k);
     case 'pay':
+    case 'pay_term':
+    case 'pay_hourly':
       return typeof k === 'number' && Number.isSafeInteger(k);
     case 'opportunity':
+    case 'overall':
     case 'impact':
     case 'ease':
       return typeof k === 'number' && Number.isFinite(k);

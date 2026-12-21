@@ -19,6 +19,11 @@ export function updateTagPolicy(tagPolicy: Me['tagPolicy']): Promise<Outcome<Me>
   return attempt(() => updateMe({ tagPolicy }));
 }
 
+// E-ME-02 with the personalization switch alone (INV-20)
+export function updatePersonalize(personalize: boolean): Promise<Outcome<Me>> {
+  return attempt(() => updateMe({ personalize }));
+}
+
 // E-ME-08
 export function changeHandle(handle: string): Promise<Outcome<Me>> {
   return attempt(() => setHandle({ handle }));

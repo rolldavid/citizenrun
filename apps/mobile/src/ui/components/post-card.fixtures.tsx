@@ -1,7 +1,10 @@
+import { repostHeaderLine } from '@citizenrun/cards';
 import type { JSX } from 'react';
 
 import type { ColorToken } from '@/ui/tokens';
 
+import { FIXTURE_RENEE, FIXTURE_REPOSTS } from './__fixtures__/feed-items';
+import { fixtureT } from './__fixtures__/fixture-canvas';
 import { FIXTURE_PHOTO_1X1, FIXTURE_PHOTO_4X5 } from './__fixtures__/media';
 import type { ActionRowProps } from './action-row';
 import { MediaCarousel } from './media-carousel';
@@ -180,6 +183,21 @@ export const STATES = {
       name: 'Alexandrina Montgomery-Fitzgerald of the Riverbend Neighbors',
       handle: 'alexandrina.montgomery.riverbd',
       href: '/u/alexandrina.montgomery.riverbd',
+    },
+  }),
+  // Reposted by three people: their one line above the header, and no note of a group.
+  reposted: post('reposted', {
+    repost: { text: repostHeaderLine({ reposts: FIXTURE_REPOSTS, repostCount: 3 }, fixtureT()) },
+  }),
+  // One reposter, who wrote a note: it is the first meta row, drawn as a caption is.
+  repostedWithNote: post('reposted-with-note', {
+    repost: {
+      text: repostHeaderLine({ reposts: FIXTURE_REPOSTS, repostCount: 1 }, fixtureT()),
+      href: `/u/${FIXTURE_RENEE.handle}`,
+    },
+    note: {
+      handle: FIXTURE_RENEE.handle,
+      text: 'She is the only one who has knocked on our street. 2 seats are up, and nobody has filed.',
     },
   }),
 } as const satisfies Readonly<Record<string, PostCardProps>>;

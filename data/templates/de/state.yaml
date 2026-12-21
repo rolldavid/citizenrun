@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'DE'
+name: 'Delaware'
+rules_module: 'de'
+notes: null

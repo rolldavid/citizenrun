@@ -122,6 +122,42 @@ describe('records-dump-check', () => {
     expect((await check(bucket)).isNew).toBe(true);
   });
 
+  it('checks a retry against the requested cursors only, in body order', async () => {
+    const bucket = createMemoryBucket();
+    await cursor(bucket, { AK: entry(LOCATED.month, LOCATED.lastModified) });
+    const retry = (scope: string) =>
+      runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
+    expect(await retry('AK')).toEqual({ isNew: false, states: ['AK'] });
+    expect(await retry('AK,NC')).toEqual({ isNew: true, states: ['NC', 'AK'] });
+    await expect(retry('AK,ZZ')).rejects.toThrow(RangeError);
+    await expect(retry('AK,AK')).rejects.toThrow(RangeError);
+  });
+
+  it('offers a missing reader receipt only on explicit selections of reviewed readers from the same month', async () => {
+    const bucket = createMemoryBucket();
+    const current = entry(LOCATED.month, LOCATED.lastModified);
+    await cursor(bucket, { CA: current, IA: current, NC: current });
+    const checkScope = (scope: string) =>
+      runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
+    expect(await checkScope('CA')).toEqual({ isNew: true, states: ['CA'] });
+    expect(await checkScope('IA')).toEqual({ isNew: true, states: ['IA'] });
+    expect((await checkScope('IA,CA')).isNew).toBe(true);
+    expect((await checkScope('CA,IA')).isNew).toBe(true);
+    await expect(checkScope('CA,IA,CA')).rejects.toThrow(RangeError);
+    expect((await checkScope('CA,NC')).isNew).toBe(false);
+    expect((await checkScope('NC')).isNew).toBe(false);
+    expect(bucket.keys()).toEqual([recordsStateKey('dump-cursor.json')]);
+  });
+
+  it('refuses a targeted repair with no bodies or no release', async () => {
+    const ctx = buildContext(createMemoryBucket());
+    const locate = () => Promise.reject(new DumpNotFound('no dump'));
+    await expect(runDumpCheck(ctx, { bodies: [], scope: 'AK', locate })).rejects.toThrow(
+      RangeError,
+    );
+    await expect(runDumpCheck(ctx, { bodies, scope: 'AK', locate })).rejects.toThrow(DumpNotFound);
+  });
+
   it('no dump this month or last is nothing new, and nothing is written', async () => {
     const bucket = createMemoryBucket();
     const result = await check(bucket, () => Promise.reject(new DumpNotFound('no dump')));

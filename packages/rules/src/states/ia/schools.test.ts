@@ -168,10 +168,19 @@ describe('IA school and education rules', () => {
     expect(college?.whereToFile?.citation.citation).toBe('Iowa Code § 260C.15(3)');
     expect(school?.signatures?.value).toEqual({ kind: 'range', min: 10, max: 50 });
     expect(college?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
-    // Neither chapter sets a fee or an alternative to the petition.
+    // The current no-fee guidance is not applied to historical contests.
     expect(school?.fee).toBeNull();
     expect(college?.fee).toBeNull();
     expect(school?.alternatives).toEqual([]);
+  });
+
+  it('keeps the nomination petition when the current fee is zero', () => {
+    for (const office of [SCHOOL_BOARD, COLLEGE_BOARD]) {
+      const [track] = tracks(office, general('2027-11-02'));
+      expect(track?.fee?.value).toEqual({ kind: 'none' });
+      expect(track?.signatures).not.toBeNull();
+      expect(track?.alternatives).toEqual([]);
+    }
   });
 
   it('the withdrawal deadline from 1 July 2024', () => {

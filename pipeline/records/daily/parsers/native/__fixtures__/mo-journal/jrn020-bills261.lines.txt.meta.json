@@ -1,0 +1,11 @@
+{
+  "url": "https://documents.house.mo.gov/billtracking/bills261/jrnpdf/jrn020.pdf",
+  "fetchedAt": "2026-12-16T12:25:32.921Z",
+  "contentType": "application/pdf",
+  "originalSha256": "b878796399cfc08313a8ecaafc4502e55df549516a8d919532baa29d08b60b2f",
+  "transformations": [
+    "read pages 1 to 7 of the PDF with pdfItemLines (pipeline/records/daily/parsers/native/pdf-lines.ts): each page's text items as lines, a tab between items, a form feed line between pages",
+    "kept the lines through the fourth recorded vote's VACANCIES line (261 lines); the fifth vote, which runs onto page 8, is left out"
+  ],
+  "sha256": "da0ea216223c25ab64bd99e0510d0bc70968e25081e2139c495c356b8bbb8a5d"
+}

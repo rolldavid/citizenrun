@@ -34,6 +34,9 @@ const TABLE_ORDER = [
   'new_filing',
   'public_declaration',
   'claim_prompt',
+  'new_registration',
+  'new_vote',
+  'new_money',
   'deadline_reminder',
   'deadline_changed',
   'claim_decision',
@@ -108,7 +111,7 @@ describe('PATCH /v1/me/notification-settings', () => {
       email: null,
     });
     expect(await storedOf(userId)).toEqual({});
-    // Every answer lists the 16 types in order, whatever is stored.
+    // Every answer lists the 19 types in order, whatever is stored.
     const changed = await expectSettings(
       await patch({ items: [{ type: 'message', push: false }] }, { auth }),
     );

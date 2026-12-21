@@ -23,15 +23,17 @@ describe('the privacy and data fixtures', () => {
         'privacyTags',
         'privacyTagsSaving',
         'privacySaveFailed',
+        'privacyPersonalizeOff',
+        'privacyPersonalizeSaving',
         'privacyLoading',
         'privacyError',
         'privacyOffline',
         'privacyStale',
       ].sort(),
     );
-    // The person and the tag policy's control; no AI-screening choice.
+    // The person, the tag policy's control and the personalization switch; no AI-screening choice.
     expect(Object.keys(privacyFixtures.privacyM1.data).sort()).toEqual(
-      ['me', 'saving', 'errorCode', 'onSetTagPolicy'].sort(),
+      ['me', 'saving', 'errorCode', 'onSetTagPolicy', 'onSetPersonalize'].sort(),
     );
     expect(privacyFixtures.privacyM1.data.me.consents).not.toHaveProperty('aiScreening');
     expect(privacyFixtures.privacyM1.data).toMatchObject({ saving: null, errorCode: null });
@@ -44,6 +46,26 @@ describe('the privacy and data fixtures', () => {
     expect(privacyFixtures.privacySaveFailed.data).toMatchObject({
       saving: null,
       errorCode: 'unavailable',
+    });
+    // Personalization is on unless a fixture turns it off (INV-20).
+    for (const fixture of [
+      privacyFixtures.privacyM1,
+      privacyFixtures.privacyTags,
+      privacyFixtures.privacyTagsSaving,
+      privacyFixtures.privacySaveFailed,
+      privacyFixtures.privacyStale,
+    ]) {
+      expect(fixture.data.me.personalize).toBe(true);
+    }
+    expect(privacyFixtures.privacyPersonalizeOff.data).toMatchObject({
+      me: { personalize: false },
+      saving: null,
+      errorCode: null,
+    });
+    expect(privacyFixtures.privacyPersonalizeSaving.data).toMatchObject({
+      me: { personalize: true },
+      saving: 'personalize',
+      errorCode: null,
     });
     expect(privacyFixtures.privacyM1.stale).toBe(false);
     expect(privacyFixtures.privacyStale.stale).toBe(true);

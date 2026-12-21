@@ -2,7 +2,13 @@ import { Link } from 'expo-router';
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode, Ref } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
-import type { Insets, KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
+import type {
+  AccessibilityActionEvent,
+  Insets,
+  KeyDownEvent,
+  ViewInstance,
+  ViewStyle,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { assertRouterPath } from '@/lib/router-path';
@@ -275,6 +281,17 @@ export function Pressable({
     onPress?.();
   };
 
+  // Android removes the default click action when a group leaves this option out of Tab order.
+  const activation =
+    !focusable && !disabled && !busy && onPress !== undefined
+      ? {
+          accessibilityActions: [{ name: 'activate' }],
+          onAccessibilityAction: (event: AccessibilityActionEvent): void => {
+            if (event.nativeEvent.actionName === 'activate') press();
+          },
+        }
+      : {};
+
   // A button, and a link with an address, are pressed from the keyboard by the platform itself. For
   // every other role the web presses on Enter alone, so Space clicks the target where it can be
   // clicked from code. A link with no address is no anchor, and the web leaves its Enter to the
@@ -332,6 +349,7 @@ export function Pressable({
       {...(external ? EXTERNAL_ANCHOR : {})}
       {...(current ? CURRENT_ITEM : {})}
       {...(focusable ? {} : NOT_A_TAB_STOP)}
+      {...activation}
       {...(selected === undefined || takesSelected ? {} : toggledState(role, selected))}
       role={role}
       aria-label={label === '' ? undefined : label}

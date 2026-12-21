@@ -14,4 +14,3 @@ export type {
   RunPlanReady,
   RunPlanViewModel,
 } from './view-models/run-plan.types';
-export * as runPlanFixtures from './view-models/run-plan.fixtures';

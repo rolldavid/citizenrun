@@ -49,6 +49,7 @@ const suite: StateSuiteInput = {
   declaredRules,
   officialHosts: [
     'legis.iowa.gov',
+    'sos.iowa.gov',
     'johnsoncountyiowa.gov',
     'poweshiekcounty.iowa.gov',
     'storycountyiowa.gov',
@@ -215,7 +216,7 @@ describe('Iowa municipal family', () => {
       t?.withdrawalDeadline?.value,
       t?.signatures?.value,
       t?.whereToFile?.value,
-      t?.fee,
+      t?.fee?.value,
     ]).toEqual([
       '2029-08-27',
       '2029-09-20',
@@ -223,10 +224,31 @@ describe('Iowa municipal family', () => {
       '2029-09-25',
       { kind: 'percent_of_votes', percent: 2, base: 'last_same_office' },
       'the county commissioner of elections',
-      null,
+      { kind: 'none' },
     ]);
     expect(t?.closesOn.citation.citation).toBe('Iowa Code § 376.4(1)(a)');
     expect(t?.withdrawalDeadline?.citation.citation).toBe('Iowa Code §§ 376.4(7), 44.9(6)');
+  });
+
+  it('cites the verified fee independently of the vote-dependent petition', () => {
+    for (const office of [COUNCIL, DSM_MAYOR]) {
+      const [current] = rules.filingTracks({ office, contest: general('2027-11-02') });
+      expect(current?.fee).toMatchObject({
+        value: { kind: 'none' },
+        citation: {
+          sourceUrl: 'https://sos.iowa.gov/iowans/candidate-faq',
+          validFrom: '2026-12-20',
+        },
+      });
+      expect(current?.signatures?.value).toEqual({
+        kind: 'percent_of_votes',
+        percent: 2,
+        base: 'last_same_office',
+      });
+      expect(current?.signatures?.citation.quote).toContain('not less than ten persons');
+      expect(current?.alternatives).toEqual([]);
+      expect(rules.filingTracks({ office, contest: general('2025-11-04') })[0]?.fee).toBeNull();
+    }
   });
 
   it('no closing hour without a source', () => {

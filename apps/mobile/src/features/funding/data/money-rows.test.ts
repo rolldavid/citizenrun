@@ -32,6 +32,7 @@ describe('the topic rows hook', () => {
     moneyRows.useTopicRowsPages(input);
     expect(lastCall()).toEqual({
       params: {
+        scope: 'federal',
         cycle: 2026,
         channel: 'direct',
         recipientKind: 'campaign',

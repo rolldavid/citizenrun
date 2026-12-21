@@ -6,6 +6,7 @@
  * @nullable
  */
 export type CommitteeDetailRegistrant = {
+  /** @minLength 1 */
   name: string;
   /** @nullable */
   issueCodes: string[] | null;

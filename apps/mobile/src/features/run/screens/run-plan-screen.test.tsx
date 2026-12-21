@@ -283,6 +283,32 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
+  it('keeps write-in confirmation consistent across the next action, checklist and sheet', () => {
+    const { plan } = planOf(fixtures.runPlanOpen);
+    if (!plan.election || !plan.track) throw Error('Missing filing route fixture');
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        plan: {
+          ...plan,
+          ballotLine: 'write_in',
+          ballotLineOptions: [{ line: 'write_in', electionId: plan.election.id, available: true }],
+          track: { ...plan.track, track: 'write_in' },
+          steps: plan.steps.map((item) => ({ ...item, done: item.id !== 'confirm_on_ballot' })),
+        },
+      }),
+    );
+    const confirmation = screen.getByTestId('run.step-confirm-on-ballot');
+    const title = english('run:steps.writeInStatus.title');
+    expect(nameOf(confirmation)).toContain(title);
+    expect(screen.getByTestId('run.next-step').textContent).toContain(title);
+    expect(screen.queryByText(english('run:steps.confirmOnBallot.title'))).toBeNull();
+    fireEvent.click(confirmation);
+    expect(screen.getByTestId('run.step-sheet').textContent).toContain(title);
+    expect(screen.getByTestId('run.step-sheet').textContent).toContain(
+      english('run:steps.writeInStatus.body'),
+    );
+  });
+
   it('a line with no election says so', () => {
     draw(fixtures.runPlanLineUnavailable);
     expect(
@@ -463,6 +489,155 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByText(english('run:forms.loadFailed'))).toBeTruthy();
     fireEvent.click(screen.getByTestId('run.forms-retry'));
     expect(onRetryForms).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the Minnesota affidavit only on request, independently of any hosted forms', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const declaration = {
+      ...data.declaration,
+      office: {
+        ...office,
+        state: 'MN',
+        officeTypeId: 'township-board',
+        jurisdiction: { ...office.jurisdiction, state: 'MN', kind: 'township' as const },
+      },
+    };
+    const plan = { ...data.plan, state: 'MN' };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const local = { declaration, plan, onOpenSource, onOpenForm };
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: [] }));
+    expect(screen.queryByText(english('run:forms.none'))).toBeNull();
+    expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.mn-affidavit'));
+    const url =
+      'https://www.sos.mn.gov/media/13tfz2xq/affidavit-of-candidacy-for-city-town-school-district-and-special-district.pdf';
+    expect(onOpenSource).toHaveBeenCalledWith(url);
+    expect(onOpenForm).not.toHaveBeenCalled();
+    const entry =
+      typeof data.forms === 'string'
+        ? undefined
+        : data.forms.find((item) => item.form.id === LINK_ONLY_FORM);
+    if (!entry) throw Error('Missing link-only fixture');
+    const duplicate = {
+      ...entry,
+      form: { ...entry.form, sourceUrl: url + '#office-type=township-board' },
+    };
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: [duplicate] }));
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(screen.getByTestId(`run.form-${LINK_ONLY_FORM}-open`)).toBeTruthy();
+    expect(screen.getByText(english('run:forms.mnTownDates'))).toBeTruthy();
+    draw(planWith(fixtures.runPlanOpen, { ...local, forms: 'error' }));
+    expect(screen.getByTestId('run.mn-affidavit')).toBeTruthy();
+    expect(screen.getByTestId('run.forms-retry')).toBeTruthy();
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        ...local,
+        forms: [],
+        plan: { ...plan, ballotLine: 'write_in' },
+      }),
+    );
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
+  });
+
+  it('opens the Michigan write-in original on request without offering the ordinary affidavit', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const { election, track } = data.plan;
+    if (!election || !track) throw Error('Missing filing route fixture');
+    const declaration = {
+      ...data.declaration,
+      ballotLine: 'write_in' as const,
+      office: {
+        ...office,
+        state: 'MI',
+        partisan: true,
+        officeTypeId: 'township-officer',
+        jurisdiction: { ...office.jurisdiction, state: 'MI', kind: 'township' as const },
+      },
+    };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const writeIn = {
+      ...track,
+      track: 'write_in' as const,
+      ruleCitation: 'MCL 168.737a(1)',
+      sourceUrl: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-737a',
+    };
+    const plan = {
+      ...data.plan,
+      state: 'MI',
+      ballotLine: 'write_in' as const,
+      ballotLineOptions: [{ line: 'write_in' as const, electionId: election.id, available: true }],
+      track: writeIn,
+      election: { ...election, kind: 'general' as const, party: null, tracks: [writeIn] },
+    };
+    draw(
+      planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
+    );
+    expect(screen.getByText(english('run:forms.miWriteIn'))).toBeTruthy();
+    expect(screen.queryByTestId('run.mi-affidavit')).toBeNull();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.mi-write-in'));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      'https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/Dec-Int-Write-In_94360_7.pdf',
+    );
+    expect(onOpenForm).not.toHaveBeenCalled();
+  });
+
+  it('opens the New York independent sample on request and holds village petitions', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const { election, track } = data.plan;
+    if (!election || !track) throw Error('Missing filing route fixture');
+    const declaration = {
+      ...data.declaration,
+      ballotLine: 'independent' as const,
+      office: {
+        ...office,
+        state: 'NY',
+        partisan: true,
+        officeTypeId: 'mayor',
+        jurisdiction: { ...office.jurisdiction, state: 'NY', kind: 'city' as const },
+      },
+    };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const renderRoute = (ruleCitation: string) => {
+      const candidateTrack = {
+        ...track,
+        track: 'independent' as const,
+        ruleCitation,
+        sourceUrl: 'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+      };
+      const plan = {
+        ...data.plan,
+        state: 'NY',
+        ballotLine: 'independent' as const,
+        ballotLineOptions: [
+          { line: 'independent' as const, electionId: election.id, available: true },
+        ],
+        track: candidateTrack,
+        election: { ...election, kind: 'general' as const, tracks: [candidateTrack] },
+      };
+      draw(
+        planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
+      );
+    };
+    renderRoute('N.Y. Election Law § 6-158(9)');
+    expect(screen.getByText(english('run:forms.nyIndependent'))).toBeTruthy();
+    expect(screen.queryByTestId('run.mn-affidavit')).toBeNull();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.ny-independent'));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      'https://elections.ny.gov/system/files/documents/2023/10/sample-independentnominatingpetition.pdf',
+    );
+    expect(onOpenForm).not.toHaveBeenCalled();
+    renderRoute('N.Y. Election Law § 15-108(8)');
+    expect(screen.queryByTestId('run.ny-independent')).toBeNull();
   });
 
   it('fill and open', () => {

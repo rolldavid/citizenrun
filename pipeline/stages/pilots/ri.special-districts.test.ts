@@ -1,0 +1,329 @@
+// Rhode Island's special-districts fragment checked alone and expanded in process over saved special
+// districts of Bristol, Kent, Providence and Washington counties (the kinds whose boards are
+// appointed or chosen by no public electorate, the fire, water and utility districts each act
+// incorporates, and kinds no block classifies) with the family's own rules part, before the folder
+// is the state (D-950, D-951). Every expected value below is worked by hand from the fragment, the
+// saved listing rows and the part; the test asserts on this family's offices only.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { riSpecialDistrictsPart } from '@citizenrun/rules/states/ri/special-districts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { matchUnit } from '../expand/match.ts';
+import type { ExpandUnit } from '../expand/units.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-12-16';
+const NOW = new Date('2026-12-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ri', 'special-districts.yaml');
+const FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ri',
+  'special-districts',
+);
+
+// Blocks with `elected: false`, so no office.
+const KENT_WATER = 'census:156495'; // R.I. Gen. Laws § 39-16-4(a)
+const BRISTOL_WATER = 'census:134391'; // P.L. 1981, ch. 102, § 7(a)
+const NORTHERN_CONSERVATION = 'census:156511'; // § 2-4-9(d): land occupiers vote
+const SOUTHERN_CONSERVATION = 'census:156496';
+const BRISTOL_HOUSING = 'census:156493'; // town: § 45-26-4(a)(1)
+const LINCOLN_HOUSING = 'census:156521';
+const NORTH_PROVIDENCE_HOUSING = 'census:112828';
+const PROVIDENCE_HOUSING = 'census:112825'; // city: § 45-25-10(a)
+const WOONSOCKET_HOUSING = 'census:134401';
+const EAST_PROVIDENCE_HOUSING = 'census:156518';
+const PAWTUXET = 'census:156498'; // § 46-24-3(a)
+const BLOCK_ISLAND_UTILITY = 'census:251492'; // § 45-67-2(5): one elector per account
+const EAST_PROVIDENCE_WATERFRONT = 'census:216282'; // P.L. 2003, ch. 344, § 5(a)
+// No block: districts each act of the General Assembly incorporates with its own officers.
+const UNION_FD = 'census:156524';
+const CHARLESTOWN_FD = 'census:156526';
+const HARRISVILLE_FD = 'census:215608';
+const BONNET_SHORES_FD = 'census:192258';
+const KINGSTON_WATER = 'census:134407';
+const NASONVILLE_WATER = 'census:156515';
+const QUONOCHONTAUG_WATER = 'census:215604';
+const PASCOAG_UTILITY = 'census:215634';
+// No block: kinds whose governing body no general statute or read act fixes.
+const BOONE_LAKE_DAM = 'census:219593';
+const PROVIDENCE_WARWICK_CVB = 'census:218011';
+const WESQUAGE = 'census:251832';
+
+let run: PilotRun;
+let template: StateTemplate;
+let scratch: string;
+
+/**
+ * The family's part with the ids of the stubbed sections (the fixture template's government type,
+ * chambers, federal block and party committee) declared to answer nothing, so the lone fragment
+ * validates; the family's own blocks name no id.
+ */
+function rulesWithStubs(entries: readonly { schedule: string; track_set: string }[]): StateRules {
+  const stub: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(entries.map((e) => e.schedule))],
+    trackSets: [...new Set(entries.map((e) => e.track_set))],
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'RI',
+    holidays: (year) => ({ state: 'RI', year, holidays: federalHolidays(year) }),
+    parts: [riSpecialDistrictsPart, stub],
+  });
+}
+
+function stubbedEntries(t: StateTemplate): readonly { schedule: string; track_set: string }[] {
+  return [
+    ...t.government_types.flatMap((type) => type.offices),
+    ...t.statewide,
+    ...t.legislature,
+    t.federal.us_house,
+    t.federal.us_senate,
+    ...t.party_committee.offices,
+  ];
+}
+
+beforeAll(async () => {
+  const fragment = await fragmentTemplateForTest(FRAGMENT);
+  template = fragment.template;
+  scratch = await mkdtemp(join(tmpdir(), 'ri-special-districts-'));
+  const path = join(scratch, 'ri.yaml');
+  await writeFile(path, fragment.text);
+  run = await runPilotExpansion({
+    templatePath: path,
+    rules: rulesWithStubs(stubbedEntries(template)),
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+type Row = [string, string, number, boolean, string];
+
+/** A unit's offices: [title, office type, seats, placeholder, district key], by title. */
+function offices(jurisdictionKey: string): Row[] {
+  return officesOf(run, jurisdictionKey)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder, o.district_key])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+function placeholder(jurisdictionKey: string, name: string): Row[] {
+  return [[name, 'special-district-other', 1, true, `county_approx:${jurisdictionKey}`]];
+}
+
+type SavedUnit = {
+  readonly key: string;
+  readonly kind: string;
+  readonly name: string;
+  readonly FUNCTION_NAME: string | null;
+};
+
+function expandUnit(unit: SavedUnit): ExpandUnit {
+  return {
+    key: unit.key,
+    kind: 'special_district',
+    name: unit.name,
+    population: null,
+    censusActive: true,
+    timezone: null,
+    unitTypeCode: null,
+    functionName: unit.FUNCTION_NAME,
+    schoolLevel: null,
+    countyGeoid: null,
+    placeGeoid: null,
+    ownDistrictKey: `county_approx:${unit.key}`,
+    exactViaKeys: [],
+  };
+}
+
+async function savedUnits(): Promise<readonly SavedUnit[]> {
+  return JSON.parse(
+    await readFile(join(FIXTURE, 'special-district-units.json'), 'utf8'),
+  ) as readonly SavedUnit[];
+}
+
+/** The key of the block that classifies a unit, or null when it falls to the placeholder. */
+function blockOf(unit: SavedUnit): string | null {
+  const match = matchUnit(expandUnit(unit), template);
+  if (match.kind !== 'special_district') {
+    return null;
+  }
+  const block = template.special_districts[match.index];
+  if (block === undefined) {
+    throw new Error(`no block ${String(match.index)}`);
+  }
+  return block.key;
+}
+
+describe('RI special-districts fragment', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'special-districts', { officeTypeIds }, { state: 'RI' })).toEqual({
+      ok: true,
+    });
+  });
+
+  it('the fragment and the part name no id', async () => {
+    type Fragment = {
+      special_districts: { key: string; elected: { value: boolean }; offices: unknown[] }[];
+    };
+    const fragment = parseYaml(
+      await readFile(FRAGMENT, 'utf8'),
+      'special-districts.yaml',
+    ) as Fragment;
+    // Every block is a board no public electorate chooses: no office, so no schedule or track set.
+    expect(
+      fragment.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
+    ).toEqual([
+      ['kent-county-water-authority', false, 0],
+      ['bristol-county-water-authority', false, 0],
+      ['conservation-district', false, 0],
+      ['town-housing-authority', false, 0],
+      ['city-housing-authority', false, 0],
+      ['pawtuxet-river-authority', false, 0],
+      ['block-island-utility-district', false, 0],
+      ['east-providence-waterfront-commission', false, 0],
+    ]);
+    expect(riSpecialDistrictsPart.schedules).toEqual([]);
+    expect(riSpecialDistrictsPart.trackSets).toEqual([]);
+  });
+
+  it('an appointed authority gets no office', () => {
+    for (const key of [
+      KENT_WATER,
+      BRISTOL_WATER,
+      NORTHERN_CONSERVATION,
+      SOUTHERN_CONSERVATION,
+      BRISTOL_HOUSING,
+      LINCOLN_HOUSING,
+      NORTH_PROVIDENCE_HOUSING,
+      PROVIDENCE_HOUSING,
+      WOONSOCKET_HOUSING,
+      EAST_PROVIDENCE_HOUSING,
+      PAWTUXET,
+      BLOCK_ISLAND_UTILITY,
+      EAST_PROVIDENCE_WATERFRONT,
+    ]) {
+      expect(offices(key), key).toEqual([]);
+    }
+  });
+
+  it('housing authorities follow the city or town chapter', async () => {
+    // A city's authority is appointed by its mayor (§ 45-25-10(a)), a town's by its council
+    // (§ 45-26-4(a)(1)); North Providence is a town, so it is not taken for Providence.
+    const byKey = new Map((await savedUnits()).map((u) => [u.key, u]));
+    const block = (key: string): string | null => {
+      const unit = byKey.get(key);
+      if (unit === undefined) {
+        throw new Error(`no saved unit ${key}`);
+      }
+      return blockOf(unit);
+    };
+    expect(
+      [BRISTOL_HOUSING, LINCOLN_HOUSING, NORTH_PROVIDENCE_HOUSING].map((key) => block(key)),
+    ).toEqual(['town-housing-authority', 'town-housing-authority', 'town-housing-authority']);
+    expect(
+      [PROVIDENCE_HOUSING, WOONSOCKET_HOUSING, EAST_PROVIDENCE_HOUSING].map((key) => block(key)),
+    ).toEqual(['city-housing-authority', 'city-housing-authority', 'city-housing-authority']);
+  });
+
+  it('a fire district follows P5 item 5', () => {
+    // Each fire, water and utility district is incorporated by its own act, which sets its officers
+    // and electorate: no general statute fixes the board of every district of a kind, so no block
+    // takes them, whatever function the listing gives them.
+    for (const [key, name] of [
+      [UNION_FD, 'Union Fire District of South Kingstown'],
+      [CHARLESTOWN_FD, 'Charlestown Fire District'],
+      [HARRISVILLE_FD, 'Harrisville Fire District'],
+      [BONNET_SHORES_FD, 'Bonnet Shores Fire District'],
+      [KINGSTON_WATER, 'Kingston Water District'],
+      [NASONVILLE_WATER, 'Nasonville Water District'],
+      [QUONOCHONTAUG_WATER, 'Quonochontaug East Beach Water District'],
+      [PASCOAG_UTILITY, 'Pascoag Utility District'],
+    ] as const) {
+      expect(offices(key), name).toEqual(placeholder(key, name));
+    }
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    for (const [key, name] of [
+      [BOONE_LAKE_DAM, 'Boone Lake Dam Management District'],
+      [PROVIDENCE_WARWICK_CVB, 'Greater Providence-warwick Convention and Visitors Bureau'],
+      [WESQUAGE, 'Wesquage Community District'],
+    ] as const) {
+      expect(offices(key), name).toEqual(placeholder(key, name));
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    // The family names no schedule and a placeholder office has none: no election at all.
+    const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
+    // Eleven saved units on the placeholder, thirteen on blocks with no office.
+    expect(family).toHaveLength(11);
+    expect(family.every((o) => o.placeholder)).toBe(true);
+    for (const office of family) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('every unit gets an office or a placeholder', async () => {
+    // The family's share of the full-state check over every special district of stage 1 (the
+    // compact fixture special-district-units.json): each unit is classified by a block, or no
+    // block takes it and it gets PIPE-expand step 3's placeholder office; so no unit is left
+    // without an office unless its block is `elected: false`.
+    const saved = await savedUnits();
+    expect(saved).toHaveLength(85);
+    const counts = new Map<string, number>();
+    let placeholders = 0;
+    let uncovered = 0;
+    for (const unit of saved) {
+      expect(unit.kind).toBe('special_district');
+      const key = blockOf(unit);
+      if (key === null) {
+        placeholders += 1;
+        continue;
+      }
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+      const block = template.special_districts.find((b) => b.key === key);
+      if (block !== undefined && block.elected.value && block.offices.length === 0) {
+        uncovered += 1;
+      }
+    }
+    expect(Object.fromEntries(counts)).toEqual({
+      'kent-county-water-authority': 1,
+      'bristol-county-water-authority': 1,
+      'conservation-district': 3,
+      'town-housing-authority': 18,
+      'city-housing-authority': 8,
+      'pawtuxet-river-authority': 1,
+      'block-island-utility-district': 1,
+      'east-providence-waterfront-commission': 1,
+    });
+    // 34 classified (40 per cent by unit count), 51 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(51);
+    expect(uncovered).toBe(0);
+  });
+});

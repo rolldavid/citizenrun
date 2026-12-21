@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "fab5d04c0956da400788fc8e8ca298a2ada132377d55c2a5adb4d7f65d1e78eb",
+  "contentType": "application/json",
+  "description": "Rhode Island's special_district units of stage 1 (stage-out/s01-base/RI/jurisdictions, finished 2026-12-14T05:04:58.599Z) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "f9ca1066e82e67db5b7e84ce5c4dd2c711c468b2",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

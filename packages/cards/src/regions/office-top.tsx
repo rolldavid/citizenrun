@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { Image, Path, Rect } from '@citizenrun/cards/primitives';
 import { OfficeArt } from '../art/office-art.tsx';
-import { CANVAS, PHOTO_BOX, round1 } from '../canvas.ts';
+import { CANVAS, PHOTO_BOX } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
 import { baselineFromCapTop, clipText, fitWrapped, layoutText } from '../layout-text.ts';
@@ -12,7 +12,8 @@ import { capitals, capitalsWidth, KickerRegion } from './kicker.tsx';
 // CARD-region-office-top: the top zone of an office canvas: the kicker, the title in its column,
 // the place, the election line, the holder block, and the drawing or the photo. The drawing is
 // always whole, inside the margin. The holder block gives way to the figure tile below it, never
-// the other way round; a sticker stands in the holder slot in place of the name.
+// the other way round; a sticker stands in the holder slot in place of the name. Whether a canvas
+// has a sticker is its caller's to say: this region leaves the slot free and draws no pill.
 
 /** The text column beside the art, from the margin. */
 const COLUMN = 484;
@@ -22,7 +23,7 @@ const TITLE_CAP_TOP = 154;
 /** Added to the title's size for its line step. */
 const TITLE_LEADING = 4;
 /** The title lines at which the holder block is left off. */
-const TITLE_LINES_NO_HOLDER = 4;
+export const TITLE_LINES_NO_HOLDER = 4;
 const PLACE_UNDER_TITLE = 64;
 const PLACE_STEP = 48;
 const PLACE_LINES = 2;
@@ -33,16 +34,18 @@ const HOLDER = { top: 476, underElection: 34, line1: 36, line2: 84, clearance: 4
  * at each side, its label's baseline under its top, the line it must clear the figure tile at, and
  * where the second holder line moves to.
  */
-const STICKER = {
+export const STICKER = {
   top: 2,
   height: 64,
   padding: 22,
   baseline: 46,
   clearLine: 55,
-  bottom: 66,
   line2: 116,
 } as const;
 const ART_TOP = 86;
+
+/** Where the sticker of a canvas stands, with its label in capitals. */
+export type StickerPlacement = { x: number; y: number; text: string };
 
 type Line = { text: string; baseline: number };
 type Box = { x: number; y: number; width: number; height: number };
@@ -51,10 +54,10 @@ export type OfficeTopLayout = {
   title: { size: number; lines: string[]; baselines: number[]; cut: boolean };
   place: { lines: string[]; baselines: number[] };
   election: Line;
+  /** The top of the holder block: where the holder lines and a sticker are placed from. */
+  holderTop: number;
   /** The holder lines that are drawn; a line the figure tile leaves no room for is null. */
   holder: { line1: Line | null; line2: Line | null };
-  /** The coral pill in the holder slot, with its label in capitals; null when none is drawn. */
-  sticker: { text: string; box: Box; textX: number; baseline: number } | null;
   /** The drawing's box; null when the photo is drawn. */
   art: { id: string; x: number; y: number; size: number } | null;
   /** The photo, the four pieces that round its corners, and its keyline; null when the drawing is drawn. */
@@ -85,11 +88,21 @@ export function stickerWidth(sticker: string): number {
 /** The widest a sticker's pill may be: the holder column. */
 export const STICKER_MAX_WIDTH = HOLDER_COLUMN;
 
+/** True when a line of the holder block at `baseline` keeps its air over what starts at `capTop`. */
+export function holderLineClear(baseline: number, capTop: number): boolean {
+  return baseline + HOLDER.clearance <= capTop;
+}
+
 /**
  * Every line of the top zone, top to bottom. `capTop` is the top of the figure tile below, or
- * infinity when nothing is below: a holder line or a sticker is drawn only when it clears it.
+ * infinity when nothing is below: a holder line is drawn only when it clears it. With `sticker`,
+ * the pill its caller draws stands in place of the name and the second line moves under it.
  */
-export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTopLayout {
+export function layoutOfficeTop(
+  model: OfficeTopModel,
+  capTop: number,
+  sticker: StickerPlacement | null = null,
+): OfficeTopLayout {
   const fitted = fitWrapped(model.title, 'title', CANVAS.type.title, COLUMN);
   const titleStep = fitted.size + TITLE_LEADING;
   const firstTitle = baselineFromCapTop(TITLE_CAP_TOP, fitted.size);
@@ -115,12 +128,10 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
   let bottom = election.baseline;
   let line1: Line | null = null;
   let line2: Line | null = null;
-  let sticker: OfficeTopLayout['sticker'] = null;
+  const holderTop = Math.max(HOLDER.top, election.baseline + HOLDER.underElection);
   if (model.holder !== null && fitted.lines.length < TITLE_LINES_NO_HOLDER) {
-    const top = Math.max(HOLDER.top, election.baseline + HOLDER.underElection);
-    const clear = (baseline: number): boolean => baseline + HOLDER.clearance <= capTop;
     const second = (baseline: number): Line | null =>
-      model.holder?.line2 == null || !clear(baseline)
+      model.holder?.line2 == null || !holderLineClear(baseline, capTop)
         ? null
         : {
             text: clipText(
@@ -130,35 +141,21 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
             ),
             baseline,
           };
-    // One coral block a canvas: a photo card has no sticker, and a caller leaves it out beside a flag.
-    if (model.sticker !== null && model.photoHref === null) {
-      if (clear(top + STICKER.clearLine)) {
-        sticker = {
-          text: capitals(model.sticker),
-          box: {
-            x: CANVAS.margin,
-            y: top + STICKER.top,
-            width: stickerWidth(model.sticker),
-            height: STICKER.height,
-          },
-          textX: CANVAS.margin + STICKER.padding,
-          baseline: top + STICKER.top + STICKER.baseline,
-        };
-        bottom = top + STICKER.bottom;
-        line2 = second(top + STICKER.line2);
-        bottom = line2?.baseline ?? bottom;
-      }
-    } else if (model.holder.line1 !== null && clear(top + HOLDER.line1)) {
+    if (sticker !== null) {
+      bottom = sticker.y + STICKER.height;
+      line2 = second(holderTop + STICKER.line2);
+      bottom = line2?.baseline ?? bottom;
+    } else if (model.holder.line1 !== null && holderLineClear(holderTop + HOLDER.line1, capTop)) {
       line1 = {
         text: clipText(
           model.holder.line1,
           { face: 'medium', size: CANVAS.type.caption },
           HOLDER_COLUMN,
         ),
-        baseline: top + HOLDER.line1,
+        baseline: holderTop + HOLDER.line1,
       };
       bottom = line1.baseline;
-      line2 = second(top + HOLDER.line2);
+      line2 = second(holderTop + HOLDER.line2);
       bottom = line2?.baseline ?? bottom;
     }
   }
@@ -173,8 +170,8 @@ export function layoutOfficeTop(model: OfficeTopModel, capTop: number): OfficeTo
     },
     place: { lines: place.lines, baselines: placeBaselines },
     election,
+    holderTop,
     holder: { line1, line2 },
-    sticker,
     art:
       model.photoHref === null
         ? {
@@ -210,13 +207,15 @@ export type OfficeTopRegionProps = {
   colors: CanvasColors;
   /** The id of the gradient of the drawing's body: one no other gradient of the canvas has. */
   gradientId: string;
+  /** The sticker the canvas draws in the holder slot; left out or null, the holder's name stands there. */
+  sticker?: StickerPlacement | null;
 };
 
 /** The top zone on paper: the art or the photo first, then the text column beside it. */
 export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
-  const { model, capTop, colors, gradientId } = props;
-  const layout = layoutOfficeTop(model, capTop);
-  const { art, photo, title, place, election, holder, sticker } = layout;
+  const { model, capTop, colors, gradientId, sticker = null } = props;
+  const layout = layoutOfficeTop(model, capTop, sticker);
+  const { art, photo, title, place, election, holder } = layout;
   return (
     <>
       {art === null ? null : (
@@ -288,28 +287,6 @@ export function OfficeTopRegion(props: OfficeTopRegionProps): JSX.Element {
         >
           {election.text}
         </CanvasText>
-      )}
-      {sticker === null ? null : (
-        <>
-          <Rect
-            x={sticker.box.x}
-            y={sticker.box.y}
-            width={round1(sticker.box.width)}
-            height={sticker.box.height}
-            fill={colors.highlight}
-            rx={CANVAS.radius.pill}
-          />
-          <CanvasText
-            x={sticker.textX}
-            y={sticker.baseline}
-            face="label"
-            size={CANVAS.type.small}
-            tracking={CANVAS.track.caps}
-            fill={colors.onHighlight}
-          >
-            {sticker.text}
-          </CanvasText>
-        </>
       )}
       {holder.line1 === null ? null : (
         <CanvasText

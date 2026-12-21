@@ -1006,6 +1006,10 @@ export type SdOffice = {
   readonly slug: string;
   readonly jurisdictionKey: string;
   readonly officeTypeId: string;
+  /** A Census listing county can contradict a match, never establish a new one. */
+  readonly countyGeoid: string | null;
+  /** The stage 4 office and its reference must agree before any holder can be placed. */
+  readonly inventory: 'modeled' | 'placeholder' | 'conflict';
   /** The office's seat label; null for none. */
   readonly label: string | null;
 };
@@ -1013,6 +1017,9 @@ export type SdOffice = {
 export type SdUnmatchedReason =
   | 'no_unit'
   | 'ambiguous_unit'
+  | 'verify_inventory'
+  | 'verify_geography'
+  | 'verify_election_and_seats'
   | 'no_office'
   | 'seat_unknown'
   | 'stale_report'
@@ -1032,10 +1039,16 @@ export type SdUnmatched = {
   readonly source: SdSource;
   readonly districtId: string;
   readonly districtName: string;
-  /** Null for a district with no unit, which is listed once for all its directors. */
-  readonly holderName: string | null;
   readonly reason: SdUnmatchedReason;
-};
+} & (
+  | { readonly holderName: null }
+  | {
+      readonly holderName: string;
+      readonly officeSlug: string | null;
+      readonly seat: string | null;
+      readonly sourceUrl: string;
+    }
+);
 
 export type SdLinkResult = {
   readonly links: readonly SdLink[];
@@ -1127,13 +1140,35 @@ export function linkSdHolders(input: {
   const counts: Counts = {};
   const { placed, reasons } = placeDistricts(input.districts, input.units);
   const officesOf = new Map<string, SdOffice[]>();
+  const counties = new Map<string, Set<string>>();
+  for (const unit of input.units) {
+    if (unit.countyGeoid) counties.set(unit.key, new Set([unit.countyGeoid]));
+  }
   for (const office of input.offices) {
-    officesOf.set(office.jurisdictionKey, [
-      ...(officesOf.get(office.jurisdictionKey) ?? []),
-      office,
-    ]);
+    const key = office.jurisdictionKey;
+    const group = officesOf.get(key) ?? [];
+    group.push(office);
+    officesOf.set(key, group);
+    if (office.countyGeoid) {
+      const codes = counties.get(key) ?? new Set<string>();
+      codes.add(office.countyGeoid);
+      counties.set(key, codes);
+    }
   }
   const districtOf = new Map(input.districts.map((d) => [districtRef(d.source, d.district_id), d]));
+  // Check only after the original, unique match. Re-filtering names by office
+  // county could silently resolve a tie or reassign a district. The site remains
+  // a discovery lead, never evidence of the right to elect a board.
+  const conflicts = new Set<string>();
+  for (const [ref, unit] of placed) {
+    const codes = counties.get(unit);
+    if (!codes) continue;
+    const [code] = codes;
+    const reported = districtOf.get(ref)?.county_geoids;
+    if (codes.size > 1 || (code && reported?.length && !reported.includes(code)))
+      conflicts.add(ref);
+  }
+  bump(counts, 'district_county_conflicts', conflicts.size);
   bump(counts, 'districts_placed', placed.size);
   const unmatched: SdUnmatched[] = [];
   for (const [ref, reason] of [...reasons].sort(([a], [b]) => (a < b ? -1 : 1))) {
@@ -1156,13 +1191,16 @@ export function linkSdHolders(input: {
       bump(counts, 'holder_no_unit');
       continue;
     }
-    const miss = (reason: SdUnmatchedReason): void => {
+    const miss = (reason: SdUnmatchedReason, officeSlug: string | null = null): void => {
       bump(counts, `holder_${reason}`);
       unmatched.push({
         source: holder.source,
         districtId: holder.district_id,
         districtName: holder.district_name,
         holderName: holder.full_name,
+        officeSlug,
+        seat: holder.seat,
+        sourceUrl: holder.source_url,
         reason,
       });
     };
@@ -1177,22 +1215,31 @@ export function linkSdHolders(input: {
       miss('no_office');
       continue;
     }
-    if (offices.length === 1) {
-      links.push({ holder, unitKey, officeSlug: first.slug, seatLabel: holder.seat });
-      bump(counts, 'holders_linked');
-      continue;
+    // Retain placeholders in the candidate set so removing one cannot
+    // accidentally make a previously ambiguous seat look unique.
+    let match = first;
+    if (offices.length > 1) {
+      const wanted = holder.seat === null ? '' : kebab(holder.seat);
+      const found =
+        wanted === ''
+          ? []
+          : offices.filter((office) => office.label !== null && kebab(office.label) === wanted);
+      const [only] = found;
+      if (!only || found.length !== 1) {
+        miss('seat_unknown');
+        continue;
+      }
+      match = only;
     }
-    const wanted = holder.seat === null ? null : kebab(holder.seat);
-    const found =
-      wanted === null || wanted === ''
-        ? []
-        : offices.filter((office) => office.label !== null && kebab(office.label) === wanted);
-    const [match] = found;
-    if (found.length === 1 && match !== undefined) {
+    if (match.inventory !== 'modeled' && match.inventory !== 'placeholder') {
+      miss('verify_inventory', match.slug);
+    } else if (conflicts.has(ref)) {
+      miss('verify_geography', match.slug);
+    } else if (match.inventory === 'placeholder') {
+      miss('verify_election_and_seats', match.slug);
+    } else {
       links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
       bump(counts, 'holders_linked');
-    } else {
-      miss('seat_unknown');
     }
   }
   return { links, districtUnits: placed, unmatched, counts };

@@ -18,8 +18,10 @@ import {
   captureLogs,
   getTestDb,
   insertBlock,
+  insertConversation,
   insertDeclaration,
   insertJurisdiction,
+  insertMessage,
   insertNotification,
   insertOffice,
   insertPushToken,
@@ -569,6 +571,28 @@ describe('J-notify.push', () => {
         channelId: 'account',
       }),
     ]);
+  });
+
+  it('a message job reaches pushMessage', async () => {
+    const sender = await recipient();
+    const user = await recipient();
+    const device = await token(user.id);
+    const conversation = await insertConversation(getTestDb(), { users: [sender.id, user.id] });
+    const message = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: sender.id,
+    });
+    const push = new FakePush();
+    const result = await run(
+      { kind: 'message', messageId: message.id, recipientId: user.id, sessionIds: null },
+      DAY,
+      push,
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(push.messages.map((sent) => [sent.to, sent.collapseId])).toEqual([
+      [device.token, `m:${conversation.id}`],
+    ]);
+    expect((await tickets()).map((stored) => stored.notificationId)).toEqual([null]);
   });
 
   it('the capture client runs every step', async () => {

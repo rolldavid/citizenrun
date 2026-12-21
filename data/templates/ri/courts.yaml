@@ -1,0 +1,66 @@
+# Rhode Island: courts and judicial retention (the courts fragment, D-950).
+# The governor appoints every justice and judge of the state courts from the judicial nominating
+# commission's list, with the senate's consent (and the house's for the Supreme Court), and they
+# hold office during good behavior (R.I. Const. art. X, §§ 4 and 5; R.I. Gen. Laws §§ 8-16.1-5 to
+# 8-16.1-7), so no judge is elected or retained by the voters. The magistrates of the Family Court
+# and the Traffic Tribunal are appointed (§§ 8-10-3.1, 8-8.2-1), justices of the peace are appointed
+# by the governor or by a town or city council and never elected by the voters (§§ 42-30-1,
+# 42-30-3), and a town's municipal court judge is appointed by its council.
+#
+# A probate judge is chosen by the town or city council unless a town elects one at the election of
+# town officers (§ 8-9-4). Tiverton is the one town whose voters elect a judge of probate: its race
+# is on the Board of Elections' results of every general election from 2020 to 2024, the only such
+# race in the results of the thirty-nine cities and towns of 2022 and 2024. Its entry is an extension
+# of the town government type, narrowed to Tiverton. The term is left null: the charter section that
+# sets it was not readable on the town's own host.
+schema_version: 1
+state: 'RI'
+government_types:
+  - key: 'town'
+    offices:
+      - key: 'tiverton-probate-judge'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE8/8-9/8-9-4.htm'
+            quote: 'any town may at the election of town officers elect a judge of probate for the city or town'
+            citation: 'R.I. Gen. Laws § 8-9-4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE8/8-9/8-9-4.htm'
+          quote: 'any town may at the election of town officers elect a judge of probate for the city or town'
+          citation: 'R.I. Gen. Laws § 8-9-4'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ri_court_probate'
+        track_set: 'ri_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm'
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7(a)(8)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice as an attorney before the Rhode Island supreme court and engaged in the active practice of law in Rhode Island'
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE8/8-9/8-9-2.1.htm'
+            quote: 'No person shall be eligible to serve as a probate judge in any city or town in this state unless he or she has been admitted to practice as an attorney before the Rhode Island supreme court and has been engaged in the active practice of law in this state.'
+            citation: 'R.I. Gen. Laws § 8-9-2.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.tiverton.ri.gov/217/Probate-Court'

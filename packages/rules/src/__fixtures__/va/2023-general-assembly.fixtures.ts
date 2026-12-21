@@ -35,6 +35,7 @@ export const fixture: RulesFixture = {
       office: {
         templateKey: 'state-house',
         officeTypeId: 'state-house',
+        jurisdictionKind: 'state',
         schedule: 'va_june_primary',
         trackSet: 'va_partisan',
         partisan: true,

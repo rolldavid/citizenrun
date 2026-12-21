@@ -42,6 +42,16 @@ function officeRow(overrides: Record<string, unknown> = {}): Record<string, unkn
     timezone: 'America/Los_Angeles',
     jurisdiction_state: 'CA',
     electorate_kind: 'public',
+    state: 'CA',
+    pay_annual_cents: null,
+    pay_kind: null,
+    pay_max_annual_cents: null,
+    hours_per_week: null,
+    record_activity: null,
+    pay_amount_meta: null,
+    pay_annual_meta: null,
+    pay_max_meta: null,
+    registered_voters: null,
     ...overrides,
   };
 }
@@ -71,9 +81,9 @@ function electionRow(
   };
 }
 
-/** A transaction that answers loadScoringBatch's four reads in their order: offices, elections, results, holders. */
+/** A transaction that answers loadScoringBatch's six reads in their order: offices, elections, results, holders, powers and the money read. */
 function fakeTx(office: Record<string, unknown>, elections: Record<string, unknown>[]): Tx {
-  const answers: Record<string, unknown>[][] = [[office], elections, [], []];
+  const answers: Record<string, unknown>[][] = [[office], elections, [], [], [], []];
   const execute = (): Promise<Record<string, unknown>[]> => Promise.resolve(answers.shift() ?? []);
   return { execute } as unknown as Tx;
 }

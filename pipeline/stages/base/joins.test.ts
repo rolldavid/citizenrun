@@ -8,7 +8,13 @@ import { readListing } from '../../sources/census-gus.ts';
 import { readSchoolFinance } from '../../sources/school-finance.ts';
 import { readDbfBytes } from '../../sources/tiger.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
-import { cityCousubs, featureId, joinUnits, refusedPlaceOverrides } from './joins.ts';
+import {
+  cityCousubs,
+  featureId,
+  joinUnits,
+  refusedPlaceOverrides,
+  unjoinedConnecticutTowns,
+} from './joins.ts';
 import { applyUnitOverrides } from './listing.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
 import { unitKind } from './listing.ts';
@@ -329,6 +335,27 @@ describe('the four joins match on each pilot state fixture', () => {
       ['990001', { layer: 'cousub', geoid: '2500353960' }],
       ['990006', { layer: 'cousub', geoid: '2502507000' }],
     ]);
+  });
+
+  it('draws only unowned Connecticut towns from the subdivision layer', () => {
+    const cousubs = new Set([
+      '0911037070', // Hartford town, distinct from the city PLACE code 37000
+      '0915061030', // Pomfret, no joined listing unit
+      '0911004300', // Berlin, already joined
+      '0912000000', // subdivisions not defined
+      '0937000', // a PLACE key
+      '2502507000', // another state
+    ]);
+    const owners = new Map([
+      ['place:0937000', '990001'],
+      ['cousub:0911004300', '990002'],
+    ]);
+    expect(unjoinedConnecticutTowns('CT', cousubs, owners)).toEqual([
+      { layer: 'cousub', geoid: '0911037070' },
+      { layer: 'cousub', geoid: '0915061030' },
+    ]);
+    expect(unjoinedConnecticutTowns('MA', cousubs, owners)).toEqual([]);
+    expect(unjoinedConnecticutTowns('NH', cousubs, owners)).toEqual([]);
   });
 
   it('an override fips_place replaces the listing code', () => {

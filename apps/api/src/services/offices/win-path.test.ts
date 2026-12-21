@@ -225,7 +225,7 @@ function candidacy(
       checkedAt: CHECKED,
     })),
   };
-  return { ...view, recordPointer: null, fundingPointer: null };
+  return { ...view, recordPointer: null, fundingPointer: null, positions: null };
 }
 
 const REPORT: FinanceReportView = {

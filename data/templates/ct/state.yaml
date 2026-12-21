@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'CT'
+name: 'Connecticut'
+rules_module: 'ct'
+notes: null

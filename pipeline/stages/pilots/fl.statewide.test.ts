@@ -14,6 +14,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { flHolidays } from '@citizenrun/rules/states/fl/holidays';
 import { flStatewidePart } from '@citizenrun/rules/states/fl/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -168,11 +169,11 @@ const Y2026 = cycle('2026-08-18', '2026-11-03');
 const Y2028 = cycle('2028-08-22', '2028-11-07');
 
 const EXECUTIVES = [
-  ['attorney-general', 'Attorney General of Florida'],
-  ['governor', 'Governor of Florida'],
-  ['state-treasurer', 'Chief Financial Officer of Florida'],
-  ['statewide-executive-other', 'Commissioner of Agriculture of Florida'],
-  ['statewide-executive-other', 'Lieutenant Governor of Florida'],
+  ['attorney-general', 'Attorney General of Florida', 13_998_800],
+  ['governor', 'Governor of Florida', 14_140_000],
+  ['state-treasurer', 'Chief Financial Officer of Florida', 13_998_800],
+  ['statewide-executive-other', 'Commissioner of Agriculture of Florida', 13_998_800],
+  ['statewide-executive-other', 'Lieutenant Governor of Florida', 13_551_600],
 ] as const;
 
 describe('FL statewide family', () => {
@@ -251,10 +252,10 @@ describe('FL statewide family', () => {
       .filter((o) => EXECUTIVES.some(([, title]) => title === o.title))
       .map((o) => [o.office_type_id, o.title, o.seats, o.district_key, o.pay_annual_cents])
       .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
-    // No statute fixes a statewide salary, so pay reads "not known yet".
+    // Ch. 2026-232, § 8(1) sets annual salaries effective July 1, 2026.
     expect(executives).toEqual(
-      EXECUTIVES.map(([type, title]) => [type, title, 1, STATE_DISTRICT, null]).sort((a, b) =>
-        String(a[1]) < String(b[1]) ? -1 : 1,
+      EXECUTIVES.map(([type, title, salary]) => [type, title, 1, STATE_DISTRICT, salary]).sort(
+        (a, b) => (String(a[1]) < String(b[1]) ? -1 : 1),
       ),
     );
     // Stage 2's refs: 40 Senate and 120 House districts, 28 congressional districts and the two
@@ -325,6 +326,71 @@ describe('FL statewide family', () => {
     // The Lieutenant Governor takes the Governor's ballot position and files nothing (s. 99.063).
     const lieutenant = electionsOf(run, stateOffice('Lieutenant Governor of Florida'));
     expect(lieutenant.flatMap((e) => tracksOf(run, e.source_key))).toEqual([]);
+  });
+
+  it('uses verified ordinary member pay only for the state fiscal year, never for qualifying fees', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'FL',
+      stateFips: '12',
+      stateName: 'Florida',
+      districts,
+      rules,
+    });
+    const source = 'https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf';
+    const proof = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, verified, expected] of [
+      ['2026-06-30', true, false],
+      ['2026-07-01', true, true],
+      ['2026-12-20', false, false],
+      ['2027-06-30', true, true],
+      ['2027-07-01', true, false],
+    ] as const) {
+      const grounded = verified ? { 'legislature.0.pay': proof, 'legislature.1.pay': proof } : {};
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const chambers = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(chambers).toHaveLength(43);
+      for (const office of chambers) {
+        expect(
+          [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+          today,
+        ).toEqual(expected ? ['salary', 2_969_700, 'year', 2_969_700] : [null, null, null, null]);
+        expect(office.field_meta['pay_amount_cents']?.source_url).toBe(
+          expected ? source : undefined,
+        );
+        expect(office.field_meta['pay_annual_cents']?.rule_citation).toBe(
+          expected
+            ? 'Florida Legislature, EDR, FY 2026–27, p. 8 n. 33, ch. 2026-233 § 137, Laws of Florida. Ordinary member salary excluding Senate President and House Speaker, July 1, 2026 through June 30, 2027.'
+            : undefined,
+        );
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+      for (const type of ['state-senate', 'state-house']) {
+        expect(cachedPayInForce({ source_url: source, quote: null }, today, 2_969_700, type)).toBe(
+          today >= '2026-07-01' && today <= '2027-06-30',
+        );
+      }
+    }
+    expect(
+      cachedPayInForce({ source_url: source, quote: null }, '2027-07-01', 8_500_000, 'sheriff'),
+    ).toBe(true);
   });
 
   it('Senate districts follow their groups', async () => {

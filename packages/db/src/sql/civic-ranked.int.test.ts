@@ -1,17 +1,21 @@
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import type { Db, Tx } from '../client.ts';
+import { CONFIDENCE_FACTOR, overallBase, payFactor, paySort } from '@citizenrun/shared';
+import type { RelevanceBasis } from '@citizenrun/shared';
 import {
   getTestDb,
   insertDistrict,
   insertJurisdiction,
   insertOffice,
   insertUser,
+  setOfficeIssues,
   setUserIssues,
 } from '../testing/index.ts';
 import type { OfficeListFilters } from './civic.ts';
 import { rankedNullRows, rankedScanRound } from './civic-ranked.ts';
 import type { RankedSort, RankedStateCursor } from './civic-ranked.ts';
+import { opportunitySql, overallSql, personalImpactSql } from './impact.ts';
 
 // The rounds of the bound scan on factory rows of the fixture states ZX and ZZ.
 const TODAY = '2027-03-05';
@@ -194,7 +198,7 @@ describe('rankedScanRound', () => {
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       const out = new Map<RankedSort, string>();
-      for (const sort of ['opportunity', 'impact'] as const) {
+      for (const sort of ['opportunity', 'overall', 'impact'] as const) {
         const lines: string[] = [];
         // A database whose every statement is explained: the round's one statement gives its plan.
         const explaining = {
@@ -216,5 +220,172 @@ describe('rankedScanRound', () => {
     });
     expect(plans.get('opportunity')).toContain('offices_state_rank');
     expect(plans.get('impact')).toContain('offices_state_spt');
+    expect(plans.get('overall')).toContain('offices_state_overall');
+  });
+});
+
+describe('the overall bound scan (L-overall)', () => {
+  type Pay = { annual: number | null; kind: string | null; max: number | null };
+  // Paid, unpaid, an "up to" maximum only, not known; a quoted, a record and a default basis.
+  const PAYS: readonly Pay[] = [
+    { annual: 5_294_100, kind: 'salary', max: null },
+    { annual: 0, kind: 'none', max: null },
+    { annual: null, kind: null, max: 180_000 },
+    { annual: null, kind: null, max: null },
+    { annual: 17_400_000, kind: 'salary', max: null },
+    { annual: 1_395_100, kind: 'stipend', max: null },
+  ];
+  const BASES: readonly RelevanceBasis[] = ['quoted', 'default', 'record_activity'];
+  const EASES = [80, 40, 60, 20, 60, 90, 10] as const;
+
+  /** Three fixture states of scored offices, every one with stored pay and confidence factors; returns the viewer. */
+  async function threeStates(db: Db): Promise<{ viewerId: string; states: string[] }> {
+    await db.execute(
+      sql`insert into state_rules (state) values ('ZX'), ('ZY'), ('ZZ') on conflict do nothing`,
+    );
+    const user = await insertUser(db);
+    const picks = await setUserIssues(db, user.id);
+    let n = 0;
+    for (const state of ['ZX', 'ZY', 'ZZ']) {
+      const jurisdiction = await insertJurisdiction(db, { state });
+      const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id });
+      for (let k = 0; k < 14; k += 1) {
+        n += 1;
+        const pay = PAYS[n % PAYS.length] ?? { annual: null, kind: null, max: null };
+        const sorted = paySort(pay.annual, pay.kind, pay.max);
+        const factor = payFactor(sorted);
+        const basis = BASES[n % BASES.length] ?? 'default';
+        // Every 9th office has no Ease: no rank_base and no overall_base.
+        const ease = n % 9 === 0 ? null : (EASES[n % EASES.length] ?? 50);
+        const rank = ease === null ? null : ease / 100;
+        const office = await insertOffice(db, {
+          jurisdictionId: jurisdiction.id,
+          districtId: district.id,
+          scale: '1',
+          pivot: '1',
+          termFactor: '1',
+          ease: ease === null ? null : String(ease),
+          rankBase: rank === null ? null : String(rank),
+          payKind: pay.kind,
+          payAnnualCents: pay.annual,
+          payMaxAnnualCents: pay.max,
+          paySortCents: sorted.cents,
+          paySortBasis: sorted.basis,
+          payFactor: String(factor),
+          relevanceBasis: basis,
+          confidenceFactor: String(CONFIDENCE_FACTOR[basis]),
+          overallBase:
+            rank === null ? null : String(overallBase(rank, factor, CONFIDENCE_FACTOR[basis])),
+        });
+        const pick = picks[n % picks.length];
+        if (pick !== undefined && n % 4 !== 0) {
+          await setOfficeIssues(db, office.id, [
+            { issueId: pick.issueId, relevance: ((n % 3) + 1) as 1 | 2 | 3 },
+          ]);
+        }
+      }
+    }
+    return { viewerId: user.id, states: ['ZX', 'ZY', 'ZZ'] };
+  }
+
+  /** Every office of the states with its exact overall, desc nulls last, then id. */
+  async function bruteForce(
+    db: Db,
+    viewerId: string,
+    states: readonly string[],
+  ): Promise<{ id: string; key: number | null }[]> {
+    const key = overallSql(opportunitySql(personalImpactSql(viewerId, 'o'), 'o'), 'o');
+    return db.execute<{ id: string; key: number | null }>(
+      sql`select o.id, (${key})::float8 as key
+          from offices o
+          where o.state = any(${sql.param(states)}::char(2)[])
+            and o.retired_at is null and not o.placeholder
+          order by (${key})::float8 desc nulls last, o.id`,
+      'objects',
+    );
+  }
+
+  /** The first `limit + 1` rows by the bound scan's rule: rounds of `take` per state until the page is certain. */
+  async function scanFirstPage(
+    db: Db,
+    viewerId: string,
+    states: readonly string[],
+    limit: number,
+    take: number,
+  ): Promise<{ id: string; key: number | null }[]> {
+    const cursors = new Map<string, RankedStateCursor>(
+      states.map((state) => [state, { state, afterBound: null, afterId: null, take }]),
+    );
+    const unread = new Map<string, number>();
+    const found: { id: string; key: number }[] = [];
+    const byKey = (a: { id: string; key: number }, b: { id: string; key: number }) =>
+      b.key - a.key || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    while (cursors.size > 0) {
+      const result = await round(db, viewerId, [...cursors.values()], 'overall');
+      found.push(...result.rows);
+      for (const state of [...cursors.keys()]) {
+        const got = result.states.find((row) => row.state === state);
+        if (got === undefined || got.read < take) {
+          cursors.delete(state);
+          unread.delete(state);
+          continue;
+        }
+        // Every row read has an exact overall at most 100 × its stored bound.
+        expect(got.lastBoundValue).not.toBeNull();
+        unread.set(state, got.lastBoundValue ?? 0);
+        cursors.set(state, { state, afterBound: got.lastBound, afterId: got.lastId, take });
+      }
+      const last = [...found].sort(byKey)[limit];
+      if (last !== undefined && [...unread.values()].every((bound) => last.key > bound)) {
+        break;
+      }
+    }
+    const page: { id: string; key: number | null }[] = found.sort(byKey).slice(0, limit + 1);
+    if (page.length < limit + 1) {
+      const nulls = await rankedNullRows(db, {
+        sort: 'overall',
+        viewerId,
+        states,
+        afterId: null,
+        take: limit + 1 - page.length,
+        filters: NO_FILTERS,
+        todayPagoPago: TODAY,
+      });
+      page.push(...nulls.map((row) => ({ id: row.id, key: null })));
+    }
+    return page;
+  }
+
+  it('the overall bound scan equals a brute-force sort', async () => {
+    const db = getTestDb();
+    const { viewerId, states } = await threeStates(db);
+    for (const scope of [['ZY'], states] as const) {
+      const expected = await bruteForce(db, viewerId, scope);
+      expect(expected.some((row) => row.key === null)).toBe(true);
+      for (const limit of [3, 10, expected.length]) {
+        const label = `${scope.join(',')} limit ${String(limit)}`;
+        const page = await scanFirstPage(db, viewerId, scope, limit, 2);
+        expect(page, label).toEqual(expected.slice(0, limit + 1));
+      }
+    }
+  });
+
+  it('every overall is at most 100 times its stored bound', async () => {
+    const db = getTestDb();
+    const { viewerId, states } = await threeStates(db);
+    const key = overallSql(opportunitySql(personalImpactSql(viewerId, 'o'), 'o'), 'o');
+    const rows = await db.execute<{ key: number | null; bound: number | null }>(
+      sql`select (${key})::float8 as key, (100 * o.overall_base)::float8 as bound
+          from offices o where o.state = any(${sql.param(states)}::char(2)[])`,
+      'objects',
+    );
+    const scored = rows.filter((row) => row.key !== null);
+    expect(scored.length).toBeGreaterThan(30);
+    for (const row of scored) {
+      expect(row.bound).not.toBeNull();
+      expect(row.key ?? 0).toBeLessThanOrEqual(row.bound ?? 0);
+    }
+    // An office with no Ease has no overall and no bound: the null phase reads it.
+    expect(rows.filter((row) => row.key === null).every((row) => row.bound === null)).toBe(true);
   });
 });

@@ -13,7 +13,7 @@ Schedule overlaps are counted over the 52 weeks from
 
 | Resource | Kind | Scope | Shared | Writers |
 | --- | --- | --- | --- | --- |
-| ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#ai-submit-urgent<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels |
+| ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#ai-submit-urgent<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels<br>pipeline-ai-submit.yml#summary-measure |
 | corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#local-bodies |
 | fec-api-key | provider_budget | global | the FEC key's 1,000 requests an hour, paced in each process alone | pipeline-base.yml#finance-links<br>pipeline-base.yml#people<br>pipeline-filings.yml#national<br>pipeline-money.yml#daily<br>pipeline-money.yml#dispatch<br>pipeline-money.yml#weekly<br>pipeline-results.yml#money<br>pipeline-results.yml#spike-fec-selftest |
 | pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
@@ -21,7 +21,7 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-filings | publish_pointer | global | filings' pointer | pipeline-filings.yml#publish |
 | publish-full | publish_pointer | global | the full bundle's pointer | pipeline-bundle.yml#bundle |
 | publish-money | publish_pointer | global | money's pointer | pipeline-money.yml#categories<br>pipeline-money.yml#daily<br>pipeline-money.yml#lobbying<br>pipeline-money.yml#weekly |
-| publish-records | publish_pointer | global | records' pointer | pipeline-records-daily.yml#congress<br>pipeline-records-daily.yml#local<br>pipeline-records-daily.yml#states-build<br>pipeline-records.yml#congress<br>pipeline-records.yml#documents-bundle<br>pipeline-records.yml#executive-checks<br>pipeline-records.yml#local<br>pipeline-records.yml#minutes<br>pipeline-records.yml#states-build |
+| publish-records | publish_pointer | global | records' pointer | pipeline-records-daily.yml#congress<br>pipeline-records-daily.yml#local<br>pipeline-records-daily.yml#states-build<br>pipeline-records.yml#congress<br>pipeline-records.yml#dispatch<br>pipeline-records.yml#documents-bundle<br>pipeline-records.yml#executive-checks<br>pipeline-records.yml#local<br>pipeline-records.yml#minutes<br>pipeline-records.yml#states-build |
 
 ## Pairs
 
@@ -33,21 +33,28 @@ Schedule overlaps are counted over the 52 weeks from
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#ai-submit | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#phrases-draft | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#phrases-draft | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#phrases-draft | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#spike-labels | (itself) | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#spike-labels | pipeline-ai-submit.yml#summary-measure | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#summary-measure | (itself) | shared_job_group | serialized |  |  |
 | corpus-law-ledger | pipeline-crawl.yml#collect | (itself) | one_shard | serialized |  |  |
 | corpus-law-ledger | pipeline-crawl.yml#collect | pipeline-local.yml#local-bodies | separate_groups | dispatcher |  |  |
 | corpus-law-ledger | pipeline-local.yml#local-bodies | (itself) | planned_serial | serialized |  |  |
@@ -116,6 +123,7 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records-daily.yml#local | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records-daily.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#congress | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#dispatch | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#local | run_group | serialized |  |  |
@@ -124,6 +132,7 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-records | pipeline-records-daily.yml#local | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records-daily.yml#states-build | needs_order | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#congress | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#dispatch | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#local | run_group | serialized |  |  |
@@ -131,17 +140,25 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#congress | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#dispatch | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#local | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | (itself) | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#congress | pipeline-records.yml#dispatch | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#local | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#states-build | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | (itself) | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | pipeline-records.yml#minutes | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#dispatch | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#local | run_group | serialized |  |  |

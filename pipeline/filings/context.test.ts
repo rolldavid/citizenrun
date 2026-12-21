@@ -187,7 +187,7 @@ describe('loadParseContext', () => {
     ]);
   });
 
-  it('reads stage 2’s known offices and elections after stage 4’s only when asked', async () => {
+  it('reads stage 2’s known offices and elections after stage 4’s', async () => {
     const bucket = await seeded();
     const known = 'zz-fixture-state-house-district-1';
     const knownElection = `${known}|2028-11-07|general|`;
@@ -228,15 +228,72 @@ describe('loadParseContext', () => {
       ],
     });
     const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
-    const plain = await loadParseContext(ctx, 'ZZ', '2027-05-04');
-    expect(plain.offices.map((office) => office.slug)).toEqual([OFFICE]);
-    const withKnown = await loadParseContext(ctx, 'ZZ', '2027-05-04', { knownOffices: true });
+    const parse = await loadParseContext(ctx, 'ZZ', '2027-05-04');
     // Stage 4's office keeps its slug's row; the known office follows it.
-    expect(withKnown.offices.map((office) => [office.slug, office.title])).toEqual([
+    expect(parse.offices.map((office) => [office.slug, office.title])).toEqual([
       [OFFICE, 'Fixture County Commissioner District 1'],
       [known, 'Fixture State Representative, District 1'],
     ]);
-    expect(withKnown.elections.map((election) => election.key)).toEqual([ELECTION, knownElection]);
+    expect(parse.elections.map((election) => election.key)).toEqual([ELECTION, knownElection]);
+  });
+
+  it('leaves out stage 2’s elections of an office stage 4 dates (D-1044)', async () => {
+    const bucket = await seeded();
+    const house = 'zz-fixture-u-s-representative-district-1';
+    const senate = 'zz-fixture-u-s-senator-class-1';
+    const office = (slug: string, type: string) => ({
+      source_key: slug,
+      slug,
+      jurisdiction_key: 'state:ZZ',
+      district_key: `tiger:fixture:${slug}`,
+      office_type_id: type,
+      title: `Fixture ${slug}`,
+      placeholder: false,
+      seats: 1,
+      term_years: 2,
+    });
+    const election = (slug: string, date: string, kind: 'general' | 'primary') => ({
+      source_key: `${slug}|${date}|${kind}|`,
+      office_key: slug,
+      election_date: date,
+      kind,
+      party: null,
+      turnout_class: kind,
+    });
+    // An older stage 2 output dates both seats; stage 4, written since the state's rules module, dates the House seat.
+    await writeStageOutput(bucket, 's02-known', 'ZZ', {
+      offices: [office(house, 'us-house'), office(senate, 'us-senate')],
+      elections: [
+        election(house, '2028-11-07', 'general'),
+        election(senate, '2028-11-07', 'general'),
+      ],
+    });
+    const expand = election(house, '2028-03-07', 'primary');
+    await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+      offices: [
+        {
+          source_key: OFFICE,
+          slug: OFFICE,
+          jurisdiction_key: 'census:000001',
+          district_key: 'parent_fallback:census:000001:district-1',
+          office_type_id: 'county-commission',
+          title: 'Fixture County Commissioner District 1',
+          placeholder: false,
+          seats: 1,
+          term_years: 4,
+        },
+      ],
+      elections: [election(OFFICE, '2027-11-02', 'general'), expand],
+    });
+    const ctx = filingsRunContext({ bucket, now: '2027-05-04T09:29:00.000Z' });
+    const parse = await loadParseContext(ctx, 'ZZ', '2027-05-04');
+    expect(parse.offices.map((row) => row.slug)).toEqual([OFFICE, house, senate]);
+    // The House seat has stage 4's election only; the Senate seat keeps stage 2's general.
+    expect(parse.elections.map((row) => row.key)).toEqual([
+      ELECTION,
+      expand.source_key,
+      `${senate}|2028-11-07|general|`,
+    ]);
   });
 
   it('gives empty lists for a state with no outputs', async () => {
@@ -543,5 +600,36 @@ describe('loadNationalParseContext', () => {
     expect(parse.jurisdictions).toEqual([]);
     expect(parse.districts).toEqual([]);
     expect(parse.officeholders).toEqual([]);
+  });
+
+  it('a seat stage 4 dates has stage 4’s elections only, and an office both list stage 4’s row (D-1044)', async () => {
+    const bucket = memoryBucket();
+    const house = 'zz-us-representative-district-1';
+    const senate = 'zz-us-senator-class-1';
+    const dated = (slug: string, date: string) => ({
+      source_key: `${slug}|${date}|general|`,
+      office_key: slug,
+      election_date: date,
+      kind: 'general',
+      party: null,
+    });
+    await writeStageOutput(bucket, 's02-known', 'ZZ', {
+      offices: [office('ZZ', house, 'us-house'), office('ZZ', senate, 'us-senate')],
+      elections: [dated(house, '2028-11-14'), dated(senate, '2028-11-14')],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+      offices: [{ ...office('ZZ', senate, 'us-senate'), title: 'Fixture senator, expanded' }],
+      elections: [dated(house, '2028-11-07')],
+    });
+    const ctx = filingsRunContext({ bucket, now: '2027-12-06T09:29:00.000Z' });
+    const parse = await loadNationalParseContext(ctx, '2027-12-06', ['us-house', 'us-senate']);
+    expect(parse.offices.map((o) => [o.slug, o.title])).toEqual([
+      [senate, 'Fixture senator, expanded'],
+      [house, `Fixture ${house}`],
+    ]);
+    expect(parse.elections.map((e) => e.key)).toEqual([
+      `${house}|2028-11-07|general|`,
+      `${senate}|2028-11-14|general|`,
+    ]);
   });
 });

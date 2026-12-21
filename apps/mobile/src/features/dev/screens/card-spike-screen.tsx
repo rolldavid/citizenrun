@@ -1,4 +1,5 @@
-import { HelloCard, canvasColorsFrom } from '@citizenrun/cards';
+import { canvasColorsFrom } from '@citizenrun/cards';
+import { HelloCard } from '@citizenrun/cards/hello';
 import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';

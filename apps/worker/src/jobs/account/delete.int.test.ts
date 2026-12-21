@@ -126,6 +126,9 @@ const COVERED: readonly string[] = [
   // Deleted with the user row by their foreign keys.
   'claims',
   'help_offers',
+  'conversations',
+  'conversation_members',
+  'messages',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -207,6 +210,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   person_documents: 'public civic record; no user column',
   executive_actions: 'public civic record; no user column',
   executive_action_labels: 'public civic record; no user column',
+  position_summaries: 'public civic record; no user column',
   entity_topic_links: 'public civic record; no user column',
   issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
@@ -377,6 +381,16 @@ async function rowsHolding(table: string, column: string, userId: string): Promi
   const rows = await getTestDb().execute<{ count: number }>(
     sql`select count(*)::int as count from ${sql.identifier(table)}
         where ${sql.identifier(column)} = ${userId}::uuid`,
+    'objects',
+  );
+  return rows[0]?.count ?? 0;
+}
+
+// The member rows of one user in one conversation.
+async function membershipsOf(userId: string, conversationId: string): Promise<number> {
+  const rows = await getTestDb().execute<{ count: number }>(
+    sql`select count(*)::int as count from conversation_members
+        where user_id = ${userId}::uuid and conversation_id = ${conversationId}::uuid`,
     'objects',
   );
   return rows[0]?.count ?? 0;
@@ -1458,6 +1472,33 @@ describe('J-account.delete', () => {
     expect(await snapshot()).toEqual(first);
     expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
     expect(lines('account.delete.skipped')).toEqual([expect.objectContaining({ reason: 'gone' })]);
+  });
+
+  it('conversations go for both', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const active = kind.social.activeConversationId;
+    const request = kind.social.requestConversationId;
+    const theirMessage = kind.social.otherMessageId;
+    expect(await rowsHolding('conversations', 'id', active)).toBe(1);
+    expect(await rowsHolding('conversations', 'id', request)).toBe(1);
+    expect(await membershipsOf(kind.other.id, active)).toBe(1);
+    expect(await rowsHolding('messages', 'id', theirMessage)).toBe(1);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await rowsHolding('conversations', 'id', active)).toBe(0);
+    expect(await rowsHolding('conversations', 'id', request)).toBe(0);
+    expect(await membershipsOf(kind.other.id, active)).toBe(0);
+    expect(await rowsHolding('messages', 'id', theirMessage)).toBe(0);
+    expect(await rowsHolding('messages', 'conversation_id', active)).toBe(0);
+    expect(await rowsHolding('messages', 'conversation_id', request)).toBe(0);
   });
 
   it('every table is classified', async () => {

@@ -16,8 +16,8 @@ const CHECKED_AT = '2026-11-16T03:00:00.000Z';
 describe('bundle common schemas', () => {
   it('schema constants', () => {
     expect(BUNDLE_SCHEMA_VERSION).toBe(1);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(28);
-    expect(LOADER_SCHEMA_REVISION).toBe(28);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(29);
+    expect(LOADER_SCHEMA_REVISION).toBe(29);
   });
 
   describe('the derived mark', () => {

@@ -1,0 +1,139 @@
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { PA_DCED_OFFICIALS, PA_REPORT_PAGE } from '../../sources/state-local-rosters/pa.ts';
+import {
+  paRosterEvidence,
+  completePaGroup,
+} from '../../sources/state-local-rosters/pa-statewide.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DirectoryHolder } from './state.ts';
+
+type Target = { unit: string; slug: string; size: number };
+export function pennsylvaniaSeats(input: {
+  readonly rows: readonly DirectoryHolder[];
+  readonly units: readonly BJurisdiction[];
+  readonly refs?: readonly OfficeRefRow[];
+  readonly records?: ReadonlyMap<
+    string,
+    Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
+  >;
+  readonly today: string;
+}) {
+  const placed = new Map<DirectoryHolder, Target>();
+  if (!input.refs || !input.records) return placed;
+  const units = new Map(
+    input.units
+      .filter((u) => u.state === 'PA' && u.census_active === true)
+      .map((u) => [u.source_key, u]),
+  );
+  const counties = new Map<string, string | null>();
+  for (const ref of input.refs) {
+    const u = units.get(ref.jurisdiction_key),
+      fips = ref.county_geoid;
+    if (
+      !u ||
+      u.kind !== 'county' ||
+      ref.jurisdiction_kind !== 'county' ||
+      !fips ||
+      !/^42\d{3}$/.test(fips) ||
+      ref.district_key !== 'tiger:county:' + fips ||
+      !u.name.endsWith(' County')
+    )
+      continue;
+    const name = u.name.slice(0, -7).toUpperCase();
+    counties.set(fips, counties.has(fips) && counties.get(fips) !== name ? null : name);
+  }
+  const targets = new Map<string, Target | null>();
+  for (const ref of input.refs) {
+    const u = units.get(ref.jurisdiction_key),
+      fips = ref.county_geoid,
+      record = input.records.get(ref.slug);
+    if (
+      !u ||
+      !fips ||
+      !record ||
+      record.placeholder ||
+      ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind !== u.kind ||
+      record.district_key !== ref.district_key
+    )
+      continue;
+    const county = counties.get(fips);
+    if (!county) continue;
+    const town = u.kind === 'township' && u.name.endsWith(' township');
+    const borough = u.kind === 'city' && u.name.endsWith(' borough');
+    if (
+      town
+        ? !/^tiger:cousub:42\d{8}$/.test(ref.district_key) ||
+          !ref.district_key.startsWith('tiger:cousub:' + fips)
+        : !borough || !/^tiger:place:42\d{5}$/.test(ref.district_key)
+    )
+      continue;
+    const expected = record.title.slice(u.name.length + 1);
+    const type =
+      expected === 'Auditor' || expected === 'Tax Collector'
+        ? town
+          ? 'township-officer'
+          : 'city-officer'
+        : expected === 'Mayor' && borough
+          ? 'mayor'
+          : expected === 'Board of Supervisors' && town
+            ? 'township-board'
+            : null;
+    if (record.title !== u.name + ' ' + expected || ref.office_type_id !== type) continue;
+    const key = county + '|' + record.title.toUpperCase();
+    targets.set(
+      key,
+      targets.has(key) ? null : { unit: u.source_key, slug: ref.slug, size: ref.seats },
+    );
+  }
+  const groups = new Map<
+    Target,
+    { row: DirectoryHolder; e: NonNullable<ReturnType<typeof paRosterEvidence>> }[]
+  >();
+  for (const row of input.rows) {
+    if (
+      row.directory !== PA_DCED_OFFICIALS.key ||
+      row.source_url !== PA_REPORT_PAGE ||
+      !row.name ||
+      row.term_start !== null ||
+      row.seat !== null ||
+      row.read_on > input.today ||
+      !(Date.parse(input.today) - Date.parse(row.read_on) <= 7 * 86400000)
+    )
+      continue;
+    const e = paRosterEvidence(row.quote, input.today);
+    if (
+      !e ||
+      e.row.asOf === null ||
+      e.row.asOf > row.read_on ||
+      e.row.asOf !== row.as_of ||
+      e.row.officeTitle !== row.office_title ||
+      e.row.termEnd !== row.term_end ||
+      e.row.unit.kind !== row.unit_kind ||
+      e.row.unit.name !== row.unit_name ||
+      e.row.holder?.full !== row.name ||
+      e.row.holder.first !== row.first ||
+      e.row.holder.last !== row.last ||
+      e.row.holder.middle !== row.middle ||
+      e.row.holder.suffix !== row.suffix
+    )
+      continue;
+    const target = targets.get(
+      e.county + '|' + [row.unit_name, row.unit_kind, e.role].join(' ').toUpperCase(),
+    );
+    if (!target || target.size !== e.seats) continue;
+    const group = groups.get(target) ?? [];
+    group.push({ row, e });
+    groups.set(target, group);
+  }
+  for (const [target, group] of groups) {
+    // Never reconstruct a group by joining fragments of different reports.
+    if (
+      new Set(group.map((g) => g.row.read_on)).size !== 1 ||
+      !completePaGroup(group.map((g) => g.e))
+    )
+      continue;
+    for (const { row, e } of group) if (e.current) placed.set(row, target);
+  }
+  return placed;
+}

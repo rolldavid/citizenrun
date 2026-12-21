@@ -157,36 +157,3 @@ export async function* verifiedRows<T>(
     throw new InputIncomplete('file_changed', input);
   }
 }
-
-/**
- * The rows of every file of `name` in the manifest that `keep` takes, in manifest order. Each line
- * is read with the loose `filter` shape; a kept row must then pass its full `schema`, or the file
- * is invalid. Rows outside the scope are counted, not held.
- */
-export async function collectRows<L, T>(
-  bucket: DataBucket,
-  manifestKeyValue: string,
-  files: readonly ManifestFile[],
-  name: string,
-  input: string,
-  filter: z.ZodType<L>,
-  keep: (row: L) => boolean,
-  schema: z.ZodType<T>,
-): Promise<{ rows: T[]; read: number }> {
-  const rows: T[] = [];
-  let read = 0;
-  for (const entry of files.filter((file) => file.name === name)) {
-    for await (const row of verifiedRows(bucket, manifestKeyValue, entry, filter, input)) {
-      read += 1;
-      if (!keep(row)) {
-        continue;
-      }
-      const parsed = schema.safeParse(row);
-      if (!parsed.success) {
-        throw new InputIncomplete('file_invalid', input);
-      }
-      rows.push(parsed.data);
-    }
-  }
-  return { rows, read };
-}

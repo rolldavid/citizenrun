@@ -395,11 +395,12 @@ export type MemberVoteConflict = {
 /**
  * The member votes of a state's monthly output and its daily rows, merged by key: a row both hold
  * keeps the dump's option, and a different option is a conflict for the state's run report; a row
- * only the daily read holds is added. Sorted by key.
+ * only the daily read holds is added for an eligible new roll call. Sorted by key.
  */
 export function reconcileMemberVotes(
   dump: readonly MemberVoteRow[],
   daily: readonly MemberVoteRow[],
+  newRollCalls?: ReadonlySet<string>,
 ): {
   readonly rows: readonly MemberVoteRow[];
   readonly added: number;
@@ -412,6 +413,8 @@ export function reconcileMemberVotes(
   for (const row of daily) {
     const kept = byKey.get(row.source_key);
     if (kept === undefined) {
+      // Never restore a vote withheld in an authoritative monthly event from an older cache.
+      if (newRollCalls && !newRollCalls.has(row.roll_call_key)) continue;
       byKey.set(row.source_key, row);
       added += 1;
     } else if (kept.option !== row.option) {

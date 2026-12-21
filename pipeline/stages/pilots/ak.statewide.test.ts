@@ -14,6 +14,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { akHolidays } from '@citizenrun/rules/states/ak/holidays';
 import { akStatewidePart } from '@citizenrun/rules/states/ak/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -293,6 +294,59 @@ describe('AK statewide family', () => {
       ['nonpartisan', null, '2026-06-01', '17:00', null],
     ]);
     expect(shape(general?.source_key)).toEqual([['write_in', null, '2026-10-29', null, null]]);
+  });
+
+  it('uses only the grounded enacted annual rate and excludes the rejected CPI adjustment', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'AK',
+      stateFips: '02',
+      stateName: 'Alaska',
+      districts,
+      rules,
+    });
+    const mark = {
+      grounded: true,
+      checked_at: '2026-12-20T00:00:00.000Z',
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, verified, active] of [
+      ['2026-12-20', false, false],
+      ['2026-12-20', true, true],
+      ['2027-12-31', true, true],
+      ['2028-01-01', true, false],
+    ] as const) {
+      const grounded = verified ? { 'legislature.0.pay': mark, 'legislature.1.pay': mark } : {};
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const members = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(members).toHaveLength(4);
+      for (const office of members) {
+        expect(office.pay_annual_cents).toBe(active ? 8_400_000 : null);
+        const proof = office.field_meta['pay_annual_cents'];
+        if (active) {
+          expect(proof?.quote).toContain('$84,000');
+          expect(proof?.quote).toContain('subsequently became law');
+          expect(proof?.rule_citation).toContain('SB 87');
+          expect(cachedPayInForce(proof, '2025-01-20', 8_400_000)).toBe(false);
+          expect(cachedPayInForce(proof, '2025-01-21', 8_400_000)).toBe(true);
+          expect(cachedPayInForce(proof, '2028-01-01', 8_400_000)).toBe(false);
+        } else expect(proof).toBeUndefined();
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
   });
 
   it('House and Senate districts elect one member each', async () => {

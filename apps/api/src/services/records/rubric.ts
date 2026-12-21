@@ -94,6 +94,12 @@ function motionRulesOf(
     if (bodyStageShown(ctx, body) === 'off') {
       return [];
     }
+    // A local body's action table lives with its client's data, and the body stores only two
+    // never-counted rows with no version: it is left out by its tier, before the null check, so no
+    // real local body logs a warning (E-REC-04).
+    if (body.tier === 'local') {
+      return [];
+    }
     const parsed = MotionRulesSchema.safeParse(body.motionRules);
     if (body.motionRules === null || body.motionRulesVersion === null || !parsed.success) {
       ctx.log.warn('record.motion_rules_missing', { bodyKey: body.sourceKey });

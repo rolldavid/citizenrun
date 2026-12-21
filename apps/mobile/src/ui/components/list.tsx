@@ -39,6 +39,10 @@ import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
+export function isAtTop(offsetY: number): boolean {
+  return offsetY <= 1;
+}
+
 export type ListProps<T> = {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactElement;
@@ -73,9 +77,7 @@ export type ListProps<T> = {
   /** The list keeps its scroll offset under this key and takes it back when it mounts again. */
   restoreKey?: string;
   onVisibleChange?: (visibleKeys: readonly string[]) => void;
-  /** Not read yet. */
   onAtTopChange?: (atTop: boolean) => void;
-  /** Not read yet. */
   scrollToTopRequest?: number;
   /** Not read yet. */
   anchor?: 'top' | 'bottom';
@@ -93,7 +95,9 @@ export type ListProps<T> = {
 type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
 
-const VIEWABILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+// The feed tracker times its own continuous second. FlashList otherwise delays each change.
+const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
 
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
@@ -176,7 +180,7 @@ function useVideoActivation<T>(
     hasVideo
       ? [
           {
-            viewabilityConfig: VIEWABILITY,
+            viewabilityConfig: VIDEO_VISIBILITY,
             onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
               const indices: number[] = [];
               for (const token of viewableItems) {
@@ -409,6 +413,8 @@ export function List<T>({
   onRefresh,
   refreshing = false,
   restoreKey,
+  onAtTopChange,
+  scrollToTopRequest,
   onVisibleChange,
   videoOf,
   testID,
@@ -443,6 +449,32 @@ export function List<T>({
           },
         };
 
+  // What onVisibleChange was last told, and at which indices. FlashList compares viewable indices
+  // only, so a card replaced at a visible index (a refresh, a hide) is reported from the new data.
+  const visible = useRef<{ indices: readonly number[]; keys: readonly string[] }>({
+    indices: [],
+    keys: [],
+  });
+  useEffect(() => {
+    if (onVisibleChange === undefined) return;
+    const { indices, keys } = visible.current;
+    const next = indices.flatMap((index) => {
+      const item = items[index];
+      return item === undefined ? [] : [keyOf(item)];
+    });
+    if (next.length === keys.length && next.every((key, at) => key === keys[at])) return;
+    visible.current = { indices, keys: next };
+    onVisibleChange(next);
+  }, [items, keyOf, onVisibleChange]);
+
+  const wasAtTop = useRef<boolean | null>(null);
+  const lastRequest = useRef(scrollToTopRequest);
+  useEffect(() => {
+    if (lastRequest.current === scrollToTopRequest) return;
+    lastRequest.current = scrollToTopRequest;
+    if (scrollToTopRequest !== undefined)
+      listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
+  }, [scrollToTopRequest, reducedMotion]);
   useOnReselect(tab, () => {
     listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
   });
@@ -527,12 +559,19 @@ export function List<T>({
       onEndReached={() => {
         if (canLoadMore(status)) onEndReached?.();
       }}
-      viewabilityConfig={VIEWABILITY}
+      viewabilityConfig={ITEM_VISIBILITY}
       onViewableItemsChanged={
         onVisibleChange === undefined
           ? null
           : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              onVisibleChange(viewableItems.map((token) => keyOf(token.item)));
+              const keys = viewableItems.map((token) => keyOf(token.item));
+              visible.current = {
+                indices: viewableItems.flatMap((token) =>
+                  token.index === null ? [] : [token.index],
+                ),
+                keys,
+              };
+              onVisibleChange(keys);
             }
       }
       {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
@@ -545,6 +584,11 @@ export function List<T>({
         // offset is not one to keep.
         if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
           shown.current.offset = contentOffset.y;
+          const atTop = isAtTop(contentOffset.y);
+          if (atTop !== wasAtTop.current) {
+            wasAtTop.current = atTop;
+            onAtTopChange?.(atTop);
+          }
           if (restoreKey !== undefined) {
             rememberOffset(restoreKey, contentOffset.y);
           }
@@ -574,6 +618,10 @@ export function List<T>({
       style={ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
+        if (wasAtTop.current === null) {
+          wasAtTop.current = true;
+          onAtTopChange?.(true);
+        }
         const hidden = event.nativeEvent.layout.height === 0;
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;

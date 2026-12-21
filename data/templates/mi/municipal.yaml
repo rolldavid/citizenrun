@@ -52,7 +52,17 @@ government_types:
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
           quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
           citation: MCL 168.345
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
+            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
+            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
+            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
+            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
         pay:
           local: true
         pay_range: null
@@ -104,7 +114,22 @@ government_types:
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
           quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
           citation: MCL 168.345
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
+            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
+            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
+            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
+            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
+          - power: election-administration
+            relevance: 3
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-761
+            quote: 'the clerk must immediately determine if the applicant is registered to vote in that city or township'
+            citation: 'MCL 168.761(1). The clerk checks registration on absent voter applications.'
         pay:
           local: true
         pay_range: null
@@ -156,7 +181,17 @@ government_types:
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
           quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
           citation: MCL 168.345
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
+            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
+            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
+            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
+            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
         pay:
           local: true
         pay_range: null
@@ -215,7 +250,17 @@ government_types:
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
           quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
           citation: MCL 168.345
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
+            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
+            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
+            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
+            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
         pay:
           local: true
         pay_range: null
@@ -274,7 +319,17 @@ government_types:
           source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
           quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
           citation: MCL 168.345
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-77
+            quote: 'the treasurer shall deposit the money in the financial institution the township board may direct, subject to this act.'
+            citation: 'MCL 41.77(2). Board selects the bank by resolution. Treasurer deposits the funds. For board membership see MCL 41.70 and 42.5.'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-801
+            quote: 'may provide annually by resolution for the appropriation of general or contingent funds for maintenance and operation of police and fire departments.'
+            citation: 'MCL 41.801(2). A township board vote on police and fire appropriations. For board membership see MCL 41.70 and 42.5.'
         pay:
           local: true
         pay_range: null

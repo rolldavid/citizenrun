@@ -346,3 +346,182 @@ describe('term dates as written', () => {
     expect(notAfter('2027-01', '2026-12-31')).toBe(false);
   });
 });
+
+describe('repeated council labels', () => {
+  const url = 'https://www.fixturecity.example.gov/council';
+  const heading = '<h1>City Council Members</h1>';
+  const ward = '<li><a href="/ward-one">Avery Quill - Ward 1</a></li>';
+  const large = '<li>Blake Marrow – Member At Large</li>';
+  const extra = '<li>Dana Okafor-Reyes - Member At Large</li>';
+  const list = `<ul>${ward}${large}${extra}</ul>`;
+  const page = (html: string) => readBodyPage({ html, url, role: 'home', today: TODAY });
+
+  it('reads separate ward and at-large seats with their own grounded quotes and links', () => {
+    const html = `<main>${heading}${list}</main>`;
+    const read = page(html);
+    expect(read.family).toBe('council_roster');
+    expect(read.members.map((m) => [m.name.full, m.seat, m.memberPage, m.quote])).toEqual([
+      [
+        'Avery Quill',
+        'Ward 1',
+        'https://www.fixturecity.example.gov/ward-one',
+        'Avery Quill - Ward 1',
+      ],
+      ['Blake Marrow', 'At Large', null, 'Blake Marrow – Member At Large'],
+      ['Dana Okafor-Reyes', 'At Large', null, 'Dana Okafor-Reyes - Member At Large'],
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads seat-first links without adopting outside pages or contact fields', () => {
+    const html = `<main><h2>City Council</h2><ol>
+      <li><div><a href="https://outside.example.org/">Ward 1, Avery M. Quill</a></div></li>
+      <li><div><a href="/at-large">At-Large, Blake Marrow</a></div></li>
+      <li>Ward 2, Dana Okafor-Reyes 555-0100</li>
+      <li>Ward 3, Contact Staff</li>
+      <li>Ward 4, Emery Vance and Harper Lune</li>
+      <li>Ward 5, Casey T.</li>
+    </ol></main>`;
+    const read = page(html);
+    expect(read.members.map((m) => [m.name.full, m.seat, m.memberPage])).toEqual([
+      ['Avery M. Quill', 'Ward 1', null],
+      ['Blake Marrow', 'At Large', 'https://www.fixturecity.example.gov/at-large'],
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('accepts complete repeated headings or titled paragraphs, never an isolated mention', () => {
+    const read = page(`<main>${heading}<h3>Council At Large: Avery Quill</h3>
+      <h3>Council At Large: Blake Marrow</h3></main>`);
+    expect(read.members.map((m) => m.seat)).toEqual(['At Large', 'At Large']);
+    const named =
+      page(`<main>${heading}<p><a href="/one"><strong>Councilman Avery Quill</strong></a></p>
+      <p>Councilwoman Blake Marrow</p></main>`);
+    expect(named.members.map((m) => m.seat)).toEqual([null, null]);
+    expect(page(`<main>${heading}<p>Councilman Avery Quill</p></main>`).members).toEqual([]);
+  });
+
+  it.each([
+    list,
+    `<h1>Former Council Members</h1>${list}`,
+    `${heading}<h2>Candidates</h2>${list}`,
+    `${heading}<h2>2017–2021</h2><p>Councilman Avery Quill</p><p>Councilwoman Blake Marrow</p>`,
+    `${heading}<h2>Council Staff</h2>${list}`,
+    `${heading}<nav>${list}</nav>`,
+    `${heading}<div hidden>${list}</div>`,
+    `${heading}<ul>${ward}${large}<li>Ward 1, Emery Vance</li></ul>`,
+    `${heading}<ul>${ward}${large}<li>Ward 2, Avery Quill</li></ul>`,
+    `${heading}<ul>${ward}<li>Ward 2</li><li>Blake Marrow</li></ul>`,
+    `${heading}<ul>${ward}${large}<li>Ward 2, Emery Van`,
+  ])('does not claim an ambiguous or incomplete roster (%#)', (body) => {
+    const read = page(`<main>${body}</main>`);
+    expect(read.members).toEqual([]);
+    expect(readByCode(read)).toBe(false);
+  });
+
+  it('retains explicit titles across subheadings but never carries a bare ward into them', () => {
+    const html = `<main>${heading}<h2>Representatives</h2>
+    <p>Avery Quill<br>At-Large Councilman</p>
+    <p><strong>Council Member</strong><br>Blake Marrow</p>
+    <p>Ward 1<br>Dana Okafor-Reyes</p>
+    <p>Emery Vance<br>At-Large Councilman<br>Term ended 2019</p>
+    <p>First Last Phone<br>Council Member</p>
+    <h3>Staff</h3>
+    <p>Casey Thornbury<br>Council Member</p>
+    </main>`;
+    const read = page(html);
+    expect(read.members.map((m) => [m.name.full, m.seat, m.title])).toEqual([
+      ['Avery Quill', 'At Large', 'At-Large Councilman'],
+      ['Blake Marrow', null, 'Council Member'],
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('only reads complete two-line names and seats within a single paragraph', () => {
+    const html = `<main>${heading}<p>Avery Quill<br>Ward 1</p><p>Ward 2<br>Blake Marrow</p>
+    <p>Ward 3</p><p>Emery Vance</p><p>Ward 4<br>Public Records</p></main>`;
+    expect(page(html).members.map((m) => m.seat)).toEqual(['Ward 1', 'Ward 2']);
+  });
+
+  it('separates sibling office headings and stops at the committee directory', () => {
+    const html = `<main><h1>City Council</h1><h2>Office of the Clerk</h2>
+    <h2>Current Council Members and Committees</h2>
+    <h3>President: Casey Thornbury</h3>
+    <h3>Clerk of Council: Harper Lune</h3>
+    <h3>First Ward Representative: Avery M. Quill</h3>
+    <h3>Second Ward: Blake Marrow</h3>
+    <h3>Council At Large: Dana Okafor-Reyes Jr.</h3>
+    <h2>Committees</h2><h3>Third Ward: Emery Vance</h3></main>`;
+    const read = page(html);
+    expect(read.members.map((m) => [m.name.full, m.title, m.seat])).toEqual([
+      ['Avery M. Quill', 'First Ward Representative', 'Ward 1'],
+      ['Blake Marrow', 'Second Ward', 'Ward 2'],
+      ['Dana Okafor-Reyes Jr.', 'Council At Large', 'At Large'],
+    ]);
+    expectQuotesClean(read, html);
+    expect(page(html.replace('Second Ward', 'Ward 1')).members).toEqual([]);
+    expect(page(html.replace('Current Council', 'Former Council')).members).toEqual([]);
+  });
+
+  it('requires two independently grounded entries and respects existing parser priority', () => {
+    const html = `<main>${heading}${list}</main>`;
+    expect(
+      readMembers(html, url, textKeys('City Council Members Avery Quill - Ward 1')).members,
+    ).toEqual([]);
+    const card =
+      '<div class="h-card"><p class="p-name">Emery Vance</p><p class="p-role">Council Member</p></div>';
+    expect(page(`<main>${heading}${list}${card}</main>`).family).toBe('hcard');
+  });
+});
+
+describe('council member lists with an explicit mayor', () => {
+  const page = (body: string) =>
+    readBodyPage({
+      html: '<main>' + body + '</main>',
+      url: 'https://www.fixturecity.example.gov/council',
+      role: 'home',
+      today: TODAY,
+    });
+  const heading = '<h1>City Council</h1><h2>Meetings</h2><p>Thursday</p><h2>Members</h2>';
+  const mayor = '<li><a href="/mayor">Avery Quill</a>, Mayor<br>Term expires: April 2030</li>';
+  const first = '<li>Blake Marrow, District 1 Council Member<br>Term expires: April 2027</li>';
+  const second = '<li>Harper Lune, District 2 Council Member</li>';
+  const rows = mayor + first + second;
+  const list = (items: string) => heading + '<ul>' + items + '</ul>';
+  it('keeps each title, person and date on the same grounded row', () => {
+    const body = list(rows);
+    const r = page(body);
+    expect(r.members.map((m) => [m.name.full, m.role, m.seat, m.termEnd])).toEqual([
+      ['Avery Quill', 'mayor', null, '2030-04'],
+      ['Blake Marrow', 'member', 'District 1', '2027-04'],
+      ['Harper Lune', 'member', 'District 2', null],
+    ]);
+    expect(r.members[0]?.memberPage).toBe('https://www.fixturecity.example.gov/mayor');
+    expectQuotesClean(r, '<main>' + body + '</main>');
+  });
+  it('holds back every ambiguous district even when one duplicate has an extra line', () => {
+    const r = page(
+      list(rows + '<li>Dana Okafor, District 1 Council Member<br>Additional note</li>'),
+    );
+    expect(r.members.map((m) => m.seat)).toEqual([null, 'District 2']);
+  });
+  it.each([
+    list(rows + mayor.replace('Avery Quill', 'Dana Okafor')),
+    list(rows.replace('Harper Lune', 'Avery Quill')),
+    list(rows.replace('April 2030', 'no date supplied')),
+    list(rows.replace('Mayor', 'Mayor Pro Tem')),
+    list(rows.replace('Mayor', 'Mayor-elect')),
+    list(rows.replace('Avery Quill', 'Contact Staff')),
+    list(rows.replace('<li>', '<li hidden>')),
+    list(rows).replace('Members', 'Candidates'),
+    list(rows).replace('Members', 'Past Members'),
+    list(rows).replace('Meetings', '2019 Meetings'),
+    list(rows).replace('City Council', 'Public Works'),
+    list(rows).replace('</ul>', ''),
+    list(rows).replace('<ul>', '<nav><ul>').replace('</ul>', '</ul></nav>'),
+    list(mayor + first),
+    list(mayor + first + second.replace('District 2', 'District 1')),
+  ])('rejects an incomplete or unsafe roster %#', (body) => {
+    expect(page(body).members).toEqual([]);
+  });
+});

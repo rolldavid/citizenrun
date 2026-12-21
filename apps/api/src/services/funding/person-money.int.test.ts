@@ -1,6 +1,7 @@
 import type { Db } from '@citizenrun/db';
 import {
   FIXTURE_BREAKDOWN_URL,
+  insertMoneyFiling,
   insertDonorCategory,
   insertMoneyCategoryBreakdown,
   insertMoneyScope,
@@ -9,11 +10,13 @@ import {
 import { PersonMoneySchema, StateLobbyingLineSchema } from '@citizenrun/shared';
 import { findForbiddenKeys } from '@citizenrun/shared/record';
 import type { StateLobbyingLine } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { personLobbyingLines } from './lobbying.ts';
+import { insertM16FundingFixture } from './testing/m16-funding-fixture.ts';
 import { buildPersonMoney } from './person-money.ts';
 import type { FundingReadContext } from './rows.ts';
 import { earlyInMinute, expectEnvelope, keysOf, okBody } from './testing/routes.ts';
@@ -344,5 +347,98 @@ describe("a period's sources", () => {
     expect(sources?.individuals).toBeNull();
     expect(sources?.individualsWithheld).toBe('few_contributors');
     expect(sources?.committees).toBeNull();
+  });
+});
+
+describe('a state scope and a Form 3L row, service level', () => {
+  it('an unknown agency leaves out the summary and the state links and logs it', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    const built = await buildPersonMoney(
+      db,
+      await readContext(),
+      m.race.candidateA.id,
+      {},
+      {
+        credits: [],
+      },
+    );
+    if (built === 'not_found') {
+      throw new Error('not found');
+    }
+    expect(built.scope).toBe('ZZ');
+    expect(built.stateSummary).toBeNull();
+    const rows = built.periods.flatMap((p) => p.groups.flatMap((g) => g.rows));
+    expect(rows).toHaveLength(2);
+    expect(rows.every((r) => r.links.length === 0)).toBe(true);
+    const unknown = testApp.logs.filter(
+      (l) => l.parsed['event'] === 'funding.state_agency_unknown',
+    );
+    expect(unknown.map((l) => l.parsed['scope'])).toEqual(['ZZ']);
+    const invalid = testApp.logs.filter((l) => l.parsed['event'] === 'funding.link_invalid');
+    expect(invalid.length).toBe(2);
+    expect(invalid.every((l) => l.parsed['parts'] === 'agency:none')).toBe(true);
+    for (const line of [...unknown, ...invalid]) {
+      expect(line.raw).not.toContain('https://');
+      expect(line.raw).not.toContain('Fixture ZZ');
+      expect(line.raw).not.toContain('Fixture Candidate');
+    }
+  });
+
+  it('the ZZ race answers with the fixture agency', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    const built = await buildPersonMoney(
+      db,
+      await readContext(),
+      m.race.candidateB.id,
+      {},
+      {
+        credits: m.credits,
+      },
+    );
+    if (built === 'not_found') {
+      throw new Error('not found');
+    }
+    expect(built.stateSummary).toMatchObject({
+      template: 'money.state_summary',
+      values: { agency: 'Fixture State Ethics Agency', from: '2023-01-01', to: '2024-12-31' },
+    });
+    const rows = built.periods.flatMap((p) => p.groups.flatMap((g) => g.rows));
+    expect(rows.map((r) => r.links[0]?.label)).toEqual([
+      { template: 'money.link_state_report', values: { agency: 'Fixture State Ethics Agency' } },
+      { template: 'money.link_state_report', values: { agency: 'Fixture State Ethics Agency' } },
+    ]);
+    expect(rows.map((r) => r.committee.name)).toEqual(['Fixture ZZ Builders', 'Fixture ZZ Guild']);
+  });
+
+  it('a Form 3L row whose year has no threshold is not listed and is logged', async () => {
+    const db = testApp.deps.db;
+    const m = await insertM16FundingFixture(db);
+    await turnFundingOn(testApp);
+    // 2015 precedes every year of the threshold table.
+    await insertMoneyFiling(db, {
+      fileNumber: 90000103,
+      filerCommitteeId: 'C99999811',
+      form: 'F3L',
+      coverageFrom: '2015-07-01',
+      coverageThrough: '2015-12-31',
+    });
+    await db.execute(
+      sql`update money_receipts set source_files = array[90000101, 90000102, 90000103]::bigint[]
+          where source_key = ${m.keys.bundled}`,
+    );
+    const built = await buildPersonMoney(db, await readContext(), m.memberF.id, {});
+    if (built === 'not_found') {
+      throw new Error('not found');
+    }
+    const keys = built.periods.flatMap((p) => p.groups.flatMap((g) => g.rows.map((r) => r.key)));
+    expect(keys).not.toContain(m.keys.bundled);
+    const logged = testApp.logs.filter((l) => l.parsed['event'] === 'funding.row_line_missing');
+    expect(logged.map((l) => [l.parsed['key'], l.parsed['reason']])).toEqual([
+      [m.keys.bundled, 'form3l_facts'],
+    ]);
   });
 });

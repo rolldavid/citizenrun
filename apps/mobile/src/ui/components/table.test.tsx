@@ -429,6 +429,7 @@ describe('Table', () => {
     expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
     expect(within(table).queryAllByRole('rowgroup')).toHaveLength(0);
     const words = within(table).getByText('No past results loaded yet.');
+    expect(words.parentElement?.style.padding).toBe(`${String(space.cardPadding)}px`);
     const head = within(table).getAllByRole('row')[0] as HTMLElement;
     expect(head.compareDocumentPosition(words) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // With rows the element is not drawn; with neither, the head stands alone.

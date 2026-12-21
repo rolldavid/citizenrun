@@ -212,6 +212,9 @@ export const GroupedPushTypeSchema = z.enum([
   'tag',
   'public_declaration',
   'new_filing',
+  'new_registration',
+  'new_vote',
+  'new_money',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -240,6 +243,11 @@ export const DeadlineChangeSchema = z
 export type DeadlineChange = z.infer<typeof DeadlineChangeSchema>;
 export type DeadlineChangeField = DeadlineChange['field'];
 
+// A records body's key, as record-notices.send carries it.
+const RecordBodyKey = z.string().regex(/^[a-z0-9:_-]{1,80}$/);
+// A money scope: federal, or a state's two-letter code.
+const MoneyScope = z.string().regex(/^(federal|[A-Z]{2})$/);
+
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
@@ -256,6 +264,10 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z
     .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
+    .strict(),
+  // A candidacy that is only committee_registered (D-945).
+  z
+    .object({ event: z.literal('new_registration'), candidacyId: Id, bundleId: Id.nullable() })
     .strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
@@ -303,12 +315,16 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
         (alert.subjectType === 'record_report'),
       { message: 'a record report alert names a record report' },
     ),
+  // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
+  z.object({ event: z.literal('new_votes'), bundleId: Id, bodyKey: RecordBodyKey }).strict(),
+  // The people whose covered cycle total a money load changed in one scope (D-948).
+  z.object({ event: z.literal('new_money'), bundleId: Id, scope: MoneyScope }).strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 
 const SessionIds = z.array(Id).min(1).max(10).nullable();
 
-/** What a `notify.push` job sends: one stored notification, or a batched group of one type. */
+/** What a `notify.push` job sends: one stored notification, a batched group of one type, or one message. */
 export const NotifyPushSchema = z.discriminatedUnion('kind', [
   z
     .object({ kind: z.literal('notification'), notificationId: Id, sessionIds: SessionIds })
@@ -320,6 +336,9 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
       type: GroupedPushTypeSchema,
       sessionIds: SessionIds,
     })
+    .strict(),
+  z
+    .object({ kind: z.literal('message'), messageId: Id, recipientId: Id, sessionIds: SessionIds })
     .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;
@@ -388,6 +407,7 @@ export const ReplayLogPayloadSchema = z
 const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+  z.object({ target: z.literal('message'), messageId: Id }).strict(),
 ]);
 
 export const JOB_PAYLOADS = {

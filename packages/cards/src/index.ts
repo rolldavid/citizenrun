@@ -1,9 +1,10 @@
-// The package's public surface. Nothing else is imported from outside the package.
+// The package's public surface for the app and the server; what only the server draws is in
+// server/index.ts, the `@citizenrun/cards/server` entry (D-1052), and the dev spike screen's hello
+// card is the `@citizenrun/cards/hello` entry (D-1053). Nothing else is imported from outside the
+// package.
 export { CANVAS, CAP_HEIGHT, PHOTO_BOX } from './canvas.ts';
 export { canvasColorsFrom } from './colors.ts';
 export type { CanvasColors, CardTheme } from './colors.ts';
-export { HelloCard } from './templates/hello-card.tsx';
-export type { HelloCardProps } from './templates/hello-card.tsx';
 export { EmptyChairSvg } from './art/empty-chair.tsx';
 export type { EmptyChairSvgProps } from './art/empty-chair.tsx';
 export { IssueIconSvg } from './art/issue-icon.tsx';
@@ -25,6 +26,7 @@ export type { OfficeArtSvgProps } from './art/office-art.tsx';
 export { OfficeGlyphSvg } from './art/office-glyph.tsx';
 export type { OfficeGlyphSvgProps } from './art/office-glyph.tsx';
 export { OFFICE_ART_IDS } from './generated/index.ts';
+export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
@@ -38,6 +40,70 @@ export {
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
 export { buildOfficeHeroModel, heroAltText } from './model/office-hero.ts';
 export type { OfficeTopModel } from './model/region-models.ts';
-export { issueMatchLine } from './model/header.ts';
+export {
+  carouselHeaderLine,
+  carouselScopeLine,
+  issueMatchLine,
+  titlePageActionLabel,
+} from './model/header.ts';
+export { officeShareHeaderLine, repostHeaderLine } from './model/repost.ts';
 export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
 export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
+export {
+  buildSleeperModel,
+  altText as sleeperWinAltText,
+  altTextSentences as sleeperWinAltTextSentences,
+} from './model/sleeper-win.ts';
+export {
+  buildResultsModel,
+  altText as resultsAltText,
+  altTextSentences as resultsAltTextSentences,
+} from './model/results.ts';
+export {
+  buildDeadlineModel,
+  altText as deadlineAltText,
+  altTextSentences as deadlineAltTextSentences,
+} from './model/deadline.ts';
+export type { DeadlineModel } from './model/deadline.ts';
+export type { PosterModel } from './model/poster-parts.ts';
+export type {
+  DeadlineData,
+  IssueSpotlightData,
+  NationwideStoryData,
+  NewFilingData,
+  PaidOfficesData,
+  ResultsData,
+  SleeperWinData,
+} from './model/card-data.ts';
+export type { HeadlineModel } from './model/headline-parts.ts';
+export {
+  buildSpotlightTitleModel,
+  altText as issueSpotlightAltText,
+  altTextSentences as issueSpotlightAltTextSentences,
+} from './model/issue-spotlight.ts';
+export {
+  buildPaidTitleModel,
+  altText as paidOfficesAltText,
+  altTextSentences as paidOfficesAltTextSentences,
+} from './model/paid-offices.ts';
+export {
+  buildNewFilingModel,
+  altText as newFilingAltText,
+  altTextSentences as newFilingAltTextSentences,
+} from './model/new-filing.ts';
+export {
+  buildStoryModel,
+  altText as nationwideStoryAltText,
+  altTextSentences as nationwideStoryAltTextSentences,
+} from './model/nationwide-story.ts';
+export {
+  buildSetLocationModel,
+  altText as setLocationAltText,
+  altTextSentences as setLocationAltTextSentences,
+} from './model/set-location.ts';
+export {
+  buildConfirmDistrictsModel,
+  altText as confirmDistrictsAltText,
+  altTextSentences as confirmDistrictsAltTextSentences,
+} from './model/confirm-districts.ts';
+export { isEligiblePhoto } from './model/photo.ts';

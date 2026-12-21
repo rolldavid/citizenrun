@@ -1,0 +1,519 @@
+schema_version: 1
+state: 'DE'
+calendar_pages:
+  - url: 'https://elections.delaware.gov/public/calendar/calendars.html'
+    scope: 'state'
+    notes: 'Department of Elections: the state election calendar of each year, the municipal election calendar and special election calendars'
+# The major political parties (15 Del. C. § 101: at least 5 percent of the registered voters),
+# whose nominations are made by direct primary (§ 3101A): the Department of Elections' official
+# results of the 2026 primary (https://elections.delaware.gov/reports/PR2026.html) list the
+# Democratic Party's and the Republican Party's contests.
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The Governor shall be chosen by the qualified electors of this State, once in every 4 years, at the general election.'
+        citation: 'Del. Const. art. III, § 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The Governor shall be chosen by the qualified electors of this State, once in every 4 years, at the general election.'
+      citation: 'Del. Const. art. III, § 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The Governor shall be chosen by the qualified electors of this State, once in every 4 years, at the general election.'
+      citation: 'Del. Const. art. III, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The Governor shall hold office during 4 years from the third Tuesday in January next ensuing the Governor’s election; and shall not be elected a third time to that office.'
+      citation: 'Del. Const. art. III, § 5'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The Governor shall hold office during 4 years from the third Tuesday in January next ensuing the Governor’s election; and shall not be elected a third time to that office.'
+      citation: 'Del. Const. art. III, § 5'
+    schedule: 'de_statewide'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The Governor shall be at least 30 years of age and have been a citizen and inhabitant of the United States 12 years next before the day of election, and the last 6 years of that term an inhabitant of this State, unless absent on public business of the United States or of this State.'
+        citation: 'Del. Const. art. III, § 6'
+      - kind: 'residency'
+        value: 'a citizen and inhabitant of the United States for the 12 years before the election, the last 6 of them an inhabitant of Delaware'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The Governor shall be at least 30 years of age and have been a citizen and inhabitant of the United States 12 years next before the day of election, and the last 6 years of that term an inhabitant of this State, unless absent on public business of the United States or of this State.'
+        citation: 'Del. Const. art. III, § 6'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q20801656'
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'A Lieutenant Governor shall be chosen at the same time, in the same manner, for the same term, and subject to the same provisions as the Governor; the Lieutenant Governor shall possess the same qualifications of eligibility for office as the Governor;'
+        citation: 'Del. Const. art. III, § 19(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'A Lieutenant Governor shall be chosen at the same time, in the same manner, for the same term, and subject to the same provisions as the Governor; the Lieutenant Governor shall possess the same qualifications of eligibility for office as the Governor;'
+      citation: 'Del. Const. art. III, § 19(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The Governor shall hold office during 4 years from the third Tuesday in January next ensuing the Governor’s election; and shall not be elected a third time to that office.'
+      citation: 'Del. Const. art. III, § 5'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'A Lieutenant Governor shall be chosen at the same time, in the same manner, for the same term, and subject to the same provisions as the Governor; the Lieutenant Governor shall possess the same qualifications of eligibility for office as the Governor;'
+      citation: 'Del. Const. art. III, § 19(a)'
+    schedule: 'de_statewide'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30, as the Governor'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'A Lieutenant Governor shall be chosen at the same time, in the same manner, for the same term, and subject to the same provisions as the Governor; the Lieutenant Governor shall possess the same qualifications of eligibility for office as the Governor;'
+        citation: 'Del. Const. art. III, § 19(a)'
+      - kind: 'residency'
+        value: 'the Governor’s: a citizen and inhabitant of the United States for the 12 years before the election, the last 6 of them an inhabitant of Delaware'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'A Lieutenant Governor shall be chosen at the same time, in the same manner, for the same term, and subject to the same provisions as the Governor; the Lieutenant Governor shall possess the same qualifications of eligibility for office as the Governor;'
+        citation: 'Del. Const. art. III, § 19(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q17031696'
+    roster_url: null
+  - key: 'insurance-commissioner'
+    office_type: 'insurance-commissioner'
+    applies_to: null
+    title: 'Insurance Commissioner of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/title18/c003/index.html'
+        quote: 'The Commissioner shall be elected by the qualified electors of the State at a general election for a term of 4 years and shall be commissioned by the Governor.'
+        citation: '18 Del. C. § 301(b)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/title18/c003/index.html'
+      quote: 'The Commissioner shall be elected by the qualified electors of the State at a general election for a term of 4 years and shall be commissioned by the Governor.'
+      citation: '18 Del. C. § 301(b)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/title18/c003/index.html'
+      quote: 'The Commissioner shall be elected by the qualified electors of the State at a general election for a term of 4 years and shall be commissioned by the Governor.'
+      citation: '18 Del. C. § 301(b)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/title18/c003/index.html'
+      quote: 'Subject to prior qualification by the oath required by § 302 of this title, the Commissioner shall assume office on the 1st Tuesday of January after election.'
+      citation: '18 Del. C. § 301(c)'
+    schedule: 'de_statewide'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold at the same time another of the offices of Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder or Sheriff'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'No person shall hold more than 1 of the following offices at the same time: Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder, or Sheriff.'
+        citation: 'Del. Const. art. III, § 11(c)'
+    district: null
+    wikidata_position: 'Q104164726'
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+        citation: 'Del. Const. art. III, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+      citation: 'Del. Const. art. III, § 24'
+    schedule: 'de_state_officers'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold at the same time another of the offices of Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder or Sheriff'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'No person shall hold more than 1 of the following offices at the same time: Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder, or Sheriff.'
+        citation: 'Del. Const. art. III, § 11(c)'
+    district: null
+    wikidata_position: 'Q5253226'
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+        citation: 'Del. Const. art. III, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+      citation: 'Del. Const. art. III, § 24'
+    schedule: 'de_state_officers'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold at the same time another of the offices of Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder or Sheriff'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'No person shall hold more than 1 of the following offices at the same time: Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder, or Sheriff.'
+        citation: 'Del. Const. art. III, § 11(c)'
+    district: null
+    wikidata_position: 'Q104164282'
+    roster_url: null
+  - key: 'auditor-of-accounts'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Auditor of Accounts of Delaware'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+        citation: 'Del. Const. art. III, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of the Attorney General, the Insurance Commissioner, the Auditor of Accounts, and the State Treasurer shall be 4 years. These officers shall be chosen by the qualified electors of this State at general elections and be commissioned by the Governor.'
+      citation: 'Del. Const. art. III, § 21'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+      quote: 'The terms of office of all State and County officers made elective by this Constitution begin on the first Tuesday in January next after their election, unless otherwise provided in this Constitution.'
+      citation: 'Del. Const. art. III, § 24'
+    schedule: 'de_state_officers'
+    track_set: 'de_partisan'
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold at the same time another of the offices of Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder or Sheriff'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-04.shtml'
+        quote: 'No person shall hold more than 1 of the following offices at the same time: Secretary of State, Attorney General, Insurance Commissioner, State Treasurer, Auditor of Accounts, Prothonotary, Clerk of the Peace, Register of Wills, Recorder, or Sheriff.'
+        citation: 'Del. Const. art. III, § 11(c)'
+    district: null
+    wikidata_position: 'Q104164477'
+    roster_url: null
+legislature:
+  # Senate: 29 Del. C. § 806 gives the years each district elects in this apportionment (two-year
+  # and four-year terms in a cycle that restarts after each census), so no every/first pair
+  # expresses them: one group per set of districts sharing a cycle, each
+  # every 2 from 2022, term_years null, and the de_senate schedule of the rules module returns
+  # contests only in the years § 806 gives. Each district elects one Senator (§ 802).
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: ['1', '5', '7', '8', '9', '12', '13', '14', '15', '19', '20']
+        every: 2
+        first: 2022
+      - group: 'B'
+        districts: ['2', '3', '4', '6', '10', '11', '16', '17', '18', '21']
+        every: 2
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    pay: null
+    schedule: 'de_senate'
+    track_set: 'de_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '27'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person shall be a Senator who shall not have attained the age of 27 years and have been a citizen and inhabitant of this State 3 years next preceding the day of the person’s election and the last year of that term an inhabitant of the Senatorial District in which the person shall be chosen, unless absent on the public business of the United States or of this State.'
+        citation: 'Del. Const. art. II, § 3(a)'
+      - kind: 'residency'
+        value: 'a citizen and inhabitant of Delaware for the 3 years before the election, and an inhabitant of the senatorial district for the last year of that time'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person shall be a Senator who shall not have attained the age of 27 years and have been a citizen and inhabitant of this State 3 years next preceding the day of the person’s election and the last year of that term an inhabitant of the Senatorial District in which the person shall be chosen, unless absent on the public business of the United States or of this State.'
+        citation: 'Del. Const. art. II, § 3(a)'
+      - kind: 'residency'
+        value: 'resides in the senatorial district throughout the term'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'A Senator shall continuously reside in the Senatorial District in which the Senator was chosen during the Senator’s term of office.'
+        citation: 'Del. Const. art. II, § 3(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not, while a member, be a member of Congress or hold an office under the State or the United States, other than an officer appointed by the courts, an attorney-at-law or a militia officer, nor be concerned in an army or navy contract'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No member of Congress, nor any person holding any office under this State, or the United States, except officers usually appointed by the courts of justice respectively, attorneys-at-law, and officers of the militia, holding no disqualifying office, shall during continuance in Congress or in office be a Senator or Representative; nor shall any person while concerned in any army or navy contract be a Senator or Representative.'
+        citation: 'Del. Const. art. II, § 14'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to a civil office of the State created, or whose pay was increased, during that term'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No Senator or Representative shall, during the time for which that person shall have been elected, be appointed to any civil office under this State which shall have been created, or the emoluments of which shall have been increased during such time.'
+        citation: 'Del. Const. art. II, § 14'
+  # House: 41 districts, each electing one Representative for two years (29 Del. C. § 801).
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://delcode.delaware.gov/title29/c008/sc01/index.html'
+      quote: 'The House of Representatives shall be composed of 41 members who shall be chosen to hold office for 2 years. The State shall be divided into 41 representative districts, from each of which shall be chosen, by the qualified electors thereof, 1 Representative.'
+      citation: '29 Del. C. § 801'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    pay: null
+    schedule: 'de_house'
+    track_set: 'de_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '24'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person shall be a Representative who shall not have attained the age of 24 years, and have been a citizen and inhabitant of this State 3 years next preceding the day of the person’s election, and the last year of that term an inhabitant of the Representative District in which the person shall be chosen, unless absent on the public business of the United States or of this State.'
+        citation: 'Del. Const. art. II, § 3(a)'
+      - kind: 'residency'
+        value: 'a citizen and inhabitant of Delaware for the 3 years before the election, and an inhabitant of the representative district for the last year of that time'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No person shall be a Representative who shall not have attained the age of 24 years, and have been a citizen and inhabitant of this State 3 years next preceding the day of the person’s election, and the last year of that term an inhabitant of the Representative District in which the person shall be chosen, unless absent on the public business of the United States or of this State.'
+        citation: 'Del. Const. art. II, § 3(a)'
+      - kind: 'residency'
+        value: 'resides in the representative district throughout the term'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'A Representative shall continuously reside in the Representative District in which the Representative was chosen during the Representative’s term of office.'
+        citation: 'Del. Const. art. II, § 3(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not, while a member, be a member of Congress or hold an office under the State or the United States, other than an officer appointed by the courts, an attorney-at-law or a militia officer, nor be concerned in an army or navy contract'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No member of Congress, nor any person holding any office under this State, or the United States, except officers usually appointed by the courts of justice respectively, attorneys-at-law, and officers of the militia, holding no disqualifying office, shall during continuance in Congress or in office be a Senator or Representative; nor shall any person while concerned in any army or navy contract be a Senator or Representative.'
+        citation: 'Del. Const. art. II, § 14'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to a civil office of the State created, or whose pay was increased, during that term'
+        source_url: 'https://delcode.delaware.gov/constitution/constitution-03.shtml'
+        quote: 'No Senator or Representative shall, during the time for which that person shall have been elected, be appointed to any civil office under this State which shall have been created, or the emoluments of which shall have been increased during such time.'
+        citation: 'Del. Const. art. II, § 14'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    schedule: 'de_primary_general'
+    track_set: 'de_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://delcode.delaware.gov/title15/c031/sc01/index.html'
+      quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+      citation: '15 Del. C. § 3101A'
+    schedule: 'de_primary_general'
+    track_set: 'de_partisan'
+eligibility_common: []

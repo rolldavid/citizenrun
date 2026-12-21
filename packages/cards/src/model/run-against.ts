@@ -1,4 +1,4 @@
-import { assertNever, formatDate } from '@citizenrun/shared';
+import { FEED_CONSTANTS, assertNever, formatDate } from '@citizenrun/shared';
 import type { OfficeSummary, PersonSummary, ResultView, TFunction } from '@citizenrun/shared';
 import { illustrationFor } from '../art/office-art.tsx';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
@@ -38,6 +38,65 @@ export type RunAgainstModel = {
 /** The most source lines a canvas has room for. */
 const SOURCE_LINES_MAX = 2;
 
+/** The status of an office card, in the order the first that applies wins; null for none. */
+type Status =
+  { kind: 'openSeat' } | { kind: 'nobodyRan'; year: string } | { kind: 'wonBy'; count: number };
+
+/**
+ * The card's status: an open seat; else nobody ran in the last election; else it was won by a
+ * margin under the sleeper ratio of the votes cast. A margin with no total of votes is no status.
+ */
+function statusOf(data: RunAgainstData): Status | null {
+  if (data.office.openSeat !== null) {
+    return { kind: 'openSeat' };
+  }
+  const result = data.lastResult;
+  if (result === null) {
+    return null;
+  }
+  if (result.contested === false) {
+    return { kind: 'nobodyRan', year: result.electionDate.slice(0, 4) };
+  }
+  const { marginVotes, totalVotes } = result;
+  if (
+    marginVotes !== null &&
+    totalVotes !== null &&
+    totalVotes > 0 &&
+    marginVotes / totalVotes < FEED_CONSTANTS.sources.sleeperMarginRatio
+  ) {
+    return { kind: 'wonBy', count: marginVotes };
+  }
+  return null;
+}
+
+/** The status as the sticker says it, in sentence case. */
+function stickerText(status: Status, t: TFunction): string {
+  switch (status.kind) {
+    case 'openSeat':
+      return t('cards:sticker.openSeat');
+    case 'nobodyRan':
+      return t('cards:sticker.nobodyRan', { year: status.year });
+    case 'wonBy':
+      return t('cards:sticker.wonBy', { count: status.count });
+    default:
+      return assertNever(status);
+  }
+}
+
+/** The status as a sentence of the alt text; null for an open seat, which the holder sentence says. */
+function statusSentence(status: Status, t: TFunction): string | null {
+  switch (status.kind) {
+    case 'openSeat':
+      return null;
+    case 'nobodyRan':
+      return t('cards:alt.nobodyRan', { year: status.year });
+    case 'wonBy':
+      return t('cards:alt.wonBy', { count: status.count });
+    default:
+      return assertNever(status);
+  }
+}
+
 /** The source lines a canvas draws: pay, then filing, then votes only when one of the first two is missing. */
 function canvasSourceLines(office: OfficeSummary, t: TFunction, ctx: CardContext): SourceLines {
   const lines = officeSourceLines(office, t, ctx);
@@ -55,6 +114,7 @@ export function buildRunAgainstModel(
 ): RunAgainstModel {
   const { office, featuredPerson } = data;
   const { big, facts } = officeFigures(office, t, ctx);
+  const status = statusOf(data);
   return {
     top: {
       // With no holder shown and no open seat, the kicker asks for the office itself (PC12D-25).
@@ -63,7 +123,8 @@ export function buildRunAgainstModel(
       place: placeText(office, t),
       electionLine: electionLineText(office, t, ctx),
       holder: holderModel(data, t),
-      sticker: null,
+      // Whether the sticker is drawn is the canvas's to decide; the model holds the text it may draw.
+      sticker: options.stickerAllowed && status !== null ? stickerText(status, t) : null,
       photoHref: featuredPerson === null ? null : options.photoHrefFor(featuredPerson),
       illustrationId: illustrationFor(office.officeTypeId),
     },
@@ -73,12 +134,17 @@ export function buildRunAgainstModel(
   };
 }
 
-/** Sentence 1: the office and its place, as written. */
-export function titleSentence(data: RunAgainstData, t: TFunction): string {
+/** Sentence 1: the office and its place, as written. Every office card's alt text opens with it. */
+export function titleAltSentence(office: OfficeSummary, t: TFunction): string {
   return t('cards:alt.title', {
-    office: data.office.title,
-    place: placeAltText(data.office, t),
+    office: office.title,
+    place: placeAltText(office, t),
   });
+}
+
+/** Sentence 1 of this card's data. */
+export function titleSentence(data: RunAgainstData, t: TFunction): string {
+  return titleAltSentence(data.office, t);
 }
 
 /** Sentence 2: the open seat or the holder, with the name as written; null when there is neither. */
@@ -98,7 +164,8 @@ export function holderSentence(data: RunAgainstData, t: TFunction): string | nul
       });
 }
 
-function paySentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+/** The pay sentence: the amount per its period, unpaid, or not known yet. */
+export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const pay = officePay(office);
   if (pay === null) {
     return t('cards:alt.unknown.pay');
@@ -132,7 +199,7 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
 }
 
 /** The deadline sentence: a day count never goes without its date. */
-function deadlineSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
+export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const filing = filingCount(office, ctx);
   switch (filing.kind) {
     case 'countable':
@@ -155,17 +222,21 @@ function deadlineSentence(office: OfficeSummary, t: TFunction, ctx: CardContext)
 
 /**
  * The alt text of the canvas as sentences, in order: the title, the holder when there is one, the
- * pay, the votes to win and the filing deadline. Each is one catalog sentence, and names are as
- * written, never folded.
+ * status when there is one, the pay, the votes to win and the filing deadline. Each is one catalog
+ * sentence, and names are as written, never folded. The status is said whether or not the sticker
+ * is drawn.
  */
 export function altTextSentences(data: RunAgainstData, t: TFunction, ctx: CardContext): string[] {
   const holder = holderSentence(data, t);
+  const status = statusOf(data);
+  const statusLine = status === null ? null : statusSentence(status, t);
   return [
     titleSentence(data, t),
     ...(holder === null ? [] : [holder]),
-    paySentence(data.office, t, ctx),
+    ...(statusLine === null ? [] : [statusLine]),
+    payAltSentence(data.office, t, ctx),
     votesSentence(data.office, t),
-    deadlineSentence(data.office, t, ctx),
+    deadlineAltSentence(data.office, t, ctx),
   ];
 }
 

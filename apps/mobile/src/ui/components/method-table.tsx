@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import type { DisplayValue } from '@/ui/display-value';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import { FactRow } from './fact-row';
@@ -34,8 +35,11 @@ export type MethodTableProps = {
 type Column = MethodTableProps['columns'][number];
 type Row = MethodTableProps['rows'][number];
 
-/** From this many columns a phone draws each row as a block. */
+/** From this many columns a table that does not fit draws each row as a block. */
 const BLOCKS_FROM = 3;
+// The room one column needs at the default text size: the unknown tag, the widest thing a cell
+// never wraps or cuts, with the cell's own room at each side.
+const COLUMN_ROOM = size.target * 3 + space.x4;
 
 const UNKNOWN: DisplayValue = { text: null, about: false };
 
@@ -54,7 +58,9 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
 /**
  * C-MethodTable: a small table of published numbers. A table with its caption as its name; on a
  * phone, a table of three columns or more is drawn row by row instead, each row a block under its
- * first value, so nothing scrolls sideways. A value nobody knows is the unknown tag and an estimate
+ * first value, so nothing scrolls sideways. A wider window draws it the same way when its columns
+ * have no room for the unknown tag in each at the text size in use, so no tag runs into its
+ * neighbour or past the table's edge. A value nobody knows is the unknown tag and an estimate
  * reads "about". The rows stand in the order given: nothing is sorted, ranked, marked or added up.
  */
 export function MethodTable({
@@ -64,11 +70,17 @@ export function MethodTable({
   empty,
   testID,
 }: MethodTableProps): JSX.Element | null {
-  const { breakpoint } = useBreakpoint();
+  const theme = useTheme();
+  const { breakpoint, mainWidth, gutter, fontScale } = useBreakpoint();
   const { t } = useTranslation('common');
   const about = (value: string): string => t('aboutValue', { value });
+  // The table stands in a column of long-form text, or in what the window leaves of one, and the
+  // tag grows with the text.
+  const room = Math.min(size.longForm, mainWidth - gutter * 2);
+  const needed = columns.length * COLUMN_ROOM * Math.max(fontScale, theme.textScale);
+  const fits = breakpoint !== 'compact' && needed <= room;
 
-  if (breakpoint !== 'compact' || columns.length < BLOCKS_FROM) {
+  if (fits || columns.length < BLOCKS_FROM) {
     // Words wrap inside their column, so a sentence is never cut; a number keeps its one line.
     const cellsOf = (row: Row): TableProps['rows'][number]['cells'] => {
       const cells: Record<string, DisplayValue | ReactElement> = {};

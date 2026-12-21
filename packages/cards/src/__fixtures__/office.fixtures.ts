@@ -1,4 +1,4 @@
-import type { FieldMeta, OfficeSummary, PersonSummary } from '@citizenrun/shared';
+import type { FieldMeta, OfficeSummary, PersonSummary, ResultView } from '@citizenrun/shared';
 import type { CardContext, FeedCanvasOptions } from '../feed.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
 
@@ -75,6 +75,25 @@ const PAY_PROOF: FieldMeta = {
   conflict: null,
 };
 
+/** The 2023 election of the fixture office, which nobody contested. */
+export const FIXTURE_RESULT: ResultView = {
+  id: 'fixture-result-1',
+  electionDate: '2023-11-07',
+  kind: 'general',
+  party: null,
+  turnoutClass: 'odd_year_general',
+  totalVotes: 3900,
+  turnoutPct: null,
+  winnerVotes: 3900,
+  marginVotes: null,
+  contested: false,
+  candidates: null,
+  certified: true,
+  sourceUrl: 'https://elections.fixture.test/results-2023',
+  checkedAt: CHECKED_AT,
+  retention: null,
+};
+
 /** The County Treasurer of Fixture Wren County, ZZ: every act-on value known. */
 export const FIXTURE_OFFICE: OfficeSummary = {
   id: 'fixture-office-1',
@@ -113,6 +132,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   payMaxCents: null,
   payMaxPeriod: null,
   payMaxAnnualCents: null,
+  paySort: { cents: null, basis: null },
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -125,6 +145,7 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   impactMode: 'personal',
   impactIssueId: null,
   opportunity: null,
+  overall: null,
   votesToWin: 2100,
   votesLow: 1800,
   votesHigh: 2400,
@@ -303,4 +324,234 @@ export const OFFICE_HERO_FIXTURES: Readonly<
     featuredHolderParty: DANA_OKAFOR.partyLabel,
   }),
   runFor: RUN_AGAINST_FIXTURES.runForNoHolder,
+};
+
+/** One run-against canvas as a feed item draws it. */
+export type FeedRunAgainstFixture = {
+  data: RunAgainstData;
+  stickerAllowed: boolean;
+  /** true: drawn with a photo in the slot, whatever the slot's switch says. */
+  photo: boolean;
+  /** The t the canvas is drawn with; the alt goldens are made in both locales whatever this is. */
+  drawLocale: 'en' | 'pseudo';
+};
+
+/** A fixture drawn in English with no sticker allowed and no photo. */
+function plain(data: RunAgainstData): FeedRunAgainstFixture {
+  return { data, stickerAllowed: false, photo: false, drawLocale: 'en' };
+}
+
+/** Carol Wynn with a stored portrait: 400 by 500, a 4:5 rectangle the slot takes whole. */
+const CAROL_WYNN_WITH_PHOTO: PersonSummary = {
+  ...CAROL_WYNN,
+  photo: {
+    kind: 'image',
+    key: 'people/fixture-person-1.jpg',
+    url: 'https://media.fixture.test/people/fixture-person-1.jpg',
+    width: 400,
+    height: 500,
+    blurhash: null,
+    thumb: null,
+    poster: null,
+    durationMs: null,
+  },
+  photoCredit: 'Fixture Wren County',
+};
+
+/** Pay not known: every pay column null, and no proof of one. */
+const PAY_UNKNOWN: Partial<OfficeSummary> = {
+  payAnnualCents: null,
+  payKind: null,
+  payAmountCents: null,
+  payPeriod: null,
+};
+
+/** The proofs of the fixture office without the proof of its pay. */
+const FIELD_META_NO_PAY: OfficeSummary['fieldMeta'] = {
+  hoursPerWeek: FIXTURE_OFFICE.fieldMeta.hoursPerWeek,
+  filingDeadline: FIXTURE_OFFICE.fieldMeta.filingDeadline,
+};
+
+/** A filing deadline in the fixture county's zone, with no sourced closing hour. */
+function closingOn(date: string): NonNullable<OfficeSummary['filingDeadline']> {
+  return { date, time: null, timezone: 'America/Los_Angeles' };
+}
+
+/** Five days after the fixtures' instant: the deadline that carries the flag. */
+export const FIXTURE_FIVE_DAYS = '2026-11-20';
+
+/** The run-against canvas as a feed item: the sticker, the photo, and the states the fixtures above leave out. */
+export const FEED_RUN_AGAINST_FIXTURES: Readonly<
+  Record<
+    | 'photo'
+    | 'payUnknownFourLineTitle'
+    | 'unpaidFlagWins'
+    | 'stickerInHolderSlot'
+    | 'perMeeting'
+    | 'compactFigure'
+    | 'daysBig'
+    | 'filingClosed'
+    | 'noElection'
+    | 'noIssue'
+    | 'placeholderArt'
+    | 'holderGivesWay'
+    | 'longestKickerAndSticker'
+    | 'pseudoLocale',
+    FeedRunAgainstFixture
+  >
+> = {
+  // A holder with a portrait and a status: the photo in its slot, the name in the holder slot, no sticker.
+  photo: {
+    data: {
+      office: { ...FIXTURE_OFFICE, featuredOfficeholder: CAROL_WYNN_WITH_PHOTO },
+      featuredPerson: CAROL_WYNN_WITH_PHOTO,
+      lastResult: FIXTURE_RESULT,
+    },
+    stickerAllowed: true,
+    photo: true,
+    drawLocale: 'en',
+  },
+  // Pay not known under a four-line title: votes take the figure tile, pay is the first fact, no holder block.
+  payUnknownFourLineTitle: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      ...PAY_UNKNOWN,
+      title: 'Fixture Regional Water and Sanitation District Board Members',
+      officeTypeId: 'water-district-board',
+      fieldMeta: FIELD_META_NO_PAY,
+    }),
+  ),
+  // Unpaid, an open seat and five days to file: the flag is the canvas's one coral block, so no sticker.
+  unpaidFlagWins: {
+    data: dataFor({
+      ...FIXTURE_OFFICE,
+      ...PAY_UNKNOWN,
+      payKind: 'none',
+      hoursPerWeek: 10,
+      openSeat: 'not_running',
+      filingDeadline: closingOn(FIXTURE_FIVE_DAYS),
+      fieldMeta: FIELD_META_NO_PAY,
+    }),
+    stickerAllowed: true,
+    photo: false,
+    drawLocale: 'en',
+  },
+  // Nobody ran in 2023, with the deadline thirty days away: the sticker stands in the holder slot.
+  stickerInHolderSlot: {
+    data: {
+      office: { ...FIXTURE_OFFICE, filingDeadline: closingOn('2026-12-15') },
+      featuredPerson: CAROL_WYNN,
+      lastResult: FIXTURE_RESULT,
+    },
+    stickerAllowed: true,
+    photo: false,
+    drawLocale: 'en',
+  },
+  // Paid by the meeting, never annualised, with the hours at low confidence.
+  perMeeting: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      payAnnualCents: null,
+      payKind: 'per_meeting',
+      payAmountCents: 10000,
+      payPeriod: 'meeting',
+      hoursPerWeek: 8,
+      fieldMeta: {
+        payAmountCents: PAY_PROOF,
+        hoursPerWeek: LOW_PROOF,
+        filingDeadline: FIXTURE_OFFICE.fieldMeta.filingDeadline,
+      },
+    }),
+  ),
+  // A pay too wide for the figure tile after its estimate word: it arrives compact.
+  compactFigure: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      payAnnualCents: 250000000,
+      payAmountCents: 250000000,
+      fieldMeta: { ...FIXTURE_OFFICE.fieldMeta, payAnnualCents: LOW_PROOF },
+    }),
+  ),
+  // Neither pay nor votes known: the day count takes the figure tile, with its date in the caption.
+  daysBig: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      ...PAY_UNKNOWN,
+      votesToWin: null,
+      votesLow: null,
+      votesHigh: null,
+      votesEstimated: null,
+      fieldMeta: FIELD_META_NO_PAY,
+    }),
+  ),
+  // Filing has closed and no election is ahead.
+  filingClosed: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      nextElection: null,
+      filingDeadline: null,
+      filingStatus: 'closed',
+      fieldMeta: { payAnnualCents: PAY_PROOF, hoursPerWeek: LOW_PROOF },
+    }),
+  ),
+  // No election is scheduled for the office.
+  noElection: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      nextElection: null,
+      filingDeadline: null,
+      filingStatus: 'no_election',
+      fieldMeta: { payAnnualCents: PAY_PROOF, hoursPerWeek: LOW_PROOF },
+    }),
+  ),
+  // No lead issue: the level label alone, with no tile.
+  noIssue: plain(dataFor({ ...FIXTURE_OFFICE, headlineIssueId: null, issues: [] })),
+  // An office type whose drawing is still a copy of a relative's.
+  placeholderArt: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      title: 'District Attorney',
+      officeTypeId: 'district-attorney',
+    }),
+  ),
+  // A three-line title and a two-line place push the holder block down: the name stays, its second line gives way.
+  holderGivesWay: plain(
+    dataFor({
+      ...FIXTURE_OFFICE,
+      title: 'Community College Board of Trustees',
+      officeTypeId: 'community-college-board',
+      jurisdiction: {
+        ...FIXTURE_OFFICE.jurisdiction,
+        name: 'Fixture Alder College District',
+        kind: 'special_district',
+      },
+      featuredOfficeholder: DANA_OKAFOR,
+      featuredHolderSince: '2021-01-04',
+      featuredHolderParty: DANA_OKAFOR.partyLabel,
+    }),
+  ),
+  // The longest issue name in the kicker, and a status of exactly eighteen characters in the sticker.
+  longestKickerAndSticker: {
+    data: {
+      office: {
+        ...FIXTURE_OFFICE,
+        headlineIssueId: 'corporate-subsidies',
+        issues: [{ issueId: 'corporate-subsidies', relevance: 3 }],
+      },
+      featuredPerson: CAROL_WYNN,
+      lastResult: {
+        ...FIXTURE_RESULT,
+        id: 'fixture-result-2',
+        totalVotes: 300000,
+        winnerVotes: 154999,
+        marginVotes: 9999,
+        contested: true,
+      },
+    },
+    stickerAllowed: true,
+    photo: false,
+    drawLocale: 'en',
+  },
+  // The known office drawn with every catalog string lengthened.
+  pseudoLocale: { ...plain(RUN_AGAINST_FIXTURES.known), drawLocale: 'pseudo' },
 };

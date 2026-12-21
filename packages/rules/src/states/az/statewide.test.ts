@@ -313,6 +313,48 @@ describe('AZ statewide part', () => {
     });
   });
 
+  it('uses the Secretary’s online write-in start, separately from counter service and party deadlines', () => {
+    for (const [contest, date] of [
+      [primary('2026-07-21', 'democratic'), '2026-02-21'],
+      [general('2026-11-03'), '2026-06-06'],
+      [primary('2028-07-18', 'republican'), '2028-02-19'],
+      [general('2028-11-07'), '2028-06-10'],
+    ] as const) {
+      const result = only(house, contest, 'write_in');
+      expect(result.opensOn?.value).toBe(date);
+      expect(result.opensOn?.citation.quote).toContain('not earlier than one hundred fifty days');
+      expect(result.petitionOpens).toBeNull();
+    }
+    expect(only(house, general('2024-11-05'), 'write_in').opensOn).toBeNull();
+    expect(only(house, primary('2026-07-21', 'democratic'), 'party_primary').opensOn?.value).toBe(
+      '2026-02-23',
+    );
+  });
+
+  it('identifies the state filing officer on ordinary state and congressional routes only', () => {
+    const p = primary('2028-07-18', 'democratic');
+    const g = general('2028-11-07');
+    for (const candidate of [
+      senator,
+      house,
+      commission,
+      { ...house, schedule: 'az_federal', officeTypeId: 'us-house' },
+    ]) {
+      for (const track of [...tracksOf(candidate, p), ...tracksOf(candidate, g)]) {
+        expect(track.whereToFile?.value).toBe('the secretary of state');
+        expect(track.whereToFile?.citation.citation).toContain('A.R.S. 16-311(E)');
+        expect(track.whereToFile?.citation.quote).toContain(
+          'shall be filed with the secretary of state',
+        );
+      }
+      expect(only(candidate, g, 'independent').closesTime).toBeNull();
+    }
+    expect(tracksOf(lieutenant, g)).toEqual([]);
+    const other = { ...house, jurisdictionKind: 'county' as const };
+    expect(only(other, p, 'write_in').whereToFile).toBeNull();
+    expect(only(other, p, 'write_in').opensOn).toBeNull();
+  });
+
   it('a runoff follows its contest, and a runoff takes no filing', async () => {
     await eachZone(() => {
       // No runoff is held: the most votes nominate (16-645(A)) and elect (art. 5, sec. 1(B)).

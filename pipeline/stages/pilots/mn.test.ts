@@ -477,12 +477,15 @@ describe('Minnesota statute pass, merged', () => {
 
   it('schools: an independent district board governs, levies and bargains', () => {
     const r = family('schools');
-    // 123B.02, subds. 1 and 8; 179A.20, subd. 3; 469.1813, subd. 1.
+    // Minn. Stat. §§ 205A.10, 123B.02, 179A.20, 118A.02 and 469.1813.
     expect(
       ids(powers(r, NORTHFIELD_SCHOOLS, 'Northfield Public School District School Board')),
     ).toEqual([
+      ['election-administration', 2, `${STATUTE}205A.10`],
+      ['poll-worker-appointments', 2, `${STATUTE}205A.10`],
       ['property-tax-levy', 2, `${STATUTE}123B.02`],
       ['public-employee-bargaining', 2, `${STATUTE}179A.20`],
+      ['public-fund-investment', 2, `${STATUTE}118A.02`],
       ['school-governance', 3, `${STATUTE}123B.02`],
       ['school-tax-abatements', 2, `${STATUTE}469.1813`],
     ]);

@@ -43,4 +43,8 @@ export interface Session {
   adopt(info: { token: string | null; expiresAt: string }): Promise<void>;
   /** Forgets the session on this device and clears what CTL-11 lists, in order. Never rejects. */
   endLocal(reason: SessionEndReason): Promise<void>;
+
+  // ---- PM-session-realtime ----
+  /** Opens the live-update socket with this platform's credentials (D-233). Called only while signed in. */
+  openRealtimeSocket(clientHeader: string): WebSocket;
 }

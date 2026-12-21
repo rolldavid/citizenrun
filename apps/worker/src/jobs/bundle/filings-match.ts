@@ -2,15 +2,17 @@ import { matchFilings } from '@citizenrun/db';
 import type { MatchResult } from '@citizenrun/db';
 import { BundleRestageError, bucketReader, restageForMatch } from '@citizenrun/db/bundle';
 import type { BundleReader } from '@citizenrun/db/bundle';
-import type { JobPayload } from '@citizenrun/shared';
+import type { JobPayload, FilingMatchReceipt } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deferForCivicLock, withCivicLock } from '../../lib/civic-lock.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
+import { checkOpenPlacements } from './filing-recheck.ts';
 import { dataBucketClient } from './io.ts';
 import { pendingMatchesBefore } from './match-order.ts';
+import { recordMatchReceipt } from './match-receipt.ts';
 
 // J-filings.match: a loaded bundle's staged filings become candidacies through the match core
 // (PIPE-filing-match), under the civic lock and after every older bundle's match. The job sends the
@@ -89,7 +91,7 @@ async function matchUnderLock(
   ctx: JobContext,
   row: BundleRow,
   payload: Payload,
-): Promise<MatchResult | null> {
+): Promise<{ result: MatchResult; recheck: FilingMatchReceipt['recheck'] } | null> {
   if ((await pendingMatchesBefore(ctx.db, row)).length > 0) {
     await ctx.enqueue('filings.match', payload, { startAfter: ORDER_RETRY_SECONDS });
     ctx.log.info('filings.match.waiting', { bundleId: row.id });
@@ -101,7 +103,9 @@ async function matchUnderLock(
     ctx.touch().catch(() => undefined);
   }, MATCH_TOUCH_INTERVAL_MS);
   let result: MatchResult;
+  let recheck: FilingMatchReceipt['recheck'];
   try {
+    recheck = await checkOpenPlacements(ctx, row.id);
     result = await matchFilings(ctx.db, row.id, {
       approved: payload.approved,
       now: ctx.now(),
@@ -134,7 +138,7 @@ async function matchUnderLock(
       { throttle: { seconds: HELD_ALERT_SECONDS, key: `bundle_held:${row.id}` } },
     );
   }
-  return result;
+  return { result, recheck };
 }
 
 export const filingsMatch: JobDefinition<'filings.match'> = {
@@ -155,10 +159,11 @@ export const filingsMatch: JobDefinition<'filings.match'> = {
       await deferForCivicLock(ctx, 'filings.match', payload);
       return;
     }
-    const result = locked.value;
-    if (result === null) {
+    if (locked.value === null) {
       return;
     }
+    const { result, recheck } = locked.value;
+    await recordMatchReceipt(ctx, row.version, result, recheck);
     // Counts and enum values only: no name, filing key or office.
     ctx.log.info('filings.matched', {
       bundleId: row.id,

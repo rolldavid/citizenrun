@@ -1,4 +1,4 @@
-import { AI_SHARE_USD } from '@citizenrun/ai';
+import { AI_SHARE_USD, SUMMARY_BUDGET_MAX_USD } from '@citizenrun/ai';
 import { EnvError, createLogger, parseEnv } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -24,6 +24,18 @@ const DEMO_KEY = 'DEMO_KEY';
 
 // Every raw value has a maximum length.
 const MAX_VALUE_LENGTH = 512;
+
+// Keep query credentials out of copies, diagnostic dumps and serialization of the environment.
+const nySenateKeys = new WeakMap<PipelineEnv, string>();
+export function nyOpenLegKey(env: PipelineEnv): string | undefined {
+  return nySenateKeys.get(env);
+}
+
+// Keep this query credential out of copies, diagnostic dumps and serialization of the environment.
+const legistarTokens = new WeakMap<PipelineEnv, string>();
+export function nycLegistarToken(env: PipelineEnv): string | undefined {
+  return legistarTokens.get(env);
+}
 
 const requiredValue = z.string().min(1).max(MAX_VALUE_LENGTH);
 
@@ -94,6 +106,12 @@ const PipelineEnvFields = z.object({
     .regex(/^\d{1,2}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= DONORS_BUDGET_MAX_USD)
     .optional(),
+  // D-943: the `summaries` sub-cap inside AI_BUDGET_USD, in dollars a month; only the summary kind needs it.
+  AI_SUMMARY_BUDGET_USD: z
+    .string()
+    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .refine((value) => Number(value) <= SUMMARY_BUDGET_MAX_USD)
+    .optional(),
   // D-287: the local second pass's model server on this machine; local runs only, never in CI.
   LOCAL_LLM_ENDPOINT: z
     .url({ protocol: /^https?$/ })
@@ -102,6 +120,7 @@ const PipelineEnvFields = z.object({
   LOCAL_LLM_MODEL: z.string().min(1).max(100).optional(),
   // PIPE-run-records: set by GitHub Actions; absent on a run by hand.
   GITHUB_WORKFLOW_REF: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GITHUB_STEP_SUMMARY: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_JOB: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_EVENT_NAME: z.string().max(MAX_VALUE_LENGTH).optional(),
   GITHUB_RUN_ATTEMPT: z
@@ -136,6 +155,15 @@ const PipelineEnvFields = z.object({
   // GH_TOKEN is read when GITHUB_TOKEN is unset.
   GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
   GH_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
+  NY_OPENLEG_API_KEY: z
+    .string()
+    .regex(/^[a-zA-Z0-9_~-]{16,160}$/u)
+    .optional(),
+  NYC_LEGISTAR_TOKEN: z
+    .string()
+    .max(MAX_VALUE_LENGTH)
+    .regex(/^[a-zA-Z0-9_~-]+\.[a-zA-Z0-9_~-]+$/u)
+    .optional(),
 });
 
 /**
@@ -163,6 +191,17 @@ export const PipelineEnvSchema = PipelineEnvFields.superRefine((env, ctx) => {
     ctx.addIssue({
       code: 'custom',
       path: ['AI_MINUTES_BUDGET_USD'],
+      message: 'above AI_BUDGET_USD',
+    });
+  }
+  if (
+    env.AI_SUMMARY_BUDGET_USD !== undefined &&
+    env.AI_BUDGET_USD !== undefined &&
+    Number(env.AI_SUMMARY_BUDGET_USD) > Number(env.AI_BUDGET_USD)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AI_SUMMARY_BUDGET_USD'],
       message: 'above AI_BUDGET_USD',
     });
   }
@@ -197,6 +236,12 @@ export type PipelineEnv = Readonly<{
    * leave it out, which reads as unset.
    */
   AI_DONORS_BUDGET_USD?: number | null;
+  /**
+   * The month's `summaries` sub-cap in dollars, at most SUMMARY_BUDGET_MAX_USD (D-943); only the
+   * position summary kind and `summary-measure` need it. loadEnv always sets it, null when unset; a
+   * context built by hand may leave it out, which reads as unset.
+   */
+  AI_SUMMARY_BUDGET_USD?: number | null;
   /** True only when CI is `true` (GitHub Actions); only the fetcher reads it. */
   isCi: boolean;
   /** The local model server's OpenAI-compatible endpoint (OI-local-model); unset skips `second-pass`. */
@@ -207,6 +252,7 @@ export type PipelineEnv = Readonly<{
   GITHUB_WORKFLOW_REF?: string | undefined;
   /** The workflow job's id on GitHub Actions. */
   GITHUB_JOB?: string | undefined;
+  GITHUB_STEP_SUMMARY?: string | undefined;
   /** The event that started the workflow on GitHub Actions (`schedule`, `workflow_dispatch`, ...). */
   GITHUB_EVENT_NAME?: string | undefined;
   /** The run's attempt number on GitHub Actions. */
@@ -239,7 +285,8 @@ export type PipelineEnv = Readonly<{
  * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
  * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
  * AI_MINUTES_BUDGET_USD above MINUTES_BUDGET_MAX_USD or above a set AI_BUDGET_USD,
- * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, and a FEC_API_KEY of DEMO_KEY fail here.
+ * AI_DONORS_BUDGET_USD above DONORS_BUDGET_MAX_USD, AI_SUMMARY_BUDGET_USD above
+ * SUMMARY_BUDGET_MAX_USD or above a set AI_BUDGET_USD, and a FEC_API_KEY of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(
@@ -274,11 +321,14 @@ export function loadEnv(
         : Number(parsed.AI_MINUTES_BUDGET_USD),
     AI_DONORS_BUDGET_USD:
       parsed.AI_DONORS_BUDGET_USD === undefined ? null : Number(parsed.AI_DONORS_BUDGET_USD),
+    AI_SUMMARY_BUDGET_USD:
+      parsed.AI_SUMMARY_BUDGET_USD === undefined ? null : Number(parsed.AI_SUMMARY_BUDGET_USD),
     isCi: parsed.CI === 'true',
     LOCAL_LLM_ENDPOINT: parsed.LOCAL_LLM_ENDPOINT,
     LOCAL_LLM_MODEL: parsed.LOCAL_LLM_MODEL,
     GITHUB_WORKFLOW_REF: parsed.GITHUB_WORKFLOW_REF,
     GITHUB_JOB: parsed.GITHUB_JOB,
+    GITHUB_STEP_SUMMARY: parsed.GITHUB_STEP_SUMMARY,
     GITHUB_EVENT_NAME: parsed.GITHUB_EVENT_NAME,
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
@@ -300,6 +350,31 @@ export function loadEnv(
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
     GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
+  for (const [name, store] of [
+    ['NYC_LEGISTAR_TOKEN', legistarTokens],
+    ['NY_OPENLEG_API_KEY', nySenateKeys],
+  ] as const) {
+    const secret = parsed[name];
+    if (secret === undefined) continue;
+    // Never forward a query credential through an environment-configured proxy or debug trace.
+    if (
+      values['NODE_USE_ENV_PROXY'] === '1' ||
+      values['NODE_TLS_REJECT_UNAUTHORIZED'] === '0' ||
+      values['NODE_DEBUG'] ||
+      values['NODE_DEBUG_NATIVE'] ||
+      [values['NODE_OPTIONS'] ?? '', ...process.execArgv].some((arg) =>
+        arg.replaceAll('_', '-').includes('--use-env-proxy'),
+      )
+    ) {
+      throw new EnvError([name]);
+    }
+    store.set(env, secret);
+    // A command reads its environment once. Its browser and other child processes do not need this key.
+    if (source === process.env) {
+      if (name === 'NYC_LEGISTAR_TOKEN') delete process.env.NYC_LEGISTAR_TOKEN;
+      else delete process.env.NY_OPENLEG_API_KEY;
+    }
+  }
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {
     missing.push({ variable: 'FEC_API_KEY', ownerInput: 'OI-datagov-key' });
@@ -314,4 +389,15 @@ export function loadEnv(
     }
   }
   return env;
+}
+
+// A public-site review needs the shared fetch limits only. Do not load bucket credentials
+// or API variables for a local review.
+export function publicSitePolicy(
+  source: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  const cap = PipelineEnvFields.shape.PIPELINE_HOST_DAILY_CAP.parse(
+    source['PIPELINE_HOST_DAILY_CAP'] || undefined,
+  );
+  return { isCi: source['CI'] === 'true', hostDailyCap: cap ? Number(cap) : undefined };
 }

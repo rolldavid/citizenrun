@@ -8,19 +8,6 @@ export type { SettingsNotificationsViewModel } from './view-models/settings-noti
 export type { SettingsCalendarViewModel } from './view-models/settings-calendar.types';
 export type { SettingsBlockedViewModel } from './view-models/settings-blocked.types';
 export type { NotificationRowId } from './view-models/notification-rows';
-export * as settingsFixtures from './view-models/settings.fixtures';
-export * as settingsProfileFixtures from './view-models/settings-profile.fixtures';
-export * as settingsIssuesFixtures from './view-models/settings-issues.fixtures';
-export * as settingsAccountFixtures from './view-models/settings-account.fixtures';
-export * as settingsAppearanceFixtures from './view-models/settings-appearance.fixtures';
-export * as settingsPrivacyFixtures from './view-models/settings-privacy.fixtures';
-export * as settingsExportFixtures from './view-models/settings-export.fixtures';
-export * as settingsDeleteAccountFixtures from './view-models/settings-delete-account.fixtures';
-export * as settingsAboutFixtures from './view-models/settings-about.fixtures';
-export * as settingsLocationFixtures from './view-models/settings-location.fixtures';
-export * as settingsNotificationsFixtures from './view-models/settings-notifications.fixtures';
-export * as settingsCalendarFixtures from './view-models/settings-calendar.fixtures';
-export * as settingsBlockedFixtures from './view-models/settings-blocked.fixtures';
 export { SettingsScreen, SettingsScreenView } from './screens/settings-screen';
 export {
   SettingsProfileScreen,

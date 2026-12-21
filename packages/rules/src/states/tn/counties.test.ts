@@ -276,6 +276,13 @@ describe('Tennessee counties family rules', () => {
       'party_primary',
     );
     expect(march.closesOn.value).toBe('2027-12-09');
+    expect(march.petitionDue?.value).toBe('2027-12-09');
+    expect(march.petitionDue?.citation.quote).toContain(
+      'including any duplicate nominating petitions',
+    );
+    const general: ContestRef = { date: '2028-08-03', kind: 'general', party: null };
+    expect(trackOf(GREENE_MAYOR, general, 'independent').petitionDue?.value).toBe('2027-12-09');
+    expect(trackOf(GREENE_MAYOR, general, 'write_in').petitionDue).toBeNull();
     expect(rules.contests({ office: mayor, year: 2027 })).toEqual([]);
   });
 

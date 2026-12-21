@@ -17,9 +17,10 @@ import {
 import type { DailyParserId } from './daily-file.ts';
 
 const STATES = [
-  ...['AL', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID', 'IL'],
-  ...['IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MS', 'MT', 'NC'],
-  ...['ND', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'TX', 'UT', 'VA', 'WA'],
+  ...['AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'IA', 'ID'],
+  ...['IL', 'IN', 'KS', 'KY', 'LA', 'MA', 'MD', 'ME', 'MI', 'MN', 'MO', 'MS'],
+  ...['MT', 'NC', 'ND', 'NH', 'NJ', 'NM', 'NV', 'NY', 'OH', 'OK', 'TX', 'UT'],
+  ...['VA', 'WA'],
 ];
 const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
 

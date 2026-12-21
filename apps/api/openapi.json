@@ -1242,7 +1242,8 @@
             ],
             "properties": {
               "name": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               },
               "issueCodes": {
                 "type": [
@@ -1608,6 +1609,187 @@
           "unanimous"
         ]
       },
+      "ConversationLastMessage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isOwn": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "photo",
+              "shared"
+            ]
+          },
+          "sharedType": {
+            "$ref": "#/components/schemas/SharedType"
+          },
+          "preview": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "isOwn",
+          "kind",
+          "sharedType",
+          "preview",
+          "hidden",
+          "removed",
+          "createdAt"
+        ]
+      },
+      "ConversationLookup": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConversationView"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "startMode": {
+            "$ref": "#/components/schemas/StartMode"
+          }
+        },
+        "required": [
+          "conversation",
+          "startMode"
+        ]
+      },
+      "ConversationState": {
+        "type": "string",
+        "enum": [
+          "active",
+          "request_incoming",
+          "request_outgoing"
+        ]
+      },
+      "ConversationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "other": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ConversationState"
+          },
+          "muted": {
+            "type": "boolean"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "lastReadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "otherLastReadId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "canSend": {
+            "type": "boolean"
+          },
+          "requestMessagesLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 3
+          },
+          "linksClickable": {
+            "type": "boolean"
+          },
+          "unverifiedCandidate": {
+            "type": "boolean"
+          },
+          "lastMessage": {
+            "$ref": "#/components/schemas/ConversationLastMessage"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "other",
+          "state",
+          "muted",
+          "unread",
+          "lastReadId",
+          "otherLastReadId",
+          "canSend",
+          "requestMessagesLeft",
+          "linksClickable",
+          "unverifiedCandidate",
+          "lastMessage",
+          "createdAt"
+        ]
+      },
+      "ConversationViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConversationView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "CorrectionItem": {
         "type": "object",
         "properties": {
@@ -1917,7 +2099,8 @@
             "type": "string",
             "enum": [
               "avatar",
-              "post"
+              "post",
+              "message"
             ]
           },
           "contentType": {
@@ -2804,6 +2987,15 @@
                   "cannot_block_self",
                   "invalid_parent",
                   "cannot_report_self",
+                  "repost_not_allowed",
+                  "report_target_empty",
+                  "cannot_message_self",
+                  "messages_not_allowed",
+                  "awaiting_reply",
+                  "request_not_accepted",
+                  "not_a_request",
+                  "request_text_only",
+                  "shared_item_unavailable",
                   "snapshot_expired",
                   "outcome_not_allowed",
                   "target_gone",
@@ -5933,6 +6125,18 @@
           "legend"
         ]
       },
+      "MarkConversationReadBody": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "messageId"
+        ]
+      },
       "MarkNotificationsReadBody": {
         "type": "object",
         "properties": {
@@ -6676,6 +6880,148 @@
           null
         ]
       },
+      "MessageInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 8000
+          },
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          },
+          "shared": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/SharedType"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "MessagePhoto": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "thumb": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "full": {
+            "$ref": "#/components/schemas/Media"
+          }
+        },
+        "required": [
+          "thumb",
+          "full"
+        ]
+      },
+      "MessageStatus": {
+        "type": "string",
+        "enum": [
+          "processing",
+          "sent",
+          "blocked"
+        ]
+      },
+      "MessageView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isOwn": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MessageStatus"
+          },
+          "collapsed": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "photo": {
+            "$ref": "#/components/schemas/MessagePhoto"
+          },
+          "shared": {
+            "$ref": "#/components/schemas/SharedItem"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "conversationId",
+          "senderId",
+          "isOwn",
+          "status",
+          "collapsed",
+          "removed",
+          "body",
+          "photo",
+          "shared",
+          "createdAt"
+        ]
+      },
+      "MessageViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "MoneyChannel": {
         "type": "string",
         "enum": [
@@ -7294,6 +7640,12 @@
               }
             ]
           },
+          "platformTotals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
           "sources": {
             "$ref": "#/components/schemas/MoneySources"
           },
@@ -7387,6 +7739,7 @@
           "typeBreakdownRows",
           "registrantTotal",
           "individualsTotal",
+          "platformTotals",
           "sources",
           "groups",
           "ieNone",
@@ -8831,6 +9184,262 @@
               "subjectType",
               "subjectId"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_registration"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "candidacyId": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "candidacyId"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_vote"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "voteDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "rollCallCount": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "issueIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "vote": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "measureNumber": {
+                    "type": "string"
+                  },
+                  "measureTitle": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "type": "string"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "measureNumber",
+                  "measureTitle",
+                  "option",
+                  "itemUrl"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "voteDate",
+              "rollCallCount",
+              "issueIds",
+              "vote"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "read": {
+                "type": "boolean"
+              },
+              "pinned": {
+                "type": "boolean"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "actors": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "maxItems": 3
+              },
+              "actorCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_money"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/ActivityOfficeRef"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "scope": {
+                "type": "string",
+                "pattern": "^(federal|[A-Z]{2})$"
+              },
+              "cycle": {
+                "type": "integer",
+                "minimum": 1976,
+                "maximum": 2100
+              },
+              "totalReceiptsCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "asOf": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date"
+              },
+              "sourceUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "createdAt",
+              "read",
+              "pinned",
+              "count",
+              "actors",
+              "actorCount",
+              "type",
+              "office",
+              "person",
+              "scope",
+              "cycle",
+              "totalReceiptsCents",
+              "asOf",
+              "sourceUrl"
+            ]
           }
         ]
       },
@@ -9000,6 +9609,15 @@
             "required": [
               "cycle"
             ]
+          },
+          "positions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PersonPosition"
+            }
           }
         },
         "required": [
@@ -9018,7 +9636,8 @@
           "sourceUrl",
           "campaignLinks",
           "recordPointer",
-          "fundingPointer"
+          "fundingPointer",
+          "positions"
         ]
       },
       "OfficeDetail": {
@@ -9153,6 +9772,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -9224,6 +9846,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -9781,13 +10409,17 @@
                       "enum": [
                         0
                       ]
+                    },
+                    "relevanceBasis": {
+                      "$ref": "#/components/schemas/RelevanceBasis"
                     }
                   },
                   "required": [
                     "issueId",
                     "starred",
                     "a",
-                    "relevance"
+                    "relevance",
+                    "relevanceBasis"
                   ]
                 }
               },
@@ -9861,9 +10493,11 @@
                     "open_seat",
                     "margin_pct",
                     "incumbent_cash",
+                    "cash_advantage",
                     "ballot_cost",
                     "deadline_pressure",
-                    "lean"
+                    "lean",
+                    "turnout"
                   ]
                 },
                 "value": {
@@ -9908,6 +10542,79 @@
                 "note"
               ]
             }
+          },
+          "rankInputs": {
+            "type": "object",
+            "properties": {
+              "payFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "paySort": {
+                "$ref": "#/components/schemas/PaySort"
+              },
+              "relevanceBasis": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RelevanceBasis"
+                  },
+                  {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                ]
+              },
+              "confidenceFactor": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "turnout": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "rateBp": {
+                    "type": "integer"
+                  },
+                  "baseKind": {
+                    "type": "string",
+                    "enum": [
+                      "registered",
+                      "adults"
+                    ]
+                  },
+                  "measured": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "rateBp",
+                  "baseKind",
+                  "measured"
+                ]
+              },
+              "retentionOnly": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "payFactor",
+              "paySort",
+              "relevanceBasis",
+              "confidenceFactor",
+              "turnout",
+              "retentionOnly"
+            ]
           },
           "entrenched": {
             "type": [
@@ -10142,6 +10849,15 @@
                   "required": [
                     "cycle"
                   ]
+                },
+                "positions": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "$ref": "#/components/schemas/PersonPosition"
+                  }
                 }
               },
               "required": [
@@ -10158,7 +10874,8 @@
                 "cashAsOf",
                 "cashSourceUrl",
                 "recordPointer",
-                "fundingPointer"
+                "fundingPointer",
+                "positions"
               ]
             }
           },
@@ -10281,6 +10998,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -10293,6 +11011,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -10331,6 +11050,7 @@
           "headlineIssue",
           "impactInputs",
           "easeInputs",
+          "rankInputs",
           "entrenched",
           "decidedIn",
           "lean",
@@ -10636,9 +11356,12 @@
         "type": "string",
         "enum": [
           "opportunity",
+          "overall",
           "impact",
           "ease",
           "pay",
+          "pay_term",
+          "pay_hourly",
           "deadline"
         ],
         "default": "opportunity"
@@ -10775,6 +11498,9 @@
               "null"
             ]
           },
+          "paySort": {
+            "$ref": "#/components/schemas/PaySort"
+          },
           "hoursPerWeek": {
             "type": [
               "number",
@@ -10846,6 +11572,12 @@
             ]
           },
           "opportunity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "overall": {
             "type": [
               "integer",
               "null"
@@ -11078,6 +11810,7 @@
           "payMaxCents",
           "payMaxPeriod",
           "payMaxAnnualCents",
+          "paySort",
           "hoursPerWeek",
           "fitsDayJob",
           "fullTime",
@@ -11090,6 +11823,7 @@
           "impactMode",
           "impactIssueId",
           "opportunity",
+          "overall",
           "votesToWin",
           "votesLow",
           "votesHigh",
@@ -11646,6 +12380,32 @@
           null
         ]
       },
+      "PaySort": {
+        "type": "object",
+        "properties": {
+          "cents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "annual",
+              "up_to",
+              null
+            ]
+          }
+        },
+        "required": [
+          "cents",
+          "basis"
+        ]
+      },
       "PersonDetail": {
         "type": "object",
         "properties": {
@@ -11955,6 +12715,15 @@
               "cycle"
             ]
           },
+          "positions": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PersonPosition"
+            }
+          },
           "claimedBy": {
             "type": "null"
           },
@@ -12026,6 +12795,7 @@
           "campaignLinks",
           "record",
           "funding",
+          "positions",
           "claimedBy",
           "followerCount",
           "tools",
@@ -12214,7 +12984,8 @@
             "items": {
               "type": "string",
               "pattern": "^(federal|[A-Z]{2})$"
-            }
+            },
+            "minItems": 1
           },
           "coverage": {
             "$ref": "#/components/schemas/MoneyCoverage"
@@ -12356,6 +13127,141 @@
           "lobbying",
           "footer",
           "itemUrl"
+        ]
+      },
+      "PersonPosition": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "model",
+              "template"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PositionSummary"
+          },
+          "facts": {
+            "type": "object",
+            "properties": {
+              "listedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "vote",
+                      "sponsored"
+                    ]
+                  },
+                  "identifier": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "$ref": "#/components/schemas/MemberVoteOption"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "identifier",
+                  "title",
+                  "option",
+                  "date",
+                  "itemUrl"
+                ]
+              },
+              "ownWords": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "quote": {
+                    "type": "string"
+                  },
+                  "sourceUrl": {
+                    "type": "string"
+                  },
+                  "sourceDomain": {
+                    "type": "string"
+                  },
+                  "pageDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "quote",
+                  "sourceUrl",
+                  "sourceDomain",
+                  "pageDate"
+                ]
+              }
+            },
+            "required": [
+              "listedCount",
+              "latest",
+              "ownWords"
+            ]
+          },
+          "basis": {
+            "type": "object",
+            "properties": {
+              "votes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "bills": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "statements": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "votes",
+              "bills",
+              "statements"
+            ]
+          },
+          "recordHref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "method",
+          "summary",
+          "facts",
+          "basis",
+          "recordHref"
         ]
       },
       "PersonQuote": {
@@ -12645,6 +13551,110 @@
           "rosterOnly",
           "retiredAt",
           "viewer"
+        ]
+      },
+      "PositionSummary": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "itemUrl": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "itemUrl",
+                      "label"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "cites"
+              ]
+            }
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
+          },
+          "modelTier": {
+            "type": "string",
+            "enum": [
+              "haiku"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "quote",
+                "sourceUrl"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sentences",
+          "tier",
+          "modelTier",
+          "generatedAt",
+          "quotes"
         ]
       },
       "PostExploreItem": {
@@ -14151,6 +15161,14 @@
           "timezone"
         ]
       },
+      "RelevanceBasis": {
+        "type": "string",
+        "enum": [
+          "quoted",
+          "record_activity",
+          "default"
+        ]
+      },
       "RenderedLine": {
         "type": "object",
         "properties": {
@@ -14230,6 +15248,16 @@
               "money.basis_own_statement",
               "money.basis_connected_org",
               "money.limits_topic",
+              "money.bundled",
+              "money.bundled_people",
+              "money.bundled_people_small",
+              "money.state_summary",
+              "money.state_row",
+              "money.state_ie_support",
+              "money.state_ie_oppose",
+              "money.link_form3l",
+              "money.link_state_report",
+              "money.platform_total",
               "record.direction_line",
               "record.all_for",
               "record.all_against",
@@ -14270,7 +15298,11 @@
               "record.under_review",
               "record.has_said",
               "record.office_pointer",
-              "record.office_pointer_no_issues"
+              "record.office_pointer_no_issues",
+              "record.documents_only",
+              "record.no_recorded_votes",
+              "record.approved_unanimous",
+              "record.prior_office"
             ]
           },
           "values": {
@@ -15572,6 +16604,42 @@
           "items"
         ]
       },
+      "SendMessageBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 8000
+          },
+          "uploadKey": {
+            "type": "string",
+            "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          },
+          "shared": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/SharedType"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "SessionInfo": {
         "type": "object",
         "properties": {
@@ -15714,12 +16782,137 @@
           "new_filing",
           "public_declaration",
           "claim_prompt",
+          "new_registration",
+          "new_vote",
+          "new_money",
           "deadline_reminder",
           "deadline_changed",
           "claim_decision",
           "report_outcome",
           "account_notice",
           "message"
+        ]
+      },
+      "SharedItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "post": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/PostView"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "office"
+                ]
+              },
+              "office": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/OfficeSummary"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "office"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "person"
+                ]
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            },
+            "required": [
+              "type",
+              "person"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "user"
+                ]
+              },
+              "user": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UserSummary"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "user"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "SharedType": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "post",
+          "office",
+          "person",
+          "user",
+          null
         ]
       },
       "SignInWithAppleBody": {
@@ -15953,6 +17146,37 @@
           "step"
         ]
       },
+      "StartConversationBody": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "$ref": "#/components/schemas/MessageInput"
+          }
+        },
+        "required": [
+          "userId",
+          "message"
+        ]
+      },
+      "StartConversationResponse": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/ConversationView"
+          },
+          "message": {
+            "$ref": "#/components/schemas/MessageView"
+          }
+        },
+        "required": [
+          "conversation",
+          "message"
+        ]
+      },
       "StartEmailSignInBody": {
         "type": "object",
         "properties": {
@@ -15969,6 +17193,18 @@
         },
         "required": [
           "email"
+        ]
+      },
+      "StartMode": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "active",
+          "request",
+          "not_allowed",
+          null
         ]
       },
       "StateLobbyingLine": {
@@ -16555,6 +17791,36 @@
           "likeCount"
         ]
       },
+      "UnreadMessageCounts": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "requests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "messages",
+          "requests"
+        ]
+      },
+      "UpdateConversationBody": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "muted"
+        ]
+      },
       "UpdateDeclarationBody": {
         "type": "object",
         "properties": {
@@ -16658,7 +17924,7 @@
                 "type"
               ]
             },
-            "maxItems": 16
+            "maxItems": 19
           },
           "messagePreviews": {
             "type": "boolean"
@@ -17692,7 +18958,7 @@
             "type": "string"
           },
           "positionSummary": {
-            "type": "null"
+            "$ref": "#/components/schemas/PositionSummary"
           }
         },
         "required": [
@@ -19439,6 +20705,1393 @@
           },
           "404": {
             "description": "Funding is off, there is no such committee, or the committee has no page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations": {
+      "get": {
+        "operationId": "listConversations",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inbox",
+                "requests"
+              ],
+              "default": "inbox"
+            },
+            "required": false,
+            "name": "box",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of conversations, newest last message first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "startConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.send"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "dms_paused",
+          "messages_not_allowed",
+          "not_found",
+          "id_conflict",
+          "request_not_accepted",
+          "cannot_message_self",
+          "awaiting_reply",
+          "request_text_only",
+          "links_not_allowed",
+          "upload_invalid",
+          "shared_item_unavailable",
+          "id_out_of_window",
+          "upgrade_required",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartConversationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The message went into the pair's existing conversation, or the viewer already sent a message with this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartConversationResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new conversation was started with the message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartConversationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, direct messages are paused, or the user's setting refuses the message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user the viewer may message has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The id belongs to another message, or the request must be accepted first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The id is outside its time window, the viewer is the recipient, no more messages may be sent before a reply, or the content, upload or shared item cannot be sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily new-conversation limit is reached, or too many messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/with/{userId}": {
+      "get": {
+        "operationId": "lookupConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "not_found",
+          "cannot_message_self",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation with that user when the viewer may see it, else the start mode.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationLookup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user the viewer may message has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Users cannot message themselves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}": {
+      "get": {
+        "operationId": "getConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation as the viewer sees it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateConversationBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The conversation as the viewer now sees it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The conversation is cleared for the viewer."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}/accept": {
+      "post": {
+        "operationId": "acceptConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation as the viewer now sees it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the viewer started the request, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}/decline": {
+      "post": {
+        "operationId": "declineConversation",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "not_found",
+          "not_a_request",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The request is declined."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the viewer started the request, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The conversation is not a request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}/messages": {
+      "get": {
+        "operationId": "listMessages",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 30
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the messages the viewer may see, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendMessage",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.send"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "dms_paused",
+          "messages_not_allowed",
+          "not_found",
+          "id_conflict",
+          "request_not_accepted",
+          "awaiting_reply",
+          "request_text_only",
+          "links_not_allowed",
+          "upload_invalid",
+          "shared_item_unavailable",
+          "id_out_of_window",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendMessageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The viewer already sent a message with this id; the message as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The message is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, direct messages are paused, or the other member's setting refuses the message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The id belongs to another message, or the request must be accepted first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The id is outside its time window, no more messages may be sent before a reply, or the content, upload or shared item cannot be sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many messages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/conversations/{id}/read": {
+      "post": {
+        "operationId": "markConversationRead",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkConversationReadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The read marker is at that message or newer."
+          },
+          "400": {
+            "description": "The request is not valid, or the message is not one the viewer may see here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No conversation the viewer may see has that id.",
             "content": {
               "application/json": {
                 "schema": {
@@ -22945,6 +25598,204 @@
           },
           "404": {
             "description": "There is no such measure, or its body's records are not shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/messages/unread-count": {
+      "get": {
+        "operationId": "getUnreadMessageCounts",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.unread"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unread active conversations and unread incoming requests, each at most 100.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadMessageCounts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/messages/{id}": {
+      "delete": {
+        "operationId": "removeMessage",
+        "tags": [
+          "messages"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "messages.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The message is removed, or was already."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the message is another member's, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No message the viewer may see has that id.",
             "content": {
               "application/json": {
                 "schema": {

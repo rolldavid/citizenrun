@@ -14,6 +14,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { ndHolidays } from '@citizenrun/rules/states/nd/holidays';
 import { ndStatewidePart } from '@citizenrun/rules/states/nd/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { cachedPayInForce } from '../../pay/appropriations.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -346,6 +347,66 @@ describe('ND statewide family', () => {
       ['independent', null, '2026-08-31', '16:00', '2026-04-03'],
       ['write_in', null, '2026-10-13', '16:00', null],
     ]);
+  });
+
+  it('counts only the verified monthly stipend, once per member even for two-seat districts', async () => {
+    const districts = (await readFile(LEGISLATIVE_DISTRICTS, 'utf8'))
+      .trim()
+      .split('\n')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const input = await knownInput({
+      state: 'ND',
+      stateFips: '38',
+      stateName: 'North Dakota',
+      districts,
+      rules,
+    });
+    const source = 'https://ndlegis.gov/cencode/t54c03.pdf';
+    const proof = {
+      grounded: true,
+      checked_at: NOW.toISOString(),
+      text_sha256: '0'.repeat(64),
+      reason: 'grounded',
+    } as const;
+    for (const [today, verified, expected] of [
+      ['2026-06-30', true, false],
+      ['2026-07-01', true, true],
+      ['2026-12-20', false, false],
+      ['2027-06-30', true, true],
+      ['2027-07-01', true, false],
+    ] as const) {
+      const grounded = verified ? { 'legislature.0.pay': proof, 'legislature.1.pay': proof } : {};
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const chambers = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(chambers).toHaveLength(51);
+      for (const office of chambers) {
+        expect(
+          [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_annual_cents],
+          today,
+        ).toEqual(expected ? ['stipend', 62_800, 'month', 753_600] : [null, null, null, null]);
+        expect(office.field_meta['pay_amount_cents']?.source_url).toBe(
+          expected ? source : undefined,
+        );
+        expect(office.field_meta['pay_annual_cents']?.rule_citation).toBe(
+          expected
+            ? 'N.D.C.C. § 54-03-20(7)(a), fixed monthly compensation from July 1, 2026, excluding attendance and leadership payments'
+            : undefined,
+        );
+      }
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+      expect(cachedPayInForce({ source_url: source, quote: null }, today, 753_600)).toBe(
+        today >= '2026-07-01' && today <= '2027-06-30',
+      );
+    }
   });
 
   it('House seats follow the apportionment', async () => {

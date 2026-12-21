@@ -29,6 +29,7 @@ import {
   jurisdiction,
   office,
   person,
+  power,
   proof,
   stageMeta,
   stateInputs,
@@ -1201,5 +1202,57 @@ describe('finance report deadlines and campaign links', () => {
     expect(out.states[0]?.rows.finance_report_deadlines).toEqual([]);
     expect(out.states[0]?.rows.campaign_links).toEqual([]);
     expect(combineRows(out.states).campaign_links).toEqual([]);
+  });
+});
+
+describe('the body-level record count', () => {
+  const house = office('zz-house-1', { office_type_id: 'state-house' });
+  const house2 = office('zz-house-2', { office_type_id: 'state-house' });
+  const clerk = office('zz-county-clerk');
+  const state = stateInputs({
+    known: {
+      offices: [house, house2, clerk],
+      office_powers: [
+        power('zz-house-1', 'rent-tenant-rules'),
+        power('zz-house-2', 'rent-tenant-rules'),
+      ],
+    },
+  });
+  const records: NonNullable<BundleInputs['records']> = {
+    today: '2026-12-16',
+    bodies: [
+      {
+        source_key: 'zz-house',
+        state: 'ZZ',
+        office_type_ids: ['state-house'],
+        jurisdiction_key: null,
+        sort: 1,
+      },
+    ],
+    rollCalls: [
+      { bodyKey: 'zz-house', date: '2026-03-01', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2026-03-02', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2023-03-02', measureKey: 'm-rent' },
+    ],
+    labels: [{ measureKey: 'm-rent', issueId: 'rent-housing', withdrawn: false }],
+  };
+  const powers = [{ id: 'rent-tenant-rules', issues: ['rent-housing'] }];
+
+  it('sets record_activity on every seat of a body with records, and on no other office', () => {
+    const out = assemble({ ...inputs(state), records, powers });
+    const offices = out.states[0]?.rows.offices ?? [];
+    expect(offices.map((row) => [row.slug, row.record_activity])).toEqual([
+      ['zz-house-1', 2],
+      ['zz-house-2', 2],
+      ['zz-county-clerk', undefined],
+    ]);
+    expect(Object.hasOwn(offices[2] ?? {}, 'record_activity')).toBe(false);
+  });
+
+  it('without a records output no office carries a count', () => {
+    for (const without of [{ ...inputs(state) }, { ...inputs(state), records: null, powers }]) {
+      const offices = assemble(without).states[0]?.rows.offices ?? [];
+      expect(offices.some((row) => Object.hasOwn(row, 'record_activity'))).toBe(false);
+    }
   });
 });

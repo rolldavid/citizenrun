@@ -66,6 +66,15 @@ export function parseAppEnv(
   };
 }
 
+const WS_ORIGIN_PATTERN = /^wss?:\/\/[^/?#\s]+$/;
+
+/** Trimmed, one trailing `/` dropped; empty, unset or anything but a scheme, host and optional port reads as null. */
+export function readWsOrigin(value: string | undefined): string | null {
+  const trimmed = value?.trim() ?? '';
+  const text = trimmed.endsWith('/') ? trimmed.slice(0, -1) : trimmed;
+  return WS_ORIGIN_PATTERN.test(text) ? text : null;
+}
+
 let cached: AppEnv | null = null;
 
 /** The values Metro inlined into this bundle, parsed once on the first call. */
@@ -84,6 +93,9 @@ export function getAppEnv(): AppEnv {
   };
   return cached;
 }
+
+/** EXPO_PUBLIC_WS_ORIGIN: the web app's socket origin, set in development only; null while unset or malformed. */
+export const wsOrigin: string | null = readWsOrigin(process.env.EXPO_PUBLIC_WS_ORIGIN);
 
 /** The build's own variant and the variant whose API it calls (extra.variant, extra.apiVariant; D-455). */
 export type BuildVariants = { variant: string; apiVariant: string | null };

@@ -290,10 +290,16 @@ async function runEntry(run: RunState, entry: CollectPlanEntry): Promise<Collect
   }
 }
 
-function logOutcome(log: Logger, outcome: EntryOutcome, host: string | null): void {
+function logOutcome(
+  log: Logger,
+  outcome: EntryOutcome,
+  host: string | null,
+  durationMs: number,
+): void {
   const { outcome: result } = outcome;
   log.info('collect.source', {
     source: outcome.sourceId,
+    durationMs,
     state: outcome.state,
     action: outcome.action,
     host: result.result === 'challenge' ? result.host : host,
@@ -375,10 +381,10 @@ export async function runCollect(
     collect_error: 0,
   };
   const outcomes: EntryOutcome[] = [];
-  const record = (entry: EntryOutcome, host: string | null): void => {
+  const record = (entry: EntryOutcome, host: string | null, durationMs = 0): void => {
     counts[countKeyOf(entry.outcome)] += 1;
     outcomes.push(entry);
-    logOutcome(ctx.log, entry, host);
+    logOutcome(ctx.log, entry, host, durationMs);
   };
   ctx.log.info('collect.start', { sources: plan.entries.length, dropped: plan.dropped.length });
   try {
@@ -394,7 +400,15 @@ export async function runCollect(
         null,
       );
     }
-    for (const entry of plan.entries) {
+    for (const [index, entry] of plan.entries.entries()) {
+      // A timed-out shard has no final outcome. Identify the pending source without logging its URL.
+      ctx.log.info('collect.source_start', {
+        source: entry.sourceId,
+        state: entry.state,
+        action: entry.action.kind,
+        remaining: plan.entries.length - index - 1,
+      });
+      const started = performance.now();
       let outcome: CollectOutcome;
       let threw = false;
       try {
@@ -411,6 +425,7 @@ export async function runCollect(
       record(
         { sourceId: entry.sourceId, state: entry.state, action: entry.action.kind, outcome, threw },
         entry.hosts[0] ?? null,
+        Math.round(performance.now() - started),
       );
     }
   } finally {

@@ -64,6 +64,21 @@ describe('blocked hosts are marked, not evaded', () => {
     });
   });
 
+  it('does not persist a signed blob link in the local recovery queue', async () => {
+    const bucket = createMemoryBucket();
+    const host = 'fixture.blob.core.windows.net';
+    const entry = {
+      url: 'https://' + host + '/fixture.pdf',
+      class: 'adapter' as const,
+      state: 'IL',
+      purpose: 'cache',
+      queued_at: iso(T0),
+    };
+    await queueForLocalFetch(bucket, host, { ...entry, url: entry.url + '?sv=dummy&sig=dummy' });
+    expect(bucket.keys()).toEqual([]);
+    await queueForLocalFetch(bucket, host, entry);
+    expect(await readQueue(bucket, host)).toEqual([entry]);
+  });
   it('the queue does not duplicate a URL', async () => {
     const bucket = createMemoryBucket();
     const entry = {
@@ -609,9 +624,12 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
     ['https://www.civicclerk.com/', 'civicclerk-portal'],
     ['https://fixture.portal.civicclerk.com/event/1/files', 'civicclerk-portal'],
     ['https://fixture.civicclerk.com/Web/Home.aspx', 'civicclerk-portal'],
+    ['https://fixture.municodemeetings.com/', 'municode-meetings'],
+    ['https://meetings.municode.com/agenda', 'municode-meetings'],
+    ['https://fixture.meetings.municode.com/file.pdf', 'municode-meetings'],
   ];
 
-  it('a BoardDocs, CivicWeb or CivicClerk portal URL is refused before any request', async () => {
+  it('refuses a forbidden meeting platform URL before any request', async () => {
     const register = sourceHostRules(await loadSources());
     for (const [url, platform] of PLATFORM_URLS) {
       expect(forbiddenPlatformOfHost(new URL(url).hostname), url).toBe(platform);
@@ -703,6 +721,10 @@ describe('the meeting platforms we do not read (12b 1.8)', () => {
       'notboarddocs.com',
       'civicweb.net.example.test',
       'civicclerk.example.gov',
+      'notmunicodemeetings.com',
+      'meetings.municode.com.example.gov',
+      'library.municode.com',
+      'mccmeetingspublic.blob.core.usgovcloudapi.net',
     ]) {
       expect(forbiddenPlatformOfHost(host), host).toBeNull();
     }

@@ -1,0 +1,39 @@
+form_id: 'ia-nomination-petition-community-college'
+sha256: 'd52e8fc112392c676cefaf3a12656828a21e176c0459815c3e8c8cc8bec25217'
+flatten: true
+rows_per_sheet: 20
+never_fill:
+  [
+    'Candidates County of Residence',
+    'Candidates City of Residence',
+    'Type and Date of Election',
+    'undefined',
+    'School on',
+    'undefined_2',
+    'undefined_3',
+    'Special on',
+    'undefined_4',
+    'undefined_5',
+    'Is the candidate running to fill a vacancy due to the death resignation removal or temporary appointment of an office holder',
+    'Community College District',
+    'Director District',
+  ]
+fields:
+  [
+    {
+      'pdf_name': 'Name of Candidate',
+      'type': 'text',
+      'source': 'name',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Candidate name.',
+    },
+    {
+      'pdf_name': 'Office Sought',
+      'type': 'text',
+      'source': 'office',
+      'option_value': null,
+      'max_length': null,
+      'note': 'Page 1. Office sought.',
+    },
+  ]

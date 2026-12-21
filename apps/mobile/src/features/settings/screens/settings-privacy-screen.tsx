@@ -11,6 +11,7 @@ import type { SettingsPrivacyViewModel } from '@/features/settings/view-models/s
 import { useSettingsPrivacyViewModel } from '@/features/settings/view-models/use-settings-privacy-view-model';
 import { head } from '@/platform/head';
 import { RadioGroup } from '@/ui/components/radio-group';
+import { Switch } from '@/ui/components/switch';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
@@ -76,6 +77,15 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
           <Text role="caption" tone="secondary">
             {t('settings:privacy.intro')}
           </Text>
+          <Switch
+            label={t('settings:privacy.personalize')}
+            helper={t('settings:privacy.personalizeHelper')}
+            value={data.me.personalize}
+            onChange={data.onSetPersonalize}
+            busy={data.saving === 'personalize'}
+            disabled={stale}
+            testID="settings.privacy-personalize"
+          />
           <TagPolicy data={data} stale={stale} />
         </>
       )}

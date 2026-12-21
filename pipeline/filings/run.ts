@@ -760,27 +760,61 @@ async function runSource(
             : await readSourceSnapshot(ctx.bucket, state, source),
         )
       : null;
-  const fetched = await fetchSource(ctx, adapter, parse, previous, opts);
-  if (fetched.kind === 'not_modified') {
-    await recordAttempt('not_modified');
-    const outcome = outcomeOf('not_modified');
-    log(outcome);
-    return { outcome, files: [], checks: [] };
+  const response = await fetchSource(ctx, adapter, parse, previous, opts);
+  if (response.kind === 'none') {
+    return fail(response.reason, response.detail, { rows: 0, errors: 0 });
   }
-  if (fetched.kind === 'none') {
-    return fail(fetched.reason, fetched.detail, { rows: 0, errors: 0 });
-  }
-  if (
-    !opts.fromArchive &&
-    !ctx.bucket.dryRun &&
-    previous !== null &&
-    (await keptAsUnchanged(ctx, fetched.snapshot, previous))
-  ) {
+  const notModified = async (): Promise<SourceRun> => {
     await recordAttempt('not_modified');
     const outcome = outcomeOf('not_modified');
     log(outcome, { body: 'unchanged' });
     return { outcome, files: [], checks: [] };
-  }
+  };
+  let fetched: Extract<Fetched, { kind: 'body' }>;
+  let original: BFiling[] | null = null;
+  if (
+    response.kind === 'not_modified' ||
+    (!opts.fromArchive &&
+      !ctx.bucket.dryRun &&
+      previous !== null &&
+      (await keptAsUnchanged(ctx, response.snapshot, previous)))
+  ) {
+    if (
+      !adapter.recheckPlacement ||
+      national ||
+      opts.dryRun ||
+      opts.fromArchive ||
+      !previous ||
+      adapter.class !== 'single_file'
+    )
+      return notModified();
+    // A 304 confirms the list, not the mapping. Keep the original receipt and timestamp.
+    // Never adopt a different archive, a mismatched digest or a failed source as current.
+    const stored = await readSourceRows(ctx.bucket, state, source);
+    const body = await ctx.bucket.getBytes(previous.rawKey);
+    if (
+      !stored ||
+      stored.snapshot.raw_key !== previous.rawKey ||
+      stored.snapshot.raw_sha256 !== previous.sha256 ||
+      !body ||
+      sha256(body) !== previous.sha256
+    ) {
+      return fail('fetch_failed', 'unverified placement input', { rows: 0, errors: 0 });
+    }
+    original = stored.rows;
+    fetched = {
+      kind: 'body',
+      body,
+      snapshot: {
+        bodyKey: previous.rawKey,
+        sha256: previous.sha256,
+        fetchedAt: previous.fetchedAt,
+        url: previous.url,
+        etag: previous.etag,
+        lastModified: previous.lastModified,
+      },
+    };
+  } else fetched = response;
 
   let result: ParseResult;
   try {
@@ -825,6 +859,18 @@ async function runSource(
     });
   }
 
+  if (original) {
+    // Only derived placement may change. Any source field or key drift needs a fresh parse.
+    const evidence = (items: readonly BFiling[]) =>
+      rowsSha256(
+        items.map((r) => ({ ...r, office_hint: null, election_kind: 'general' as const })),
+      );
+    if (errors > 0 || evidence(original) !== evidence(built.rows)) {
+      return fail('format', 'placement replay changed source rows', { rows, errors });
+    }
+    if (rowsSha256(original) === rowsSha256(built.rows)) return notModified();
+    ctx.log.info('filings.placement_updated', { state, source, rows });
+  }
   const digest = rowsSha256(built.rows);
   const changed = published[source]?.rows_sha256 !== digest;
   let files: FileEntry[] = [];

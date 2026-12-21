@@ -1,0 +1,11 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/",
+  "fetchedAt": "2026-12-15T18:24:19.642Z",
+  "sha256": "c8b4e174866313088ffe42dbed982c1332dc3f15fb2c1d43928b6f94dbba0707",
+  "contentType": "text/csv",
+  "originalSha256": "5a0519651b01183877e2984b270e54fdedb16544e912892cf2a40596a3eed37e",
+  "transformations": [
+    "Projected pipeline/stages/pilots/__fixtures__/vt/statewide/legislative-districts.ndjson from stage-out/s01-base/VT/districts.ndjson.gz.",
+    "Split source_key into layer and GEOID and kept name as NAMELSAD. Retained all 109 SLDL and 16 SLDU rows in source order."
+  ]
+}

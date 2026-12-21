@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fixtureFilingRow } from '../../../testing/filings.ts';
 import type { ParseContext } from '../../types.ts';
 import { vaParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
-import { VA_CONTEST_RULES, resolveOffice } from './contest-map.ts';
+import { VA_CONTEST_RULES, isLocalSpecial, resolveOffice } from './contest-map.ts';
 
 /** A row whose office, district and locality texts are given, on the fixture's election date. */
 function row(office: string, district: string | null, locality: string | null): AllowedFilingRow {
@@ -171,6 +171,51 @@ describe('the Virginia contest map', () => {
     expect(
       resolveOffice(row('Member School Board', null, 'ALLEGHANY COUNTY'), vaParseContext),
     ).toBe('va-alleghany-highlands-public-schools');
+  });
+
+  it('requires an explicit local special marker in the office title', () => {
+    expect(isLocalSpecial('Member Town Council - Special - Jarratt')).toBe(true);
+    expect(isLocalSpecial('Member Town Council, Jarratt -Special')).toBe(true);
+    expect(isLocalSpecial('Member Board of Supervisors - Special')).toBe(true);
+    expect(isLocalSpecial('Member School Board - Special')).toBe(true);
+    expect(isLocalSpecial('Member Town Council - Special Place')).toBe(false);
+    expect(isLocalSpecial('Special District Director')).toBe(false);
+  });
+
+  it('leaves conflicting or duplicate town labels unplaced', () => {
+    const filing = row('Member Town Council - Jarratt', 'Town of Port Royal', 'GREENSVILLE COUNTY');
+    expect(resolveOffice(filing, vaParseContext)).toBeNull();
+    expect(
+      resolveOffice(
+        { ...filing, district_text: 'Town of Jarratt' },
+        {
+          ...vaParseContext,
+          jurisdictions: [
+            ...vaParseContext.jurisdictions,
+            { key: 'fixture-town', kind: 'city', name: 'Jarratt town', parentKey: null },
+          ],
+        },
+      ),
+    ).toBeNull();
+  });
+
+  it('a missing District 1 cannot match District 11 by suffix', () => {
+    const district = vaParseContext.offices.find(
+      (o) => o.slug === 'va-richmond-city-council-member-district-3',
+    );
+    if (district === undefined) {
+      throw new Error('missing council seat');
+    }
+    const offices = [
+      district,
+      { ...district, slug: 'fixture-seat', title: 'Council Member, District 11' },
+    ];
+    expect(
+      resolveOffice(row('Member City Council', 'District 1', 'RICHMOND CITY'), {
+        ...vaParseContext,
+        offices,
+      }),
+    ).toBeNull();
   });
 
   it('two offices match gives null', () => {

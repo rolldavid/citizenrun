@@ -113,3 +113,26 @@
   ballot_line: null
   source_url: https://www.mec.mo.gov/WebDocs/PDF/Fillable/CampaignFinance/CO1.pdf
   field_map: null
+
+# RSMo 115.306.2(2). This goes to Revenue separately from filing a
+# declaration. It is a sensitive public blank, never an autofill template.
+# Limit to local public offices. No political committee or federal scope.
+- id: mo-dor-5120-candidate-affidavit
+  kind: other
+  title: Candidate’s Affidavit of Tax Payments and Bonding Requirements (Form 5120)
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - community-college-board
+    - water-district-board
+    - hospital-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dor.mo.gov/forms/5120.pdf
+  reviewed_sha256: 8199a0f44237fdc01918e36379c63d7c9d0609d8f79e7c316ce489eccb9ae5dc
+  field_map: null

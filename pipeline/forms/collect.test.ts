@@ -136,6 +136,7 @@ describe('rows per entry', () => {
     expect(entryRows('ZZ', { ...base, office_types: null })).toEqual([
       {
         officeTypeId: null,
+        ballotLine: 'independent',
         sourceUrl: base.source_url,
         sourceKey: `ZZ|${base.source_url}`,
       },
@@ -146,6 +147,7 @@ describe('rows per entry', () => {
     expect(entryRows('ZZ', { ...base, office_types: ['school-board'] })).toEqual([
       {
         officeTypeId: 'school-board',
+        ballotLine: 'independent',
         sourceUrl: base.source_url,
         sourceKey: `ZZ|${base.source_url}`,
       },
@@ -304,6 +306,33 @@ describe('forms seed with an archive capture', () => {
   });
 });
 
+describe('Oklahoma statewide declarations', () => {
+  it('assigns the archived packets only to the offices each covers', async () => {
+    const { entries } = await loadFormsLibrary('OK');
+    const packets = entries.filter((entry) => entry.kind === 'declaration');
+    const packetsFor = (type: string) =>
+      packets
+        .filter((entry) => entryRows('OK', entry).some((row) => row.officeTypeId === type))
+        .map((entry) => new URL(entry.source_url).pathname.split('/').at(-1));
+    for (const type of [
+      'governor',
+      'attorney-general',
+      'state-treasurer',
+      'state-education-board',
+    ]) {
+      expect(packetsFor(type)).toEqual(['2026-governor-state-officers-filing-packet.pdf']);
+    }
+    expect(packetsFor('insurance-commissioner')).toEqual([
+      '2026-insurance-commissioner-filing-packet.pdf',
+    ]);
+    expect(packetsFor('utility-commission')).toEqual([
+      '2026-corporation-commissioner-filing-packet.pdf',
+    ]);
+    expect(packetsFor('labor-commissioner')).toEqual(['2026-labor-commissioner-filing-packet.pdf']);
+    expect(packetsFor('statewide-executive-other')).toEqual([]);
+  });
+});
+
 describe('a refused host', () => {
   const FORM_URL = 'https://elections.fixture.example/forms/notice.pdf';
   const NOW = '2026-12-06T20:00:00.000Z';
@@ -358,6 +387,27 @@ describe('a refused host', () => {
     expect(refusalOf('terms.fixture.example')).toBe('terms');
     expect(refusalOf('allowed.fixture.example')).toBeNull();
     expect(refusalOf('elections.fixture.example')).toBeNull();
+  });
+
+  it('keeps all Michigan.gov candidate forms out of automated collection', async () => {
+    const refusalOf = await loadFormsRefusals();
+    const { entries } = await loadFormsLibrary('MI');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(new Set(entries.map((e) => refusalOf(new URL(e.source_url).hostname)))).toEqual(
+      new Set(['link_only']),
+    );
+    expect(refusalOf('www.example-city.test')).toBeNull();
+  });
+
+  it('keeps the separate Indiana forms catalog under the portal decision', async () => {
+    const refusalOf = await loadFormsRefusals();
+    const { entries } = await loadFormsLibrary('IN');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(refusalOf('www.in.gov')).toBe('link_only');
+    expect(refusalOf('forms.in.gov')).toBe('link_only');
+    for (const entry of entries) {
+      expect(refusalOf(new URL(entry.source_url).hostname)).toBe('link_only');
+    }
   });
 
   it('every Nebraska form host is refused by the repository registers', async () => {

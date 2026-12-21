@@ -1,8 +1,8 @@
 // `pnpm pipeline office-coverage`: the office-coverage report of one pinned edition. Reads only
 // immutable bundle versions, the edition's coverage report and, with a baseline, an earlier report
 // of this command; writes only under reports/office-coverage/. Loads nothing, seeds nothing, moves
-// no pointer and sends nothing to anyone. One state at a time: each state streams the edition's files and
-// keeps only its own rows. A missing or moved input makes the part it feeds incomplete.
+// no pointer and sends nothing to anyone. Stream each file once. Measure one state at a time.
+// A missing or moved input makes the part it feeds incomplete.
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -54,7 +54,9 @@ import { compareReports } from './compare.ts';
 import { reportIdOf, reportKeys } from './keys.ts';
 import { measureScope } from './measure.ts';
 import type { ScopeRows } from './measure.ts';
-import { InputIncomplete, collectRows, manifestDigestNow, readManifest } from './reader.ts';
+import { StateIndex, partitionRows } from './partition.ts';
+import type { StateRows } from './partition.ts';
+import { InputIncomplete, manifestDigestNow, readManifest } from './reader.ts';
 import type { ManifestFile, ReadManifest } from './reader.ts';
 import {
   ComparisonSchema,
@@ -359,172 +361,227 @@ function filesOf(
   throw new InputIncomplete('file_unlisted', `${kind}:${name}`);
 }
 
-/** One state's rows, read from every pinned kind; a scope of jurisdictions narrows the offices. */
-async function readScope(
+/** Partition each verified table once. Only one state's uncompressed rows are measured at a time. */
+async function prepareScopes(
   bucket: DataBucket,
   pinned: Pinned,
-  state: string,
   scope: Scope,
-): Promise<ScopeRows> {
+  failures: Map<string, InputIncomplete>,
+): Promise<(state: string) => ScopeRows> {
   const full = pinned.full;
-  if (full === null) {
-    throw new InputIncomplete('manifest_missing', 'full:manifest');
-  }
-  if (!full.manifest.states.includes(state)) {
-    throw new InputIncomplete('file_unlisted', `full:state:${state}`);
+  if (full === null) throw new InputIncomplete('manifest_missing', 'full:manifest');
+  const states = new StateIndex();
+  for (const state of scope.states) {
+    if (!full.manifest.states.includes(state)) {
+      failures.set(state, new InputIncomplete('file_unlisted', 'full:state:' + state));
+    } else {
+      states.add(state, [state]);
+    }
   }
   const files = fullFiles(full.manifest);
-  const inputs: Record<string, number> = {};
   const read = async <L, T>(
     name: BundleFileName,
     filter: z.ZodType<L>,
-    keep: (row: L) => boolean,
+    route: (row: L) => readonly string[],
     schema: z.ZodType<T>,
-  ): Promise<T[] | null> => {
+    visit?: (row: T, states: readonly string[]) => void,
+    retain = true,
+  ): Promise<StateRows<T> | null> => {
     const listed = filesOf(full.manifest, files, name, 'full');
     if (listed === null) return null;
-    const result = await collectRows(
+    return partitionRows(
       bucket,
       full.key,
       listed,
-      name,
-      `full:${name}`,
+      'full:' + name,
+      failures,
       filter,
-      keep,
+      route,
       schema,
+      visit,
+      retain,
     );
-    inputs[`full:${name}`] = result.rows.length;
-    return result.rows;
   };
-  const required = <T>(rows: T[] | null, name: string): T[] => {
-    if (rows === null) throw new InputIncomplete('file_unlisted', `full:${name}`);
+  const required = <T>(rows: StateRows<T> | null, name: string): StateRows<T> => {
+    if (rows === null) throw new InputIncomplete('file_unlisted', 'full:' + name);
     return rows;
   };
-
+  const places = new StateIndex();
+  const slugs = new StateIndex();
+  const electionKeys = new StateIndex();
+  const personKeys = new StateIndex();
+  const filingKeys = new StateIndex();
   const wanted = scope.jurisdictions === null ? null : new Set(scope.jurisdictions);
   const jurisdictions = required(
     await read(
       'jurisdictions',
       z.looseObject({ source_key: z.string(), state: z.string() }),
-      (row) => row.state === state && (wanted === null || wanted.has(row.source_key)),
+      (row) => (wanted !== null && !wanted.has(row.source_key) ? [] : states.lookup(row.state)),
       BJurisdictionSchema,
+      (row, owners) => {
+        places.add(row.source_key, owners);
+      },
     ),
     'jurisdictions',
   );
-  const places = new Set(jurisdictions.map((row) => row.source_key));
   const offices = required(
-    await read('offices', ByJurisdiction, (row) => places.has(row.jurisdiction_key), BOfficeSchema),
+    await read(
+      'offices',
+      ByJurisdiction,
+      (row) => places.lookup(row.jurisdiction_key),
+      BOfficeSchema,
+      (row, owners) => {
+        slugs.add(row.slug, owners);
+      },
+    ),
     'offices',
   );
-  const slugs = new Set(offices.map((row) => row.slug));
+  places.clear();
   const elections = required(
-    await read('elections', ByOffice, (row) => slugs.has(row.office_key), BElectionSchema),
+    await read(
+      'elections',
+      ByOffice,
+      (row) => slugs.lookup(row.office_key),
+      BElectionSchema,
+      (row, owners) => {
+        electionKeys.add(row.source_key, owners);
+      },
+    ),
     'elections',
   );
-  const electionKeys = new Set(elections.map((row) => row.source_key));
   const tracks = required(
     await read(
       'filing_tracks',
       ByElection,
-      (row) => electionKeys.has(row.election_key),
+      (row) => electionKeys.lookup(row.election_key),
       BFilingTrackSchema,
     ),
     'filing_tracks',
   );
+  electionKeys.clear();
   const holders = required(
-    await read('officeholders', ByOffice, (row) => slugs.has(row.office_key), BOfficeholderSchema),
+    await read(
+      'officeholders',
+      ByOffice,
+      (row) => slugs.lookup(row.office_key),
+      BOfficeholderSchema,
+      (row, owners) => {
+        personKeys.add(row.person_key, owners);
+      },
+    ),
     'officeholders',
   );
-  const personKeys = new Set(holders.map((row) => row.person_key));
-  const people = required(
-    await read('people', ByKey, (row) => personKeys.has(row.source_key), BPersonSchema),
+
+  // Only the key of a named holder is used. Never retain the names themselves.
+  const names = new Map<string, Set<string>>();
+  required(
+    await read(
+      'people',
+      ByKey,
+      (row) => personKeys.lookup(row.source_key),
+      BPersonSchema,
+      (row, owners) => {
+        if (row.name.trim() === '') return;
+        for (const state of owners) {
+          const keys = names.get(state) ?? new Set<string>();
+          keys.add(row.source_key);
+          names.set(state, keys);
+        }
+      },
+      false,
+    ),
     'people',
   );
-  const namedPeople = new Set(
-    people.filter((row) => row.name.trim() !== '').map((row) => row.source_key),
-  );
-  inputs['full:people'] = namedPeople.size;
-  const forms = await read('forms', ByState, (row) => row.state === state, BFormSchema);
+  personKeys.clear();
+  const byState = (row: { state: string }) => states.lookup(row.state);
+  const forms = await read('forms', ByState, byState, BFormSchema);
   const financeReports = await read(
     'finance_report_deadlines',
     ByState,
-    (row) => row.state === state,
+    byState,
     BFinanceReportDeadlineSchema,
   );
 
-  let filings: ScopeRows['filings'] = null;
-  if (pinned.filings !== null) {
-    const kind = pinned.filings;
-    const kindListed = filesOf(kind.manifest, fullFiles(kind.manifest), 'filings', 'filings');
-    if (kindListed === null) throw new InputIncomplete('file_unlisted', 'filings:filings');
-    const result = await collectRows(
+  const indexFiling = (row: { filing_key: string }, owners: readonly string[]) => {
+    filingKeys.add(row.filing_key, owners);
+  };
+  const filingPin = pinned.filings;
+  const filingSource = filingPin === null ? 'full' : 'filings';
+  const readFilings = async () => {
+    if (filingPin === null) return read('filings', ByState, byState, BFilingSchema, indexFiling);
+    const listed = filesOf(filingPin.manifest, fullFiles(filingPin.manifest), 'filings', 'filings');
+    if (listed === null) throw new InputIncomplete('file_unlisted', 'filings:filings');
+    return partitionRows(
       bucket,
-      kind.key,
-      kindListed,
-      'filings',
+      filingPin.key,
+      listed,
       'filings:filings',
+      failures,
       ByState,
-      (row) => row.state === state,
+      byState,
       BFilingSchema,
+      indexFiling,
     );
-    inputs['filings:filings'] = result.rows.length;
-    filings = { source: 'filings', rows: result.rows };
-  } else {
-    const rows = await read('filings', ByState, (row) => row.state === state, BFilingSchema);
-    filings = rows === null ? null : { source: 'full', rows };
-  }
-  const filingKeys = new Set((filings?.rows ?? []).map((row) => row.filing_key));
+  };
+  const filings = await readFilings();
   const campaignLinks = await read(
     'campaign_links',
     BySubject,
-    (row) => {
-      const filing = subjectFilingKey(row.subject_key);
-      return filing !== null && filingKeys.has(filing);
-    },
+    (row) => filingKeys.lookup(subjectFilingKey(row.subject_key)),
     BCampaignLinkSchema,
   );
+  filingKeys.clear();
 
   const kindRows = async <T>(
     kind: 'records' | 'money',
     name: 'record_body_members' | 'money_person_cycles',
     schema: z.ZodType<T>,
-  ): Promise<T[] | null> => {
+  ): Promise<StateRows<T> | null> => {
     const pin = pinned[kind];
     if (pin === null) return null;
     const listed = kindFiles(pin.manifest).filter((file) => file.name === name);
-    if (listed.length === 0) throw new InputIncomplete('file_unlisted', `${kind}:${name}`);
-    const result = await collectRows(
+    const input = kind + ':' + name;
+    if (listed.length === 0) throw new InputIncomplete('file_unlisted', input);
+    return partitionRows(
       bucket,
       pin.key,
       listed,
-      name,
-      `${kind}:${name}`,
+      input,
+      failures,
       ByNullableOffice,
-      (row) => row.office_key !== null && slugs.has(row.office_key),
+      (row) => slugs.lookup(row.office_key),
       schema,
     );
-    inputs[`${kind}:${name}`] = result.rows.length;
-    return result.rows;
   };
   const recordMembers = await kindRows('records', 'record_body_members', BRecordBodyMemberSchema);
   const moneyCycles = await kindRows('money', 'money_person_cycles', BMoneyPersonCycleSchema);
-
-  return {
-    state,
-    wholeState: scope.jurisdictions === null,
-    jurisdictions,
-    offices,
-    elections,
-    tracks,
-    holders,
-    namedPeople,
-    forms,
-    financeReports,
-    filings,
-    campaignLinks,
-    recordMembers,
-    moneyCycles,
-    inputs,
+  slugs.clear();
+  return (state) => {
+    const inputs: Record<string, number> = {};
+    const namedPeople = names.get(state) ?? new Set<string>();
+    const take = <T>(rows: StateRows<T> | null) => rows?.take(state, inputs) ?? null;
+    const primary = {
+      jurisdictions: jurisdictions.take(state, inputs),
+      offices: offices.take(state, inputs),
+      elections: elections.take(state, inputs),
+      tracks: tracks.take(state, inputs),
+      holders: holders.take(state, inputs),
+    };
+    inputs['full:people'] = namedPeople.size;
+    return {
+      state,
+      wholeState: scope.jurisdictions === null,
+      ...primary,
+      namedPeople,
+      forms: take(forms),
+      financeReports: take(financeReports),
+      filings:
+        filings === null ? null : { source: filingSource, rows: filings.take(state, inputs) },
+      campaignLinks: take(campaignLinks),
+      recordMembers: take(recordMembers),
+      moneyCycles: take(moneyCycles),
+      inputs,
+    };
   };
 }
 
@@ -670,13 +727,27 @@ export async function runOfficeCoverageReport(
   const levels = await loadOfficeTypeLevels(opts.dataDir ?? dataDir());
   const templateFor = opts.templateFor ?? runPlanTemplate;
   const stateReports: StateReport[] = [];
+  const failures = new Map<string, InputIncomplete>();
+  let takeRows: ((state: string) => ScopeRows) | undefined;
+  if (missingKinds.length === 0 && states.length > 0) {
+    try {
+      takeRows = await prepareScopes(bucket, pinned, scope, failures);
+    } catch (error) {
+      if (!(error instanceof InputIncomplete)) throw error;
+      // Keep the earliest failed dependency for each state.
+      for (const state of states) if (!failures.has(state)) failures.set(state, error);
+    }
+  }
   for (const state of states) {
     if (missingKinds.length > 0) {
       stateReports.push(incompleteState(reportId, state, missingKinds));
       continue;
     }
     try {
-      const rows = await readScope(bucket, pinned, state, scope);
+      const failure = failures.get(state);
+      if (failure !== undefined) throw failure;
+      if (!takeRows) throw new Error('office coverage read did not complete');
+      const rows = takeRows(state);
       const measured = measureScope(rows, {
         asOf: new Date(asOf),
         horizonDays: HORIZON_DAYS,
@@ -843,8 +914,12 @@ export function officeCoverageLines(result: OfficeCoverageResult): string[] {
       continue;
     }
     const { run } = ledger;
+    const links = run.official_links;
+    const detail = links
+      ? ` official_links=${String(links.matched)} official_links_supported=${String(links.supported)} official_links_additional=${String(links.additional)}`
+      : '';
     lines.push(
-      `${report.state} offices=${String(ledger.discovery.offices)} opportunities=${String(run.opportunities.total)} supported=${String(run.opportunities.by_status.supported)} routes=${String(run.routes.applicable)} routes_supported=${String(run.routes.supported)} cross_track_only=${String(run.opportunities.cross_track_only)}`,
+      `${report.state} offices=${String(ledger.discovery.offices)} opportunities=${String(run.opportunities.total)} supported=${String(run.opportunities.by_status.supported)} routes=${String(run.routes.applicable)} routes_supported=${String(run.routes.supported)} cross_track_only=${String(run.opportunities.cross_track_only)}${detail}`,
     );
   }
   for (const item of summary.incomplete) {

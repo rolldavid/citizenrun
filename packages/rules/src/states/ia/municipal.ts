@@ -9,6 +9,7 @@
 // the window the published calendars give "for all other cities". City ballots carry no party
 // designation (376.5), so no partisan track is given; write-in votes need no filing (376.11), so no
 // write-in track is given. No section sets a filing fee.
+import { localNominationFee } from './local-fee.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -138,15 +139,16 @@ function petitionTracks(contest: ContestRef): readonly TrackOut[] {
   if (contest.kind !== 'general' || contest.date < PETITION_FROM) {
     return [];
   }
+  const opens = daysBefore(contest.date, OPENS_DAYS);
   return [
     {
       track: 'nonpartisan',
-      opensOn: computed(daysBefore(contest.date, OPENS_DAYS), WINDOW),
+      opensOn: computed(opens, WINDOW),
       closesOn: computed(daysBefore(contest.date, CLOSES_DAYS), WINDOW),
       closesTime: computed(FIVE_PM, CLOSING_HOUR),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: localNominationFee(opens),
       signatures: signatures(),
       alternatives: [],
       whereToFile: computed('the county commissioner of elections', WHERE),

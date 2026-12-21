@@ -2,7 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ISSUE_IDS, LOADER_SCHEMA_REVISION, newId } from '@citizenrun/shared';
-import { bodyMemberKey, committeeKey } from '@citizenrun/shared/record';
+import {
+  bodyMemberKey,
+  committeeKey,
+  measureSponsorKey,
+  memberVoteKey,
+  personQuoteKey,
+} from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -45,6 +51,7 @@ import {
   rollCallRow,
   rollCallVolumeRows,
   seatRow,
+  summaryRow,
   versionKeyOf,
   versionRow,
   voteEvidence,
@@ -1261,6 +1268,119 @@ describe('records_gate_14 on rows the schema refuses, staged directly', () => {
     ]);
     expect(failing.detail).toBe(
       `1 failing rows: executive_action_labels/${FIXTURE_MEASURE_PART}:2`,
+    );
+  });
+});
+
+describe('records_gate_15', () => {
+  const QUOTE = 'Fixture words of person A on the fixture topic.';
+
+  /** Person A holds a seat of `officeTypeId` (default the state house: tier 2). */
+  async function seatPersonA(officeTypeId = 'state-house'): Promise<void> {
+    const office = await insertOffice(db, { officeTypeId });
+    await insertOfficeholder(db, { personId: world.personAId, officeId: office.id });
+  }
+
+  /** The base rows with person A's summary of `sentences` on the base issue. */
+  function withSummary(
+    sentences: ReadonlyArray<{ text: string; cites: readonly string[] }>,
+    overrides: Record<string, unknown> = {},
+  ): RecordsFixtureRows {
+    return withRecordsChange(world, (rows) => {
+      rows.position_summaries = [
+        { part: '', row: summaryRow(world.personA, world.issueId, sentences, overrides) },
+      ];
+    });
+  }
+
+  const voteA = (): string =>
+    memberVoteKey({ rollCallKey: rollCallKeyOf(1), personKey: world.personA });
+  const sponsorA = (): string =>
+    measureSponsorKey({ measureKey: measureKeyOf(1), personKey: world.personA });
+  const quoteA = (): string =>
+    personQuoteKey({ personKey: world.personA, issueId: world.issueId, quote: QUOTE });
+
+  it("a summary whose cites are the person's own vote, sponsorship and words loads", async () => {
+    await seatPersonA();
+    await expectLoaded(
+      withSummary([
+        { text: 'Voted yes on the fixture measure on March 1, 2025.', cites: [voteA()] },
+        { text: 'Sponsored the fixture measure.', cites: [sponsorA()] },
+        // A stance word inside the person's own quoted words is theirs, and is not scanned.
+        { text: 'Said "I support the fixture plan" on the fixture topic.', cites: [quoteA()] },
+      ]),
+    );
+    const stored = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from position_summaries where person_id = ${world.personAId}::uuid`,
+      'objects',
+    );
+    expect(stored[0]?.n).toBe(1);
+  });
+
+  it("records_gate_15 rejects a cite to another person's row", async () => {
+    await seatPersonA();
+    const voteB = memberVoteKey({ rollCallKey: rollCallKeyOf(1), personKey: world.personB });
+    const detail = await expectRejected(
+      { rows: withSummary([{ text: 'Voted no on the fixture measure.', cites: [voteB] }]) },
+      'records_gate_15',
+    );
+    expect(detail).toBe('1 failing rows: position_summaries:1');
+  });
+
+  it('records_gate_15 rejects a cite that resolves to no row', async () => {
+    await seatPersonA();
+    const missing = memberVoteKey({ rollCallKey: rollCallKeyOf(9), personKey: world.personA });
+    await expectRejected(
+      { rows: withSummary([{ text: 'Voted on the fixture measure.', cites: [missing] }]) },
+      'records_gate_15',
+    );
+  });
+
+  it('records_gate_15 rejects a sentence of 241 characters and keeps one of 240', async () => {
+    await seatPersonA();
+    const text = (length: number): string =>
+      'Voted yes on the fixture measure. '.repeat(10).slice(0, length);
+    await expectRejected(
+      { rows: withSummary([{ text: text(241), cites: [voteA()] }]) },
+      'records_gate_15',
+    );
+    await expectLoaded(withSummary([{ text: text(240), cites: [voteA()] }]));
+  });
+
+  it('records_gate_15 rejects a banned term outside a quote', async () => {
+    await seatPersonA();
+    for (const text of [
+      'A progressive member voted yes on the fixture measure.',
+      'Voted yes on the fixture measure and will likely do so again.',
+      'Vote for the fixture member.',
+    ]) {
+      await expectRejected({ rows: withSummary([{ text, cites: [voteA()] }]) }, 'records_gate_15');
+    }
+  });
+
+  it("records_gate_15 rejects a tier that is not the person's office tier", async () => {
+    await seatPersonA();
+    await expectRejected(
+      {
+        rows: withSummary([{ text: 'Voted yes on the fixture measure.', cites: [voteA()] }], {
+          tier: 1,
+        }),
+      },
+      'records_gate_15',
+    );
+  });
+
+  it('records_gate_15 rejects a summary of a person who holds and seeks no office', async () => {
+    await expectRejected(
+      { rows: withSummary([{ text: 'Voted yes on the fixture measure.', cites: [voteA()] }]) },
+      'records_gate_15',
+    );
+  });
+
+  it('a federal seat takes tier 1', async () => {
+    await seatPersonA('us-house');
+    await expectLoaded(
+      withSummary([{ text: 'Voted yes on the fixture measure.', cites: [voteA()] }], { tier: 1 }),
     );
   });
 });

@@ -1,0 +1,271 @@
+import { Readable } from 'node:stream';
+import { expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { loadSources } from '../../lib/data-files.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { bodyOfficeOf } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import {
+  municipalMayorTargets,
+  leagueFallback,
+  retainLeague,
+  leagueRotation,
+} from '../../stages/local/municipal-mayors.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  IA_LEAGUE,
+  leagueProfiles,
+  leagueMayor,
+  leagueDays,
+  leagueDay,
+  leagueGroup,
+  readIaGroups,
+} from './ia-league.ts';
+
+const today = '2026-12-20',
+  checkedAt = today + 'T18:00:00Z',
+  directory = 'ia-league-3';
+const target = { city: 'Example', county: 'Sample', place: '1900500' };
+const url = 'https://iowaleague.org/cities/555/';
+const line =
+  '<tr><td><a href="/cities/555">Example</a></td><td>Example</td><td>Sample</td><td></td><td></td><td></td></tr>';
+const index =
+  '<table><thead><tr><th>City</th><th>Organization</th><th>County</th><th>Population</th><th>Website</th><th>Phone Number</th></tr></thead><tbody>' +
+  line +
+  '</tbody></table>';
+const mayor = '<tr><td>Mayor</td><td>Robin Fixture</td></tr>';
+const html =
+  '<h1 class="city-title">Example</h1><div class="group-tbl-col"><h4>City Officials</h4><table><tbody>' +
+  mayor +
+  '<tr><td>Council Member</td><td>Charlie Example</td></tr></tbody></table><h4>City Contacts</h4><table><tr><td>Mayor</td><td>private@example.org</td></tr></table></div><div class="group-col"><strong>Type of Government</strong><p>Mayor-council</p><strong>County</strong><p>Sample</p></div>';
+
+function model(code = '19007') {
+  const city = jurisdiction('census:999001', {
+    state: 'IA',
+    kind: 'city',
+    census_active: true,
+    name: 'Example city',
+  });
+  const county = jurisdiction('census:999002', {
+    state: 'IA',
+    kind: 'county',
+    census_active: true,
+    name: 'Sample County',
+  });
+  const o = office('ia-example-mayor', {
+    title: city.name + ' Mayor',
+    jurisdiction_key: city.source_key,
+    office_type_id: 'mayor',
+    district_key: 'tiger:place:' + target.place,
+    seats: 1,
+  });
+  const refs = [
+    officeRef('ia-county', {
+      jurisdiction_kind: 'county',
+      jurisdiction_key: county.source_key,
+      district_key: 'tiger:county:' + code,
+      county_geoid: code,
+    }),
+    officeRef(o.slug, {
+      jurisdiction_kind: 'city',
+      jurisdiction_key: city.source_key,
+      district_key: o.district_key,
+      template_key: 'mayor',
+      office_type_id: 'mayor',
+      county_geoid: code,
+      seats: 1,
+      body_size: 1,
+      partisan: false,
+    }),
+  ];
+  const parsed = leagueMayor(html, target, url, today);
+  if (!parsed) throw Error();
+  const row = directoryHolderOf(parsed);
+  if (!row) throw Error();
+  return {
+    units: [county, city],
+    offices: [bodyOfficeOf(o)],
+    records: new Map([[o.slug, o]]),
+    refs,
+    rows: [row],
+    today,
+    checkedAt,
+  };
+}
+
+it('requires a unique link in the public index with one exact organization and county', () => {
+  expect(leagueProfiles(index, [target])).toEqual([{ target, url }]);
+  for (const changed of [
+    index.replace('/cities/555', '//elsewhere.example.org/cities/555'),
+    index.replace('/555', '/555?ref=other'),
+    index.replace('Sample', 'Sample, Neighbor'),
+    index.replace('Organization', 'County'),
+    index.replace('>Example</td>', '>Another</td>'),
+    index.replace(line, line + line.replace('555', '556')),
+    index.replace(line, line + line.replaceAll('Example', 'Other')),
+  ])
+    expect(leagueProfiles(changed, [target])).toEqual([]);
+});
+
+it('requires a single named mayor in the correct government form and ignores contact and council rows', () => {
+  const parsed = leagueMayor(html, target, url, today);
+  expect(parsed).toMatchObject({
+    directory,
+    officeTitle: 'Mayor',
+    termStart: null,
+    termEnd: null,
+    selection: null,
+    holder: { full: 'Robin Fixture' },
+    asOf: null,
+  });
+  expect(JSON.stringify(parsed)).not.toMatch(/@|Charlie/);
+  for (const [a, b] of [
+    ['City Officials', 'Prior Officials'],
+    ['Mayor-council', 'Council-manager'],
+    ['Example', 'Other'],
+    ['Sample', 'Other'],
+    [mayor, mayor + mayor],
+    ['Council Member', 'Acting Mayor'],
+    ['Robin Fixture', 'Vacant Seat'],
+    ['Robin Fixture', 'Former Mayor'],
+    ['Robin Fixture', 'private@example.org'],
+    ['Robin Fixture', '<a>Robin Fixture</a>'],
+  ] as const)
+    expect(leagueMayor(html.replace(a, b), target, url, today)).toBeNull();
+  expect(leagueMayor(html, target, url, '2027-11-01')).toBeNull();
+});
+
+it('checks government evidence, dates, exact city, county and single active office again on replay', () => {
+  const f = model();
+  expect(municipalMayorTargets(f, 'IA')).toMatchObject([target]);
+  expect(municipalMayorTargets(model('19001'), 'IA')).toEqual([]);
+  expect(placeDirectoryRows(f).holdings).toHaveLength(1);
+  for (const change of [
+    { refs: f.refs.slice(1) },
+    { refs: f.refs.concat(f.refs.slice(1)) },
+    { units: f.units.map((u) => ({ ...u, census_active: false })) },
+    { refs: f.refs.map((r) => ({ ...r, seats: 2 })) },
+    { refs: f.refs.map((r) => ({ ...r, county_geoid: '19009' })) },
+    { records: new Map([...f.records].map(([k, r]) => [k, { ...r, placeholder: true }])) },
+    { rows: [...f.rows, ...f.rows] },
+    { rows: f.rows.map((r) => ({ ...r, quote: r.quote + 'x' })) },
+    { rows: f.rows.map((r) => ({ ...r, source_url: url + '?query' })) },
+    { rows: f.rows.map((r) => ({ ...r, term_end: '2028-01-03' })) },
+    { rows: f.rows.map((r) => ({ ...r, office_title: 'Council Member' })) },
+    { today: '2026-12-28' },
+    { checkedAt: '2026-12-21T02:00:00Z' },
+    { outcomes: { [directory]: 'refused' } },
+  ])
+    expect(placeDirectoryRows({ ...f, ...change }).holdings).toHaveLength(0);
+});
+
+it('lets vacancies, existing holders and municipal pages take priority regardless of input order', () => {
+  const holdings = placeDirectoryRows(model()).holdings;
+  const first = holdings[0];
+  if (!first) throw Error();
+  const current = { office_key: first.officeKey, until: null };
+  const body = { ...first, kind: 'body_page' as const };
+  expect(leagueFallback([first, body], [], [])).toEqual([body]);
+  expect(leagueFallback([body, first], [], [])).toEqual([body]);
+  expect(leagueFallback(holdings, [current], [])).toEqual([]);
+  expect(leagueFallback(holdings, [], [current])).toEqual([]);
+  expect(leagueFallback(holdings, [{ ...current, until: '2025-12-31' }], [])).toEqual(holdings);
+});
+
+it('uses disjoint weekly groups and holds every group after refusal', async () => {
+  const sources = await loadSources();
+  for (const id of leagueDays)
+    expect(sources.find((s) => s.id === id)).toMatchObject({
+      url: IA_LEAGUE,
+      state: 'IA',
+      cadence: 'weekly',
+    });
+  expect(leagueDay(today)).toBe(leagueGroup(target.place));
+  expect(leagueRotation(today).missing).toBe(true);
+  expect(leagueRotation(today, { [directory]: 'ok' }).missing).toBe(true);
+  expect(leagueRotation(today, Object.fromEntries(leagueDays.map((k) => [k, 'ok']))).missing).toBe(
+    false,
+  );
+  expect(leagueRotation(today, { 'ia-league-1': 'refused' }).skip).toHaveLength(7);
+  expect(retainLeague('2026-12-27', { directory, read_on: today })).toBe(true);
+  expect(retainLeague('2026-12-28', { directory, read_on: today })).toBe(false);
+});
+it('shares one index between selected groups and stops on any challenge', async () => {
+  const bucket = createMemoryBucket(),
+    calls: string[] = [];
+  const fetcher: Fetcher = {
+    ...fakeFetcher(bucket, {}),
+    async stream(req, consume) {
+      calls.push(req.url);
+      expect(req.transientStream).toBe(true);
+      expect(req.followRedirect?.(IA_LEAGUE)).toBe(false);
+      if (req.url.endsWith('/556/')) return { kind: 'challenge', status: 403 };
+      const bytes = Buffer.from(
+        req.url === IA_LEAGUE
+          ? index.replace(
+              line,
+              line +
+                line.replace('555', '556').replaceAll('Example', 'Other') +
+                line.replace('555', '557').replaceAll('Example', 'Third'),
+            )
+          : req.url.endsWith('/557/')
+            ? html.replace('>Example</h1>', '>Third</h1>')
+            : html,
+      );
+      await consume(Readable.from([bytes]), {
+        status: 200,
+        contentType: 'text/html',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.length,
+      });
+      return {
+        kind: 'streamed',
+        bytes: bytes.length,
+        finalUrl: req.url,
+        status: 200,
+        aborted: false,
+      };
+    },
+  };
+  const ctx = fixtureContext({ bucket, fetcher, now: new Date(checkedAt) });
+
+  const other = { ...target, city: 'Other', place: '1900501' };
+  const third = { ...target, city: 'Third', place: '1900502' };
+  const selected = [target, other, third];
+  const skip = new Set(leagueDays.filter((k) => k !== directory && k !== leagueGroup(third.place)));
+  expect(await readIaGroups(ctx, selected, skip)).toMatchObject([
+    { kind: 'ok', directory, rows: [{ directory }] },
+    { kind: 'ok', directory: 'ia-league-5', rows: [{ directory: 'ia-league-5', readOn: today }] },
+  ]);
+  expect(calls).toEqual([IA_LEAGUE, url, url.replace('555', '557')]);
+  calls.length = 0;
+  expect(await readIaGroups(ctx, selected, new Set())).toMatchObject([
+    { kind: 'ok', directory },
+    { kind: 'refused', directory: 'ia-league-4' },
+  ]);
+  expect(calls).toEqual([IA_LEAGUE, url, url.replace('555', '556')]);
+  calls.length = 0;
+  expect(
+    await readIaGroups(ctx, [target, { ...other, place: '1900507' }, third], new Set()),
+  ).toMatchObject([{ kind: 'refused', directory }]);
+  expect(calls.at(-1)).toMatch(/\/556\/$/);
+});
+it('keeps the place group and observation day distinct on a catch-up pass', () => {
+  const f = model();
+  const changed = {
+    ...f,
+    today: '2026-12-21',
+    checkedAt: '2026-12-21T03:00:00Z',
+    rows: f.rows.map((r) => ({ ...r, read_on: '2026-12-21' })),
+  };
+  expect(placeDirectoryRows(changed).holdings).toHaveLength(1);
+  expect(
+    placeDirectoryRows({
+      ...changed,
+      rows: changed.rows.map((r) => ({ ...r, directory: 'ia-league-4' })),
+    }).holdings,
+  ).toEqual([]);
+});

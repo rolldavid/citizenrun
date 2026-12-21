@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "07e71cf8bfda953238ded4510af0ef995669e60e4f98b93f9c6bceba6021af5c",
+  "contentType": "application/json",
+  "description": "Wyoming's tiger:county districts of stage 1 (stage-out/s01-base/WY/districts, finished 2026-12-14T05:07:12.184Z) with source_key, name and level only, in key order",
+  "inputs": [
+    {
+      "dataset": "tiger",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "171536b74a788ea0e8e23bf70fc6e5ca0a253955",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

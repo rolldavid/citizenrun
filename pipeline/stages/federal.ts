@@ -129,7 +129,7 @@ export const SENATE_ELECTION_DAY: Citation = {
 };
 
 /** The day the pay pages below were read and their figures confirmed. */
-export const CONGRESS_PAY_AS_OF = '2026-12-02';
+export const CONGRESS_PAY_AS_OF = '2026-12-16';
 
 export type CongressPay = CitedNode & { readonly value: number };
 
@@ -141,12 +141,18 @@ export const CONGRESS_PAY_SENATE: CitedNode & { readonly value: 17_400_000 } = {
   citation: 'U.S. Senate, Senate Salaries since 1789',
 };
 
-/**
- * The pay of each chamber's rank-and-file Members. The House has no constant until an official page
- * stating a Representative's salary has been read (OI-local-fetches), so its offices keep no pay.
- */
+/** The ordinary annual rate for Representatives and Delegates, in cents. */
+export const CONGRESS_PAY_HOUSE: CitedNode & { readonly value: 17_400_000 } = {
+  value: 17_400_000,
+  source_url: 'https://uscode.house.gov/us/usc/t5/s5332/',
+  quote:
+    'Members of the House of Representatives 174,000 Delegates to the House of Representatives 174,000',
+  citation: 'Executive Order 14368, Schedule 6 (2 U.S.C. 4501)',
+};
+
+/** Base salary by office, excluding leadership supplements. */
 export const CONGRESS_PAY: Readonly<Record<'us-house' | 'us-senate', CongressPay | null>> = {
-  'us-house': null,
+  'us-house': CONGRESS_PAY_HOUSE,
   'us-senate': CONGRESS_PAY_SENATE,
 };
 

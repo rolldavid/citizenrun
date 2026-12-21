@@ -1,0 +1,338 @@
+import { officeSourceLines } from '@citizenrun/cards';
+import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
+import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import type { ViewInstance } from 'react-native';
+import { useScreenFocused } from '@/lib/navigation';
+import { nextFilingChange } from '@/lib/filing-clock';
+import { useNow } from '@/lib/now';
+import { head } from '@/platform/head';
+import { EmptyState } from '@/ui/components/empty-state';
+import { List } from '@/ui/components/list';
+import { FeedEnd } from '@/ui/components/feed-end';
+import { NewPostsPill } from '@/ui/components/new-posts-pill';
+import { Screen, ScreenVisit } from '@/ui/components/screen';
+import { SourcesSheet } from '@/ui/components/sources-sheet';
+import { showToast } from '@/ui/components/toast';
+import { presentSources } from '@/ui/present';
+import type { SourceEntry } from '@/ui/present';
+import { useOnReselect } from '@/ui/shells/reselect';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { size } from '@/ui/tokens';
+import { FeedItemView, rowKey, rowVideo, useFeedCanvases } from '../components/feed-items';
+import type { Row } from '../components/feed-items';
+import { HomeAside } from '../components/home-aside';
+import { HomeOverlays } from '../components/home-overlays';
+import { newSnapshotAction } from '../components/new-snapshot';
+import { homeFilingWindows, presentHomeToast } from '../components/present-home';
+import { UploadRow } from '../components/upload-row';
+import type { HomeData, HomeViewModel } from '../view-models/home.types';
+import { useHomeViewModel } from '../view-models/use-home-view-model';
+const HOME_NAMESPACES = [
+  'feed',
+  'common',
+  'cards',
+  'errors',
+  'office',
+  'post',
+  'onboarding',
+  'system',
+] as const;
+const TEST_IDS = { sourcesSheet: 'feed.sources-sheet' };
+function useHomeT(): { t: TFunction; locale: string } {
+  const { t, i18n } = useTranslation(HOME_NAMESPACES);
+  // The typed t accepts catalog keys only; the presenters pass each key as a plain string.
+  return { t: t as unknown as TFunction, locale: i18n.language };
+}
+function sourceLabels(t: TFunction): { field: string; label: string }[] {
+  return [
+    { field: 'payAmountCents', label: t('office:field.payAmountCents') },
+    { field: 'payAnnualCents', label: t('office:field.payAnnualCents') },
+    { field: 'hoursPerWeek', label: t('office:field.hoursPerWeek') },
+    { field: 'filingDeadline', label: t('office:field.filingDeadline') },
+    { field: 'filingFeeCents', label: t('office:field.filingFeeCents') },
+  ];
+}
+type Sources = { office: OfficeSummary; open: boolean };
+function CardSources({
+  sources,
+  now,
+  onClose,
+}: {
+  sources: Sources | null;
+  now: Date;
+  onClose: () => void;
+}): JSX.Element {
+  const { t, locale } = useHomeT();
+  const office = sources?.office ?? null;
+  const entries = useMemo<SourceEntry[]>(() => {
+    if (office === null) {
+      return [];
+    }
+    const ctx = { locale, now };
+    return presentSources(
+      office.fieldMeta,
+      sourceLabels(t),
+      t,
+      ctx,
+      officeSourceLines(office, t, ctx),
+    );
+  }, [office, t, locale, now]);
+  return (
+    <SourcesSheet
+      open={sources?.open === true}
+      onClose={onClose}
+      title={t('office:sources.title')}
+      sources={entries}
+      caution={t('common:confirmBeforeFiling')}
+      testID={TEST_IDS.sourcesSheet}
+    />
+  );
+}
+
+// Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
+// minute or a midnight in a window's zone, without waiting for focus (L-filing-window-state).
+function useHomeNow(data: HomeData): Date {
+  const key = JSON.stringify(homeFilingWindows(data.items, data.aside));
+  const windows = useMemo(() => JSON.parse(key) as FilingWindowInput[], [key]);
+  const nextChange = useCallback((at: Date) => nextFilingChange(windows, at), [windows]);
+  return useNow(nextChange);
+}
+
+function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX.Element {
+  const { data } = vm;
+  const { t, locale } = useHomeT();
+  const { breakpoint } = useBreakpoint();
+  const now = useHomeNow(data);
+  const focused = useScreenFocused();
+  const ctx = useMemo(() => ({ locale, now }), [locale, now]);
+  const canvases = useFeedCanvases(data.items, t, ctx);
+  const [sources, setSources] = useState<Sources | null>(null);
+  const [atTop, setAtTop] = useState(true);
+  const [scrollRequest, setScrollRequest] = useState(0);
+  const requested = useRef<string | null>(null);
+  const snapshot = data.snapshotId;
+  const { staleSnapshot, onLoadNewer, toast } = data;
+  // Reselect scrolls the list, but must not acknowledge the new-posts pill by loading a page.
+  useOnReselect('home', () => {
+    if (staleSnapshot && !atTop) requested.current = snapshot;
+  });
+  const lastToast = useRef<number | null>(null);
+  useEffect(() => {
+    if (toast !== null && toast.seq !== lastToast.current) {
+      lastToast.current = toast.seq;
+      showToast(presentHomeToast(toast, t));
+    }
+  }, [toast, t]);
+  const canLoad = focused && !vm.stale && !vm.refreshing;
+  useEffect(() => {
+    if (
+      canLoad &&
+      newSnapshotAction(staleSnapshot, atTop, requested.current === snapshot) === 'loadNow'
+    ) {
+      requested.current = snapshot;
+      onLoadNewer();
+    }
+  }, [atTop, canLoad, staleSnapshot, snapshot, onLoadNewer]);
+  const rows = useMemo<readonly Row[]>(
+    () => (data.ownNewPost ? [{ kind: 'own', post: data.ownNewPost }, ...data.items] : data.items),
+    [data.items, data.ownNewPost],
+  );
+  // Filtering or hiding the last item can leave a cursor but no list to fire onEndReached.
+  const { listStatus, endOfFeed, onEndReached } = data;
+  const canPage = canLoad && listStatus === 'ready' && !endOfFeed && !staleSnapshot;
+  useEffect(() => {
+    if (canPage && rows.length === 0) onEndReached();
+  }, [canPage, rows, onEndReached]);
+  const upload = <UploadRow upload={data.upload} />;
+  const anchors = useMemo(
+    () => new Map(rows.map((row) => [rowKey(row), createRef<ViewInstance>()])),
+    [rows],
+  );
+  const fallback = useRef<ViewInstance>(null);
+  // Share preparation outlives the item menu. A recycled row can disappear before measurement.
+  const shareAnchor = useMemo(
+    () => ({
+      get current() {
+        return anchors.get(data.shareItemId ?? '')?.current ?? fallback.current;
+      },
+    }),
+    [anchors, data.shareItemId],
+  );
+  const selected = rows.find((row) => rowKey(row) === data.openMenuItemId);
+  const overlay = !!(
+    sources?.open ||
+    data.openMenuItemId ||
+    data.deletePost ||
+    data.why ||
+    data.report.target ||
+    data.block.target ||
+    data.shareMenu.open
+  );
+  const aside = data.aside ? (
+    <HomeAside aside={data.aside} t={t} locale={locale} now={now} />
+  ) : null;
+  return (
+    <Screen
+      width="feed"
+      scroll={false}
+      appBar={
+        breakpoint === 'compact'
+          ? { variant: 'home', unreadMessages: 0, onOpenMessages: null }
+          : null
+      }
+      offline={vm.stale}
+      onRetry={data.onLoadNewer}
+      aside={aside}
+      testID="feed.screen"
+    >
+      <View style={{ flex: 1 }} testID="feed.home">
+        <View
+          ref={fallback}
+          collapsable={false}
+          style={{ position: 'absolute', right: 0, top: 0 }}
+        />
+        <List
+          items={rows}
+          keyOf={rowKey}
+          typeOf={(row) => (row.kind === 'own' ? 'post' : row.kind)}
+          videoOf={rowVideo}
+          renderItem={(row) => {
+            const key = rowKey(row);
+            const repost =
+              (row.kind === 'post' && row.item.type === 'repost') ||
+              (row.kind === 'office' && row.item.type === 'office_share');
+            return (
+              <View {...(row.kind === 'own' ? { testID: 'feed.own-post' } : {})}>
+                <FeedItemView
+                  row={row}
+                  offline={vm.stale}
+                  data={data}
+                  canPlay={focused && !overlay}
+                  ctx={ctx}
+                  t={t}
+                  canvases={canvases}
+                  onSources={(office) => {
+                    setSources({ office, open: true });
+                  }}
+                />
+                <View
+                  ref={anchors.get(key)}
+                  collapsable={false}
+                  style={{
+                    position: 'absolute',
+                    top: size.cardHeaderMin + (repost ? size.repostBlock : 0),
+                    right: 0,
+                  }}
+                />
+              </View>
+            );
+          }}
+          separator="dotted"
+          loadingShape="card"
+          status={listStatus}
+          header={upload}
+          empty={upload}
+          onEndReached={onEndReached}
+          onRetryMore={data.onRetryMore}
+          onRefresh={data.onRefresh}
+          refreshing={vm.refreshing}
+          restoreKey="/#feed"
+          onVisibleChange={data.onVisibleChange}
+          onAtTopChange={setAtTop}
+          scrollToTopRequest={scrollRequest}
+          end={<FeedEnd text={t('feed:end')} />}
+          testID="feed.list"
+        />
+        <NewPostsPill
+          label={t('feed:newPosts')}
+          visible={data.staleSnapshot && !atTop}
+          onPress={() => {
+            setScrollRequest((value) => value + 1);
+            // If a reload cannot start yet, let the effect at the top request it once ready.
+            requested.current = canLoad ? snapshot : null;
+            if (canLoad) onLoadNewer();
+          }}
+          testID="feed.new-posts"
+        />
+      </View>
+      <CardSources
+        sources={sources}
+        now={now}
+        onClose={() => {
+          setSources((last) => (last ? { ...last, open: false } : null));
+        }}
+      />
+      <HomeOverlays
+        data={data}
+        row={selected}
+        offline={vm.stale}
+        shareAnchor={shareAnchor}
+        anchor={anchors.get(data.openMenuItemId ?? '') ?? fallback}
+        now={now}
+        t={t}
+      />
+    </Screen>
+  );
+}
+function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
+  const { t } = useHomeT();
+  const { breakpoint } = useBreakpoint();
+  if (vm.status === 'ready') return <Ready vm={vm} />;
+  return (
+    <Screen
+      width="feed"
+      scroll={false}
+      appBar={
+        breakpoint === 'compact'
+          ? { variant: 'home', unreadMessages: 0, onOpenMessages: null }
+          : null
+      }
+      testID="feed.screen"
+    >
+      {vm.status === 'loading' ? (
+        <List
+          items={[]}
+          keyOf={() => ''}
+          renderItem={() => <View />}
+          status="loading"
+          loadingShape="card"
+          testID="feed.list"
+        />
+      ) : (
+        <EmptyState
+          kind={vm.status === 'error' ? 'error' : 'empty'}
+          headingLevel={1}
+          title={
+            vm.status === 'offline'
+              ? t('common:states.offlineTitle')
+              : vm.code === 'handle_change_too_soon'
+                ? t('errors:generic')
+                : t(`errors:${vm.code}`)
+          }
+          {...(vm.status === 'offline' ? { body: t('common:states.offlineBody') } : {})}
+          action={{ label: t('common:ui.retry'), onPress: vm.onRetry, testID: 'feed.retry' }}
+        />
+      )}
+    </Screen>
+  );
+}
+export function HomeScreenView({ vm }: { vm: HomeViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <HomeStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+export function HomeScreen(): JSX.Element {
+  const { t } = useHomeT();
+  const vm = useHomeViewModel();
+  return (
+    <>
+      <head.Title>{t('common:documentTitle', { title: t('feed:documentTitle') })}</head.Title>
+      <HomeScreenView vm={vm} />
+    </>
+  );
+}

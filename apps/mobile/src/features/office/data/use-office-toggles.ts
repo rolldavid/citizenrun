@@ -6,6 +6,7 @@ import {
 } from '@citizenrun/shared/api';
 
 import { useOptimisticToggle } from '@/lib/optimistic';
+import { feedCachePlaces } from '@/lib/optimistic-feed';
 
 import { OFFICE_CACHE_FILTERS, patchOfficeViewer } from './office-cache';
 
@@ -29,6 +30,7 @@ export function useOfficeToggles(): OfficeToggles {
         filters: OFFICE_CACHE_FILTERS,
         patch: (data) => patchOfficeViewer(data, officeId, { following }),
       },
+      ...feedCachePlaces({ entity: 'office', id: officeId, following }),
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS],
   });
@@ -42,6 +44,7 @@ export function useOfficeToggles(): OfficeToggles {
         filters: OFFICE_CACHE_FILTERS,
         patch: (data) => patchOfficeViewer(data, officeId, { bookmarked }),
       },
+      ...feedCachePlaces({ entity: 'office', id: officeId, bookmarked }),
     ],
     invalidate: () => [OFFICE_CACHE_FILTERS],
   });

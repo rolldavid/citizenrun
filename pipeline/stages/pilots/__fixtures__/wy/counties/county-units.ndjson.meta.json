@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "ac4eadd76fa9d46ec79a2ece602968d84db3cea47f53e1c2ba6e0735b34e350c",
+  "contentType": "application/x-ndjson",
+  "description": "Wyoming's 23 county jurisdictions of stage 1 (stage-out/s01-base/WY/jurisdictions) joined to the Census listing for UNIT_TYPE, FUNCTION_NAME and POPULATION, in key order",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "06caade93da91b4883470451e403d167fce5c90f",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}

@@ -94,6 +94,17 @@ function memberTokens(member: AliasMember): NameTokens {
   return nameTokens(member.name ?? '');
 }
 
+// In "Family, Given M." the trailing letter is not the first initial. Compare the full
+// given name for proposals only. Keep the original spelling for grouping and alias review.
+function comparisonTokens(source: string): NameTokens {
+  const name = nameTokens(source);
+  if (name.given === null || name.initials.length !== 1) return name;
+  const after = tokens(fold(source.slice(source.indexOf(',') + 1)));
+  return after.length === 2 && after[0] === name.given && /^\p{L}$/u.test(after[1] ?? '')
+    ? { ...name, initials: [] }
+    : name;
+}
+
 function nameMatch(name: NameTokens, member: NameTokens): boolean {
   if (name.family === null || member.family !== name.family) return false;
   if (name.given !== null && member.given !== name.given) return false;
@@ -154,7 +165,7 @@ export function aliasCandidates(input: {
       (a, b) => byteOrder(a.date, b.date) || byteOrder(a.voteId, b.voteId),
     );
     const dates = rows.map((row) => row.date);
-    const name = nameTokens(key);
+    const name = comparisonTokens(key);
     const found = new Map<string, { sourceLinked: number; nameMatch: boolean }>();
     for (const [person, count] of linkedBy.get(key) ?? []) {
       found.set(person, { sourceLinked: count, nameMatch: false });

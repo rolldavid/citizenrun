@@ -1,0 +1,11 @@
+{
+  "url": "https://data.openstates.org/people/current/vt.csv",
+  "fetchedAt": "2026-12-17T00:16:17.000Z",
+  "sha256": "151f0d2f2dc34ba9be40c98f15b50604f6ed86f1919d259749a29a1f9c57d196",
+  "contentType": "text/csv",
+  "originalSha256": "783923e7de1d37d8f1d41240adf54d7043c2f6ed823dce699fe5c9dc3469a59b",
+  "transformations": [
+    "Source: datasets/openstates/2026-12-17/vt.csv",
+    "Retain only current_chamber and current_district. Distinct nonempty legislative pairs, sorted by chamber then label."
+  ]
+}

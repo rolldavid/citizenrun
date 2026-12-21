@@ -19,6 +19,8 @@ import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { district, knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -404,6 +406,48 @@ describe('South Carolina statute pass, statewide', () => {
     // (chapter 3 of title 46) hold no power an id names, and their type has no default.
     expect(powersOf('Lieutenant Governor of South Carolina')).toEqual([]);
     expect(powersOf('South Carolina Commissioner of Agriculture')).toEqual([]);
+  });
+
+  it('uses the current annual base salary and its chamber citation on every district', async () => {
+    const districts = refs
+      .filter((r) => r.office_type_id === 'state-house' || r.office_type_id === 'state-senate')
+      .map((r) => district('SC', r.district_key, r.district_key));
+    const known = buildKnownBodies(
+      await knownInput({
+        state: 'SC',
+        stateFips: '45',
+        stateName: 'South Carolina',
+        today: TODAY,
+        now: NOW,
+        districts,
+        template: merged.template,
+        rules: scRules,
+      }),
+    );
+    for (const [type, count, quote] of [
+      ['state-senate', 46, 'SENATORS @ $10,400'],
+      ['state-house', 124, 'REPRESENTATIVES @ $10,400'],
+    ] as const) {
+      const offices = known.offices.filter((o) => o.office_type_id === type);
+      expect(offices).toHaveLength(count);
+      const chamberRefs = known.officeRefs.filter((r) => r.office_type_id === type);
+      expect(chamberRefs).toHaveLength(count);
+      expect(chamberRefs.every((r) => r.pay_annual_cents === null)).toBe(true);
+      for (const office of offices) {
+        expect(office, office.district_key).toMatchObject({
+          pay_kind: 'salary',
+          pay_period: 'year',
+          pay_amount_cents: 1_040_000,
+          pay_annual_cents: 1_040_000,
+          field_meta: {
+            pay_annual_cents: {
+              source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a',
+              quote,
+            },
+          },
+        });
+      }
+    }
   });
 
   it("legislators carry the constitution's qualifications", () => {

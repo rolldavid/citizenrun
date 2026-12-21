@@ -1,6 +1,12 @@
 import { civicPhotoKey, createS3Client } from '@citizenrun/shared/storage';
 import { describe, expect, it } from 'vitest';
-import { isFinishedMedia, toAvatarMedia, toPersonPhoto, toPostMedia } from './media.ts';
+import {
+  isFinishedMedia,
+  toAvatarMedia,
+  toMessageMedia,
+  toPersonPhoto,
+  toPostMedia,
+} from './media.ts';
 import type { PostMediaRow } from './media.ts';
 
 // A client for the local store with fixture credentials: presigning signs in memory and makes no
@@ -203,6 +209,61 @@ describe('toPostMedia', () => {
     expect(urls).toHaveLength(5);
     for (const url of urls) {
       expect(url).not.toContain('incoming/');
+    }
+  });
+});
+
+describe('toMessageMedia', () => {
+  const PREFIX =
+    'messages/0195d2c4-0000-7000-8000-000000000003/0195d2c4-0000-7000-8000-000000000004';
+
+  it('toMessageMedia builds the full photo and its 320 thumbnail', async () => {
+    const photo = await toMessageMedia(
+      {
+        mediaKey: `${PREFIX}/1080.jpg`,
+        media: {
+          thumb_key: `${PREFIX}/320.jpg`,
+          width: 1080,
+          height: 1350,
+          blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
+          original_sha256: 'a'.repeat(64),
+          sha256: 'b'.repeat(64),
+          dhash: '0',
+        },
+      },
+      media,
+      NOW,
+    );
+    expect(photo).toEqual({
+      full: {
+        kind: 'image',
+        key: `${PREFIX}/1080.jpg`,
+        url: expect.any(String),
+        width: 1080,
+        height: 1350,
+        blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
+        thumb: { key: `${PREFIX}/320.jpg`, url: expect.any(String), width: 320, height: 400 },
+        poster: null,
+        durationMs: null,
+      },
+      thumb: {
+        kind: 'image',
+        key: `${PREFIX}/320.jpg`,
+        url: expect.any(String),
+        width: 320,
+        height: 400,
+        blurhash: 'LEHV6nWB2yk8pyo0adR*.7kCMdnj',
+        thumb: null,
+        poster: null,
+        durationMs: null,
+      },
+    });
+    expect(new URL(photo.full.url).pathname).toBe(`/fixture-media/${PREFIX}/1080.jpg`);
+    expect(new URL(photo.thumb.url).pathname).toBe(`/fixture-media/${PREFIX}/320.jpg`);
+    expect(photo.full.thumb?.url).toBe(photo.thumb.url);
+    for (const url of [photo.full.url, photo.thumb.url]) {
+      expect(url).not.toContain('incoming/');
+      expect(new URL(url).searchParams.has('X-Amz-Signature')).toBe(true);
     }
   });
 });

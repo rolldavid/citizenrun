@@ -1,5 +1,6 @@
 // Body page facts: seat placement, the stated facts with their proof, the body page and contact
 // page links, and the two loaders, over the made-up pages of each parser family.
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   BODY_FIXTURES,
@@ -10,6 +11,7 @@ import type { GoverningBodyEntry, GoverningBodyRow } from '../../crawl/registry-
 import { cacheRaw, harness } from '../../crawlers/discover.fixtures.ts';
 import { writePageIndex } from '../../crawlers/page-index.ts';
 import type { PageIndexRow } from '../../extract/stage6-files.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { FactSchema } from '../../lib/facts.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { writeStageOutput } from '../../testing/filings.ts';
@@ -368,6 +370,45 @@ describe('seat placement', () => {
     expect(placeMember(member, offices, [...offices, mayor])).toEqual(placement);
   });
 
+  it.each([
+    ['county-commission', 'district-2', 'Dist. 2'],
+    ['school-board', 'zone-2', 'Zone 2'],
+    ['city-council', 'ward-2', 'Ward Two'],
+    ['water-district-board', 'division-2', 'Division 2'],
+  ])(
+    'matches a typed district key on %s only once and with the same seat kind',
+    (type, key, seat) => {
+      const ref = office(
+        'zz-two',
+        CITY,
+        type,
+        'Fixture Board',
+        1,
+        'parent_fallback:' + CITY + ':' + key,
+      );
+      const fromPage = { role: 'member', seat } as const;
+      expect(placeMember(fromPage, [ref], [ref])).toEqual({ slug: ref.slug, seat });
+      for (const invalid of [
+        'Seat 2',
+        '2',
+        'District-2-3',
+        'Dist. 2 and 3',
+        'Dist. 02',
+        'Dist. 2 (former)',
+        'Zone 3',
+        'unknown-2',
+      ]) {
+        expect(placeMember({ role: 'member', seat: invalid }, [ref], [ref])).toEqual({
+          listed: 'seat_unknown',
+        });
+      }
+      const second = { ...ref, slug: 'zz-duplicate', label: 'District 2' };
+      expect(placeMember(fromPage, [ref, second], [ref, second])).toEqual({
+        listed: 'seat_unknown',
+      });
+    },
+  );
+
   it('lists every member placed on an office beyond its seats', () => {
     const page = stored(
       'https://www.fixturecity.example.gov/council',
@@ -442,6 +483,22 @@ describe('link proof', () => {
 });
 
 describe('the loaders', () => {
+  const row = (url: string, raw: string | null, kind: 'html' | 'pdf' = 'html'): PageIndexRow => ({
+    url,
+    host: new URL(url).hostname,
+    jurisdiction_key: TOWN,
+    kind,
+    status: 200,
+    etag: null,
+    last_modified: null,
+    raw_sha256: raw,
+    text_sha256: null,
+    fetched_at: CHECKED,
+    checked_at: CHECKED,
+    selected: true,
+    reason: 'body_code:home',
+  });
+
   it('reads the discovered bodies and lets a verified entry replace or add a unit', async () => {
     const { ctx, bucket } = harness({}, new Date('2026-12-14T00:00:00.000Z'));
     await writeStageOutput(bucket, 's09-bodies', 'WA', { bodies: [TOWN_BODY, COUNTY_BODY] });
@@ -464,21 +521,6 @@ describe('the loaders', () => {
     const { ctx, bucket } = harness({}, new Date('2026-12-14T00:00:00.000Z'));
     const html = bodyFixtureHtml('civicplusWidget');
     const sha = await cacheRaw(bucket, html, 'html');
-    const row = (url: string, raw: string | null, kind: 'html' | 'pdf' = 'html'): PageIndexRow => ({
-      url,
-      host: new URL(url).hostname,
-      jurisdiction_key: TOWN,
-      kind,
-      status: 200,
-      etag: null,
-      last_modified: null,
-      raw_sha256: raw,
-      text_sha256: null,
-      fetched_at: CHECKED,
-      checked_at: CHECKED,
-      selected: true,
-      reason: 'body_code:home',
-    });
     await writePageIndex(bucket, 'WA', [
       row(TOWN_HOME, sha),
       row(TOWN_CONTACT, null),
@@ -488,5 +530,88 @@ describe('the loaders', () => {
     const pages = await readBodyPages(ctx, 'WA', [TOWN_BODY]);
     expect([...pages.keys()]).toEqual([TOWN_HOME]);
     expect(pages.get(TOWN_HOME)).toEqual({ url: TOWN_HOME, html, checkedAt: CHECKED });
+  });
+
+  it('bounds bucket reads, decodes once per hash and returns URL order with independent check times', async () => {
+    const { ctx, bucket } = harness({}, new Date(CHECKED));
+    const urls = Array.from({ length: 18 }, (_, i) => TOWN_SITE + String(i).padStart(2, '0'));
+    const rows: PageIndexRow[] = [];
+    for (const url of urls) {
+      rows.push(row(url, await cacheRaw(bucket, url, 'html')));
+    }
+    const later = '2026-12-14T00:00:00.000Z';
+    rows.push({
+      ...row(TOWN_SITE, await cacheRaw(bucket, urls[0] ?? '', 'html')),
+      checked_at: later,
+    });
+    await writePageIndex(bucket, 'WA', rows);
+    const getStream = bucket.getStream.bind(bucket);
+    let active = 0;
+    let peak = 0;
+    let reads = 0;
+    bucket.getStream = async (key) => {
+      if (!key.startsWith(bucketKeys.rawCachePrefix())) return getStream(key);
+      active += 1;
+      peak = Math.max(peak, active);
+      reads += 1;
+      if (reads === 1) await Promise.resolve();
+      const found = await getStream(key);
+      active -= 1;
+      return found;
+    };
+    bucket.head = () => Promise.reject(new Error('unexpected HEAD'));
+    const town = body(
+      TOWN,
+      ['city-council'],
+      'Council',
+      TOWN_SITE,
+      urls.map((url) => ({ url, role: 'home' as const })).reverse(),
+    );
+    const pages = await readBodyPages(ctx, 'WA', [town, town]);
+    expect([...pages.keys()]).toEqual([TOWN_SITE, ...urls]);
+    expect(pages.get(TOWN_SITE)).toEqual({ url: TOWN_SITE, html: urls[0], checkedAt: later });
+    expect(pages.get(urls[0] ?? '')?.checkedAt).toBe(CHECKED);
+    expect(reads).toBe(urls.length);
+    expect(peak).toBe(8);
+  });
+
+  it('decodes a legacy .bin with its declared charset and skips absent bodies and unchecked pages', async () => {
+    const { ctx, bucket } = harness({}, new Date(CHECKED));
+    const bytes = Buffer.from('caf\xe9', 'latin1');
+    const sha = createHash('sha256').update(bytes).digest('hex');
+    await bucket.putBytes(
+      bucketKeys.rawCache(sha, 'bin'),
+      bytes,
+      'text/html; charset=windows-1252',
+    );
+    await writePageIndex(bucket, 'WA', [
+      row(TOWN_HOME, sha),
+      row(TOWN_PAY, 'b'.repeat(64)),
+      { ...row(TOWN_CONTACT, sha), checked_at: null },
+    ]);
+    const pages = await readBodyPages(ctx, 'WA', [TOWN_BODY]);
+    expect([...pages.values()]).toEqual([{ url: TOWN_HOME, html: 'café', checkedAt: CHECKED }]);
+  });
+
+  it('propagates storage errors without falling back on a failed GET', async () => {
+    const { ctx, bucket } = harness({}, new Date(CHECKED));
+    await writePageIndex(bucket, 'WA', [
+      row(TOWN_SITE, 'a'.repeat(64)),
+      row(TOWN_HOME, 'b'.repeat(64)),
+    ]);
+    const getStream = bucket.getStream.bind(bucket);
+    const error = new Error('bucket read failed');
+    let reads = 0;
+    bucket.getStream = async (key) => {
+      if (!key.startsWith(bucketKeys.rawCachePrefix())) return getStream(key);
+      reads += 1;
+      if (reads === 1) {
+        await Promise.resolve();
+        throw error;
+      }
+      throw new Error('second failure');
+    };
+    await expect(readBodyPages(ctx, 'WA', [TOWN_BODY])).rejects.toBe(error);
+    expect(reads).toBe(2);
   });
 });

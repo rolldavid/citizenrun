@@ -24,6 +24,10 @@ export const NOTIFICATION_SETTING_DEFAULTS: Readonly<
   new_filing: { push: true, email: null },
   public_declaration: { push: true, email: null },
   claim_prompt: { push: true, email: null },
+  // Registrations, a holder's votes and new money: push only (D-945, D-948).
+  new_registration: { push: true, email: null },
+  new_vote: { push: true, email: null },
+  new_money: { push: true, email: null },
   // The reminder email is opt-in.
   deadline_reminder: { push: true, email: false },
   deadline_changed: { push: true, email: true },

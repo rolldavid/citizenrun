@@ -1,12 +1,14 @@
 import { targetSchemaFor } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Db, FlagReader } from '@citizenrun/db';
 import { BRAND, SuspendedReasonSchema, usesGenericAlert } from '@citizenrun/shared';
 import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type {
   NoticeSubjectType,
   PushOfficeFacts,
   PushRow,
+  PushVote,
   PushedNotice,
 } from '../../lib/push-text/render.ts';
 
@@ -43,6 +45,25 @@ type Parsed =
   | { type: 'deadline_changed'; id: string; officeId: string }
   | { type: 'new_filing'; id: string; officeId: string; personId: string }
   | { type: 'claim_prompt'; id: string; officeId: string; personId: string; candidacyId: string }
+  | { type: 'new_registration'; id: string; officeId: string; personId: string }
+  | {
+      type: 'new_vote';
+      id: string;
+      officeId: string;
+      personId: string;
+      voteDate: string;
+      rollCallCount: number;
+      issueIds: readonly string[];
+      headlineRollCallId: string;
+    }
+  | {
+      type: 'new_money';
+      id: string;
+      officeId: string;
+      personId: string;
+      scope: string;
+      cycle: number;
+    }
   | {
       type: 'account_notice';
       id: string;
@@ -160,6 +181,45 @@ function parseRow(row: StoredNotification): Parsed | null {
           }
         : null;
     }
+    case 'new_registration': {
+      const target = targetSchemaFor('new_registration').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'new_registration',
+            id: row.id,
+            officeId: target.data.office_id,
+            personId: target.data.person_id,
+          }
+        : null;
+    }
+    case 'new_vote': {
+      const target = targetSchemaFor('new_vote').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'new_vote',
+            id: row.id,
+            officeId: target.data.id,
+            personId: target.data.person_id,
+            voteDate: target.data.vote_date,
+            rollCallCount: target.data.roll_call_count,
+            issueIds: target.data.issue_ids,
+            headlineRollCallId: target.data.headline_roll_call_id,
+          }
+        : null;
+    }
+    case 'new_money': {
+      const target = targetSchemaFor('new_money').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'new_money',
+            id: row.id,
+            officeId: target.data.id,
+            personId: target.data.person_id,
+            scope: target.data.scope,
+            cycle: target.data.cycle,
+          }
+        : null;
+    }
     case 'account_notice': {
       const target = targetSchemaFor('account_notice').safeParse(row.target);
       return target.success && isPushedNotice(target.data.notice)
@@ -192,16 +252,156 @@ async function loadOffices(
   return new Map(rows.map((row) => [row.id, row]));
 }
 
-// The filed people's current slugs, read when sending; index people_pkey.
-async function loadPersonSlugs(db: Db, personIds: readonly string[]): Promise<Map<string, string>> {
+type PersonFacts = { slug: string; name: string };
+
+// The named people's current slugs and names, read when sending; index people_pkey.
+async function loadPeople(db: Db, personIds: readonly string[]): Promise<Map<string, PersonFacts>> {
   if (personIds.length === 0) {
     return new Map();
   }
-  const rows = await db.execute<{ id: string; slug: string }>(
-    sql`select id, slug from people where id = any(${sql.param(personIds)}::uuid[])`,
+  const rows = await db.execute<{ id: string; slug: string; name: string }>(
+    sql`select id, slug, name from people where id = any(${sql.param(personIds)}::uuid[])`,
     'objects',
   );
-  return new Map(rows.map((row) => [row.id, row.slug]));
+  return new Map(rows.map((row) => [row.id, { slug: row.slug, name: row.name }]));
+}
+
+/** No active hold and no active withdrawal on the target (L-record-hold). */
+function notHeld(targetType: string, targetKey: SQL): SQL {
+  return sql`not exists (
+      select 1 from record_holds h
+      where h.status = 'active' and h.target_type = ${targetType} and h.target_key = ${targetKey})
+    and not exists (
+      select 1 from record_overrides o
+      where o.status = 'active' and o.target_type = ${targetType} and o.action = 'withdraw'
+        and o.target_key = ${targetKey})`;
+}
+
+function voteKey(rollCallId: string, personId: string): string {
+  return `${rollCallId}|${personId}`;
+}
+
+function moneyKey(personId: string, scope: string, cycle: number): string {
+  return `${personId}|${scope}|${String(cycle)}`;
+}
+
+type VoteFacts = { facts: Map<string, PushVote>; issueNames: Map<string, string> };
+
+const NO_VOTES: VoteFacts = { facts: new Map(), issueNames: new Map() };
+
+// Whether a switch is on; with no flag reader a switch reads as off, so nothing is sent.
+async function switchOn(
+  flags: FlagReader | null,
+  key: 'records_on' | 'funding_on',
+): Promise<boolean> {
+  return flags === null ? false : flags.isOn(key);
+}
+
+/**
+ * The headline votes of the `new_vote` rows, read when sending under the switch, the body's stage,
+ * the scope's lists and the holds in force: a vote held or withdrawn since the row was written, or
+ * whose measure's label is, is absent, so its row is not pushed (D-414 rule 11). With the issue
+ * names of the rows. The alert's marked statement (INV-85); no statement without such a row.
+ */
+async function loadVoteFacts(
+  db: Db,
+  parsed: readonly Parsed[],
+  flags: FlagReader | null,
+): Promise<VoteFacts> {
+  const rows = parsed.flatMap((row) => (row.type === 'new_vote' ? [row] : []));
+  if (rows.length === 0 || !(await switchOn(flags, 'records_on'))) {
+    return NO_VOTES;
+  }
+  const rollCalls = rows.map((row) => row.headlineRollCallId);
+  const persons = rows.map((row) => row.personId);
+  const issueIds = [...new Set(rows.flatMap((row) => row.issueIds))];
+  // index: roll_calls_pkey, member_votes_pkey, record_holds_one_target, record_overrides_one_target
+  const [found, issues] = await Promise.all([
+    db.execute<{
+      roll_call_id: string;
+      person_id: string;
+      option: string;
+      identifier: string;
+      title: string;
+    }>(
+      sql`/* alert-new-vote */
+          select rc.id as roll_call_id, mv.person_id, mv.option, m.identifier, m.title
+          from unnest(${sql.param(rollCalls)}::uuid[], ${sql.param(persons)}::uuid[]) as w(rc, person)
+          join roll_calls rc on rc.id = w.rc
+          join record_bodies b on b.id = rc.body_id and b.stage <> 'off' and b.retired_at is null
+          join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
+          join measures m on m.id = rc.measure_id
+          join member_votes mv on mv.roll_call_id = rc.id and mv.person_id = w.person
+          join people p on p.id = mv.person_id
+          where ${notHeld('member_vote', sql`rc.source_key || '|' || p.source_key`)}
+            and ${notHeld('measure_label', sql`m.source_key`)}`,
+      'objects',
+    ),
+    issueIds.length === 0
+      ? Promise.resolve([])
+      : db.execute<{ id: string; name: string }>(
+          sql`select id, name from issues where id = any(${sql.param(issueIds)}::text[])`,
+          'objects',
+        ),
+  ]);
+  return {
+    facts: new Map(
+      found.map((row) => [
+        voteKey(row.roll_call_id, row.person_id),
+        { option: row.option, measureIdentifier: row.identifier, measureTitle: row.title },
+      ]),
+    ),
+    issueNames: new Map(issues.map((issue) => [issue.id, issue.name])),
+  };
+}
+
+type MoneyFacts = { totalReceiptsCents: number; asOf: string };
+
+/**
+ * The cycle totals of the `new_money` rows, read when sending under the funding switch, the scope's
+ * loaded cycles and the holds in force: a total that is no longer covered, or whose person's
+ * finance link is held, is absent, so its row is not pushed. The as-of date is the period's
+ * `through`, else the day the total was checked. The alert's marked statement (INV-85).
+ */
+async function loadMoneyFacts(
+  db: Db,
+  parsed: readonly Parsed[],
+  flags: FlagReader | null,
+): Promise<Map<string, MoneyFacts>> {
+  const rows = parsed.flatMap((row) => (row.type === 'new_money' ? [row] : []));
+  if (rows.length === 0 || !(await switchOn(flags, 'funding_on'))) {
+    return new Map();
+  }
+  // index: money_person_cycles_person_key, money_scopes_scope_key, record_holds_active_person
+  const found = await db.execute<{
+    person_id: string;
+    scope: string;
+    cycle: number;
+    total: number | string;
+    as_of: string;
+  }>(
+    sql`/* alert-new-money */
+        select pc.person_id, pc.scope, pc.cycle, pc.total_receipts_cents::float8 as total,
+               coalesce(pc.through, (pc.checked_at at time zone 'UTC')::date)::text as as_of
+        from unnest(${sql.param(rows.map((row) => row.personId))}::uuid[],
+                    ${sql.param(rows.map((row) => row.scope))}::text[],
+                    ${sql.param(rows.map((row) => row.cycle))}::int[]) as w(person, scope, cycle)
+        join money_person_cycles pc on pc.person_id = w.person and pc.scope = w.scope
+                                   and pc.cycle = w.cycle and pc.coverage = 'covered'
+                                   and pc.total_receipts_cents is not null
+        join money_scopes ms on ms.scope = pc.scope and cardinality(ms.cycles) > 0
+        where not exists (
+          select 1 from record_holds h
+          where h.status = 'active' and h.target_type = 'finance_link'
+            and h.person_id = pc.person_id)`,
+    'objects',
+  );
+  return new Map(
+    found.map((row) => [
+      moneyKey(row.person_id, row.scope, row.cycle),
+      { totalReceiptsCents: Number(row.total), asOf: row.as_of },
+    ]),
+  );
 }
 
 async function loadHandles(db: Db, actorIds: readonly string[]): Promise<Map<string, string>> {
@@ -272,6 +472,7 @@ export async function loadPushRows(
   recipientId: string,
   rows: readonly StoredNotification[],
   log: Logger,
+  flags: FlagReader | null = null,
 ): Promise<PushRow[]> {
   const parsed: Parsed[] = [];
   for (const row of [...rows].sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))) {
@@ -292,12 +493,14 @@ export async function loadPushRows(
   const personIds = [
     ...new Set(parsed.flatMap((row) => ('personId' in row ? [row.personId] : []))),
   ];
-  const [offices, handles, declared, suspendedReason, personSlugs] = await Promise.all([
+  const [offices, handles, declared, suspendedReason, people, votes, totals] = await Promise.all([
     loadOffices(db, officeIds),
     loadHandles(db, actorIds),
     loadOpenDeclarations(db, recipientId, officeIds),
     suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
-    loadPersonSlugs(db, personIds),
+    loadPeople(db, personIds),
+    loadVoteFacts(db, parsed, flags),
+    loadMoneyFacts(db, parsed, flags),
   ]);
 
   const supportEmail = supportAddress();
@@ -333,6 +536,9 @@ export async function loadPushRows(
       case 'deadline_changed':
       case 'new_filing':
       case 'claim_prompt':
+      case 'new_registration':
+      case 'new_vote':
+      case 'new_money':
         break;
     }
     const office = offices.get(row.officeId);
@@ -371,22 +577,77 @@ export async function loadPushRows(
         out.push({ type: row.type, id: row.id, office, generic });
         break;
       case 'new_filing': {
-        const personSlug = personSlugs.get(row.personId);
-        if (personSlug !== undefined) {
-          out.push({ type: row.type, id: row.id, office, personSlug, generic });
+        const person = people.get(row.personId);
+        if (person !== undefined) {
+          out.push({ type: row.type, id: row.id, office, personSlug: person.slug, generic });
         }
         break;
       }
       case 'claim_prompt': {
-        const personSlug = personSlugs.get(row.personId);
-        if (personSlug !== undefined) {
+        const person = people.get(row.personId);
+        if (person !== undefined) {
           out.push({
             type: row.type,
             id: row.id,
             candidacyId: row.candidacyId,
             office,
-            personSlug,
+            personSlug: person.slug,
             generic,
+          });
+        }
+        break;
+      }
+      case 'new_registration': {
+        const person = people.get(row.personId);
+        if (person !== undefined) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personSlug: person.slug,
+            personName: person.name,
+            generic,
+          });
+        }
+        break;
+      }
+      case 'new_vote': {
+        // A private declaration on the office keeps the vote off the lock screen: the
+        // row stays in Activity and is not pushed.
+        const person = people.get(row.personId);
+        const vote = votes.facts.get(voteKey(row.headlineRollCallId, row.personId));
+        if (person !== undefined && vote !== undefined && !generic) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personId: row.personId,
+            personSlug: person.slug,
+            personName: person.name,
+            voteDate: row.voteDate,
+            rollCallCount: row.rollCallCount,
+            issueNames: row.issueIds.flatMap((issue) => {
+              const name = votes.issueNames.get(issue);
+              return name === undefined ? [] : [name];
+            }),
+            vote,
+          });
+        }
+        break;
+      }
+      case 'new_money': {
+        const person = people.get(row.personId);
+        const total = totals.get(moneyKey(row.personId, row.scope, row.cycle));
+        if (person !== undefined && total !== undefined && !generic) {
+          out.push({
+            type: row.type,
+            id: row.id,
+            office,
+            personId: row.personId,
+            personSlug: person.slug,
+            personName: person.name,
+            totalReceiptsCents: total.totalReceiptsCents,
+            asOf: total.asOf,
           });
         }
         break;

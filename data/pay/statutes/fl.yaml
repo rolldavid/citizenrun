@@ -158,3 +158,48 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Membership in the Florida Retirement System; subsection (3) lets an officer choose another class or withdraw. No statute read provides or excludes health coverage, so no benefits are written from this entry.'
+
+  # Elected circuit officers sit on the state unit. Their annual rates
+  # use the same fiscal-year and fee guards as the judicial pay table.
+  - key: fl-state-attorney
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-attorney-circuit-(?:[1-9]|1[0-9]|20)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22331800
+      period: year
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'State Attorneys........................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, State Attorneys, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: fl-public-defender
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^public-defender-circuit-(?:[1-9]|1[0-9]|20)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22331800
+      period: year
+      source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML'
+      quote: 'Public Defenders.......................................... 223,318'
+      citation: 'Ch. 2026-232, § 8(1), Laws of Florida, Public Defenders, FY 2026-27 annual rate from July 1, 2026. Voluntary reductions permitted.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

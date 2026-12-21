@@ -42,12 +42,27 @@ export type MoneyRowInput = {
   voidsUnloadedCents: number | null;
   refundsCents: number | null;
   refundSource: RefundSource | null;
-  builtFrom: 'raw_filing' | 'bulk_pas2' | 'bulk_oth' | 'ie_file' | 'comm_cost_file' | 'ec_file';
+  builtFrom:
+    | 'raw_filing'
+    | 'bulk_pas2'
+    | 'bulk_oth'
+    | 'ie_file'
+    | 'comm_cost_file'
+    | 'ec_file'
+    | 'raw_form3l'
+    | 'state_file';
   sourceFiles: readonly number[] | null;
   through: string;
   filerStatus: FilerStatus;
   electionsInCycle: number | null;
+  /** money_receipts.position: a state_ie row's side; absent reads null. */
+  position?: 'support' | 'oppose' | null;
+  /** money_receipts.source_url: a state row's stored report link; absent reads null. */
+  sourceUrl?: string | null;
 };
+
+/** money.bundled's period and threshold, from the row's Form 3L filings (L-money-lines). */
+export type Form3lFacts = { periodFrom: string; periodTo: string; thresholdCents: number };
 
 /** What a row's lines need beside the row. */
 export type RowContext = {
@@ -75,6 +90,22 @@ export type RowContext = {
     summaryThrough: string | null;
   } | null;
   held: boolean;
+  /** bundled_3l rows: form3lFacts of the row's filings; absent reads null. */
+  form3l?: Form3lFacts | null;
+  /** State rows: the person-cycle's window_from and window_to; absent reads null. */
+  stateWindow?: { from: string; to: string } | null;
+};
+
+/** A state money scope's official hosts and its agency (L-money-links). */
+export type StateScopeFacts = { officialHosts: readonly string[]; agency: string | null };
+
+/** One entry of money_person_cycles.platform_totals with its platform entity's names (L-money-lines periodLines). */
+export type PlatformTotalInput = {
+  entityKey: string;
+  displayName: string | null;
+  nameAsFiled: string;
+  amountCents: number;
+  contributionCount: number;
 };
 
 /** One period of a person's window, as the service reads it. */
@@ -97,6 +128,10 @@ export type PeriodInput = {
   heldSpendingRows: number;
   ieLineHeld: boolean;
   committeeMoneyLineHeld: boolean;
+  /** The period's money scope; absent reads 'federal'. */
+  scope?: string;
+  /** The person-cycle's platform_totals in stored order; absent reads null. */
+  platformTotals?: readonly PlatformTotalInput[] | null;
 };
 
 /** What the published order reads of a row. */
@@ -105,6 +140,8 @@ export type RowOrderKey = {
   committeeFecId: string | null;
   election: ElectionCode | null;
   key: string;
+  /** State rows: the reviewed donor name (L-money-row-order); absent reads null. */
+  donorName?: string | null;
 };
 
 /** What the short list reads of a row. */

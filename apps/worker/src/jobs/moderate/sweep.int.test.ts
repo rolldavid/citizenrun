@@ -1,9 +1,12 @@
-import { comments, posts, users } from '@citizenrun/db';
+import { comments, messages, posts, users } from '@citizenrun/db';
 import type { CommentRow, PostRow, UserRow } from '@citizenrun/db';
 import {
   captureLogs,
+  captureOsEvents,
   getTestDb,
   insertComment,
+  insertConversation,
+  insertMessage,
   insertModerationFlag,
   insertPost,
   insertPostMedia,
@@ -254,5 +257,104 @@ describe('J-moderate.sweep', () => {
     expect((await postRow(post.id)).status).toBe('live');
     expect((await postRow(stuck.id)).status).toBe('failed');
     expect((await userRow(bio.id)).bioHeld).toBe(false);
+  });
+});
+
+describe('J-moderate.sweep, message photos', () => {
+  async function messageStatus(id: string): Promise<string | undefined> {
+    const [row] = await getTestDb()
+      .select({ status: messages.status })
+      .from(messages)
+      .where(eq(messages.id, id));
+    return row?.status;
+  }
+
+  async function photo(
+    clock: FakeClock,
+    conversation: { id: string; userA: string },
+    ageMs: number,
+    status: 'processing' | 'sent' | 'blocked' = 'processing',
+  ): Promise<string> {
+    const message = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      photo: true,
+      status,
+      createdAt: ago(clock, ageMs),
+    });
+    return message.id;
+  }
+
+  async function sweepWithEvents(clock: FakeClock) {
+    const capture = await captureOsEvents(getTestDb());
+    try {
+      await sweep(clock);
+      await capture.flush();
+      return [...capture.events];
+    } finally {
+      await capture.stop();
+    }
+  }
+
+  it('a photo processing for 31 minutes is blocked and its sender told', async () => {
+    const clock = new FakeClock();
+    const conversation = await insertConversation(getTestDb());
+    const stuck = await photo(clock, conversation, 31 * MINUTE_MS);
+
+    const events = await sweepWithEvents(clock);
+
+    expect(await messageStatus(stuck)).toBe('blocked');
+    expect(events).toEqual([{ u: conversation.userA, t: 'message', c: conversation.id, m: stuck }]);
+    expect(
+      captureLogs()
+        .lines.filter((line) => line.parsed.event === 'moderate.sweep.done')
+        .map((line) => line.parsed['photos']),
+    ).toEqual([1]);
+  });
+
+  it('one processing for 29 minutes is left alone', async () => {
+    const clock = new FakeClock();
+    const conversation = await insertConversation(getTestDb());
+    const waiting = await photo(clock, conversation, 29 * MINUTE_MS);
+
+    const events = await sweepWithEvents(clock);
+
+    expect(await messageStatus(waiting)).toBe('processing');
+    expect(events).toEqual([]);
+  });
+
+  it('a sent or blocked message is never touched', async () => {
+    const clock = new FakeClock();
+    const conversation = await insertConversation(getTestDb());
+    const sent = await photo(clock, conversation, 90 * MINUTE_MS, 'sent');
+    const blocked = await photo(clock, conversation, 90 * MINUTE_MS, 'blocked');
+    const text = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      createdAt: ago(clock, 90 * MINUTE_MS),
+    });
+
+    const events = await sweepWithEvents(clock);
+
+    expect(await messageStatus(sent)).toBe('sent');
+    expect(await messageStatus(blocked)).toBe('blocked');
+    expect(await messageStatus(text.id)).toBe('sent');
+    expect(events).toEqual([]);
+  });
+
+  it('21 stuck photos in one run raise one stuck_items alert', async () => {
+    const clock = new FakeClock();
+    const conversation = await insertConversation(getTestDb());
+    for (let index = 0; index < 21; index += 1) {
+      await photo(clock, conversation, (31 + index) * MINUTE_MS);
+    }
+
+    const events = await sweepWithEvents(clock);
+
+    expect(events).toHaveLength(21);
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts.map((job) => job.data)).toEqual([
+      { kind: 'stuck_items', values: { what: 'moderation', count: 21 } },
+    ]);
   });
 });

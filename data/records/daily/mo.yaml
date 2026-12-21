@@ -1,0 +1,30 @@
+# DATA-records-daily (Missouri). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-16; the dump has no row for
+# the 2027 session yet. Own source: the Senate's journal list, opened 2026-12-16.
+state: MO
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:mo/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-08
+      end: 2025-05-16
+    - id: '2025S1'
+      name: '2025 1st Extraordinary Session'
+      start: 2025-06-02
+      end: 2025-06-13
+    - id: '2025S2'
+      name: '2025 2nd Extraordinary Session'
+      start: 2025-09-03
+      end: 2025-09-13
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-07
+      end: 2026-05-15
+own_source:
+  host: www.senate.mo.gov
+  listing_url: 'https://www.senate.mo.gov/journallist/'
+  format: pdf
+  parser: null
+  reason: "pdf journals: the Senate's journal list links each day's journal, which carries its roll calls, as one PDF; the House's journals are PDF files on documents.house.mo.gov"
+chambers: [mo-house, mo-senate]

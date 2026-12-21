@@ -366,6 +366,8 @@ const PARK_COMMISSIONER = office({
 });
 const TOWNSHIP_SUPERVISOR = office({
   templateKey: 'township-supervisor',
+  countyGeoid: '17037',
+  population: 5000,
   officeTypeId: 'township-board',
   jurisdictionKind: 'township',
   schedule: 'il_township',
@@ -451,10 +453,84 @@ describe('IL deadline rules: the cases of the state', () => {
       // 113 and 106 days before 1 April 2025: Monday 9 December and Monday 16 December 2024.
       expect(caucus.opensOn?.value).toBe('2024-12-09');
       expect(caucus.closesOn.value).toBe('2024-12-16');
-      expect(caucus.whereToFile?.value).toBe('the township clerk');
+      expect(caucus.whereToFile?.value).toContain('committee chair files with the township clerk');
+      expect(caucus.whereToFile?.value).toContain('board of election commissioners');
+      expect(caucus.whereToFile?.citation.quote).toContain('instead of the township clerk');
       expect(trackOf(tracks, 'independent').closesOn.value).toBe('2024-11-18');
       expect(trackOf(tracks, 'write_in').closesOn.value).toBe('2025-01-30');
     });
+  });
+
+  it('dates only the named township offices on the four-year consolidated cycle', () => {
+    for (const [templateKey, officeTypeId] of [
+      ['township-supervisor', 'township-board'],
+      ['township-trustees', 'township-board'],
+      ['township-clerk', 'township-officer'],
+    ] as const) {
+      const ref = { ...TOWNSHIP_SUPERVISOR, templateKey, officeTypeId };
+      const years = [2023, 2025, 2027, 2028, 2029, 2031, 2033, 2037, 2041, 2045];
+      const contests = contestsByYear(ilRules, ref, years);
+      expect(generalYears(ilRules, ref, years)).toEqual([2025, 2029, 2033, 2037, 2041]);
+      expect(
+        contestsByYear(ilRules, withDerivedCycle(ref, fixtureDerivedCycle(2027, 4)), years),
+      ).toEqual(contests);
+      expect(ilRules.contests({ office: ref, year: 2029 })).toMatchObject([
+        {
+          date: '2029-04-03',
+          kind: 'general',
+          party: null,
+          dateCitation: { citation: '10 ILCS 5/2A-33' },
+        },
+      ]);
+      expect(ilRules.contests({ office: ref, year: 2037 })).toMatchObject([
+        { date: '2037-04-14', dateCitation: { citation: '10 ILCS 5/2A-1.1a' } },
+      ]);
+    }
+    for (const [templateKey, officeTypeId] of [
+      ['highway-commissioner', 'township-officer'],
+      ['township-assessor', 'county-assessor'],
+      ['township-clerk', 'township-board'],
+    ] as const) {
+      const ref = { ...TOWNSHIP_SUPERVISOR, templateKey, officeTypeId };
+      expect(only(ilRules.contests({ office: ref, year: 2029 })).dateCitation.citation).toBe(
+        '10 ILCS 5/2A-1.1',
+      );
+    }
+  });
+
+  it('keeps independent and write-in filings separate from conditional caucus certificates', () => {
+    const contest = only(ilRules.contests({ office: TOWNSHIP_SUPERVISOR, year: 2029 }));
+    const routes = (change: Partial<OfficeRef>) =>
+      ilRules.filingTracks({ office: { ...TOWNSHIP_SUPERVISOR, ...change }, contest });
+    const all = routes({});
+    expect(all.map((t) => [t.track, t.opensOn?.value, t.closesOn.value])).toEqual([
+      ['party_primary', '2028-12-11', '2028-12-18'],
+      ['independent', '2028-11-13', '2028-11-20'],
+      ['write_in', undefined, '2029-02-01'],
+    ]);
+    const independent = trackOf(all, 'independent');
+    expect(independent.closesOn.citation.quote).toContain('filed with the local election official');
+    expect(independent.whereToFile?.value).toContain('municipal board of election commissioners');
+    expect(independent.whereToFile?.citation.quote).toContain('co-extensive');
+    for (const change of [
+      { population: 5001 },
+      { population: 15001 },
+      { population: null },
+      { population: 0 },
+      { countyGeoid: '17031' },
+      { countyGeoid: null },
+      { countyGeoid: '18001' },
+      { partisan: null },
+    ]) {
+      expect(routes(change)).toEqual(all.slice(1));
+    }
+    for (const wrong of [
+      { ...contest, date: '2027-04-06' },
+      { ...contest, date: '2029-04-10' },
+      { ...contest, party: 'democratic' },
+      { ...contest, kind: 'primary' as const },
+    ])
+      expect(ilRules.filingTracks({ office: TOWNSHIP_SUPERVISOR, contest: wrong })).toEqual([]);
   });
 
   it('write-in declarations are a track', async () => {
@@ -673,6 +749,69 @@ describe('IL deadline rules: the cases of the state', () => {
       // No general primary in an odd year: no contest.
       expect(ilRules.contests({ office: committeeperson, year: 2027 })).toEqual([]);
     });
+  });
+
+  it('grounds the precinct petition separately from the write-in declaration and the Cook thresholds', () => {
+    const precinct = {
+      ...fixtureOffice('IL', PRECINCT_COMMITTEEPERSON, 'committeeperson'),
+      countyGeoid: '17037',
+    };
+    const tracks = (office: OfficeRef, date: string, party: string | null) =>
+      ilRules.filingTracks({ office, contest: { kind: 'primary', date, party } });
+    for (const [date, first, due] of [
+      ['2024-03-19', '2023-09-05', '2023-12-04'],
+      ['2026-03-17', '2025-08-05', '2025-11-03'],
+      ['2028-03-21', '2027-08-10', '2027-11-08'],
+    ] as const) {
+      for (const party of ['democratic', 'republican']) {
+        const lines = tracks(precinct, date, party);
+        const primary = trackOf(lines, 'party_primary');
+        expect(primary.signatures?.value).toEqual({ kind: 'fixed', count: 10 });
+        expect(primary.signatures?.citation.citation).toBe('10 ILCS 5/7-10(i)');
+        expect(primary.signatures?.citation.quote).toContain(
+          'primary electors of his or her party for the precinct',
+        );
+        expect(primary.petitionOpens?.value).toBe(first);
+        expect(primary.petitionOpens?.citation.quote).toContain('more than 90 days');
+        expect(primary.petitionDue?.value).toBe(due);
+        expect(primary.petitionDue).toEqual(primary.closesOn);
+        expect(primary.fee).toBeNull();
+        expect(trackOf(lines, 'write_in')).toMatchObject({
+          signatures: null,
+          petitionDue: null,
+          petitionOpens: null,
+          fee: null,
+        });
+      }
+    }
+    for (const [override, date, party] of [
+      [{ countyGeoid: '17031' }, '2028-03-21', 'republican'],
+      [{ countyGeoid: '39049' }, '2028-03-21', 'democratic'],
+      [{ countyGeoid: null }, '2028-03-21', 'democratic'],
+      [
+        {
+          officeTypeId: 'party-committee',
+          templateKey: 'ward-or-township-committeeperson',
+          schedule: 'il_party_ward_township',
+        },
+        '2028-03-21',
+        'democratic',
+      ],
+      [{}, '2022-06-28', 'republican'],
+      [{}, '2028-03-28', 'democratic'],
+      [{}, '2027-03-16', 'democratic'],
+      [{}, '2028-03-21', 'libertarian'],
+      [{}, '2028-03-21', null],
+    ] as const) {
+      expect(
+        trackOf(tracks({ ...precinct, ...override }, date, party), 'party_primary'),
+      ).toMatchObject({
+        signatures: null,
+        petitionDue: null,
+        petitionOpens: null,
+        fee: null,
+      });
+    }
   });
 
   it('the general primary elects the precinct committeepersons outright', async () => {

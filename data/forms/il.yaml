@@ -1,7 +1,7 @@
-# Illinois's official candidate forms (PIPE-forms, D-334): the State Board of Elections' own files. The Board's
-# host is never requested (D-325), so each URL is the link an Illinois county clerk publishes to the Board's file,
-# and every form is link only until it is seeded by hand. The forms of one body (the Chicago Board of Education,
-# the Fox Waterway Agency, the Fox Metro Water Reclamation District) and the Statement of Organization have no entry.
+# Official State Board of Elections files. D-982 supersedes D-325 for the Board host.
+# Each new edition stays link only until a reviewed map passes a fill and read-back test.
+# Excludes the Chicago Board of Education, Fox Waterway Agency, Fox Metro Water Reclamation
+# District and Statement of Organization.
 - id: il-statement-of-candidacy
   kind: declaration
   title: Statement of Candidacy (SBE Form P-1)

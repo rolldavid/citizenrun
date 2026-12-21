@@ -1,0 +1,16 @@
+# Delaware: courts and judicial retention (a fragment of the folder data/templates/de/, D-950).
+# The voters elect no judge in Delaware. The judicial power is vested in a Supreme Court, a Superior
+# Court, a Court of Chancery, a Family Court, a Court of Common Pleas, a Register's Court and
+# Justices of the Peace (Del. Const. art. IV, § 1). The Governor appoints, with the consent of a
+# majority of the Senate, the Justices of the Supreme Court, the Chancellor and Vice-Chancellors, the
+# judges of the Superior Court, the Family Court and the Court of Common Pleas and the Chief
+# Magistrate, for terms of 12 years (art. IV, § 3(a)), and every justice of the peace and every judge
+# of a court the General Assembly establishes (art. IV, §§ 29, 30); a further term follows a new
+# appointment and confirmation, never a vote. The Commissioners of the Superior Court and of the
+# Family Court are appointed by the Governor (10 Del. C. §§ 511, 915), and every Alderman's Court
+# judge by the Governor or by the town (the municipal charters). The Register's Court is held by
+# each county's Register of Wills (art. IV, § 31), an elected county office of the counties family,
+# not a court office of this one. So this fragment carries no court office, county set or calendar
+# page.
+schema_version: 1
+state: 'DE'

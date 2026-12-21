@@ -1,0 +1,141 @@
+# Vermont: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 17 puts no party office on a public ballot. A major party organizes every second year
+# (17 V.S.A. § 2301): its voters in each town meet in caucus, on a day between September 10 and
+# September 30 of an odd-numbered year that the party's State chair sets (§ 2302(a)), and elect a
+# town committee of as many of the town's voters as the caucus deems necessary (§ 2304(a)(1)); the
+# town committee, at its first meeting right after the caucus, elects the town's delegates to the
+# county committee (§ 2305(a)(2)), as many as the State committee apportions (§ 2308(a)). The
+# selection is a caucus and no office has an election (D-318). The schema's `unit` has no town
+# value: `district` stands for the town committee, explained by `seats_rule`.
+schema_version: 1
+state: VT
+calendar_pages:
+  - url: 'https://sos.vermont.gov/elections/election-info-resources/parties/'
+    scope: 'state'
+    notes: 'Secretary of State: parties and party organization, with the odd-year reorganization by town caucus, the organization guide and the caucus notice form'
+party_committee:
+  selection:
+    value: 'caucus'
+    source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+    quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
+    citation: '17 V.S.A. § 2304(a)(1)'
+  unit: 'district'
+  seats_rule:
+    value: "a town committee of each major party in each town, of as many of the town's voters as the party's town caucus deems necessary"
+    source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+    quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
+    citation: '17 V.S.A. § 2304(a)(1)'
+  term_years:
+    value: 2
+    source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+    quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
+    citation: '17 V.S.A. § 2304(a)(1)'
+  # The major parties, which chapter 45 requires to organize by town caucus (§ 2301): the Secretary
+  # of State's parties page lists under "Major Parties" the Democratic, Progressive and Republican
+  # parties. A minor party "may organize in the manner set forth in this subchapter or in another
+  # manner that its members deem appropriate" (§ 2318), so none is listed.
+  parties:
+    - 'democratic'
+    - 'progressive'
+    - 'republican'
+  offices:
+    # The caucus sets the committee's size (§ 2304(a)(1)): no count is written.
+    - key: 'town-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Town Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+        quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
+        citation: '17 V.S.A. § 2304(a)(1)'
+      term_limit_terms: null
+      # O-D: no term start; the term runs from the caucus, on the day the State chair sets (§ 2302(a)).
+      term_start: null
+      schedule: 'vt_party_no_public_election'
+      track_set: 'vt_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+        quote: 'At the time and place set for the town caucus, the voters of the party residing in the town shall meet in caucus and proceed to elect a town committee, consisting of such number of voters of the town as the caucus deems necessary, to serve during the following two years or until their successors are elected or appointed.'
+        citation: '17 V.S.A. § 2304(a)(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'registered_voter'
+          value: 'a voter of the town'
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'All officers and other members of the town committee and all delegates to the county committee shall be voters of the town.'
+          citation: '17 V.S.A. § 2305(b)'
+        - kind: 'other'
+          value: "not a member of another political party's committee at the same time"
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'A voter shall not vote in a town, county, or State caucus of more than one party in the same 12-month period, nor shall any voter simultaneously hold membership on the committees of more than one political party.'
+          citation: '17 V.S.A. § 2317'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The State committee apportions each town's delegates by the party's vote for Governor, at
+    # least two a town (§ 2308(a)): a minimum, not a count, so no count is written.
+    - key: 'county-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+        quote: 'Delegates shall serve for two years following their election or until their successors are elected or appointed.'
+        citation: '17 V.S.A. § 2308(c)'
+      term_limit_terms: null
+      # O-D: no term start; delegates are elected at the town committee's first meeting (§ 2305(a)).
+      term_start: null
+      schedule: 'vt_party_no_public_election'
+      track_set: 'vt_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+        quote: 'At this meeting, members of the town committee shall elect committee officers and delegates to the county committee.'
+        citation: '17 V.S.A. § 2305(a)(2)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'registered_voter'
+          value: 'a voter of the town that elects the delegate; need not be a member of the town committee'
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'Delegates to the county committee shall be voters of the town, but need not be members of the town committee.'
+          citation: '17 V.S.A. § 2308(b)'
+        - kind: 'other'
+          value: 'elected by the town committee at its first meeting, held immediately after the town caucus'
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'At this meeting, members of the town committee shall elect committee officers and delegates to the county committee.'
+          citation: '17 V.S.A. § 2305(a)(2)'
+        - kind: 'other'
+          value: "not a member of another political party's committee at the same time"
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+          quote: 'A voter shall not vote in a town, county, or State caucus of more than one party in the same 12-month period, nor shall any voter simultaneously hold membership on the committees of more than one political party.'
+          citation: '17 V.S.A. § 2317'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

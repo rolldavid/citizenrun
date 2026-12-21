@@ -378,7 +378,11 @@ export async function bodyMembers(
           and body_id = any(${sql.param([...bodyIds])}::uuid[])`,
     'objects',
   );
-  return rows.map((row) => ({
+  return rows.map(memberRowOf);
+}
+
+function memberRowOf(row: BodyMemberDbRow): BodyMemberRow {
+  return {
     bodyId: row.body_id,
     personId: row.person_id,
     firstDay: dateText(row.first_day) ?? '',
@@ -388,6 +392,121 @@ export async function bodyMembers(
     rollCallsLinked: row.roll_calls_linked,
     complete: row.complete,
     votesCast: row.votes_cast,
+  };
+}
+
+/** A current seat or the newest candidacy's office, of a type no body covers. */
+export type FixedOfficeRow = {
+  personId: string;
+  officeId: string;
+  officeTypeId: string;
+  state: string;
+};
+
+type FixedOfficeDbRow = {
+  person_id: string;
+  office_id: string;
+  office_type_id: string;
+  state: string;
+};
+
+function fixedOfficeRows(rows: readonly FixedOfficeDbRow[]): FixedOfficeRow[] {
+  return rows.map((row) => ({
+    personId: row.person_id,
+    officeId: row.office_id,
+    officeTypeId: row.office_type_id,
+    state: row.state,
+  }));
+}
+
+/**
+ * Current seats in offices of the given types that no body covers, by person, then office type id,
+ * then office id; no statement when either list is empty.
+ */
+export async function fixedSeatOfficesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+  officeTypeIds: readonly string[],
+): Promise<FixedOfficeRow[]> {
+  if (personIds.length === 0 || officeTypeIds.length === 0) {
+    return [];
+  }
+  // index: officeholders_person
+  const rows = await db.execute<FixedOfficeDbRow>(
+    sql`select oh.person_id, o.id as office_id, o.office_type_id, o.state::text as state
+        from officeholders oh
+        join offices o on o.id = oh.office_id and o.retired_at is null
+        where oh.person_id = any(${sql.param([...personIds])}::uuid[]) and oh.until is null
+          and o.office_type_id = any(${sql.param([...officeTypeIds])}::text[])
+          and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})
+        order by oh.person_id, o.office_type_id, o.id`,
+    'objects',
+  );
+  return fixedOfficeRows(rows);
+}
+
+/**
+ * The office of each person's newest non-withdrawn candidacy, when it is of the given types and no
+ * body covers it; no statement when either list is empty.
+ */
+export async function fixedCandidacyOfficesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+  officeTypeIds: readonly string[],
+): Promise<FixedOfficeRow[]> {
+  if (personIds.length === 0 || officeTypeIds.length === 0) {
+    return [];
+  }
+  // index: candidacies_person_election_key (person prefix), elections and offices primary keys
+  const rows = await db.execute<FixedOfficeDbRow>(
+    sql`select nc.person_id, o.id as office_id, o.office_type_id, o.state::text as state
+        from (select distinct on (c.person_id) c.person_id, e.office_id
+              from candidacies c join elections e on e.id = c.election_id
+              where c.person_id = any(${sql.param([...personIds])}::uuid[]) and c.status <> 'withdrawn'
+              order by c.person_id, e.election_date desc, c.id desc) nc
+        join offices o on o.id = nc.office_id and o.retired_at is null
+        where o.office_type_id = any(${sql.param([...officeTypeIds])}::text[])
+          and not exists (select 1 from record_bodies b where ${bodyOfficesSql('o', 'b')})
+        order by nc.person_id`,
+    'objects',
+  );
+  return fixedOfficeRows(rows);
+}
+
+/** An ended membership, with the display name of its office's type. */
+export type PriorMembershipRow = BodyMemberRow & { officeTypeName: string };
+
+type PriorMembershipDbRow = BodyMemberDbRow & { office_type_name: string };
+
+/**
+ * Each person's memberships that have ended (`is_current` false) in bodies that are not retired,
+ * by person, newest last day first, then the body's sort and key. `officeTypeName` is the stored
+ * name of the membership's office's type, else of the body's first office type.
+ */
+export async function priorMembershipsOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+): Promise<PriorMembershipRow[]> {
+  if (personIds.length === 0) {
+    return [];
+  }
+  // index: record_body_members_person
+  const rows = await db.execute<PriorMembershipDbRow>(
+    sql`select m.body_id, m.person_id, m.first_day, m.last_day, m.is_current,
+               m.roll_calls_in_service, m.roll_calls_linked, m.complete, m.votes_cast,
+               coalesce(ot.name, bt.name) as office_type_name
+        from record_body_members m
+        join record_bodies b on b.id = m.body_id and b.retired_at is null
+        left join offices o on o.id = m.office_id
+        left join office_types ot on ot.id = o.office_type_id
+        left join office_types bt on bt.id = b.office_type_ids[1]
+        where m.person_id = any(${sql.param([...personIds])}::uuid[]) and m.is_current = false
+        order by m.person_id, m.last_day desc, b.sort, b.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...memberRowOf(row),
+    officeTypeName: row.office_type_name,
   }));
 }
 
@@ -500,7 +619,7 @@ export async function personLabelledVotes(
   if (q.bodyIds.length === 0) {
     return [];
   }
-  // index: member_votes_person, roll_calls primary key, measure_labels_measure
+  // index: member_votes_person, roll_calls primary key, measure_labels_measure, record_body_members_body_person_key
   const rows = await db.execute<LabelledVoteDbRow>(
     sql`select mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
                rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
@@ -517,6 +636,8 @@ export async function personLabelledVotes(
                mv2.version_code as label_version_code
         from member_votes mv
         join roll_calls rc on rc.id = mv.roll_call_id
+        left join record_body_members prior on prior.body_id = rc.body_id
+          and prior.person_id = mv.person_id and not prior.is_current
         join measures m on m.id = rc.measure_id
         join measure_labels ml on ml.measure_id = rc.measure_id
           and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
@@ -524,6 +645,7 @@ export async function personLabelledVotes(
         left join issue_families f on f.id = ml.family_id
         where mv.person_id = ${q.personId}
           and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
+          and (prior.body_id is null or rc.vote_date between prior.first_day and prior.last_day)
           and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`,
     'objects',
   );
@@ -672,16 +794,22 @@ export async function claimsWithEvidence(
   if (claims.length === 0) {
     return [];
   }
-  // index: position_claim_evidence primary key
+  // index: position_claim_evidence primary key, position_claims_pkey, record_body_members_body_person_key
   const evidence = await db.execute<EvidenceDbRow>(
     sql`select e.claim_id, e.ordinal, e.type, e.counted, e.vote, e.yes_means,
                rc.source_key as roll_call_key, rc.vote_date, rc.kind as roll_call_kind, rc.passed,
                coalesce(rm.source_key, mm.source_key) as measure_key, e.measure_label_id
         from position_claim_evidence e
+        join position_claims pc on pc.id = e.claim_id
+        left join record_body_members prior on prior.body_id = pc.body_id
+          and prior.person_id = pc.person_id and not prior.is_current
         left join roll_calls rc on rc.id = e.roll_call_id
         left join measures rm on rm.id = rc.measure_id
         left join measures mm on mm.id = e.measure_id
         where e.claim_id = any(${sql.param(claims.map((claim) => claim.id))}::uuid[])
+          and (pc.kind <> 'prior_office_votes' or
+               (e.person_id = prior.person_id and rc.body_id = prior.body_id
+                and rc.vote_date between prior.first_day and prior.last_day))
         order by e.claim_id, e.ordinal`,
     'objects',
   );
@@ -704,25 +832,35 @@ export async function claimsWithEvidence(
     });
     byClaim.set(row.claim_id, list);
   }
-  return claims.map((row) => ({
-    id: row.id,
-    sourceKey: row.source_key,
-    personId: row.person_id,
-    personKey: row.person_key,
-    bodyId: row.body_id,
-    bodyKey: row.body_key,
-    issueId: row.issue_id,
-    familyId: row.family_id,
-    familyKey: row.family_key,
-    kind: row.kind,
-    notVoting: row.not_voting,
-    mCounted: row.m_counted,
-    windowFrom: dateText(row.window_from) ?? '',
-    windowTo: dateText(row.window_to) ?? '',
-    ruleVersion: row.rule_version,
-    rubricVersion: row.rubric_version,
-    evidence: byClaim.get(row.id) ?? [],
-  }));
+  // Earlier-office absences are the uncounted roll calls in the reviewed service, just
+  // as the counted votes come only from that service. Drop a claim with no evidence left.
+  return claims.flatMap((row) => {
+    const items = byClaim.get(row.id) ?? [];
+    const prior = row.kind === 'prior_office_votes';
+    if (prior && items.length === 0) {
+      return [];
+    }
+    const counted = prior ? items.filter((item) => item.counted).length : row.m_counted;
+    return {
+      id: row.id,
+      sourceKey: row.source_key,
+      personId: row.person_id,
+      personKey: row.person_key,
+      bodyId: row.body_id,
+      bodyKey: row.body_key,
+      issueId: row.issue_id,
+      familyId: row.family_id,
+      familyKey: row.family_key,
+      kind: row.kind,
+      notVoting: prior ? items.length - counted : row.not_voting,
+      mCounted: counted,
+      windowFrom: dateText(row.window_from) ?? '',
+      windowTo: dateText(row.window_to) ?? '',
+      ruleVersion: row.rule_version,
+      rubricVersion: row.rubric_version,
+      evidence: items,
+    };
+  });
 }
 
 export type FamilyRow = {

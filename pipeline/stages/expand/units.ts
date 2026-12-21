@@ -101,9 +101,10 @@ export function planUnits(
         listed !== null && fipsCounty !== null ? `${listed.fips_state}${fipsCounty}` : null,
       placeGeoid: listed !== null && fipsPlace !== null ? `${listed.fips_state}${fipsPlace}` : null,
       ownDistrictKey: ownDistrict.source_key,
+      // A boundary upgrade keeps the original county_approx key and removes its fallback rows.
       exactViaKeys:
-        exact !== undefined
-          ? [exact.source_key]
+        ownDistrict.geometry_quality === 'exact'
+          ? [ownDistrict.source_key]
           : [...(viaOf.get(ownDistrict.source_key) ?? [])].sort(byteOrder),
     });
   }

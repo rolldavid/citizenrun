@@ -35,7 +35,7 @@ import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
-import { tallyToResult } from './aggregate.ts';
+import { resultSourceKey, tallyToResult } from './aggregate.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
@@ -64,12 +64,14 @@ import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { SOURCE as mtResults } from './mt.ts';
 import { ncEnrs } from './nc.ts';
+import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
+import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as paDosResults } from './pa.ts';
@@ -77,7 +79,7 @@ import { SOURCE as riBoeResults } from './ri.ts';
 import { scResults } from './sc.ts';
 import {
   exportsByDate,
-  listStoredExports,
+  listReadableExports,
   readDateTallies,
   readListing,
   writeListing,
@@ -93,6 +95,7 @@ import { SOURCE as vtSosResults } from './vt.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
 import { SOURCE as wySosResults } from './wy.ts';
+import { canReadStored, fromOwnerSave } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -146,12 +149,12 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MO: [moSosResults],
   MT: [mtResults],
   NC: [ncEnrs],
-  ND: [ndResults],
+  ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NM: [nmSosResults],
   NV: [nvSosResults],
-  NY: [nySboeResults],
+  NY: [nySboeResults, nycSource],
   OH: [ohSosResults],
   OK: [okSosResults],
   PA: [paDosResults],
@@ -436,7 +439,22 @@ export function dueUntilCertified(input: {
   return [...out].sort();
 }
 
-type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
+type Unplaced = {
+  empty: number;
+  writeInOnly: number;
+  unresolved: number;
+  magnitude: number;
+  turnout: number;
+  sharedKey: number;
+};
+type Counts = {
+  unplaced: Unplaced;
+  contests: number;
+  mapped: number;
+  unmapped: number;
+  tooMany: number;
+  tie: number;
+};
 
 /** One year's counts of a state's results exports (A1, history mode). */
 export type YearCounts = {
@@ -487,6 +505,26 @@ function certifiedOf(input: {
   return ruled !== null && today > ruled;
 }
 
+// Count the resolved contests before ties, unknown magnitudes and turnout checks.
+// Otherwise one half of a split return could be published as a complete result.
+export function repeatedResults(date: string, rows: readonly { contest: ResolvedResultContest }[]) {
+  const seen = new Set<string>(),
+    repeated = new Set<string>();
+  const key = (r: ResolvedResultContest) =>
+    resultSourceKey(
+      r.officeSlug,
+      date,
+      r.kind,
+      r.kind === 'primary' || r.kind === 'primary_runoff' ? r.party : null,
+    );
+  for (const { contest } of rows) {
+    const k = key(contest);
+    if (seen.has(k)) repeated.add(k);
+    seen.add(k);
+  }
+  return (contest: ResolvedResultContest) => repeated.has(key(contest));
+}
+
 /** Rows of one election date's exports (one per county site of a several-per-date source). */
 function rowsOfDate(input: {
   readonly ctx: RunContext;
@@ -525,6 +563,9 @@ function rowsOfDate(input: {
         input.inventory,
       );
       if (contest === null) {
+        if (!tally.candidates.length && !tally.writeInTotal) counts.unplaced.empty++;
+        else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
+        else counts.unplaced.unresolved++;
         counts.unmapped += 1;
         continue;
       }
@@ -534,7 +575,13 @@ function rowsOfDate(input: {
   }
   const top = concurrentTopOffice(seen);
   const rows: BResult[] = [];
+  const repeated = repeatedResults(date, resolved);
   for (const { item, tally, contest } of resolved) {
+    if (repeated(contest)) {
+      counts.unplaced.sharedKey++;
+      counts.unmapped++;
+      continue;
+    }
     const office = input.offices.get(contest.officeSlug);
     const magnitude =
       tally.magnitude ?? input.facts.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
@@ -554,6 +601,8 @@ function rowsOfDate(input: {
       }
     }
     if (magnitude === null || magnitude < 1 || turnoutClass === null) {
+      if (magnitude === null || magnitude < 1) counts.unplaced.magnitude++;
+      else counts.unplaced.turnout++;
       counts.unmapped += 1;
       continue;
     }
@@ -567,14 +616,16 @@ function rowsOfDate(input: {
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified: certifiedOf({
-        today: ctx.today,
-        contest,
-        date,
-        certifiedStated: item.certifiedStated,
-        certification: input.certification,
-        archivedCertification: input.archivedCertification,
-      }),
+      certified:
+        !fromOwnerSave(item.stored) &&
+        certifiedOf({
+          today: ctx.today,
+          contest,
+          date,
+          certifiedStated: item.certifiedStated,
+          certification: input.certification,
+          archivedCertification: input.archivedCertification,
+        }),
       sourceUrl: item.stored.url,
       checkedAt: ctx.now.toISOString(),
     });
@@ -607,6 +658,7 @@ function dropSharedKeys(rows: readonly BResult[], counts: Counts): BResult[] {
     if (list.length === 1 && only !== undefined) {
       kept.push(only);
     } else {
+      counts.unplaced.sharedKey += list.length;
       counts.mapped -= list.length;
       counts.unmapped += list.length;
     }
@@ -678,7 +730,14 @@ async function runSource(
   },
 ): Promise<SourceRun> {
   const started = Date.now();
-  const counts: Counts = { contests: 0, mapped: 0, unmapped: 0, tooMany: 0, tie: 0 };
+  const counts: Counts = {
+    unplaced: { empty: 0, writeInOnly: 0, unresolved: 0, magnitude: 0, turnout: 0, sharedKey: 0 },
+    contests: 0,
+    mapped: 0,
+    unmapped: 0,
+    tooMany: 0,
+    tie: 0,
+  };
   const years = new Map<string, YearTally>();
   const done = (
     status: SourceRun['status'],
@@ -703,27 +762,37 @@ async function runSource(
     return { source, rows, datasets, failures, status, dates, counts, years };
   };
 
-  // No allowed machine-readable path: no request.
-  if (source.status !== 'export') {
+  // A terms-only reader can use a reviewed manual copy without contacting the host.
+  if (source.status !== 'export' && !canReadStored(source)) {
     return done(source.status, [], 0, 0, {}, 0);
   }
 
   const { zone } = shared;
   const parse = input.parseContext;
   const localToday = localDateTime(ctx.now, zone).date;
-  let stored = newestByDate(await listStoredExports(ctx, source));
+  const existing = await listReadableExports(ctx, source);
+  let stored = newestByDate(existing);
+  // An interrupted collection can have one valid export and still lack dozens of
+  // other contests on the same day. Keep the valid files and resume only the gaps.
+  const partial = new Set<string>();
+  if (source.severalPerDate === true && source.expectedExportUrls !== undefined) {
+    for (const [day, files] of exportsByDate(existing)) {
+      const saved = new Set(files.map((file) => file.url));
+      if (source.expectedExportUrls(day).some((url) => !saved.has(url))) partial.add(day);
+    }
+  }
   let failures = 0;
   // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as a
   // source that ships as `terms` is: no further request, its stored exports still read, and the
   // state's other sources run on.
-  let refused = false;
+  let refused = source.status !== 'export';
   const logRefusal = (error: ForbiddenHostError): void => {
     ctx.log.warn('results_export.refused', { state, source: source.id, host: error.host });
   };
   // A source that lists its elections (the sites of data/clarity-elections.yaml, an archive's
   // index) adds them to the state's own; North Carolina's listing is read below.
   let ownList: readonly string[] | null = null;
-  if (state !== 'NC') {
+  if (state !== 'NC' && !refused) {
     try {
       ownList = await source.listDates(ctx);
     } catch (error) {
@@ -825,13 +894,15 @@ async function runSource(
           }).filter((date) => !stored.has(date));
     const dueSet = new Set(due);
     // Due dates and back-filled history, ascending, one at a time.
-    for (const date of [...new Set([...due, ...backfill])].sort()) {
+    for (const date of [...new Set([...due, ...backfill, ...partial])].sort()) {
       if (refused) break;
       const previous = stored.get(date) ?? null;
       if (
         previous !== null &&
-        (!dueSet.has(date) ||
-          !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))
+        (fromOwnerSave(previous) ||
+          (!partial.has(date) &&
+            (!dueSet.has(date) ||
+              !stillUncertified(date, ctx.today, parse, input.certificationByElectionKey))))
       ) {
         continue;
       }
@@ -861,7 +932,7 @@ async function runSource(
   // Every stored export to rows, date by date. History mode reads the older ones too: its year
   // bounds what is asked for, never what the output holds, so it adds to the output and never
   // narrows it.
-  const exports = await listStoredExports(ctx, source);
+  const exports = await listReadableExports(ctx, source);
   stored = newestByDate(exports);
   const all: BResult[] = [];
   let read = 0;
@@ -925,7 +996,11 @@ async function runSource(
 }
 
 /** The check detail of one source, or of several summed (their ids joined by `,`). */
-function checkOf(name: string, runs: readonly SourceRun[]): { check: Check; coverage: Coverage } {
+function checkOf(
+  name: string,
+  runs: readonly SourceRun[],
+  reasons?: Unplaced,
+): { check: Check; coverage: Coverage } {
   const sum = (pick: (run: SourceRun) => number): number =>
     runs.reduce((total, run) => total + pick(run), 0);
   // A host refused by its robots file or its terms made no request: the coverage report's `robots`.
@@ -952,6 +1027,7 @@ function checkOf(name: string, runs: readonly SourceRun[]): { check: Check; cove
         mapped,
         unmapped,
         skipped: { too_many_candidates: tooMany, tie },
+        ...(reasons ? { reasons } : {}),
       }),
     },
     coverage: { status, dates, contests, mapped, unmapped, skipped: tooMany + tie },
@@ -1012,7 +1088,7 @@ export async function runStateResults(
   input: StateInput,
 ): Promise<StateResultsOutcome> {
   const sources = input.sources ?? STATE_RESULTS_SOURCES[state] ?? [];
-  const live = sources.some((source) => source.status === 'export');
+  const live = sources.some(canReadStored);
   const shared = {
     zone: live ? await stateZone(state) : FALLBACK_ZONE,
     facts: live
@@ -1043,7 +1119,10 @@ export async function runStateResults(
     rows: sorted,
     datasets,
     check: total.check,
-    checks: runs.map((run) => checkOf(`results_export:${state}:${run.source.id}`, [run]).check),
+    checks: runs.map(
+      (run) =>
+        checkOf(`results_export:${state}:${run.source.id}`, [run], run.counts.unplaced).check,
+    ),
     yearChecks: [...years].map(([year, counts]) => ({
       name: `results_export:${state}:${year}`,
       passed: true,

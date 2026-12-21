@@ -16,6 +16,7 @@ import { classifyChallenge, isRateLimitAnswer, isStrikeMarker } from './challeng
 import type { ChallengeMarker } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
+import { SCHOOL_ASSETS, schoolPageUrl } from './school-page.ts';
 import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, electionNightAllowed, isElectionNight } from './hours.ts';
 import {
@@ -1098,12 +1099,15 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     mode: Mode,
     trace: Trace,
   ): Promise<FetchResult | Streamed> => {
-    const entry: ChallengeEntry = {
-      url: req.url,
-      class: req.class,
-      state: req.state ?? null,
-      purpose: req.purpose ?? 'cache',
-    };
+    const entry: ChallengeEntry | null =
+      mode.kind === 'stream' && req.transientStream
+        ? null
+        : {
+            url: req.url,
+            class: req.class,
+            state: req.state ?? null,
+            purpose: req.purpose ?? 'cache',
+          };
     let target = parseTarget(req.url);
     let method = req.method ?? 'GET';
     let body = req.body;
@@ -1135,7 +1139,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         deferred.delete(host);
       }
       if (deps.isCi && (await registry()).isBlocked(host, now)) {
-        await queueForLocalFetch(bucket, host, { ...entry, queued_at: isoAt(now) });
+        if (entry) await queueForLocalFetch(bucket, host, { ...entry, queued_at: isoAt(now) });
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
       const zone = (req.state === undefined ? null : deps.zoneForState(req.state)) ?? FALLBACK_ZONE;
@@ -1441,10 +1445,43 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       deps.modeRules ?? NO_MODE_RULES,
       registerOnly ? {} : await hostModes(),
     );
-    if (effective.mode === 'http') {
-      return null;
-    }
+    if (effective.mode === 'http' && !req.schoolShell) return null;
     const host = target.url.hostname.toLowerCase();
+    if (req.schoolShell) {
+      // An application shell gets no exception to a registered mode, hold,
+      // path restriction or challenge, including on the publisher's CDNs.
+      if (
+        mode.kind !== 'fetch' ||
+        req.class !== 'crawl' ||
+        (req.method ?? 'GET') !== 'GET' ||
+        req.body ||
+        req.headers ||
+        req.conditional ||
+        req.followRedirect ||
+        req.purpose ||
+        req.transientStream ||
+        req.formPdf ||
+        !schoolPageUrl(req.url) ||
+        effective.sourceId !== null ||
+        effective.mode !== 'http' ||
+        keyValues.some((k) => req.url.includes(k))
+      )
+        return { kind: 'disallowed', reason: 'blocked_host' };
+      if (!deps.browser) return { kind: 'disallowed', reason: 'needs_browser' };
+      const modes = await hostModes();
+      for (const source of [host, ...SCHOOL_ASSETS]) {
+        if (
+          isForbidden(source) ||
+          stopped.has(source) ||
+          Object.hasOwn(modes, source) ||
+          (deps.modeRules?.byHost.has(source) ?? false) ||
+          (deps.isCi && (await registry()).isBlocked(source, clock.now()))
+        )
+          return { kind: 'disallowed', reason: 'blocked_host' };
+        if ((deferred.get(source) ?? 0) > clock.now())
+          return { kind: 'disallowed', reason: 'retry_later' };
+      }
+    }
     trace.host = host;
     assertHostClass(host, req.class);
     assertPathAllowed(host, target.url.pathname);
@@ -1455,8 +1492,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (stopped.has(host)) {
       return { kind: 'disallowed', reason: 'blocked_host' };
     }
+    const transient = mode.kind === 'stream' && req.transientStream;
     if (effective.mode === 'browser-local' || effective.mode === 'manual') {
-      if (deps.isCi) {
+      if (deps.isCi && !transient) {
         await queueForLocalFetch(bucket, host, {
           url: req.url,
           class: req.class,
@@ -1466,7 +1504,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         });
       }
       log.info('fetch.local_only', { host, mode: effective.mode, ci: deps.isCi });
-      return { kind: 'disallowed', reason: 'local_only' };
+      return {
+        kind: 'disallowed',
+        reason: 'local_only',
+        ...(req.formPdf && effective.mode === 'manual' ? { manualForm: true as const } : {}),
+      };
     }
     if (termsUnread(target.url.href)) {
       // Ruling R2: the browser's first request to a host waits for its terms reading. A mode that
@@ -1474,7 +1516,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       log.info('fetch.terms_unread', { host, class: req.class });
       return { kind: 'disallowed', reason: 'terms_unread' };
     }
-    if (deps.browser !== true) {
+    if (transient || deps.browser !== true) {
       if (deps.isCi && (await registry()).isBlocked(host, clock.now())) {
         return null;
       }

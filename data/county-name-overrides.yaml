@@ -14,6 +14,30 @@
 - state: AK
   eia_name: Yukon Koyukuk
   geoids: ['02290']
+- state: CT
+  eia_name: Fairfield
+  geoids: ['09120', '09140', '09190']
+- state: CT
+  eia_name: Hartford
+  geoids: ['09110', '09140', '09160']
+- state: CT
+  eia_name: Litchfield
+  geoids: ['09140', '09160', '09190']
+- state: CT
+  eia_name: Middlesex
+  geoids: ['09130']
+- state: CT
+  eia_name: New Haven
+  geoids: ['09140', '09170']
+- state: CT
+  eia_name: New London
+  geoids: ['09130', '09150', '09180']
+- state: CT
+  eia_name: Tolland
+  geoids: ['09110', '09150']
+- state: CT
+  eia_name: Windham
+  geoids: ['09150', '09180']
 - state: FL
   eia_name: Miami Dade
   geoids: ['12086']

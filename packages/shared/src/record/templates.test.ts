@@ -90,6 +90,44 @@ const MARKED_RECORD_IDS = [
   'record.office_pointer_no_issues',
 ];
 
+// The ids appended for the earlier offices, the local lists, Form 3L, the state scopes and the
+// platform totals, with their wire values in the template table's order.
+const ADDED_RECORD_VALUES: Record<string, string[]> = {
+  'record.documents_only': [],
+  'record.no_recorded_votes': [],
+  'record.approved_unanimous': ['yes', 'no'],
+  'record.prior_office': ['office', 'fromYear', 'toYear', 'x', 'count', 'phrase'],
+};
+const ADDED_FUNDING_VALUES: Record<string, string[]> = {
+  'money.bundled': [
+    'recipientCommittee',
+    'committee',
+    'amountCents',
+    'periodFrom',
+    'periodTo',
+    'thresholdCents',
+  ],
+  'money.bundled_people': ['recipientCommittee', 'amountCents', 'count', 'periodFrom', 'periodTo'],
+  'money.bundled_people_small': ['recipientCommittee', 'periodFrom', 'periodTo'],
+  'money.state_summary': [
+    'from',
+    'to',
+    'name',
+    'totalCents',
+    'agency',
+    'orgBp',
+    'partyBp',
+    'individualsBp',
+    'floorCents',
+  ],
+  'money.state_row': ['entity', 'amountCents', 'count'],
+  'money.state_ie_support': ['entity', 'amountCents', 'name', 'from', 'to'],
+  'money.state_ie_oppose': ['entity', 'amountCents', 'name', 'from', 'to'],
+  'money.link_form3l': ['recipientCommittee', 'periodFrom', 'periodTo'],
+  'money.link_state_report': ['agency'],
+  'money.platform_total': ['platform', 'amountCents', 'cycle'],
+};
+
 // The wire values of every template, written out by hand.
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'];
 const EXPECTED_VALUES: Record<string, string[]> = {
@@ -234,22 +272,25 @@ const EXPECTED_VALUES: Record<string, string[]> = {
   'money.basis_own_statement': ['quote', 'site', 'readOn'],
   'money.basis_connected_org': ['organization', 'quote', 'site', 'readOn'],
   'money.limits_topic': [],
+  ...ADDED_RECORD_VALUES,
+  ...ADDED_FUNDING_VALUES,
 };
 
 const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(73);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(73);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(83);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(83);
+    expect(FUNDING_TEMPLATE_IDS.slice(73)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
     }
   });
 
   it('every record id is listed once', () => {
-    expect(RECORD_TEMPLATE_IDS).toHaveLength(41);
-    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(41);
+    expect(RECORD_TEMPLATE_IDS).toHaveLength(45);
+    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(45);
     for (const id of RECORD_TEMPLATE_IDS) {
       expect(id.startsWith('record.'), id).toBe(true);
     }
@@ -261,7 +302,8 @@ describe('the template ids', () => {
       'record.label_changed',
       'record.correction_in_force',
     ]);
-    expect(RECORD_TEMPLATE_IDS.slice(21)).toEqual(APPENDED_RECORD_IDS);
+    expect(RECORD_TEMPLATE_IDS.slice(21, 41)).toEqual(APPENDED_RECORD_IDS);
+    expect(RECORD_TEMPLATE_IDS.slice(41)).toEqual(Object.keys(ADDED_RECORD_VALUES));
   });
 
   it('every id marked 15 is listed', () => {
@@ -274,7 +316,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(114);
+    expect(ids).toHaveLength(128);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
@@ -303,19 +345,17 @@ describe('the template ids', () => {
     }
   });
 
-  it('later ids are absent', () => {
-    const ids: readonly string[] = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    for (const later of [
-      'record.prior_office',
-      'record.documents_only',
-      'record.no_recorded_votes',
-      'record.approved_unanimous',
-      'money.bundled',
-      'money.state_row',
-      'money.link_form3l',
-    ]) {
-      expect(ids).not.toContain(later);
+  it('the earlier office, local, Form 3L, state and platform ids carry their values', () => {
+    const added = { ...ADDED_RECORD_VALUES, ...ADDED_FUNDING_VALUES };
+    expect(Object.keys(added)).toHaveLength(14);
+    const values: Readonly<Record<string, readonly string[]>> = TEMPLATE_VALUES;
+    for (const [id, keys] of Object.entries(added)) {
+      expect(values[id], id).toEqual(keys);
     }
+    // INV-77: the tallies of a unanimous item are counts of votes, not money.
+    expect(TEMPLATE_VALUES['record.approved_unanimous'].some((key) => key.endsWith('Cents'))).toBe(
+      false,
+    );
   });
 
   it('nested phrases travel as codes', () => {
@@ -360,6 +400,35 @@ describe('line', () => {
       template: 'money.direct',
       values: { committee: 'A', amountCents: 100000, recipientCommittee: 'B', cycle: 2026 },
     });
+  });
+
+  it('line refuses a state row without its count', () => {
+    expect(() => line('money.state_row', { entity: 'Fixture Org', amountCents: 100000 })).toThrow(
+      RangeError,
+    );
+    expect(
+      line('money.state_row', { entity: 'Fixture Org', amountCents: 100000, count: 3 }),
+    ).toEqual({
+      template: 'money.state_row',
+      values: { entity: 'Fixture Org', amountCents: 100000, count: 3 },
+    });
+  });
+
+  it('a prior office line takes its six values', () => {
+    const values = {
+      office: 'state senator',
+      fromYear: 2019,
+      toYear: 2024,
+      x: 6,
+      count: 7,
+      phrase: 'expand fixture housing',
+    };
+    expect(line('record.prior_office', values)).toEqual({
+      template: 'record.prior_office',
+      values,
+    });
+    const five = { office: 'state senator', fromYear: 2019, toYear: 2024, x: 6, count: 7 };
+    expect(() => line('record.prior_office', five)).toThrow(RangeError);
   });
 
   it('one of the first nineteen record ids builds a line', () => {

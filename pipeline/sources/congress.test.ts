@@ -9,6 +9,7 @@ import {
 } from '../stages/s02-known.fixtures.ts';
 import {
   CONGRESS_PAY_AS_OF,
+  CONGRESS_PAY_HOUSE,
   CONGRESS_PAY_SENATE,
   HOUSE_TERM,
   SENATE_TERM,
@@ -42,26 +43,26 @@ const LOW_SENATE = {
   rule_citation: 'U.S. Constitution, Amendment XVII',
 };
 
-const SENATE_PAY_META = {
-  source_url: CONGRESS_PAY_SENATE.source_url,
-  quote: CONGRESS_PAY_SENATE.quote,
-  confidence: 'low',
-  checked_at: `${CONGRESS_PAY_AS_OF}T00:00:00.000Z`,
-  rule_citation: CONGRESS_PAY_SENATE.citation,
-};
-// Congress pay (PIPE-known-bodies step 4): the Senate's constant; the House has none defined.
-const SENATE_PAY = {
-  pay_kind: 'salary',
-  pay_amount_cents: CONGRESS_PAY_SENATE.value,
-  pay_period: 'year',
-  pay_annual_cents: CONGRESS_PAY_SENATE.value,
-};
-const SENATE_PAY_FIELD_META = {
-  pay_kind: SENATE_PAY_META,
-  pay_amount_cents: SENATE_PAY_META,
-  pay_period: SENATE_PAY_META,
-  pay_annual_cents: SENATE_PAY_META,
-};
+function salary(node: typeof CONGRESS_PAY_HOUSE | typeof CONGRESS_PAY_SENATE) {
+  const meta = {
+    source_url: node.source_url,
+    quote: node.quote,
+    confidence: 'low',
+    checked_at: `${CONGRESS_PAY_AS_OF}T00:00:00.000Z`,
+    rule_citation: node.citation,
+  };
+  return {
+    columns: {
+      pay_kind: 'salary',
+      pay_amount_cents: node.value,
+      pay_period: 'year',
+      pay_annual_cents: node.value,
+    },
+    fields: { pay_kind: meta, pay_amount_cents: meta, pay_period: meta, pay_annual_cents: meta },
+  };
+}
+const HOUSE_PAY = salary(CONGRESS_PAY_HOUSE);
+const SENATE_PAY = salary(CONGRESS_PAY_SENATE);
 
 const NULL_OFFICE_FACTS = {
   placeholder: false,
@@ -192,7 +193,8 @@ describe('Congress in the known bodies', () => {
         seats: 1,
         seats_up_next: 1,
         term_years: 2,
-        field_meta: { term_years: LOW_HOUSE },
+        ...HOUSE_PAY.columns,
+        field_meta: { ...HOUSE_PAY.fields, term_years: LOW_HOUSE },
       },
       {
         ...NULL_OFFICE_FACTS,
@@ -206,8 +208,8 @@ describe('Congress in the known bodies', () => {
         seats: 1,
         seats_up_next: 1,
         term_years: 6,
-        ...SENATE_PAY,
-        field_meta: { ...SENATE_PAY_FIELD_META, term_years: LOW_SENATE },
+        ...SENATE_PAY.columns,
+        field_meta: { ...SENATE_PAY.fields, term_years: LOW_SENATE },
       },
       {
         ...NULL_OFFICE_FACTS,
@@ -221,8 +223,8 @@ describe('Congress in the known bodies', () => {
         seats: 1,
         seats_up_next: 1,
         term_years: 6,
-        ...SENATE_PAY,
-        field_meta: { ...SENATE_PAY_FIELD_META, term_years: LOW_SENATE },
+        ...SENATE_PAY.columns,
+        field_meta: { ...SENATE_PAY.fields, term_years: LOW_SENATE },
       },
     ]);
     expect(wy.people.map((p) => [p.source_key, p.name, p.party])).toEqual([
@@ -284,7 +286,8 @@ describe('Congress in the known bodies', () => {
         seats: 1,
         seats_up_next: 1,
         term_years: 2,
-        field_meta: { term_years: LOW_HOUSE },
+        ...HOUSE_PAY.columns,
+        field_meta: { ...HOUSE_PAY.fields, term_years: LOW_HOUSE },
       },
     ]);
     expect(dc.people.map((p) => p.source_key)).toEqual(['bioguide:N000147']);

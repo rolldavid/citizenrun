@@ -225,6 +225,9 @@ export const BOfficeSchema = z
     // field_meta. Optional so a row of an earlier revision, or one that has neither, still parses.
     body_page_url: BodyPageUrlSchema.nullable().optional(),
     contact_url: BodyPageUrlSchema.nullable().optional(),
+    // D-948: the body-level roll-call count, written by the bundle writer; absent or null when the
+    // office sits in no body with records. Optional so a row of an earlier revision still parses.
+    record_activity: z.int().min(0).nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine((o) => o.seats_up_next === null || o.body_size === null || o.seats_up_next <= o.body_size)

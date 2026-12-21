@@ -10,20 +10,26 @@ import {
   DANA,
   FIXTURE_AS_OF,
   FOOTERS,
+  FX_LOCAL_BODY,
+  ROBIN,
   SENATE,
   TOPIC_A,
+  TOPIC_C,
+  body,
+  record,
   line,
   moneyLine,
   quote,
   topic,
 } from './record-fixture-builders';
+import { initialBody, issueBodies, topicOf } from './record-issue.build';
 import type {
   RecordIssueBody,
   RecordIssueReadyData,
   RecordIssueViewModel,
 } from './record-issue.types';
 import { fundingTopicHref } from './record-section.build';
-import { recordDirected } from './record-section.fixtures';
+import { recordDirected, recordPriorOffice } from './record-section.fixtures';
 import {
   reportIdleSignedIn,
   reportLoggedOut,
@@ -367,4 +373,140 @@ export const recordIssueReportLabel: RecordIssueViewModel = ready({
 // The measure was reviewed in the last 30 days: the sheet's error notice.
 export const recordIssueRecentlyReviewed: RecordIssueViewModel = ready({
   section: { ...SECTION, report: reportMeasureRecentlyReviewed },
+});
+
+const PRIOR = recordPriorOffice.data.record;
+const PRIOR_BODIES = issueBodies(PRIOR);
+const PRIOR_TOPIC = topicOf(PRIOR, TOPIC_A.issueId);
+if (PRIOR_TOPIC === null) throw new RangeError('the earlier office has votes on topic A');
+
+export const recordIssueTwoBodies = ready({
+  topic: PRIOR_TOPIC,
+  bodies: PRIOR_BODIES,
+  bodyKey: initialBody(PRIOR_BODIES, null),
+  votes: paged(DIRECTED_ROWS.slice(0, 3)),
+  footers: PRIOR.footers,
+});
+
+const COUNCIL = { key: FX_LOCAL_BODY, name: 'Fixture City Council', scope: 'ZZ' };
+const CITY_HOST = 'fixturecity.example.org';
+const LOCAL_TOPIC = topic({ person: ROBIN, topic: TOPIC_C, listedCount: 3 });
+const LOCAL = record({
+  person: ROBIN,
+  bodies: [
+    body({ body: COUNCIL, tier: 'local', stage: 'listed', years: { from: 2026, to: 2026 } }),
+  ],
+  topics: [LOCAL_TOPIC],
+});
+
+function localVote(o: {
+  vote: string;
+  matter: string;
+  date: string;
+  number: string;
+  title: string;
+  quote: string;
+  option: 'yes' | 'no';
+  yes: number;
+  no: number;
+  contest: 'unanimous' | 'contested';
+  localLine: RecordVoteRow['localLine'];
+}): RecordVoteRow {
+  const identifier = `FX 2026-${o.number}`;
+  return voteRow({
+    person: ROBIN,
+    body: COUNCIL,
+    topic: TOPIC_C,
+    rollCallKey: `${FX_LOCAL_BODY}:${o.vote}`,
+    date: o.date,
+    measure: {
+      key: `${FX_LOCAL_BODY}:${o.matter}`,
+      slug: `zz-2026-fx-2026-${o.number}-0c1d2e3f`,
+      identifier,
+      title: o.title,
+    },
+    motion: 'Adopt',
+    option: o.option,
+    result: 'Adopted',
+    contest: o.contest,
+    tallies: { yes: o.yes, no: o.no, present: null, notVoting: null },
+    partyTallies: null,
+    label: {
+      status: 'tagged',
+      issueId: TOPIC_C.issueId,
+      familyId: null,
+      quote: o.quote,
+      quoteSource: `${identifier}, section 2`,
+      method: 'tag_only',
+      confidence: 'medium',
+      effect: null,
+    },
+    counted: null,
+    notCountedReason: null,
+    localLine: o.localLine,
+    links: [
+      { kind: 'roll_call', host: CITY_HOST, url: `https://${CITY_HOST}/votes/${o.vote}` },
+      { kind: 'measure', host: CITY_HOST, url: `https://${CITY_HOST}/matters/${o.matter}` },
+    ],
+  });
+}
+
+export const recordIssueLocal = ready({
+  person: {
+    id: ROBIN.id,
+    name: ROBIN.name,
+    slug: ROBIN.slug,
+    href: `/c/${ROBIN.slug}`,
+    recordHref: LOCAL.itemUrl,
+  },
+  section: {
+    ...SECTION,
+    personName: ROBIN.name,
+    fundingHref: (input) => fundingTopicHref(ROBIN.slug, input),
+  },
+  topic: LOCAL_TOPIC,
+  bodies: issueBodies(LOCAL),
+  bodyKey: null,
+  footers: LOCAL.footers,
+  votes: paged([
+    localVote({
+      vote: '1003',
+      matter: '5003',
+      date: '2026-09-15',
+      number: '0103',
+      title: 'An ordinance approving a fixture tax abatement',
+      quote: 'a property tax abatement of ten years',
+      option: 'yes',
+      yes: 7,
+      no: 0,
+      contest: 'unanimous',
+      localLine: line('record.approved_unanimous', { yes: 7, no: 0 }),
+    }),
+    localVote({
+      vote: '1002',
+      matter: '5002',
+      date: '2026-08-04',
+      number: '0088',
+      title: 'A resolution approving a fixture utility rate change',
+      quote: 'a rate change for fixture utility customers',
+      option: 'no',
+      yes: 5,
+      no: 2,
+      contest: 'contested',
+      localLine: null,
+    }),
+    localVote({
+      vote: '1001',
+      matter: '5001',
+      date: '2026-06-17',
+      number: '0061',
+      title: 'An ordinance rezoning a fixture parcel for a data center',
+      quote: 'rezoning the parcel for a data center',
+      option: 'yes',
+      yes: 6,
+      no: 0,
+      contest: 'unanimous',
+      localLine: line('record.approved_unanimous', { yes: 6, no: 0 }),
+    }),
+  ]),
 });

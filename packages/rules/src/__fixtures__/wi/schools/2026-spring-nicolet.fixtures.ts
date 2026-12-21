@@ -34,8 +34,9 @@ export const fixture: RulesFixture = {
       expect: [
         {
           track: 'nonpartisan',
-          petitionOpens: '2025-12-01',
-          petitionDue: '2026-01-06',
+          // The notice gives the conditional window without establishing that it applies here.
+          petitionOpens: null,
+          petitionDue: null,
           closesOn: '2026-01-06',
           closesTime: '17:00',
         },

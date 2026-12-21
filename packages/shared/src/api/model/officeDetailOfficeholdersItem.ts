@@ -5,6 +5,7 @@ import type { OfficeDetailOfficeholdersItemFieldMeta } from './officeDetailOffic
 import type { OfficeDetailOfficeholdersItemFundingPointer } from './officeDetailOfficeholdersItemFundingPointer.ts';
 import type { OfficeDetailOfficeholdersItemRecordPointer } from './officeDetailOfficeholdersItemRecordPointer.ts';
 import type { PartyLabel } from './partyLabel.ts';
+import type { PersonPosition } from './personPosition.ts';
 import type { PersonSummary } from './personSummary.ts';
 
 export type OfficeDetailOfficeholdersItem = {
@@ -42,4 +43,6 @@ export type OfficeDetailOfficeholdersItem = {
   recordPointer: OfficeDetailOfficeholdersItemRecordPointer;
   /** @nullable */
   fundingPointer: OfficeDetailOfficeholdersItemFundingPointer;
+  /** @nullable */
+  positions: PersonPosition[] | null;
 };

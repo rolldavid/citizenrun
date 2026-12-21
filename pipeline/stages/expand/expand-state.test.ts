@@ -140,6 +140,25 @@ const PARTIES = [
   ['republican', 'Republican'],
 ] as const;
 
+it('uses a promoted exact district under its stable county approximation key', () => {
+  const base = zzStage1();
+  const key = 'county_approx:census:990003';
+  const units = zzUnits({
+    ...base,
+    districts: base.districts.map((row) =>
+      row.source_key === key ? { ...row, geometry_quality: 'exact' as const } : row,
+    ),
+    fallbacks: base.fallbacks.filter((row) => row.district_key !== key),
+  });
+  expect(units.find((unit) => unit.key === 'census:990003')).toMatchObject({
+    ownDistrictKey: key,
+    exactViaKeys: [key],
+  });
+  expect(units.find((unit) => unit.key === 'census:990004')?.exactViaKeys).toEqual([
+    'tiger:county:99001',
+  ]);
+});
+
 describe('expandState', () => {
   it('the ZZ template over its units gives exactly the hand-written offices, districts and elections', async () => {
     const out = await expandState(await input());
@@ -1424,6 +1443,24 @@ describe('expandState: precinct seats', () => {
     expect(got?.districts.map((d) => d.source_key)).toEqual(VTDS.map((d) => d.source_key));
     expect([...(got?.allActualCounties ?? [])]).toEqual(['99001']);
     expect(precinctInputOf(stage1.districts, null)).toBeNull();
+  });
+
+  it('keeps just the county offices where some voting district codes were skipped', async () => {
+    const districts = [...zzStage1().districts, ...VTDS];
+    const vtdInput = precinctInputOf(districts, [
+      { county_geoid: '99001', actual: 2, pseudo: 0, incomplete: true },
+      { county_geoid: '99003', actual: 1, pseudo: 0 },
+    ]);
+    expect([...(vtdInput?.allActualCounties ?? [])]).toEqual(['99003']);
+    const out = await expandState(await input({ districts, vtd: vtdInput, rollout: true }));
+    const committees = out.offices.filter((o) => o.office_type_id === 'party-precinct-committee');
+    expect(
+      committees.filter((o) => o.jurisdiction_key.includes(':99001:')).map((o) => o.district_key),
+    ).toEqual([
+      'county_approx:party:ZZ:99001:democratic',
+      'county_approx:party:ZZ:99001:republican',
+    ]);
+    expect(committees.map((o) => o.district_key)).toContain('tiger:vtd:99003000001');
   });
 
   it('both forms are written for a rollout county', async () => {

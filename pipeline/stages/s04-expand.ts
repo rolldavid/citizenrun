@@ -13,7 +13,7 @@ import {
   BOfficeSchema,
   BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict, BGeometry, BOffice } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice, BOfficePayYear } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -28,7 +28,9 @@ import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
+import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
 import { readTemplateOutput } from '../templates/output.ts';
+import type { TemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
@@ -55,13 +57,15 @@ import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
 import { inventoryOffices } from './expand/inventory-offices.ts';
 import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
-import { PAY_COUNTS, officePay, readPayInputs } from './expand/pay.ts';
+import { inventoryPowers } from './expand/inventory-powers.ts';
+import { PAY_COUNTS, officePay, officePayYearRows, readPayInputs } from './expand/pay.ts';
 import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
 import { planUnits } from './expand/units.ts';
 import type { ExpandUnit } from './expand/units.ts';
+import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
@@ -76,6 +80,7 @@ import { S07_RESULTS_FILES } from './s07-results.ts';
 /** The names given to `writeRows` for each of stage 4's files. */
 export const S04_FILES = {
   offices: 'offices',
+  officePayYears: 'office_pay_years',
   officePowers: 'office_powers',
   elections: 'elections',
   jurisdictions: 'jurisdictions',
@@ -231,12 +236,14 @@ function joinInventoryPay(
 ): {
   readonly offices: readonly BOffice[];
   readonly refs: readonly OfficeRefRow[];
+  readonly payYears: readonly BOfficePayYear[];
   readonly conflicts: readonly ConflictRow[];
   readonly counts: Readonly<Record<string, number>>;
 } {
   const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
   const conflicts: ConflictRow[] = [];
   const annual = new Map<string, number | null>();
+  const payYears: BOfficePayYear[] = [];
   const joined = offices.map((office) => {
     const unit = units.get(office.jurisdiction_key);
     if (unit === undefined) {
@@ -264,6 +271,7 @@ function joinInventoryPay(
       counts[name] = (counts[name] ?? 0) + value;
     }
     annual.set(office.slug, result.columns.pay_annual_cents);
+    payYears.push(...officePayYearRows(office.slug, result.years));
     const fieldMeta = { ...office.field_meta, ...result.meta };
     if (result.columns.benefits === null) {
       delete fieldMeta['benefits'];
@@ -272,6 +280,7 @@ function joinInventoryPay(
   });
   return {
     offices: joined,
+    payYears,
     refs: refs.map((ref) => {
       const cents = annual.get(ref.slug);
       return cents === undefined ? ref : { ...ref, pay_annual_cents: cents };
@@ -292,6 +301,7 @@ async function applyInventory(
   state: string,
   output: ExpandOutput,
   frame: {
+    readonly template: TemplateOutput;
     readonly units: readonly ExpandUnit[];
     readonly districts: readonly BDistrict[];
     readonly geometry: readonly BGeometry[];
@@ -352,10 +362,11 @@ async function applyInventory(
       taken.set(ref.identity, ref.slug);
     }
   }
+  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
   const plan = inventoryOffices({
     state,
     rows,
-    units: new Map(frame.units.map((unit) => [unit.key, unit])),
+    units,
     unitOffices,
     checkedAt: meta.finished_at,
     wards: new Set(
@@ -380,7 +391,17 @@ async function applyInventory(
     fallbackRow,
   });
 
-  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
+  const keptPowers = output.officePowers.filter((power) => !replaced.has(power.office_key));
+  const powers = inventoryPowers({
+    state,
+    template: frame.template,
+    now: frame.now,
+    units,
+    unitOffices,
+    refBySlug,
+    rows,
+    plan,
+  });
   const paid = joinInventoryPay(plan.offices, plan.refs, units, frame.pay, frame.now);
   const offices = bySourceKey([
     ...output.offices.filter((office) => !replaced.has(office.slug)),
@@ -398,7 +419,11 @@ async function applyInventory(
     output: {
       ...output,
       offices,
-      officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
+      officePayYears: bySourceKey([
+        ...output.officePayYears.filter((row) => !replaced.has(row.office_key)),
+        ...paid.payYears,
+      ]),
+      officePowers: powers.length === 0 ? keptPowers : bySourceKey([...keptPowers, ...powers]),
       elections: output.elections.filter((election) => !replaced.has(election.office_key)),
       conflicts: [
         ...output.conflicts.filter(
@@ -567,10 +592,15 @@ async function required<T>(state: string, input: string, rows: Promise<T | null>
 async function writeOutput(
   opts: Parameters<StageModule['run']>[2],
   output: ExpandOutput,
+  registerPresent: boolean,
 ): Promise<StageResult['files']> {
   return [
     await opts.out.writeRows(S04_FILES.offices, output.offices),
     await opts.out.writeRows(S04_FILES.officePowers, output.officePowers),
+    // A missing register cannot authorize a deletion of previously published history.
+    ...(registerPresent
+      ? [await opts.out.writeRows(S04_FILES.officePayYears, output.officePayYears)]
+      : []),
     await opts.out.writeRows(S04_FILES.elections, output.elections),
     await opts.out.writeRows(S04_FILES.jurisdictions, output.jurisdictions),
     await opts.out.writeRows(S04_FILES.districts, output.districts),
@@ -632,6 +662,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         fallbacks,
         listing,
       );
+      const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];
       const registry = await loadSlugRegistry(ctx.bucket, 'offices');
@@ -693,6 +724,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       }
       // Step 3a: offices from the contest inventory (D-942 O-B).
       const inventory = await applyInventory(ctx, state, output, {
+        template,
         units,
         districts,
         geometry: geometryRows,
@@ -707,7 +739,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         rules,
         newestRetrievedOn: fixtures.newestRetrievedOn,
       });
-      const final = derived.output;
+      const checks = await readRuleChecks(ctx, state);
+      const final = {
+        ...derived.output,
+        elections: derived.output.elections.map((e) => electionCheck(state, e, checks)),
+      };
       const conflicts = acceptedConflicts(final.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
@@ -731,7 +767,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         election_years_unknown: counts['election_years_unknown'] ?? 0,
       };
       ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
-      const files = await writeOutput(opts, final);
+      const files = await writeOutput(opts, final, pay.registerPresent);
       const blocked = [...output.checks, ...inventory.checks].some(
         (check) =>
           !check.passed &&
@@ -765,6 +801,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             return check;
           }),
           ...inventory.checks,
+          calendarInput(known, 's04-expand'),
           {
             name: INVENTORY_CHECK,
             passed: true,

@@ -813,7 +813,13 @@ legislature:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf'
+      quote: 'While legislators do not currently receive a salary, they are entitled to per diem and mileage for regular, special and extraordinary sessions'
+      citation: 'N.M. Const. art. IV, sec. 10, Legislative Council Service, Constitutional Amendments 2026, Amendment 4, Per Diem and Mileage (before the Fifty-Ninth Legislature)'
     schedule: 'nm_legislature'
     track_set: 'nm_partisan'
     powers: []
@@ -868,7 +874,13 @@ legislature:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.nmlegis.gov/Publications/New_Mexico_State_Government/Constitutional_Amendment/Constitutional_Amendments_2026.pdf'
+      quote: 'While legislators do not currently receive a salary, they are entitled to per diem and mileage for regular, special and extraordinary sessions'
+      citation: 'N.M. Const. art. IV, sec. 10, Legislative Council Service, Constitutional Amendments 2026, Amendment 4, Per Diem and Mileage (before the Fifty-Ninth Legislature)'
     schedule: 'nm_legislature'
     track_set: 'nm_partisan'
     powers: []

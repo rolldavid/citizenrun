@@ -175,6 +175,54 @@ describe('Indiana municipal family', () => {
     });
   });
 
+  it('uses the 2027 municipal calendar for convention and write-in declarations and the first certification submission', () => {
+    for (const target of [
+      MAYOR,
+      LARGE_TOWN,
+      SMALL_TOWN,
+      office({ ...MUNICIPAL_OFFICES.cityMayor, officeTypeId: 'trial-judge' }),
+    ]) {
+      const tracks = tracksOf(target, general('2027-11-02'));
+      const independent = tracks.find((t) => t.track === 'independent');
+      const writeIn = tracks.find((t) => t.track === 'write_in');
+      const convention = tracks.find((t) => t.track === 'party_primary');
+      expect(independent?.opensOn).toBeNull();
+      expect(independent?.petitionOpens?.value).toBe('2027-01-06');
+      expect(independent?.petitionOpens?.citation.quote).toContain(
+        'county voter registration office',
+      );
+      expect(independent?.petitionDue?.value).toBe('2027-06-30');
+      expect(independent?.closesOn.value).toBe('2027-07-15');
+      expect(writeIn?.opensOn?.value).toBe('2027-01-06');
+      expect(writeIn?.opensOn?.citation.quote).toContain('write-in');
+      expect(writeIn?.closesOn.value).toBe('2027-07-06');
+      expect(writeIn?.whereToFile?.citation.sourceUrl).toContain('2027%20Candidate%20Guide');
+      expect(convention?.opensOn?.value).toBe(target === SMALL_TOWN ? '2027-01-06' : undefined);
+      if (convention) expect(convention.closesOn.value).toBe('2027-08-02');
+      for (const item of tracks)
+        expect((item.opensOn ?? item.petitionOpens)?.citation).toMatchObject({
+          validFrom: '2027-01-01',
+          validTo: '2027-12-31',
+        });
+    }
+  });
+  it('does not carry the municipal calendar to townships, off-date or later contests', () => {
+    for (const target of [MAYOR, SMALL_TOWN, BOARD]) {
+      for (const date of [
+        '2023-11-07',
+        '2027-11-09',
+        '2028-11-07',
+        '2031-11-04',
+        ...(target === BOARD ? ['2027-11-02'] : []),
+      ]) {
+        for (const item of tracksOf(target, general(date))) {
+          expect(item.opensOn).toBeNull();
+          expect(item.petitionOpens).toBeNull();
+        }
+      }
+    }
+  });
+
   it('the published 2026 calendar is present and 2024 has no contest of this family', () => {
     // The township offices are elected in 2026 (and 2022); cities and towns in 2023 and 2027. The
     // 2024 calendar elects none of this family's offices, so its fixture is the statewide

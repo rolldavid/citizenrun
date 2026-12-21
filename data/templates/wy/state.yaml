@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'WY'
+name: 'Wyoming'
+rules_module: 'wy'
+notes: null

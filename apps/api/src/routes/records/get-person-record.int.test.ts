@@ -20,7 +20,7 @@ import {
   insertUser,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { ISSUE_IDS, PersonRecordSchema } from '@citizenrun/shared';
+import { ISSUE_IDS, PersonDetailSchema, PersonRecordSchema } from '@citizenrun/shared';
 import type { PersonRecord, RenderedLine } from '@citizenrun/shared';
 import { personClaimsKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
@@ -36,10 +36,14 @@ import {
 import { resetRecordContextCache, resolveRecordContext } from '../../services/records/context.ts';
 import { buildPersonRecord } from '../../services/records/person-record.ts';
 import {
+  insertM16RecordFixture,
   insertRecordFixture,
   turnRecordSwitches,
 } from '../../services/records/testing/record-fixture.ts';
-import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
+import type {
+  M16RecordFixture,
+  RecordFixture,
+} from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -61,7 +65,6 @@ beforeEach(async () => {
   testApp = await createTestApp();
   earlyInMinute(testApp);
   db = testApp.deps.db;
-  f = await insertRecordFixture(db);
 });
 
 /** Turns the record switch on, with `directions` on for the named scopes. */
@@ -187,6 +190,10 @@ async function claimedMember(candidateTools: boolean): Promise<string> {
 }
 
 describe('GET /v1/people/:id/record', () => {
+  beforeEach(async () => {
+    f = await insertRecordFixture(db);
+  });
+
   it('ok', async () => {
     await on({ directions: ['US'] });
     const body = await record(f.member.id);
@@ -662,5 +669,261 @@ describe('GET /v1/people/:id/record', () => {
     const body = await record(f.member.id);
     expect(body.topics).toHaveLength(ISSUE_IDS.length);
     expect(testApp.statementCount()).toBe(one);
+  });
+});
+
+describe('GET /v1/people/:id/record: earlier offices, local lists and the fixed states', () => {
+  let m: M16RecordFixture;
+
+  /** The fixture, with records on and both scopes' lists and directions on. */
+  async function m16(opts: { earlierStage?: 'listed' | 'directed' } = {}): Promise<void> {
+    m = await insertM16RecordFixture(db, opts);
+    f = m;
+    await on({ directions: ['US', 'ZZ'], lists: { US: 'on', ZZ: 'on' } });
+  }
+
+  function bodiesOf(body: PersonRecord): string[][] {
+    return body.bodies.map((item) => [item.bodyKey, item.relation, item.stage]);
+  }
+
+  it('an earlier office shows under its own body, after the current one, never merged', async () => {
+    await m16();
+    const body = await record(m.member.id);
+    expect(bodiesOf(body)).toEqual([
+      ['us-house', 'current', 'directed'],
+      ['zz-senate', 'prior_office', 'directed'],
+    ]);
+    const families = topicOf(body).families;
+    expect(families.map((family) => [family.bodyKey, family.kind, family.claimKey])).toEqual([
+      ['us-house', 'votes', m.claimKeys.member],
+      ['zz-senate', 'prior_office_votes', m.earlierFamilyClaimKey],
+    ]);
+    const earlier = families[1];
+    expect(earlier?.lines[0]).toEqual({
+      template: 'record.prior_office',
+      values: {
+        office: 'State senator',
+        fromYear: 2019,
+        toYear: 2024,
+        x: 5,
+        count: 6,
+        phrase: 'expand fixture housing',
+      },
+    });
+    expect(templates(earlier?.lines)).toEqual([
+      'record.prior_office',
+      'record.body_line',
+      'record.prior_office',
+      'record.body_line',
+      'record.side_line',
+    ]);
+    // The counted votes' years stay on the family; the line carries the membership's.
+    expect(earlier?.years).toEqual({ from: 2021, to: 2021 });
+    expect(earlier?.mCounted).toBe(7);
+    expect(earlier?.reportTarget).toEqual({
+      targetType: 'claim',
+      targetKey: m.earlierFamilyClaimKey,
+    });
+    // The current family is unchanged by the earlier office.
+    expect(families[0]?.mCounted).toBe(6);
+    expect(families[0]?.lines[0]?.template).toBe('record.all_for');
+  });
+
+  it('clips earlier votes and absences to the reviewed days before recomputing the family', async () => {
+    await m16();
+    await db.execute(
+      sql`update record_body_members set first_day = '2021-03-11', last_day = '2021-03-15'
+          where body_id = ${m.earlierBodyId} and person_id = ${m.member.id}`,
+    );
+    await db.execute(
+      sql`update position_claim_evidence set vote = 'absent', counted = false
+          where claim_id = (select id from position_claims where source_key = ${m.earlierFamilyClaimKey})
+            and ordinal in (1, 3)`,
+    );
+    await db.execute(
+      sql`update position_claims set not_voting = 2 where source_key = ${m.earlierFamilyClaimKey}`,
+    );
+    const topic = topicOf(await record(m.member.id));
+    expect(topic.listedCount).toBe(13);
+    expect(topic.families[0]?.mCounted).toBe(6);
+    expect(topic.families[1]).toMatchObject({
+      mCounted: 4,
+      notVoting: 1,
+      heldCount: 0,
+      advances: { for: 3, of: 4 },
+      reverses: { of: 0 },
+    });
+    await db.execute(
+      sql`update record_body_members set first_day = '2022-01-01', last_day = '2022-12-31'
+          where body_id = ${m.earlierBodyId} and person_id = ${m.member.id}`,
+    );
+    const empty = await record(m.member.id);
+    expect(empty.bodies[1]?.years).toBeNull();
+    expect(topicOf(empty).families.map((family) => family.bodyKey)).toEqual(['us-house']);
+  });
+
+  it('an earlier body shown listed gives its rows and no family', async () => {
+    await m16({ earlierStage: 'listed' });
+    const body = await record(m.member.id);
+    expect(bodiesOf(body)).toEqual([
+      ['us-house', 'current', 'directed'],
+      ['zz-senate', 'prior_office', 'listed'],
+    ]);
+    const topic = topicOf(body);
+    expect(topic.families.map((family) => family.bodyKey)).toEqual(['us-house']);
+    // Eight rows of the House and seven of the senate.
+    expect(topic.listedCount).toBe(15);
+    expect(body.bodies[1]?.composition).toBeNull();
+  });
+
+  it('an earlier body has no summary and a directed one has its composition', async () => {
+    await m16();
+    const body = await record(m.member.id);
+    const [current, earlier] = body.bodies;
+    expect(current?.summary).not.toBeNull();
+    expect(earlier?.summary).toBeNull();
+    expect(templates(earlier?.composition)).toEqual(['record.composition']);
+    expect(earlier?.memberCoverage).toBe('covered');
+    expect(earlier?.years).toEqual({ from: 2021, to: 2021 });
+    expect(templates(earlier?.lines)).toEqual(['record.as_of']);
+    // The summary counts the House only.
+    expect(current?.summary?.[0]?.values).toMatchObject({ count: 6, body: current?.name });
+  });
+
+  it('a candidate who served before shows that record under the body name', async () => {
+    await m16();
+    const body = await record(m.formerMemberCandidate.id);
+    expect(body.coverage).toBe('no_covered_office');
+    expect(body.coverageLine).toEqual({ template: 'record.no_covered_office', values: {} });
+    expect(bodiesOf(body)).toEqual([['us-house', 'prior_office', 'directed']]);
+    expect(body.bodies[0]?.summary).toBeNull();
+    expect(templates(body.footers)).toEqual([
+      'record.footer_recorded_only',
+      'record.footer_one_part',
+    ]);
+  });
+
+  it("a council member's local body is a plain list", async () => {
+    await m16();
+    const body = await record(m.councilMember.id);
+    expect(body.coverage).toBe('covered');
+    expect(body.bodies).toHaveLength(1);
+    expect(body.bodies[0]).toMatchObject({
+      bodyKey: m.localBodyKey,
+      tier: 'local',
+      relation: 'current',
+      stage: 'listed',
+      summary: null,
+      composition: null,
+    });
+    expect(body.topics.length).toBeGreaterThan(0);
+    for (const topic of body.topics) {
+      expect(topic.families).toEqual([]);
+      expect(templates(topic.lines)).not.toContain('record.larger_bills');
+    }
+    expect(topicOf(body).listedCount).toBe(2);
+  });
+
+  it('a sheriff reads that the office casts no recorded votes', async () => {
+    await m16();
+    const body = await record(m.sheriff.id);
+    expect(body.coverage).toBe('no_recorded_votes');
+    expect(body.coverageLine).toEqual({ template: 'record.no_recorded_votes', values: {} });
+    expect(body.bodies).toEqual([]);
+    expect(body.footers).toEqual([]);
+    expect(body.minutesUrl).toBeNull();
+  });
+
+  it('a school board member with no body reads documents only with no minutes link', async () => {
+    await m16();
+    const body = await record(m.schoolBoardMember.id);
+    expect(body.coverage).toBe('documents_only');
+    expect(body.coverageLine).toEqual({ template: 'record.documents_only', values: {} });
+    expect(body.minutesUrl).toBeNull();
+    expect(body.bodies).toEqual([]);
+  });
+
+  it('a council member of a body that publishes only documents gets its minutes link', async () => {
+    await m16();
+    const body = await record(m.tokenCouncilMember.id);
+    expect(body.coverage).toBe('documents_only');
+    expect(body.coverageLine).toEqual({ template: 'record.documents_only', values: {} });
+    expect(body.minutesUrl).toBe('https://fixture.example.test/minutes');
+    expect(body.bodies).toEqual([]);
+  });
+
+  it('a mayor with no body has no Record section', async () => {
+    await m16();
+    await expectEnvelope(await get(m.mayor.id), 'not_found');
+  });
+
+  it('a candidate for county clerk reads no covered office', async () => {
+    await m16();
+    const body = await record(m.clerkCandidate.id);
+    expect(body.coverage).toBe('no_covered_office');
+    expect(body.coverageLine).toEqual({ template: 'record.no_covered_office', values: {} });
+    expect(body.bodies).toEqual([]);
+    expect(body.footers).toEqual([]);
+  });
+
+  it('a body with no vote data reads its reason', async () => {
+    await m16();
+    const body = await record(m.noVoteDataMember.id);
+    expect(body.coverage).toBe('no_vote_data');
+    expect(body.coverageLine).toEqual({
+      template: 'record.no_vote_data',
+      values: { reason: 'Fixture: no roll calls are published' },
+    });
+    expect(body.bodies).toEqual([]);
+  });
+
+  it('a governor who served in a covered chamber reads no recorded votes and shows that chamber', async () => {
+    await m16();
+    const body = await record(m.governor.id);
+    expect(body.coverage).toBe('no_recorded_votes');
+    expect(body.coverageLine).toEqual({ template: 'record.no_recorded_votes', values: {} });
+    expect(bodiesOf(body)).toEqual([['zz-senate', 'prior_office', 'directed']]);
+    const topic = topicOf(body);
+    expect(topic.listedCount).toBe(2);
+    expect(topic.families).toEqual([]);
+    expect(templates(body.footers)).toEqual([
+      'record.footer_recorded_only',
+      'record.footer_one_part',
+    ]);
+  });
+
+  it('records off is 404 for every one of them', async () => {
+    m = await insertM16RecordFixture(db);
+    const people = [
+      m.member,
+      m.councilMember,
+      m.sheriff,
+      m.schoolBoardMember,
+      m.tokenCouncilMember,
+      m.clerkCandidate,
+      m.formerMemberCandidate,
+      m.noVoteDataMember,
+      m.governor,
+    ];
+    for (const person of people) {
+      await expectEnvelope(await get(person.id), 'not_found');
+    }
+    await on({ directions: ['US', 'ZZ'], lists: { US: 'on', ZZ: 'on' } });
+    for (const person of people) {
+      // okBody checks no-store and the forbidden keys.
+      await record(person.id);
+    }
+  });
+
+  it("the counts on the person's detail stay the current body's", async () => {
+    await m16();
+    const response = await testApp.request.get(`/v1/people/${m.member.slug}`);
+    expect(response.status).toBe(200);
+    const detail = PersonDetailSchema.parse(await response.json());
+    expect(detail.record).toEqual({
+      coverage: 'covered',
+      countedVotes: 6,
+      topicsWithCounts: 1,
+    });
   });
 });

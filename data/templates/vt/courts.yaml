@@ -1,0 +1,556 @@
+# Vermont: courts and judicial retention (the courts fragment, D-950). The voters elect two
+# assistant judges and one probate judge in each county (Vt. Const. ch. II, §§ 50, 51; 4 V.S.A.
+# § 272), and the justices of the peace of each town and city (§ 52). The justices of the Supreme
+# Court and the Superior, Environmental and other judges are appointed by the Governor with the
+# Senate's consent and continued in office by the General Assembly, not by the voters (§§ 32 to 34),
+# so the fragment has no statewide court entry and no retention.
+schema_version: 1
+state: 'VT'
+calendar_pages:
+  - url: 'https://sos.vermont.gov/elections/election-info-resources/candidates'
+    scope: 'state'
+    notes: "Secretary of State: candidates for statewide, county and justice of the peace office, with each cycle's filing days and forms"
+government_types:
+  # County officers (17 V.S.A. § 2103(10)): the assistant judges and the probate judge, each
+  # elected by the county's voters for four years on the sheriff's cycle (2022, 2026).
+  - key: 'county'
+    offices:
+      - key: 'assistant-judges'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: '{jurisdiction} Assistant Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_audit/2026_general_election_audit_jericho.pdf'
+            quote: 'ASSISTANT JUDGE Vote for not more than TWO'
+            citation: 'Official return of votes, 2026 general election, Jericho (Chittenden County)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_audit/2026_general_election_audit_jericho.pdf'
+          quote: 'ASSISTANT JUDGE Vote for not more than TWO'
+          citation: 'Official return of votes, 2026 general election, Jericho (Chittenden County)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'The Assistant Judges shall be elected by the voters of their respective districts as established by law. Their judicial functions shall be established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'The Assistant Judges shall be elected by the voters of their respective districts as established by law. Their judicial functions shall be established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        schedule: 'vt_court_four_year'
+        track_set: 'vt_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
+          quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
+          citation: '17 V.S.A. § 2351'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'probate-judge'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: '{jurisdiction} Probate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/04/007/00272'
+            quote: 'There shall be one Probate district in each county, which shall be designated by the name of the county. Each Probate district shall elect one Probate judge.'
+            citation: '4 V.S.A. § 272(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/007/00272'
+          quote: 'There shall be one Probate district in each county, which shall be designated by the name of the county. Each Probate district shall elect one Probate judge.'
+          citation: '4 V.S.A. § 272(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'Judges of Probate shall be elected by the voters of their respective districts as established by law. The General Assembly may establish by law qualifications for the election to and holding of such office. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 51'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'Judges of Probate shall be elected by the voters of their respective districts as established by law. The General Assembly may establish by law qualifications for the election to and holding of such office. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 51'
+        schedule: 'vt_court_four_year'
+        track_set: 'vt_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
+          quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
+          citation: '17 V.S.A. § 2351'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted by the Vermont Supreme Court to practice law'
+            source_url: 'https://legislature.vermont.gov/statutes/section/04/007/00272'
+            quote: 'To hold the position of Probate judge, a person shall be admitted by the Supreme Court to practice law.'
+            citation: '4 V.S.A. § 272(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Justices of the peace by town (Vt. Const. ch. II, § 52), the number by the population class of
+  # the section, which 1 V.S.A. § 130 reads as the last census: a town of fewer than one thousand
+  # inhabitants "may elect any number not exceeding five", so its count is the town's own vote and
+  # it takes the placeholder entry, whose office has no count.
+  - key: 'town'
+    offices:
+      - key: 'justices-of-the-peace-town-1000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: null
+          population_min: 1000
+          population_max: 1999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having one thousand and less than two thousand inhabitants, may elect seven'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having one thousand and less than two thousand inhabitants, may elect seven'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-town-2000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: null
+          population_min: 2000
+          population_max: 2999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 10
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having two thousand and less than three thousand inhabitants, may elect ten'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having two thousand and less than three thousand inhabitants, may elect ten'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-town-3000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: null
+          population_min: 3000
+          population_max: 4999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 12
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having three thousand and less than five thousand inhabitants, may elect twelve'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having three thousand and less than five thousand inhabitants, may elect twelve'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-town-5000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: null
+          population_min: 5000
+          population_max: null
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 15
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having five thousand, or more, inhabitants, may elect fifteen Justices of the Peace'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having five thousand, or more, inhabitants, may elect fifteen Justices of the Peace'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-town-by-vote'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  # Cities elect justices of the peace as towns do ("Town" shall include city, 1 V.S.A. § 139;
+  # Burlington's charter, 24 V.S.A. App. ch. 3, § 1: "the same number of justices of the peace as a
+  # town of equal population"); incorporated villages elect none of their own.
+  - key: 'city'
+    offices:
+      - key: 'justices-of-the-peace-city-1000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: 1000
+          population_max: 1999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having one thousand and less than two thousand inhabitants, may elect seven'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having one thousand and less than two thousand inhabitants, may elect seven'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-city-2000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: 2000
+          population_max: 2999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 10
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having two thousand and less than three thousand inhabitants, may elect ten'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having two thousand and less than three thousand inhabitants, may elect ten'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-city-3000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: 3000
+          population_max: 4999
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 12
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having three thousand and less than five thousand inhabitants, may elect twelve'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having three thousand and less than five thousand inhabitants, may elect twelve'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-city-5000'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: ' city$'
+          population_min: 5000
+          population_max: null
+        title: 'Justice of the peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 15
+            source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+            quote: 'towns having five thousand, or more, inhabitants, may elect fifteen Justices of the Peace'
+            citation: 'Vt. Const. ch. II, § 52'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'towns having five thousand, or more, inhabitants, may elect fifteen Justices of the Peace'
+          citation: 'Vt. Const. ch. II, § 52'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/section/04/011/00491'
+          quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+          citation: '4 V.S.A. § 491'
+        schedule: 'vt_court_jp'
+        track_set: 'vt_court_jp'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
+          quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
+          citation: '17 V.S.A. § 2413(a)(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

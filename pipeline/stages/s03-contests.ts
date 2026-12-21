@@ -22,7 +22,7 @@ import {
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { kindFromSource, siteCountyFips } from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
-import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
+import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
 import { ResultsFormatError } from '../sources/state-results/types.ts';
 import type {
   ContestTally,
@@ -465,8 +465,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       }
 
       for (const source of deps.resultsSources(state)) {
-        if (source.status !== 'export') continue;
-        for (const stored of await listStoredExports(ctx, source)) {
+        for (const stored of await listReadableExports(ctx, source)) {
           let tallies: readonly ContestTally[];
           try {
             tallies = await readTallies(ctx, source, stored);

@@ -1,5 +1,10 @@
 import type { LedgerObject } from '@citizenrun/ai';
-import { AiDonorsTotalSchema, AiLabelsTotalSchema, AiMonthTotalSchema } from '@citizenrun/shared';
+import {
+  AiDonorsTotalSchema,
+  AiLabelsTotalSchema,
+  AiMonthTotalSchema,
+  AiSummariesTotalSchema,
+} from '@citizenrun/shared';
 import { loadEnv } from '../env.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { describe, expect, it } from 'vitest';
@@ -19,6 +24,11 @@ import { aiCommands } from './commands.ts';
 import {
   LedgerObjectExists,
   aiDonorsStoppedKey,
+  aiSummariesStoppedKey,
+  aiSummariesTotalKey,
+  readSummariesStopped,
+  summariesCapOf,
+  writeSummariesStopped,
   aiDonorsTotalKey,
   donorsCapOf,
   labelsCapOf,
@@ -465,5 +475,114 @@ describe('the donors line files', () => {
     };
     expect(donorsCapOf(loadEnv(base, log))).toBeNull();
     expect(donorsCapOf(loadEnv({ ...base, AI_DONORS_BUDGET_USD: '10' }, log))).toBe(10_000_000);
+  });
+});
+
+describe('the summaries line files', () => {
+  const R4 = '01900000-0000-7000-8000-000000000004';
+  const R5 = '01900000-0000-7000-8000-000000000005';
+  const SUMMARIES: LedgerObject = {
+    run_id: 'run-1-summaries',
+    workflow: 'summary-measure',
+    created_at: '2026-11-20T10:00:00.000Z',
+    entries: [
+      {
+        kind: 'reserve',
+        reservation_id: R4,
+        custom_id: `P${'c'.repeat(40)}`,
+        batch_id: 'msgbatch_p',
+        micro_usd: 800,
+        line: 'summaries',
+      },
+      {
+        kind: 'reserve',
+        reservation_id: R5,
+        custom_id: `P${'d'.repeat(40)}`,
+        batch_id: 'msgbatch_p',
+        micro_usd: 600,
+        line: 'summaries',
+      },
+      {
+        kind: 'settle',
+        reservation_id: R5,
+        micro_usd: 250,
+        input_tokens: 900,
+        output_tokens: 120,
+        cache_read_tokens: 0,
+        cache_write_tokens: 0,
+        line: 'summaries',
+      },
+    ],
+  };
+
+  it('summaries-total.json is written beside the month total when the summaries cap is known', async () => {
+    const bucket = createMemoryBucket();
+    await writeLedgerObject(bucket, '2026-11', SUBMIT);
+    await writeLedgerObject(bucket, '2026-11', COLLECT);
+    await writeLedgerObject(bucket, '2026-11', SUMMARIES);
+    const total = await writeMonthTotal(
+      bucket,
+      '2026-11',
+      NOW,
+      5_000_000,
+      undefined,
+      null,
+      null,
+      3_000_000,
+    );
+    // pipeline-total.json counts every line: pages 300 settled, labels 700 open, summaries 250 and 800.
+    expect(total).toMatchObject({ settled_micro_usd: 300 + 250, reserved_micro_usd: 700 + 800 });
+    expect(await bucket.getJson(aiSummariesTotalKey('2026-11'), AiSummariesTotalSchema)).toEqual({
+      month: '2026-11',
+      settled_micro_usd: 250,
+      reserved_micro_usd: 800,
+      cap_micro_usd: 3_000_000,
+      updated_at: '2026-11-20T15:00:00.000Z',
+    });
+    expect(
+      await bucket.getJson(bucketKeys.aiLabelsTotal('2026-11'), AiLabelsTotalSchema),
+    ).toMatchObject({ settled_micro_usd: 0, reserved_micro_usd: 700 });
+  });
+
+  it('without the summaries cap no summaries total is written', async () => {
+    const bucket = createMemoryBucket();
+    await writeLedgerObject(bucket, '2026-11', SUMMARIES);
+    await writeMonthTotal(bucket, '2026-11', NOW, 5_000_000);
+    expect(await bucket.head(aiSummariesTotalKey('2026-11'))).toBeNull();
+  });
+
+  it('the summaries stopped file round-trips and stops nothing else', async () => {
+    const bucket = createMemoryBucket();
+    expect(await readSummariesStopped(bucket, '2026-11')).toBeNull();
+    await writeSummariesStopped(bucket, '2026-11', NOW);
+    expect(bucket.keys()).toEqual(['ai-ledger/2026-11/summaries-stopped.json']);
+    expect(await readSummariesStopped(bucket, '2026-11')).toEqual({
+      at: '2026-11-20T15:00:00.000Z',
+      reason: 'summaries_exhausted',
+    });
+    expect(await readStopped(bucket, '2026-11')).toBeNull();
+    expect(await readLabelsStopped(bucket, '2026-11')).toBeNull();
+    expect(await readMinutesStopped(bucket, '2026-11')).toBeNull();
+    expect(await readDonorsStopped(bucket, '2026-11')).toBeNull();
+  });
+
+  it('the summaries keys take a ledger month only', () => {
+    expect(aiSummariesTotalKey('2026-11')).toBe('ai-ledger/2026-11/summaries-total.json');
+    expect(aiSummariesStoppedKey('2026-11')).toBe('ai-ledger/2026-11/summaries-stopped.json');
+    expect(() => aiSummariesTotalKey('2026-13')).toThrow(RangeError);
+    expect(() => aiSummariesStoppedKey('../x')).toThrow(RangeError);
+  });
+
+  it('summariesCapOf reads AI_SUMMARY_BUDGET_USD and invents nothing', () => {
+    const { log } = captureLogger();
+    const base = {
+      DATA_BUCKET: 'fixture-bucket',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture-access-id',
+      DATA_SECRET_ACCESS_KEY: 'fixture-secret-value',
+    };
+    expect(summariesCapOf(loadEnv(base, log))).toBeNull();
+    expect(summariesCapOf(loadEnv({ ...base, AI_SUMMARY_BUDGET_USD: '3' }, log))).toBe(3_000_000);
   });
 });

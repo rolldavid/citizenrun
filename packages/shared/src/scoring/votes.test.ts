@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ScoringElection } from './target-election.ts';
 import type { ElectionKind, TurnoutClass } from './turnout-class.ts';
-import { stageResults, votesToWin, type ScoringResult, type VotesInput } from './votes.ts';
+import {
+  stageResults,
+  votesToWin,
+  type MeasuredTurnout,
+  type ScoringResult,
+  type VotesInput,
+} from './votes.ts';
 
 function election(
   turnoutClass: TurnoutClass,
@@ -57,6 +63,7 @@ const NOT_KNOWN = {
   votesEstimated: null,
   source: null,
   lastResult: null,
+  turnout: null,
 };
 
 describe('votesToWin from results', () => {
@@ -77,6 +84,7 @@ describe('votesToWin from results', () => {
       votesEstimated: false,
       source: 'results',
       lastResult: last,
+      turnout: null,
     });
   });
 
@@ -113,6 +121,7 @@ describe('votesToWin from results', () => {
       votesEstimated: false,
       source: 'results',
       lastResult: counted,
+      turnout: null,
     });
   });
 
@@ -160,13 +169,21 @@ describe('votesToWin from results', () => {
 
 describe('votesToWin from an estimate', () => {
   it.each([
-    ['V3', input({ target: election('odd_year_general'), population18: 12_000 }), 1320, 660, 1980],
+    [
+      'V3',
+      input({ target: election('odd_year_general'), population18: 12_000 }),
+      1320,
+      660,
+      1980,
+      2000,
+    ],
     [
       'V4',
       input({ target: election('primary', 'primary', 'democratic'), population18: 50_000 }),
       4125,
       2063,
       6188,
+      1500,
     ],
     [
       'V8',
@@ -178,14 +195,16 @@ describe('votesToWin from an estimate', () => {
       1320,
       660,
       1980,
+      1000,
     ],
-    ['V13', input({ target: election('standalone_local'), population18: 7 }), 1, 1, 2],
+    ['V13', input({ target: election('standalone_local'), population18: 7 }), 1, 1, 2, 1000],
     [
       'V14',
       input({ target: election('presidential_general'), population18: 1_960_000 }),
       592_900,
       296_450,
       889_350,
+      5500,
     ],
     [
       'estimate',
@@ -193,6 +212,7 @@ describe('votesToWin from an estimate', () => {
       2200,
       1100,
       3300,
+      4000,
     ],
     [
       'exact decimal, estimate',
@@ -200,8 +220,9 @@ describe('votesToWin from an estimate', () => {
       3025,
       1513,
       4538,
+      5500,
     ],
-  ] as const)('%s', (_name, votesInput, votes, low, high) => {
+  ] as const)('%s', (_name, votesInput, votes, low, high, rateBp) => {
     expect(votesToWin(votesInput)).toEqual({
       votesToWin: votes,
       votesLow: low,
@@ -209,6 +230,7 @@ describe('votesToWin from an estimate', () => {
       votesEstimated: true,
       source: 'estimate',
       lastResult: null,
+      turnout: { rateBp, baseKind: 'adults', measured: false },
     });
   });
 
@@ -247,6 +269,7 @@ describe('votesToWin from an estimate', () => {
       votesEstimated: true,
       source: 'estimate',
       lastResult: null,
+      turnout: { rateBp: 1500, baseKind: 'adults', measured: false },
     });
   });
 });
@@ -381,5 +404,223 @@ describe('stageResults', () => {
     );
     expect(out.lastResult).toBe(certified);
     expect(out.votesToWin).toBe(2200);
+  });
+});
+
+function measured(
+  turnoutClass: TurnoutClass,
+  rateBp: number,
+  baseKind: 'registered' | 'adults',
+): MeasuredTurnout {
+  return {
+    turnoutClass,
+    rateBp,
+    baseKind,
+    electionDate: '2025-04-01',
+    sourceUrl: 'https://example.test/fixture-turnout',
+    checkedAt: '2027-01-04T00:00:00.000Z',
+  };
+}
+
+describe('votesToWin from a measured turnout (rule 6a)', () => {
+  it('V16 a measured rate over registered voters', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('standalone_local'),
+          registeredVoters: 30_000,
+          measuredTurnout: measured('standalone_local', 1_840, 'registered'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 3036,
+      votesLow: 1518,
+      votesHigh: 4554,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: { rateBp: 1_840, baseKind: 'registered', measured: true },
+    });
+  });
+
+  it('V17 a registered rate with no registered count uses the table share', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('standalone_local'),
+          registeredVoters: null,
+          population18: 40_000,
+          measuredTurnout: measured('standalone_local', 1_840, 'registered'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 2200,
+      votesLow: 1100,
+      votesHigh: 3300,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: { rateBp: 1_000, baseKind: 'adults', measured: false },
+    });
+  });
+
+  it('V18 a measured rate over adults', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('odd_year_general'),
+          population18: 12_000,
+          measuredTurnout: measured('odd_year_general', 2_600, 'adults'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 1716,
+      votesLow: 858,
+      votesHigh: 2574,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: { rateBp: 2_600, baseKind: 'adults', measured: true },
+    });
+  });
+
+  it('V19 a measured rate of another class is not used', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('odd_year_general'),
+          population18: 12_000,
+          measuredTurnout: measured('midterm_general', 4_100, 'adults'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 1320,
+      votesLow: 660,
+      votesHigh: 1980,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: { rateBp: 2_000, baseKind: 'adults', measured: false },
+    });
+  });
+
+  it('V20 a past result wins over a measured rate', () => {
+    const last = result({ id: 'r1', turnoutClass: 'odd_year_general', winnerVotes: 1850 });
+    expect(
+      votesToWin(
+        input({
+          target: election('presidential_general'),
+          results: [last],
+          registeredVoters: 30_000,
+          population18: 40_000,
+          measuredTurnout: measured('presidential_general', 6_100, 'registered'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 4523,
+      votesLow: null,
+      votesHigh: null,
+      votesEstimated: false,
+      source: 'results',
+      lastResult: last,
+      turnout: null,
+    });
+  });
+
+  it('V21 registered voters are an official count on approximate geometry', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('standalone_local'),
+          registeredVoters: 8_000,
+          population18: 40_000,
+          geometryQuality: 'county_approx',
+          measuredTurnout: measured('standalone_local', 2_000, 'registered'),
+        }),
+      ),
+    ).toEqual({
+      votesToWin: 880,
+      votesLow: 440,
+      votesHigh: 1320,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout: { rateBp: 2_000, baseKind: 'registered', measured: true },
+    });
+  });
+
+  it('an adult rate on approximate geometry has no base, as rule 5', () => {
+    expect(
+      votesToWin(
+        input({
+          target: election('standalone_local'),
+          population18: 40_000,
+          geometryQuality: 'county_approx',
+          measuredTurnout: measured('standalone_local', 2_000, 'adults'),
+        }),
+      ),
+    ).toEqual(NOT_KNOWN);
+  });
+
+  it('an adult rate uses an electorate count as rule 5 does', () => {
+    const out = votesToWin(
+      input({
+        target: election('standalone_local'),
+        electorateKind: 'members',
+        electorateCount: 24_000,
+        measuredTurnout: measured('standalone_local', 2_000, 'adults'),
+      }),
+    );
+    // 24000 × 2000 × 5500 / 10^8 = 2640
+    expect(out.votesToWin).toBe(2640);
+    expect(out.turnout).toEqual({ rateBp: 2_000, baseKind: 'adults', measured: true });
+  });
+
+  it("registered voters are never a co-op's or a party's electorate (R-037)", () => {
+    const party = votesToWin(
+      input({
+        target: election('midterm_general'),
+        electorateKind: 'party',
+        registeredVoters: 30_000,
+        measuredTurnout: measured('midterm_general', 3_000, 'registered'),
+      }),
+    );
+    expect(party).toEqual(NOT_KNOWN);
+    const coop = votesToWin(
+      input({
+        target: election('standalone_local'),
+        electorateKind: 'members',
+        electorateCount: 24_000,
+        registeredVoters: 30_000,
+        measuredTurnout: measured('standalone_local', 2_000, 'registered'),
+      }),
+    );
+    expect(coop.votesToWin).toBe(1320);
+    expect(coop.turnout).toEqual({ rateBp: 1_000, baseKind: 'adults', measured: false });
+  });
+
+  it('a registered count of 0 falls to the table share', () => {
+    const out = votesToWin(
+      input({
+        target: election('standalone_local'),
+        registeredVoters: 0,
+        population18: 40_000,
+        measuredTurnout: measured('standalone_local', 1_840, 'registered'),
+      }),
+    );
+    expect(out.votesToWin).toBe(2200);
+    expect(out.turnout?.measured).toBe(false);
+  });
+
+  it('a large district stays in exact integers', () => {
+    const out = votesToWin(
+      input({
+        target: election('presidential_general'),
+        registeredVoters: 22_000_000,
+        measuredTurnout: measured('presidential_general', 7_123, 'registered'),
+      }),
+    );
+    // 22,000,000 × 7,123 × 5,500 = 861,883,000,000,000; ÷ 10^8 = 8,618,830 exactly.
+    expect(out.votesToWin).toBe(8_618_830);
   });
 });

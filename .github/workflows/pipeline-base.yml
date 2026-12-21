@@ -28,6 +28,10 @@ on:
             websites,
           ]
         default: base
+      refresh_templates:
+        description: For known, ground the selected states' templates before applying them
+        type: boolean
+        default: false
       states:
         description: State codes separated by commas, or all
         type: string
@@ -164,6 +168,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # The PostgreSQL 17 client, so psql matches the server.
+      # This runner needs no Microsoft packages. A 403 from that feed blocks the PostgreSQL install.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
@@ -202,6 +208,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # The PostgreSQL 17 client, so psql matches the server.
+      # This runner needs no Microsoft packages. A 403 from that feed blocks the PostgreSQL install.
+      - run: sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/microsoft-prod.sources
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
@@ -229,6 +237,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # A changed pay table can be applied without waiting for tomorrow's
+      # scheduled known job. Keep the ordinary nightly sequence unchanged.
+      - if: github.event_name == 'workflow_dispatch' && inputs.refresh_templates
+        run: pnpm run pipeline templates --state "$STATES"
       - run: pnpm run pipeline known --state "$STATES"
 
   people:

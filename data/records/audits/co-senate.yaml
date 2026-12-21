@@ -1,0 +1,63 @@
+body: co-senate
+runs:
+  - run_id: 01a286f3-06f9-7123-9a5c-b71e1e2af567
+    drawn_on: 2026-12-18
+    rubric_version: '2026.2'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'openstates:ocd-bill/43d03b11-3506-4e93-953c-8c04b6b221d3', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/9fbc94b8-a104-4bdd-b982-ee2738aeb2fc', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/fec48b79-6bdd-4bcc-aa23-a469c887d0bc', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/b4fcbbde-041c-441d-b40b-76250ae520c4', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/6249612e-5d11-4d7e-acbb-9daa63bdac70', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/8dde80d1-9db0-4d31-bf01-3a9b81c02adc', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/76d9ca98-17df-4d99-a488-5537471e22b5', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/5db27b5a-0efd-4c26-b559-be9f9f398348', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/6d9a91fc-725d-43b0-9b77-dbd617175dd3', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/87b1ca13-d6eb-41d8-924a-47ce510bba36', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/dbca98d6-9782-4ff4-8b61-aa64a0b5b00f',
+          belongs_under: healthcare,
+        }
+      - { measure: 'openstates:ocd-bill/e99715ac-2800-499c-90db-76ea6b9566b3', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/49e72130-f014-4f6b-b843-7c604662e053', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/262f0295-b658-4c7c-82e7-91054078e514', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/2780c49b-948e-4103-beee-33b8b409cd21', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/c03f86d8-3997-4dac-9ad6-2d92a3f50d05',
+          belongs_under: policing-justice,
+        }
+      - { measure: 'openstates:ocd-bill/0cc1acb4-767a-4332-aab6-d9af56d56de5', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/123905d4-412e-4b9e-ab61-b0bb952082d2',
+          belongs_under: healthcare,
+        }
+      - { measure: 'openstates:ocd-bill/7044056a-0ff2-452e-bcf3-7dce13e8cdd9', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/5df55e1f-d2f2-407f-8dfb-a781a5cae155', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/62a007b6-a080-4d96-8ddb-1b9c3ac0ee9c', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/fe86fe2d-8afa-4afe-86cb-76393209508e',
+          belongs_under: policing-justice,
+        }
+      - { measure: 'openstates:ocd-bill/c0abd992-adf5-4462-a484-dffee13771fd', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/58b9ab3d-bb41-4d14-a0ad-b35e55573517', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/03d3799d-e104-4823-9cf8-431bf22270f9',
+          belongs_under: policing-justice,
+        }
+      - {
+          measure: 'openstates:ocd-bill/528c9698-12f2-4ed9-bf52-56523ec478c1',
+          belongs_under: policing-justice,
+        }
+      - { measure: 'openstates:ocd-bill/63467085-37c4-49bc-8a20-6a52dab85eb7', belongs_under: null }
+      - { measure: 'openstates:ocd-bill/310c3fe2-92b7-4ef7-ae0d-17ed337ee230', belongs_under: null }
+      - {
+          measure: 'openstates:ocd-bill/8edc438d-9a80-46e1-ad22-586ea52d8d04',
+          belongs_under: policing-justice,
+        }
+      - { measure: 'openstates:ocd-bill/2f11378f-d712-4c7b-b287-82468139fe98', belongs_under: null }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []

@@ -13,7 +13,7 @@ import { NO_FETCHER, createRunContext } from '../../../lib/runner.ts';
 import { loadParseContext } from '../../context.ts';
 import { mergeFacts } from '../../cross-check.ts';
 import { filingKey } from '../../filing-key.ts';
-import type { ParseContext, ParseResult } from '../../types.ts';
+import type { ContestElection, ParseContext, ParseResult, ParsedFiling } from '../../types.ts';
 import { flElections } from './adapter.ts';
 
 /** The counts check-full prints for one parse. */
@@ -22,7 +22,11 @@ export type FullCheck = {
   readonly errors: number;
   readonly placed: number;
   readonly unplaced: number;
+  /** Counts of filings, including unplaced filings in unresolvedElections. */
+  readonly resolvedElections: number;
   readonly unresolvedElections: number;
+  readonly missingElections: number;
+  readonly ambiguousElections: number;
   readonly statusLabels: number;
   readonly partyLabels: number;
   readonly invalidRows: number;
@@ -31,8 +35,50 @@ export type FullCheck = {
   readonly factConflicts: number;
 };
 
+type ContestOutcome = 'unplaced' | 'missing' | 'ambiguous' | 'resolved';
+
+/** Count only usable office hints. A later worker fallback or a person match is outside this check. */
+function contestCheck(parse: ParseContext): (filing: ParsedFiling) => ContestOutcome {
+  const offices = new Set<string>();
+  const excluded = new Set<string>();
+  const elections = new Map<string, ContestElection[]>();
+  for (const office of parse.offices) {
+    if (office.placeholder || offices.has(office.slug)) {
+      excluded.add(office.slug);
+    }
+    offices.add(office.slug);
+  }
+  for (const election of parse.elections) {
+    const own = elections.get(election.officeSlug) ?? [];
+    own.push(election);
+    elections.set(election.officeSlug, own);
+  }
+  return ({ officeHint, electionKind, row }: ParsedFiling) => {
+    if (
+      parse.state !== 'FL' ||
+      officeHint === null ||
+      !offices.has(officeHint) ||
+      excluded.has(officeHint)
+    ) {
+      return 'unplaced';
+    }
+    const candidates = (elections.get(officeHint) ?? []).filter(
+      (e) => e.date === row.election_date && e.kind === electionKind,
+    );
+    // The worker prefers the filing's party to a null-party contest on the same office and date.
+    const same = candidates.filter((e) => e.party === row.party);
+    const eligible = same.length > 0 ? same : candidates.filter((e) => e.party === null);
+    if (eligible.length === 0) {
+      return 'missing';
+    }
+    return eligible.length === 1 ? 'resolved' : 'ambiguous';
+  };
+}
+
 /** The counts of one parse result against its context. */
 export function fullCheck(result: ParseResult, parse: ParseContext): FullCheck {
+  const contest = contestCheck(parse);
+  const outcomes = { unplaced: 0, missing: 0, ambiguous: 0, resolved: 0 };
   let invalidRows = 0;
   let personalRows = 0;
   for (const filing of result.rows) {
@@ -54,24 +100,28 @@ export function fullCheck(result: ParseResult, parse: ParseContext): FullCheck {
     });
     if (!parsed.success) {
       invalidRows += 1;
+      outcomes.unplaced += 1;
     } else if (filingRowLooksPersonal(parsed.data)) {
       personalRows += 1;
+      outcomes.unplaced += 1;
+    } else {
+      outcomes[contest(filing)] += 1;
     }
   }
-  const dates = new Set(parse.elections.map((election) => election.date));
   const merged = mergeFacts(result.rows.flatMap((filing) => filing.facts));
   const facts: Record<string, number> = {};
   for (const fact of merged.facts) {
     facts[fact.field] = (facts[fact.field] ?? 0) + 1;
   }
-  const placed = result.rows.filter((filing) => filing.officeHint !== null).length;
   return {
     rows: result.rows.length,
     errors: result.errors,
-    placed,
-    unplaced: result.rows.length - placed,
-    unresolvedElections: result.rows.filter((filing) => !dates.has(filing.row.election_date))
-      .length,
+    placed: result.rows.length - outcomes.unplaced,
+    unplaced: outcomes.unplaced,
+    resolvedElections: outcomes.resolved,
+    unresolvedElections: result.rows.length - outcomes.resolved,
+    missingElections: outcomes.missing,
+    ambiguousElections: outcomes.ambiguous,
     statusLabels: result.statusLabels.length,
     partyLabels: result.partyLabels.length,
     invalidRows,
@@ -105,7 +155,7 @@ async function main(argv: readonly string[]): Promise<number> {
   process.stdout.write(
     `${JSON.stringify({ ...check, placedShare: check.rows === 0 ? 0 : check.placed / check.rows, errorShare: check.rows + check.errors === 0 ? 0 : check.errors / (check.rows + check.errors), contextOffices: parse.offices.length }, null, 2)}\n`,
   );
-  return check.personalRows === 0 ? 0 : 1;
+  return check.personalRows === 0 && check.invalidRows === 0 && check.errors === 0 ? 0 : 1;
 }
 
 const entry = process.argv[1];

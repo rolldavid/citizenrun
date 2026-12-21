@@ -29,7 +29,7 @@ import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
-import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
+import { opportunitySql, overallSql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
 import { recordsLiveOfficeIds } from './record-surface.ts';
 import { visibleUser } from './visibility.ts';
 
@@ -160,6 +160,20 @@ export type OfficeSummaryRow = {
   impact: number | null;
   /** opportunityExact as sent. */
   opportunity: number | null;
+  /** L-overall: opportunityExact × pay_factor × confidence_factor, unrounded; null when any is null. Never sent. */
+  overallExact: number | null;
+  /** overallExact as sent: rounded half away from zero (L-rounding). */
+  overall: number | null;
+  /** offices.pay_sort_cents and pay_sort_basis (L-pay-rank); null before J-score.offices writes them. */
+  paySortCents: number | null;
+  paySortBasis: 'annual' | 'up_to' | null;
+  /** offices.pay_factor, confidence_factor, relevance_basis, retention_only as J-score.offices stored them. */
+  payFactor: number | null;
+  confidenceFactor: number | null;
+  relevanceBasis: 'quoted' | 'record_activity' | 'default' | null;
+  retentionOnly: boolean | null;
+  /** offices.record_activity: the body-level roll-call count (D-948); null when not known. */
+  recordActivity: number | null;
   /** Single-issue mode: the given issue, else the office's strongest; null in personal mode. */
   impactIssueId: string | null;
   /** Single-issue mode: the issue of impactIssueId when the office's relevance for it is above 0; null in personal mode. */
@@ -400,6 +414,11 @@ type OfficeSummaryDbRow = Omit<
   | 'opportunityExact'
   | 'impact'
   | 'opportunity'
+  | 'overallExact'
+  | 'overall'
+  | 'paySortCents'
+  | 'payFactor'
+  | 'confidenceFactor'
   | 'districtTileId'
   | 'districtOutlineBbox'
   | 'featuredHolderCashOnHandCents'
@@ -421,6 +440,10 @@ type OfficeSummaryDbRow = Omit<
   ease: NumericText | null;
   impactExact: NumericText | null;
   opportunityExact: NumericText | null;
+  overallExact: NumericText | null;
+  paySortCents: NumericText | null;
+  payFactor: NumericText | null;
+  confidenceFactor: NumericText | null;
   districtTileId: NumericText;
   districtOutlineBbox: NumericText[] | null;
   featuredHolderCashOnHandCents: NumericText | null;
@@ -594,6 +617,14 @@ export async function officeSummaryRows(
           case when vi.has_issues then 'personal' else 'single_issue' end as "impactMode",
           (${impact})::float8 as "impactExact",
           (${opportunitySql(impact, 'o')})::float8 as "opportunityExact",
+          (${overallSql(opportunitySql(impact, 'o'), 'o')})::float8 as "overallExact",
+          o.pay_sort_cents as "paySortCents",
+          o.pay_sort_basis as "paySortBasis",
+          o.pay_factor::float8 as "payFactor",
+          o.confidence_factor::float8 as "confidenceFactor",
+          o.relevance_basis as "relevanceBasis",
+          o.retention_only as "retentionOnly",
+          o.record_activity as "recordActivity",
           case when vi.has_issues then null else coalesce(${single}, oi1.issue_id) end as "impactIssueId",
           case when vi.has_issues then null else oi1.issue_id end as "singleIssueHeadlineId",
           coalesce(nx.candidates, '[]'::jsonb) as "electionCandidates",
@@ -824,6 +855,7 @@ export async function officeSummaryRows(
     } = stored;
     const impactExact = nullable(row.impactExact, toNumber);
     const opportunityExact = nullable(row.opportunityExact, toNumber);
+    const overallExact = nullable(row.overallExact, toNumber);
     const adults = {
       population18: districtPopulation18,
       population18SourceUrl: districtPopulation18SourceUrl,
@@ -877,6 +909,11 @@ export async function officeSummaryRows(
       opportunityExact,
       impact: impactExact === null ? null : roundHalfAwayFromZero(impactExact),
       opportunity: opportunityExact === null ? null : roundHalfAwayFromZero(opportunityExact),
+      overallExact,
+      overall: overallExact === null ? null : roundHalfAwayFromZero(overallExact),
+      paySortCents: nullable(row.paySortCents, toSafeInteger),
+      payFactor: nullable(row.payFactor, toNumber),
+      confidenceFactor: nullable(row.confidenceFactor, toNumber),
       districtTileId: toSafeInteger(row.districtTileId),
       districtOutlineBbox:
         row.districtOutlineBbox === null ? null : row.districtOutlineBbox.map(toNumber),
@@ -925,7 +962,16 @@ async function withoutLiveFeatured(
 // L-office-list: the candidate ids of the office list, in order, with the keyset of step 5. Every
 // value is bound; the sort expression is the only SQL chosen in code, from a closed switch.
 
-export type OfficeListSort = 'opportunity' | 'impact' | 'ease' | 'pay' | 'deadline';
+export type OfficeListSort =
+  'opportunity' | 'overall' | 'impact' | 'ease' | 'pay' | 'pay_term' | 'pay_hourly' | 'deadline';
+
+/** The sorts whose exact value is the viewer's: a personal list of these is the bound scan's on the ranked path. */
+export type OfficeListScoreSort = 'opportunity' | 'overall' | 'impact';
+
+/** Whether a sort's exact key reads the viewer's Impact. */
+export function isScoreSort(sort: OfficeListSort): sort is OfficeListScoreSort {
+  return sort === 'opportunity' || sort === 'overall' || sort === 'impact';
+}
 
 /** The filters of L-office-list step 4; null (or false) is no filter. */
 export type OfficeListFilters = {
@@ -1036,9 +1082,43 @@ function numberKey(k: string | null): number | null {
   return k === null ? null : toNumber(k);
 }
 
-/** The bound expression of the ranked sorts: Opportunity's is rank_base, Impact's S × P × T. */
-function boundExpr(sort: 'opportunity' | 'impact'): SQL {
-  return sort === 'opportunity' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
+/** The bound expression of the ranked sorts: Opportunity's is rank_base, overall's overall_base, Impact's S × P × T. */
+function boundExpr(sort: OfficeListScoreSort): SQL {
+  switch (sort) {
+    case 'opportunity':
+      return sql`o.rank_base`;
+    case 'overall':
+      return sql`o.overall_base`;
+    case 'impact':
+      return sql`(o.scale * o.pivot * o.term_factor)`;
+    default:
+      return assertNever(sort);
+  }
+}
+
+/** The exact key of a score sort over `o` for the given Impact expression. */
+function scoreKeyExpr(sort: OfficeListScoreSort, impact: SQL): SQL {
+  switch (sort) {
+    case 'opportunity':
+      return opportunitySql(impact, 'o');
+    case 'overall':
+      return overallSql(opportunitySql(impact, 'o'), 'o');
+    case 'impact':
+      return impact;
+    default:
+      return assertNever(sort);
+  }
+}
+
+/** A whole-number-of-cents column, desc nulls last, its index order the sort order. */
+function centsKey(column: SQL): SortKey {
+  return {
+    order: column,
+    cmp: column,
+    direction: 'desc',
+    bind: (k) => sql`${k}::bigint`,
+    read: numberKey,
+  };
 }
 
 /** The viewer's Impact of `o` in the mode of the request; the single-issue form reads `oi1` (strongestIssueJoin). */
@@ -1064,8 +1144,8 @@ function impactJoin(viewer: OfficeListViewer, filters: OfficeListFilters): SQL {
 }
 
 /**
- * The key of a sort (step 5). Personal Opportunity and Impact are the exact values; a viewer with no
- * user_issues row is ordered by rank_base or S × P × T instead (PB-12). Every score key is compared
+ * The key of a sort (step 5). Personal Opportunity, overall and Impact are the exact values; a viewer
+ * with no user_issues row is ordered by rank_base, overall_base or S × P × T instead (PB-12). Every score key is compared
  * as float8, so a cursor's key never changes type between pages. On the set path a stale deadline
  * sorts with the unknown ones.
  */
@@ -1077,11 +1157,11 @@ function sortKeyOf(
 ): SortKey {
   switch (sort) {
     case 'opportunity':
+    case 'overall':
     case 'impact': {
       const float = (k: number | string): SQL => sql`${k}::float8`;
       if (viewer.personal) {
-        const impact = personalImpactSql(viewer.viewerId, 'o');
-        const exact = sort === 'opportunity' ? opportunitySql(impact, 'o') : impact;
+        const exact = scoreKeyExpr(sort, personalImpactSql(viewer.viewerId, 'o'));
         const value = sql`(${exact})::float8`;
         return { order: value, cmp: value, direction: 'desc', bind: float, read: numberKey };
       }
@@ -1103,14 +1183,13 @@ function sortKeyOf(
         bind: (k) => sql`${k}::numeric`,
         read: numberKey,
       };
+    // L-pay-rank: annual pay, else the statutory yearly maximum; over the term; per hour.
     case 'pay':
-      return {
-        order: sql`o.pay_annual_cents`,
-        cmp: sql`o.pay_annual_cents`,
-        direction: 'desc',
-        bind: (k) => sql`${k}::bigint`,
-        read: numberKey,
-      };
+      return centsKey(sql`o.pay_sort_cents`);
+    case 'pay_term':
+      return centsKey(sql`o.term_pay_cents`);
+    case 'pay_hourly':
+      return centsKey(sql`o.effective_hourly_cents`);
     case 'deadline': {
       const deadline =
         path === 'set'
@@ -1393,9 +1472,9 @@ export async function officeListSetPage(
 /**
  * One page of the ranked path (steps 3 to 5) over one state or many, placeholders excluded:
  * `limit + 1` rows after `after` on the index of the sort; `total` is null (D-518). Serves every
- * sort whose index order is the sort order: `ease`, `pay`, `deadline`, and `opportunity` and
- * `impact` for a viewer with no user_issues row (PB-12). A personal `opportunity` or `impact` list
- * is the bound scan's (civic-ranked.ts).
+ * sort whose index order is the sort order: `ease`, `pay`, `pay_term`, `pay_hourly`, `deadline`,
+ * and `opportunity`, `overall` and `impact` for a viewer with no user_issues row (PB-12). A personal
+ * `opportunity`, `overall` or `impact` list is the bound scan's (civic-ranked.ts).
  */
 export async function officeListRankedPage(
   db: Db | Tx,
@@ -1411,8 +1490,8 @@ export async function officeListRankedPage(
   },
 ): Promise<OfficeListRow[]> {
   const viewer = input.viewer ?? SINGLE_ISSUE;
-  if (viewer.personal && (input.sort === 'opportunity' || input.sort === 'impact')) {
-    throw new Error('A personal opportunity or impact list is read by the bound scan.');
+  if (viewer.personal && isScoreSort(input.sort)) {
+    throw new Error('A personal opportunity, overall or impact list is read by the bound scan.');
   }
   if (input.states.length === 0) {
     return [];
@@ -1450,7 +1529,8 @@ export async function officeListRankedPage(
   };
   const [only] = input.states;
   if (input.states.length === 1 && only !== undefined) {
-    // index: offices_state_ease, offices_state_pay, offices_state_deadline, offices_state_rank,
+    // index: offices_state_ease, offices_state_pay_sort, offices_state_pay_term,
+    // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
     // offices_state_spt, offices_pkey
     const rows = await db.execute<OfficeListDbRow>(inner(sql`${only}`), 'objects');
     return toOfficeListRows(rows, key);
@@ -1458,7 +1538,8 @@ export async function officeListRankedPage(
   const outerOrder =
     key.order === null ? sql`x.id` : sql`${keyOrder(sql`x.sk`, key.direction)}, x.id`;
   // The states as given, so the nation's US, which has no state_rules row, is read too (D-943).
-  // index: offices_state_ease, offices_state_pay, offices_state_deadline, offices_state_rank,
+  // index: offices_state_ease, offices_state_pay_sort, offices_state_pay_term,
+  // offices_state_pay_hourly, offices_state_deadline, offices_state_rank, offices_state_overall,
   // offices_state_spt
   const rows = await db.execute<OfficeListDbRow>(
     sql`select x.id, x.k, x.p, x."nextFilingDeadline", x.timezone, x.total

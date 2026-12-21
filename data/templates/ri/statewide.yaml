@@ -1,0 +1,571 @@
+schema_version: 1
+state: 'RI'
+calendar_pages:
+  - url: 'https://vote.sos.ri.gov/Forms/Elections/Guides/2026ElecCal.pdf'
+    scope: 'state'
+    notes: 'Department of State, Elections Division: the election calendar guide of the cycle, with the declaration of candidacy period, the nomination paper days, the primaries and the general election'
+# The parties whose primaries the State Board of Elections' 2024 statewide primary results hold
+# (contests designated DEM and REP only, https://www.ri.gov/election/results/2024/statewide_primary/);
+# the Department of State's 2026 calendar guide names the 9 September 2026 party primaries.
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Rhode Island'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+        quote: 'The chief executive power of this state shall be vested in a governor, who, together with a lieutenant governor, shall be elected by the people.'
+        citation: 'R.I. Const. art. IX, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+      quote: 'The chief executive power of this state shall be vested in a governor, who, together with a lieutenant governor, shall be elected by the people.'
+      citation: 'R.I. Const. art. IX, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general and general treasurer shall be elected on the Tuesday after the first Monday in November, quadrennially commencing A.D. 1994, and every four (4) years thereafter, and shall severally hold their offices, subject to recall as provided for herein, for four (4) years from the first Tuesday of January next succeeding their election and until their successors are elected and qualified.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'No person shall serve consecutively in the same general office for more than two (2) full terms, excluding any partial term of less than two (2) years previously served.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'shall hold their respective offices for four (4) years beginning on the first Tuesday of January next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    schedule: 'ri_statewide'
+    track_set: 'ri_partisan'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Rhode Island'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+        quote: 'The chief executive power of this state shall be vested in a governor, who, together with a lieutenant governor, shall be elected by the people.'
+        citation: 'R.I. Const. art. IX, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+      quote: 'The chief executive power of this state shall be vested in a governor, who, together with a lieutenant governor, shall be elected by the people.'
+      citation: 'R.I. Const. art. IX, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general and general treasurer shall be elected on the Tuesday after the first Monday in November, quadrennially commencing A.D. 1994, and every four (4) years thereafter, and shall severally hold their offices, subject to recall as provided for herein, for four (4) years from the first Tuesday of January next succeeding their election and until their successors are elected and qualified.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'No person shall serve consecutively in the same general office for more than two (2) full terms, excluding any partial term of less than two (2) years previously served.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'shall hold their respective offices for four (4) years beginning on the first Tuesday of January next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    schedule: 'ri_statewide'
+    track_set: 'ri_partisan'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Rhode Island'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+        quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+        citation: 'R.I. Gen. Laws § 17-2-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general and general treasurer shall be elected on the Tuesday after the first Monday in November, quadrennially commencing A.D. 1994, and every four (4) years thereafter, and shall severally hold their offices, subject to recall as provided for herein, for four (4) years from the first Tuesday of January next succeeding their election and until their successors are elected and qualified.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'No person shall serve consecutively in the same general office for more than two (2) full terms, excluding any partial term of less than two (2) years previously served.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'shall hold their respective offices for four (4) years beginning on the first Tuesday of January next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    schedule: 'ri_statewide'
+    track_set: 'ri_partisan'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Rhode Island'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+        quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+        citation: 'R.I. Gen. Laws § 17-2-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general and general treasurer shall be elected on the Tuesday after the first Monday in November, quadrennially commencing A.D. 1994, and every four (4) years thereafter, and shall severally hold their offices, subject to recall as provided for herein, for four (4) years from the first Tuesday of January next succeeding their election and until their successors are elected and qualified.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'No person shall serve consecutively in the same general office for more than two (2) full terms, excluding any partial term of less than two (2) years previously served.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'shall hold their respective offices for four (4) years beginning on the first Tuesday of January next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    schedule: 'ri_statewide'
+    track_set: 'ri_partisan'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'general-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'General Treasurer of Rhode Island'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+        quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+        citation: 'R.I. Gen. Laws § 17-2-1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general, and general treasurer shall be known as general officers.'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'The governor, lieutenant governor, secretary of state, attorney general and general treasurer shall be elected on the Tuesday after the first Monday in November, quadrennially commencing A.D. 1994, and every four (4) years thereafter, and shall severally hold their offices, subject to recall as provided for herein, for four (4) years from the first Tuesday of January next succeeding their election and until their successors are elected and qualified.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://rilegislature.gov/riconstitution/Constitution/C04.aspx'
+      quote: 'No person shall serve consecutively in the same general office for more than two (2) full terms, excluding any partial term of less than two (2) years previously served.'
+      citation: 'R.I. Const. art. IV, § 1'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-2/17-2-1.htm'
+      quote: 'shall hold their respective offices for four (4) years beginning on the first Tuesday of January next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-2-1'
+    schedule: 'ri_statewide'
+    track_set: 'ri_partisan'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q106448618'
+    roster_url: null
+  - key: 'retirement-board-active-state-employee-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Retirement Board of the Employees' Retirement System, members elected by active state employees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) active state employee members of the retirement system or officials from state employee unions to be elected by active state employees'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: 'The term of office for elected members shall be for four (4) years, and election of their successors shall be given by the board prior to the expiration of the terms of the incumbent elected members.'
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+    term_limit_terms: null
+    schedule: 'ri_pension_board'
+    track_set: 'ri_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active state employee member of the retirement system or an official from a state employee union'
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) active state employee members of the retirement system or officials from state employee unions to be elected by active state employees'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'retirement-board-active-teacher-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Retirement Board of the Employees' Retirement System, members elected by active teachers"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) active teacher members of the retirement system or officials from a teachers union to be elected by active teachers'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: 'The term of office for elected members shall be for four (4) years, and election of their successors shall be given by the board prior to the expiration of the terms of the incumbent elected members.'
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+    term_limit_terms: null
+    schedule: 'ri_pension_board'
+    track_set: 'ri_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active teacher member of the retirement system or an official from a teachers union'
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) active teacher members of the retirement system or officials from a teachers union to be elected by active teachers'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'retirement-board-active-municipal-employee-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Retirement Board of the Employees' Retirement System, member elected by active municipal employees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'one active municipal employee member of the retirement system or an official from a municipal employees union to be elected by active municipal employees'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: 'The term of office for elected members shall be for four (4) years, and election of their successors shall be given by the board prior to the expiration of the terms of the incumbent elected members.'
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+    term_limit_terms: null
+    schedule: 'ri_pension_board'
+    track_set: 'ri_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active municipal employee member of the retirement system or an official from a municipal employees union'
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'one active municipal employee member of the retirement system or an official from a municipal employees union to be elected by active municipal employees'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'retirement-board-retired-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Retirement Board of the Employees' Retirement System, members elected by retired members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) retired members of the retirement system to be elected by retired members of the system'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+      quote: 'The term of office for elected members shall be for four (4) years, and election of their successors shall be given by the board prior to the expiration of the terms of the incumbent elected members.'
+      citation: 'R.I. Gen. Laws § 36-8-4(c)(2)'
+    term_limit_terms: null
+    schedule: 'ri_pension_board'
+    track_set: 'ri_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retired member of the retirement system'
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-4.htm'
+        quote: 'two (2) retired members of the retirement system to be elected by retired members of the system'
+        citation: 'R.I. Gen. Laws § 36-8-4(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-3/17-3-1.htm'
+      quote: 'Senators and representatives in the general assembly shall be elected biennially, at general elections, in each senatorial and representative district in accordance with the provisions of this title; and shall hold their respective offices for two (2) years beginning on the first Tuesday of January, next succeeding their election, and until the election and qualification of their respective successors.'
+      citation: 'R.I. Gen. Laws § 17-3-1'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-3/17-3-1.htm'
+      quote: 'shall hold their respective offices for two (2) years beginning on the first Tuesday of January, next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-3-1'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    pay: null
+    schedule: 'ri_legislature'
+    track_set: 'ri_partisan'
+    powers: []
+    eligibility: []
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-3/17-3-1.htm'
+      quote: 'Senators and representatives in the general assembly shall be elected biennially, at general elections, in each senatorial and representative district in accordance with the provisions of this title; and shall hold their respective offices for two (2) years beginning on the first Tuesday of January, next succeeding their election, and until the election and qualification of their respective successors.'
+      citation: 'R.I. Gen. Laws § 17-3-1'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-3/17-3-1.htm'
+      quote: 'shall hold their respective offices for two (2) years beginning on the first Tuesday of January, next succeeding their election'
+      citation: 'R.I. Gen. Laws § 17-3-1'
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    pay: null
+    schedule: 'ri_legislature'
+    track_set: 'ri_partisan'
+    powers: []
+    eligibility: []
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    schedule: 'ri_primary_general'
+    track_set: 'ri_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
+      quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
+      citation: 'R.I. Gen. Laws § 17-15-1'
+    schedule: 'ri_primary_general'
+    track_set: 'ri_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified to vote, when the declaration is filed, in the election within the district of the office'
+    source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-1.2.htm'
+    quote: 'No person shall be eligible to file a declaration of candidacy as an independent candidate nor shall a person be eligible to be a candidate or be eligible to be voted for unless the person shall, at the time of filing the declaration, be qualified to vote in the election within the district for the office which that person seeks.'
+    citation: 'R.I. Gen. Laws § 17-14-1.2(a)'
+  - kind: 'other'
+    value: 'a qualified elector for the office'
+    source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+    quote: 'No person shall hold any civil office unless that person be a qualified elector for such office.'
+    citation: 'R.I. Const. art. III, § 1'
+  - kind: 'other'
+    value: 'not convicted of, and no plea of nolo contendere to, a felony, or a misdemeanor resulting in a jail sentence of six months or more'
+    source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+    quote: 'An elector shall be disqualified as a candidate for elective or appointive state or local office or from holding such office if such elector has been convicted of or plead nolo contendere to a felony or if such elector has been convicted or plead nolo contendere to a misdemeanor resulting in a jail sentence of six months or more, either suspended or to be served.'
+    citation: 'R.I. Const. art. III, § 2'

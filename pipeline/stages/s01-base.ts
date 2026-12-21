@@ -115,6 +115,7 @@ import {
   BAF_DATASET,
   VTD_DATASET,
   VTD_EDITION,
+  VtdCodeSkips,
   ensureVtdEdition,
   readVtd,
   readVtdBlockAssignment,
@@ -154,6 +155,8 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
+import { readWashingtonLayer } from './base/wa-precincts.ts';
+import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
 import { compareStateWithVest } from './base/vtd-compare.ts';
 import type { StateVestComparison, VtdShape } from './base/vtd-compare.ts';
@@ -165,6 +168,7 @@ import {
   joinUnits,
   refusedPlaceOverrides,
   schoolJoinPermille,
+  unjoinedConnecticutTowns,
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
@@ -488,6 +492,8 @@ export const VtdCountyRowSchema = z.strictObject({
   county_geoid: z.string().regex(/^\d{5}$/),
   actual: z.int().min(0),
   pseudo: z.int().min(0),
+  /** Older stage files omit this. A skipped feature or assignment keeps the county stand-in. */
+  incomplete: z.literal(true).optional(),
 });
 export type VtdCountyRow = z.infer<typeof VtdCountyRowSchema>;
 
@@ -498,7 +504,7 @@ export type VotingDistrictLayer = {
   readonly geometry: readonly GeometryRow[];
   /** By county GEOID. */
   readonly counties: readonly VtdCountyRow[];
-  /** `vtd:actual`, `vtd:pseudo`, `vtd:counties_all_actual`, and with VEST `vtd:vest_agree`, `vtd:vest_differ`. */
+  /** Actual, pseudo, fully covered county and skipped code counts, plus VEST when compared. */
   readonly counters: Readonly<Record<string, number>>;
   /** The layer's part of the state's `geometry_valid` check. */
   readonly check: { readonly passed: boolean; readonly detail: string };
@@ -524,8 +530,9 @@ async function* storedBlocks(ctx: RunContext, blocksKey: string): AsyncIterable<
 }
 
 /** Each county's actual and pseudo voting districts, by county GEOID. */
-function vtdCounties(vtds: readonly VtdFeature[]): VtdCountyRow[] {
-  const counts = new Map<string, { actual: number; pseudo: number }>();
+function vtdCounties(vtds: readonly VtdFeature[], incomplete: ReadonlySet<string>): VtdCountyRow[] {
+  const counts = new Map<string, { actual: number; pseudo: number; incomplete?: true }>();
+  for (const county of incomplete) counts.set(county, { actual: 0, pseudo: 0, incomplete: true });
   for (const vtd of vtds) {
     const entry = counts.get(vtd.countyGeoid) ?? { actual: 0, pseudo: 0 };
     if (vtd.actual) entry.actual += 1;
@@ -557,25 +564,56 @@ export async function votingDistrictLayer(
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
   if (!input.rollout.has(state)) return null;
+  // The county map has its own codes, no TIGER block join or VEST comparison.
+  if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
+  if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
     return null;
   }
+  const skipped = new VtdCodeSkips();
   const vtds = await withTemp(ctx, files.vtdKey, async (path) => {
     const out: VtdFeature[] = [];
-    for await (const feature of readVtd(path)) out.push(feature);
+    for await (const feature of readVtd(path, skipped)) out.push(feature);
     return out;
   });
   const assignment = await withTemp(ctx, files.assignmentKey, (path) =>
-    readVtdBlockAssignment(path),
+    readVtdBlockAssignment(path, skipped),
   );
+  if (skipped.counties.size > 0) {
+    ctx.log.warn('vtd.invalid_codes', {
+      state,
+      features: skipped.features,
+      blocks: skipped.blocks.size,
+      counties: skipped.counties.size,
+    });
+  }
+  const counties = vtdCounties(vtds, skipped.counties);
   const made = await vtdDistricts(ctx, state, {
     vtds,
+    skipped,
     assignment,
     blocks: storedBlocks(ctx, input.blocksKey),
     plFileUrl: input.plFileUrl,
   });
+  const used: [string, string][] = [
+    [VTD_DATASET, VTD_EDITION],
+    [BAF_DATASET, VTD_EDITION],
+  ];
+  if (skipped.counties.size > 0 && made.counters['vtd:actual'] === 0) {
+    return {
+      districts: [],
+      geometry: [],
+      counties,
+      counters: made.counters,
+      used,
+      check: {
+        passed: true,
+        detail: 'no actual voting districts after skipping unsupported codes',
+      },
+    };
+  }
   const shaped = await vtdGeometryRows(made.geometryInputs, {
     stateFips: input.stateFips,
     mask: input.mask,
@@ -594,10 +632,6 @@ export async function votingDistrictLayer(
   }
   invalid.sort(byteOrder);
   const [layerCheck] = shaped.checks;
-  const used: [string, string][] = [
-    [VTD_DATASET, VTD_EDITION],
-    [BAF_DATASET, VTD_EDITION],
-  ];
   if (invalid.length > 0 || layerCheck?.passed === false) {
     // A voting district without a valid shape holds the state's voting districts back, and so its
     // precinct seats (stage 4 keeps every county's stand-in), rather than failing geometry_valid
@@ -606,7 +640,7 @@ export async function votingDistrictLayer(
     return {
       districts: [],
       geometry: [],
-      counties: vtdCounties(vtds),
+      counties,
       counters: { ...made.counters },
       check: {
         passed: true,
@@ -643,7 +677,7 @@ export async function votingDistrictLayer(
     invalid: invalid.length,
     vest: compared.status,
   });
-  return { districts, geometry, counties: vtdCounties(vtds), counters, check, used };
+  return { districts, geometry, counties, counters, check, used };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -898,15 +932,15 @@ export async function runState(
     }
   }
   ctx.log.info('districts.undefined_skipped', { state, count: undefinedSkipped });
-  // The county subdivision of each Massachusetts city, a member a county set of named towns may name
-  // (D-997 item 1). It is the state's district, not the city's: the city's own district stays its
-  // PLACE feature.
+  // Town boundaries for county sets (D-997). An unowned subdivision belongs to the state.
+  // A city keeps its own PLACE district even when the town has a different code.
   const cityCousubRefs = cityCousubs(
     units.map((unit) => ({ ...unit.row, kind: unit.kind })),
     tiger,
     joined,
   );
-  for (const ref of cityCousubRefs.values()) {
+  const townRefs = unjoinedConnecticutTowns(state, tiger.cousub, joined.owners);
+  for (const ref of [...cityCousubRefs.values(), ...townRefs]) {
     const key = districtKey(ref.layer, ref.geoid);
     if (exact.has(key)) continue;
     exact.set(key, {
@@ -919,6 +953,10 @@ export async function runState(
   }
   if (cityCousubRefs.size > 0) {
     ctx.log.info('districts.city_cousubs', { state, count: cityCousubRefs.size });
+  }
+
+  if (townRefs.length > 0) {
+    ctx.log.info('districts.unjoined_towns', { state, count: townRefs.length });
   }
 
   // Approximate and fallback districts, and the county districts they stand in through.

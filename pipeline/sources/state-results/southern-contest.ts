@@ -1,0 +1,196 @@
+// The Alabama archive is a zip of county workbooks. Only bind a county-wide
+// return when the title and the one reporting workbook identify the same county.
+// New Mexico's statewide export groups by contest_id before summing divisions.
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
+import type {
+  InventoryResolveContext,
+  ResolvedResultContest,
+  ResultContestSource,
+} from './contest.ts';
+import { bindGeneral } from './legislative-contest.ts';
+import type { ContestTally, ResultsState } from './types.ts';
+
+// Regular cycles in data/templates/AL/{counties,courts}.yaml. Shared office
+// types (notably clerk and coroner) require the full canonical title as well.
+const roles = new Map([
+  ['SHERIFF', { type: 'sheriff', first: 2026, every: 4 }],
+  ['CORONER', { type: 'county-row-other', first: 2026, every: 4 }],
+  ['CIRCUIT CLERK', { type: 'county-row-other', first: 2030, every: 6 }],
+  ['JUDGE OF PROBATE', { type: 'trial-judge', first: 2030, every: 6 }],
+  ['REVENUE COMMISSIONER', { type: 'county-assessor', first: 2026, every: 6 }],
+  ['TAX ASSESSOR', { type: 'county-assessor', first: 2026, every: 6 }],
+  ['TAX COLLECTOR', { type: 'county-treasurer', first: 2026, every: 6 }],
+]);
+
+// Only measured primary exports, excluding runoffs and district specials.
+const alPrimaries = new Map([
+  ['2018-06-05', '2018-Primary'],
+  ['2020-03-03', '2020-Primary'],
+  ['2024-03-05', '2024-Primary'],
+  ['2026-05-19', '2026_PRIMARY_ELECTION'],
+]);
+
+function singleOffice(
+  parse: ParseContext,
+  districtKey: string,
+  jurisdictionKey: string,
+  districtName: string,
+  match: (office: ContestOffice) => boolean,
+): string | null {
+  const districts = parse.districts.filter((d) => d.key === districtKey);
+  if (
+    districts.length !== 1 ||
+    districts[0]?.jurisdictionKey !== jurisdictionKey ||
+    districts[0].name !== districtName
+  )
+    return null;
+  const offices = parse.offices.filter((o) => o.districtKey === districtKey && match(o));
+  const [office] = offices;
+  if (
+    !office?.slug ||
+    offices.length !== 1 ||
+    office.jurisdictionKey !== jurisdictionKey ||
+    office.placeholder ||
+    office.seats !== 1 ||
+    parse.offices.filter((o) => o.slug === office.slug).length !== 1
+  )
+    return null;
+  return office.slug;
+}
+
+function primary(
+  officeSlug: string,
+  date: string,
+  party: 'democratic' | 'republican',
+  parse: ParseContext,
+): ResolvedResultContest | null {
+  const calendar = parse.elections.filter((e) => e.officeSlug === officeSlug && e.date === date);
+  const exact = calendar.filter((e) => e.party === party);
+  // Older returns can be outside the election window. Never borrow another
+  // party's key or treat a different kind on the same day as a regular primary.
+  if (
+    calendar.length &&
+    (calendar.some((e) => e.kind !== 'primary' || !e.party) || exact.length !== 1 || !exact[0]?.key)
+  )
+    return null;
+  return { officeSlug, kind: 'primary', party, electionKey: exact[0]?.key ?? null };
+}
+
+function alCounty(
+  tally: ContestTally,
+  date: string,
+  parse: ParseContext,
+  inventory: InventoryResolveContext | null,
+): ResolvedResultContest | null | undefined {
+  const clerk = /^CIRCUIT CLERK, (.+) COUNTY$/u.exec(tally.contestName);
+  const row = /^(.+) COUNTY (.+)$/u.exec(tally.contestName);
+  const role = clerk ? 'CIRCUIT CLERK' : (row?.[2] ?? '');
+  const spec = roles.get(role);
+  if (!spec || (!clerk && role === 'CIRCUIT CLERK')) return undefined;
+  const county = clerk?.[1] ?? row?.[1];
+  const year = Number(date.slice(0, 4));
+  if (
+    !county ||
+    !inventory ||
+    tally.districtText !== null ||
+    tally.magnitude !== null ||
+    county !== tally.jurisdictionText?.toUpperCase() ||
+    (spec.first - year) % spec.every !== 0
+  )
+    return null;
+  const units = inventory.units.filter(
+    (unit) =>
+      unit.active && unit.kind === 'county' && unit.name.toUpperCase() === county + ' COUNTY',
+  );
+  const [unit] = units;
+  const fips = unit?.countyGeoids[0];
+  if (
+    !unit ||
+    units.length !== 1 ||
+    unit.countyGeoids.length !== 1 ||
+    !fips ||
+    !/^01\d{3}$/u.test(fips)
+  )
+    return null;
+  const title = county + ' COUNTY ' + (role === 'JUDGE OF PROBATE' ? 'PROBATE JUDGE' : role);
+  const slug = singleOffice(
+    parse,
+    'tiger:county:' + fips,
+    unit.key,
+    unit.name,
+    (o) => o.officeTypeId === spec.type && o.title.toUpperCase() === title,
+  );
+  if (!slug) return null;
+  if (
+    tally.partyText === null &&
+    tally.electionLabel === (year === 2026 ? '2026_GENERAL_ELECTION' : String(year) + '-General')
+  )
+    return bindGeneral(slug, date, parse);
+  if (
+    alPrimaries.get(date) !== tally.electionLabel ||
+    (tally.partyText !== 'REP' && tally.partyText !== 'DEM')
+  )
+    return null;
+  return primary(slug, date, tally.partyText === 'REP' ? 'republican' : 'democratic', parse);
+}
+
+function nmLegislature(
+  tally: ContestTally,
+  date: string,
+  parse: ParseContext,
+): ResolvedResultContest | null | undefined {
+  const upper = tally.contestName === 'State Senate';
+  if (!upper && tally.contestName !== 'State Representative') return undefined;
+  // On the current district lines. The Senate is not regularly up in 2026.
+  if (
+    (date !== '2024-06-04' && (upper || date !== '2026-06-02')) ||
+    tally.electionLabel !== 'Primary' ||
+    tally.magnitude !== 1 ||
+    (tally.partyText !== 'Democratic' && tally.partyText !== 'Republican') ||
+    !tally.districtText ||
+    !/^[1-9]\d?$/u.test(tally.districtText) ||
+    Number(tally.districtText) > (upper ? 42 : 70)
+  )
+    return null;
+  const number = tally.districtText;
+  const district = (upper ? 'tiger:sldu:35' : 'tiger:sldl:35') + number.padStart(3, '0');
+  const name = (upper ? 'State Senate District ' : 'State House District ') + number;
+  const type = upper ? 'state-senate' : 'state-house';
+  const title =
+    'New Mexico State ' + (upper ? 'Senator' : 'Representative') + ', District ' + number;
+  const slug = singleOffice(
+    parse,
+    district,
+    'state:NM',
+    name,
+    (o) => o.officeTypeId === type && o.title === title,
+  );
+  return slug
+    ? primary(slug, date, tally.partyText === 'Democratic' ? 'democratic' : 'republican', parse)
+    : null;
+}
+
+/** Undefined delegates other sources and offices. Null rejects conflicting evidence. */
+export function resolveSouthernContest(
+  state: ResultsState,
+  tally: ContestTally,
+  electionDate: string,
+  parse: ParseContext,
+  source: ResultContestSource | undefined,
+  inventory: InventoryResolveContext | null = null,
+): ResolvedResultContest | null | undefined {
+  if (source?.id !== 'al-sos-results' && source?.id !== 'nm-sos-results') return undefined;
+  if (
+    state !== (source.id === 'al-sos-results' ? 'AL' : 'NM') ||
+    parse.state !== state ||
+    source.resolver !== 'inventory' ||
+    source.severalPerDate === true ||
+    !/^(?:2018|2020|2022|2024|2026)-\d{2}-\d{2}$/u.test(electionDate) ||
+    electionDate > parse.today ||
+    !tally.candidates.some((c) => !c.writeIn)
+  )
+    return null;
+  return state === 'AL'
+    ? alCounty(tally, electionDate, parse, inventory)
+    : nmLegislature(tally, electionDate, parse);
+}

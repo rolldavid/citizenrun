@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "83a9f77db1b272ff13cad88c2c4f3c7ed96489fd66b374385ea8d33f13b51a23",
+  "contentType": "application/x-ndjson",
+  "description": "Delaware's school district units of stage 1 (stage-out/s01-base/DE/jurisdictions, 19 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME, SCHOOL_LEVEL_DESCRIPTION and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "0e79856d019968cf15264dd28ba7eabdddbd9388",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}

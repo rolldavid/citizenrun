@@ -15,7 +15,10 @@ export interface PersonMoney {
   name: string;
   /** @pattern ^(federal|[A-Z]{2})$ */
   scope: string;
-  /** @items.pattern ^(federal|[A-Z]{2})$ */
+  /**
+   * @minItems 1
+   * @items.pattern ^(federal|[A-Z]{2})$
+   */
   scopes: string[];
   coverage: MoneyCoverage;
   coverageLine: PersonMoneyCoverageLine;

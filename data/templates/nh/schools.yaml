@@ -1,0 +1,267 @@
+# New Hampshire: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/nh/).
+# Every school district of the Census listing is one government type. A school district that is not a
+# cooperative school district has a school board of three members unless it voted 3, 5, 7 or 9, each
+# serving three years, an equal number elected each year (RSA 671:4); a district that voted another size
+# keeps the default and is a local exception left to notices. Officers are elected by the non-partisan
+# official ballot (RSA 671:30) on the second Tuesday in March, the default date of the town election
+# (RSA 669:1) and of the official ballot session (RSA 40:13, VII), with declarations of candidacy filed in
+# the town filing period (RSA 671:19, 669:19). A cooperative school district's board is set by its
+# articles of agreement (RSA 671:8): Oyster River's, read from its own policy, has its entry and every
+# other cooperative takes its entry's placeholder office (08 section 5.6 rule 2). The boards of the city
+# school districts are set by their city charters or special acts, and the Dresden interstate district's
+# by its articles of agreement: placeholder entries. The State Board of Education, the Commissioner of
+# Education, the superintendents, and the trustees of the University System and of the Community College
+# System are appointed or chosen by others (family record), so the fragment has no statewide entry.
+schema_version: 1
+state: 'NH'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+      quote: 'The officers of all school districts, including cooperative school districts, shall be elected according to the provisions of this chapter.'
+      citation: 'RSA 671:1'
+    offices:
+      # The school districts that are not cooperative districts, city districts or the interstate
+      # district (RSA 671:4).
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(?:Manchester|Nashua|Portsmouth|Dover|Rochester|Somersworth|Berlin|Franklin|Laconia|Concord|Coos|Profile|Dresden|(?:Contoocook|Merrimack) Valley) )(?!.*(?:Cooperative|Regional)).* School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+            quote: 'The school board of a district which does not otherwise vote shall have 3 members.'
+            citation: 'RSA 671:4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+          quote: 'The school board of a district which does not otherwise vote shall have 3 members.'
+          citation: 'RSA 671:4'
+        # Three-year terms with an equal number elected each year: one seat a year.
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+          - group: 'B'
+            seats: 1
+            every: 3
+            first: 2025
+          - group: 'C'
+            seats: 1
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+          quote: 'They shall serve for a term of 3 years. Insofar as possible, an equal number of the members shall be elected at each school district election.'
+          citation: 'RSA 671:4'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_school_annual'
+        track_set: 'nh_school_declaration'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+          quote: 'Every school district in the state, except one having a special statute relative to election of its district offices, shall use the non-partisan ballot system for the election of district officers, in the same manner as in towns as provided in RSA 669:19-669:25, except that all references to towns or town clerks shall be read to refer to school districts or school district clerks.'
+          citation: 'RSA 671:30'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter in the district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+            quote: 'To become a candidate for any school district office, a person must be a registered voter in the district.'
+            citation: 'RSA 671:18'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not employed on a salaried basis by the school administrative unit or any of its school districts'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+            quote: 'No person employed on a salaried basis by a school administrative unit or by any school district within a school administrative unit shall be a school board member or budget committee member-at-large under RSA 32:15.'
+            citation: 'RSA 671:18, I'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The Oyster River Cooperative School District's board, as its own policy states it (RSA 671:8:
+      # the articles of agreement set a cooperative board). It votes by official ballot (SB-2) on the
+      # second Tuesday in March. The policy states no split of the seats by year.
+      - key: 'oyster-river-cooperative-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Oyster River Cooperative School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf'
+            quote: 'The Oyster River School Board shall consist of seven voting members.'
+            citation: 'Oyster River Cooperative School Board Policy BB'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf'
+          quote: 'The Oyster River School Board shall consist of seven voting members.'
+          citation: 'Oyster River Cooperative School Board Policy BB'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf'
+          quote: 'Voting members shall serve overlapping terms of three years, as required by law.'
+          citation: 'Oyster River Cooperative School Board Policy BB'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_school_annual'
+        track_set: 'nh_school_declaration'
+        partisan:
+          value: false
+          source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+          quote: 'Every school district in the state, except one having a special statute relative to election of its district offices, shall use the non-partisan ballot system for the election of district officers, in the same manner as in towns as provided in RSA 669:19-669:25, except that all references to towns or town clerks shall be read to refer to school districts or school district clerks.'
+          citation: 'RSA 671:30'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter in the district'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+            quote: 'To become a candidate for any school district office, a person must be a registered voter in the district.'
+            citation: 'RSA 671:18'
+          - kind: 'residency'
+            value: 'one member each from Durham, Lee and Madbury; four members at large'
+            source_url: 'https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf'
+            quote: 'There shall be one member each from Durham, Lee, and Madbury, and four members at-large.'
+            citation: 'Oyster River Cooperative School Board Policy BB'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not employed on a salaried basis by the school administrative unit or any of its school districts'
+            source_url: 'https://gc.nh.gov/rsa/html/LXIII/671/671-mrg.htm'
+            quote: 'No person employed on a salaried basis by a school administrative unit or by any school district within a school administrative unit shall be a school board member or budget committee member-at-large under RSA 32:15.'
+            citation: 'RSA 671:18, I'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.orcsd.org/school-board/files/documents/Policies/B%20-%20Policies/BB%20School%20Board%20Legal%20Status.pdf'
+          quote: 'Voting members shall serve overlapping terms of three years, as required by law.'
+          citation: 'Oyster River Cooperative School Board Policy BB'
+      # Every other cooperative school district: the number, composition, method of selection and terms
+      # of its board are set by its articles of agreement or bylaws (RSA 671:8). Officers are elected on
+      # the second Tuesday in March unless the district holds them otherwise (local exception).
+      - key: 'cooperative-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Oyster River )(?:.*(?:Cooperative|Regional)|Profile|Contoocook Valley|Merrimack Valley) School District$|^Newfound Area School Dist$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_school_annual'
+        track_set: 'nh_school_declaration'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # The city school districts: each board is set by its city charter or special act, which also
+      # sets its election date (RSA 671:2 names Concord's and Laconia's; RSA 671:22, IV).
+      - key: 'city-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?:Manchester|Nashua|Portsmouth|Dover|Rochester|Somersworth|Berlin|Franklin|Laconia|Concord) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_school_local'
+        track_set: 'nh_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # The Dresden interstate school district (Hanover and Norwich, Vermont): its board is set by its
+      # articles of agreement under the interstate school compact.
+      - key: 'interstate-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dresden School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nh_school_local'
+        track_set: 'nh_school_local'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

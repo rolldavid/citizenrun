@@ -7,12 +7,12 @@ import type { DistrictMapStyle } from '@/lib/view-models/district-map';
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { JSX } from 'react';
 
+import { useMapResources } from '@/features/explore';
 import {
   FIXTURE_BROKEN_MAP_VERSION,
   FIXTURE_LIVE_MAP_VERSION,
   FIXTURE_LIVE_STYLE_URL,
-  useMapResources,
-} from '@/features/explore';
+} from '@/features/explore/fixtures';
 import type { ExploreViewModel } from '@/features/explore';
 import type { DistrictRevealViewModel } from '@/features/onboarding';
 import { queryClient } from '@/platform/query-client';

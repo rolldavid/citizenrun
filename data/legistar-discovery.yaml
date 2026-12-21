@@ -4,7 +4,7 @@
 progress:
   pass: A
   done: false
-  checked_through: '2026-12-06'
+  checked_through: '2026-12-18'
 clients:
   - { client: 'baldwincountyal', pid6: '160514', jurisdiction: 'census:160514', state: 'AL', answer: 'ok', events_365: 135, last_event_on: '2026-12-03', checked_on: '2026-12-06' }
   - { client: 'maricopa', pid6: '160815', jurisdiction: 'census:160815', state: 'AZ', answer: 'ok', events_365: null, last_event_on: null, checked_on: '2026-12-06' }
@@ -77,6 +77,7 @@ clients:
   - { client: 'albanycounty', pid6: '109457', jurisdiction: 'census:109457', state: 'NY', answer: 'ok', events_365: 132, last_event_on: '2026-11-23', checked_on: '2026-12-06' }
   - { client: 'cityofrochester', pid6: '131239', jurisdiction: 'census:131239', state: 'NY', answer: 'ok', events_365: 7, last_event_on: '2026-10-20', checked_on: '2026-12-06' }
   - { client: 'erie', pid6: '170419', jurisdiction: 'census:170419', state: 'NY', answer: 'ok', events_365: 86, last_event_on: '2026-07-27', checked_on: '2026-12-06' }
+  - { client: 'nyc', pid6: '194805', jurisdiction: 'census:194805', state: 'NY', answer: 'token_required', events_365: null, last_event_on: null, checked_on: '2026-12-18' }
   - { client: 'saratogacountyny', pid6: '190953', jurisdiction: 'census:190953', state: 'NY', answer: 'ok', events_365: 0, last_event_on: null, checked_on: '2026-12-06' }
   - { client: 'cincinnatioh', pid6: '191166', jurisdiction: 'census:191166', state: 'OH', answer: 'ok', events_365: 199, last_event_on: '2026-12-02', checked_on: '2026-12-06' }
   - { client: 'columbus', pid6: '209050', jurisdiction: 'census:209050', state: 'OH', answer: 'ok', events_365: 58, last_event_on: '2026-11-23', checked_on: '2026-12-06' }

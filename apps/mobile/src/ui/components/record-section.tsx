@@ -29,7 +29,7 @@ export type RecordSectionProps = {
   method: { label: string; href: string };
   /** The fixed state of a record that cannot be shown in full. */
   coverage: RecordCoverageProps | null;
-  /** The bodies shown, in the order sent; `name` is set only where there is more than one. */
+  /** In the order sent. Earlier offices always have a name, even when shown alone. */
   bodies: readonly {
     id: string;
     name: string | null;
@@ -178,7 +178,7 @@ export function RecordSection({
               {body.summary === null ? null : (
                 <View style={BODY_PART}>
                   {preview ? (
-                    <Text role="bodyStrong" selectable={true}>
+                    <Text role="body" selectable={true}>
                       {body.summary.lead}
                     </Text>
                   ) : (

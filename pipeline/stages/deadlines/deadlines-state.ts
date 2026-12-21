@@ -2,6 +2,8 @@
 // dates for one state. Reads no clock, environment, network or bucket.
 import type { OfficeRef, StateRules } from '@citizenrun/rules';
 import type { BElection, BFilingTrack } from '@citizenrun/shared';
+import { trackCheck } from '../../templates/rule-checks.ts';
+import type { RuleChecks } from '../../templates/rule-checks.ts';
 import type { Fact } from '../../lib/facts.ts';
 import { OfficeRefUnscheduled, toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -22,6 +24,7 @@ export type DeadlinesInput = {
   readonly placeholders: ReadonlySet<string>;
   readonly rules: StateRules | null;
   readonly newestRetrievedOn: string | null;
+  readonly ruleChecks?: RuleChecks;
 };
 
 export type DeadlinesCheck = {
@@ -96,6 +99,12 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
   }
   const tracks: BFilingTrack[] = [];
   const dropped: string[] = [];
+  const municipal = {
+    municipal_review: 0,
+    municipal_conflict: 0,
+    municipal_write_in_only: 0,
+    municipal_confirmed: 0,
+  };
   const certification: CertificationRow[] = [];
   for (const election of input.elections) {
     const ref = refs.get(election.office_key);
@@ -121,7 +130,16 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
       now: input.now,
       newestRetrievedOn: input.newestRetrievedOn,
     });
-    tracks.push(...result.kept);
+    if (result.municipalReview !== undefined) {
+      const key = result.municipalReview;
+      if (key === 'review') municipal.municipal_review += 1;
+      else if (key === 'conflict') municipal.municipal_conflict += 1;
+      else if (key === 'write_in_only') municipal.municipal_write_in_only += 1;
+      else municipal.municipal_confirmed += 1;
+    }
+    for (const track of result.kept) {
+      tracks.push(input.ruleChecks ? trackCheck(input.state, track, input.ruleChecks) : track);
+    }
     dropped.push(...result.implausible.map((item) => item.sourceKey));
     const certified = rules.certificationDate({
       office,
@@ -141,6 +159,7 @@ export function deadlinesState(input: DeadlinesInput): DeadlinesOutput {
     input.today,
     input.placeholders,
   );
+  if (Object.values(municipal).some((n) => n > 0)) Object.assign(counts, municipal);
   counts.tracks = tracks.length;
   counts.rule_implausible = dropped.length;
   counts.facts = facts.length;

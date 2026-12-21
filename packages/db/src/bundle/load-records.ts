@@ -1,12 +1,14 @@
-import { civicId } from '@citizenrun/shared';
+import { FALLBACK_TIME_ZONE, civicId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { KindBundleStats, KindManifest } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
 import type { LoadOptions } from './load.ts';
 import { resolvePersonKeys } from './load-money-resolve.ts';
 import { applyRecordResolutions, countOrphanedRecordHolds } from './load-records-after.ts';
+import { partsOf } from './load-records-effective.ts';
 import { loadRecordsExecutive, loadRecordsExecutiveLabels } from './load-records-executive.ts';
 import {
   checkRecordReferences,
@@ -121,6 +123,88 @@ async function finish(
   );
   await deleteRecordsStaging(db, bundleId);
   return { status, stats: checked, ignored: NO_IGNORED };
+}
+
+/** Roll calls this many days before the load's date, in the body's zone, are still news (D-945). */
+const NEW_ROLL_CALL_DAYS = 2;
+/** At most this many new roll calls of one body are written to stats.new_roll_calls. */
+const NEW_ROLL_CALLS_MAX = 500;
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them (R-058). */
+const NOTICE_DELAY_SECONDS = 1800;
+
+/**
+ * Step 7's new roll calls, read before the upsert inside the load transaction: for each body whose
+ * roll_calls part is staged, the staged roll calls with no live row (the rows the upsert inserts)
+ * whose vote date is on or after the load's date in the body's zone (UTC for Congress) minus two
+ * days, newest first, at most 500. A body with no live roll call is loaded for the first time and
+ * has none: a backfill is not news. Every staged body key is present, with an empty list for none.
+ */
+async function newRollCalls(
+  tx: Tx,
+  input: { bundleId: string; now: Date; stagedParts: ReadonlySet<string> },
+): Promise<Record<string, string[]>> {
+  const bodies = partsOf(input.stagedParts, 'roll_calls');
+  const found: Record<string, string[]> = {};
+  for (const body of bodies) {
+    found[body] = [];
+  }
+  if (bodies.length === 0) {
+    return found;
+  }
+  // index: record_bodies_source_key_key; roll_calls_body; jurisdictions_state; roll_calls_pkey
+  const rows = await tx.execute<{ body_key: string; id: string }>(
+    sql`with z as (
+          select b.body_key,
+                 case when rb.tier = 'congress' then 'UTC'
+                      else coalesce(j.timezone, sj.timezone, ${FALLBACK_TIME_ZONE}) end as zone
+          from unnest(${sql.param(bodies)}::text[]) as b(body_key)
+          join record_bodies rb on rb.source_key = b.body_key
+          left join jurisdictions j on j.id = rb.jurisdiction_id
+          left join lateral (
+            select x.timezone from jurisdictions x
+            where x.kind = 'state' and x.state = rb.state and x.retired_at is null
+            order by x.source_key limit 1
+          ) sj on true
+          where exists (select 1 from roll_calls r where r.body_id = rb.id)
+        ), fresh as (
+          select z.body_key, s.id,
+                 row_number() over (partition by z.body_key
+                                    order by (s.data ->> 'vote_date')::date desc, s.id) as n
+          from z
+          join staging.money_records_rows s
+            on s.bundle_id = ${input.bundleId}::uuid and s.file = 'roll_calls' and s.part = z.body_key
+          where not exists (select 1 from roll_calls r where r.id = s.id)
+            and (s.data ->> 'vote_date')::date
+                >= (${input.now.toISOString()}::timestamptz at time zone z.zone)::date
+                   - ${NEW_ROLL_CALL_DAYS}::int
+        )
+        select body_key, id::text as id from fresh
+        where n <= ${NEW_ROLL_CALLS_MAX}::int
+        order by body_key, n`,
+    'objects',
+  );
+  for (const row of rows) {
+    found[row.body_key]?.push(row.id);
+  }
+  return found;
+}
+
+/** Enqueues new_votes for each body with a new roll call, in the load's transaction (00 section 7.3). */
+async function enqueueNewVotes(
+  tx: Tx,
+  enqueue: Enqueue,
+  bundleId: string,
+  found: Readonly<Record<string, readonly string[]>>,
+): Promise<void> {
+  for (const [bodyKey, ids] of Object.entries(found).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (ids.length > 0) {
+      await enqueue(
+        'notify.event',
+        { event: 'new_votes', bundleId, bodyKey },
+        { tx, startAfter: NOTICE_DELAY_SECONDS },
+      );
+    }
+  }
 }
 
 const passed = (name: string, detail: string | null = null): GateEntry => ({
@@ -242,6 +326,11 @@ export async function loadRecordsBundle(
   let outcome: { stats: KindBundleStats; ignored: RecordsLoadResult['ignored'] };
   try {
     outcome = await db.transaction(async (tx) => {
+      const fresh = await newRollCalls(tx, {
+        bundleId,
+        now: opts.now,
+        stagedParts: choice.stagedParts,
+      });
       let counts: KindBundleStats['counts'];
       try {
         counts = await applyRecordsUpsert(tx, {
@@ -307,7 +396,9 @@ export async function loadRecordsBundle(
         overrides_retired: resolutions.overridesRetired,
         report_resolutions: resolutions.reportResolutions,
         holds_orphaned: orphaned,
+        new_roll_calls: fresh,
       } satisfies KindBundleStats);
+      await enqueueNewVotes(tx, opts.enqueue, bundleId, fresh);
       await tx.execute(
         sql`update data_bundles
             set status = 'loaded', loaded_at = ${opts.now.toISOString()}::timestamptz,

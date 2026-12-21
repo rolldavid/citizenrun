@@ -283,7 +283,7 @@ export async function listOfficeRows(
     // L-explore-mix's nation phase reads no row of the states it leaves out.
     const states = read.filter((code) => !options.excludeStates.includes(code));
     const sort = query.sort;
-    if (personal && (sort === 'opportunity' || sort === 'impact')) {
+    if (personal && (sort === 'opportunity' || sort === 'overall' || sort === 'impact')) {
       // L-office-list step 3: the bound scan; the page is exact without scoring every office.
       fetchPage = async (after) => {
         // readOfficeListCursor admits only a number or null for these sorts.

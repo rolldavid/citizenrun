@@ -14,6 +14,11 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
+import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { washingtonPrecinct } from '../sources/wa-precincts.ts';
+import { checkWashingtonMap } from './wa-precincts.ts';
+import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
+import { checkedOregonCounties } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -34,6 +39,8 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { membershipOnly } from '../pay/board-service.ts';
+import { cachedPayInForce } from '../pay/appropriations.ts';
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -228,13 +235,44 @@ export function mergeFacts(
   origins: OriginIndex,
   now: Date,
 ): { rows: AssembledRows; conflicts: number; dropped: Record<string, number> } {
+  // A successful stage can be reused after its fiscal year has closed. Remove its
+  // expired rates before resolving any independent evidence for those fields.
+  const today = now.toISOString().slice(0, 10);
   const grouped = groupFacts(facts);
+  const currentOffices = rows.offices.map((office) => {
+    // A district-specific payment may be for additional duties. Withhold the
+    // membership-only default as a group, even for a nonannual local payment.
+    const paidLocally =
+      membershipOnly(office.field_meta['pay_amount_cents']?.source_url) &&
+      ['pay_amount_cents', 'pay_annual_cents'].some((field) =>
+        grouped
+          .get(factKey({ table: 'offices', key: office.source_key, field }))
+          ?.some((e) => typeof e.value === 'number' && e.value > 0 && isHttps(e.source_url)),
+      );
+    const expired = (
+      ['pay_kind', 'pay_period', 'pay_amount_cents', 'pay_annual_cents'] as const
+    ).filter(
+      (field) =>
+        (paidLocally && membershipOnly(office.field_meta[field]?.source_url)) ||
+        !cachedPayInForce(
+          office.field_meta[field],
+          today,
+          office.pay_annual_cents,
+          office.office_type_id,
+        ),
+    );
+    if (expired.length === 0) return office;
+    const current = { ...office, field_meta: withoutMeta(office.field_meta, expired) };
+    for (const field of expired) current[field] = null;
+    return current;
+  });
   let conflicts = 0;
   const out: AssembledRows = { ...rows };
   for (const table of META_TABLES) {
+    const input = table === 'offices' ? currentOffices : rows[table];
     const merged = mergeTableFacts(
       table,
-      rows[table] as readonly (BOffice & { source_key: string })[],
+      input as readonly (BOffice & { source_key: string })[],
       grouped,
       (row, field) => {
         const value = (row as unknown as Record<string, unknown>)[field];
@@ -254,7 +292,7 @@ export function mergeFacts(
       OPTIONAL_COLUMNS[table],
     );
     const before = new Map(
-      (rows[table] as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
+      (input as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
     );
     (out as Record<MetaTable, unknown[]>)[table] = merged.rows.map((row) => {
       let fieldMeta = row.field_meta;
@@ -628,6 +666,7 @@ export function applyPlausibility(
       ...rows,
       districts,
       offices,
+      office_pay_years: rows.office_pay_years.filter((row) => !droppedOffices.has(row.office_key)),
       office_powers: rows.office_powers.filter((power) => !droppedOffices.has(power.office_key)),
       elections,
       filing_tracks: tracks,
@@ -644,11 +683,12 @@ export function applyPlausibility(
 export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
 
 const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
-const VTD_PREFIX = 'tiger:vtd:';
 const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
+  readonly washingtonMap?: true;
+  readonly oregonCounties?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
 };
@@ -674,9 +714,7 @@ export class PreviousBundleUnreadable extends Error {
 export function isPrecinctOffice(
   office: Pick<BOffice, 'office_type_id' | 'district_key'>,
 ): boolean {
-  return (
-    office.office_type_id === PRECINCT_OFFICE_TYPE && office.district_key.startsWith(VTD_PREFIX)
-  );
+  return office.office_type_id === PRECINCT_OFFICE_TYPE && precinctDistrictKey(office.district_key);
 }
 
 const PublishedOfficeSchema = z.looseObject({
@@ -707,6 +745,8 @@ export async function previousPrecincts(
     throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
   }
   let offices = 0;
+  let washingtonMap = false;
+  const oregonCounties = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
     const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
@@ -723,9 +763,19 @@ export async function previousPrecincts(
       offices += 1;
       const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
       if (state !== undefined) states.add(state);
+      if (state === 'WA' && washingtonPrecinct(row.district_key)) washingtonMap = true;
+      if (state === 'OR') {
+        const county = oregonPrecinct(row.district_key)?.map.county;
+        if (county) oregonCounties.add(county);
+      }
     }
   }
-  return { offices, states };
+  return {
+    offices,
+    states,
+    ...(washingtonMap ? { washingtonMap: true as const } : {}),
+    ...(oregonCounties.size ? { oregonCounties } : {}),
+  };
 }
 
 /** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
@@ -737,7 +787,7 @@ function withoutForm(
   const { rows } = state;
   const districts = new Set(
     dropDistricts
-      ? rows.districts.filter((d) => d.source_key.startsWith(VTD_PREFIX)).map((d) => d.source_key)
+      ? rows.districts.filter((d) => precinctDistrictKey(d.source_key)).map((d) => d.source_key)
       : [],
   );
   if (offices.size === 0 && districts.size === 0) return state;
@@ -767,6 +817,7 @@ function withoutForm(
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
+      office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
       elections: rows.elections.filter((e) => !elections.has(e.source_key)),
       filing_tracks: rows.filing_tracks.filter((t) => !tracks.has(t.source_key)),
@@ -793,6 +844,15 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
+  checkWashingtonMap(assembled, previous.washingtonMap === true);
+  const oregonReady = checkedOregonCounties(
+    assembled,
+    previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),
+  );
+  const retainMap = (key: string) => {
+    const local = oregonPrecinct(key);
+    return !local || oregonReady.has(local.map.county);
+  };
   const formOf = (office: BOffice) => assembled.officeRefs.get(office.slug)?.ramp;
   const precinctCount = new Map(
     assembled.states.map((s) => [
@@ -810,7 +870,12 @@ export function applyPrecinctRamp(
   const limit = previous.offices + perBundle;
   const held: string[] = [];
   for (const state of rollout) {
-    if (admitted.has(state) || !precinctCount.has(state)) continue;
+    if (
+      admitted.has(state) ||
+      !precinctCount.has(state) ||
+      (state === 'OR' && oregonReady.size === 0)
+    )
+      continue;
     const n = precinctCount.get(state) ?? 0;
     if (held.length === 0 && total + n <= limit) {
       admitted.add(state);
@@ -831,11 +896,28 @@ export function applyPrecinctRamp(
       if (rows !== undefined) {
         geometry.set(
           state.state,
-          rows.filter((row) => !row.source_key.startsWith(VTD_PREFIX)),
+          rows.filter((row) => !precinctDistrictKey(row.source_key)),
         );
       }
     }
-    return withoutForm(state, offices, !keep);
+    const result = withoutForm(state, offices, !keep);
+    // S01 may contain a newly reviewed county while S04 still carries county offices.
+    if (keep && state.state === 'OR') {
+      const shapes = geometry.get('OR');
+      if (shapes)
+        geometry.set(
+          'OR',
+          shapes.filter((r) => retainMap(r.source_key)),
+        );
+      return {
+        ...result,
+        rows: {
+          ...result.rows,
+          districts: result.rows.districts.filter((d) => retainMap(d.source_key)),
+        },
+      };
+    }
+    return result;
   });
   return {
     assembled: { ...assembled, states, geometry },

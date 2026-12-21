@@ -207,7 +207,7 @@ export type ForbiddenPlatform = {
 };
 
 /**
- * BoardDocs, CivicWeb and CivicClerk's portal pages. The CivicClerk API tenants
+ * BoardDocs, CivicWeb, Municode Meetings and CivicClerk's portal pages. The CivicClerk API tenants
  * (`<tenant>.api.civicclerk.com`) are not portal pages: the two the local vote readers use keep
  * their own entry (`civicclerk-votes`), and the others fall under the register's rules.
  */
@@ -215,6 +215,9 @@ export const FORBIDDEN_PLATFORMS: readonly ForbiddenPlatform[] = [
   { sourceId: 'boarddocs', domain: 'boarddocs.com', except: [] },
   { sourceId: 'civicweb', domain: 'civicweb.net', except: [] },
   { sourceId: 'civicclerk-portal', domain: 'civicclerk.com', except: ['api.civicclerk.com'] },
+  // Only the meetings service. The code library and cities' public document storage stay separate.
+  { sourceId: 'municode-meetings', domain: 'municodemeetings.com', except: [] },
+  { sourceId: 'municode-meetings', domain: 'meetings.municode.com', except: [] },
 ];
 
 /** The register id of the forbidden platform `host` belongs to, or null. */
@@ -369,6 +372,14 @@ export async function queueForLocalFetch(
   host: string,
   entry: QueueEntry,
 ): Promise<void> {
+  // A public landing page may hand out a signed Azure download. The host
+  // refusal still applies, but the temporary grant must never enter the queue.
+  const target = URL.parse(entry.url);
+  if (
+    target?.hostname.endsWith('.blob.core.windows.net') &&
+    [...target.searchParams.keys()].some((key) => key.toLowerCase() === 'sig')
+  )
+    return;
   const queue = await readQueue(bucket, host);
   if (queue.some((queued) => queued.url === entry.url)) {
     return;

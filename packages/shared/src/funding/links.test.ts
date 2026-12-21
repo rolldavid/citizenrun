@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { line } from '../record/templates.ts';
 import type { MoneyChannel, RecipientKind } from '../schemas/funding.ts';
 import { ReceiptLinkSchema } from '../schemas/record.ts';
+import {
+  BUNDLED_ROW,
+  FIXTURE_STATE_SCOPE,
+  FORM3L_BUNDLER_ID,
+  FORM3L_FILES,
+  FORM3L_RECIPIENT_ID,
+  M16_LISTED_ROWS,
+  STATE_BUILDERS_ROW,
+  STATE_IE_ROW,
+} from './__fixtures__/m16-rows.ts';
 import { WORKED_EXAMPLES } from './__fixtures__/worked-examples.ts';
 import { hasRowLine } from './lines.ts';
 import {
@@ -247,9 +257,129 @@ describe('rowLinks, one case per row of the table', () => {
       ]);
     }
   });
+});
 
-  it('the channels of later milestones have no links yet', () => {
-    expect(() => rowLinks(row('bundled_3l', 'campaign'), CTX)).toThrow(RangeError);
+describe('rowLinks for Form 3L and state rows', () => {
+  const STATE_CTX = { ...CTX, files: [], stateScope: FIXTURE_STATE_SCOPE };
+  const report = (url: string, host: string) => ({
+    label: line('money.link_state_report', { agency: 'Fixture State Ethics Agency' }),
+    url,
+    host,
+  });
+  const form3l = (fileNumber: number, from: string, through: string) => ({
+    label: line('money.link_form3l', {
+      recipientCommittee: 'Fixture Recipient Campaign',
+      periodFrom: from,
+      periodTo: through,
+    }),
+    url: `https://docquery.fec.gov/cgi-bin/forms/${FORM3L_RECIPIENT_ID}/${String(fileNumber)}/`,
+    host: 'docquery.fec.gov',
+  });
+
+  it('a Form 3L row links each filing with its own dates', () => {
+    const ctx = { ...CTX, files: FORM3L_FILES };
+    expect(rowLinks(BUNDLED_ROW, ctx)).toEqual([
+      form3l(90_000_101, '2025-01-01', '2025-06-30'),
+      form3l(90_000_102, '2025-07-01', '2026-06-30'),
+    ]);
+    expect(invalidLinkParts(BUNDLED_ROW, ctx)).toEqual([]);
+  });
+
+  it('a Form 3L filing of another filer is dropped and reported', () => {
+    const [first, second] = FORM3L_FILES;
+    if (first === undefined || second === undefined) throw new Error('fixture');
+    const files = [{ ...first, filerFecId: FORM3L_BUNDLER_ID }, second];
+    expect(rowLinks(BUNDLED_ROW, { ...CTX, files })).toEqual([
+      form3l(90_000_102, '2025-07-01', '2026-06-30'),
+    ]);
+    expect(invalidLinkParts(BUNDLED_ROW, { ...CTX, files })).toEqual([
+      `filer:${FORM3L_BUNDLER_ID}`,
+    ]);
+    // A malformed recipient id or file number drops the link too.
+    const badRecipient = {
+      ...BUNDLED_ROW,
+      recipientCommittee: { fecId: 'C123', name: 'Fixture Recipient Campaign' },
+    };
+    expect(rowLinks(badRecipient, { ...CTX, files: [second] })).toEqual([]);
+    expect(invalidLinkParts(badRecipient, { ...CTX, files: [second] })).toContain('committee:C123');
+    const badFile = { ...second, fileNumber: 0 };
+    expect(invalidLinkParts(BUNDLED_ROW, { ...CTX, files: [badFile] })).toEqual(['file:0']);
+  });
+
+  it('a Form 3L filing without coverage dates is dropped and reported', () => {
+    const [first, second] = FORM3L_FILES;
+    if (first === undefined || second === undefined) throw new Error('fixture');
+    const files = [first, { ...second, coverageFrom: null }];
+    expect(rowLinks(BUNDLED_ROW, { ...CTX, files })).toEqual([
+      form3l(90_000_101, '2025-01-01', '2025-06-30'),
+    ]);
+    expect(invalidLinkParts(BUNDLED_ROW, { ...CTX, files })).toEqual(['coverage:90000102']);
+    const noEnd = [{ ...first, coverageThrough: null }];
+    expect(invalidLinkParts(BUNDLED_ROW, { ...CTX, files: noEnd })).toEqual(['coverage:90000101']);
+  });
+
+  it('a state row links its stored report with the agency', () => {
+    expect(rowLinks(STATE_BUILDERS_ROW, STATE_CTX)).toEqual([
+      report('https://cf.example.test/report/1001', 'cf.example.test'),
+    ]);
+    expect(rowLinks(STATE_IE_ROW, STATE_CTX)).toEqual([
+      report('https://cf.example.test/report/1003', 'cf.example.test'),
+    ]);
+    expect(invalidLinkParts(STATE_BUILDERS_ROW, STATE_CTX)).toEqual([]);
+  });
+
+  it('a state link off the scope hosts is dropped and reported', () => {
+    const off = { ...STATE_BUILDERS_ROW, sourceUrl: 'https://other.example.test/report/1001' };
+    expect(rowLinks(off, STATE_CTX)).toEqual([]);
+    expect(invalidLinkParts(off, STATE_CTX)).toEqual(['state_host:other.example.test']);
+    // A lookalike that only starts with an official host is refused too.
+    const lookalike = { ...off, sourceUrl: 'https://cf.example.test.evil.test/1001' };
+    expect(invalidLinkParts(lookalike, STATE_CTX)).toEqual([
+      'state_host:cf.example.test.evil.test',
+    ]);
+  });
+
+  it('a wildcard host admits a subdomain', () => {
+    const sub = { ...STATE_BUILDERS_ROW, sourceUrl: 'https://reports.ethics.example.test/1001' };
+    expect(rowLinks(sub, STATE_CTX)).toEqual([
+      report('https://reports.ethics.example.test/1001', 'reports.ethics.example.test'),
+    ]);
+  });
+
+  it('a wildcard host does not admit its bare domain', () => {
+    const bare = { ...STATE_BUILDERS_ROW, sourceUrl: 'https://ethics.example.test/1001' };
+    expect(rowLinks(bare, STATE_CTX)).toEqual([]);
+    expect(invalidLinkParts(bare, STATE_CTX)).toEqual(['state_host:ethics.example.test']);
+  });
+
+  it('no agency drops the state link and reports agency:none', () => {
+    const noAgency = { ...STATE_CTX, stateScope: { ...FIXTURE_STATE_SCOPE, agency: null } };
+    expect(rowLinks(STATE_BUILDERS_ROW, noAgency)).toEqual([]);
+    expect(invalidLinkParts(STATE_BUILDERS_ROW, noAgency)).toEqual(['agency:none']);
+    for (const ctx of [{ ...CTX, stateScope: null }, CTX]) {
+      expect(rowLinks(STATE_BUILDERS_ROW, ctx)).toEqual([]);
+      expect(invalidLinkParts(STATE_BUILDERS_ROW, ctx)).toEqual(['agency:none']);
+    }
+  });
+
+  it('an http state link is dropped', () => {
+    for (const sourceUrl of ['http://cf.example.test/report/1001', 'not a url', null]) {
+      const r = { ...STATE_BUILDERS_ROW, sourceUrl };
+      expect(rowLinks(r, STATE_CTX)).toEqual([]);
+      expect(invalidLinkParts(r, STATE_CTX)).toEqual(['state_url']);
+    }
+  });
+
+  it('every listed fixture row has at least one link', () => {
+    for (const r of M16_LISTED_ROWS) {
+      expect(isListed(r) && hasRowLine(r), r.key).toBe(true);
+      const links = rowLinks(r, { ...STATE_CTX, files: FORM3L_FILES });
+      expect(links.length, r.key).toBeGreaterThan(0);
+      for (const l of links) {
+        expect(ReceiptLinkSchema.safeParse(l).success).toBe(true);
+        expect(new URL(l.url).host).toBe(l.host);
+      }
+    }
   });
 });
 

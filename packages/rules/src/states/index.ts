@@ -5,7 +5,9 @@ import { arRules } from './ar.ts';
 import { azRules } from './az.ts';
 import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
+import { ctRules } from './ct.ts';
 import { dcRules } from './dc.ts';
+import { deRules } from './de.ts';
 import { flRules } from './fl.ts';
 import { gaRules } from './ga.ts';
 import { hiRules } from './hi.ts';
@@ -27,6 +29,7 @@ import { mtRules } from './mt.ts';
 import { ncRules } from './nc.ts';
 import { ndRules } from './nd.ts';
 import { neRules } from './ne.ts';
+import { nhRules } from './nh.ts';
 import { njRules } from './nj.ts';
 import { nmRules } from './nm.ts';
 import { nvRules } from './nv.ts';
@@ -35,15 +38,18 @@ import { ohRules } from './oh.ts';
 import { okRules } from './ok.ts';
 import { orRules } from './or.ts';
 import { paRules } from './pa.ts';
+import { riRules } from './ri.ts';
 import { scRules } from './sc.ts';
 import { sdRules } from './sd.ts';
 import { tnRules } from './tn.ts';
 import { txRules } from './tx.ts';
 import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
+import { vtRules } from './vt.ts';
 import { waRules } from './wa.ts';
 import { wiRules } from './wi.ts';
 import { wvRules } from './wv.ts';
+import { wyRules } from './wy.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
@@ -53,7 +59,9 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['AZ', azRules],
   ['CA', caRules],
   ['CO', coRules],
+  ['CT', ctRules],
   ['DC', dcRules],
+  ['DE', deRules],
   ['FL', flRules],
   ['GA', gaRules],
   ['HI', hiRules],
@@ -75,6 +83,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['NC', ncRules],
   ['ND', ndRules],
   ['NE', neRules],
+  ['NH', nhRules],
   ['NJ', njRules],
   ['NM', nmRules],
   ['NV', nvRules],
@@ -83,13 +92,16 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['OK', okRules],
   ['OR', orRules],
   ['PA', paRules],
+  ['RI', riRules],
   ['SC', scRules],
   ['SD', sdRules],
   ['TN', tnRules],
   ['TX', txRules],
   ['UT', utRules],
   ['VA', vaRules],
+  ['VT', vtRules],
   ['WA', waRules],
   ['WI', wiRules],
   ['WV', wvRules],
+  ['WY', wyRules],
 ]);

@@ -149,6 +149,14 @@ describe('contestsInWindow', () => {
     });
   });
 
+  it('keeps generic party schedules outside Wyoming even for a party absent from the schedule', () => {
+    const office = { ...committee('primary_ballot'), party: 'constitution' };
+    expect(summary(contestsInWindow(office, 'ZZ', ZZ_RULES, TODAY))).toEqual([
+      ['2026-05-05', 'primary', 'constitution', 1],
+      ['2028-05-02', 'primary', 'constitution', 1],
+    ]);
+  });
+
   it("a primary-ballot party committee's contests carry its party", () => {
     expect(summary(contestsInWindow(committee('primary_ballot'), 'ZZ', ZZ_RULES, TODAY))).toEqual([
       ['2026-05-05', 'primary', 'democratic', 1],

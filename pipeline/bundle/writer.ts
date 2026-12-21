@@ -1,6 +1,8 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
+import { distributableForms } from '../forms/publication.ts';
+import { adviseOnShrink, currentLoads } from './load-status.ts';
 import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
@@ -17,6 +19,7 @@ import {
   BGivenNameAliasSchema,
   BJurisdictionSchema,
   BLegislativeCommitteeSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -89,12 +92,20 @@ import {
   updateSlugRegistries,
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
-import { CoverageStatsSchema, coverageStats } from './coverage.ts';
+import {
+  CoverageStatsSchema,
+  coverageStats,
+  bundleWindows,
+  loadFilingCoverageInputs,
+  conflictCounts,
+  recordsAsOf,
+} from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
 import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
+import { calendarSnapshots, staleCalendar } from './stage-plan.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
 import {
@@ -526,6 +537,8 @@ export async function runBundle(
 
   // 2. The deployed loader's revision.
   const loader = await readLoader(ctx, deps.writerRevision);
+  const accepted =
+    opts.kind === 'full' && !opts.dryRun ? await currentLoads(ctx.bucket, ctx.now) : null;
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
@@ -558,7 +571,27 @@ export async function runBundle(
       }
     }
   }
-  const read = await readInputs(ctx, await baseStates(ctx));
+  const baseScopes = await baseStates(ctx);
+  if (opts.kind === 'full') {
+    const snapshots = await calendarSnapshots(ctx.bucket, baseScopes);
+    const stale = snapshots.flatMap((snapshot) =>
+      staleCalendar(snapshot).map((reason) => `calendar_stale:${snapshot.state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
+  const read = await readInputs(ctx, baseScopes);
+  // The known offices can refresh while the stage matrix runs. Check what this bundle will use.
+  if (opts.kind === 'full') {
+    const stale = read.states.flatMap(({ state, known, templates, expand, deadlines }) =>
+      staleCalendar({
+        known: known.meta,
+        templates: templates.meta,
+        expand: expand.meta,
+        deadlines: deadlines.meta,
+      }).map((reason) => `calendar_stale:${state}:${reason}`),
+    );
+    if (stale.length > 0) return stop('checks_failed', [...failed, ...stale]);
+  }
   // Stage 8's carried sources, only at a revision whose files include filings.
   const withFilings = opts.kind === 'full' && revisionWritesFilings(deps.writerRevision);
   const inputs = withFilings
@@ -600,6 +633,19 @@ export async function runBundle(
   // From revision 11 a full bundle carries the registered voters; below it they are left out.
   const withRegistrations =
     opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
+  // A present file replaces each included office's entire history. Withhold the file
+  // during a mixed rollout or when a state expanded without its register input.
+  const missingHistory = inputs.states.filter(
+    (input) => input.expand.office_pay_years === undefined,
+  );
+  const wantsHistory =
+    opts.kind === 'full' && FILE_FIRST_REVISION.office_pay_years <= deps.writerRevision;
+  const withHistory = wantsHistory && missingHistory.length === 0;
+  if (wantsHistory && !withHistory) {
+    ctx.log.warn('bundle.pay_history_incomplete', {
+      states: missingHistory.map((input) => input.state),
+    });
+  }
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
@@ -633,6 +679,7 @@ export async function runBundle(
     const rows = {
       ...plausible.rows,
       results: kept.results,
+      ...(withHistory ? {} : { office_pay_years: [] }),
       ...(withRegistrations ? {} : { district_registrations: [] }),
     };
     return { state: state.state, rows, counts };
@@ -651,6 +698,11 @@ export async function runBundle(
     powerPhrases: assembled.powerPhrases,
     searchSynonyms: assembled.searchSynonyms,
   });
+  const uploadable = distributableForms(rows.forms);
+  if (uploadable.length < rows.forms.length) {
+    ctx.log.info('bundle.forms_source_only', { withheld: rows.forms.length - uploadable.length });
+    rows.forms = uploadable;
+  }
   // The files this writer's revision declares.
   const fullFiles = FULL_FILES.filter((name) => FILE_FIRST_REVISION[name] <= deps.writerRevision);
 
@@ -952,6 +1004,21 @@ export async function runBundle(
         fileRows[name] = encoded.rows;
       }
     }
+    if (withHistory) {
+      const name = 'office_pay_years';
+      const encoded = await encodeFileAsync(rows.office_pay_years, BOfficePayYearSchema, name);
+      const path = 'office_pay_years.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name,
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows[name] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -968,7 +1035,34 @@ export async function runBundle(
         newest_source: info.newestRetrievedOn,
       });
     }
+    // These diagnostics are independent. An unavailable report must neither block
+    // publication nor turn a missing measurement into a confirmed zero.
+    const scopes = states.map((s) => s.state);
+    const diagnostic = async <T>(name: string, read: () => Promise<T>) => {
+      try {
+        return await read();
+      } catch {
+        ctx.log.warn('coverage.input_unavailable', { name });
+        return undefined;
+      }
+    };
+    const [filingCoverage, records, conflicts] = await Promise.all([
+      withFilings
+        ? diagnostic('filings', async () =>
+            loadFilingCoverageInputs(
+              ctx,
+              deps.filingAdapters ?? FILING_ADAPTERS,
+              await bundleWindows(states, ctx.now),
+            ),
+          )
+        : undefined,
+      diagnostic('records', () => recordsAsOf(ctx, scopes)),
+      diagnostic('conflicts', () => conflictCounts(ctx, scopes)),
+    ]);
     const coverage = coverageStats({
+      ...(filingCoverage ? { filingCoverage } : {}),
+      ...(records ? { records } : {}),
+      ...(conflicts ? { conflicts } : {}),
       version: fullVersion,
       now: ctx.now,
       today: ctx.today,
@@ -1045,9 +1139,10 @@ export async function runBundle(
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
+    if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
-      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows))),
+      text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),
       MARKDOWN_TYPE,
     );
     if (!opts.dryRun) {

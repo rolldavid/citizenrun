@@ -11,7 +11,8 @@ import type { LocalSalienceFile, RecordsAliasesFile } from '../lib/data-files.ts
 import { digitsId } from '../sources/legistar-model.ts';
 import type { MemberOption } from '../sources/legistar-model.ts';
 import type { AssembledItem } from './minutes-assemble.ts';
-import { SOURCE_QUOTE_MAX, SOURCE_QUOTE_MIN } from './minutes-assemble.ts';
+import { cleanText } from './congress-rows.ts';
+import { MINUTES_TITLE_MAX, SOURCE_QUOTE_MAX, SOURCE_QUOTE_MIN } from './minutes-assemble.ts';
 import { linkMinutesName } from './minutes-people.ts';
 import type { MinutesHolder, MinutesLinkBasis } from './minutes-people.ts';
 import { MINUTES_RULE_ID } from './minutes-policy.ts';
@@ -36,6 +37,7 @@ import { rollCallStoredReason } from './select.ts';
 import type { SelectionRow, VersionRow } from './types.ts';
 import { localLabelText } from './versions.ts';
 import { PersonKeySchema } from '../lib/data-files-funding.ts';
+import { LEGISTAR_CLIENT_NAME } from '../lib/data-files-local.ts';
 
 /**
  * A minutes roll call as the stage writes it: the records roll-call row with `cross_check`
@@ -50,11 +52,25 @@ export const MinutesRollCallRowSchema = RecordsRollCallRowSchema.omit({ cross_ch
 );
 export type MinutesRollCallRow = z.infer<typeof MinutesRollCallRowSchema>;
 
+// Stage 9 also creates local people from Legistar office records. The minutes body can
+// differ from the holder’s source client. Keep the original key chosen by rule P1.
+const LegistarHolderKeySchema = z.string().refine((key) => {
+  const [source, client, id, extra] = key.split(':');
+  return (
+    source === 'legistar' &&
+    client !== undefined &&
+    LEGISTAR_CLIENT_NAME.test(client) &&
+    id !== undefined &&
+    /^[0-9]{1,15}$/.test(id) &&
+    extra === undefined
+  );
+});
+
 /** An automatic or reviewed link of a printed name to a person, with its basis (D-942 O-Q). */
 export const MinutesPersonLinkRowSchema = z.strictObject({
   body_key: BodyKeySchema,
   source_name: z.string().min(1).max(200),
-  person_key: PersonKeySchema,
+  person_key: PersonKeySchema.or(LegistarHolderKeySchema),
   basis: z.enum(['alias', 'minutes_unique_surname']),
   votes: z.int().min(1),
 });
@@ -66,6 +82,13 @@ const QUESTION_MAX = 300;
 const RESULT_MAX = 200;
 const ROLL_NUMBER_MAX = 40;
 const NAME_MAX = 200;
+
+// The bundle's single-line labels have UTF-16 limits. Keep valid fields as printed and
+// clean only their display copies, never the vote sentence, paragraph or tag input.
+function displayText(value: string, max: number): string | null {
+  if (value.length <= max && value.trim() !== '' && !/\p{Cc}/u.test(value)) return value;
+  return cleanText(value, max);
+}
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -151,6 +174,16 @@ export function buildMinutesBodyRows(input: {
 
   for (const unit of input.units) {
     for (const item of unit.items) {
+      const title = displayText(item.title, MINUTES_TITLE_MAX);
+      const motion = displayText(item.motionQuote, MOTION_MAX);
+      const result = displayText(item.outcomeQuote, RESULT_MAX);
+      if (title === null || motion === null || result === null) {
+        // Reject the entire item before recording any selection, measure or votes.
+        bump(counts, 'dropped_empty_display_text');
+        continue;
+      }
+      if (title !== item.title) bump(counts, 'title_cleaned');
+      const identifier = displayText(item.itemLabel ?? '', IDENTIFIER_MAX) ?? String(item.ordinal);
       const id = minutesItemId(unit.textSha256, item.ordinal);
       const measureKey = localMeasureKey(client, id);
       const rollCallKey = localRollCallKey(client, id);
@@ -179,9 +212,9 @@ export function buildMinutesBodyRows(input: {
           scope: input.scope,
           body_key: input.bodyKey,
           session: item.meetingDate.slice(0, 4),
-          identifier: cutChars(item.itemLabel ?? String(item.ordinal), IDENTIFIER_MAX),
+          identifier,
           measure_type: 'local_matter',
-          title: item.title,
+          title,
           source_url: unit.documentUrl,
           policy_area: null,
           subjects: [],
@@ -224,21 +257,21 @@ export function buildMinutesBodyRows(input: {
           source_key: rollCallKey,
           body_key: input.bodyKey,
           session: item.meetingDate.slice(0, 4),
-          roll_number: cutChars(item.itemLabel ?? String(item.ordinal), ROLL_NUMBER_MAX),
+          roll_number: displayText(identifier, ROLL_NUMBER_MAX),
           vote_date: item.meetingDate,
-          motion_text: cutChars(item.motionQuote, MOTION_MAX),
-          question: cutChars(item.motionQuote, QUESTION_MAX),
+          motion_text: motion,
+          question: displayText(motion, QUESTION_MAX),
           procedure: [],
           measure_key: measureKey,
           measure_type: 'local_matter',
-          measure_title: item.title,
+          measure_title: title,
           yes_count: tally.yes,
           no_count: tally.no,
           present_count: tally.present,
           not_voting_count: tally.notVoting,
           party_tallies: null,
           tally_only: false,
-          result: cutChars(item.outcomeQuote, RESULT_MAX),
+          result,
           passed: item.outcome === 'passed' ? true : item.outcome === 'failed' ? false : null,
           source_url: unit.documentUrl,
           cross_check: 'minutes',

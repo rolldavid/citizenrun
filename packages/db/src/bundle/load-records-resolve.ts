@@ -24,6 +24,7 @@ export const PERSON_FILES: readonly RecordsBundleFileName[] = [
   'person_documents',
   'committee_seats',
   'member_attendance',
+  'position_summaries',
 ];
 
 /** The distinct person keys of the staged rows that name a person. */
@@ -97,7 +98,8 @@ export async function firstRecordsFailures(
 /**
  * The `references` check of step 4: every body, family, issue, jurisdiction, office, measure,
  * version, roll call and replacing quote a staged row names resolves; every person key resolves;
- * and no two staged rows resolve to one person where the table allows one row per person (F9).
+ * and no two staged rows resolve to one person where the table allows one row per person (F9),
+ * a position summary's pair included. A summary's cites are records_gate_15's.
  */
 export async function checkRecordReferences(
   db: Db,
@@ -163,6 +165,9 @@ export async function checkRecordReferences(
     select 'label_changes', x.part, x.line from ${rows('label_changes')} x
       where not ${measureEff} or (x.data ->> 'issue_id' is not null and not ${issueLive})
     union all
+    select 'position_summaries', x.part, x.line from ${rows('position_summaries')} x
+      where not ${issueLive}
+    union all
     select x.file, x.part, x.line from staging.money_records_rows x
       where x.bundle_id = ${b}::uuid and x.file = any(${sql.param([
         'measure_sponsors',
@@ -171,6 +176,7 @@ export async function checkRecordReferences(
         'position_claims',
         'person_quotes',
         'person_documents',
+        'position_summaries',
       ])}::text[])
         and (x.data ->> 'person_key') = any(${unknown}::text[])
     union all
@@ -181,6 +187,8 @@ export async function checkRecordReferences(
     ${person('member_votes', sql`x.data ->> 'roll_call_key'`)}
     union all
     ${person('measure_sponsors', sql`x.data ->> 'measure_key'`)}
+    union all
+    ${person('position_summaries', sql`x.data ->> 'issue_id'`)}
     union all
     select 'person_quotes' as file, d.part, d.line
     from (select x.part, x.line, count(*) over (partition by x.data ->> 'issue_id', pm.id) as n

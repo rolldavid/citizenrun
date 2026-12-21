@@ -2330,7 +2330,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/60
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN60/
             quote: In every town the supervisor and the town council members shall constitute the town board
             citation: N.Y. Town Law § 60(1)
           district_count: null
@@ -2339,7 +2339,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
@@ -2386,7 +2386,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
             quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
             citation: N.Y. Town Law § 20(1)(a), (b)
           district_count: null
@@ -2395,7 +2395,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
@@ -2415,7 +2415,13 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          # Special town elections. Inspectors decide eligibility. The clerk records issuance.
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN84-A/
+            quote: 'the town clerk shall make an appropriate entry on the list indicating that an absentee ballot has been applied for by, and issued to, the applicant.'
+            citation: 'N.Y. Town Law § 84-a(3), absentee ballot records for special town elections'
         pay: null
         pay_range: null
         benefits: null
@@ -2432,7 +2438,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
             quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
             citation: N.Y. Town Law § 20(1)(a), (b)
           district_count: null
@@ -2441,7 +2447,7 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null

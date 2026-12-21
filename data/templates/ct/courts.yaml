@@ -1,0 +1,3743 @@
+# Connecticut: courts and judicial retention (the courts fragment, D-950). The voters elect one
+# judge of probate in each of the fifty-four probate districts of Conn. Gen. Stat. § 45a-2, at the
+# state election of 1966 and every four years after it (Conn. Const. art. V, § 4; § 45a-18). The
+# judges of the Supreme, Appellate and Superior Courts are nominated by the Governor and appointed
+# by the General Assembly (Conn. Const. amend. arts. XX and XXV), so no appellate judge is elected or
+# retained; justices of the peace are no longer elected (amend. art. VIII, § 1) but named by party
+# nomination and the town clerk (§§ 9-183a to 9-184c).
+#
+# A district of two or more towns is a statewide entry on a county union of the towns' county
+# subdivisions (contract gaps 17 and 18); a district of one town is an extension entry of that
+# town's government type, narrowed to its listing name: `town` for a town unit, `city` for a
+# consolidated town and city the listing holds as a city unit. District names are those the
+# Probate Court Administrator designates under § 45a-2a and publishes in the Directory of Probate
+# Judges and Courts; each roster page is the court's own page, which names its judge. A judge's
+# term starts on the Wednesday after the first Monday in January (§ 45a-18(b)), a day no
+# term_start rule expresses, so term_start is left out. Pay is a share of a Superior Court judge's
+# pay by the district's band (§ 45a-95a), not a stated amount, so pay is null.
+schema_version: 1
+state: 'CT'
+statewide:
+  - key: 'probate-tobacco-valley'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Tobacco Valley Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-tobacco-valley'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/tobacco-valley-probate-court'
+  - key: 'probate-greater-windsor'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Greater Windsor Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-greater-windsor'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/greater-windsor-probate-court'
+  - key: 'probate-glastonbury-hebron'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Glastonbury-Hebron Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-glastonbury-hebron'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/glastonbury-hebron-probate-court'
+  - key: 'probate-newington'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Newington Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-newington'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/newington-probate-court'
+  - key: 'probate-berlin'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Berlin Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-berlin'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/berlin-probate-court'
+  - key: 'probate-simsbury-regional'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Simsbury Regional Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-simsbury-regional'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/simsbury-regional-probate-court'
+  - key: 'probate-farmington-regional'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Farmington Regional Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-farmington-regional'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/farmington-regional-probate-court'
+  - key: 'probate-north-central-ct'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, North Central CT Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-north-central-ct'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/north-central-connecticut'
+  - key: 'probate-ellington'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Ellington Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-ellington'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/ellington-probate-court'
+  - key: 'probate-greater-manchester'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Greater Manchester Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-greater-manchester'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/greater-manchester-probate-court'
+  - key: 'probate-region-14'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Region #14 Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-region-14'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/region-14-probate-court'
+  - key: 'probate-middletown'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Middletown Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-middletown'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/middletown-probate-court'
+  - key: 'probate-cheshire-southington'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Cheshire-Southington Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-cheshire-southington'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/cheshire-southington-probate-court'
+  - key: 'probate-bristol-plymouth'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Bristol-Plymouth Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-bristol-plymouth'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/bristol-plymouth-probate-court'
+  - key: 'probate-waterbury'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Waterbury Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-waterbury'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/waterbury-probate-court'
+  - key: 'probate-naugatuck'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Naugatuck Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-naugatuck'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/naugatuck-probate-court'
+  - key: 'probate-region-22'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Region #22 Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-region-22'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/region-22-probate-court'
+  - key: 'probate-torrington-area'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Torrington Area Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-torrington-area'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/torrington-area-probate-court'
+  - key: 'probate-litchfield-hills'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Litchfield Hills Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-litchfield-hills'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/litchfield-hills-probate-court'
+  - key: 'probate-tolland-mansfield'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Tolland-Mansfield Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-tolland-mansfield'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/tolland-mansfield-probate-court'
+  - key: 'probate-northeast'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Northeast Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-northeast'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/northeast-probate-court'
+  - key: 'probate-plainfield-killingly-regional'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Plainfield-Killingly Regional Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-plainfield-killingly-regional'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/plainfield-killingly-probate-court'
+  - key: 'probate-windham-colchester'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Windham-Colchester Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-windham-colchester'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/windham-colchester-probate-court'
+  - key: 'probate-norwich'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Norwich Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-norwich'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/norwich-probate-court'
+  - key: 'probate-southeastern-ct-regional'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Southeastern CT Regional Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-southeastern-ct-regional'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/southeastern-ct-regional-probate-court'
+  - key: 'probate-new-london'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, New London Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-new-london'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/new-london-probate-court'
+  - key: 'probate-niantic-regional'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Niantic Regional Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-niantic-regional'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/niantic-regional-probate-court'
+  - key: 'probate-saybrook'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Saybrook Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-saybrook'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/saybrook-probate-court'
+  - key: 'probate-madison-guilford'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Madison-Guilford Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-madison-guilford'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/madison-guilford-probate-court'
+  - key: 'probate-branford-north-branford'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Branford-North Branford Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-branford-north-branford'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/branford-north-branford-probate-court'
+  - key: 'probate-east-haven-north-haven'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, East Haven-North Haven Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-east-haven-north-haven'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/east-haven-north-haven-probate-court'
+  - key: 'probate-hamden-bethany'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Hamden-Bethany Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-hamden-bethany'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/hamden-bethany-probate-court'
+  - key: 'probate-milford-orange'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Milford-Orange Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-milford-orange'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/milford-orange-probate-court'
+  - key: 'probate-derby'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Derby Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-derby'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/derby-probate-court'
+  - key: 'probate-housatonic'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Housatonic Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-housatonic'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/housatonic-probate-court'
+  - key: 'probate-northern-fairfield-county'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Northern Fairfield County Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-northern-fairfield-county'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/northern-fairfield-county'
+  - key: 'probate-trumbull'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Trumbull Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-trumbull'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/trumbull-probate-court'
+  - key: 'probate-westport'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Westport Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-westport'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/westport-probate-court'
+  - key: 'probate-norwalk-wilton'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Norwalk-Wilton Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-norwalk-wilton'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/norwalk-wilton-probate-court'
+  - key: 'probate-darien-new-canaan'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of probate, Darien-New Canaan Probate District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+        citation: 'Conn. Gen. Stat. § 45a-18(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+      citation: 'Conn. Gen. Stat. § 45a-18(a)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+      quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+      citation: 'Conn. Gen. Stat. § 45a-18(b)'
+    term_limit_terms: null
+    schedule: 'ct_court_probate'
+    track_set: 'ct_court_probate_district'
+    partisan:
+      value: true
+      source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+      quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+      citation: 'Conn. Gen. Stat. § 9-423(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an elector of a town within the probate district'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+        citation: 'Conn. Gen. Stat. § 45a-19'
+      - kind: 'other'
+        value: 'a member of the bar of the state of Connecticut'
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+        quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+        citation: 'Conn. Gen. Stat. § 45a-18(e)'
+      - kind: 'other'
+        value: 'not eligible to hold the office after reaching the age of seventy'
+        source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+        quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+        citation: 'Conn. Const. amend. art. VIII, § 2'
+    job_restrictions: []
+    district:
+      county_union: 'court-probate-darien-new-canaan'
+    wikidata_position: null
+    roster_url: 'https://www.ctprobate.gov/courts/darien-new-canaan-probate-court'
+county_sets:
+  - id: 'court-probate-tobacco-valley'
+    name: 'Tobacco Valley Probate District'
+    counties:
+      - '0911005910'
+      - '0911022070'
+      - '0911074540'
+      - '0911087070'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(3) The towns of Bloomfield, East Granby, Suffield and Windsor Locks.'
+    citation: 'Conn. Gen. Stat. § 45a-2(3)'
+  - id: 'court-probate-greater-windsor'
+    name: 'Greater Windsor Probate District'
+    counties:
+      - '0911024800'
+      - '0911071390'
+      - '0911087000'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(4) The towns of East Windsor, South Windsor and Windsor.'
+    citation: 'Conn. Gen. Stat. § 45a-2(4)'
+  - id: 'court-probate-glastonbury-hebron'
+    name: 'Glastonbury-Hebron Probate District'
+    counties:
+      - '0911031240'
+      - '0911037910'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(6) The towns of Glastonbury and Hebron.'
+    citation: 'Conn. Gen. Stat. § 45a-2(6)'
+  - id: 'court-probate-newington'
+    name: 'Newington Probate District'
+    counties:
+      - '0911052140'
+      - '0911065370'
+      - '0911084900'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(7) The towns of Newington, Rocky Hill and Wethersfield.'
+    citation: 'Conn. Gen. Stat. § 45a-2(7)'
+  - id: 'court-probate-berlin'
+    name: 'Berlin Probate District'
+    counties:
+      - '0911004300'
+      - '0911050440'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(8) The towns of Berlin and New Britain.'
+    citation: 'Conn. Gen. Stat. § 45a-2(8)'
+  - id: 'court-probate-simsbury-regional'
+    name: 'Simsbury Regional Probate District'
+    counties:
+      - '0911002060'
+      - '0911012270'
+      - '0911032640'
+      - '0911068940'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(9) The towns of Avon, Canton, Granby and Simsbury.'
+    citation: 'Conn. Gen. Stat. § 45a-2(9)'
+  - id: 'court-probate-farmington-regional'
+    name: 'Farmington Regional Probate District'
+    counties:
+      - '0916010100'
+      - '0911027600'
+      - '0911060120'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(10) The towns of Burlington, Farmington and Plainville.'
+    citation: 'Conn. Gen. Stat. § 45a-2(10)'
+  - id: 'court-probate-north-central-ct'
+    name: 'North Central CT Probate District'
+    counties:
+      - '0911025990'
+      - '0911069220'
+      - '0911072090'
+      - '0915077830'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(11) The towns of Enfield, Somers, Stafford and Union.'
+    citation: 'Conn. Gen. Stat. § 45a-2(11)'
+  - id: 'court-probate-ellington'
+    name: 'Ellington Probate District'
+    counties:
+      - '0911025360'
+      - '0911078250'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(12) The towns of Ellington and Vernon.'
+    citation: 'Conn. Gen. Stat. § 45a-2(12)'
+  - id: 'court-probate-greater-manchester'
+    name: 'Greater Manchester Probate District'
+    counties:
+      - '0911001080'
+      - '0911006260'
+      - '0911016400'
+      - '0911044700'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(13) The towns of Andover, Bolton, Columbia and Manchester.'
+    citation: 'Conn. Gen. Stat. § 45a-2(13)'
+  - id: 'court-probate-region-14'
+    name: 'Region #14 Probate District'
+    counties:
+      - '0913022280'
+      - '0913022490'
+      - '0911045820'
+      - '0913061800'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(14) The towns of East Haddam, East Hampton, Marlborough and Portland.'
+    citation: 'Conn. Gen. Stat. § 45a-2(14)'
+  - id: 'court-probate-middletown'
+    name: 'Middletown Probate District'
+    counties:
+      - '0913018080'
+      - '0913020810'
+      - '0913047080'
+      - '0913047360'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(15) The towns of Cromwell, Durham, Middlefield and Middletown.'
+    citation: 'Conn. Gen. Stat. § 45a-2(15)'
+  - id: 'court-probate-cheshire-southington'
+    name: 'Cheshire-Southington Probate District'
+    counties:
+      - '0914014160'
+      - '0911070550'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(18) The towns of Cheshire and Southington.'
+    citation: 'Conn. Gen. Stat. § 45a-2(18)'
+  - id: 'court-probate-bristol-plymouth'
+    name: 'Bristol-Plymouth Probate District'
+    counties:
+      - '0914008490'
+      - '0914060750'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(19) The towns of Bristol and Plymouth.'
+    citation: 'Conn. Gen. Stat. § 45a-2(19)'
+  - id: 'court-probate-waterbury'
+    name: 'Waterbury Probate District'
+    counties:
+      - '0914080070'
+      - '0914087560'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(20) The towns of Waterbury and Wolcott.'
+    citation: 'Conn. Gen. Stat. § 45a-2(20)'
+  - id: 'court-probate-naugatuck'
+    name: 'Naugatuck Probate District'
+    counties:
+      - '0914003250'
+      - '0914046940'
+      - '0914049950'
+      - '0914062290'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(21) The towns of Beacon Falls, Middlebury, Naugatuck and Prospect.'
+    citation: 'Conn. Gen. Stat. § 45a-2(21)'
+  - id: 'court-probate-region-22'
+    name: 'Region #22 Probate District'
+    counties:
+      - '0914004930'
+      - '0914058300'
+      - '0916065930'
+      - '0914069640'
+      - '0916079720'
+      - '0914080490'
+      - '0914087910'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(22) The towns of Bethlehem, Oxford, Roxbury, Southbury, Washington, Watertown and Woodbury.'
+    citation: 'Conn. Gen. Stat. § 45a-2(22)'
+  - id: 'court-probate-torrington-area'
+    name: 'Torrington Area Probate District'
+    counties:
+      - '0916002760'
+      - '0916016050'
+      - '0916032290'
+      - '0916037140'
+      - '0916051350'
+      - '0916076570'
+      - '0916086440'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(23) The towns of Barkhamsted, Colebrook, Goshen, Hartland, New Hartford, Torrington and Winchester.'
+    citation: 'Conn. Gen. Stat. § 45a-2(23)'
+  - id: 'court-probate-litchfield-hills'
+    name: 'Litchfield Hills Probate District'
+    counties:
+      - '0916010940'
+      - '0916017240'
+      - '0916037280'
+      - '0916040290'
+      - '0916043370'
+      - '0916049460'
+      - '0916053470'
+      - '0916054030'
+      - '0916066420'
+      - '0916067960'
+      - '0914075730'
+      - '0916079510'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(24) The towns of Canaan, Cornwall, Harwinton, Kent, Litchfield, Morris, Norfolk, North Canaan, Salisbury, Sharon, Thomaston and Warren.'
+    citation: 'Conn. Gen. Stat. § 45a-2(24)'
+  - id: 'court-probate-tolland-mansfield'
+    name: 'Tolland-Mansfield Probate District'
+    counties:
+      - '0911017800'
+      - '0911044910'
+      - '0911076290'
+      - '0911085950'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(25) The towns of Coventry, Mansfield, Tolland and Willington.'
+    citation: 'Conn. Gen. Stat. § 45a-2(25)'
+  - id: 'court-probate-northeast'
+    name: 'Northeast Probate District'
+    counties:
+      - '0915001430'
+      - '0915009190'
+      - '0915021860'
+      - '0915061030'
+      - '0915062710'
+      - '0915075870'
+      - '0915088190'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(26) The towns of Ashford, Brooklyn, Eastford, Pomfret, Putnam, Thompson and Woodstock.'
+    citation: 'Conn. Gen. Stat. § 45a-2(26)'
+  - id: 'court-probate-plainfield-killingly-regional'
+    name: 'Plainfield-Killingly Regional Probate District'
+    counties:
+      - '0915012130'
+      - '0915040500'
+      - '0915059980'
+      - '0915073420'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(27) The towns of Canterbury, Killingly, Plainfield and Sterling.'
+    citation: 'Conn. Gen. Stat. § 45a-2(27)'
+  - id: 'court-probate-windham-colchester'
+    name: 'Windham-Colchester Probate District'
+    counties:
+      - '0915013810'
+      - '0918015910'
+      - '0915036000'
+      - '0918042390'
+      - '0915067400'
+      - '0918086790'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(28) The towns of Chaplin, Colchester, Hampton, Lebanon, Scotland and Windham.'
+    citation: 'Conn. Gen. Stat. § 45a-2(28)'
+  - id: 'court-probate-norwich'
+    name: 'Norwich Probate District'
+    counties:
+      - '0918006820'
+      - '0918029910'
+      - '0918033900'
+      - '0918043230'
+      - '0918056270'
+      - '0918062150'
+      - '0918071670'
+      - '0915078600'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(29) The towns of Bozrah, Franklin, Griswold, Lisbon, Norwich, Preston, Sprague and Voluntown.'
+    citation: 'Conn. Gen. Stat. § 45a-2(29)'
+  - id: 'court-probate-southeastern-ct-regional'
+    name: 'Southeastern CT Regional Probate District'
+    counties:
+      - '0918034250'
+      - '0918042600'
+      - '0918055500'
+      - '0918073770'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(30) The towns of Groton, Ledyard, North Stonington and Stonington.'
+    citation: 'Conn. Gen. Stat. § 45a-2(30)'
+  - id: 'court-probate-new-london'
+    name: 'New London Probate District'
+    counties:
+      - '0918052350'
+      - '0918080280'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(31) The towns of New London and Waterford.'
+    citation: 'Conn. Gen. Stat. § 45a-2(31)'
+  - id: 'court-probate-niantic-regional'
+    name: 'Niantic Regional Probate District'
+    counties:
+      - '0918023400'
+      - '0918048900'
+      - '0913057040'
+      - '0918066210'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(32) The towns of East Lyme, Montville, Old Lyme and Salem.'
+    citation: 'Conn. Gen. Stat. § 45a-2(32)'
+  - id: 'court-probate-saybrook'
+    name: 'Saybrook Probate District'
+    counties:
+      - '0913014300'
+      - '0913015350'
+      - '0913019130'
+      - '0913026270'
+      - '0913035230'
+      - '0913040710'
+      - '0913044210'
+      - '0913057320'
+      - '0913081680'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(33) The towns of Chester, Clinton, Deep River, Essex, Haddam, Killingworth, Lyme, Old Saybrook and Westbrook.'
+    citation: 'Conn. Gen. Stat. § 45a-2(33)'
+  - id: 'court-probate-madison-guilford'
+    name: 'Madison-Guilford Probate District'
+    counties:
+      - '0917034950'
+      - '0917044560'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(34) The towns of Guilford and Madison.'
+    citation: 'Conn. Gen. Stat. § 45a-2(34)'
+  - id: 'court-probate-branford-north-branford'
+    name: 'Branford-North Branford Probate District'
+    counties:
+      - '0917007310'
+      - '0917053890'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(35) The towns of Branford and North Branford.'
+    citation: 'Conn. Gen. Stat. § 45a-2(35)'
+  - id: 'court-probate-east-haven-north-haven'
+    name: 'East Haven-North Haven Probate District'
+    counties:
+      - '0917022910'
+      - '0917054870'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(36) The towns of East Haven and North Haven.'
+    citation: 'Conn. Gen. Stat. § 45a-2(36)'
+  - id: 'court-probate-hamden-bethany'
+    name: 'Hamden-Bethany Probate District'
+    counties:
+      - '0917004580'
+      - '0917035650'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(37) The towns of Bethany and Hamden.'
+    citation: 'Conn. Gen. Stat. § 45a-2(37)'
+  - id: 'court-probate-milford-orange'
+    name: 'Milford-Orange Probate District'
+    counties:
+      - '0917047535'
+      - '0917057600'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(40) The towns of Milford and Orange.'
+    citation: 'Conn. Gen. Stat. § 45a-2(40)'
+  - id: 'court-probate-derby'
+    name: 'Derby Probate District'
+    counties:
+      - '0914001220'
+      - '0914019550'
+      - '0914067610'
+      - '0917087700'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(41) The towns of Ansonia, Derby, Seymour and Woodbridge.'
+    citation: 'Conn. Gen. Stat. § 45a-2(41)'
+  - id: 'court-probate-housatonic'
+    name: 'Housatonic Probate District'
+    counties:
+      - '0919008210'
+      - '0919008980'
+      - '0919050860'
+      - '0919052630'
+      - '0919068310'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(44) The towns of Bridgewater, Brookfield, New Fairfield, New Milford and Sherman.'
+    citation: 'Conn. Gen. Stat. § 45a-2(44)'
+  - id: 'court-probate-northern-fairfield-county'
+    name: 'Northern Fairfield County Probate District'
+    counties:
+      - '0919004720'
+      - '0919052980'
+      - '0919063970'
+      - '0919063480'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(45) The towns of Bethel, Newtown, Ridgefield and Redding.'
+    citation: 'Conn. Gen. Stat. § 45a-2(45)'
+  - id: 'court-probate-trumbull'
+    name: 'Trumbull Probate District'
+    counties:
+      - '0912023890'
+      - '0912048620'
+      - '0912077200'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(46) The towns of Easton, Monroe and Trumbull.'
+    citation: 'Conn. Gen. Stat. § 45a-2(46)'
+  - id: 'court-probate-westport'
+    name: 'Westport Probate District'
+    counties:
+      - '0919083430'
+      - '0919083500'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(50) The towns of Weston and Westport.'
+    citation: 'Conn. Gen. Stat. § 45a-2(50)'
+  - id: 'court-probate-norwalk-wilton'
+    name: 'Norwalk-Wilton Probate District'
+    counties:
+      - '0919056060'
+      - '0919086370'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(51) The towns of Norwalk and Wilton.'
+    citation: 'Conn. Gen. Stat. § 45a-2(51)'
+  - id: 'court-probate-darien-new-canaan'
+    name: 'Darien-New Canaan Probate District'
+    counties:
+      - '0919018850'
+      - '0919050580'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+    quote: '(52) The towns of Darien and New Canaan.'
+    citation: 'Conn. Gen. Stat. § 45a-2(52)'
+government_types:
+  - key: 'town'
+    offices:
+      - key: 'probate-west-hartford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^West Hartford town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/west-hartford-probate-court'
+      - key: 'probate-east-hartford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^East Hartford town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/east-hartford-probate-court'
+      - key: 'probate-wallingford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Wallingford town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/wallingford-probate-court'
+      - key: 'probate-stratford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Stratford town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/stratford-probate-court'
+      - key: 'probate-fairfield'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Fairfield town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/fairfield-probate-court'
+      - key: 'probate-greenwich'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Greenwich town$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/greenwich-probate-court'
+  - key: 'city'
+    offices:
+      - key: 'probate-hartford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Hartford city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/hartford-probate-court'
+      - key: 'probate-meriden'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Meriden city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/meriden-probate-court'
+      - key: 'probate-new-haven'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^New Haven city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/new-haven-probate-court'
+      - key: 'probate-west-haven'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^West Haven city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/west-haven-probate-court'
+      - key: 'probate-shelton'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Shelton city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/shelton-probate-court'
+      - key: 'probate-danbury'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Danbury city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/danbury-probate-court'
+      - key: 'probate-bridgeport'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Bridgeport city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/bridgeport-probate-court'
+      - key: 'probate-stamford'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Stamford city$'
+          population_min: null
+          population_max: null
+        title: 'Judge of probate, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+            citation: 'Conn. Gen. Stat. § 45a-18(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'There shall be a court of probate in each probate district held by one judge elected by the electors residing in such district at the state election in 1974, and every four years thereafter.'
+          citation: 'Conn. Gen. Stat. § 45a-18(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+          quote: 'Each judge of probate shall hold office for four years beginning on the Wednesday after the first Monday in January next following his or her election.'
+          citation: 'Conn. Gen. Stat. § 45a-18(b)'
+        term_limit_terms: null
+        schedule: 'ct_court_probate'
+        track_set: 'ct_court_probate_town'
+        partisan:
+          value: true
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'The primaries of all parties for nomination to an office to be voted upon at a state election shall be held on the second Tuesday in August in the year in which such state election is held.'
+          citation: 'Conn. Gen. Stat. § 9-423(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of a town within the probate district'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate shall be an elector of a town within the district in which he is elected to serve.'
+            citation: 'Conn. Gen. Stat. § 45a-19'
+          - kind: 'other'
+            value: 'a member of the bar of the state of Connecticut'
+            source_url: 'https://www.cga.ct.gov/current/pub/chap_801.htm'
+            quote: 'Each judge of probate elected for a term that begins on or after January 5, 2011, shall be a member of the bar of the state of Connecticut'
+            citation: 'Conn. Gen. Stat. § 45a-18(e)'
+          - kind: 'other'
+            value: 'not eligible to hold the office after reaching the age of seventy'
+            source_url: 'https://portal.ct.gov/sots/register-manual/section-i/constitution-of-the-state-of-connecticut'
+            quote: 'No judge shall be eligible to hold his office after he shall arrive at the age of seventy years'
+            citation: 'Conn. Const. amend. art. VIII, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: 'https://www.ctprobate.gov/courts/stamford-probate-court'

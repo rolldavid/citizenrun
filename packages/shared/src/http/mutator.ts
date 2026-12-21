@@ -24,6 +24,23 @@ export type ApiClientConfig = {
  */
 export type ErrorType<ErrorBody> = [ErrorBody] extends [unknown] ? ApiError : never;
 
+/** A successful status was received, but the response body could not be read. */
+export class ApiResponseBodyError extends Error {
+  override readonly name = 'ApiResponseBodyError';
+
+  constructor() {
+    super('Could not read a successful API response.');
+  }
+}
+
+// ApiError.status comes from the code registry. Keep the wire status separately for
+// non-idempotent clients, even if a proxy supplied a different error envelope.
+const responseStatuses = new WeakMap<ApiError, number>();
+
+export function apiResponseStatus(error: ApiError): number | undefined {
+  return responseStatuses.get(error);
+}
+
 let clientConfig: ApiClientConfig | null = null;
 let requestId: string | null = null;
 
@@ -61,6 +78,7 @@ async function errorPartsOf(response: Response): Promise<ErrorParts> {
     return { code: envelope.data.error.code, fields: envelope.data.error.fields };
   }
   // A body that is not the envelope: the down body of /readyz, a proxy's error page.
+  if (response.status === 429) return { code: 'rate_limited', fields: {} };
   return { code: response.status === 503 ? 'unavailable' : 'internal', fields: {} };
 }
 
@@ -98,7 +116,12 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     if (response.status === 204) {
       return undefined as T; // a 204 has no body; the generated type of such an operation is void
     }
-    return (await response.json()) as T; // the generated client types the body from the operation's 2xx schema
+    try {
+      return (await response.json()) as T;
+    } catch {
+      // Retrying a write here can duplicate it. Keep payloads out of errors.
+      throw new ApiResponseBodyError();
+    }
   }
 
   const { code, fields } = await errorPartsOf(response);
@@ -109,8 +132,10 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
     config.onUpgradeRequired();
   }
   const retryAfterSeconds = retryAfterOf(response.headers);
-  throw new ApiError(code, {
+  const error = new ApiError(code, {
     fields,
     ...(retryAfterSeconds === null ? {} : { retryAfterSeconds }),
   });
+  responseStatuses.set(error, response.status);
+  throw error;
 }

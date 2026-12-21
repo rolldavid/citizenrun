@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
 import type { FilingWindowState } from '../time/filing-window.ts';
-import { ease, easeConfidence, type EaseInputs, type EaseProofs } from './ease.ts';
+import {
+  cashAdvantageOf,
+  ease,
+  easeConfidence,
+  type BenchmarkRow,
+  type CashAdvantage,
+  type CashBenchmark,
+  type EaseInputs,
+  type EaseProofs,
+} from './ease.ts';
 import type { EaseInputKey, EaseInputRow, HolderUpNextProofs } from './ease-inputs.ts';
 import { EASE_WEIGHTS } from './ease-weights.ts';
 import type { HolderUpNext } from './holders.ts';
@@ -74,6 +83,7 @@ function fromResults(votesToWin: number): VotesOutput {
     votesEstimated: false,
     source: 'results',
     lastResult: result({ winnerVotes: votesToWin }),
+    turnout: null,
   };
 }
 
@@ -84,6 +94,7 @@ const NO_VOTES: VotesOutput = {
   votesEstimated: null,
   source: null,
   lastResult: null,
+  turnout: null,
 };
 
 function open(daysLeft: number): FilingWindowState {
@@ -101,6 +112,8 @@ function inputs(overrides: Partial<EaseInputs> = {}): EaseInputs {
     window: { state: 'unknown' },
     proofs: NO_PROOFS,
     lean: { points: null, basis: null },
+    cashAdvantage: null,
+    turnoutProof: null,
     ...overrides,
   };
 }
@@ -195,9 +208,11 @@ describe('ease, the hand-worked table', () => {
         'open_seat',
         'margin_pct',
         'incumbent_cash',
+        'cash_advantage',
         'ballot_cost',
         'deadline_pressure',
         'lean',
+        'turnout',
       ]);
     });
   });
@@ -537,6 +552,7 @@ describe('ease, each row', () => {
           votesEstimated: true,
           source: 'estimate',
           lastResult: null,
+          turnout: { rateBp: 2_000, baseKind: 'adults', measured: false },
         },
         proofs: { ...NO_PROOFS, population18: { checkedAt: CHECKED_AT } },
       }).inputs,
@@ -623,5 +639,275 @@ describe('easeConfidence', () => {
 
   it('votes unknown: low', () => {
     expect(easeConfidence(null, rowsKnown(6))).toBe('low');
+  });
+});
+
+const BENCHMARK_AT = '2026-12-01T00:00:00.000Z';
+const CASH_HOLDER = { cashAsOf: '2027-09-30', cashSourceUrl: 'https://example.test/fixture-cash' };
+
+function benchmarkRow(medianReceiptsCents: number | null): BenchmarkRow {
+  return { medianReceiptsCents, checkedAt: BENCHMARK_AT };
+}
+
+/** Ease with nothing known but the cash advantage worked out from one holder up next and the group's rows. */
+function withCash(
+  cashOnHandCents: number | null,
+  benchmark: CashBenchmark | null,
+): ReturnType<typeof ease> {
+  const holders = [holder({ ...CASH_HOLDER, cashOnHandCents })];
+  return scored({ holdersUpNext: holders, cashAdvantage: cashAdvantageOf(holders, benchmark) });
+}
+
+const STATE_100K: CashBenchmark = {
+  state: benchmarkRow(10_000_000),
+  national: benchmarkRow(30_000_000),
+  fundingShown: true,
+};
+
+/** z of a row's cash input alone: E1's intercept with the incumbent_cash term of the same holder. */
+function cashAloneZ(out: ReturnType<typeof ease>): number {
+  return 1.2 + row(out.inputs, 'incumbent_cash').contribution;
+}
+
+describe('ease, cash_advantage (D-949)', () => {
+  it('CA1 half the usual winning total', () => {
+    const out = withCash(5_000_000, STATE_100K);
+    const r = row(out.inputs, 'cash_advantage');
+    expect(r.known).toBe(true);
+    expect(r.value).toBe(5_000);
+    expect(r.contribution).toBeCloseTo(-0.075, 12);
+    expect(r.note).toBeUndefined();
+    expect(out.z).toBeCloseTo(cashAloneZ(out) - 0.075, 12);
+  });
+
+  it('CA2 three times the usual winning total, capped at two', () => {
+    const r = row(withCash(30_000_000, STATE_100K).inputs, 'cash_advantage');
+    expect(r.value).toBe(30_000);
+    expect(r.contribution).toBeCloseTo(-0.3, 12);
+  });
+
+  it('CA3 no cash on hand is known and adds 0, never -0', () => {
+    const r = row(withCash(0, STATE_100K).inputs, 'cash_advantage');
+    expect(r.known).toBe(true);
+    expect(r.value).toBe(0);
+    expect(r.contribution).toBe(0);
+    expect(Object.is(r.contribution, -0)).toBe(false);
+  });
+
+  it('CA4 a benchmark with no median (sample 3) leaves it unknown', () => {
+    const out = withCash(5_000_000, {
+      state: benchmarkRow(null),
+      national: benchmarkRow(null),
+      fundingShown: true,
+    });
+    expect(row(out.inputs, 'cash_advantage')).toEqual({
+      key: 'cash_advantage',
+      value: null,
+      known: false,
+      source_url: null,
+      checked_at: null,
+      contribution: 0,
+    });
+    expect(out.z).toBeCloseTo(cashAloneZ(out), 12);
+  });
+
+  it('CA5 money not shown for the scope leaves it unknown', () => {
+    const out = withCash(5_000_000, { ...STATE_100K, fundingShown: false });
+    expect(row(out.inputs, 'cash_advantage')).toMatchObject({ known: false, contribution: 0 });
+    expect(out.z).toBeCloseTo(cashAloneZ(out), 12);
+  });
+
+  it('CA6 the ratio is rounded to whole basis points before the term', () => {
+    const out = withCash(1_234_567, { ...STATE_100K, state: benchmarkRow(9_800_000) });
+    const r = row(out.inputs, 'cash_advantage');
+    expect(r.value).toBe(1_260);
+    expect(r.contribution).toBeCloseTo(-0.0189, 12);
+  });
+
+  it('CA7 the national row when the state row has no median notes benchmark_national', () => {
+    const out = withCash(5_000_000, {
+      state: benchmarkRow(null),
+      national: benchmarkRow(20_000_000),
+      fundingShown: true,
+    });
+    const r = row(out.inputs, 'cash_advantage');
+    expect(r.value).toBe(2_500);
+    expect(r.contribution).toBeCloseTo(-0.0375, 12);
+    expect(r.note).toBe('benchmark_national');
+  });
+
+  it('CA8 no cash known', () => {
+    const out = withCash(null, STATE_100K);
+    expect(row(out.inputs, 'cash_advantage').known).toBe(false);
+    expect(row(out.inputs, 'incumbent_cash').known).toBe(false);
+    expect(out.z).toBe(1.2);
+  });
+
+  it('no benchmark at all, or a benchmark of 0, leaves it unknown', () => {
+    expect(row(withCash(5_000_000, null).inputs, 'cash_advantage').known).toBe(false);
+    const zero = withCash(5_000_000, {
+      state: benchmarkRow(0),
+      national: null,
+      fundingShown: true,
+    });
+    expect(row(zero.inputs, 'cash_advantage').known).toBe(false);
+  });
+
+  it('the cash is the holder incumbent_cash reads, with its proof and the older as-of', () => {
+    const holders = [
+      holder({ personId: 'a', cashOnHandCents: 100, cashAsOf: '2027-01-01', cashSourceUrl: null }),
+      holder({ personId: 'b', ...CASH_HOLDER, cashOnHandCents: 5_000_000 }),
+    ];
+    const out = scored({
+      holdersUpNext: holders,
+      cashAdvantage: cashAdvantageOf(holders, STATE_100K),
+    });
+    expect(row(out.inputs, 'incumbent_cash').value).toBe(5_000_000);
+    expect(row(out.inputs, 'cash_advantage')).toMatchObject({
+      value: 5_000,
+      source_url: 'https://example.test/fixture-cash',
+      // The benchmark (2026-12-01) is older than the cash date (2027-09-30).
+      checked_at: BENCHMARK_AT,
+    });
+    const newer = cashAdvantageOf(holders, {
+      ...STATE_100K,
+      state: { medianReceiptsCents: 10_000_000, checkedAt: '2028-01-01T00:00:00.000Z' },
+    });
+    expect(
+      row(scored({ holdersUpNext: holders, cashAdvantage: newer }).inputs, 'cash_advantage')
+        .checked_at,
+    ).toBe('2027-09-30T00:00:00.000Z');
+  });
+
+  it('E12 E1 with the cash advantage of CA1', () => {
+    const e1 = scored({});
+    const cashAdvantage: CashAdvantage = {
+      cashCents: 5_000_000,
+      cashSourceUrl: 'https://example.test/fixture-cash',
+      cashAsOf: '2027-09-30',
+      benchmarkCents: 10_000_000,
+      groupLevel: 'state',
+      benchmarkCheckedAt: BENCHMARK_AT,
+    };
+    const out = scored({ cashAdvantage });
+    expect(e1.z).toBe(1.2);
+    expect(out.z).toBeCloseTo(e1.z - 0.075, 12);
+    expect(out.ease).toBe(Math.round(100 / (1 + Math.exp(-(e1.z - 0.075)))));
+    expect(out.ease).toBe(75);
+    expect(easeConfidence(null, out.inputs)).toBe('low');
+  });
+
+  it('cash_advantage is not one of the other inputs of confidence', () => {
+    const out = scored({
+      votes: fromResults(1_000),
+      holdersUpNext: [holder({ ...CASH_HOLDER, cashOnHandCents: 5_000_000 })],
+      cashAdvantage: cashAdvantageOf(
+        [holder({ ...CASH_HOLDER, cashOnHandCents: 5_000_000 })],
+        STATE_100K,
+      ),
+      window: open(40),
+      signaturesRequired: 10,
+    });
+    // incumbent_cash, ballot_cost and deadline_pressure: three others, so Medium.
+    expect(easeConfidence('results', out.inputs)).toBe('medium');
+  });
+});
+
+describe('ease, the turnout row (D-943)', () => {
+  const MEASURED_PROOF = {
+    sourceUrl: 'https://example.test/fixture-turnout',
+    checkedAt: CHECKED_AT,
+  };
+
+  function estimated(turnout: VotesOutput['turnout']): VotesOutput {
+    return {
+      votesToWin: 3_036,
+      votesLow: 1_518,
+      votesHigh: 4_554,
+      votesEstimated: true,
+      source: 'estimate',
+      lastResult: null,
+      turnout,
+    };
+  }
+
+  it('a measured registered rate carries its source and turnout_registered', () => {
+    const out = scored({
+      votes: estimated({ rateBp: 1_840, baseKind: 'registered', measured: true }),
+      turnoutProof: MEASURED_PROOF,
+    });
+    expect(row(out.inputs, 'turnout')).toEqual({
+      key: 'turnout',
+      value: 1_840,
+      known: true,
+      source_url: 'https://example.test/fixture-turnout',
+      checked_at: CHECKED_AT,
+      contribution: 0,
+      note: 'turnout_registered',
+    });
+  });
+
+  it('a measured adult rate notes turnout_adults', () => {
+    const r = row(
+      scored({
+        votes: estimated({ rateBp: 2_600, baseKind: 'adults', measured: true }),
+        turnoutProof: MEASURED_PROOF,
+      }).inputs,
+      'turnout',
+    );
+    expect(r.note).toBe('turnout_adults');
+    expect(r.source_url).toBe('https://example.test/fixture-turnout');
+  });
+
+  it('the table share has no proof and notes turnout_table', () => {
+    const r = row(
+      scored({
+        votes: estimated({ rateBp: 1_000, baseKind: 'adults', measured: false }),
+        turnoutProof: MEASURED_PROOF,
+      }).inputs,
+      'turnout',
+    );
+    expect(r).toMatchObject({ value: 1_000, known: true, source_url: null, checked_at: null });
+    expect(r.note).toBe('turnout_table');
+  });
+
+  it('votes from results leave turnout unknown', () => {
+    expect(row(scored({ votes: fromResults(1_000) }).inputs, 'turnout').known).toBe(false);
+  });
+
+  it('the turnout row adds nothing to z', () => {
+    const without = scored({ votes: estimated(null) });
+    const withTurnout = scored({
+      votes: estimated({ rateBp: 1_840, baseKind: 'registered', measured: true }),
+    });
+    expect(withTurnout.z).toBe(without.z);
+  });
+});
+
+describe('ease, a derived open seat', () => {
+  it('a derived not-running fact notes open_seat_derived with its proof', () => {
+    const r = row(
+      scored({
+        holdersUpNext: [
+          holder({ notRunning: true, notRunningProof: { ...NOT_RUNNING, derived: true } }),
+        ],
+      }).inputs,
+      'open_seat',
+    );
+    expect(r).toMatchObject({
+      value: 1,
+      source_url: 'https://example.test/fixture-candidate-list',
+      checked_at: CHECKED_AT,
+      note: 'open_seat_derived',
+    });
+  });
+
+  it('a stated fact has no note', () => {
+    const r = row(
+      scored({ holdersUpNext: [holder({ termLimited: true, termLimitedProof: TERM_LIMIT })] })
+        .inputs,
+      'open_seat',
+    );
+    expect(r.note).toBeUndefined();
   });
 });

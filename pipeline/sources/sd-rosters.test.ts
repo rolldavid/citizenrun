@@ -588,30 +588,40 @@ describe('linking directors to expanded offices', () => {
       slug: 'tx-fixture-mud-7-board',
       jurisdictionKey: 'census:000001',
       officeTypeId: 'water-district-board',
+      inventory: 'modeled',
+      countyGeoid: null,
       label: null,
     },
     {
       slug: 'tx-fixture-river-board',
       jurisdictionKey: 'census:000002',
       officeTypeId: 'special-district-other',
+      inventory: 'modeled',
+      countyGeoid: null,
       label: null,
     },
     {
       slug: 'tx-fixture-split-a',
       jurisdictionKey: 'census:000004',
       officeTypeId: 'special-district-other',
+      inventory: 'modeled',
+      countyGeoid: null,
       label: 'Position 1',
     },
     {
       slug: 'tx-fixture-split-b',
       jurisdictionKey: 'census:000004',
       officeTypeId: 'special-district-other',
+      inventory: 'modeled',
+      countyGeoid: null,
       label: 'Position 2',
     },
     {
       slug: 'tx-fixture-twin',
       jurisdictionKey: 'census:000005',
       officeTypeId: 'special-district-other',
+      inventory: 'modeled',
+      countyGeoid: null,
       label: null,
     },
   ];
@@ -685,6 +695,53 @@ describe('linking directors to expanded offices', () => {
       ['900006', 'no_office'],
     ]);
     expect(result.counts['holder_no_unit']).toBe(1);
+  });
+
+  it('keeps ambiguous names and competing claims unresolved even when county checks could narrow them', () => {
+    const found = linkSdHolders({
+      districts: [
+        district('900002', 'Fixture River Authority', ['48001']),
+        district('900004', 'Fixture Twin District', ['48007']),
+        district('900005', 'Fixture Twin District', ['48009']),
+      ],
+      units: units.map((u) => ({ ...u, countyGeoid: null })),
+      offices: offices.map((o) => ({
+        ...o,
+        countyGeoid: units.find((u) => u.key === o.jurisdictionKey)?.countyGeoid ?? null,
+      })),
+      holders: [holder({ district_id: '900002' }), holder({ district_id: '900004' })],
+      today: '2026-12-14',
+    });
+    expect(found.links).toEqual([]);
+    expect(found.districtUnits.size).toBe(0);
+    expect(found.counts['district_ambiguous_unit']).toBe(3);
+  });
+
+  it('never resolves an unlabelled seat by removing a placeholder, and checks all reference counties', () => {
+    const split = offices.filter((o) => o.jurisdictionKey === 'census:000004');
+    const fixture = (disagree: boolean) =>
+      linkSdHolders({
+        districts,
+        units,
+        today: '2026-12-14',
+        offices: split.map((o, i) => ({
+          ...o,
+          inventory: i === 0 ? 'placeholder' : 'modeled',
+          countyGeoid: i === 0 && disagree ? '48009' : '48005',
+        })),
+        holders: [null, 'Position 1', 'Position 2'].map((seat) =>
+          holder({ district_id: '900003', district_name: 'Fixture Split District', seat }),
+        ),
+      });
+    const agreed = fixture(false);
+    expect(agreed.links.map((l) => l.officeSlug)).toEqual(['tx-fixture-split-b']);
+    expect(agreed.unmatched.filter((u) => u.holderName)).toMatchObject([
+      { reason: 'seat_unknown', officeSlug: null },
+      { reason: 'verify_election_and_seats', officeSlug: 'tx-fixture-split-a', seat: 'Position 1' },
+    ]);
+    const conflict = fixture(true);
+    expect(conflict.links).toEqual([]);
+    expect(conflict.counts['holder_verify_geography']).toBe(2);
   });
 
   it('does not link a director whose report is old or whose term has ended', () => {

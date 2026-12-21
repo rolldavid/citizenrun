@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "6355223febfd37e84f09beb728ddff12fbe348fc46525895a9b437a98766bbd6",
+  "contentType": "application/x-ndjson",
+  "description": "Connecticut's school_district units of stage 1 (stage-out/s01-base/CT/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "d52fc07355b2cee3b74e167d1fc77ef304a95ffd",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

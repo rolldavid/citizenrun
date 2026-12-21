@@ -517,6 +517,35 @@ describe('useRootViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('the Messages badge counts unread active conversations once onboarding is done', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([
+      meRoute(),
+      {
+        method: 'GET',
+        path: '/v1/messages/unread-count',
+        reply: json(200, { messages: 4, requests: 2 }),
+      },
+    ]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.unread).toEqual({ messages: 4, activity: 0 });
+    });
+    expect(requestsTo('GET', '/v1/messages/unread-count')).toHaveLength(1);
+  });
+
+  it('asks for no message counts during sign-up', async () => {
+    sessionFake.scriptPresence('present');
+    stub.use([meRoute(fixtureMe({ onboardingStep: 'issues' }))]);
+    const { result } = await readyHook();
+    await waitFor(() => {
+      expect(result.current.shell.signedIn).toBe(true);
+    });
+    await settle();
+    expect(requestsTo('GET', '/v1/messages/unread-count')).toEqual([]);
+    expect(result.current.shell.unread.messages).toBe(0);
+  });
+
   it('unread follows Me', async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute(fixtureMe({ unreadNotifications: 3 }))]);
@@ -540,7 +569,8 @@ describe('useRootViewModel', () => {
     ]);
     const { result } = render();
     expect(result.current.boot).toBe('starting');
-    expect(pushFake.calls).toEqual([]);
+    // The live updates' foreground filter is set at mount; it asks the system for nothing.
+    expect(pushFake.calls.filter((call) => call.op !== 'setForegroundFilter')).toEqual([]);
     await waitFor(() => {
       expect(result.current.shell.signedIn).toBe(true);
     });

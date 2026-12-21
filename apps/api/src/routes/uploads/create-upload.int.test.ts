@@ -198,7 +198,7 @@ describe('POST /v1/uploads', () => {
   it('a purpose of a later release answers 400 on purpose', async () => {
     const { user, auth } = await member();
     const body = await expectEnvelope(
-      await createUpload({ ...AVATAR_JPEG, purpose: 'message' }, { auth }),
+      await createUpload({ ...AVATAR_JPEG, purpose: 'person_photo' }, { auth }),
       'invalid_request',
     );
     expect(Object.keys(body.error.fields)).toEqual(['purpose']);
@@ -646,5 +646,118 @@ describe('POST /v1/uploads for posts', () => {
       }
     }
     expect(testApp.logs.length).toBeGreaterThan(0);
+  });
+});
+
+describe('POST /v1/uploads for messages', () => {
+  const MESSAGE_PHOTO = {
+    kind: 'photo',
+    purpose: 'message',
+    contentType: 'image/jpeg',
+    size: 500_000,
+  };
+
+  /** A finished account `days` old, signed in by bearer (`ios`). */
+  async function aged(days: number) {
+    const createdAt = ago(days * DAY_MS);
+    const user = await insertUser(testApp.deps.db, { createdAt, onboardedAt: createdAt });
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    return { user, auth };
+  }
+
+  it('a message photo ticket follows the photo limits', async () => {
+    const { user, auth } = await aged(30);
+    const ticket = await expectTicket(await createUpload(MESSAGE_PHOTO, { auth }));
+    expect(ticket.key).toBe(`incoming/${user.id}/${ticket.uploadId}.jpg`);
+    expect(ticket.maxBytes).toBe(PHOTO_LIMIT);
+    const [row] = await uploadsOf(user.id);
+    expect(row?.purpose).toBe('message');
+    expect(row?.kind).toBe('photo');
+    expect(row?.maxBytes).toBe(8_388_608);
+    expect(row?.consumedAt).toBeNull();
+
+    const bytes = filledBytes(500_000);
+    const posted = await uploadWithPolicy(ticket, bytes, 'image/jpeg');
+    expect(posted.status).toBeGreaterThanOrEqual(200);
+    expect(posted.status).toBeLessThan(300);
+    expect((await getTestObject('media', ticket.key))?.length).toBe(bytes.length);
+
+    // The store refuses a file over maxBytes and another content type.
+    const second = await expectTicket(await createUpload(MESSAGE_PHOTO, { auth }));
+    const tooBig = await uploadWithPolicy(second, filledBytes(PHOTO_LIMIT + 1), 'image/jpeg');
+    expect(tooBig.status).toBeGreaterThanOrEqual(400);
+    const wrongType = await uploadWithPolicy(second, filledBytes(1_000), 'image/png');
+    expect(wrongType.status).toBeGreaterThanOrEqual(400);
+    expect(await getTestObject('media', second.key)).toBeNull();
+  });
+
+  it('a message video is refused', async () => {
+    const { user, auth } = await aged(30);
+    const body = await expectEnvelope(
+      await createUpload(
+        { kind: 'video', purpose: 'message', contentType: 'video/mp4', size: 500_000 },
+        { auth },
+      ),
+      'invalid_request',
+    );
+    expect(body.error.fields).toEqual({ kind: 'not_allowed' });
+    expect(await uploadsOf(user.id)).toEqual([]);
+  });
+
+  it('8,388,609 bytes is 422 upload_too_large', async () => {
+    const { user, auth } = await aged(30);
+    await expectTicket(await createUpload({ ...MESSAGE_PHOTO, size: PHOTO_LIMIT }, { auth }));
+    await expectEnvelope(
+      await createUpload({ ...MESSAGE_PHOTO, size: PHOTO_LIMIT + 1 }, { auth }),
+      'upload_too_large',
+    );
+    expect(await uploadsOf(user.id)).toHaveLength(1);
+  });
+
+  it('image/heic is 400', async () => {
+    const { user, auth } = await aged(30);
+    const body = await expectEnvelope(
+      await createUpload({ ...MESSAGE_PHOTO, contentType: 'image/heic' }, { auth }),
+      'invalid_request',
+    );
+    expect(Object.keys(body.error.fields)).toEqual(['contentType']);
+    expect(await uploadsOf(user.id)).toEqual([]);
+  });
+
+  it('before sign-up ends it is 403 onboarding_incomplete', async () => {
+    const { user, auth } = await member({ onboardingStep: 'location', onboardedAt: null });
+    await expectEnvelope(await createUpload(MESSAGE_PHOTO, { auth }), 'onboarding_incomplete');
+    expect(await uploadsOf(user.id)).toEqual([]);
+  });
+
+  it('uploads_open off refuses it', async () => {
+    const { user, auth } = await aged(30);
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false where key = 'uploads_open'`,
+    );
+    flagsOf(testApp.deps).invalidate();
+    await expectEnvelope(await createUpload(MESSAGE_PHOTO, { auth }), 'uploads_paused');
+    expect(await uploadsOf(user.id)).toEqual([]);
+  });
+
+  it('message photos count toward the daily photo quota', async () => {
+    const { user, auth } = await aged(3);
+    // 49 post photos and 1 message photo today.
+    const values = Array.from({ length: 50 }, (_, index) => {
+      const createdAt = new Date(ago(2 * HOUR_MS).getTime() + index * MINUTE_MS);
+      return makeUpload({
+        userId: user.id,
+        createdAt,
+        id: idAt(createdAt),
+        purpose: index === 49 ? 'message' : 'post',
+      });
+    });
+    await testApp.deps.db.insert(uploads).values(values);
+    await expectEnvelope(await createUpload(MESSAGE_PHOTO, { auth }), 'daily_limit_reached');
+    await expectEnvelope(
+      await createUpload({ ...MESSAGE_PHOTO, purpose: 'post' }, { auth }),
+      'daily_limit_reached',
+    );
+    expect(await uploadsOf(user.id)).toHaveLength(50);
   });
 });

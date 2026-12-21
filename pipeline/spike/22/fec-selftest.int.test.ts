@@ -3,6 +3,7 @@
 // bulk excerpts, the committee summary excerpt and the RSS fixture. No test fetches.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
@@ -593,5 +594,40 @@ describe('spike-fec-selftest', () => {
     expect(noPick.selftest?.over_itemised).toBeNull();
     expect(noPick.selftest?.committees.map((c) => c.committee_id)).not.toContain(OVER_ID);
     expect(noPick.csv).not.toContain(OVER_ID);
+  });
+
+  it('a store that times out while a bulk file streams records the file as unread and the run goes on', async () => {
+    const timedOut = (): Readable =>
+      new Readable({
+        read() {
+          this.destroy(
+            new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+          );
+        },
+      });
+    const { result, selftest } = await run({
+      bucket: (bucket) => ({
+        ...bucket,
+        getStream: async (key) => {
+          const found = await bucket.getStream(key);
+          return found !== null && key.endsWith('/oth24.zip')
+            ? { ...found, body: timedOut() }
+            : found;
+        },
+      }),
+    });
+    expect(result.exitCode).toBe(0);
+    expect(selftest?.bulk_files).toEqual([
+      { file: 'oth24.zip', cycle: 2024, read: false, reason: 'store_timeout' },
+      { file: 'pas224.zip', cycle: 2024, read: true, reason: null },
+      { file: 'oth26.zip', cycle: 2026, read: true, reason: null },
+      { file: 'pas226.zip', cycle: 2026, read: true, reason: null },
+      { file: 'committee_summary_2026.csv', cycle: 2026, read: true, reason: null },
+    ]);
+    expect(selftest?.committees[0]).toMatchObject({
+      committee_id: 'C00797670',
+      cycle: 2024,
+      list_source: 'bulk_partial_and_rss',
+    });
   });
 });

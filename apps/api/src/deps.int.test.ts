@@ -9,6 +9,8 @@ import { testApiEnv } from './testing/env.ts';
 
 // The committed legal documents, which the factory renders before it connects.
 const DOCUMENTS_DIR = fileURLToPath(new URL('../assets/documents/', import.meta.url));
+// The committed card fonts.
+const FONT_DIR = fileURLToPath(new URL('../../../packages/cards/assets/fonts/', import.meta.url));
 
 // Nothing listens on port 1, so every connection attempt is refused.
 const UNREACHABLE_DATABASE_URL = 'postgres://citizenrun:citizenrun@127.0.0.1:1/fixture';
@@ -41,7 +43,11 @@ describe('createDeps', () => {
     const env = testApiEnv({ DATABASE_URL: UNREACHABLE_DATABASE_URL });
     const startedAt = Date.now();
     await expect(
-      createDeps(env, logger, { documentsDir: DOCUMENTS_DIR, databaseWaitMs: 1500 }),
+      createDeps(env, logger, {
+        documentsDir: DOCUMENTS_DIR,
+        fontDir: FONT_DIR,
+        databaseWaitMs: 1500,
+      }),
     ).rejects.toThrow(DatabaseUnavailableError);
     expect(Date.now() - startedAt).toBeLessThan(5_000);
     expect(end).toHaveBeenCalledTimes(1);
@@ -53,7 +59,7 @@ describe('createDeps', () => {
     const rt = await createDeps(
       testApiEnv({ DATABASE_URL: getTestDatabaseUrl(), APP_SECRET: '0'.repeat(64) }),
       logger,
-      { documentsDir: DOCUMENTS_DIR },
+      { documentsDir: DOCUMENTS_DIR, fontDir: FONT_DIR },
     );
     try {
       // CTL-07's vector for the all-zero secret.
@@ -69,7 +75,7 @@ describe('createDeps', () => {
     const env = testApiEnv({ DATABASE_URL: getTestDatabaseUrl() });
     expect(env.RESEND_API_KEY).toBeNull();
     expect(env.captureMail).toBe(true);
-    const rt = await createDeps(env, logger, { documentsDir: DOCUMENTS_DIR });
+    const rt = await createDeps(env, logger, { documentsDir: DOCUMENTS_DIR, fontDir: FONT_DIR });
     try {
       expect(isCaptureMailer(rt.mailer)).toBe(true);
       expect(isCaptureMailer(rt.mailer) ? rt.mailer.captured() : null).toEqual([]);

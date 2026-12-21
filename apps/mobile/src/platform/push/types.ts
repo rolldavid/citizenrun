@@ -35,4 +35,8 @@ export interface Push {
   onOpen(listener: (data: PushData) => void): Unsubscribe;
   /** The tap that launched the app from a cold start, once; null afterwards and when none. */
   takeLaunchData(): Promise<PushData | null>;
+
+  // ---- PM-push-open-thread ----
+  /** The filter decides whether a notification that arrives while the app is in the foreground is shown. */
+  setForegroundFilter(filter: (data: Readonly<Record<string, unknown>>) => boolean): void;
 }

@@ -389,12 +389,12 @@ describe('Mississippi, the merged template', () => {
     // Statewide officers: 2027 and every fourth year (23-15-193(1)).
     const statewide = capture('statewide');
     expect(datesOf(statewide, STATE, 'Governor of Mississippi')).toEqual(STATE_2027);
-    // 23-15-299(1)(a): not before January 1, by February 1 (a Monday in 2027).
+    // The state calendar opens qualifying January 4. Section 23-15-299 sets the deadline.
     expect(tracksByElection(statewide, STATE, 'Governor of Mississippi')[1]).toEqual([
       '2027-08-03',
       'primary',
       'republican',
-      [['party_primary', '2027-01-01', '2027-02-01']],
+      [['party_primary', '2027-01-04', '2027-02-01']],
     ]);
     // County officers in 2027; the election commissioners of Districts Two and Four in 2027, One,
     // Three and Five in 2028 (23-15-213(2), (4)).
@@ -411,7 +411,7 @@ describe('Mississippi, the merged template', () => {
       '2027-11-02',
       'general',
       null,
-      [['independent', '2027-01-01', '2027-02-01']],
+      [['independent', '2027-01-04', '2027-02-01']],
     ]);
     expect(
       tracksByElection(counties, HINDS_COUNTY, 'Hinds County Election Commissioner, District 4')[0],

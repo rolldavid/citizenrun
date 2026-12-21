@@ -1,8 +1,17 @@
 import { View } from 'react-native';
 
+import { FIXTURE_CHROME_STRINGS } from '@/ui/components/__fixtures__/feed-chrome';
 import { ActionRow } from '@/ui/components/action-row';
+import { DeadlineLedger } from '@/ui/components/deadline-ledger';
+import { STATES as LEDGER_STATES } from '@/ui/components/deadline-ledger.fixtures';
+import { GetAppCard } from '@/ui/components/get-app-card';
+import { STATES as GET_APP_STATES } from '@/ui/components/get-app-card.fixtures';
 import { Meter } from '@/ui/components/meter';
 import type { InteractionPreviewState } from '@/ui/components/pressable';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Skeleton } from '@/ui/components/skeleton';
+import { SuggestedFollows } from '@/ui/components/suggested-follows';
+import { STATES as SUGGESTED_STATES } from '@/ui/components/suggested-follows.fixtures';
 import { Text } from '@/ui/components/text';
 import { size, space } from '@/ui/tokens';
 import type { ColorToken } from '@/ui/tokens';
@@ -67,6 +76,59 @@ export const STATES = {
           />
         </View>
       </View>
+    ),
+  },
+  // Home's three modules: the deadlines, the people and, last, the get-the-app card with no head.
+  homeModules: {
+    children: (
+      <>
+        <DeadlineLedger
+          {...LEDGER_STATES.threeRows}
+          testID="gallery.right-column-home-modules-ledger"
+        />
+        <SuggestedFollows
+          {...SUGGESTED_STATES.asideThree}
+          testID="gallery.right-column-home-modules-people"
+        />
+        <GetAppCard {...GET_APP_STATES.card} testID="gallery.right-column-home-modules-get-app" />
+      </>
+    ),
+  },
+  // While a module's data loads: its head, then the skeletons of 2 rows. No get-the-app card.
+  homeModulesLoading: {
+    children: (
+      <>
+        <View>
+          <SectionHeader label={FIXTURE_CHROME_STRINGS.deadlines} />
+          <Skeleton shape="row" />
+          <Skeleton shape="row" />
+        </View>
+        <View>
+          <SectionHeader label={FIXTURE_CHROME_STRINGS.people} />
+          <Skeleton shape="row" />
+          <Skeleton shape="row" />
+        </View>
+      </>
+    ),
+  },
+  // The deadlines failed or there are none: the module draws nothing and leaves no gap.
+  homeModulesNoLedger: {
+    children: (
+      <>
+        <DeadlineLedger
+          {...LEDGER_STATES.threeRows}
+          items={[]}
+          testID="gallery.right-column-home-modules-no-ledger-ledger"
+        />
+        <SuggestedFollows
+          {...SUGGESTED_STATES.asideThree}
+          testID="gallery.right-column-home-modules-no-ledger-people"
+        />
+        <GetAppCard
+          {...GET_APP_STATES.card}
+          testID="gallery.right-column-home-modules-no-ledger-get-app"
+        />
+      </>
     ),
   },
 } as const satisfies Readonly<Record<string, RightColumnProps>>;

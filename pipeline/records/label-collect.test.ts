@@ -239,6 +239,19 @@ describe('label collect', () => {
     expect(settles.every((e) => e.line === 'labels')).toBe(true);
   });
 
+  it('distinguishes a vocabulary rejection from an answer with no labels', async () => {
+    const { bucket, labels, sha, ai } = await setup();
+    await run(bucket, labels, ai, [
+      [labelEntry('label_a', sha), passA([['climate', AID[1], null, 'unclear', QUOTE_DIRECTION]])],
+    ]);
+    expect(await findings(bucket, sha, 'LA')).toMatchObject({
+      status: 'ok',
+      labels: [],
+      dropped: { outside_vocabulary: 1 },
+    });
+    expect(await readLabelQueue(bucket)).toEqual([]);
+  });
+
   it('a quote found only in the title is dropped', async () => {
     const { bucket, labels, sha, ai } = await setup();
     await run(bucket, labels, ai, [

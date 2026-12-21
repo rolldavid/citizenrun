@@ -17,7 +17,11 @@ import {
   insertElection,
   insertFilingTrack,
   insertJurisdiction,
+  insertMemberVote,
+  insertMoneyScope,
+  insertMoneyWinBenchmark,
   insertOffice,
+  insertOfficePower,
   insertOfficeholder,
   insertResult,
   loadFixture,
@@ -28,11 +32,14 @@ import {
 import { runPlanTemplate } from '@citizenrun/rules';
 import type * as Rules from '@citizenrun/rules';
 import {
+  CONFIDENCE_FACTOR,
+  EASE_INPUT_KEYS,
   EASE_WEIGHTS,
   EaseInputsSchema,
   effort,
   genericRunPlanTemplate,
   localDateTimeIn,
+  payFactor,
   scoreOffice,
 } from '@citizenrun/shared';
 import type { EaseInputRow, OfficeScores, TurnoutClass } from '@citizenrun/shared';
@@ -259,6 +266,15 @@ type StoredScores = {
   rank_base: number | null;
   next_election_id: string | null;
   next_filing_deadline: string | null;
+  pay_sort_cents: number | null;
+  pay_sort_basis: string | null;
+  term_pay_cents: number | null;
+  effective_hourly_cents: number | null;
+  pay_factor: number | null;
+  relevance_basis: string | null;
+  confidence_factor: number | null;
+  overall_base: number | null;
+  retention_only: boolean | null;
   updated_at: string;
 };
 
@@ -269,6 +285,12 @@ async function storedScores(officeId: string): Promise<StoredScores> {
                votes_to_win, votes_low, votes_high, votes_estimated, effort,
                rank_base::float8 as rank_base, next_election_id,
                to_char(next_filing_deadline, 'YYYY-MM-DD') as next_filing_deadline,
+               pay_sort_cents::float8 as pay_sort_cents, pay_sort_basis,
+               term_pay_cents::float8 as term_pay_cents,
+               effective_hourly_cents::float8 as effective_hourly_cents,
+               pay_factor::float8 as pay_factor, relevance_basis,
+               confidence_factor::float8 as confidence_factor,
+               overall_base::float8 as overall_base, retention_only,
                to_char(updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as updated_at
         from offices where id = ${officeId}::uuid`,
     'objects',
@@ -298,6 +320,15 @@ function asStored(scores: OfficeScores): Omit<StoredScores, 'updated_at'> {
     rank_base: scores.rankBase,
     next_election_id: scores.nextElectionId,
     next_filing_deadline: scores.nextFilingDeadline,
+    pay_sort_cents: scores.paySortCents,
+    pay_sort_basis: scores.paySortBasis,
+    term_pay_cents: scores.termPayCents,
+    effective_hourly_cents: scores.effectiveHourlyCents,
+    pay_factor: scores.payFactor,
+    relevance_basis: scores.relevanceBasis,
+    confidence_factor: scores.confidenceFactor,
+    overall_base: scores.overallBase,
+    retention_only: scores.retentionOnly,
   };
 }
 
@@ -356,6 +387,15 @@ const SCORE_COLUMNS_NULL = {
   rank_base: null,
   next_election_id: null,
   next_filing_deadline: null,
+  pay_sort_cents: null,
+  pay_sort_basis: null,
+  term_pay_cents: null,
+  effective_hourly_cents: null,
+  pay_factor: null,
+  relevance_basis: null,
+  confidence_factor: null,
+  overall_base: null,
+  retention_only: null,
 };
 
 describe('J-score.offices', () => {
@@ -650,11 +690,15 @@ describe('J-score.offices', () => {
       },
     });
     await runJob(scoreOffices, NIGHTLY, { clock });
-    expect(row(await storedScores(officeId), 'open_seat')).toMatchObject({
+    expect(row(await storedScores(officeId), 'open_seat')).toEqual({
+      key: 'open_seat',
       value: 1,
       known: true,
       source_url: 'https://example.test/fixture-candidate-list',
       checked_at: CHECKED_AT,
+      contribution: expect.any(Number),
+      // The fact was worked out from the candidate list, not stated (D-942 O-A).
+      note: 'open_seat_derived',
     });
   });
 
@@ -718,7 +762,7 @@ describe('J-score.offices', () => {
     });
   });
 
-  it('notes are only the six values', async () => {
+  it('notes are only the stored note values', async () => {
     const db = getTestDb();
     const clock = new FakeClock();
     const days = daysFrom(clock);
@@ -789,18 +833,31 @@ describe('J-score.offices', () => {
         }
       }
     }
-    const six = [
+    // The six of D-505 and those of D-943 and D-949 (L-ease-inputs).
+    const stored = [
       'lean_approximate',
       'signatures_unknown',
       'fee_unknown',
       'filing_closed',
       'votes_estimated',
       'primary_decides',
+      'turnout_registered',
+      'turnout_adults',
+      'turnout_table',
+      'open_seat_derived',
+      'retention_only',
+      'benchmark_national',
     ];
     for (const note of notes) {
-      expect(six).toContain(note);
+      expect(stored).toContain(note);
     }
-    for (const note of ['lean_approximate', 'fee_unknown', 'filing_closed', 'votes_estimated']) {
+    for (const note of [
+      'lean_approximate',
+      'fee_unknown',
+      'filing_closed',
+      'votes_estimated',
+      'turnout_table',
+    ]) {
       expect([...notes]).toContain(note);
     }
   });
@@ -980,6 +1037,535 @@ describe('J-score.offices', () => {
                   as x(id text, phrases text[], search text)) s
             where p.id = s.id`,
       );
+    }
+  });
+});
+
+// D-943 item 4 and D-949: the measured estimate, the retention rule, the turnout row, pay rank,
+// relevance confidence, the combined rank's office part and the cash_advantage input.
+
+const MILLION = 1_000_000;
+
+async function districtOf(officeId: string): Promise<string> {
+  const [found] = await getTestDb().execute<{ district_id: string }>(
+    sql`select district_id from offices where id = ${officeId}::uuid`,
+    'objects',
+  );
+  if (found === undefined) {
+    throw new Error('No office row.');
+  }
+  return found.district_id;
+}
+
+/** A district_registrations row of the office's district. */
+async function insertRegistration(
+  officeId: string,
+  row: { registered: number; asOf: string; basis?: 'state_statistics' | 'eavs' },
+): Promise<void> {
+  const districtId = await districtOf(officeId);
+  const basis = row.basis ?? 'state_statistics';
+  await getTestDb().execute(
+    sql`insert into district_registrations
+          (id, source_key, district_id, as_of, registered, basis, source_url, checked_at)
+        values (gen_random_uuid(), ${`fixture-${districtId}|${row.asOf}|${basis}`},
+                ${districtId}::uuid, ${row.asOf}::date, ${row.registered}, ${basis},
+                'https://example.test/fixture-registration', ${CHECKED_AT}::timestamptz)`,
+  );
+}
+
+async function fundingOn(enabled: boolean): Promise<void> {
+  await getTestDb().execute(
+    sql`update app_flags set enabled = ${enabled} where key = 'funding_on'`,
+  );
+}
+
+/** The fixture state's money scope, loaded. */
+async function insertStateMoneyScope(): Promise<void> {
+  await insertMoneyScope(getTestDb(), {
+    scope: 'ZZ',
+    windowRule: 'latest_campaign',
+    ruleM: null,
+    cycles: [2026],
+    currentCycle: 2026,
+    officialHosts: ['www.example.test'],
+    stateSiteUrl: 'https://www.example.test/finance',
+  });
+}
+
+/** A city council win benchmark of the fixture state. */
+async function insertCouncilBenchmark(medianReceiptsCents: number | null): Promise<void> {
+  await insertMoneyWinBenchmark(getTestDb(), {
+    scope: 'ZZ',
+    officeTypeId: 'city-council',
+    level: 'local',
+    medianReceiptsCents,
+    sample: medianReceiptsCents === null ? 3 : 9,
+    checkedAt: new Date(CHECKED_AT),
+  });
+}
+
+/** E3's rows with the holder's cash on hand replaced; null leaves it not known. */
+function e3WithCash(
+  days: Days,
+  cashCents: number | null,
+  officeTypeId = 'city-council',
+): OfficeSpec {
+  const spec = e3Spec(days);
+  const holder: HolderSpec = { ...spec.holders?.[0] };
+  delete holder.cashOnHandCents;
+  return {
+    ...spec,
+    office: { ...spec.office, officeTypeId },
+    holders: [cashCents === null ? holder : { ...holder, cashOnHandCents: cashCents }],
+  };
+}
+
+/** The older of a cash date at midnight UTC and the benchmark's check: the cash_advantage proof's date. */
+function olderOf(cashAsOf: string, checkedAt: string): string {
+  const cash = `${cashAsOf}T00:00:00.000Z`;
+  return Date.parse(cash) <= Date.parse(checkedAt) ? cash : checkedAt;
+}
+
+/** The scores scoreOffice gives for the office's batch input now. */
+async function expectedScores(officeId: string, clock: FakeClock): Promise<OfficeScores> {
+  const batch = await getTestDb().transaction((tx) =>
+    loadScoringBatch(tx, { afterId: null, limit: 100, now: clock.now() }),
+  );
+  const entry = batch.inputs.get(officeId);
+  if (entry === undefined) {
+    throw new Error('The batch holds no input for the office.');
+  }
+  return scoreOffice(entry.input, EASE_WEIGHTS, clock.now());
+}
+
+describe('J-score.offices on every field', () => {
+  it("a district with registered voters and a measured rate gets V16's votes", async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const resultDate = days.daysAgo(587);
+    // No winner count, so the result is not rule 4's; its turnout is measured (rule 6a).
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      district: { population18: 40_000 },
+      elections: [{ date: days.daysAhead(141), turnoutClass: 'standalone_local' }],
+      results: [
+        { date: resultDate, turnoutClass: 'standalone_local', contested: true, totalVotes: 5_520 },
+      ],
+    });
+    await insertRegistration(officeId, { registered: 31_000, asOf: days.daysAgo(900) });
+    await insertRegistration(officeId, { registered: 30_000, asOf: days.daysAgo(30) });
+    // On the same date, the state's count comes before the EAVS count.
+    await insertRegistration(officeId, {
+      registered: 29_000,
+      asOf: days.daysAgo(30),
+      basis: 'eavs',
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    // 5,520 of 30,000 is 1,840 bp; 30000 × 1840 × 5500 / 10^8 = 3036.
+    expect(stored).toMatchObject({
+      votes_to_win: 3_036,
+      votes_low: 1_518,
+      votes_high: 4_554,
+      votes_estimated: true,
+    });
+    expect(row(stored, 'turnout')).toEqual({
+      key: 'turnout',
+      value: 1_840,
+      known: true,
+      source_url: `https://example.test/fixture-result-${resultDate}`,
+      checked_at: CHECKED_AT,
+      contribution: 0,
+      note: 'turnout_registered',
+    });
+    expect(stored.ease_inputs?.map((input) => input.key)).toEqual([...EASE_INPUT_KEYS]);
+    expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
+  });
+
+  it('with no measured rate the estimate keeps the table share', async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      district: { population18: 40_000 },
+      elections: [{ date: days.daysAhead(141), turnoutClass: 'standalone_local' }],
+    });
+    await insertRegistration(officeId, { registered: 30_000, asOf: days.daysAgo(30) });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    // V17: rule 6 on the adults, 40000 × 10 × 5500 / 10^6.
+    expect(stored).toMatchObject({ votes_to_win: 2_200, votes_low: 1_100, votes_high: 3_300 });
+    expect(row(stored, 'turnout')).toMatchObject({
+      value: 1_000,
+      known: true,
+      source_url: null,
+      contribution: 0,
+      note: 'turnout_table',
+    });
+  });
+
+  it('a retention-only judge has no target and retention_only', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const { officeId } = await insertScoredOffice(db, {
+      office: { officeTypeId: 'trial-judge', partisan: false },
+      district: { population18: 400_000 },
+    });
+    await insertElection(db, {
+      officeId,
+      electionDate: days.daysAhead(200),
+      kind: 'retention',
+      turnoutClass: 'midterm_general',
+    });
+    await insertOfficeholder(db, { officeId, cashOnHandCents: 5 * MILLION });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored).toMatchObject({
+      retention_only: true,
+      ease: null,
+      ease_confidence: null,
+      votes_to_win: null,
+      rank_base: null,
+      overall_base: null,
+      next_election_id: null,
+    });
+    expect(stored.ease_inputs).toHaveLength(EASE_INPUT_KEYS.length);
+    for (const input of stored.ease_inputs ?? []) {
+      expect(input, input.key).toMatchObject({ value: null, known: false, contribution: 0 });
+      expect(input.note, input.key).toBe(
+        input.key === 'votes_to_win' ? 'retention_only' : undefined,
+      );
+    }
+    // An office with a fileable election is never retention-only.
+    const e3 = await scoredE3();
+    await runJob(scoreOffices, NIGHTLY, { clock: e3.clock });
+    expect((await storedScores(e3.officeId)).retention_only).toBe(false);
+  });
+
+  it('pay_sort_cents takes the up-to maximum when pay is not known', async () => {
+    const clock = new FakeClock();
+    const spec = e3Spec(daysFrom(clock));
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      ...spec,
+      office: {
+        ...spec.office,
+        payMaxCents: 180_000,
+        payMaxPeriod: 'year',
+        payMaxAnnualCents: 180_000,
+      },
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored).toMatchObject({
+      pay_sort_cents: 180_000,
+      pay_sort_basis: 'up_to',
+      // L-pay-derived reads pay, never an "up to" figure.
+      term_pay_cents: null,
+      effective_hourly_cents: null,
+    });
+    // The pay table's row: up to $1,800 a year.
+    expect(stored.pay_factor).toBeCloseTo(0.8070641348872903, 12);
+  });
+
+  it('annual pay is sorted on and gives term and hourly pay', async () => {
+    const clock = new FakeClock();
+    const spec = e3Spec(daysFrom(clock));
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      ...spec,
+      office: {
+        ...spec.office,
+        payKind: 'salary',
+        payAmountCents: 5_294_100,
+        payPeriod: 'year',
+        payAnnualCents: 5_294_100,
+        payMaxCents: 9_000_000,
+        payMaxPeriod: 'year',
+        payMaxAnnualCents: 9_000_000,
+        hoursPerWeek: '20',
+      },
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored).toMatchObject({
+      pay_sort_cents: 5_294_100,
+      pay_sort_basis: 'annual',
+      // 4 years of $52,941; $52,941 over 20 hours a week for 52 weeks.
+      term_pay_cents: 21_176_400,
+      effective_hourly_cents: 5_090,
+    });
+    expect(stored.pay_factor).toBeCloseTo(0.9455547707284595, 12);
+  });
+
+  it('a pay whose sources disagree is not ranked on', async () => {
+    const clock = new FakeClock();
+    const spec = e3Spec(daysFrom(clock));
+    const proof = {
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: 'Fixture quote.',
+      confidence: 'medium',
+      checked_at: CHECKED_AT,
+      conflict: [
+        {
+          value: 'salary 6000000 a year',
+          source_url: 'https://example.test/fixture-pay-statute',
+          quote: null,
+          checked_at: CHECKED_AT,
+        },
+      ],
+    };
+    const { officeId } = await insertScoredOffice(getTestDb(), {
+      ...spec,
+      office: {
+        ...spec.office,
+        payKind: 'salary',
+        payAmountCents: 5_294_100,
+        payPeriod: 'year',
+        payAnnualCents: 5_294_100,
+        hoursPerWeek: '20',
+        fieldMeta: { ...spec.office?.fieldMeta, pay_amount_cents: proof, pay_annual_cents: proof },
+      },
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await storedScores(officeId)).toMatchObject({
+      pay_sort_cents: null,
+      pay_sort_basis: null,
+      term_pay_cents: null,
+      effective_hourly_cents: null,
+      pay_factor: 0.6,
+    });
+  });
+
+  it('a quoted power makes relevance_basis quoted', async () => {
+    const db = getTestDb();
+    const { clock, officeId } = await scoredE3();
+    const [power] = await db.execute<{ power_id: string }>(
+      sql`select power_id from issue_powers order by power_id limit 1`,
+      'objects',
+    );
+    if (power === undefined) {
+      throw new Error('No issue_powers row.');
+    }
+    // A power with no quote leaves the default map.
+    await insertOfficePower(db, { officeId, powerId: power.power_id, relevance: 3 });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await storedScores(officeId)).toMatchObject({
+      relevance_basis: 'default',
+      confidence_factor: CONFIDENCE_FACTOR.default,
+    });
+    await db.execute(
+      sql`update office_powers set quote = 'Fixture quote of the statute.', confidence = 'high',
+                 source_url = 'https://example.test/fixture-statute'
+          where office_id = ${officeId}::uuid`,
+    );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await storedScores(officeId)).toMatchObject({
+      relevance_basis: 'quoted',
+      confidence_factor: CONFIDENCE_FACTOR.quoted,
+    });
+  });
+
+  it('record_activity null never gives record_activity', async () => {
+    const db = getTestDb();
+    const { clock, officeId } = await scoredE3();
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).relevance_basis).toBe('default');
+    await db.execute(sql`update offices set record_activity = 5 where id = ${officeId}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(await storedScores(officeId)).toMatchObject({
+      relevance_basis: 'record_activity',
+      confidence_factor: CONFIDENCE_FACTOR.record_activity,
+    });
+    await db.execute(sql`update offices set record_activity = 4 where id = ${officeId}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).relevance_basis).toBe('default');
+    await db.execute(sql`update offices set record_activity = null where id = ${officeId}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect((await storedScores(officeId)).relevance_basis).toBe('default');
+  });
+
+  it('overall_base equals rank_base times both factors', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const spec = e3Spec(daysFrom(clock));
+    const { officeId } = await insertScoredOffice(db, {
+      ...spec,
+      office: {
+        ...spec.office,
+        payKind: 'salary',
+        payAmountCents: 17_400_000,
+        payPeriod: 'year',
+        payAnnualCents: 17_400_000,
+      },
+    });
+    await db.execute(sql`update offices set record_activity = 12 where id = ${officeId}::uuid`);
+    const unscored = await insertScoredOffice(db, {});
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(stored.rank_base).toBeCloseTo(0.345, 12);
+    const factor = payFactor({ cents: 17_400_000, basis: 'annual' });
+    expect(stored.pay_factor).toBeCloseTo(factor, 12);
+    expect(stored.confidence_factor).toBe(CONFIDENCE_FACTOR.record_activity);
+    expect(stored.overall_base).toBeCloseTo(0.345 * factor * CONFIDENCE_FACTOR.record_activity, 12);
+    // With no rank_base there is no overall_base; pay and relevance are still stored.
+    expect(await storedScores(unscored.officeId)).toMatchObject({
+      rank_base: null,
+      overall_base: null,
+      pay_factor: 0.6,
+      relevance_basis: 'default',
+      confidence_factor: CONFIDENCE_FACTOR.default,
+      retention_only: false,
+    });
+  });
+
+  it("a member's vote changed in the records tables changes no score", async () => {
+    const db = getTestDb();
+    const { clock, officeId } = await scoredE3();
+    const [holder] = await db.execute<{ id: string; source_key: string }>(
+      sql`select p.id, p.source_key from officeholders h join people p on p.id = h.person_id
+          where h.office_id = ${officeId}::uuid`,
+      'objects',
+    );
+    if (holder === undefined) {
+      throw new Error('No holder.');
+    }
+    const vote = await insertMemberVote(db, {
+      person: { id: holder.id, sourceKey: holder.source_key },
+      option: 'yes',
+    });
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const before = withoutTime(await storedScores(officeId));
+    expect(before.ease).toBe(46);
+    await db.execute(
+      sql`update member_votes set option = 'no'
+          where roll_call_id = ${vote.rollCallId}::uuid and person_id = ${holder.id}::uuid`,
+    );
+    await db.execute(sql`update people set party = 'fixture_party' where id = ${holder.id}::uuid`);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(withoutTime(await storedScores(officeId))).toEqual(before);
+    expect(doneLines().at(-1)).toMatchObject({ offices: 1, updated: 0 });
+  });
+
+  it('cash_advantage from the state benchmark', async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    await fundingOn(true);
+    await insertStateMoneyScope();
+    await insertCouncilBenchmark(10 * MILLION);
+    // CA1: $50,000 against $100,000.
+    const { officeId } = await insertScoredOffice(getTestDb(), e3WithCash(days, 5 * MILLION));
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    const cash = row(stored, 'cash_advantage');
+    expect(cash).toMatchObject({
+      key: 'cash_advantage',
+      value: 5_000,
+      known: true,
+      source_url: 'https://example.test/fixture-cash',
+      checked_at: olderOf(days.daysAgo(46), CHECKED_AT),
+    });
+    expect(cash.note).toBeUndefined();
+    expect(cash.contribution).toBeCloseTo(-0.075, 12);
+    expect(withoutTime(stored)).toEqual(asStored(await expectedScores(officeId, clock)));
+  });
+
+  it('the national benchmark when the state row has no median', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    await fundingOn(true);
+    await insertMoneyScope(db);
+    // CA7: a us-house office whose state group has three winners, national $200,000.
+    await insertMoneyWinBenchmark(db, { medianReceiptsCents: null, sample: 3 });
+    await insertMoneyWinBenchmark(db, {
+      state: null,
+      medianReceiptsCents: 20 * MILLION,
+      sample: 60,
+      checkedAt: new Date(CHECKED_AT),
+    });
+    const { officeId } = await insertScoredOffice(db, e3WithCash(days, 5 * MILLION, 'us-house'));
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const cash = row(await storedScores(officeId), 'cash_advantage');
+    expect(cash).toMatchObject({ value: 2_500, known: true, note: 'benchmark_national' });
+    expect(cash.contribution).toBeCloseTo(-0.0375, 12);
+  });
+
+  it('funding_on off leaves cash_advantage unknown', async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    await insertStateMoneyScope();
+    await insertCouncilBenchmark(10 * MILLION);
+    const { officeId } = await insertScoredOffice(getTestDb(), e3WithCash(days, 5 * MILLION));
+    // CA5: the switch is off after a reset.
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const off = await storedScores(officeId);
+    expect(row(off, 'cash_advantage')).toEqual({
+      key: 'cash_advantage',
+      value: null,
+      known: false,
+      source_url: null,
+      checked_at: null,
+      contribution: 0,
+    });
+    await fundingOn(true);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(row(await storedScores(officeId), 'cash_advantage').known).toBe(true);
+    // Switching money off takes the term out of Ease at the next run (D-949).
+    await fundingOn(false);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const offAgain = withoutTime(await storedScores(officeId));
+    expect(offAgain).toEqual(withoutTime(off));
+  });
+
+  it('no holder cash leaves it unknown', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    await fundingOn(true);
+    await insertStateMoneyScope();
+    await insertCouncilBenchmark(10 * MILLION);
+    // CA8: no cash; then CA4: cash with a group under the sample floor.
+    const { officeId } = await insertScoredOffice(db, e3WithCash(days, null));
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(row(await storedScores(officeId), 'cash_advantage')).toMatchObject({
+      value: null,
+      known: false,
+      contribution: 0,
+    });
+    await db.execute(sql`update money_win_benchmarks set median_receipts_cents = null, sample = 3`);
+    await db.execute(
+      sql`update officeholders set cash_on_hand_cents = ${5 * MILLION}
+          where office_id = ${officeId}::uuid`,
+    );
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    expect(row(await storedScores(officeId), 'cash_advantage')).toMatchObject({
+      known: false,
+      contribution: 0,
+    });
+  });
+
+  it('the same rule for every office of a group', async () => {
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    await fundingOn(true);
+    await insertStateMoneyScope();
+    await insertCouncilBenchmark(9_800_000);
+    // CA6's figures, CA3's zero, and more than twice the benchmark (the cap).
+    const cases = [
+      { cash: 1_234_567, rBp: 1_260, contribution: -0.0189 },
+      { cash: 0, rBp: 0, contribution: 0 },
+      { cash: 30 * MILLION, rBp: 30_612, contribution: -0.3 },
+    ];
+    const ids: string[] = [];
+    for (const each of cases) {
+      ids.push((await insertScoredOffice(getTestDb(), e3WithCash(days, each.cash))).officeId);
+    }
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    for (const [index, each] of cases.entries()) {
+      const id = ids[index] ?? '';
+      const cash = row(await storedScores(id), 'cash_advantage');
+      expect(cash.value, id).toBe(each.rBp);
+      expect(cash.known, id).toBe(true);
+      expect(cash.contribution, id).toBeCloseTo(each.contribution, 12);
+      expect(Object.is(cash.contribution, -0), id).toBe(false);
     }
   });
 });

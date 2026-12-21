@@ -187,7 +187,10 @@ function charterOf(code: string): boolean | null {
  * The directory file's agencies by LEAID, after an exact check of the header. A data row whose
  * LEAID, FIPST or codes are not of their form throws NcesLayoutError with its line number.
  */
-export async function readCcdLeaDirectory(body: Readable): Promise<ReadonlyMap<string, CcdLea>> {
+export async function readCcdLeaDirectory(
+  body: Readable,
+  opts: { unique?: boolean } = {},
+): Promise<ReadonlyMap<string, CcdLea>> {
   const out = new Map<string, CcdLea>();
   const at = (name: (typeof CCD_LEA_HEADER)[number]): number => CCD_LEA_HEADER.indexOf(name);
   let headed = false;
@@ -218,6 +221,7 @@ export async function readCcdLeaDirectory(body: Readable): Promise<ReadonlyMap<s
     ) {
       throw new NcesLayoutError(`CCD LEA directory line ${String(line)} is not of the layout`);
     }
+    if (opts.unique && out.has(leaid)) throw new NcesLayoutError('duplicate CCD LEAID');
     const website = (record[at('WEBSITE')] ?? '').trim();
     out.set(leaid, {
       leaid,

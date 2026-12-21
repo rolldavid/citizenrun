@@ -112,6 +112,9 @@ export const SettableNotificationTypeSchema = z
     'new_filing',
     'public_declaration',
     'claim_prompt',
+    'new_registration',
+    'new_vote',
+    'new_money',
     'deadline_reminder',
     'deadline_changed',
     'claim_decision',
@@ -122,6 +125,8 @@ export const SettableNotificationTypeSchema = z
   .meta({ id: 'SettableNotificationType' });
 
 export type SettableNotificationType = z.infer<typeof SettableNotificationTypeSchema>;
+
+const SETTABLE_TYPE_COUNT = SettableNotificationTypeSchema.options.length;
 
 /** The three types with an email channel; every other type has push only. */
 export const EMAIL_CHANNEL_TYPES = [
@@ -144,7 +149,7 @@ export type NotificationChannelSetting = z.infer<typeof NotificationChannelSetti
 /** Every switchable type once, in the settings order, and whether pushes show message text. */
 export const NotificationSettingsSchema = z
   .object({
-    items: z.array(NotificationChannelSettingSchema).length(16),
+    items: z.array(NotificationChannelSettingSchema).length(SETTABLE_TYPE_COUNT),
     messagePreviews: z.boolean(),
   })
   .meta({ id: 'NotificationSettings' });
@@ -655,7 +660,7 @@ export const UpdateNotificationSettingsBodySchema = z
           email: z.boolean().optional(),
         }),
       )
-      .max(16)
+      .max(SETTABLE_TYPE_COUNT)
       .optional(),
     messagePreviews: z.boolean().optional(),
   })

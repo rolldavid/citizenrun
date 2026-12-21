@@ -43,6 +43,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { writeInPlan } from './write-in-plan.ts';
 
 const STATE = 'MI';
 
@@ -615,6 +616,9 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (!(MI_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < RULES_FROM) {
     return null;
+  }
+  if (kind === 'write_in') {
+    return writeInPlan(WRITE_IN);
   }
   if (TOWNSHIP_TYPES.has(officeTypeId)) {
     if (kind === 'party_primary') {

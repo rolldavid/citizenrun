@@ -680,54 +680,61 @@ describe('the record wording (TEST-record-wording)', () => {
     }
   });
 
-  it('no later key exists', { timeout: 30_000 }, async () => {
-    const catalogs = await realCatalogs();
-    const later = [
-      'money.bundled',
-      'money.bundled_people',
-      'money.bundled_people_small',
-      'money.state_summary',
-      'money.state_row',
-      'money.state_ie_support',
-      'money.state_ie_oppose',
-      'money.link_form3l',
-      'money.link_state_report',
-      'money.platform_total',
-    ];
-    const funding = [...(catalogs.get('funding')?.keys() ?? [])];
-    for (const id of later) {
-      expect(
-        funding.filter((key) => key === id || key === `${id}_one` || key === `${id}_other`),
-        id,
-      ).toEqual([]);
-    }
-    expect(funding).toContain('ui.topicRows');
-    expect(funding).toContain('ui.topicLine.unchecked');
-    expect(funding).toContain('ui.basis.reviewed');
-    expect(
-      funding.filter(
-        (key) =>
-          key.startsWith('ui.scope.') ||
-          key.startsWith('ui.state.') ||
-          (key.startsWith('ui.basis.') && key !== 'ui.basis.reviewed'),
-      ),
-    ).toEqual([]);
-    const record = [...(catalogs.get('record')?.keys() ?? [])];
-    for (const id of [
-      'record.prior_office',
-      'record.documents_only',
-      'record.no_recorded_votes',
-      'record.approved_unanimous',
-    ]) {
-      expect(
-        record.filter((key) => key === id || key === `${id}_one` || key === `${id}_other`),
-        id,
-      ).toEqual([]);
-    }
-    expect(
-      record.filter((key) => key.startsWith('ui.scope.') || key.startsWith('ui.state.')),
-    ).toEqual([]);
-  });
+  it(
+    'the earlier office, local, Form 3L, state and platform ids and channel keys are present',
+    { timeout: 30_000 },
+    async () => {
+      const catalogs = await realCatalogs();
+      const added: [string, readonly string[]][] = [
+        [
+          'funding',
+          [
+            'money.bundled',
+            'money.bundled_people',
+            'money.bundled_people_small',
+            'money.state_summary',
+            'money.state_row',
+            'money.state_ie_support',
+            'money.state_ie_oppose',
+            'money.link_form3l',
+            'money.link_state_report',
+            'money.platform_total',
+          ],
+        ],
+        [
+          'record',
+          [
+            'record.documents_only',
+            'record.no_recorded_votes',
+            'record.approved_unanimous',
+            'record.prior_office',
+          ],
+        ],
+      ];
+      for (const [namespace, ids] of added) {
+        const catalog = catalogs.get(namespace);
+        const listed: readonly string[] =
+          namespace === 'funding' ? FUNDING_TEMPLATE_IDS : RECORD_TEMPLATE_IDS;
+        for (const id of ids) {
+          expect(listed, id).toContain(id);
+          const bare = catalog?.has(id) === true;
+          const one = catalog?.has(`${id}_one`) === true;
+          const other = catalog?.has(`${id}_other`) === true;
+          // A bare key or an _one/_other pair, never both.
+          expect(bare ? !one && !other : one && other, `${namespace}:${id}`).toBe(true);
+        }
+      }
+      const funding = catalogs.get('funding');
+      for (const channel of ['bundled_3l', 'state_direct', 'state_ie']) {
+        expect(funding?.has(`ui.channel.${channel}`), channel).toBe(true);
+        expect(catalogs.get('method')?.has(`channel.${channel}`), channel).toBe(true);
+        expect(catalogs.get('method')?.has(`channelSource.${channel}`), channel).toBe(true);
+      }
+      expect(funding?.has('ui.topicRows')).toBe(true);
+      expect(funding?.has('ui.topicLine.unchecked')).toBe(true);
+      expect(funding?.has('ui.basis.reviewed')).toBe(true);
+    },
+  );
 });
 
 describe('check:i18n over the repository', () => {

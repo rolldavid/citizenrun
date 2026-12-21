@@ -471,9 +471,28 @@ function certificationDate(contest: ContestRef, holidays: StateHolidays): Comput
 }
 
 // County officers' salaries (11-419, from January 1, 2025) and the clerk's (12-281, from January
-// 1, 2023), by the population line of 500,000 persons. "Population" is the most recent decennial
-// census (1-215); the office's population is the Census listing's, so a county whose listing and
-// decennial counts may fall on different sides of the line gets no amount (D-317).
+// 1, 2023), by the population line of 500,000 persons. A.R.S. § 1-215(31) uses the most recent
+// decennial census. A later listing crosses the line for Pinal County (513,862 vs 425,264).
+// https://www.azleg.gov/ars/1/00215.htm
+// Census Bureau Product Updates, p. 4, "2020 Census Data for Arizona Counties", 2020 column.
+// https://oeo.az.gov/sites/default/files/data/sdc/10132021-census-bureau-product-updates.pdf#page=4
+const COUNTY_CENSUS_2020: ReadonlyMap<string, number> = new Map([
+  ['04001', 66_021], // Apache
+  ['04003', 125_447], // Cochise
+  ['04005', 145_101], // Coconino
+  ['04007', 53_272], // Gila
+  ['04009', 38_533], // Graham
+  ['04011', 9_563], // Greenlee
+  ['04012', 16_557], // La Paz
+  ['04013', 4_420_568], // Maricopa
+  ['04015', 213_267], // Mohave
+  ['04017', 106_717], // Navajo
+  ['04019', 1_043_433], // Pima
+  ['04021', 425_264], // Pinal
+  ['04023', 47_669], // Santa Cruz
+  ['04025', 236_209], // Yavapai
+  ['04027', 203_881], // Yuma
+]);
 const LARGE_COUNTY = 500_000;
 const SALARY_FROM: IsoDate = '2025-01-01';
 const CLERK_SALARY_FROM: IsoDate = '2023-01-01';
@@ -516,13 +535,6 @@ const SALARIES: Readonly<Record<Officer, { readonly large: number; readonly smal
   treasurer: { large: 96_600, small: 83_800 },
 };
 
-/**
- * Counties whose Census listing population and most recent decennial count may lie on different
- * sides of the 500,000 line: Pinal County's listing gives 513,862 persons and its decennial count
- * was not read (D-317).
- */
-const CLASS_NOT_READ: ReadonlySet<string> = new Set(['04021']);
-
 function officerOf(office: OfficeRef): Officer | 'clerk' | null {
   switch (office.officeTypeId) {
     case 'county-commission':
@@ -536,7 +548,7 @@ function officerOf(office: OfficeRef): Officer | 'clerk' | null {
     case 'county-treasurer':
       return 'treasurer';
     case 'school-superintendent':
-      return 'superintendent';
+      return office.templateKey === 'county-school-superintendent' ? 'superintendent' : null;
     case 'county-row-other':
       return office.templateKey === 'county-recorder'
         ? 'recorder'
@@ -554,13 +566,19 @@ function countyPay(office: OfficeRef, year: number): CountyPayOut {
   const officer = officerOf(office);
   if (
     officer === null ||
-    office.population === null ||
+    office.state !== STATE ||
+    office.jurisdictionKind !== 'county' ||
     office.countyGeoid === null ||
-    CLASS_NOT_READ.has(office.countyGeoid)
+    !Number.isInteger(year) ||
+    year >= 2030
   ) {
     return null;
   }
-  const large = office.population >= LARGE_COUNTY;
+  const population = COUNTY_CENSUS_2020.get(office.countyGeoid);
+  if (population === undefined) {
+    return null;
+  }
+  const large = population >= LARGE_COUNTY;
   if (officer === 'clerk') {
     if (year < Number(CLERK_SALARY_FROM.slice(0, 4))) {
       return null;

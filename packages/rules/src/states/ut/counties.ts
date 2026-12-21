@@ -30,6 +30,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withUtahFilingOfficer } from './filing-officer.ts';
 import { cycleOf, inCycle } from '../../cycles.ts';
 
 export const UT_COUNTY_PARTISAN = 'ut_county_partisan';
@@ -714,7 +715,8 @@ export const utCountiesPart: StateRulesPart = {
   trackSets: [UT_COUNTY_PARTISAN],
   runPlanOfficeTypes: UT_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
-  filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
+  filingTracks: ({ office, contest }, holidays) =>
+    withUtahFilingOfficer(office, filingTracks(office, contest, holidays)),
   certificationDate: ({ contest }, holidays) => certificationDate(contest, holidays),
   runPlan,
 };

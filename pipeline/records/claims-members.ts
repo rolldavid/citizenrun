@@ -170,14 +170,37 @@ export function buildBodyMembersCounted(i: MembersInput): BodyMembersResult {
   return { members, counts: { prior_office_current: priorOfficeCurrent } };
 }
 
-/** PC12B-34: more than half of the body's current members complete (all members when none is current). */
-export function completeShare(members: readonly MemberRow[]): {
+/** Latest in-window floor roll with member-level source data, even if no votes were linked. */
+export function latestMemberRoll(
+  rolls: readonly { kind: string; vote_date: string; tally_only: boolean }[],
+  asOf: string,
+): string | null {
+  let latest: string | null = null;
+  for (const row of rolls) {
+    if (row.kind === 'committee' || row.tally_only || row.vote_date > asOf) continue;
+    if (latest === null || row.vote_date > latest) latest = row.vote_date;
+  }
+  return latest;
+}
+
+/**
+ * PC12B-34. Include current people independently known to have served during a member-level
+ * floor vote. An unlinked person can only lower the share, never acquire a published record.
+ * Only when there is no current member do reviewed former members supply the denominator.
+ */
+export function completeShare(
+  members: readonly MemberRow[],
+  serving: Iterable<string> = [],
+): {
   complete: number;
   of: number;
   moreThanHalf: boolean;
 } {
   const current = members.filter((member) => member.is_current);
-  const pool = current.length > 0 ? current : members;
+  const people = new Set(serving);
+  for (const member of current) people.add(member.person_key);
+  const pool = people.size > 0 ? current : members;
+  const of = people.size || members.length;
   const complete = pool.filter((member) => member.complete).length;
-  return { complete, of: pool.length, moreThanHalf: complete * 2 > pool.length };
+  return { complete, of, moreThanHalf: complete * 2 > of };
 }

@@ -1,0 +1,2042 @@
+[
+ {
+  "key": "census:101822",
+  "kind": "special_district",
+  "name": "Parsons Hill Tax Ditch D78",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101823",
+  "kind": "special_district",
+  "name": "Golden Tax Ditch D18",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101824",
+  "kind": "special_district",
+  "name": "Hughes Crossroads Tax Ditch D62",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101825",
+  "kind": "special_district",
+  "name": "Petersburg Tax Ditch D65",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101826",
+  "kind": "special_district",
+  "name": "Hickman Tax Ditch D42",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101827",
+  "kind": "special_district",
+  "name": "East Dover Hundred Tax Ditch D7",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101828",
+  "kind": "special_district",
+  "name": "Beachy Neidig Tax Ditch D23",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101829",
+  "kind": "special_district",
+  "name": "Hartly Tax Ditch D40",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101830",
+  "kind": "special_district",
+  "name": "Prospect Tax Ditch D25",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101831",
+  "kind": "special_district",
+  "name": "Wilmington Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101832",
+  "kind": "special_district",
+  "name": "Blackbird Landing Tax Ditch D017",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101833",
+  "kind": "special_district",
+  "name": "Guthrie Tax Ditch D006",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101834",
+  "kind": "special_district",
+  "name": "Pencader Tax Ditch D016",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101835",
+  "kind": "special_district",
+  "name": "Woods Road Tax Ditch D003",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101836",
+  "kind": "special_district",
+  "name": "Bridgeville Branch Tax Ditch D85",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101837",
+  "kind": "special_district",
+  "name": "Little Bay Tax Ditch D38",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101838",
+  "kind": "special_district",
+  "name": "Pocomoke Tax Ditch D166",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101839",
+  "kind": "special_district",
+  "name": "Cod Creek Tax Ditch D181",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101840",
+  "kind": "special_district",
+  "name": "Holly Branch Ditch 1 Tax Ditch D173",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101841",
+  "kind": "special_district",
+  "name": "Malahorn Tax Ditch D164",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101842",
+  "kind": "special_district",
+  "name": "Phillips Hill II Tax Ditch D176",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101843",
+  "kind": "special_district",
+  "name": "W and W Tax Ditch D182",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101844",
+  "kind": "special_district",
+  "name": "Double Fork Tax Ditch D145",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101845",
+  "kind": "special_district",
+  "name": "Gums Crossroad Tax Ditch D124",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101846",
+  "kind": "special_district",
+  "name": "Mifflin Tax Ditch D99",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101847",
+  "kind": "special_district",
+  "name": "St Georges Tax Ditch D149",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101848",
+  "kind": "special_district",
+  "name": "Tussocky Tax Ditch D161",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101849",
+  "kind": "special_district",
+  "name": "Racoon Tax Ditch D51",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101850",
+  "kind": "special_district",
+  "name": "Banks Tax Ditch D117",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101851",
+  "kind": "special_district",
+  "name": "Horse Pound Swamp Tax Ditch D134",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101852",
+  "kind": "special_district",
+  "name": "Elliott-horsey Tax Ditch D70",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101853",
+  "kind": "special_district",
+  "name": "Layton Vaughn Tax Ditch D87",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:101854",
+  "kind": "special_district",
+  "name": "Newton Tatman Tax Ditch D82",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124155",
+  "kind": "special_district",
+  "name": "Green Branch Tax Ditch D59",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124156",
+  "kind": "special_district",
+  "name": "Jordan Branch Tax Ditch D80",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124157",
+  "kind": "special_district",
+  "name": "South Mill Creek Tax Ditch D75",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124158",
+  "kind": "special_district",
+  "name": "Heron Drain Tax Ditch D68",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124159",
+  "kind": "special_district",
+  "name": "Ingram Tax Ditch D66",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124160",
+  "kind": "special_district",
+  "name": "Grambull Tax Ditch D58",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124162",
+  "kind": "special_district",
+  "name": "White Oak Tax Ditch D29",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124163",
+  "kind": "special_district",
+  "name": "Willow Grove Tax Ditch D73",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124164",
+  "kind": "special_district",
+  "name": "Saulsbury Tax Ditch D41",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124165",
+  "kind": "special_district",
+  "name": "Marydel Tax Ditch D46",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124166",
+  "kind": "special_district",
+  "name": "Moore Tax Ditch D51",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124167",
+  "kind": "special_district",
+  "name": "Ditch Road Tax Ditch D22",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124168",
+  "kind": "special_district",
+  "name": "Grey Tax Ditch D15",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124169",
+  "kind": "special_district",
+  "name": "Melton Tax Ditch D14",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124170",
+  "kind": "special_district",
+  "name": "Andrewsville Tax Ditch D35",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124171",
+  "kind": "special_district",
+  "name": "Brownsville Tax Ditch D27",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124172",
+  "kind": "special_district",
+  "name": "Tappahanna Tax Ditch D32",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124173",
+  "kind": "special_district",
+  "name": "Beaverdam Tax Ditch D8",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124174",
+  "kind": "special_district",
+  "name": "Alban Park IV Tax Ditch D023",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124175",
+  "kind": "special_district",
+  "name": "Sandom Branch Tax Ditch D022",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124176",
+  "kind": "special_district",
+  "name": "Brennan Berry Tax Ditch D010",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124177",
+  "kind": "special_district",
+  "name": "Dixon Tax Ditch D007",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124178",
+  "kind": "special_district",
+  "name": "Salem Village Tax Ditch D004",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124179",
+  "kind": "special_district",
+  "name": "Delaware River and Bay Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124180",
+  "kind": "special_district",
+  "name": "Agriculture Tax Ditch D111",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124181",
+  "kind": "special_district",
+  "name": "Dukes Jobs Tax Ditch D73",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124182",
+  "kind": "special_district",
+  "name": "Meadow Branch Tax Ditch",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124183",
+  "kind": "special_district",
+  "name": "Phillips Tax Ditch D102",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124184",
+  "kind": "special_district",
+  "name": "Thompson Branch Tax Ditch D81",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124185",
+  "kind": "special_district",
+  "name": "Lewes Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124186",
+  "kind": "special_district",
+  "name": "Frankford Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124187",
+  "kind": "special_district",
+  "name": "Millsboro Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124188",
+  "kind": "special_district",
+  "name": "Cowhouse Hill Savannah Tax Ditch D171",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124189",
+  "kind": "special_district",
+  "name": "Henry C Johnson Tax Ditch D163",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124190",
+  "kind": "special_district",
+  "name": "Herring Run Tax Ditch D83",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124191",
+  "kind": "special_district",
+  "name": "L and T Tax Ditch D183",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124192",
+  "kind": "special_district",
+  "name": "North Prong Tax Ditch D170",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124193",
+  "kind": "special_district",
+  "name": "Oak Grove Tax Ditch D168",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124194",
+  "kind": "special_district",
+  "name": "Rossakatum Tax Ditch D180",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124195",
+  "kind": "special_district",
+  "name": "Swan Creek Tax Ditch D165",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124196",
+  "kind": "special_district",
+  "name": "Brasures Branch Tax Ditch D36",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124197",
+  "kind": "special_district",
+  "name": "Deep Hole Tax Ditch D41",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124198",
+  "kind": "special_district",
+  "name": "Houston Thoroughgood Tax Ditch D147",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124199",
+  "kind": "special_district",
+  "name": "Jones Mill Branch Tax Ditch D136",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124200",
+  "kind": "special_district",
+  "name": "Mount Zion Tax Ditch D152",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124201",
+  "kind": "special_district",
+  "name": "School House Tax Ditch D139",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124202",
+  "kind": "special_district",
+  "name": "Tull Branch Tax Ditch D142",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124203",
+  "kind": "special_district",
+  "name": "Green Branch Tax Ditch D52",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124204",
+  "kind": "special_district",
+  "name": "Robbins Tax Ditch D114",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124205",
+  "kind": "special_district",
+  "name": "Puncheon Tax Ditch D118",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124206",
+  "kind": "special_district",
+  "name": "Horse Pound Tax Ditch D133",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124207",
+  "kind": "special_district",
+  "name": "Bucks Branch Tax Ditch D86",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124208",
+  "kind": "special_district",
+  "name": "Eli Walls Tax Ditch D66",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124209",
+  "kind": "special_district",
+  "name": "James Branch Tax Ditch D107",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124210",
+  "kind": "special_district",
+  "name": "Nanticoke River Tax Ditch D54",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124211",
+  "kind": "special_district",
+  "name": "Redden Tax Ditch D105",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:124212",
+  "kind": "special_district",
+  "name": "Ward Condrey Tax Ditch D108",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137723",
+  "kind": "special_district",
+  "name": "Whitemarsh Tax Ditch D6",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137724",
+  "kind": "special_district",
+  "name": "Corbit-calloway Memorial Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137725",
+  "kind": "special_district",
+  "name": "New Castle Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137726",
+  "kind": "special_district",
+  "name": "New Discovery East Tax Ditch D018",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137728",
+  "kind": "special_district",
+  "name": "Georgetown Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137731",
+  "kind": "special_district",
+  "name": "Mccrays Tax Ditch D160",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:137733",
+  "kind": "special_district",
+  "name": "Deep Creek Tax Ditch D79",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144297",
+  "kind": "special_district",
+  "name": "Cat Tail Branch Tax Ditch D53",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144298",
+  "kind": "special_district",
+  "name": "South Herring Branch Tax Ditch D3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144299",
+  "kind": "special_district",
+  "name": "Jordan Prong A Tax Ditch D77",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144300",
+  "kind": "special_district",
+  "name": "Lords Corner Tax Ditch D74",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144301",
+  "kind": "special_district",
+  "name": "Tidbury Tax Ditch D79",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144302",
+  "kind": "special_district",
+  "name": "Wild Cat Tax Ditch D76",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144303",
+  "kind": "special_district",
+  "name": "Quarter Branch Tax Ditch D39",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144305",
+  "kind": "special_district",
+  "name": "Gravelly Run Tax Ditch D64",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144306",
+  "kind": "special_district",
+  "name": "Marshyhope Tribs Tax Ditch D63",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144307",
+  "kind": "special_district",
+  "name": "Sangston Shields Tax Ditch D56",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144308",
+  "kind": "special_district",
+  "name": "Seven Hickories Tax Ditch D67",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144309",
+  "kind": "special_district",
+  "name": "Skeeter Marsh I Tax Ditch D69",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144310",
+  "kind": "special_district",
+  "name": "Skeeter Marsh III Tax Ditch D71",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144311",
+  "kind": "special_district",
+  "name": "Skeeter Marsh IV Tax Ditch D72",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144314",
+  "kind": "special_district",
+  "name": "Yarema Tax Ditch D48",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144315",
+  "kind": "special_district",
+  "name": "Goose Pond Tax Ditch D52",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144316",
+  "kind": "special_district",
+  "name": "Marvels Crossroads Tax Ditch D54",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144317",
+  "kind": "special_district",
+  "name": "Meredith Tax Ditch D50",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144318",
+  "kind": "special_district",
+  "name": "Dover Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144319",
+  "kind": "special_district",
+  "name": "Black Arm Tax Ditch D24",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144320",
+  "kind": "special_district",
+  "name": "Crout Tax Ditch D16",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144321",
+  "kind": "special_district",
+  "name": "Fewkes Tax Ditch D20",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144322",
+  "kind": "special_district",
+  "name": "Ford Tax Ditch D19",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144323",
+  "kind": "special_district",
+  "name": "Hazlettville Tax Ditch D21",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144324",
+  "kind": "special_district",
+  "name": "Hazelwood Tax Ditch D12",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144325",
+  "kind": "special_district",
+  "name": "Horsepen Arm Tax Ditch D17",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144326",
+  "kind": "special_district",
+  "name": "Mt Friendship Tax Ditch D9",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144327",
+  "kind": "special_district",
+  "name": "Marshyhope Tax Ditch D11",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144328",
+  "kind": "special_district",
+  "name": "Webb Tax Ditch D13",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144329",
+  "kind": "special_district",
+  "name": "Bright-haines Tax Ditch D26",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144330",
+  "kind": "special_district",
+  "name": "Browns Branch Tax Ditch D31",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144331",
+  "kind": "special_district",
+  "name": "Cow Marsh Tax Ditch D55",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144332",
+  "kind": "special_district",
+  "name": "Culbreth Marsh Tax Ditch D10",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144333",
+  "kind": "special_district",
+  "name": "Kauffman Tax Ditch D37",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144334",
+  "kind": "special_district",
+  "name": "Luther Marvel Tax Ditch D28",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144335",
+  "kind": "special_district",
+  "name": "Point Branch Tax Ditch D30",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144336",
+  "kind": "special_district",
+  "name": "Tomahawk Tax Ditch D33",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144337",
+  "kind": "special_district",
+  "name": "Vernon Tax Ditch D38",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144338",
+  "kind": "special_district",
+  "name": "Guytown Tax Ditch D43",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144339",
+  "kind": "special_district",
+  "name": "Delaware City Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144340",
+  "kind": "special_district",
+  "name": "Alban Park III Tax Ditch D020",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144341",
+  "kind": "special_district",
+  "name": "Davids Corner Tax Ditch D025",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144342",
+  "kind": "special_district",
+  "name": "Massey Church Tax Ditch D026",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144343",
+  "kind": "special_district",
+  "name": "Herring Branch Tax Ditch D021",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144344",
+  "kind": "special_district",
+  "name": "Alban Park Tax Ditch D005",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144345",
+  "kind": "special_district",
+  "name": "Alban Park II Tax Ditch D014",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144346",
+  "kind": "special_district",
+  "name": "Countryside Farms Tax Ditch D011",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144347",
+  "kind": "special_district",
+  "name": "Deats Tax Ditch D019",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144348",
+  "kind": "special_district",
+  "name": "Drawyers Branch Tax Ditch D001",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144349",
+  "kind": "special_district",
+  "name": "Greenfield Tax Ditch D002",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144350",
+  "kind": "special_district",
+  "name": "Jefferson Farms Tax Ditch D008",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144351",
+  "kind": "special_district",
+  "name": "New Discovery West Tax Ditch D012",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144352",
+  "kind": "special_district",
+  "name": "Southeast Townsend Tax Ditch D015",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144353",
+  "kind": "special_district",
+  "name": "Wiggins Mill Tax Ditch D009",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144354",
+  "kind": "special_district",
+  "name": "Newark Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144355",
+  "kind": "special_district",
+  "name": "Delaware City Community Park District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144356",
+  "kind": "special_district",
+  "name": "Bear Hole Tax Ditch D39",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144357",
+  "kind": "special_district",
+  "name": "Blackwater Tax Ditch D112",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144358",
+  "kind": "special_district",
+  "name": "Cart Branch Tax Ditch D122",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144359",
+  "kind": "special_district",
+  "name": "Draper Bennett Tax Ditch D42",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144360",
+  "kind": "special_district",
+  "name": "Elliott Evans Tax Ditch D37",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144361",
+  "kind": "special_district",
+  "name": "Gum Branch Tax Ditch D57",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144362",
+  "kind": "special_district",
+  "name": "Maple Marsh Tax Ditch D101",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144363",
+  "kind": "special_district",
+  "name": "Mirey Branch Tax Ditch D69",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144364",
+  "kind": "special_district",
+  "name": "New Ditch Tax Ditch D123",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144365",
+  "kind": "special_district",
+  "name": "Pepper Creek Tax Ditch",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144367",
+  "kind": "special_district",
+  "name": "Sandy Landing Tax Ditch D45",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144368",
+  "kind": "special_district",
+  "name": "Vines Branch Tax Ditch D76",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144369",
+  "kind": "special_district",
+  "name": "Milford Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144370",
+  "kind": "special_district",
+  "name": "Seaford District Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144371",
+  "kind": "special_district",
+  "name": "Bridgeville Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144372",
+  "kind": "special_district",
+  "name": "Laurel Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144373",
+  "kind": "special_district",
+  "name": "Bacon and Kenny Tax Ditch D172",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144374",
+  "kind": "special_district",
+  "name": "Selbyville Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144375",
+  "kind": "special_district",
+  "name": "Deep Hole Branch Tax Ditch D179",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144376",
+  "kind": "special_district",
+  "name": "Hurley Drain Tax Ditch D167",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144377",
+  "kind": "special_district",
+  "name": "Indian Drain Tax Ditch D169",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144379",
+  "kind": "special_district",
+  "name": "Middleford Tax Ditch D151",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144380",
+  "kind": "special_district",
+  "name": "Phillips Hill I Tax Ditch D174",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144381",
+  "kind": "special_district",
+  "name": "Sheep Pen Tax Ditch D178",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144382",
+  "kind": "special_district",
+  "name": "Simpler Branch Tax Ditch D177",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144383",
+  "kind": "special_district",
+  "name": "White Oak Swamp Tax Ditch D175",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144385",
+  "kind": "special_district",
+  "name": "Adamsville Tax Ditch D146",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144386",
+  "kind": "special_district",
+  "name": "Carsyljan Acres Tax Ditch D158",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144387",
+  "kind": "special_district",
+  "name": "Collins Culver Tax Ditch D156",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144388",
+  "kind": "special_district",
+  "name": "Cool Branch Tax Ditch D138",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144389",
+  "kind": "special_district",
+  "name": "Derrickson Canal Tax Ditch D50",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144390",
+  "kind": "special_district",
+  "name": "Gravelly Branch Tax Ditch D98",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144391",
+  "kind": "special_district",
+  "name": "Graves Rollins Tax Ditch D55",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144392",
+  "kind": "special_district",
+  "name": "Iron Mine Tax Ditch D140",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144393",
+  "kind": "special_district",
+  "name": "Jones Branch Tax Ditch D126",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144394",
+  "kind": "special_district",
+  "name": "Koeppel Robinson Tax Ditch D162",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144395",
+  "kind": "special_district",
+  "name": "L and W Tax Ditch D137",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144396",
+  "kind": "special_district",
+  "name": "Mcgee Tax Ditch D153",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144397",
+  "kind": "special_district",
+  "name": "Sandy Branch Tax Ditch D159",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144398",
+  "kind": "special_district",
+  "name": "Short and Hall Tax Ditch D143",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144399",
+  "kind": "special_district",
+  "name": "Stafford Tax Ditch D141",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144401",
+  "kind": "special_district",
+  "name": "Susan Beach Corner Tax Ditch D144",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144402",
+  "kind": "special_district",
+  "name": "Whartons Branch Tax Ditch D154",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144403",
+  "kind": "special_district",
+  "name": "Woodenhawk Tax Ditch D135",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144404",
+  "kind": "special_district",
+  "name": "Banks Bennett Tax Ditch D40",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144405",
+  "kind": "special_district",
+  "name": "Highland Acres Tax Ditch D46",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144406",
+  "kind": "special_district",
+  "name": "Tyndall Branch Tax Ditch D88",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144407",
+  "kind": "special_district",
+  "name": "Beaverdam Canal Tax Ditch D95",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144408",
+  "kind": "special_district",
+  "name": "Atlanta Devonshire Tax Ditch D96",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144409",
+  "kind": "special_district",
+  "name": "Jackson Branch Tax Ditch D106",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144410",
+  "kind": "special_district",
+  "name": "Bunting Tax Ditch D115",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144411",
+  "kind": "special_district",
+  "name": "Warren Tax Ditch D116",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144412",
+  "kind": "special_district",
+  "name": "Priestly Tax Ditch D119",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144413",
+  "kind": "special_district",
+  "name": "Willey Canal Tax Ditch D120",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144414",
+  "kind": "special_district",
+  "name": "Brights Branch Tax Ditch D121",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144415",
+  "kind": "special_district",
+  "name": "Black Savannah Tax Ditch D125",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144416",
+  "kind": "special_district",
+  "name": "Phipps Tax Ditch D103",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144417",
+  "kind": "special_district",
+  "name": "Bee Branch Tax Ditch D100",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144418",
+  "kind": "special_district",
+  "name": "East Nanticoke Tax Ditch D72",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144419",
+  "kind": "special_district",
+  "name": "Elliott-nichols Tax Ditch D44",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144420",
+  "kind": "special_district",
+  "name": "Georgetown Vaughn Tax Ditch D92",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144421",
+  "kind": "special_district",
+  "name": "Grays Prong Tax Ditch D71",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144422",
+  "kind": "special_district",
+  "name": "Herring Branch Tax Ditch D1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144423",
+  "kind": "special_district",
+  "name": "Millville Tax Ditch D47",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144424",
+  "kind": "special_district",
+  "name": "Nailor Wells Tax Ditch D49",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144425",
+  "kind": "special_district",
+  "name": "Nanticoke Acres Tax Ditch D48",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144426",
+  "kind": "special_district",
+  "name": "Oakley Branch Tax Ditch D90",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144427",
+  "kind": "special_district",
+  "name": "O Day Tax Ditch D93",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144428",
+  "kind": "special_district",
+  "name": "St Johnstown Tax Ditch D78",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144429",
+  "kind": "special_district",
+  "name": "Shelah Branch Tax Ditch D80",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:144430",
+  "kind": "special_district",
+  "name": "West Branch Tax Ditch D97",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184694",
+  "kind": "special_district",
+  "name": "South Muddy Branch Tax Ditch D61",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184695",
+  "kind": "special_district",
+  "name": "Smyrna Landing I Tax Ditch D024",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184696",
+  "kind": "special_district",
+  "name": "Williams Canal Tax Ditch D11",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184697",
+  "kind": "special_district",
+  "name": "Batson Branch Tax Ditch D150",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184698",
+  "kind": "special_district",
+  "name": "Shorts Tax Ditch D113",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:184699",
+  "kind": "special_district",
+  "name": "Sunset Branch Tax Ditch D77",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189797",
+  "kind": "special_district",
+  "name": "Leipsic Tax Ditch D47",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189798",
+  "kind": "special_district",
+  "name": "Gallo-vincent Tax Ditch D36",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189799",
+  "kind": "special_district",
+  "name": "Hickman Road Tax Ditch D013",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189800",
+  "kind": "special_district",
+  "name": "Rehoboth Beach Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189801",
+  "kind": "special_district",
+  "name": "Gordon Branch Tax Ditch D157",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:189802",
+  "kind": "special_district",
+  "name": "Mccabe Tax Ditch D43",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191994",
+  "kind": "special_district",
+  "name": "Young Patterson Tax Ditch D155",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192450",
+  "kind": "special_district",
+  "name": "Camden Wyoming Sewer and Water Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192451",
+  "kind": "special_district",
+  "name": "Bethesda Tax Ditch D44",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192452",
+  "kind": "special_district",
+  "name": "Owens Tax Ditch D94",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192453",
+  "kind": "special_district",
+  "name": "Ake Tax Ditch D110",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192454",
+  "kind": "special_district",
+  "name": "Lewis Prong Tax Ditch D84",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:194462",
+  "kind": "special_district",
+  "name": "Mckee Run Tax Ditch D60",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196037",
+  "kind": "special_district",
+  "name": "Jacksons Tax Ditch D081",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196038",
+  "kind": "special_district",
+  "name": "Betts Branch Tax Ditch D184",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:196039",
+  "kind": "special_district",
+  "name": "Perch Creek Tax Ditch",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:201552",
+  "kind": "special_district",
+  "name": "Harrington Beaverdam Tax Ditch D49",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:204173",
+  "kind": "special_district",
+  "name": "Skeeter Marsh II Tax Ditch D70",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:211662",
+  "kind": "special_district",
+  "name": "Ellendale Tax Ditch D104",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:212307",
+  "kind": "special_district",
+  "name": "Delmar Public Library",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:213822",
+  "kind": "special_district",
+  "name": "Delaware Municipal Electric Corporation",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "92 - ELECTRIC POWER UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:237969",
+  "kind": "special_district",
+  "name": "New Castle County Housing Auth",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:244248",
+  "kind": "special_district",
+  "name": "Hudson Rd Tax Ditch D187",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:244249",
+  "kind": "special_district",
+  "name": "Lingo Tax Ditch D186",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:244526",
+  "kind": "special_district",
+  "name": "Stoney Spring Tax Ditch D089",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "51 - DRAINAGE",
+  "POPULATION": null
+ }
+]

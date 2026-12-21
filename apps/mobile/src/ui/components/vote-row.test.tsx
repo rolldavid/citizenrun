@@ -35,6 +35,7 @@ const STATE_NAMES = [
   'voteUnderReview',
   'measureUnderReview',
   'resultUnknown',
+  'local',
   'focused',
   'long',
 ] as const;
@@ -46,7 +47,7 @@ const PRESSABLE = '[role="button"], [role="link"], a, button';
 const MOVED = 'scale(0.96)';
 /** A transform that moves nothing, as the page writes it. */
 const AT_REST = ['', 'scale(1)'];
-const RECEIPT_NAME = 'Sources for this vote';
+const RECEIPT_NAME = 'Official record · clerk.example.org';
 // The text styles a row uses, as family and size.
 const LABEL = ['PlusJakartaSans-SemiBold', 14] as const;
 const BODY = ['PlusJakartaSans-Regular', 16] as const;
@@ -215,6 +216,8 @@ describe('VoteRow', () => {
       // Its one target is the receipt row, a button named in words.
       const receipt = screen.getByRole('button', { name: RECEIPT_NAME });
       expect(row.contains(receipt), state).toBe(true);
+      // What it is called holds the words it shows.
+      expect(receipt.getAttribute('aria-label'), state).toContain(receipt.textContent);
       expect(document.querySelectorAll(PRESSABLE), state).toHaveLength(1);
       // The chevron is hidden: the name says what the row opens.
       expect(receipt.querySelector('svg')?.closest('[aria-hidden="true"]'), state).not.toBeNull();
@@ -303,6 +306,35 @@ describe('VoteRow', () => {
     draw(STATES.long, { textScale: 1.3 });
     expect(screen.getByText(STATES.long.measure).style.cssText).toMatch(/line-clamp:\s*3/);
     expect(screen.getByText(STATES.long.motion).style.cssText).not.toContain('line-clamp');
+  });
+
+  it('the unanimous line is the last marker', () => {
+    const row = draw(STATES.local);
+    expect(
+      words(row)
+        .slice(-3)
+        .map((node) => node.textContent),
+    ).toEqual(['7 yes, 0 no. Result: Adopted.', 'Approved 7-0.', RECEIPT_NAME]);
+    const marker = screen.getByText('Approved 7-0.');
+    expect(styleOf(marker)).toEqual(CAPTION);
+    expect(marker.style.color).toBe(written(color.light.textSecondary));
+    expect(row.getAttribute('aria-label')).toMatch(
+      /7 yes, 0 no\. Result: Adopted\. Approved 7-0\.$/,
+    );
+  });
+
+  it('a local row carries no direction', () => {
+    const row = draw(STATES.local);
+    expect(words(row).map((node) => node.textContent)).toEqual([
+      'FX 2026-0103 "An ordinance approving a fixture tax abatement"',
+      'Tuesday, September 15, 2026 · Fixture City Council',
+      'Motion: Adopt',
+      'Voted yes',
+      '7 yes, 0 no. Result: Adopted.',
+      'Approved 7-0.',
+      RECEIPT_NAME,
+    ]);
+    expect(STATES.local).toMatchObject({ effect: null, counted: null, partyTallies: null });
   });
 
   it('vote after motion', () => {

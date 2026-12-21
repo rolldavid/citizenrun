@@ -18,6 +18,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BParty,
@@ -38,6 +39,8 @@ import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { RECORD_ACTIVITY_ON, withRecordActivity } from './record-activity.ts';
+import type { PowerIssues, RecordActivityRecords } from './record-activity.ts';
 
 /** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
@@ -46,6 +49,7 @@ export type AssembledRows = {
   district_fallbacks: BDistrictFallback[];
   offices: BOffice[];
   office_powers: BOfficePower[];
+  office_pay_years: BOfficePayYear[];
   elections: BElection[];
   filing_tracks: BFilingTrack[];
   results: BResult[];
@@ -177,6 +181,7 @@ export function emptyRows(): AssembledRows {
     district_fallbacks: [],
     offices: [],
     office_powers: [],
+    office_pay_years: [],
     elections: [],
     filing_tracks: [],
     results: [],
@@ -210,6 +215,9 @@ export function combineRows(
       appendAll(out[file] as unknown[], rows[file]);
     }
   }
+  out.office_pay_years = states
+    .flatMap(({ rows }) => rows.office_pay_years)
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.finance_report_deadlines = uniqueByKey(
@@ -258,7 +266,16 @@ function record<T extends { source_key: string }>(
   return [...rows];
 }
 
-function assembleState(input: StateInputs): {
+/** What the body-level record count of B-offices reads (D-948); null when it is not written. */
+type RecordActivityContext = {
+  readonly records: RecordActivityRecords;
+  readonly powers: readonly PowerIssues[];
+} | null;
+
+function assembleState(
+  input: StateInputs,
+  activity: RecordActivityContext = null,
+): {
   state: AssembledState;
   geometry: BGeometry[];
   refs: OfficeRefRow[];
@@ -295,7 +312,18 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', coops.offices, 's02-coops', coops.meta),
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
+  rows.office_pay_years = [...(expand.office_pay_years ?? [])];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
+  // The body-level record count of each office whose body has records (D-948); never a member's vote.
+  if (activity !== null) {
+    rows.offices = withRecordActivity(
+      rows.offices,
+      rows.office_powers,
+      input.state,
+      activity.records,
+      activity.powers,
+    );
+  }
   // Stage 2's elections of an office stage 4 dates are left out (D-940, `stateElections`).
   const elections = stateElections(known.elections, expand.elections);
   counts.known_elections_superseded = elections.superseded;
@@ -328,10 +356,8 @@ function assembleState(input: StateInputs): {
   const keptHolders = s09.officeholders.filter((holder) => officeKeys.has(holder.office_key));
   counts.holder_office_missing = s09.officeholders.length - keptHolders.length;
   const stage2People = [...known.people, ...coops.people];
-  const members = new Set([
-    ...stage2People.map((person) => person.source_key),
-    ...keptHolders.map((holder) => holder.person_key),
-  ]);
+  const knownPeople = new Set(stage2People.map((person) => person.source_key));
+  const members = new Set([...knownPeople, ...keptHolders.map((holder) => holder.person_key)]);
   const stage9People = new Map(
     s09.people
       .filter((person) => members.has(person.source_key))
@@ -339,9 +365,7 @@ function assembleState(input: StateInputs): {
   );
   rows.people = [
     ...stage2People.map((person) => stage9People.get(person.source_key) ?? person),
-    ...[...stage9People.values()].filter(
-      (person) => !stage2People.some((other) => other.source_key === person.source_key),
-    ),
+    ...[...stage9People.values()].filter((person) => !knownPeople.has(person.source_key)),
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
@@ -513,8 +537,11 @@ export function assemble(inputs: BundleInputs): Assembled {
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
   const assets = new Map<string, AssetRow>();
+  const records = inputs.records ?? null;
+  const activity: RecordActivityContext =
+    RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
   for (const input of inputs.states) {
-    const built = assembleState(input);
+    const built = assembleState(input, activity);
     states.push(built.state);
     geometry.set(input.state, built.geometry);
     for (const ref of built.refs) {
@@ -529,7 +556,7 @@ export function assemble(inputs: BundleInputs): Assembled {
   let electorContests: BElectorContest[] = [];
   const nation = inputs.nation ?? null;
   if (nation !== null) {
-    const built = assembleState(nation);
+    const built = assembleState(nation, activity);
     const statePeople = new Set(
       states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
     );

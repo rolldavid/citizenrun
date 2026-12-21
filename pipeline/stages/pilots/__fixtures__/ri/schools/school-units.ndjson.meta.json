@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "03db315d5413b9721b005c47e47dbb856a53bbe6cb0490a0fcc8453f9ad5b7f3",
+  "contentType": "application/x-ndjson",
+  "description": "Rhode Island's school_district units of stage 1 (stage-out/s01-base/RI/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "cbb2821b91e203ecca53e9f369e67cd31f7eb630",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

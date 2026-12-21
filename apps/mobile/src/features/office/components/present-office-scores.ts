@@ -461,6 +461,33 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
         unknownLabel: t('office:ease.input.leanUnknown'),
       };
     }
+    case 'cash_advantage': {
+      // The benchmark is the win path's when it is the group row the input read (D-949).
+      const benchmark = office.winPath.money.benchmark;
+      const level = row.note === 'benchmark_national' ? 'national' : 'state';
+      const amount =
+        benchmark?.groupLevel === level ? (benchmark.medianReceiptsCents ?? null) : null;
+      return {
+        sentence:
+          known === null || amount === null
+            ? null
+            : t('office:ease.input.cashAdvantage', {
+                percent: formatNumber(known / 100, ctx.locale),
+                amount: formatMoney(amount, ctx.locale),
+              }),
+        unknownLabel: t('office:ease.input.cashAdvantageUnknown'),
+      };
+    }
+    case 'turnout':
+      return {
+        sentence:
+          known === null
+            ? null
+            : t('office:ease.input.turnout', {
+                percent: formatNumber(known / 100, ctx.locale, 1),
+              }),
+        unknownLabel: t('office:ease.input.turnoutUnknown'),
+      };
     default:
       return assertNever(row.key);
   }

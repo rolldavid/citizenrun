@@ -1,15 +1,23 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { issueFamilies, personLabelledVotes } from '@citizenrun/db/records';
 import type { FamilyRow, LabelledVoteRow, RecordBodyRow } from '@citizenrun/db/records';
-import type { NotCountedReason, Page, RecordVoteRow, YesMeans } from '@citizenrun/shared';
+import type {
+  NotCountedReason,
+  Page,
+  RecordTier,
+  RecordVoteRow,
+  RenderedLine,
+  YesMeans,
+} from '@citizenrun/shared';
 import {
   bodyStageShown,
   itemUrl,
+  line,
   ROLL_CALL_NOT_COUNTED_REASONS,
   rowEffect,
   rowPlainWords,
 } from '@citizenrun/shared/record';
-import type { RecordContext, RollCallNotCountedReason } from '@citizenrun/shared/record';
+import type { Contest, RecordContext, RollCallNotCountedReason } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
@@ -146,6 +154,23 @@ export function familyIndex(families: readonly FamilyRow[]): Map<string, FamilyR
     index.set(family.sourceKey, family);
   }
   return index;
+}
+
+/**
+ * The one local-specific line of a row (D-584 item 9): a local body's unanimous item that passed
+ * reads "Approved yes-no". A local roll call with no dissent reaches a bundle only when its matter
+ * matched the salience list, so such a row is a unanimous high-salience item. Null otherwise.
+ */
+export function localLineOf(row: {
+  tier: RecordTier;
+  contest: Contest;
+  passed: boolean | null;
+  yesCount: number;
+  noCount: number;
+}): RenderedLine | null {
+  return row.tier === 'local' && row.contest === 'unanimous' && row.passed === true
+    ? line('record.approved_unanimous', { yes: row.yesCount, no: row.noCount })
+    : null;
 }
 
 /** What one row needs beside itself to be sent. */
@@ -296,7 +321,13 @@ export function voteRowOut(row: ShownRow, rc: RowBuildContext): RecordVoteRow {
     notCountedReason,
     group: rowGroup(row),
     textChanged: storedReason === 'text_changed',
-    localLine: null,
+    localLine: localLineOf({
+      tier: body.tier,
+      contest: row.contest,
+      passed: row.passed,
+      yesCount: row.yesCount,
+      noCount: row.noCount,
+    }),
     underReview,
     links: [
       { kind: 'roll_call', url: row.rollCallUrl, host: hostOf(row.rollCallUrl) },
@@ -353,7 +384,8 @@ export async function buildVoteRowsPage(
   if (section === 'not_found' || !(await issueExists(tx, input.issueId))) {
     return 'not_found';
   }
-  const bodies = section.bodies.filter(
+  // The current bodies, then the earlier-office bodies (E-REC-01 step 2).
+  const bodies = [...section.bodies, ...section.priorBodies.map((prior) => prior.body)].filter(
     (body) => input.bodyKey === null || body.sourceKey === input.bodyKey,
   );
   if (bodies.length === 0) {

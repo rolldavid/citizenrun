@@ -12,6 +12,12 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { hiHolidays } from '@citizenrun/rules/states/hi/holidays';
 import { hiStatewidePart } from '@citizenrun/rules/states/hi/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  HI_EXECUTIVES,
+  HI_LEGISLATURE,
+  HI_LEGISLATURE_2027,
+  cachedPayInForce,
+} from '../../pay/appropriations.ts';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
@@ -20,6 +26,9 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
+import { statewideOffices } from '../expand/statewide.ts';
+import { district, knownInput, GROUNDED } from '../s02-known.fixtures.ts';
+import { buildKnownBodies } from '../s02-known.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -306,6 +315,99 @@ describe('HI statewide family', () => {
       ?.district_groups.flatMap((g) => (Array.isArray(g.districts) ? g.districts : []))
       .sort((a, b) => Number(a) - Number(b));
     expect(groups).toEqual(labels);
+  });
+
+  it('uses only the verified regular member column in force for the 76 districts', async () => {
+    const districts = (await loadPilotUnits(SAVED)).knownRefs
+      .filter((r) => r.district_key.startsWith('tiger:sld'))
+      .map((r) => district('HI', r.district_key, r.slug));
+    const input = await knownInput({
+      state: 'HI',
+      stateFips: '15',
+      stateName: 'Hawaii',
+      districts,
+      rules,
+    });
+    for (const [today, mark, cents, url] of [
+      ['2026-12-31', 'pay', 7_416_000, HI_LEGISLATURE],
+      ['2027-01-01', 'next_pay', 9_789_600, HI_LEGISLATURE_2027],
+      ['2027-12-31', 'next_pay', 9_789_600, HI_LEGISLATURE_2027],
+      ['2028-01-01', 'next_pay', null, undefined],
+      ['2026-12-31', 'next_pay', null, undefined],
+      ['2027-01-01', 'pay', null, undefined],
+    ] as const) {
+      const grounded = {
+        ...run.template.grounded,
+        ['legislature.0.' + mark]: GROUNDED,
+        ['legislature.1.' + mark]: GROUNDED,
+      };
+      const known = buildKnownBodies({
+        ...input,
+        today,
+        now: new Date(today),
+        template: { ...run.template, grounded },
+      });
+      const offices = known.offices.filter((o) => o.office_type_id.startsWith('state-'));
+      expect(offices).toHaveLength(76);
+      expect(
+        offices.every(
+          (o) =>
+            o.pay_annual_cents === cents && o.field_meta['pay_annual_cents']?.source_url === url,
+        ),
+        today,
+      ).toBe(true);
+      expect(
+        known.officeRefs
+          .filter((r) => r.office_type_id.startsWith('state-'))
+          .every((r) => r.pay_annual_cents === null),
+      ).toBe(true);
+    }
+    expect(
+      cachedPayInForce({ source_url: HI_LEGISLATURE, quote: null }, '2027-01-01', 7_416_000),
+    ).toBe(false);
+  });
+
+  it('keeps the verified executive column through June only and never bases fees on it', async () => {
+    const { relevanceDefaults } = await knownInput({});
+    for (const [today, verified, amounts] of [
+      ['2026-12-20', false, [null, null]],
+      ['2026-12-20', true, [22_662_000, 22_532_400]],
+      ['2027-06-30', true, [22_662_000, 22_532_400]],
+      ['2027-07-01', true, [null, null]],
+    ] as const) {
+      const grounded = verified
+        ? { ...run.template.grounded, 'statewide.0.pay': GROUNDED, 'statewide.1.pay': GROUNDED }
+        : run.template.grounded;
+      const { drafts } = statewideOffices({
+        template: run.template.template,
+        stateFips: '15',
+        stateName: 'Hawaii',
+        statePopulation: null,
+        ctx: {
+          state: 'HI',
+          out: { ...run.template, grounded },
+          rules,
+          today,
+          now: new Date(today),
+          relevanceDefaults,
+          newestRetrievedOn: null,
+          districtKeys: new Set(),
+          unionPopulations: new Map(),
+        },
+      });
+      const executives = drafts.filter(({ office }) => office.title.endsWith('Governor of Hawaii'));
+      expect(
+        executives.map(({ office }) => office.pay_annual_cents),
+        today,
+      ).toEqual(amounts);
+      expect(executives.every(({ ref }) => ref.pay_annual_cents === null)).toBe(true);
+      if (amounts[0] !== null)
+        expect(
+          executives.every(
+            ({ office }) => office.field_meta['pay_annual_cents']?.source_url === HI_EXECUTIVES,
+          ),
+        ).toBe(true);
+    }
   });
 
   it('elections follow the schedules', () => {

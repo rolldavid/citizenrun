@@ -1,0 +1,2210 @@
+[
+ {
+  "key": "census:114401",
+  "kind": "city",
+  "name": "Albany village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 178
+ },
+ {
+  "key": "census:114402",
+  "kind": "city",
+  "name": "Derby Center village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 638
+ },
+ {
+  "key": "census:114404",
+  "kind": "city",
+  "name": "Barre city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 8304
+ },
+ {
+  "key": "census:114406",
+  "kind": "township",
+  "name": "Monkton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2196
+ },
+ {
+  "key": "census:114407",
+  "kind": "township",
+  "name": "Starksboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1812
+ },
+ {
+  "key": "census:114408",
+  "kind": "township",
+  "name": "Peru town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 526
+ },
+ {
+  "key": "census:114409",
+  "kind": "township",
+  "name": "Winhall town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1164
+ },
+ {
+  "key": "census:114410",
+  "kind": "township",
+  "name": "Burke town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1643
+ },
+ {
+  "key": "census:114412",
+  "kind": "township",
+  "name": "St. Johnsbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7385
+ },
+ {
+  "key": "census:114413",
+  "kind": "township",
+  "name": "Stannard town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 215
+ },
+ {
+  "key": "census:114414",
+  "kind": "township",
+  "name": "Sutton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 934
+ },
+ {
+  "key": "census:114415",
+  "kind": "township",
+  "name": "Milton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10802
+ },
+ {
+  "key": "census:114416",
+  "kind": "township",
+  "name": "Westford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2109
+ },
+ {
+  "key": "census:114417",
+  "kind": "township",
+  "name": "Bakersfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1297
+ },
+ {
+  "key": "census:114418",
+  "kind": "township",
+  "name": "Georgia town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4901
+ },
+ {
+  "key": "census:114419",
+  "kind": "township",
+  "name": "St. Albans town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7109
+ },
+ {
+  "key": "census:114420",
+  "kind": "township",
+  "name": "Waterville town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 667
+ },
+ {
+  "key": "census:114421",
+  "kind": "township",
+  "name": "Fairlee town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1033
+ },
+ {
+  "key": "census:114422",
+  "kind": "township",
+  "name": "Tunbridge town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1374
+ },
+ {
+  "key": "census:114423",
+  "kind": "township",
+  "name": "Barton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2773
+ },
+ {
+  "key": "census:114424",
+  "kind": "township",
+  "name": "Brandon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4116
+ },
+ {
+  "key": "census:114425",
+  "kind": "township",
+  "name": "Fair Haven town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2710
+ },
+ {
+  "key": "census:114426",
+  "kind": "township",
+  "name": "Mount Tabor town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 209
+ },
+ {
+  "key": "census:114427",
+  "kind": "township",
+  "name": "Proctor town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1712
+ },
+ {
+  "key": "census:114428",
+  "kind": "township",
+  "name": "Wells town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1208
+ },
+ {
+  "key": "census:114429",
+  "kind": "township",
+  "name": "Fayston town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1408
+ },
+ {
+  "key": "census:114430",
+  "kind": "township",
+  "name": "Worcester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 960
+ },
+ {
+  "key": "census:114431",
+  "kind": "township",
+  "name": "Wardsboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 861
+ },
+ {
+  "key": "census:114432",
+  "kind": "township",
+  "name": "Barnard town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 997
+ },
+ {
+  "key": "census:114433",
+  "kind": "township",
+  "name": "Hartland town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3441
+ },
+ {
+  "key": "census:114434",
+  "kind": "township",
+  "name": "Royalton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2747
+ },
+ {
+  "key": "census:114435",
+  "kind": "township",
+  "name": "Windsor town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3522
+ },
+ {
+  "key": "census:135932",
+  "kind": "city",
+  "name": "Enosburg Falls village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1334
+ },
+ {
+  "key": "census:135933",
+  "kind": "city",
+  "name": "Hyde Park village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 422
+ },
+ {
+  "key": "census:135934",
+  "kind": "city",
+  "name": "Newbury village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 459
+ },
+ {
+  "key": "census:135935",
+  "kind": "city",
+  "name": "Derby Line village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 670
+ },
+ {
+  "key": "census:135936",
+  "kind": "city",
+  "name": "Rutland city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 15565
+ },
+ {
+  "key": "census:135937",
+  "kind": "city",
+  "name": "Montpelier city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7915
+ },
+ {
+  "key": "census:135940",
+  "kind": "township",
+  "name": "Goshen town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 185
+ },
+ {
+  "key": "census:135941",
+  "kind": "township",
+  "name": "Hancock town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 358
+ },
+ {
+  "key": "census:135942",
+  "kind": "township",
+  "name": "New Haven town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1744
+ },
+ {
+  "key": "census:135943",
+  "kind": "township",
+  "name": "Salisbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1246
+ },
+ {
+  "key": "census:135944",
+  "kind": "township",
+  "name": "Bennington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 15121
+ },
+ {
+  "key": "census:135945",
+  "kind": "township",
+  "name": "Stamford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 859
+ },
+ {
+  "key": "census:135946",
+  "kind": "township",
+  "name": "Shelburne town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 8126
+ },
+ {
+  "key": "census:135947",
+  "kind": "township",
+  "name": "Williston town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10091
+ },
+ {
+  "key": "census:135948",
+  "kind": "township",
+  "name": "Lemington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 87
+ },
+ {
+  "key": "census:135949",
+  "kind": "township",
+  "name": "Victory town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 71
+ },
+ {
+  "key": "census:135950",
+  "kind": "township",
+  "name": "Franklin town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1405
+ },
+ {
+  "key": "census:135951",
+  "kind": "township",
+  "name": "North Hero town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 973
+ },
+ {
+  "key": "census:135952",
+  "kind": "township",
+  "name": "Eden town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1287
+ },
+ {
+  "key": "census:135953",
+  "kind": "township",
+  "name": "Wolcott town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1668
+ },
+ {
+  "key": "census:135954",
+  "kind": "township",
+  "name": "Randolph town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4917
+ },
+ {
+  "key": "census:135955",
+  "kind": "township",
+  "name": "Topsham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1225
+ },
+ {
+  "key": "census:135956",
+  "kind": "township",
+  "name": "Albany town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 951
+ },
+ {
+  "key": "census:135957",
+  "kind": "township",
+  "name": "Craftsbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1309
+ },
+ {
+  "key": "census:135958",
+  "kind": "township",
+  "name": "Jay town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 539
+ },
+ {
+  "key": "census:135959",
+  "kind": "township",
+  "name": "Westfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 520
+ },
+ {
+  "key": "census:135960",
+  "kind": "township",
+  "name": "Hubbardton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 732
+ },
+ {
+  "key": "census:135961",
+  "kind": "township",
+  "name": "Pawlet town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1398
+ },
+ {
+  "key": "census:135962",
+  "kind": "township",
+  "name": "Poultney town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2995
+ },
+ {
+  "key": "census:135963",
+  "kind": "township",
+  "name": "Wallingford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2105
+ },
+ {
+  "key": "census:135964",
+  "kind": "township",
+  "name": "Barre town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 8019
+ },
+ {
+  "key": "census:135965",
+  "kind": "township",
+  "name": "Cabot town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1468
+ },
+ {
+  "key": "census:135966",
+  "kind": "township",
+  "name": "Athens town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 390
+ },
+ {
+  "key": "census:135967",
+  "kind": "township",
+  "name": "Londonderry town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1923
+ },
+ {
+  "key": "census:135968",
+  "kind": "township",
+  "name": "Newfane town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1649
+ },
+ {
+  "key": "census:135969",
+  "kind": "township",
+  "name": "Andover town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 575
+ },
+ {
+  "key": "census:135970",
+  "kind": "township",
+  "name": "Ludlow town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2164
+ },
+ {
+  "key": "census:135971",
+  "kind": "township",
+  "name": "Norwich town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3627
+ },
+ {
+  "key": "census:135972",
+  "kind": "township",
+  "name": "Rochester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1087
+ },
+ {
+  "key": "census:135973",
+  "kind": "township",
+  "name": "Stockbridge town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 728
+ },
+ {
+  "key": "census:140621",
+  "kind": "city",
+  "name": "Saxtons River village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 467
+ },
+ {
+  "key": "census:140622",
+  "kind": "township",
+  "name": "Ripton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 744
+ },
+ {
+  "key": "census:140623",
+  "kind": "township",
+  "name": "Dorset town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2140
+ },
+ {
+  "key": "census:140624",
+  "kind": "township",
+  "name": "Groton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 986
+ },
+ {
+  "key": "census:140625",
+  "kind": "township",
+  "name": "Waterford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1305
+ },
+ {
+  "key": "census:140626",
+  "kind": "township",
+  "name": "Bloomfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 220
+ },
+ {
+  "key": "census:140627",
+  "kind": "township",
+  "name": "Lunenburg town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1262
+ },
+ {
+  "key": "census:140628",
+  "kind": "township",
+  "name": "Maidstone town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 208
+ },
+ {
+  "key": "census:140629",
+  "kind": "township",
+  "name": "Enosburgh town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2794
+ },
+ {
+  "key": "census:140630",
+  "kind": "township",
+  "name": "Alburgh town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2168
+ },
+ {
+  "key": "census:140631",
+  "kind": "township",
+  "name": "Corinth town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1501
+ },
+ {
+  "key": "census:140632",
+  "kind": "township",
+  "name": "Charleston town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 995
+ },
+ {
+  "key": "census:140633",
+  "kind": "township",
+  "name": "Derby town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4507
+ },
+ {
+  "key": "census:140634",
+  "kind": "township",
+  "name": "Glover town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1096
+ },
+ {
+  "key": "census:140635",
+  "kind": "township",
+  "name": "Morgan town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 618
+ },
+ {
+  "key": "census:140636",
+  "kind": "township",
+  "name": "Troy town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1718
+ },
+ {
+  "key": "census:140637",
+  "kind": "township",
+  "name": "Mount Holly town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1389
+ },
+ {
+  "key": "census:140638",
+  "kind": "township",
+  "name": "Shrewsbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1099
+ },
+ {
+  "key": "census:140639",
+  "kind": "township",
+  "name": "Plainfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1243
+ },
+ {
+  "key": "census:140640",
+  "kind": "township",
+  "name": "Bridgewater town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 902
+ },
+ {
+  "key": "census:140641",
+  "kind": "township",
+  "name": "Reading town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 684
+ },
+ {
+  "key": "census:176541",
+  "kind": "city",
+  "name": "North Bennington village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1701
+ },
+ {
+  "key": "census:176542",
+  "kind": "city",
+  "name": "Old Bennington village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 132
+ },
+ {
+  "key": "census:176545",
+  "kind": "city",
+  "name": "West Burke village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 277
+ },
+ {
+  "key": "census:176546",
+  "kind": "city",
+  "name": "Burlington city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 44432
+ },
+ {
+  "key": "census:176547",
+  "kind": "city",
+  "name": "Essex Junction city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10787
+ },
+ {
+  "key": "census:176548",
+  "kind": "city",
+  "name": "Winooski city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 8370
+ },
+ {
+  "key": "census:176549",
+  "kind": "city",
+  "name": "South Burlington city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 21713
+ },
+ {
+  "key": "census:176550",
+  "kind": "city",
+  "name": "St. Albans city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7031
+ },
+ {
+  "key": "census:176551",
+  "kind": "city",
+  "name": "Alburgh village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 611
+ },
+ {
+  "key": "census:176552",
+  "kind": "city",
+  "name": "Cambridge village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 194
+ },
+ {
+  "key": "census:176553",
+  "kind": "city",
+  "name": "Johnson village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1321
+ },
+ {
+  "key": "census:176555",
+  "kind": "city",
+  "name": "Wells River village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 452
+ },
+ {
+  "key": "census:176557",
+  "kind": "city",
+  "name": "Newport city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4333
+ },
+ {
+  "key": "census:176558",
+  "kind": "city",
+  "name": "Orleans village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 773
+ },
+ {
+  "key": "census:176559",
+  "kind": "city",
+  "name": "Poultney village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1092
+ },
+ {
+  "key": "census:176560",
+  "kind": "city",
+  "name": "Marshfield village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 269
+ },
+ {
+  "key": "census:176562",
+  "kind": "city",
+  "name": "Bellows Falls village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2740
+ },
+ {
+  "key": "census:176563",
+  "kind": "city",
+  "name": "Newfane village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 94
+ },
+ {
+  "key": "census:176564",
+  "kind": "city",
+  "name": "Westminster village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 285
+ },
+ {
+  "key": "census:176565",
+  "kind": "city",
+  "name": "Ludlow village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 781
+ },
+ {
+  "key": "census:176568",
+  "kind": "township",
+  "name": "Bridport town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1247
+ },
+ {
+  "key": "census:176569",
+  "kind": "township",
+  "name": "Bristol town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3779
+ },
+ {
+  "key": "census:176570",
+  "kind": "township",
+  "name": "Granville town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 304
+ },
+ {
+  "key": "census:176571",
+  "kind": "township",
+  "name": "Leicester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1018
+ },
+ {
+  "key": "census:176572",
+  "kind": "township",
+  "name": "Lincoln town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1379
+ },
+ {
+  "key": "census:176573",
+  "kind": "township",
+  "name": "Middlebury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 9214
+ },
+ {
+  "key": "census:176574",
+  "kind": "township",
+  "name": "Orwell town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1255
+ },
+ {
+  "key": "census:176575",
+  "kind": "township",
+  "name": "Panton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 666
+ },
+ {
+  "key": "census:176576",
+  "kind": "township",
+  "name": "Shoreham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1287
+ },
+ {
+  "key": "census:176577",
+  "kind": "township",
+  "name": "Weybridge town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 837
+ },
+ {
+  "key": "census:176578",
+  "kind": "township",
+  "name": "Whiting town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 408
+ },
+ {
+  "key": "census:176579",
+  "kind": "township",
+  "name": "Arlington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2434
+ },
+ {
+  "key": "census:176580",
+  "kind": "township",
+  "name": "Pownal town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3258
+ },
+ {
+  "key": "census:176581",
+  "kind": "township",
+  "name": "Readsboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 696
+ },
+ {
+  "key": "census:176582",
+  "kind": "township",
+  "name": "Sunderland town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1060
+ },
+ {
+  "key": "census:176583",
+  "kind": "township",
+  "name": "Woodford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 349
+ },
+ {
+  "key": "census:176584",
+  "kind": "township",
+  "name": "Danville town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2356
+ },
+ {
+  "key": "census:176585",
+  "kind": "township",
+  "name": "Lyndon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5651
+ },
+ {
+  "key": "census:176586",
+  "kind": "township",
+  "name": "Newark town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 580
+ },
+ {
+  "key": "census:176587",
+  "kind": "township",
+  "name": "Ryegate town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1149
+ },
+ {
+  "key": "census:176588",
+  "kind": "township",
+  "name": "Sheffield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 684
+ },
+ {
+  "key": "census:176589",
+  "kind": "township",
+  "name": "Bolton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1292
+ },
+ {
+  "key": "census:176590",
+  "kind": "township",
+  "name": "Essex town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 11497
+ },
+ {
+  "key": "census:176591",
+  "kind": "township",
+  "name": "Jericho town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5108
+ },
+ {
+  "key": "census:176592",
+  "kind": "township",
+  "name": "Richmond town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4157
+ },
+ {
+  "key": "census:176593",
+  "kind": "township",
+  "name": "Brighton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1255
+ },
+ {
+  "key": "census:176594",
+  "kind": "township",
+  "name": "Brunswick town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 86
+ },
+ {
+  "key": "census:176595",
+  "kind": "township",
+  "name": "East Haven town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 273
+ },
+ {
+  "key": "census:176596",
+  "kind": "township",
+  "name": "Guildhall town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 256
+ },
+ {
+  "key": "census:176597",
+  "kind": "township",
+  "name": "Norton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 157
+ },
+ {
+  "key": "census:176598",
+  "kind": "township",
+  "name": "Berkshire town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1598
+ },
+ {
+  "key": "census:176599",
+  "kind": "township",
+  "name": "Fairfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2034
+ },
+ {
+  "key": "census:176600",
+  "kind": "township",
+  "name": "Fletcher town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1387
+ },
+ {
+  "key": "census:176601",
+  "kind": "township",
+  "name": "Highgate town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3562
+ },
+ {
+  "key": "census:176602",
+  "kind": "township",
+  "name": "Montgomery town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1220
+ },
+ {
+  "key": "census:176603",
+  "kind": "township",
+  "name": "Richford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2318
+ },
+ {
+  "key": "census:176604",
+  "kind": "township",
+  "name": "Sheldon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2184
+ },
+ {
+  "key": "census:176605",
+  "kind": "township",
+  "name": "South Hero town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1727
+ },
+ {
+  "key": "census:176606",
+  "kind": "township",
+  "name": "Belvidere town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 343
+ },
+ {
+  "key": "census:176607",
+  "kind": "township",
+  "name": "Cambridge town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3685
+ },
+ {
+  "key": "census:176608",
+  "kind": "township",
+  "name": "Elmore town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 876
+ },
+ {
+  "key": "census:176609",
+  "kind": "township",
+  "name": "Morristown town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 6094
+ },
+ {
+  "key": "census:176610",
+  "kind": "township",
+  "name": "Stowe town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5292
+ },
+ {
+  "key": "census:176611",
+  "kind": "township",
+  "name": "Bradford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2844
+ },
+ {
+  "key": "census:176612",
+  "kind": "township",
+  "name": "Braintree town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1223
+ },
+ {
+  "key": "census:176613",
+  "kind": "township",
+  "name": "Chelsea town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1264
+ },
+ {
+  "key": "census:176614",
+  "kind": "township",
+  "name": "Newbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2379
+ },
+ {
+  "key": "census:176615",
+  "kind": "township",
+  "name": "Orange town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1080
+ },
+ {
+  "key": "census:176616",
+  "kind": "township",
+  "name": "Strafford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1103
+ },
+ {
+  "key": "census:176617",
+  "kind": "township",
+  "name": "Thetford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2848
+ },
+ {
+  "key": "census:176618",
+  "kind": "township",
+  "name": "Vershire town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 689
+ },
+ {
+  "key": "census:176619",
+  "kind": "township",
+  "name": "Washington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1059
+ },
+ {
+  "key": "census:176620",
+  "kind": "township",
+  "name": "West Fairlee town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 628
+ },
+ {
+  "key": "census:176621",
+  "kind": "township",
+  "name": "Williamstown town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3604
+ },
+ {
+  "key": "census:176622",
+  "kind": "township",
+  "name": "Brownington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1026
+ },
+ {
+  "key": "census:176623",
+  "kind": "township",
+  "name": "Coventry town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1074
+ },
+ {
+  "key": "census:176624",
+  "kind": "township",
+  "name": "Holland town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 627
+ },
+ {
+  "key": "census:176625",
+  "kind": "township",
+  "name": "Irasburg town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1214
+ },
+ {
+  "key": "census:176626",
+  "kind": "township",
+  "name": "Lowell town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 880
+ },
+ {
+  "key": "census:176627",
+  "kind": "township",
+  "name": "Newport town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2421
+ },
+ {
+  "key": "census:176628",
+  "kind": "township",
+  "name": "Westmore town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 342
+ },
+ {
+  "key": "census:176629",
+  "kind": "township",
+  "name": "Castleton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4455
+ },
+ {
+  "key": "census:176630",
+  "kind": "township",
+  "name": "Chittenden town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1225
+ },
+ {
+  "key": "census:176631",
+  "kind": "township",
+  "name": "Danby town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1284
+ },
+ {
+  "key": "census:176632",
+  "kind": "township",
+  "name": "Mendon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1178
+ },
+ {
+  "key": "census:176633",
+  "kind": "township",
+  "name": "Middletown Springs town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 791
+ },
+ {
+  "key": "census:176634",
+  "kind": "township",
+  "name": "Pittsfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 502
+ },
+ {
+  "key": "census:176635",
+  "kind": "township",
+  "name": "Pittsford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2891
+ },
+ {
+  "key": "census:176636",
+  "kind": "township",
+  "name": "Rutland town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3918
+ },
+ {
+  "key": "census:176637",
+  "kind": "township",
+  "name": "Sudbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 546
+ },
+ {
+  "key": "census:176638",
+  "kind": "township",
+  "name": "Tinmouth town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 554
+ },
+ {
+  "key": "census:176639",
+  "kind": "township",
+  "name": "West Haven town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 244
+ },
+ {
+  "key": "census:176640",
+  "kind": "township",
+  "name": "West Rutland town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2232
+ },
+ {
+  "key": "census:176641",
+  "kind": "township",
+  "name": "Calais town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1668
+ },
+ {
+  "key": "census:176642",
+  "kind": "township",
+  "name": "Duxbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1444
+ },
+ {
+  "key": "census:176643",
+  "kind": "township",
+  "name": "Middlesex town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1814
+ },
+ {
+  "key": "census:176644",
+  "kind": "township",
+  "name": "Moretown town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1752
+ },
+ {
+  "key": "census:176645",
+  "kind": "township",
+  "name": "Northfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5915
+ },
+ {
+  "key": "census:176646",
+  "kind": "township",
+  "name": "Warren town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1974
+ },
+ {
+  "key": "census:176647",
+  "kind": "township",
+  "name": "Waterbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5434
+ },
+ {
+  "key": "census:176648",
+  "kind": "township",
+  "name": "Woodbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 929
+ },
+ {
+  "key": "census:176649",
+  "kind": "township",
+  "name": "Dover town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1835
+ },
+ {
+  "key": "census:176650",
+  "kind": "township",
+  "name": "Dummerston town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1864
+ },
+ {
+  "key": "census:176651",
+  "kind": "township",
+  "name": "Halifax town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 760
+ },
+ {
+  "key": "census:176652",
+  "kind": "township",
+  "name": "Jamaica town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 989
+ },
+ {
+  "key": "census:176653",
+  "kind": "township",
+  "name": "Putney town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2597
+ },
+ {
+  "key": "census:176654",
+  "kind": "township",
+  "name": "Rockingham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4745
+ },
+ {
+  "key": "census:176655",
+  "kind": "township",
+  "name": "Townshend town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1282
+ },
+ {
+  "key": "census:176656",
+  "kind": "township",
+  "name": "Vernon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2173
+ },
+ {
+  "key": "census:176657",
+  "kind": "township",
+  "name": "Whitingham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1351
+ },
+ {
+  "key": "census:176658",
+  "kind": "township",
+  "name": "Windham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 457
+ },
+ {
+  "key": "census:176659",
+  "kind": "township",
+  "name": "Baltimore town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 234
+ },
+ {
+  "key": "census:176660",
+  "kind": "township",
+  "name": "Chester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2993
+ },
+ {
+  "key": "census:176661",
+  "kind": "township",
+  "name": "Hartford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10657
+ },
+ {
+  "key": "census:176662",
+  "kind": "township",
+  "name": "Pomfret town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 956
+ },
+ {
+  "key": "census:176663",
+  "kind": "township",
+  "name": "Sharon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1560
+ },
+ {
+  "key": "census:176664",
+  "kind": "township",
+  "name": "Springfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 9028
+ },
+ {
+  "key": "census:176665",
+  "kind": "township",
+  "name": "Weathersfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2834
+ },
+ {
+  "key": "census:176666",
+  "kind": "township",
+  "name": "West Windsor town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1363
+ },
+ {
+  "key": "census:183892",
+  "kind": "city",
+  "name": "Vergennes city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2582
+ },
+ {
+  "key": "census:183935",
+  "kind": "township",
+  "name": "Berlin town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2876
+ },
+ {
+  "key": "census:183936",
+  "kind": "township",
+  "name": "Manchester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4462
+ },
+ {
+  "key": "census:183937",
+  "kind": "township",
+  "name": "Roxbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 674
+ },
+ {
+  "key": "census:183938",
+  "kind": "township",
+  "name": "Johnson town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3378
+ },
+ {
+  "key": "census:187829",
+  "kind": "city",
+  "name": "Jeffersonville village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 754
+ },
+ {
+  "key": "census:187831",
+  "kind": "township",
+  "name": "Hardwick town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2968
+ },
+ {
+  "key": "census:187832",
+  "kind": "township",
+  "name": "Colchester town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 17807
+ },
+ {
+  "key": "census:187833",
+  "kind": "township",
+  "name": "Hyde Park town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2958
+ },
+ {
+  "key": "census:187834",
+  "kind": "township",
+  "name": "Greensboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 783
+ },
+ {
+  "key": "census:187835",
+  "kind": "township",
+  "name": "Guilford town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2107
+ },
+ {
+  "key": "census:191734",
+  "kind": "city",
+  "name": "Morrisville village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2392
+ },
+ {
+  "key": "census:191735",
+  "kind": "township",
+  "name": "Cornwall town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1294
+ },
+ {
+  "key": "census:191736",
+  "kind": "township",
+  "name": "Rupert town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 691
+ },
+ {
+  "key": "census:191737",
+  "kind": "township",
+  "name": "Brookfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1279
+ },
+ {
+  "key": "census:191738",
+  "kind": "township",
+  "name": "Clarendon town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2409
+ },
+ {
+  "key": "census:191739",
+  "kind": "township",
+  "name": "Waitsfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1880
+ },
+ {
+  "key": "census:191740",
+  "kind": "township",
+  "name": "Weston town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 628
+ },
+ {
+  "key": "census:194165",
+  "kind": "city",
+  "name": "Jacksonville village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 218
+ },
+ {
+  "key": "census:194166",
+  "kind": "township",
+  "name": "Canaan town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 896
+ },
+ {
+  "key": "census:194167",
+  "kind": "township",
+  "name": "Ira town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 369
+ },
+ {
+  "key": "census:194168",
+  "kind": "township",
+  "name": "Killington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1397
+ },
+ {
+  "key": "census:194169",
+  "kind": "township",
+  "name": "Brattleboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 11975
+ },
+ {
+  "key": "census:202719",
+  "kind": "township",
+  "name": "Addison town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1351
+ },
+ {
+  "key": "census:202720",
+  "kind": "township",
+  "name": "Ferrisburgh town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2690
+ },
+ {
+  "key": "census:202721",
+  "kind": "township",
+  "name": "Shaftsbury town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3593
+ },
+ {
+  "key": "census:202722",
+  "kind": "township",
+  "name": "Peacham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 716
+ },
+ {
+  "key": "census:202723",
+  "kind": "township",
+  "name": "Wheelock town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 763
+ },
+ {
+  "key": "census:202724",
+  "kind": "township",
+  "name": "Hinesburg town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4742
+ },
+ {
+  "key": "census:202725",
+  "kind": "township",
+  "name": "Concord town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1149
+ },
+ {
+  "key": "census:202726",
+  "kind": "township",
+  "name": "Isle La Motte town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 498
+ },
+ {
+  "key": "census:202727",
+  "kind": "township",
+  "name": "Marlboro town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1772
+ },
+ {
+  "key": "census:205556",
+  "kind": "city",
+  "name": "Woodstock village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 927
+ },
+ {
+  "key": "census:205557",
+  "kind": "township",
+  "name": "Waltham town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 451
+ },
+ {
+  "key": "census:205558",
+  "kind": "township",
+  "name": "Granby town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 79
+ },
+ {
+  "key": "census:205559",
+  "kind": "township",
+  "name": "Swanton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 6854
+ },
+ {
+  "key": "census:205560",
+  "kind": "township",
+  "name": "East Montpelier town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2604
+ },
+ {
+  "key": "census:205561",
+  "kind": "township",
+  "name": "Grafton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 638
+ },
+ {
+  "key": "census:205562",
+  "kind": "township",
+  "name": "Stratton town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 444
+ },
+ {
+  "key": "census:205563",
+  "kind": "township",
+  "name": "Bethel town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1916
+ },
+ {
+  "key": "census:205564",
+  "kind": "township",
+  "name": "Woodstock town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3008
+ },
+ {
+  "key": "census:209668",
+  "kind": "city",
+  "name": "Barton village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 723
+ },
+ {
+  "key": "census:209669",
+  "kind": "city",
+  "name": "North Troy village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 608
+ },
+ {
+  "key": "census:209671",
+  "kind": "township",
+  "name": "Landgrove town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 172
+ },
+ {
+  "key": "census:209672",
+  "kind": "township",
+  "name": "Searsburg town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 125
+ },
+ {
+  "key": "census:209673",
+  "kind": "township",
+  "name": "Barnet town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1654
+ },
+ {
+  "key": "census:209674",
+  "kind": "township",
+  "name": "Kirby town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 587
+ },
+ {
+  "key": "census:209675",
+  "kind": "township",
+  "name": "Walden town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 959
+ },
+ {
+  "key": "census:209676",
+  "kind": "township",
+  "name": "Charlotte town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3897
+ },
+ {
+  "key": "census:209677",
+  "kind": "township",
+  "name": "St. George town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 832
+ },
+ {
+  "key": "census:209678",
+  "kind": "township",
+  "name": "Underhill town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3123
+ },
+ {
+  "key": "census:209679",
+  "kind": "township",
+  "name": "Benson town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 965
+ },
+ {
+  "key": "census:209680",
+  "kind": "township",
+  "name": "Brookline town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 539
+ },
+ {
+  "key": "census:209681",
+  "kind": "township",
+  "name": "Wilmington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2292
+ },
+ {
+  "key": "census:209682",
+  "kind": "township",
+  "name": "Cavendish town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1396
+ },
+ {
+  "key": "census:209683",
+  "kind": "township",
+  "name": "Plymouth town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 650
+ },
+ {
+  "key": "census:211471",
+  "kind": "township",
+  "name": "Sandgate town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 382
+ },
+ {
+  "key": "census:211881",
+  "kind": "city",
+  "name": "Manchester village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 767
+ },
+ {
+  "key": "census:211882",
+  "kind": "township",
+  "name": "Fairfax town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 5372
+ },
+ {
+  "key": "census:211883",
+  "kind": "township",
+  "name": "Westminster town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2980
+ },
+ {
+  "key": "census:212130",
+  "kind": "township",
+  "name": "Huntington town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1936
+ },
+ {
+  "key": "census:212131",
+  "kind": "township",
+  "name": "Grand Isle town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2162
+ },
+ {
+  "key": "census:212132",
+  "kind": "township",
+  "name": "Marshfield town",
+  "UNIT_TYPE": "3 - TOWNSHIP",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1563
+ },
+ {
+  "key": "census:212985",
+  "kind": "city",
+  "name": "Swanton village",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2382
+ }
+]

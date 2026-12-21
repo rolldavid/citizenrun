@@ -1,4 +1,9 @@
-import { civicId, decideFilingMatch, localDateTimeIn } from '@citizenrun/shared';
+import {
+  FALLBACK_TIME_ZONE,
+  civicId,
+  decideFilingMatch,
+  localDateTimeIn,
+} from '@citizenrun/shared';
 import type { CandidacyStatus, JobPayload, Logger, NicknamePairs } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
@@ -593,35 +598,74 @@ async function stateBaseline(
   };
 }
 
-// The notices of the state's new candidacies whose status is not committee_registered:
-// the office's changed_at, and notify.event after 30 minutes, inside the state's transaction.
+// The statuses rule 5 may move a committee_registered candidacy to that J-notify.event tells as
+// new_filing (D-945).
+const FILED_STATUSES: readonly CandidacyStatus[] = ['filed', 'qualified', 'on_ballot', 'advanced'];
+
+// The state's notices, inside the state's transaction (steps 5.7 and 5.8 as D-945 extends them):
+// a new candidacy is told as new_candidacy, or as new_registration while it is only
+// committee_registered; an existing candidacy that rule 5 moves from committee_registered to a
+// filed status is told as new_candidacy, which its new_filing dedupe key keeps to one. Each sets
+// its office's changed_at and waits 30 minutes (R-058). Returns the new_candidacy count.
 async function enqueueNotices(
   tx: Tx,
   ctx: RunContext,
   created: ReadonlySet<string>,
   finalStatus: ReadonlyMap<string, CandidacyStatus>,
+  changes: readonly StatusChange[],
 ): Promise<number> {
-  const notify = [...created].filter((id) => finalStatus.get(id) !== 'committee_registered').sort();
-  if (notify.length === 0) {
-    return 0;
+  const registered = new Set(
+    [...created].filter((id) => finalStatus.get(id) === 'committee_registered'),
+  );
+  const filed = new Set([...created].filter((id) => !registered.has(id)));
+  for (const change of changes) {
+    if (
+      !created.has(change.id) &&
+      change.from === 'committee_registered' &&
+      FILED_STATUSES.includes(change.to)
+    ) {
+      filed.add(change.id);
+    }
   }
-  for (const ids of chunk(notify, ID_CHUNK)) {
-    // index: candidacies_pkey; elections_pkey; offices_pkey
-    await tx.execute(
-      sql`update offices o set changed_at = ${ctx.now.toISOString()}::timestamptz
-          from elections e join candidacies c on c.election_id = e.id
-          where o.id = e.office_id and c.id = any(${sql.param(ids)}::uuid[])`,
+  // A historical backfill still creates dated candidacies. Only live contests through the
+  // local election day can announce a filing or mark the office changed for a notice.
+  const notify: string[] = [];
+  for (const ids of chunk([...registered, ...filed].sort(), ID_CHUNK)) {
+    // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey
+    const eligible = await tx.execute<{ id: string }>(
+      sql`with current_filings as (
+            select c.id, o.id as office_id
+              from candidacies c
+              join elections e on e.id = c.election_id
+              join offices o on o.id = e.office_id
+              join jurisdictions j on j.id = o.jurisdiction_id
+             where c.id = any(${sql.param(ids)}::uuid[])
+               and e.retired_at is null and o.retired_at is null and j.retired_at is null
+               and e.election_date >= (${ctx.now.toISOString()}::timestamptz
+                    at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date
+          ), changed as (
+            update offices set changed_at = ${ctx.now.toISOString()}::timestamptz
+             where id in (select office_id from current_filings)
+             returning id
+          )
+          select f.id from current_filings f join changed o on o.id = f.office_id order by f.id`,
+      'objects',
     );
+    for (const row of eligible) notify.push(row.id);
   }
   for (const candidacyId of notify) {
-    // The new_candidacy member of J-notify.event's payload union.
-    const event = { event: 'new_candidacy', candidacyId, bundleId: ctx.bundleId };
+    // The new_candidacy and new_registration members of J-notify.event's payload union.
+    const event = {
+      event: registered.has(candidacyId) ? 'new_registration' : 'new_candidacy',
+      candidacyId,
+      bundleId: ctx.bundleId,
+    };
     await ctx.enqueue('notify.event', event as unknown as JobPayload<'notify.event'>, {
       tx,
       startAfter: NOTICE_DELAY_SECONDS,
     });
   }
-  return notify.length;
+  return notify.filter((id) => filed.has(id)).length;
 }
 
 async function matchState(
@@ -693,7 +737,7 @@ async function matchState(
   if (!ctx.approved && work.createdByMatch > ceiling) {
     throw new StateRollback('hold');
   }
-  const notified = await enqueueNotices(tx, ctx, work.created, finalStatus);
+  const notified = await enqueueNotices(tx, ctx, work.created, finalStatus, changes);
   return { counts: work.counts, notified };
 }
 

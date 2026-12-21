@@ -3,14 +3,14 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { officeListFilterSql } from './civic.ts';
 import type { OfficeListFilters } from './civic.ts';
-import { opportunitySql, personalImpactSql } from './impact.ts';
+import { opportunitySql, overallSql, personalImpactSql } from './impact.ts';
 
 // The bound scan of L-office-list step 3: the rounds that read each state's next
-// rows of `offices_state_rank` or `offices_state_spt` in index order and score them with
+// rows of `offices_state_rank`, `offices_state_overall` or `offices_state_spt` in index order and score them with
 // L-impact-sql, and the read of the rows whose sort value is null. The caller decides when a page is
 // certain (apps/api's bound-scan.ts). Placeholders and retired offices are never read.
 
-export type RankedSort = 'opportunity' | 'impact';
+export type RankedSort = 'opportunity' | 'overall' | 'impact';
 
 /** One state to read: after the last row of the previous round (`afterBound` its numeric index value as text; null for the first round). */
 export type RankedStateCursor = {
@@ -21,7 +21,7 @@ export type RankedStateCursor = {
 };
 
 export type RankedRound = {
-  /** Rows read this round that pass every filter; key: exact Opportunity or Impact (float8). */
+  /** Rows read this round that pass every filter; key: exact Opportunity, overall or Impact (float8). */
   rows: { id: string; key: number }[];
   /** Per state that read a row: how many it read, the last row's index value (text) and id, and 100 × that value. */
   states: {
@@ -37,15 +37,32 @@ export type RankedRound = {
 const FIRST_BOUND = 'Infinity';
 const FIRST_ID = '00000000-0000-0000-0000-000000000000';
 
-/** The index expression of the sort, over `o`: rank_base, or S × P × T as the index writes it. */
+/**
+ * The index expression of the sort, over `o`: rank_base, overall_base (an upper bound of overall ÷
+ * 100, L-overall), or S × P × T as the index writes it.
+ */
 function boundOf(sort: RankedSort): SQL {
-  return sort === 'opportunity' ? sql`o.rank_base` : sql`(o.scale * o.pivot * o.term_factor)`;
+  switch (sort) {
+    case 'opportunity':
+      return sql`o.rank_base`;
+    case 'overall':
+      return sql`o.overall_base`;
+    case 'impact':
+      return sql`(o.scale * o.pivot * o.term_factor)`;
+  }
 }
 
-/** The exact sort key of the viewer, over `o`: Opportunity or Impact by L-impact-sql. */
+/** The exact sort key of the viewer, over `o`: Opportunity, overall or Impact by L-impact-sql. */
 function keyOf(sort: RankedSort, viewerId: string): SQL {
   const impact = personalImpactSql(viewerId, 'o');
-  return sort === 'opportunity' ? opportunitySql(impact, 'o') : impact;
+  switch (sort) {
+    case 'opportunity':
+      return opportunitySql(impact, 'o');
+    case 'overall':
+      return overallSql(opportunitySql(impact, 'o'), 'o');
+    case 'impact':
+      return impact;
+  }
 }
 
 function filtersOf(filters: OfficeListFilters, todayPagoPago: string, viewerId: string): SQL {
@@ -85,8 +102,8 @@ export async function rankedScanRound(
   const afterBounds = input.states.map((s) => s.afterBound ?? FIRST_BOUND);
   const afterIds = input.states.map((s) => s.afterId ?? FIRST_ID);
   const takes = input.states.map((s) => s.take);
-  // index: offices_state_rank (opportunity), offices_state_spt (impact); offices_pkey,
-  // office_types_pkey, jurisdictions_pkey, office_issues_pkey, user_issues_pkey
+  // index: offices_state_rank (opportunity), offices_state_overall (overall), offices_state_spt
+  // (impact); offices_pkey, office_types_pkey, jurisdictions_pkey, office_issues_pkey, user_issues_pkey
   const rows = await db.execute<RoundDbRow>(
     sql`with st(state, after_bound, after_id, take) as (
           select * from unnest(${sql.param(states)}::char(2)[], ${sql.param(afterBounds)}::numeric[],
@@ -169,7 +186,7 @@ export async function rankedNullRows(
   }
   const bound = boundOf(input.sort);
   const after = input.afterId === null ? sql`true` : sql`o.id > ${input.afterId}::uuid`;
-  // index: offices_state_rank (opportunity), offices_state_spt (impact)
+  // index: offices_state_rank (opportunity), offices_state_overall (overall), offices_state_spt (impact)
   return db.execute<{ id: string }>(
     sql`select x.id
         from unnest(${sql.param(input.states)}::char(2)[]) as st(state)

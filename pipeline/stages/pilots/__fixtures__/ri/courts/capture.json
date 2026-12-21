@@ -1,0 +1,23 @@
+{
+  "state": "RI",
+  "counties": [
+    "44005"
+  ],
+  "captured_at": "2026-12-16T11:27:49.131Z",
+  "stage1_finished_at": "2026-12-14T05:04:58.599Z",
+  "stage2_finished_at": "2026-12-04T11:39:09.131Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 21,
+    "districts": 22,
+    "district_fallbacks": 8,
+    "geometry": 22,
+    "listing": 20,
+    "known_refs": 117
+  },
+  "transformations": [
+    "Kept the rows of the counties 44005 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -78,6 +78,12 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
             quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
             citation: 'R.C. 3317.14'
+          - &board-interim-investment
+            power: public-fund-investment
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.142'
+            quote: 'In addition to the investments authorized by section 135.14 of the Revised Code, any board of education, by a two-thirds vote of its members, may authorize the treasurer of the board of education to invest up to forty per cent of the interim moneys of the board, available for investment at any one time, in either of the following:'
+            citation: 'R.C. 135.142(A), two-thirds vote for eligible interim investments subject to statutory limits'
         pay:
           local: true
         pay_range: null
@@ -145,6 +151,7 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
             quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
             citation: 'R.C. 3317.14'
+          - *board-interim-investment
         pay:
           local: true
         pay_range: null
@@ -220,6 +227,7 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
             quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
             citation: 'R.C. 3317.14'
+          - *board-interim-investment
         pay:
           local: true
         pay_range: null
@@ -310,6 +318,7 @@ government_types:
             source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3317.14'
             quote: "Any school district board of education or educational service center governing board participating in funds distributed under Chapter 3317. of the Revised Code shall annually adopt a teachers' salary schedule with provision for increments based upon training and years of service."
             citation: 'R.C. 3317.14'
+          - *board-interim-investment
         pay:
           local: true
         pay_range: null

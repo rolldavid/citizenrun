@@ -1,0 +1,11 @@
+{
+  "url": "https://data.openstates.org/people/current/nh.csv",
+  "fetchedAt": "2026-12-17T00:16:06.000Z",
+  "sha256": "82eebbb70ffd800848cc5393f51ee03e3b26b4f25e032f169ffb3a03698f569f",
+  "contentType": "text/csv",
+  "originalSha256": "78f63e9b680b932001f0efffc947c98b8ce81a6657072a940439672dbb3b88a1",
+  "transformations": [
+    "Source: datasets/openstates/2026-12-17/nh.csv",
+    "Retain only current_chamber and current_district. Distinct nonempty legislative pairs, sorted by chamber then label."
+  ]
+}

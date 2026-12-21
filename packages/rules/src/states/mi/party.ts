@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { writeInPlan } from './write-in-plan.ts';
 
 const STATE = 'MI';
 
@@ -265,10 +266,13 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (officeTypeId !== PARTY_OFFICE_TYPE || track !== 'party_primary' || on < SERVED_FROM) {
+  if (officeTypeId !== PARTY_OFFICE_TYPE || on < SERVED_FROM) {
     return null;
   }
-  return PRECINCT_DELEGATE_PLAN;
+  if (track === 'write_in') {
+    return writeInPlan(WRITE_IN, QUALIFICATIONS);
+  }
+  return track === 'party_primary' ? PRECINCT_DELEGATE_PLAN : null;
 }
 
 export const miPartyPart: StateRulesPart = {
