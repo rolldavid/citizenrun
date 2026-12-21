@@ -172,6 +172,8 @@ describe('the record reference files', () => {
       'sc-senate',
       'sd-house',
       'sd-senate',
+      'tn-house',
+      'tn-senate',
       'us-house',
       'us-senate',
       'ut-house',

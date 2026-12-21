@@ -1674,7 +1674,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://wapp.capitol.tn.gov/apps/Directories/HouseStaff
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1692,7 +1692,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://wapp.capitol.tn.gov/apps/Directories/SenateStaff
   coverage: votes
   coverage_reason: null
   stage_target: listed
