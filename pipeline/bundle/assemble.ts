@@ -29,6 +29,7 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -275,6 +276,7 @@ type RecordActivityContext = {
 function assembleState(
   input: StateInputs,
   activity: RecordActivityContext = null,
+  today?: string,
 ): {
   state: AssembledState;
   geometry: BGeometry[];
@@ -526,9 +528,27 @@ function assembleState(
     };
   }
 
+  // Reconcile the one seat after both holder sources and the derived flags
+  // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  let matchedMayors = 0;
+  if (today && local) {
+    const mayor = mayorAssignments({
+      today,
+      offices: rows.offices,
+      officeholders: rows.officeholders,
+      people: rows.people,
+      referenced: new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key)),
+    });
+    rows.officeholders = mayor.rows;
+    matchedMayors = mayor.omitted.size;
+    for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
+  }
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
+  const joinedCounts = matchedMayors
+    ? { ...counts, mayor_assignment_confirmed: matchedMayors }
+    : counts;
   return {
     state: {
       state: input.state,
@@ -537,9 +557,9 @@ function assembleState(
       origins,
       counts:
         derive === undefined
-          ? counts
+          ? joinedCounts
           : {
-              ...counts,
+              ...joinedCounts,
               derived_holder_superseded: derivedSuperseded,
               derived_over_seats: derivedOverSeats,
             },
@@ -553,7 +573,7 @@ function assembleState(
 }
 
 /** Builds every state's rows from its stage outputs; duplicate keys are kept for the integrity check. */
-export function assemble(inputs: BundleInputs): Assembled {
+export function assemble(inputs: BundleInputs, today?: string): Assembled {
   const states: AssembledState[] = [];
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
@@ -562,7 +582,7 @@ export function assemble(inputs: BundleInputs): Assembled {
   const activity: RecordActivityContext =
     RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
   for (const input of inputs.states) {
-    const built = assembleState(input, activity);
+    const built = assembleState(input, activity, today);
     states.push(built.state);
     geometry.set(input.state, built.geometry);
     for (const ref of built.refs) {

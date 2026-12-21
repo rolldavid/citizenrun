@@ -619,7 +619,7 @@ export async function runBundle(
   // and plausibility, per state.
   // The precinct ramp first (PIPE-precincts): each state's precinct or county form of its seats.
   const ramped = applyPrecinctRamp(
-    assemble(inputs),
+    assemble(inputs, ctx.today),
     (await loadPrecinctRollout()).map((row) => row.state),
     await previousPrecincts(ctx),
   );
