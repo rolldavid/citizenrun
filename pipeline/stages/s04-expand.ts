@@ -29,6 +29,7 @@ import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
 import { electionCheck, readRuleChecks } from '../templates/rule-checks.ts';
+import { calendarReceipts, CALENDAR_EVIDENCE_FILE } from '../templates/calendar-evidence.ts';
 import { EXTENDED_CHECKS_FILE } from '../templates/rule-extension.ts';
 import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readTemplateOutput } from '../templates/output.ts';
@@ -742,9 +743,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         newestRetrievedOn: fixtures.newestRetrievedOn,
       });
       const receipts: ExtendedCheck[] = [];
+      const input: { sha256?: string } = {};
       const checks = await readRuleChecks(ctx, state, {
         elections: derived.output.elections,
         receipts,
+        input,
       });
       const final = {
         ...derived.output,
@@ -774,6 +777,16 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       };
       ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
       const files = [...(await writeOutput(opts, final, pay.registerPresent))];
+      const calendar = calendarReceipts({
+        state,
+        checks,
+        day: ctx.today,
+        now: ctx.now,
+        ...input,
+        refs: [...final.officeRefs, ...knownRefs],
+        elections: final.elections,
+      });
+      if (calendar.length) files.push(await opts.out.writeRows(CALENDAR_EVIDENCE_FILE, calendar));
       if (receipts.length) files.push(await opts.out.writeRows(EXTENDED_CHECKS_FILE, receipts));
       const blocked = [...output.checks, ...inventory.checks].some(
         (check) =>

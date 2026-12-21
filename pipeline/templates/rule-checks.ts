@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { tightKey } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
-import type { RunContext } from '../lib/runner.ts';
+import type { RunContext, StageMeta } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { readTemplateChecks } from './checked.ts';
 import type { TemplateChecksFile } from './checked.ts';
@@ -261,8 +261,15 @@ function changedPages(templateChecks: TemplateChecksFile | null) {
   return changed;
 }
 
-async function priorReceipts(ctx: RunContext, state: string) {
-  const rows = await loadStageRows(ctx, 's03-templates', state, RULE_CHECKS_FILE, RuleCheckSchema);
+async function priorReceipts(ctx: RunContext, state: string, pin?: StageMeta) {
+  const rows = await loadStageRows(
+    ctx,
+    's03-templates',
+    state,
+    RULE_CHECKS_FILE,
+    RuleCheckSchema,
+    pin,
+  );
   const byId = new Map<string, RuleCheck>();
   for (const row of rows ?? []) {
     if (row.state !== state || byId.has(row.id)) throw Error('Inconsistent calendar check');
@@ -395,11 +402,16 @@ export async function readRuleChecks(
     readonly elections?: readonly BElection[];
     readonly tracks?: readonly BFilingTrack[];
     readonly receipts: ExtendedCheck[];
+    readonly input?: { sha256?: string };
   },
 ): Promise<RuleChecks> {
   try {
     const checked = new Map<string, string>();
-    const prior = await priorReceipts(ctx, state);
+    const meta = next?.input ? await readStageMeta(ctx.bucket, 's03-templates', state) : null;
+    if (next?.input && !meta) return checked;
+    const prior = await priorReceipts(ctx, state, meta ?? undefined);
+    const input = meta?.files.find((file) => file.name === RULE_CHECKS_FILE);
+    if (next?.input && input && prior.size === input.rows) next.input.sha256 = input.sha256;
     for (const row of prior.values()) {
       if (
         row.reason === 'carried' &&
@@ -484,4 +496,23 @@ export function trackCheck(state: string, track: BFilingTrack, checks: RuleCheck
     }
   }
   return updated ? { ...row, field_meta: updated } : row;
+}
+
+/** Only direct checks (including an exact, re-grounded extension) can acknowledge a
+ * scheduled source check. Retained outage evidence has a usage suffix and cannot. */
+export function checkedCalendarSource(
+  state: string,
+  value: FieldMetaRow | BFilingTrack | undefined,
+  checks: RuleChecks,
+  now: Date,
+): boolean {
+  if (
+    !value?.source_url ||
+    calendarSource(state, value.source_url) !== value.source_url ||
+    !currentUrl(state, value.source_url, now.getUTCFullYear()) ||
+    !currentCheck(value.checked_at, now)
+  )
+    return false;
+  const id = identity(state, value);
+  return id !== null && checks.get(id) === value.checked_at;
 }
