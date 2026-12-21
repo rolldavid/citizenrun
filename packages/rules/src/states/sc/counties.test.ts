@@ -307,6 +307,7 @@ describe('South Carolina counties family rules', () => {
       'S.C. Code § 7-11-15(A), as amended by 2026 Act No. 137',
     );
     expect(in2028.closesOn.citation.validFrom).toBe('2027-01-01');
+    expect(in2028.closesOn.citation.sourceUrl).toBe('https://www.scstatehouse.gov/code/t07c011');
     const in2030 = trackOf(
       COUNCIL,
       { date: '2030-06-11', kind: 'primary', party: 'democratic' },

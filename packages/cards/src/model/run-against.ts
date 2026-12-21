@@ -182,6 +182,10 @@ export function payAltSentence(office: OfficeSummary, t: TFunction, ctx: CardCon
       return pay.about
         ? t('cards:alt.payMeeting_about', { amount })
         : t('cards:alt.payMeeting', { amount });
+    case 'day':
+      return pay.about
+        ? t('cards:alt.payDay_about', { amount })
+        : t('cards:alt.payDay', { amount });
     case 'none':
       return t('cards:alt.payNone');
     default:

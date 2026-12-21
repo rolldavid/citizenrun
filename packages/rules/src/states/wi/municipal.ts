@@ -22,8 +22,8 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statutePage } from './statutes.ts';
 
-const STATUTES = 'https://docs.legis.wisconsin.gov/document/statutes/';
 const APRIL = 4;
 const JANUARY = 1;
 const DECEMBER = 12;
@@ -56,7 +56,7 @@ function cite(
   quote: string,
   validFrom: IsoDate = IN_FORCE,
 ): Citation {
-  return { citation, sourceUrl: `${STATUTES}${section}`, quote, validFrom, validTo: null };
+  return { citation, sourceUrl: statutePage(section), quote, validFrom, validTo: null };
 }
 
 function computed<T>(value: T, citation: Citation): Computed<T> {

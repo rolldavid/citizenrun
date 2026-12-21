@@ -40,8 +40,8 @@ const STATE = 'SC';
 
 // The General Assembly's own copies of the Code of Laws, and the State Election Commission's
 // candidate page.
-const T07C011 = 'https://www.scstatehouse.gov/code/t07c011.php';
-const T07C013 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const T07C011 = 'https://www.scstatehouse.gov/code/t07c011';
+const T07C013 = 'https://www.scstatehouse.gov/code/t07c013';
 const SEC_CANDIDATES = 'https://scvotes.gov/candidates/';
 
 /** The first year the part serves: the earliest published calendar its fixtures reproduce. */

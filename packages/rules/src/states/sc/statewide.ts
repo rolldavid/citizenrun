@@ -51,7 +51,9 @@ export const SC_RUNNING_MATE = 'sc_running_mate';
 /** The parties that nominate by primary, as the Election Commission names them. */
 export const SC_PRIMARY_PARTIES = ['democratic', 'republican'] as const;
 
-/** The office types whose run plan this part answers. */
+// State offices use the State Ethics Commission step. Congressional filing has its
+// own scope under § 7-11-15(A)(1) and separate federal campaign reporting.
+const CONGRESSIONAL_OFFICES = ['us-house', 'us-senate'] as const;
 export const SC_STATEWIDE_RUN_PLAN_TYPES = [
   'governor',
   'statewide-executive-other',
@@ -72,8 +74,8 @@ const OFFICERS_EVERY = 4;
 const SENATE_FIRST = 2024;
 const SENATE_EVERY = 4;
 
-const CODE_T7C11 = 'https://www.scstatehouse.gov/code/t07c011.php';
-const CODE_T7C13 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const CODE_T7C11 = 'https://www.scstatehouse.gov/code/t07c011';
+const CODE_T7C13 = 'https://www.scstatehouse.gov/code/t07c013';
 const CODE_T7C17 = 'https://www.scstatehouse.gov/code/t07c017.php';
 const CODE_T8C13 = 'https://www.scstatehouse.gov/code/t08c013.php';
 const CONSTITUTION_A04 = 'https://www.scstatehouse.gov/scconstitution/A04.pdf';
@@ -320,13 +322,18 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 function fee(office: OfficeRef, citation: Citation): Computed<FeeRule> | null {
   // One percent of the salary for the whole term: the term's years in percent of a year's pay.
-  if (office.termYears === null) {
+  if (
+    office.termYears === null ||
+    !Number.isSafeInteger(office.termYears) ||
+    office.termYears <= 0
+  ) {
     return null;
   }
   return {
     value: {
       kind: 'percent_of_annual_pay',
       percent: FEE_PERCENT_PER_TERM_YEAR * office.termYears,
+      minimumCents: 10_000,
     },
     citation,
   };
@@ -472,18 +479,34 @@ function step(
   return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note };
 }
 
-function plan(): RunPlanTemplate {
+function plan(congressionalFiling: Citation | null, certification: boolean): RunPlanTemplate {
+  const declaration = congressionalFiling && {
+    quote: congressionalFiling.quote,
+    sourceUrl: congressionalFiling.sourceUrl,
+    ruleCitation: congressionalFiling.citation,
+  };
+  // An optional party charge is separate from the statutory filing fee.
+  const partyCharge = certification
+    ? {
+        quote:
+          'Political parties may charge a certification fee of up to one hundred dollars to candidates seeking nomination for a general election.',
+        sourceUrl: CODE_T7C11,
+        ruleCitation: 'S.C. Code § 7-11-15(C)',
+      }
+    : null;
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
+    validFrom: certification ? ACT_137_FROM : SERVED_FROM,
     steps: [
       step('check_eligibility', 'always', null, []),
       step('choose_ballot_line', 'partisan', null, []),
       step('collect_signatures', 'signatures', 'petition_due', ['petition']),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration']),
+      step('prepare_declaration', 'always', 'closes_on', ['declaration'], declaration),
       // The report is due ten days after the first five hundred dollars, a date no filing anchors.
-      step('register_committee', 'always', null, ['finance_registration'], COMMITTEE_RULE),
-      step('pay_filing_fee', 'fee', 'closes_on', []),
+      ...(congressionalFiling
+        ? []
+        : [step('register_committee', 'always', null, ['finance_registration'], COMMITTEE_RULE)]),
+      step('pay_filing_fee', 'fee', 'closes_on', [], partyCharge),
       step('file_paperwork', 'always', 'closes_on', []),
       step('confirm_on_ballot', 'always', null, []),
     ],
@@ -499,21 +522,25 @@ function runPlan(
   kind: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (on < SERVED_FROM) return null;
+  if ((CONGRESSIONAL_OFFICES as readonly string[]).includes(officeTypeId)) {
+    // A petition nominee does not file the party pledge.
+    if (kind !== 'party_primary') return null;
+    return plan(selectVersion(PERIODS, on).statewideOffice, on >= ACT_137_FROM);
+  }
   if (
     !(SC_STATEWIDE_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
-    (kind !== 'party_primary' && kind !== 'independent') ||
-    on < SERVED_FROM
-  ) {
+    (kind !== 'party_primary' && kind !== 'independent')
+  )
     return null;
-  }
-  return plan();
+  return plan(null, kind === 'party_primary' && on >= ACT_137_FROM);
 }
 
 export const scStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [SC_STATE_FEDERAL, SC_STATE_OFFICERS, SC_LIEUTENANT_GOVERNOR, SC_SENATE],
   trackSets: [SC_PARTISAN, SC_RUNNING_MATE],
-  runPlanOfficeTypes: [...SC_STATEWIDE_RUN_PLAN_TYPES],
+  runPlanOfficeTypes: [...SC_STATEWIDE_RUN_PLAN_TYPES, ...CONGRESSIONAL_OFFICES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }, holidays) => filingTracks(office, c, holidays),
   certificationDate: ({ office, contest: c }) => certificationDate(office, c),

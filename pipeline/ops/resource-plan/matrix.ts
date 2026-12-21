@@ -18,7 +18,7 @@ const MINUTE_MS = 60_000;
  * `job_group` and `shared_job_group`: both hold one GitHub group (per state, or by name);
  * `run_group`: runs of one group never overlap and the two never share a run;
  * `needs_order`: in one run, one needs the other;
- * `one_shard` and `planned_serial`: the matrix keeps one writer (resources.ts);
+ * `one_shard`: the matrix keeps one writer (resources.ts);
  * `per_list_runs`: runs for different state lists overlap; only the dispatcher keeps them apart;
  * `separate_groups`: different run groups with no schedules that overlap; only the dispatcher;
  * `matrix_parallel`, `same_run_parallel`, `schedule_overlap`: nothing does.
@@ -29,7 +29,6 @@ export type Protection =
   | 'run_group'
   | 'needs_order'
   | 'one_shard'
-  | 'planned_serial'
   | 'per_list_runs'
   | 'separate_groups'
   | 'matrix_parallel'
@@ -45,7 +44,6 @@ const VERDICT_OF: Readonly<Record<Protection, Verdict>> = {
   run_group: 'serialized',
   needs_order: 'serialized',
   one_shard: 'serialized',
-  planned_serial: 'serialized',
   per_list_runs: 'dispatcher',
   separate_groups: 'dispatcher',
   matrix_parallel: 'unsafe',

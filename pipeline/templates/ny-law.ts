@@ -2,22 +2,14 @@
 // same material. It can flag a difference, but is neither an independent source nor a fallback
 // for a missing or unverified public quote.
 import { z } from 'zod';
+import { nyPdfPrefix } from './calendar-source.ts';
 import { nyOpenLegKey } from '../env.ts';
 import { tightKey } from '../extract/grounding.ts';
 import { nyLawRequest } from '../lib/fetch/ny-openleg.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 
-const pdfPrefix = 'https://legislation.nysenate.gov/pdf/laws/';
-const publicPage =
-  /^https:\/\/www\.nysenate\.gov\/legislation\/laws\/(ELN|TWN)\/(\d+[A-Z]?(?:-[0-9A-Z]+)*)$/u;
 const section = /^(ELN|TWN|EDN|GCN)(\d+[A-Z]?(?:-[0-9A-Z]+)*)\/$/u;
-
-export function calendarSource(state: string, url: string): string {
-  if (state !== 'NY') return url;
-  const m = publicPage.exec(url);
-  return m?.[1] && m[2] ? pdfPrefix + m[1] + m[2] + '/' : url;
-}
 
 const law = z.object({
   success: z.literal(true),
@@ -90,8 +82,8 @@ export async function crossCheckNyLaws(
   let stop: 'limited' | 'denied' | undefined;
   for (const { path, node } of probes) {
     const url = node.source_url;
-    if (!url.startsWith(pdfPrefix)) continue;
-    const parts = section.exec(url.slice(pdfPrefix.length));
+    if (!url.startsWith(nyPdfPrefix)) continue;
+    const parts = section.exec(url.slice(nyPdfPrefix.length));
     if (!parts?.[1] || !parts[2] || parts[2].length > 25) continue;
     let read = seen.get(url);
     if (!read) {

@@ -17,8 +17,9 @@ export const PayRegisterRowSchema = z.strictObject({
     .strictObject({
       kind: z.enum(['salary', 'stipend', 'per_meeting']),
       amount_cents: z.int().min(0),
-      period: z.enum(['year', 'month', 'meeting']),
+      period: z.enum(['year', 'month', 'meeting', 'day']),
     })
+    .refine((rate) => rate.period !== 'day' || (rate.kind === 'stipend' && rate.amount_cents > 0))
     .nullable(),
   benefits: z.strictObject({ health: z.boolean(), retirement: z.boolean() }).nullable(),
   source_url: SafeUrlSchema,

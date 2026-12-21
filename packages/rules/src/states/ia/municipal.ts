@@ -9,6 +9,7 @@
 // the window the published calendars give "for all other cities". City ballots carry no party
 // designation (376.5), so no partisan track is given; write-in votes need no filing (376.11), so no
 // write-in track is given. No section sets a filing fee.
+import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { daysBefore, novemberElectionDay } from '../../dates.ts';
@@ -33,7 +34,7 @@ export const IA_MUNI_REGULAR = 'ia_muni_regular';
 /** Nomination petitions of a city that holds no primary (Iowa Code 376.4(1)(a)). */
 export const IA_MUNI_PETITION = 'ia_muni_petition';
 
-/** 2016 Acts, ch 1062 last amended 376.4(1); Iowa Code 2016 to 2026 give the same windows. */
+/** 2016 Acts, ch 1062 established these windows. The 2026 change kept the same dates. */
 const PETITION_FROM = '2016-07-01';
 /** 44.9(6) reads as below in Iowa Code 2019, 2021 and 2026. */
 const WITHDRAWAL_FROM = '2019-01-01';
@@ -120,6 +121,14 @@ const WHERE = cite(
   'An eligible elector of a city may become a candidate for an elective city office by filing with the county commissioner of elections responsible under section 47.2 for conducting elections held for the city a valid petition',
   PETITION_FROM,
 );
+// The amended acceptance duty is explicit in subsection 4. Subsection
+// 1(a) names the same filing officer and refers to the multi-county rule.
+const COMMISSIONER = cite(
+  'Iowa Code § 376.4(1)(a), (4)',
+  '376.4',
+  'The county commissioner shall review each petition and affidavit of candidacy for completeness following the standards in section 45.5 and shall accept the petition for filing if on its face it appears to have the requisite number of signatures and if it is timely filed.',
+  COMMISSIONER_FROM,
+);
 const WITHDRAWAL = cite(
   'Iowa Code §§ 376.4(7), 44.9(6)',
   '44.9',
@@ -151,7 +160,10 @@ function petitionTracks(contest: ContestRef): readonly TrackOut[] {
       fee: localNominationFee(opens),
       signatures: signatures(),
       alternatives: [],
-      whereToFile: computed('the county commissioner of elections', WHERE),
+      whereToFile: computed(
+        'the county commissioner of elections',
+        opens >= COMMISSIONER_FROM ? COMMISSIONER : WHERE,
+      ),
       withdrawalDeadline:
         contest.date < WITHDRAWAL_FROM
           ? null
@@ -232,7 +244,25 @@ function runPlan(
   if (!RUN_PLAN_OFFICE_TYPES.includes(officeTypeId) || track !== 'nonpartisan') {
     return null;
   }
-  return on < RUN_PLAN.validFrom ? null : RUN_PLAN;
+  if (on < RUN_PLAN.validFrom) return null;
+  if (on < COMMISSIONER_FROM) return RUN_PLAN;
+  const current = withCommissioner(RUN_PLAN);
+  return {
+    ...current,
+    steps: current.steps.map((step) =>
+      step.id !== 'prepare_declaration'
+        ? step
+        : {
+            ...step,
+            note: {
+              quote:
+                'However, for those cities which may be required to hold a primary election, the petition must be filed not more than eighty-five days and not less than sixty-eight days before the date of the regular city election.',
+              sourceUrl: codeUrl('376.4'),
+              ruleCitation: 'Iowa Code § 376.4(1)(a), cities that may require a primary election',
+            },
+          },
+    ),
+  };
 }
 
 /** Iowa's municipal family: the regular city election and its nomination petitions. */

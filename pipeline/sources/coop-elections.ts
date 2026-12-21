@@ -1,5 +1,5 @@
 // Co-op and pension board elections (R-037, D-1016): the annual meeting and director or trustee
-// election calendars of the electric co-ops EIA-861 lists with a website, and of the public pension
+// election calendars of the electric co-ops EIA-861 lists, and of the public pension
 // systems whose member-elected trustees the state templates hold, read from each organisation's own
 // site; and each pension system's member counts from its annual report, which become the
 // `electorate` of a trustee office whose template title names that group of members.
@@ -35,7 +35,7 @@ import { inBounds, isSignInUrl } from '../crawl/bounds.ts';
 import type { SiteBounds } from '../crawl/bounds.ts';
 import { mainText } from '../crawl/daily.ts';
 import { forbiddenPlatformOf } from '../crawl/registry-schema.ts';
-import { findTermsLink, screenTerms } from '../crawl/terms-screen.ts';
+import { TERMS_LINK_RULE, findTermsLink, screenTerms } from '../crawl/terms-screen.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
@@ -43,6 +43,7 @@ import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { normaliseOrgName } from './irs-eobmf.ts';
 
 export const SOURCE_IDS = ['coop-elections', 'pension-board-reports'] as const;
 
@@ -155,6 +156,8 @@ export const ROW_FIELDS: readonly string[] = Object.freeze(
 
 /** One organisation whose site is read. */
 export type ElectionTarget = {
+  /** A candidate root named by a dated, matched Form 990, still to be checked. */
+  readonly fromReturn?: true;
   readonly key: string;
   readonly kind: TargetKind;
   readonly state: string;
@@ -173,8 +176,10 @@ export type ElectionTarget = {
 // ---------------------------------------------------------------------------------------------
 // Targets
 
-/** The co-ops the stage-2 jurisdictions name, with the website EIA-861 gives for each. */
+/** The co-ops the stage-2 jurisdictions name, with listed websites or private discovery leads. */
 export type CoopSite = {
+  /** A candidate root named by a dated, matched Form 990, still to be checked. */
+  readonly fromReturn?: true;
   readonly jurisdictionKey: string;
   readonly name: string;
   readonly state: string;
@@ -250,6 +255,7 @@ export function coopTargets(
     const site = request === null ? null : safeHttpsUrl(request.replace(/^http:/, 'https:'));
     out.push({
       key: coop.jurisdictionKey,
+      ...(coop.fromReturn ? { fromReturn: true as const } : {}),
       kind: 'coop',
       state: coop.state,
       names: [coop.name],
@@ -588,11 +594,19 @@ export function dueTargets(
   previous: readonly CoopElectionRow[],
   today: string,
 ): readonly ElectionTarget[] {
-  const readOn = new Map(previous.map((row) => [row.target_key, row.read_on]));
+  const readOn = new Map(previous.map((row) => [row.target_key, row]));
   const limit = Date.parse(`${today}T00:00:00Z`) - ELECTIONS_RECHECK_DAYS * DAY_MS;
   return targets.filter((target) => {
     const last = readOn.get(target.key);
-    return last === undefined || Date.parse(`${last}T00:00:00Z`) <= limit;
+    if (!last) return true;
+    // A routine weekly refresh cannot clear a refusal or a challenge.
+    if (
+      target.kind === 'coop' &&
+      (target.fromReturn || target.site === null) &&
+      ['terms_refused', 'terms_held', 'challenged', 'blocked', 'excluded'].includes(last.outcome)
+    )
+      return false;
+    return Date.parse(`${last.read_on}T00:00:00Z`) <= limit;
   });
 }
 
@@ -1271,8 +1285,18 @@ export function namingTexts(html: string): readonly string[] {
 /** True when a home page names the target: a name as a phrase, or every word of a co-op's name. */
 export function namesTarget(
   html: string,
-  target: Pick<ElectionTarget, 'names' | 'nameWords'>,
+  target: Pick<ElectionTarget, 'names' | 'nameWords' | 'fromReturn'>,
 ): boolean {
+  if (target.fromReturn) {
+    const expected = normaliseOrgName(target.names[0] ?? '');
+    // A distinctive word alone (e.g. a place) cannot corroborate an IRS lead.
+    return (
+      expected.length >= 3 &&
+      namingTexts(html).some((text) =>
+        text.split(/(?:[|©–—]|\s-\s)/u).some((part) => normaliseOrgName(part) === expected),
+      )
+    );
+  }
   const texts = namingTexts(html).map((value) => ` ${nameText(value)} `);
   if (target.nameWords !== null && target.nameWords.length > 0) {
     const words = target.nameWords;
@@ -1349,9 +1373,42 @@ async function request(
   state: string,
   url: string,
   follow: (url: string) => boolean,
+  transient = false,
 ): Promise<Answer> {
   let result: FetchResult;
   try {
+    if (transient) {
+      const refused = { kind: 'refused', outcome: 'excluded', hostWide: true } as const;
+      if (!follow(url)) return refused;
+      const chunks: Uint8Array[] = [];
+      const headers: { contentType: string | null } = { contentType: null };
+      const streamed = await ctx.fetcher.stream(
+        {
+          url,
+          class: 'crawl',
+          state,
+          followRedirect: follow,
+          transientStream: true,
+          maxBytes: 3_000_000,
+        },
+        async (body, meta) => {
+          headers.contentType = meta.contentType;
+          for await (const chunk of body) {
+            if (!(chunk instanceof Uint8Array)) return 'abort';
+            chunks.push(chunk);
+          }
+          return 'done';
+        },
+      );
+      if (streamed.kind !== 'streamed') return { kind: 'refused', ...refusal(streamed) };
+      if (!follow(streamed.finalUrl)) return refused;
+      if (streamed.status !== 200 || streamed.aborted)
+        return { kind: 'refused', outcome: 'unreachable', hostWide: false };
+      const bytes = Buffer.concat(chunks);
+      const { contentType } = headers;
+      const html = HTML_TYPE.test(contentType ?? '') ? decodeHtml(bytes, contentType) : null;
+      return { kind: 'page', finalUrl: streamed.finalUrl, bytes, contentType, html };
+    }
     result = await ctx.fetcher.fetch({ url, class: 'crawl', state, followRedirect: follow });
   } catch (error) {
     if (error instanceof ForbiddenHostError) {
@@ -1426,15 +1483,37 @@ export async function readTarget(
     conflicts: [],
   });
   if (target.site === null) return fail('no_site');
+  if (
+    target.fromReturn &&
+    !target.nameWords?.some((word) => /[a-z]/.test(word) && !GENERIC_COOP_WORDS.has(word))
+  )
+    return fail('not_named');
   const host = hostOf(target.site);
   if (forbiddenPlatformOf(host) !== null) return fail('forbidden_platform');
   if (registers.excludedHosts.has(host)) return fail('excluded');
   if (registers.termsDecisions.get(host) === 'refuse') return fail('terms_refused');
   let budget = target.kind === 'coop' ? COOP_REQUESTS_MAX : PENSION_REQUESTS_MAX;
+  const allowed = (url: string): boolean => {
+    if (!target.fromReturn) return true;
+    if (safeHttpsUrl(url) !== url || isSignInUrl(url)) return false;
+    const { hostname, port, search } = new URL(url);
+    const apex = host.replace(/^www\./, '');
+    return (
+      !port &&
+      !search &&
+      (hostname === apex || hostname === 'www.' + apex) &&
+      ![apex, 'www.' + apex].some(
+        (h) => registers.excludedHosts.has(h) || registers.termsDecisions.get(h) === 'refuse',
+      )
+    );
+  };
   const homeFollow = (url: string): boolean =>
-    !isSignInUrl(url) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+    allowed(url) &&
+    !isSignInUrl(url) &&
+    crawlable(url) &&
+    forbiddenPlatformOf(hostOf(url)) === null;
   budget -= 1;
-  const home = await request(ctx, target.state, target.site, homeFollow);
+  const home = await request(ctx, target.state, target.site, homeFollow, target.fromReturn);
   if (home.kind === 'refused') return fail(home.outcome);
   if (home.html === null) return fail('not_html');
   const homeUrl = safeHttpsUrl(home.finalUrl) ?? target.site;
@@ -1445,16 +1524,33 @@ export async function readTarget(
   if (!namesTarget(home.html, target)) return fail('not_named');
   const bounds = boundsOf(target.site, homeUrl);
   const follow = (url: string): boolean =>
-    inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+    allowed(url) &&
+    inBounds(url, bounds) &&
+    crawlable(url) &&
+    forbiddenPlatformOf(hostOf(url)) === null;
 
   if (decision !== 'allow') {
+    // The ordinary terms finder considers same-domain links only. A terms link outside
+    // a return lead's approved bounds cannot be taken as an absent terms notice.
+    if (
+      target.fromReturn &&
+      pageLinks(home.html, homeUrl).some(
+        ({ url, anchor }) =>
+          !follow(url) &&
+          (TERMS_LINK_RULE.test(anchor) || TERMS_LINK_RULE.test(new URL(url).pathname)),
+      )
+    )
+      return fail('terms_unread');
     const link = findTermsLink(home.html, homeUrl);
     const termsUrl = link === null ? null : safeHttpsUrl(link);
+    if (target.fromReturn && link !== null && (termsUrl === null || !follow(termsUrl)))
+      return fail('terms_unread');
     if (termsUrl !== null) {
       if (budget < 1) return fail('terms_unread');
       budget -= 1;
-      const terms = await request(ctx, target.state, termsUrl, follow);
-      if (terms.kind !== 'page') return fail('terms_unread');
+      const terms = await request(ctx, target.state, termsUrl, follow, target.fromReturn);
+      if (terms.kind !== 'page')
+        return fail(target.fromReturn && terms.hostWide ? terms.outcome : 'terms_unread');
       const termsText = await mainText(terms.contentType, termsUrl, terms.bytes);
       if (termsText === null) return fail('terms_unread');
       if (screenTerms(termsText).held) return fail('terms_held');
@@ -1511,8 +1607,10 @@ export async function readTarget(
     if (link.role === 'hub' && hubsOpened >= HUBS_MAX) continue;
     if (link.role === 'annual_report' && reportsOpened >= ANNUAL_REPORTS_MAX) continue;
     budget -= 1;
-    const answer = await request(ctx, target.state, link.url, follow);
+    const answer = await request(ctx, target.state, link.url, follow, target.fromReturn);
     if (answer.kind === 'refused') {
+      if (target.fromReturn && answer.hostWide && answer.outcome !== 'deferred')
+        return fail(answer.outcome);
       if (answer.hostWide) stopped = true;
       continue;
     }

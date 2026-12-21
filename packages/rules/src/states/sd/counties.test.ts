@@ -240,6 +240,7 @@ describe('South Dakota counties family rules', () => {
     ]);
     expect(contests[0]?.dateCitation.citation).toBe('SDCL 12-2-1');
     expect(contests.at(-1)?.dateCitation.citation).toBe('SDCL 12-2-2');
+    expect(contests.at(-1)?.dateCitation.quote).toContain('November of each even-numbered year');
     expect(() => rules.contests({ office: office(SHERIFF, 'early'), year: 2021 })).toThrow(
       RangeError,
     );

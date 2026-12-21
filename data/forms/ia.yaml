@@ -33,6 +33,8 @@
   ballot_line: null
   source_url: https://sos.iowa.gov/sites/default/files/2026-01/Affidavit%20of%20Candidacy%201-2026%20fillable.pdf
   field_map: data/forms/ia/ia-affidavit-of-candidacy.fieldmap.yaml
+# The primary petition names Democratic and Republican. Keep the
+# independent nomination papers and convention certificates separate.
 - id: ia-nomination-petition-primary
   kind: petition
   title: Nomination Petition for Primary Election
@@ -53,7 +55,7 @@
     - district-attorney
     - county-row-other
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetprim.pdf
   field_map: data/forms/ia/ia-nomination-petition-primary.fieldmap.yaml
 - id: ia-nomination-petition-partisan

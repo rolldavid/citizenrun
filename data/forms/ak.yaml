@@ -9,7 +9,10 @@
 # candidates declare under each municipality's ordinance with its clerk (AS 29.26.020), so no state
 # declaration is listed for them; party committee seats have none. No petition reaches the top-four
 # primary or the general ballot, so no petition is listed.
+# These B05 packets give June 1, August 1 or October 29, 2026 deadlines.
+# Monitor the stable PDF links for new packets. Keep APOC registration.
 - id: ak-federal-candidate-filing-packet
+  past_sha256: cb7aa51c8f5f3fbbc62edeb7acfc1e6bf61bb605b45ac4b29f67544f9f480353
   kind: declaration
   title: 'Candidate Filing Packet: U.S. Senator or Representative (B05P-F)'
   office_types:
@@ -20,6 +23,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-F.pdf
   field_map: null
 - id: ak-governor-lieutenant-governor-candidate-filing-packet
+  past_sha256: d9a74be26e719994348be7de504abe51f65a227b52803ce0c713aaeaed2b6f8f
   kind: declaration
   title: 'Candidate Filing Packet: Governor and Lt. Governor (B05P-G)'
   office_types:
@@ -30,6 +34,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-G.pdf
   field_map: null
 - id: ak-state-legislative-candidate-filing-packet
+  past_sha256: 3449a704b83a405a1cc99d920755deeeed7f15f6fa515a32aa3da542afb6dcf6
   kind: declaration
   title: 'Candidate Filing Packet: State Senator or Representative (B05P-S)'
   office_types:
@@ -40,6 +45,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-S.pdf
   field_map: null
 - id: ak-federal-write-in-candidate-filing-packet
+  past_sha256: 2facac1d2915543c587262c396b2df167d4cb00a3acf15c47f2ccb014b0bf241
   kind: declaration
   title: 'Write-In Candidate Filing Packet: U.S. Senator or Representative (B05W-F)'
   office_types:
@@ -50,6 +56,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-F.pdf
   field_map: null
 - id: ak-governor-lieutenant-governor-write-in-candidate-filing-packet
+  past_sha256: 647fd7ccea414e821f462c0c612b2f6dda57bc3e0757f3688d754d4742933d1b
   kind: declaration
   title: 'Write-In Candidate Filing Packet: Governor and Lt. Governor (B05W-G)'
   office_types:
@@ -60,6 +67,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-G.pdf
   field_map: null
 - id: ak-state-legislative-write-in-candidate-filing-packet
+  past_sha256: 4b0f664aa76bc88352afb473dd8cd08fb4c3ec2aaccb471edd9bf72edfecf73d
   kind: declaration
   title: 'Write-In Candidate Filing Packet: State Senator or Representative (B05W-S)'
   office_types:
@@ -70,6 +78,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-S.pdf
   field_map: null
 - id: ak-supreme-court-justice-retention-filing-packet
+  past_sha256: ac8670ecc878466c259bfe255996e03ea54a0056cdc6d0bda26eaf39e4d8c6ac
   kind: declaration
   title: 'Judicial Retention Filing Packet: Supreme Court Justice (B05J-SE)'
   office_types:
@@ -79,6 +88,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-SE.pdf
   field_map: null
 - id: ak-court-of-appeals-judge-retention-filing-packet
+  past_sha256: 6a9428a59398041f2ca2325576b5a1dc20b25064593ee114ae681efd67ba50e8
   kind: declaration
   title: 'Judicial Retention Filing Packet: Court of Appeals Judge (B05J-A)'
   office_types:
@@ -88,6 +98,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-A.pdf
   field_map: null
 - id: ak-superior-court-judge-retention-filing-packet
+  past_sha256: 771700418941ac8b0972037faf7a8538faefdeeb35699971a1435dfe21655e42
   kind: declaration
   title: 'Judicial Retention Filing Packet: Superior Court Judge (B05J-SR)'
   office_types:
@@ -97,6 +108,7 @@
   source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-SR.pdf
   field_map: null
 - id: ak-district-court-judge-retention-filing-packet
+  past_sha256: c952b2b70b1739841500cf7e90f0f2d435fd5d68607d45120bf9864ac929051f
   kind: declaration
   title: 'Judicial Retention Filing Packet: District Court Judge (B05J-D)'
   office_types:

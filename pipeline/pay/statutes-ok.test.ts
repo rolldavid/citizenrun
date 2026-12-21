@@ -62,9 +62,36 @@ describe('Oklahoma district judge state base salary', () => {
       expect(rate(entry.key, county === null ? 'Rogers County' : null).columns.pay_kind).toBeNull();
     }
   });
-  it('excludes associates, mismatched counties, and unmodeled seats', () => {
+  it('matches a separately grounded county associate base and never a regular or special rate', () => {
+    const associate = 'associate-district-judge';
+    const county = 'Osage County';
+    const result = rate(associate, county);
+    expect(result.columns).toMatchObject({
+      pay_kind: 'salary',
+      pay_annual_cents: 15_467_800,
+      pay_period: 'year',
+    });
+    expect(result.conflicts).toEqual([]);
+    const proof = result.meta['pay_annual_cents'];
+    expect(proof?.quote).toContain('($154,678.00)');
+    expect(proof?.rule_citation).toContain('§ 121.2');
+    expect(payForRules(15_467_800, proof?.source_url)).toBeNull();
+    const noMark = rows.map((row) =>
+      row.key === 'associate-district-judge-county' ? { ...row, grounded: {} } : row,
+    );
+    expect(rate(associate, county, '2026-12-20', noMark).columns.pay_amount_cents).toBeNull();
+    expect(rate(associate, county, '2026-06-30').columns.pay_annual_cents).toBeNull();
+    expect(rate(associate, county, '2027-06-30').columns.pay_annual_cents).toBe(15_467_800);
+    expect(rate(associate, county, '2027-07-01').columns.pay_annual_cents).toBeNull();
+    expect(cachedPayInForce(proof, '2027-07-01', 15_467_800)).toBe(false);
+  });
+
+  it('excludes mismatched jurisdictions, special judges, and unmodeled seats', () => {
     for (const [key, county] of [
-      ['associate-district-judge', 'Osage County'],
+      ['associate-district-judge', null],
+      ['associate-district-judge', 'Osage County Court'],
+      ['associate-district-judge-1', 'Osage County'],
+      ['special-district-judge', 'Osage County'],
       ['district-judge-district-10-office-1', 'Bryan County'],
       ['district-judge-district-7-office-9', 'Oklahoma County'],
       ['district-judge-district-14-office-2', null],

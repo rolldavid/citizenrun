@@ -811,6 +811,8 @@ function payPeriodLabel(period: PayPeriod | null, t: TFunction): string {
       return t('office:pay.periodMonth');
     case 'meeting':
       return t('office:pay.periodMeeting');
+    case 'day':
+      return t('office:pay.periodDay');
     case null:
       return t('office:pay.label');
     default:
@@ -833,6 +835,8 @@ function paySentence(period: PayPeriod | null, value: DisplayValue, t: TFunction
       return value.about
         ? t('office:pay.a11yMeeting_about', said)
         : t('office:pay.a11yMeeting', said);
+    case 'day':
+      return value.about ? t('office:pay.a11yDay_about', said) : t('office:pay.a11yDay', said);
     case null:
       return value.about ? t('office:pay.a11y_about', said) : t('office:pay.a11y', said);
     default:

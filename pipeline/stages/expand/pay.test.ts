@@ -134,6 +134,26 @@ describe('officePay', () => {
     expect(out.conflicts).toEqual([]);
   });
 
+  it('keeps a register daily stipend and its proof without annualizing it', () => {
+    const rate = registerRow({
+      pay: { kind: 'stipend', amount_cents: 12000, period: 'day' },
+      quote: 'Council Member, 2025: rate $120 per day of service',
+    });
+    const out = run({ register: [rate], statute: [] });
+    expect(out.columns).toMatchObject({
+      pay_kind: 'stipend',
+      pay_period: 'day',
+      pay_amount_cents: 12000,
+      pay_annual_cents: null,
+    });
+    expect(out.meta['pay_amount_cents']?.quote).toBe(rate.quote);
+    expect(out.meta['pay_annual_cents']).toBeUndefined();
+    expect(out.meta['pay_period']).toEqual(out.meta['pay_amount_cents']);
+    expect(out.years).toMatchObject([
+      { period: 'day', amount_cents: 12000, year: 2025, quote: rate.quote },
+    ]);
+  });
+
   it('register and statute agree', () => {
     const out = run({ register: [registerRow()], statute: [statutePay(720_000, 'year')] });
     // The register (rank 7) gives the stated form.

@@ -122,6 +122,37 @@ const PARTISAN = (primary: string, general: string, parties: readonly string[]) 
 const TWO = ['democratic', 'republican'] as const;
 
 describe('IA statewide part, rules', () => {
+  it('dates the petition for each route and keeps primary papers off independent instructions', () => {
+    const regular: ContestRef = { date: '2028-11-07', kind: 'general', party: null };
+    for (const ref of [REPRESENTATIVE, US_REPRESENTATIVE]) {
+      const primary = trackOf(office(ref), PRIMARY_2028, 'party_primary');
+      const independent = trackOf(office(ref), regular, 'independent');
+      expect(primary?.petitionDue?.value).toBe('2028-03-17');
+      expect(independent?.petitionDue?.value).toBe('2028-06-06');
+      for (const track of [primary, independent]) {
+        expect(track?.petitionDue).toEqual(track?.closesOn);
+        expect(track?.petitionOpens).toBeNull();
+      }
+    }
+    expect(trackOf(office(REPRESENTATIVE), GENERAL_2024, 'independent')?.petitionDue).toBeNull();
+    const instructions = (track: TrackKind) =>
+      rules
+        .runPlan('state-house', track, '2028-02-28')
+        ?.steps.slice(2, 4)
+        .map((s) => s.note);
+    expect(instructions('independent')?.map((n) => n?.ruleCitation)).toEqual([
+      'Iowa Code 45.2',
+      'Iowa Code 45.3',
+    ]);
+    expect(instructions('independent')?.[1]?.quote).toContain(
+      'at the same time as the nomination petition',
+    );
+    expect(instructions('party_primary')?.map((n) => n?.ruleCitation)).toEqual([
+      'Iowa Code 43.14(1)',
+      'Iowa Code 43.11(2)',
+    ]);
+  });
+
   it('the 2026 primary nomination window', async () => {
     await eachZone(() => {
       const track = trackOf(office(GOVERNOR), PRIMARY_2026, 'party_primary');

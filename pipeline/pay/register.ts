@@ -8,7 +8,7 @@ import type { UnitIndex, UnitKind } from './units.ts';
 export type RegisterRate = {
   readonly kind: 'salary' | 'stipend' | 'per_meeting';
   readonly amount_cents: number;
-  readonly period: 'year' | 'month' | 'meeting';
+  readonly period: 'year' | 'month' | 'meeting' | 'day';
 };
 
 /** The unit a record belongs to: its Census PID6, or its name, county and kind (ruling R1). */

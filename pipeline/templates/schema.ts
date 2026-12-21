@@ -203,6 +203,14 @@ export const PartyCommitteeSchema = z.strictObject({
   offices: z.array(OfficeEntrySchema).min(1).max(2), // party-precinct-committee and, where provided, party-committee
 });
 
+// A salary for a day of legislative service is neither a meeting payment
+// nor a reimbursement. Keep this variant out of ordinary office templates.
+const ChamberDaySalary = PayEntrySchema.options[0].extend({
+  kind: z.literal('salary'),
+  period: z.literal('day'),
+  amount_cents: z.int().positive(),
+});
+
 export const ChamberEntrySchema = z.strictObject({
   // state legislative chambers (PIPE-known-bodies)
   office_type: z.enum(['state-senate', 'state-house']),
@@ -256,7 +264,7 @@ export const ChamberEntrySchema = z.strictObject({
   term_limit_terms: cited(z.int().min(1)).nullable(),
   term_start: TermStartSchema, // O-D: when a term begins
   partisan: cited(z.boolean()).nullable(),
-  pay: PayEntrySchema.nullable(),
+  pay: z.union([PayEntrySchema, ChamberDaySalary]).nullable(),
   next_pay: NextPaySchema,
   schedule: z.string().regex(/^[a-z0-9_]+$/),
   track_set: z.string().regex(/^[a-z0-9_]+$/),

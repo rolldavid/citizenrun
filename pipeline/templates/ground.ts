@@ -95,7 +95,7 @@ async function pageText(
       };
     case 'application/pdf': {
       try {
-        const pdf = await extractPdfText(body);
+        const pdf = await extractPdfText(body, result.finalUrl);
         return pdf.hasTextLayer
           ? { kind: 'text', text: pdf.text }
           : { kind: 'none', reason: 'no_text_layer' };

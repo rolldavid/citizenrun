@@ -2,28 +2,70 @@
 # files, as its Candidate Information page links them. Write-in candidates file no form. Campaign
 # committees and candidates file with the State Ethics Commission only through its electronic filing
 # system, which has no form to list.
+# https://scvotes.gov/candidates/ distinguishes party nomination, nonpartisan
+# candidacy and petition nomination. Include only the modeled primary parties.
 - id: sc-statement-of-intention-party-pledge
   kind: declaration
   title: Statement of Intention of Candidacy/Party Pledge Form (SICPP)
-  office_types: null
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-education-board
+    - county-clerk
+    - county-commission
+    - county-executive
+    - county-row-other
+    - county-treasurer
+    - district-attorney
+    - sheriff
+    - trial-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://scvotes.gov/wp-content/uploads/2024/03/SEC-FRM-1009-202312-Statement-of-Intention-of-Candidacy-Pledge-1.pdf
   field_map: data/forms/sc/sc-statement-of-intention-party-pledge.fieldmap.yaml
 - id: sc-statement-of-intention-nonpartisan
   kind: declaration
   title: Statement of Intention of Candidacy Form – Nonpartisan
-  office_types: null
+  office_types: [school-board, soil-water-conservation-board]
   jurisdiction_key: null
   ballot_line: null
   source_url: https://scvotes.gov/wp-content/uploads/2025/08/SEC-FRM-6210-202508-Statement-of-Intention-of-Candidacy-Nonpartisan.pdf
   field_map: data/forms/sc/sc-statement-of-intention-nonpartisan.fieldmap.yaml
+# § 48-9-1220 specifically uses the § 7-11-80 petition for nonpartisan
+# conservation commissioners. The other listed offices use it for independents.
 - id: sc-petition
   kind: petition
   title: Petition Form
-  office_types: null
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-education-board
+    - county-clerk
+    - county-commission
+    - county-executive
+    - county-row-other
+    - county-treasurer
+    - district-attorney
+    - sheriff
+    - trial-judge
+    - soil-water-conservation-board
+  nonpartisan_office_types: [soil-water-conservation-board]
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: independent
   source_url: https://scvotes.gov/wp-content/uploads/2022/08/SEC-FRM-1000-200910-Petition-Form.pdf
   field_map: data/forms/sc/sc-petition.fieldmap.yaml
 - id: sc-sheriff-filing-affidavit

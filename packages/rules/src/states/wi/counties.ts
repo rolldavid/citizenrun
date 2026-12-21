@@ -43,6 +43,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statutePage } from './statutes.ts';
 
 export const WI_COUNTY_BOARD = 'wi_county_board';
 export const WI_COUNTY_EXECUTIVE = 'wi_county_executive';
@@ -60,13 +61,11 @@ const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
 const SERVED_FROM: IsoDate = '2022-01-01';
 
-const STATUTES = 'https://docs.legis.wisconsin.gov/document/statutes/';
-
 /** The Legislature's page of a section, such as `8.10`. */
 function cite(section: string, quote: string, citation: string): Citation {
   return {
     citation,
-    sourceUrl: `${STATUTES}${section}`,
+    sourceUrl: statutePage(section),
     quote,
     validFrom: SERVED_FROM,
     validTo: null,

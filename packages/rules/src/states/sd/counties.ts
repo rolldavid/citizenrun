@@ -81,7 +81,7 @@ const PRIMARY_DAY = cite(
 );
 const GENERAL_DAY = cite(
   '12-2-2',
-  'On the first Tuesday after the first Monday in November of each even - numbered year an election shall be held in the several election precincts in the state, which shall be known as the general election',
+  'On the first Tuesday after the first Monday in November of each even-numbered year an election shall be held in the several election precincts in the state, which shall be known as the general election',
   '2022-01-01',
 );
 

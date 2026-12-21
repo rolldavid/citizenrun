@@ -312,6 +312,7 @@ import {
   localRunCounts,
   presetLocalBrowser,
   presetLocalBudget,
+  refreshLocalCharters,
   s09Local,
 } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
@@ -3056,9 +3057,10 @@ function legistarDiscoverCommand(): Command {
 }
 
 const LOCAL_BODIES_USAGE =
-  'local-bodies --state <ST[,ST...]|all> [--dry-run] [--legistar-budget <1-700>] [--plan-out <path>]';
+  'local-bodies --state <ST[,ST...]|all> [--dry-run] [--legistar-budget <1-700> | --plan-out <path> | --charters-only]';
 const LEGISTAR_BUDGET = 'legistar-budget';
-const LOCAL_BODIES_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, LEGISTAR_BUDGET]);
+const CHARTERS_ONLY = 'charters-only';
+const LOCAL_BODIES_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, LEGISTAR_BUDGET, CHARTERS_ONLY]);
 
 /** The `--legistar-budget` of `local-bodies`, 700 when absent; null when it is not 1 to 700. */
 function legistarBudget(args: ParsedArgs): number | null {
@@ -3086,6 +3088,8 @@ function localBodiesCommand(module: StageModule): Command {
       if (
         [...args.flags.keys()].some((flag) => !LOCAL_BODIES_FLAGS.has(flag)) ||
         args.flags.get(PLAN_OUT) === '' ||
+        (args.flags.has(CHARTERS_ONLY) &&
+          (args.flags.get(CHARTERS_ONLY) !== SWITCH_ON || args.flags.size !== 1)) ||
         legistarBudget(args) === null ||
         args.states === null ||
         (args.states !== 'all' && args.states.includes('US'))
@@ -3120,6 +3124,15 @@ function localBodiesCommand(module: StageModule): Command {
           `${JSON.stringify({ states: ordered, ...(paused ? { corpusPaused: true } : {}) })}\n`,
         );
         return 0;
+      }
+      if (args.flags.has(CHARTERS_ONLY)) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const available = new Set(all);
+        const states =
+          wanted === 'all' || !wanted ? all : wanted.filter((code) => available.has(code));
+        const result = await refreshLocalCharters(ctx, states, args.dryRun);
+        return result.failed > 0 ? 1 : 0;
       }
       presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);
       // The PA export's form session, opened on first use when the run has a browser.
@@ -6109,7 +6122,8 @@ const MONEY_LINKS_USAGE = 'money-links [--dry-run]';
 const MONEY_CONDUITS_USAGE = 'money-conduits [--dry-run]';
 const MONEY_RAW_USAGE = 'money-raw [--committee <id>] [--backfill] [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
-const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
+const MONEY_BUNDLE_USAGE =
+  'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
@@ -6324,13 +6338,15 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_BUNDLE_USAGE,
-          ['exports-dir', 'artifact-dir'],
+          ['exports-dir', 'artifact-dir', 'form-recovery'],
           () =>
             folderFlag(args, 'exports-dir') !== undefined &&
-            folderFlag(args, 'artifact-dir') !== undefined,
+            folderFlag(args, 'artifact-dir') !== undefined &&
+            (!args.flags.has('form-recovery') || args.flags.get('form-recovery') === 'backfill'),
         ),
       async run(ctx, args) {
         const outcome = await runMoneyBundle(ctx, {
+          ...(args.flags.has('form-recovery') ? { backfillForms: true } : {}),
           exportsDir: folderFlag(args, 'exports-dir') ?? null,
           artifactDir: folderFlag(args, 'artifact-dir') ?? null,
         });
@@ -6958,7 +6974,8 @@ export async function main(
     incrementsSwitch === null ? null : takeSwitch(incrementsSwitch.argv, CATEGORY_SWITCHES.bulk);
   const buildSwitch =
     bulkSwitch === null ? null : takeSwitch(bulkSwitch.argv, CATEGORY_SWITCHES.build);
-  const replayState = buildSwitch === null ? null : takeReplayState(buildSwitch.argv);
+  const chartersOnly = buildSwitch === null ? null : takeSwitch(buildSwitch.argv, CHARTERS_ONLY);
+  const replayState = chartersOnly === null ? null : takeReplayState(chartersOnly.argv);
   if (
     help === null ||
     check === null ||
@@ -6988,6 +7005,7 @@ export async function main(
     incrementsSwitch === null ||
     bulkSwitch === null ||
     buildSwitch === null ||
+    chartersOnly === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7042,6 +7060,7 @@ export async function main(
       [incrementsSwitch.on, CATEGORY_SWITCHES.increments],
       [bulkSwitch.on, CATEGORY_SWITCHES.bulk],
       [buildSwitch.on, CATEGORY_SWITCHES.build],
+      [chartersOnly.on, CHARTERS_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

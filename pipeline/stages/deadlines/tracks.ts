@@ -96,13 +96,47 @@ const NY_INDEPENDENT_CAPS = new Map([
   ['N.Y. Election Law § 6-142(2)(g)', 1500],
 ]);
 
-// These lesser-of provisions encode a fixed ceiling with a separate
-// statutory formula. Never publish the ceiling as the required number
+// These provisions encode bounds with a separate
+// statutory formula. Never publish a bound as the required number
 // without the applicable voter, party enrollment or election denominator.
 function petitionLimit(state: string, out: TrackOut): Citation | null {
   const rule = out.signatures;
+  // Unlike an allowed interval for petition submissions, these are bounds
+  // on the required minimum. Office population is not voter registration.
+  if (
+    state === 'IA' &&
+    out.track === 'nonpartisan' &&
+    rule?.value.kind === 'range' &&
+    rule.value.min === 10 &&
+    rule.value.max === 50 &&
+    rule.citation.citation === 'Iowa Code § 277.4(2)(a)'
+  )
+    return rule.citation;
+  // New Jersey uses a party's previous Assembly primary vote within
+  // this jurisdiction for both countywide and election-district petitions.
+  if (state === 'NJ' && out.track === 'party_primary' && rule?.value.kind === 'range') {
+    const { min, max } = rule.value;
+    const section = rule.citation.citation;
+    if (section === 'N.J.S.A. 19:23-8(b)' && min === 150 && max === 300) return rule.citation;
+    if (
+      min === 1 &&
+      max === 10 &&
+      (section === 'N.J.S.A. 19:23-8(d), (e)' ||
+        section === 'N.J.S.A. 19:23-8, as amended by P.L.2023, c.288')
+    )
+      return rule.citation;
+  }
   if (rule?.value.kind !== 'fixed') return null;
   const section = rule.citation.citation;
+  // Direct nominations depend on the last Assembly general election.
+  // The primary's fixed minima under 19:23-8(a) remain exact.
+  if (
+    state === 'NJ' &&
+    out.track === 'independent' &&
+    section === 'N.J.S.A. 19:13-5' &&
+    (rule.value.count === 250 || rule.value.count === 2000)
+  )
+    return rule.citation;
   // New York P6 item 5. Section 6-164 adopts the designating threshold.
   // Signature and deadline sources differ. The run plan cites the formula
   // directly, without attaching it to the section 6-158 deadline.

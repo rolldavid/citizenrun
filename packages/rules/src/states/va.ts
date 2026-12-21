@@ -49,7 +49,7 @@ const LOCAL_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_Local_Gen_B
 const US_HOUSE_2026 = `${BULLETINS}/2026-candidate-bulletins/2026-11-03_US_House_Gen_Bulletin_(2-23-26).pdf`;
 const HANDBOOK_2026 = `${ELECT}/media/grebhandbook/2026-updates/1_General_Registrar_FINAL_Rev.09.26.pdf`;
 const HOLIDAYS_2020 = `${LIS}?201+ful+CHAP0417`;
-const HOLIDAYS_2021 = `${LIS}?202+ful+CHAP0004`;
+const HOLIDAYS_2021 = 'https://law.lis.virginia.gov/vacode/title2.2/chapter33/section2.2-3300/';
 const CANVASS_2022 = `${LIS}?221+ful+CHAP0444`;
 
 function cite(
@@ -132,7 +132,14 @@ const PRIMARY_DATES: readonly Versioned<PrimaryDate>[] = [
   {
     validFrom: '2027-01-01',
     validTo: null,
-    rule: { date: thirdTuesdayInJune, citation: PRIMARY_THIRD_TUESDAY },
+    rule: {
+      date: thirdTuesdayInJune,
+      citation: chapterFive(
+        515,
+        '',
+        'Primaries for the nomination of candidates for offices to be voted on at the general election date in November shall be held on the third Tuesday in June next preceding such election, except that beginning with the year 2012 and in presidential election years thereafter, primaries to choose among presidential candidates may be held as provided in Article 7 (§ 24.2-544 et seq.).',
+      ),
+    },
   },
 ];
 

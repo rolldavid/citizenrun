@@ -29,6 +29,8 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
+import { annualOnlyConflicts } from './coop-assignments.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { factKey } from '../lib/facts.ts';
@@ -386,9 +388,24 @@ function assembleState(
   // holder key another stage also wrote is stage 9b's, which merged it with its other sources (B4):
   // stage 9 leaves such a holder to stage 9b only when its output is newer than stage 9b's.
   const local = input.local;
+  let expired = 0;
   if (local !== undefined) {
-    const localHolders = local.officeholders.filter((holder) => officeKeys.has(holder.office_key));
-    counts.holder_office_missing += local.officeholders.length - localHolders.length;
+    // The previous term's VT register cannot establish service in the new
+    // term, including when a state run still points to an older S09 output.
+    const currentRegister = input.state !== 'VT' || (today && justicePeriod(today));
+    const localHolders = local.officeholders.filter((holder) => {
+      if (!officeKeys.has(holder.office_key)) return false;
+      if (
+        !currentRegister &&
+        holder.until === null &&
+        holder.field_meta['person']?.source_url === VT_JP_URL
+      ) {
+        expired++;
+        return false;
+      }
+      return true;
+    });
+    counts.holder_office_missing += local.officeholders.length - localHolders.length - expired;
     const localKeys = new Set(localHolders.map((holder) => holder.source_key));
     const before = rows.officeholders.length;
     rows.officeholders = rows.officeholders.filter((holder) => !localKeys.has(holder.source_key));
@@ -530,6 +547,7 @@ function assembleState(
 
   // Reconcile the one seat after both holder sources and the derived flags
   // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  const referenced = new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key));
   let matchedMayors = 0;
   if (today && local) {
     const mayor = mayorAssignments({
@@ -537,18 +555,25 @@ function assembleState(
       offices: rows.offices,
       officeholders: rows.officeholders,
       people: rows.people,
-      referenced: new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key)),
+      referenced,
     });
     rows.officeholders = mayor.rows;
     matchedMayors = mayor.omitted.size;
     for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
   }
+  // Suppress unsupported simultaneous assignments only after the sourced
+  // merge, so a result-derived link cannot replace a disputed annual roster.
+  const annual = annualOnlyConflicts(coops, rows.officeholders, referenced);
+  if (annual.size) rows.officeholders = rows.officeholders.filter((h) => !annual.has(h));
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
-  const joinedCounts = matchedMayors
-    ? { ...counts, mayor_assignment_confirmed: matchedMayors }
-    : counts;
+  const joinedCounts = {
+    ...counts,
+    ...(expired ? { vt_justice_expired: expired } : {}),
+    ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
+    ...(annual.size ? { annual_directors_withheld: annual.size } : {}),
+  };
   return {
     state: {
       state: input.state,
