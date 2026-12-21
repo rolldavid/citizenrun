@@ -55,6 +55,7 @@ import {
   payForRules,
   payInForce,
 } from '../pay/appropriations.ts';
+import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -1823,6 +1824,7 @@ export function makeS02Known(deps: {
         throw new KnownInputMissing(`stage 1 has no complete output for ${state}`);
       }
       const stateFips = stateDistrict.source_key.slice('tiger:state:'.length);
+      const payInputs = await payStamps(ctx.bucket, state, true);
       const template = await readTemplateOutput(ctx, state);
 
       let openStatesText: string;
@@ -1928,6 +1930,8 @@ export function makeS02Known(deps: {
         await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
         await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
       ];
+      const payChecks = payReceipts(state, ctx.now, output.offices, payInputs, template);
+      if (payChecks.length) files.push(await opts.out.writeRows(PAY_EVIDENCE_FILE, payChecks));
       // The term ends whose sources disagree replace the stage's last list (D-944).
       if (!opts.dryRun) {
         await replaceConflicts(ctx, 's02-known', state, output.conflicts);

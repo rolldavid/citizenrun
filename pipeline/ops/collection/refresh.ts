@@ -8,7 +8,18 @@ import type { Receipt } from './feedback.ts';
 const clock = z.strictObject({ due: IsoDateSchema, verified: IsoDateSchema.optional() });
 export const exceptionsSchema = z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/u), clock);
 type Clock = z.infer<typeof clock>;
+export type PayCheck = {
+  office: string;
+  unit: string;
+  type: string;
+  district: string | null;
+  seats: number;
+  checked: string;
+  unpaid: boolean;
+  from: 'register' | 'template' | 'statute';
+};
 export type Evidence = {
+  pay?: PayCheck;
   contact?: string;
   bodyPage?: string;
   /** One current source digest per distinct person on a complete, uncontested roster. */
@@ -32,6 +43,20 @@ export function verifiedChecks(
 ) {
   if (!evidence) return;
   const result = new Map<string, string>();
+  const pay = evidence.pay;
+  if (
+    pay &&
+    pay.office === office &&
+    pay.unit === row.unit &&
+    pay.district === row.district &&
+    pay.type === row.type &&
+    pay.seats === row.seats &&
+    pay.checked <= day
+  ) {
+    result.set('paySignal', pay.checked);
+    result.set('citedPay', pay.checked);
+    if (pay.unpaid) result.set('unpaid', pay.checked);
+  }
   const calendar = evidence.calendar;
   if (
     calendar &&

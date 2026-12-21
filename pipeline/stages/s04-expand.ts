@@ -25,6 +25,7 @@ import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/run
 import { assignSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
 import { loadTimezoneRegister, zoneForCounty } from '../lib/timezones.ts';
+import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
@@ -624,6 +625,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       return listStageStates(ctx, 's03-templates');
     },
     async run(ctx, state, opts): Promise<StageResult> {
+      const payInputs = await payStamps(ctx.bucket, state);
       const template = await required(state, 'template output', readTemplateOutput(ctx, state));
       const meta = await required(
         state,
@@ -778,6 +780,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       };
       ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
       const files = [...(await writeOutput(opts, final, pay.registerPresent))];
+      const payChecks = payReceipts(state, ctx.now, final.offices, payInputs, template, pay);
+      if (payChecks.length) files.push(await opts.out.writeRows(PAY_EVIDENCE_FILE, payChecks));
       const calendar = calendarReceipts({
         state,
         checks,
