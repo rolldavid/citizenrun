@@ -1433,7 +1433,7 @@
   title: 'Sheriff'
 - state: MT
   source: medsl
-  office_pattern: '^COUNTY CLERK AND RECORDER$'
+  office_pattern: '^(?:COUNTY )?CLERK (?:AND|&) RECORDER$'
   office_type_id: county-clerk
   unit_kind: county
   unit_from: county
@@ -1442,7 +1442,7 @@
   title: 'Clerk and Recorder'
 - state: MT
   source: medsl
-  office_pattern: '^CLERK OF (?:THE )?DISTRICT COURT$'
+  office_pattern: '^(?:COUNTY )?CLERK OF (?:THE )?(?:DISTRICT )?COURT$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: county
@@ -1451,7 +1451,7 @@
   title: 'Clerk of District Court'
 - state: MT
   source: medsl
-  office_pattern: '^COUNTY SUPERINTENDENT OF SCHOOLS$'
+  office_pattern: '^(?:COUNTY )?SUPERINTENDENT OF SCHOOLS$'
   office_type_id: school-superintendent
   unit_kind: county
   unit_from: county
@@ -1471,7 +1471,7 @@
 # --- NJ (MEDSL: office strings name the county or the municipality) ---
 - state: NJ
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY COMMISSIONERS?$'
+  office_pattern: '^(?<unit>.+?)(?: MEMBERS OF THE| MEMBER OF THE)?(?: BOARD OF)? COUNTY COMMISSIONERS?$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: unit
@@ -1489,11 +1489,11 @@
   title: 'County Clerk'
 - state: NJ
   source: medsl
-  office_pattern: '^COUNCIL MEMBER CITY OF (?<unit>.+)$'
+  office_pattern: '^(?:COUNCIL MEMBER |MEMBER OF THE COUNCIL -?)(?:CITY|BOROUGH|TOWN|VILLAGE) OF (?<unit>.+)$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
-  strip_words: [city]
+  strip_words: [city, borough, town, village]
   district_from: district
   title: 'Council'
 - state: NJ
@@ -1677,7 +1677,7 @@
   title: 'Recorder'
 - state: NV
   source: medsl
-  office_pattern: '^(?<unit>[A-Z ]+), CITY COUNCIL(?:MEMBER)?$'
+  office_pattern: '^(?:CITY OF )?(?<unit>[A-Z ]+), (?:CITY )?COUNCIL(?:MEMBER|MAN)?$'
   office_type_id: city-council
   unit_kind: city
   unit_from: unit
@@ -1715,11 +1715,11 @@
   title: 'County Clerk'
 - state: NY
   source: medsl
-  office_pattern: '^(?<unit>.+) COUNTY DISTRICT ATTORNEY$'
+  office_pattern: '^(?:.+ COUNTY )?DISTRICT ATTORNEY$'
   office_type_id: district-attorney
   unit_kind: county
-  unit_from: unit
-  strip_words: [county]
+  unit_from: county
+  strip_words: []
   district_from: none
   title: 'District Attorney'
 - state: NY
@@ -1916,7 +1916,7 @@
   title: 'Assessor'
 - state: WV
   source: medsl
-  office_pattern: '^CIRCUIT CLERK$'
+  office_pattern: '^(?:.+ COUNTY )?CIRCUIT CLERK$'
   office_type_id: county-row-other
   unit_kind: county
   unit_from: county
@@ -1934,7 +1934,7 @@
   title: 'Prosecuting Attorney'
 - state: WV
   source: medsl
-  office_pattern: '^COUNTY COMMISSIONER$'
+  office_pattern: '^(?:.+ )?COUNTY COMMISSIONER$'
   office_type_id: county-commission
   unit_kind: county
   unit_from: county
@@ -2982,3 +2982,353 @@
   district_from: none
   title: 'Probate Judge'
   match_title: true
+
+# --- AL (MEDSL: county commissions named in the office string; district holds the seat) ---
+- state: AL
+  source: medsl
+  office_pattern: '^MEMBER, (?<unit>.+) COUNTY COMMISSION$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: district
+  title: 'Commission'
+
+# --- AR (MEDSL: justices of the peace are the county Quorum Court; municipal councils name the city) ---
+- state: AR
+  source: medsl
+  office_pattern: '^JUSTICE OF THE PEACE$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Justice of the Peace'
+- state: AR
+  source: medsl
+  office_pattern: '^CITY OF (?<unit>.+) CITY COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: district
+  title: 'City Council'
+- state: AR
+  source: medsl
+  office_pattern: '^CITY OF (?<unit>.+) ALDERMAN$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: district
+  title: 'City Council'
+
+# --- CT (MEDSL: rows are reported by town; BOARD OF EDUCATION, JUDGE OF PROBATE and TOWN COUNCIL are office map strings) ---
+- state: CT
+  source: medsl
+  office_pattern: '^REGISTRAR OF VOTERS$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: jurisdiction_name
+  strip_words: [town]
+  district_from: none
+  title: 'Registrar of voters'
+  match_title: true
+
+# --- DE (MEDSL: numbered county council, levy court and Wilmington council contests) ---
+- state: DE
+  source: medsl
+  office_pattern: '^NEWCASTLE COUNTY COUNCIL$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  unit_key: 'census:101811'
+  strip_words: [county]
+  district_from: district
+  title: 'Council Member'
+- state: DE
+  source: medsl
+  office_pattern: '^SUSSEX COUNTY COUNCIL$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  unit_key: 'census:193140'
+  strip_words: [county]
+  district_from: district
+  title: 'Council Member'
+- state: DE
+  source: medsl
+  office_pattern: '^KENT COUNTY LEVY COURT$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: district
+  title: 'Levy Court Commissioner'
+- state: DE
+  source: medsl
+  office_pattern: '^WILMINGTON CITY COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  unit_key: 'census:161529'
+  strip_words: [city]
+  district_from: district
+  title: 'City Council member at large'
+
+# --- FL (MEDSL: county row offices, countywide superintendents, and county-prefixed commissions) ---
+- state: FL
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+- state: FL
+  source: medsl
+  office_pattern: '^TAX COLLECTOR$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Tax Collector'
+- state: FL
+  source: medsl
+  office_pattern: '^PROPERTY APPRAISER$'
+  office_type_id: county-assessor
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Property Appraiser'
+- state: FL
+  source: medsl
+  office_pattern: '^CLERK OF THE CIRCUIT COURT AND COMPTROLLER$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Clerk of the Circuit Court'
+  match_title: true
+- state: FL
+  source: medsl
+  office_pattern: '^SUPERINTENDENT OF SCHOOLS$'
+  office_type_id: school-superintendent
+  unit_kind: school_district
+  unit_from: jurisdiction_name
+  strip_words: [county school district]
+  district_from: none
+  title: 'Superintendent of Schools'
+- state: FL
+  source: medsl
+  office_pattern: '^.+ COUNTY COMMISSIONER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commissioner'
+- state: FL
+  source: medsl
+  office_pattern: '^.+ BOARD OF COUNTY COMMISSIONERS$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: district
+  title: 'Commissioner'
+
+# --- KY (MEDSL: sheriff, county commissioners, metro/urban county councils, and municipal offices) ---
+- state: KY
+  source: medsl
+  office_pattern: '^SHERIFF$'
+  office_type_id: sheriff
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Sheriff'
+- state: KY
+  source: medsl
+  office_pattern: '^(?<unit>.+) COUNTY COMMISSIONER$'
+  office_type_id: county-commission
+  unit_kind: county
+  unit_from: unit
+  strip_words: [county]
+  district_from: district
+  title: 'Commissioner'
+- state: KY
+  source: medsl
+  office_pattern: '^LOUISVILLE METRO COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [louisville, county metro government]
+  district_from: district
+  title: 'Council Member'
+- state: KY
+  source: medsl
+  office_pattern: '^URBAN COUNTY COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: jurisdiction_name
+  strip_words: [lexington, urban county]
+  district_from: district
+  title: 'Council Member'
+- state: KY
+  source: medsl
+  office_pattern: '^(?<unit>.+) CITY COUNCIL$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: district
+  title: 'City Legislative Body'
+- state: KY
+  source: medsl
+  office_pattern: '^(?<unit>.+) CITY COMMISSIONER$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: district
+  title: 'City Legislative Body'
+- state: KY
+  source: medsl
+  office_pattern: '^(?<unit>.+) MAYOR$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
+
+# --- ND (MEDSL: County State's Attorney; other county strings are in the office map) ---
+- state: ND
+  source: medsl
+  office_pattern: "^COUNTY STATE'S ATTORNEY$"
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: "State's Attorney"
+
+# --- NH (MEDSL: county treasurer and county attorney; rows are reported by town with county_fips) ---
+- state: NH
+  source: medsl
+  office_pattern: '^TREASURER$'
+  office_type_id: county-treasurer
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Treasurer'
+- state: NH
+  source: medsl
+  office_pattern: '^ATTORNEY$'
+  office_type_id: district-attorney
+  unit_kind: county
+  unit_from: county
+  strip_words: []
+  district_from: none
+  title: 'Attorney'
+
+# --- OK (MEDSL: city mayors; bare county strings are in the office map) ---
+- state: OK
+  source: medsl
+  office_pattern: '^MAYOR (?:CITY|TOWN) OF (?<unit>.+)$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: none
+  title: 'Mayor'
+
+# --- OR (MEDSL: soil and water conservation districts, municipal councils, and PUD directors) ---
+- state: OR
+  source: medsl
+  office_pattern: '^(?<unit>.+) SOIL AND WATER CONSERVATION (?:ZONE )?DISTRICT(?: DIRECTOR)?$'
+  office_type_id: soil-water-conservation-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words:
+    [
+      county soil and water conservation district,
+      soil and water conservation district,
+      county soil conservation district,
+      soil conservation district,
+      county,
+    ]
+  district_from: district
+  title: 'Board of Directors'
+- state: OR
+  source: medsl
+  office_pattern: "^(?!.*(?:COUNTY|METRO|REGIONAL|GOVERNOR|EXECUTIVE))(?<unit>[A-Z.' -]+?) (?:CITY COUNCIL|COUNCIL ?MEMBER|COUNCILOR|COUNCIL)$"
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city, town]
+  district_from: district
+  title: 'Council'
+- state: OR
+  source: medsl
+  office_pattern: '^(?<unit>.+) PUD DIRECTOR$'
+  office_type_id: public-power-board
+  unit_kind: special_district
+  unit_from: unit
+  strip_words: ["people's utility district", peoples utility district, public utility district, pud]
+  district_from: district
+  title: 'Board of Directors'
+
+# --- RI (MEDSL: eight cities are city units; towns are township units) ---
+- state: RI
+  source: medsl
+  office_pattern: '^(?:CITY )?COUNCIL (?:CITY OF )?(?<unit>CENTRAL FALLS|CRANSTON|EAST PROVIDENCE|NEWPORT|PAWTUCKET|PROVIDENCE|WARWICK|WOONSOCKET)$'
+  office_type_id: city-council
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: district
+  title: 'City Council'
+- state: RI
+  source: medsl
+  office_pattern: '^(?:TOWN )?COUNCIL (?:TOWN OF )?(?<unit>(?!CENTRAL FALLS$|CRANSTON$|EAST PROVIDENCE$|NEWPORT$|PAWTUCKET$|PROVIDENCE$|WARWICK$|WOONSOCKET$|NEW SHOREHAM$|PORTSMOUTH$)[A-Z ]+)$'
+  office_type_id: township-board
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: district
+  title: 'Town Council'
+- state: RI
+  source: medsl
+  office_pattern: '^MAYOR CITY OF (?<unit>CENTRAL FALLS|CRANSTON|EAST PROVIDENCE|NEWPORT|PAWTUCKET|PROVIDENCE|WARWICK|WOONSOCKET)$'
+  office_type_id: mayor
+  unit_kind: city
+  unit_from: unit
+  strip_words: [city]
+  district_from: none
+  title: 'Mayor'
+- state: RI
+  source: medsl
+  office_pattern: '^SCHOOL (?:COMMITTEE|BOARD) (?:(?:CITY|TOWN) OF )?(?<unit>[A-Z ]+)$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: unit
+  strip_words: [school district, city, town]
+  district_from: district
+  title: 'School Committee'
+- state: RI
+  source: medsl
+  office_pattern: '^FIRE COMMITTEE (?<unit>CUMBERLAND)$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [town]
+  district_from: district
+  title: 'Fire Committee member'
