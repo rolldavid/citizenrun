@@ -112,6 +112,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - North Dakota State Water Commission: https://services1.arcgis.com/
 - Nebraska Public Service Commission: https://gis.ne.gov/
 - Association of Arkansas Counties, 2026 County Government Salary Survey: https://www.arcounties.org/
+- New Hampshire Association of Counties, 2026 County Salary Survey: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column: https://www.nhcounties.org/
 - Iowa State Association of Counties, Salary Survey: https://ss.iowacounties.org/
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/

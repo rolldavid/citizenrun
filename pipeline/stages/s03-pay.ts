@@ -35,6 +35,8 @@ import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
+import { AR_REGISTER } from '../pay/arkansas-county.ts';
+import { nhProof } from '../sources/pay/nh-nhac.ts';
 import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
 import { citationText } from '../collect/citation-pages.ts';
@@ -231,7 +233,8 @@ async function registerRows(
   if (countySurveys.has(id)) {
     if (grouped.rows.length !== matched.length || matched.length === 0)
       throw new Error('Incomplete county salary join');
-    const proof = id === IA_ISAC_REGISTER ? iowaProof : arkansasProof;
+    const proof =
+      id === IA_ISAC_REGISTER ? iowaProof : id === AR_REGISTER ? arkansasProof : nhProof;
     return {
       rows: grouped.rows.map((row) => proof(row, units)),
       counts: { ...counts, ...grouped.counts },

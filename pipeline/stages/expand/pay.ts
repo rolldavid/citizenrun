@@ -12,6 +12,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { nhOffice } from '../../pay/new-hampshire-county.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
@@ -341,6 +342,7 @@ function matchedRegisterRows(
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
       arkansasOffice(row, office) &&
+      nhOffice(row, office) &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
 }

@@ -9,6 +9,7 @@ import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { isWestVirginiaCourt, westVirginiaSalary } from './west-virginia-salary.ts';
 import { vermontPayInForce } from './vermont-salary.ts';
 import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
+import { nhCredit, nhSurveys, NH_CURRENT, NH_NEXT } from './new-hampshire-county.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from './pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
@@ -195,6 +196,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [MS_JUDICIAL, { from: '2026-07-01', through: '2027-12-31' }],
   [VT_SALARIES, { from: '2026-07-12', through: '2027-12-31' }],
   [AR_URL, AR_YEAR],
+  [NH_CURRENT, nhSurveys[0]],
+  [NH_NEXT, { from: nhSurveys[1].from, through: nhSurveys[2].through }],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
@@ -471,6 +474,15 @@ export function cachedPayInForce(
     !countyCacheInForce(meta.source_url, meta.rule_citation, officeType, today)
   )
     return false;
+  // Two columns on the same NHAC page. A cached amount also needs its year.
+  if (meta?.source_url === NH_CURRENT || meta?.source_url === NH_NEXT)
+    return nhSurveys.some(
+      (issue) =>
+        issue.url === meta.source_url &&
+        today >= issue.from &&
+        today <= issue.through &&
+        meta.quote?.startsWith(nhCredit + issue.edition + ' salary, ') === true,
+    );
   if (meta?.source_url === MA_SENATE_AGGREGATE)
     return (
       annual === MA_SENATE_CENTS &&

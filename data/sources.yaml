@@ -15667,6 +15667,63 @@
     [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: nh-nhac-salaries-2026
+  kind: dataset
+  name: '2026 County Salary Survey, 2026 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_b8bca616ce36491bbb64015b497a8d5e.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2026 County Salary Survey'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nh-nhac-salaries-2027
+  kind: dataset
+  name: '2027-2028 Elected Officials Salary, 2027 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_8a7b16babb114d4e96313331445b6486.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nh-nhac-salaries-2028
+  kind: dataset
+  name: '2027-2028 Elected Officials Salary, 2028 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_8a7b16babb114d4e96313331445b6486.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ia-isac-elected-salaries
   kind: dataset
   name: 'ISAC Salary Survey, All Elected Officials, FY2027'
