@@ -317,7 +317,7 @@ export async function runForms(
           office_type_id: row.officeTypeId,
           jurisdiction_key: entry.jurisdiction_key,
           kind: entry.kind,
-          ballot_line: entry.ballot_line,
+          ballot_line: row.ballotLine,
           title: entry.title,
           source_url: row.sourceUrl,
           asset: `../../${bucketKeys.asset('forms', record.sha256, 'pdf')}`,

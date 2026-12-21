@@ -148,7 +148,7 @@ export function assessForm(input: Input): FormEvidence {
       !stamp ||
       row.state !== state ||
       row.kind !== entry.kind ||
-      row.ballot_line !== entry.ballot_line ||
+      row.ballot_line !== target.ballotLine ||
       row.office_type_id !== target.officeTypeId ||
       row.jurisdiction_key !== entry.jurisdiction_key ||
       row.source_url !== target.sourceUrl ||

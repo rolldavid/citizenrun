@@ -136,6 +136,7 @@ describe('rows per entry', () => {
     expect(entryRows('ZZ', { ...base, office_types: null })).toEqual([
       {
         officeTypeId: null,
+        ballotLine: 'independent',
         sourceUrl: base.source_url,
         sourceKey: `ZZ|${base.source_url}`,
       },
@@ -146,6 +147,7 @@ describe('rows per entry', () => {
     expect(entryRows('ZZ', { ...base, office_types: ['school-board'] })).toEqual([
       {
         officeTypeId: 'school-board',
+        ballotLine: 'independent',
         sourceUrl: base.source_url,
         sourceKey: `ZZ|${base.source_url}`,
       },
