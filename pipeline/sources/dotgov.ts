@@ -1,6 +1,7 @@
 // The CISA .gov domain registry (`current-full.csv` of cisagov/dotgov-data), read for website
 // discovery (D-320): the domain, its type, its organization, city and state. The security contact
 // column is never read into a value.
+import { createHash } from 'node:crypto';
 import { IsoDateSchema } from '@citizenrun/shared';
 import { addDays } from '@citizenrun/rules';
 import { parse } from 'csv-parse/sync';
@@ -67,7 +68,7 @@ const AT_STATE = DOTGOV_HEADER.indexOf('State');
  * with a `.gov` domain, an organization and a two-letter state. The header must be the recorded
  * one, column for column.
  */
-export function readDotgov(bytes: Uint8Array): DotgovRow[] {
+export function readDotgov(bytes: Uint8Array, wholeUnitsOnly = false): DotgovRow[] {
   let records: string[][];
   try {
     records = parse(Buffer.from(bytes).toString('utf8'), {
@@ -88,8 +89,22 @@ export function readDotgov(bytes: Uint8Array): DotgovRow[] {
   const rows: DotgovRow[] = [];
   for (const record of data) {
     const cell = (index: number): string => (record[index] ?? '').replace(/\s+/g, ' ').trim();
+    if (
+      wholeUnitsOnly &&
+      (record.length !== DOTGOV_HEADER.length ||
+        cell(DOTGOV_HEADER.indexOf('Suborganization name')) !== '')
+    )
+      continue;
     const domain = cell(AT_DOMAIN).toLowerCase();
-    const domainType = cell(AT_TYPE);
+    // The current directory spells these with a lower-case “district”.
+    // Keep the canonical labels for joins and reject unknown government types.
+    const type = cell(AT_TYPE);
+    const domainType =
+      type === 'School district'
+        ? 'School District'
+        : type === 'Special district'
+          ? 'Special District'
+          : type;
     const organization = cell(AT_ORGANIZATION);
     const state = cell(AT_STATE).toUpperCase();
     if (
@@ -135,6 +150,49 @@ async function newestEdition(ctx: RunContext): Promise<StoredEdition | null> {
     }
   }
   return null;
+}
+
+/**
+ * Body discovery is a reader of the monthly base job's verified directory. Never
+ * start a competing download, use a stale result, or substitute a guessed host.
+ */
+export async function storedUnitDomains(ctx: RunContext) {
+  const stored = await newestEdition(ctx);
+  if (!stored) return null;
+  const { record, edition, key } = stored;
+  const [file] = record.files;
+  const day = record.confirmed_on ?? record.downloaded_on;
+  if (
+    !file ||
+    file.name !== DOTGOV_FILE ||
+    file.url !== DOTGOV_URL ||
+    record.files.length !== 1 ||
+    record.dataset !== DOTGOV_DATASET ||
+    record.source_url !== DOTGOV_URL ||
+    record.seeded ||
+    record.edition !== edition ||
+    record.downloaded_on !== edition ||
+    day < edition ||
+    day > ctx.today ||
+    addDays(day, DOTGOV_FRESH_DAYS) < ctx.today ||
+    file.bytes < 1 ||
+    file.bytes > DOTGOV_MAX_BYTES
+  )
+    return null;
+  const bytes = await ctx.bucket.getBytes(key);
+  if (
+    !bytes ||
+    bytes.byteLength !== file.bytes ||
+    createHash('sha256').update(bytes).digest('hex') !== file.sha256
+  )
+    return null;
+  try {
+    return { edition, rows: readDotgov(bytes, true) };
+  } catch (error) {
+    if (!(error instanceof DotgovFormatError)) throw error;
+    ctx.log.warn('bodies.dotgov_unreadable', { edition });
+    return null;
+  }
 }
 
 const HTML = /^text\/html\b/i;
