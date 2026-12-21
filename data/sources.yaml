@@ -15168,7 +15168,8 @@
   notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read only single whole annual position rates for 2026. Exclude combined, split or repeated positions and all justices of the peace, whose per diem is per calendar day under § 14-14-1205(a)(2). No staff or personal data in register rows.'
   cadence: monthly
   fetch_class: adapter
-  fields: [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
+  fields:
+    [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: ia-isac-elected-salaries
