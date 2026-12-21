@@ -12,7 +12,12 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
-import { HI_EXECUTIVES, payForRules, payInForce } from '../../pay/appropriations.ts';
+import {
+  HI_EXECUTIVES,
+  MD_CALVERT_BOARD,
+  payForRules,
+  payInForce,
+} from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -181,8 +186,21 @@ function entryPayEvidence(
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   const payPath = path + (useNext ? '.next_pay' : '.pay');
   if (
-    (next !== undefined || pay.source_url === HI_EXECUTIVES) &&
+    (next !== undefined ||
+      pay.source_url === HI_EXECUTIVES ||
+      pay.source_url === MD_CALVERT_BOARD) &&
     ctx.out.grounded[payPath]?.grounded !== true
+  )
+    return null;
+  // Older template snapshots assign the second amount from the same quote.
+  if (
+    pay.source_url === MD_CALVERT_BOARD &&
+    (ctx.state !== 'MD' ||
+      entry.key !== 'calvert-board-of-education' ||
+      entry.office_type !== 'school-board' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      pay.amount_cents !== 550_000)
   )
     return null;
   if (pay.source_url === MS_JUDICIAL) {

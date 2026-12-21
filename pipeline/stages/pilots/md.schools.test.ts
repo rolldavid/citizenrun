@@ -508,11 +508,16 @@ describe('Maryland statute pass, school', () => {
         title,
       ).toEqual([kind, cents, period, null, null]);
     }
-    // Entries with no saved unit: Calvert's members $7,500 a year from 2027 on (§ 3-303(b)(2)(ii);
-    // the 2026 figure is a one-year rate), and Charles's vice chair and other nonstudent members
+    // Calvert's 2026 ordinary rate expires before its terms split.
+    // Charles's vice chair and other nonstudent members receive
     // $6,000 a year (§ 3-503(b)(1)(ii)), on both of Charles's entries.
     const pays = [
-      ['calvert-board-of-education', 750_000, 'Md. Code, Educ. § 3-303(b)(2)(ii)', '3-303'],
+      [
+        'calvert-board-of-education',
+        550_000,
+        'Md. Code, Educ. § 3-303(b)(2)(i), ordinary member in 2026. 2026 Md. Laws ch. 574 § 2 protects existing terms.',
+        '3-303',
+      ],
       [
         'charles-board-of-education-districts',
         600_000,

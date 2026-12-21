@@ -39,6 +39,9 @@ export const CO_PREVIOUS_COUNTIES =
 export const CO_COUNTIES =
   'https://content.leg.colorado.gov/sites/default/files/r26-872-salaries-for-elected-county-offices-for-terms-beginning-in-2026-and-2027-accessible%20(1).pdf';
 
+export const MD_CALVERT_BOARD =
+  'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false';
+
 const SCHEDULES = new Map<string, PayPeriod>([
   // Colorado Table 1 covers new county terms, not sitting officials' payroll.
   // SB 26-092 changed county assignments on August 12, 2026.
@@ -100,6 +103,14 @@ const SCHEDULES = new Map<string, PayPeriod>([
   [
     'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_1_sj0001f.pdf',
     { from: '2027-01-20', through: '2028-01-19', series: 'md-executives' },
+  ],
+  // Calvert school board terms are staggered. Section 2 of chapter 574
+  // excludes prior terms from the higher 2027 amount except for replacements.
+  [MD_CALVERT_BOARD, { from: '2026-01-01', through: '2026-12-31' }],
+  // Calvert county commissioners take office on the third Tuesday of December.
+  [
+    'https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf',
+    { from: '2026-12-15', through: '2030-12-16' },
   ],
   // Maryland JR 2, page 2, has new judicial columns every July.
   [
@@ -394,6 +405,11 @@ export function cachedPayInForce(
       meta.rule_citation?.startsWith('Ohio county base ' + today.slice(0, 4) + ',') === true
     );
   }
+  if (
+    meta?.source_url === MD_CALVERT_BOARD &&
+    (officeType !== 'school-board' || annual !== 550_000)
+  )
+    return false;
   if (meta?.source_url === MS_JUDICIAL)
     return (
       annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
