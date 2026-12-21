@@ -91,7 +91,7 @@ government_types:
             power: public-fund-investment
             relevance: 2
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html'
-            quote: 'The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen''s relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute.'
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
             citation: 'K.S.A. 12-1675(a) and (b), idle funds subject to statutory investment limits'
         pay: null
         pay_range: null

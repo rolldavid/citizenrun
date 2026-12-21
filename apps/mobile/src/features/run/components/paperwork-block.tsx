@@ -17,12 +17,18 @@ import type { PresentCtx } from './present-run-plan';
 import { ROWS } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
 
-const labels = {
-  'mn-affidavit': ['run:forms.mnAffidavit', 'run:forms.mnSource'],
-  'ny-independent': ['run:forms.nyIndependent', 'run:forms.nySource'],
-  'mi-affidavit': ['run:forms.miAffidavit', 'run:forms.miSource'],
-  'mi-write-in': ['run:forms.miWriteIn', 'run:forms.miSource'],
-} as const;
+function formLabel(source: NonNullable<ReturnType<typeof officialFilingLink>>, t: TFunction) {
+  switch (source.id) {
+    case 'mn-affidavit':
+      return { title: t('run:forms.mnAffidavit'), subtitle: t('run:forms.mnSource') };
+    case 'ny-independent':
+      return { title: t('run:forms.nyIndependent'), subtitle: t('run:forms.nySource') };
+    case 'mi-affidavit':
+      return { title: t('run:forms.miAffidavit'), subtitle: t('run:forms.miSource') };
+    case 'mi-write-in':
+      return { title: t('run:forms.miWriteIn'), subtitle: t('run:forms.miSource') };
+  }
+}
 
 type FormRowProps = {
   entry: RunFormEntry;
@@ -146,8 +152,7 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
         {source && showSource ? (
           <ListRow
             form="floating"
-            title={t(labels[source.id][0])}
-            subtitle={t(labels[source.id][1])}
+            {...formLabel(source, t)}
             trailing={{ kind: 'chevron' }}
             onPress={() => {
               data.onOpenSource(source.url);
