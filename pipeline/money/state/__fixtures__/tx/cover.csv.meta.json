@@ -1,0 +1,12 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-04T10:32:38.000Z",
+  "sha256": "28cadf604d97c70915219bb245a5e833f9cbcdaf9bbf9da53874b973df3d010a",
+  "contentType": "text/csv",
+  "originalSha256": "ffee06e853bbda300c932aa0e29e80261ce6911936f8d7564974288b1ceaf794",
+  "transformations": [
+    "cut to 42 cover sheets of filers 00051630, 00069367, 00087672, 00087716 with a period ending 2022-07-01 to 2025-06-30",
+    "redacted: every name, address, city, state, postal code and phone column of the filer, treasurer, chair and signer replaced by fixture values",
+    "and every other column outside the report, period, amount, election and office columns emptied"
+  ]
+}

@@ -8,10 +8,17 @@
 // the commission marks information-only are dropped. No row carries a per-report link: every Texas
 // row links to the scope's `state_site_url` (D-583). Only the columns named below are ever read
 // from a row (INV-75, INV-86).
+//
+// The same pass reads the filers' own expenditures from the `expend_##.csv` entries and each
+// report's own total of political expenditures from `cover.csv` (PIPE-money-state step 4b), so
+// spending costs no second download. An expenditure's description goes only to the run's purpose
+// lookup; a payee's name is yielded for the run's payee test, which keeps an organisation's name
+// and counts an individual's only by a hash of name and ZIP code (A1b).
 import { pipeline } from 'node:stream/promises';
 import type { Readable } from 'node:stream';
 import { Transform } from 'node:stream';
 import { parse } from 'csv-parse';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { StreamResult } from '../../lib/fetch/types.ts';
@@ -36,6 +43,8 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -87,6 +96,52 @@ export const TX_TEXT_COLUMNS = {
   employer: 'contributorEmployer',
   occupation: 'contributorOccupation',
 } as const;
+
+/** The expenditure entries: `expend_01.csv` onwards (`expn_t.csv` holds re-reported rows only). */
+export const TX_EXPEND_ENTRY = /^expend_\d+\.csv$/;
+/** The file whose recorded header stands for every `expend_##.csv` entry. */
+export const TX_EXPEND_RECORDED = 'expend_01.csv';
+/** The cover sheets with totals (`cover_ss.csv` and `cover_t.csv` carry none). */
+export const TX_COVER_ENTRY = 'cover.csv';
+/**
+ * The columns of an expenditure row the adapter reads. `expendDescr` goes only to the run's
+ * purpose lookup; the payee's name and ZIP code go only to the run's payee test (A1b). No other
+ * payee column (the street address, city or state) is ever read.
+ */
+export const TX_EXPEND_COLUMNS = [
+  'filerIdent',
+  'reportInfoIdent',
+  'receivedDt',
+  'infoOnlyFlag',
+  'schedFormTypeCd',
+  'expendDt',
+  'expendAmount',
+  'expendCatCd',
+  'expendDescr',
+  'payeePersentTypeCd',
+  'payeeNameOrganization',
+  'payeeNameFirst',
+  'payeeNameLast',
+  'payeeStreetPostalCode',
+] as const;
+/** The cover-sheet columns read for a report's own total of political expenditures. */
+export const TX_COVER_COLUMNS = [
+  'filerIdent',
+  'reportInfoIdent',
+  'receivedDt',
+  'infoOnlyFlag',
+  'periodEndDt',
+  'totalExpendAmount',
+] as const;
+/**
+ * The schedules whose rows a cover sheet's "Total political expenditures" counts, with its
+ * unitemised amount: political expenditures from political contributions (F1), unpaid incurred
+ * obligations (F2), those made by credit card (F4), a legislative caucus's (FL), those from personal
+ * funds (G) and payments to the business of a candidate or officeholder (H). Rows of every other
+ * schedule (investments, non-political expenditures, the speaker's) are dropped and counted, so the
+ * itemised sum and the summary measure the same thing.
+ */
+export const TX_EXPEND_SCHEDULES: readonly string[] = ['F1', 'F2', 'F4', 'FL', 'G', 'H'];
 
 /** Which optional columns a read may take: the counting columns and the classifier's texts. */
 export type TxReadable = {
@@ -191,6 +246,43 @@ const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   ENTITY: 'organisation',
 };
 
+/**
+ * The commission's expenditure category codes (`expn_catg.csv`) and the purpose each states, by
+ * code only. A code whose label spans more than one purpose (consulting, credit card payments,
+ * food, gifts, transportation equipment, other), and `UNKNOWN`, which the export carries on rows
+ * filed with no category, place nothing: their rows count under `not_categorised` unless the
+ * reviewed purpose map places their text.
+ */
+export const TX_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  ACCOUNT: 'administrative',
+  ADVERTISE: 'advertising',
+  CONSULT: 'not_categorised',
+  CREDITCARD: 'not_categorised',
+  DONATIONS: 'donations',
+  EVENT: 'events',
+  FEES: 'administrative',
+  FOOD: 'not_categorised',
+  FUNDRAISE: 'fundraising',
+  GIFTS: 'not_categorised',
+  LEGAL: 'administrative',
+  LOAN: 'loan_repayments',
+  OTHER: 'not_categorised',
+  OVERHEAD: 'administrative',
+  POLLING: 'polling',
+  PRINTING: 'materials',
+  SALARIES: 'administrative',
+  TRANSPORT: 'not_categorised',
+  TRAVELIN: 'travel',
+  TRAVELOUT: 'travel',
+  UNKNOWN: 'not_categorised',
+};
+
+/** `payeePersentTypeCd`: the layout's two values, an organisation's and a person's. */
+export const TX_PAYEE_ENTITY_CLASSES: Readonly<Record<string, 'organisation' | 'individual'>> = {
+  ENTITY: 'organisation',
+  INDIVIDUAL: 'individual',
+};
+
 export const txTecProfile: StateAdapterProfile = {
   classes: CLASSES,
   tiers: ['chamber_district_family', 'full_name'],
@@ -207,6 +299,8 @@ export const txTecProfile: StateAdapterProfile = {
   nameFormat: 'last_first',
   stateNameTokens: ['TEXAS', 'TEX', 'TX'],
   datasets: [TX_DATASET_ID],
+  purposeClasses: TX_PURPOSE_CLASSES,
+  payeeEntityClasses: TX_PAYEE_ENTITY_CLASSES,
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -491,6 +585,212 @@ export function parseTxContribution(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Expenditures and the cover sheets' totals (PIPE-money-state step 4b)
+
+/** An expenditure or cover row's date that cannot be read: the run withholds the filer's second source. */
+const UNREADABLE_DATE = '';
+
+/** The earliest date a row may carry; the export holds malformed years such as 0004. */
+const EARLIEST_DATE = '1976-01-01';
+
+/** A row's date, or null when it is empty, malformed, before 1976 or after the run's day. */
+function readableDate(text: string, today: string): string | null {
+  try {
+    const date = parseSourceDate(text);
+    return date !== null && date >= EARLIEST_DATE && date <= today ? date : null;
+  } catch (error) {
+    if (error instanceof TxRowInvalid) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Where a row falls: by its own date when that can be read; else by the date the commission
+ * received its report, and then it is unreadable; else in every window, unreadable. A row is never
+ * placed by a guess and never dropped for an unreadable date, so its filer's second source is
+ * withheld rather than compared with an itemised sum that lacks it (D-944).
+ */
+function placeRow(
+  ownDate: string,
+  receivedDate: string,
+  window: StateWindow,
+  today: string,
+): { inWindow: boolean; date: string | null } {
+  const own = readableDate(ownDate, today);
+  if (own !== null) {
+    return { inWindow: own >= window.from && own <= window.to, date: own };
+  }
+  const received = readableDate(receivedDate, today);
+  if (received !== null) {
+    return { inWindow: received >= window.from && received <= window.to, date: null };
+  }
+  return { inWindow: true, date: null };
+}
+
+function readColumns(
+  row: Readonly<Record<string, string>>,
+  columns: readonly string[],
+): Record<string, string> | null {
+  const read: Record<string, string> = {};
+  for (const column of columns) {
+    const value = field(row, column);
+    if (value === undefined) {
+      return null;
+    }
+    read[column] = value;
+  }
+  return read;
+}
+
+function nonEmpty(text: string | undefined): string | null {
+  const value = (text ?? '').trim();
+  return value === '' ? null : value;
+}
+
+export type TxExpenditureOutcome =
+  | { kind: 'row'; row: StateExpenditureRow; unreadable: boolean }
+  | { kind: 'drop'; reason: string }
+  | { kind: 'skip' };
+
+/**
+ * The payee of an expenditure row as the run's payee test reads it. An `ENTITY` row is named by
+ * its organisation name, unless a first name is filed on it: then it is a person's row and yields
+ * no entity code, so it can never be named. Every other row yields the person's name and ZIP code,
+ * which the run only hashes for its distinct count (A1b).
+ */
+function txPayee(
+  read: Readonly<Record<string, string>>,
+): Pick<StateExpenditureRow, 'payeeName' | 'payeeEntityCode' | 'payeeZip'> {
+  const code = nonEmpty(read['payeePersentTypeCd']);
+  const first = nonEmpty(read['payeeNameFirst']);
+  const last = nonEmpty(read['payeeNameLast']);
+  const zip = nonEmpty(read['payeeStreetPostalCode']);
+  const personal = [first, last].filter((part): part is string => part !== null).join(' ');
+  if (
+    code !== null &&
+    Object.hasOwn(TX_PAYEE_ENTITY_CLASSES, code) &&
+    TX_PAYEE_ENTITY_CLASSES[code] === 'organisation'
+  ) {
+    if (first === null) {
+      return {
+        payeeName: nonEmpty(read['payeeNameOrganization']),
+        payeeEntityCode: code,
+        payeeZip: zip,
+      };
+    }
+    return { payeeName: personal, payeeEntityCode: null, payeeZip: zip };
+  }
+  return { payeeName: personal === '' ? null : personal, payeeEntityCode: code, payeeZip: zip };
+}
+
+/**
+ * One expenditure row: an unwanted filer or a row outside the window is skipped unread; an
+ * information-only row and a row of another schedule are dropped and counted. A row whose date,
+ * report or amount cannot be read is yielded marked unreadable (its date empty, or its amount not
+ * a number), never dropped, so the run withholds its filer's second source for the window.
+ */
+export function parseTxExpenditure(
+  row: Readonly<Record<string, string>>,
+  window: StateWindow,
+  wanted: ReadonlySet<string>,
+  today: string,
+): TxExpenditureOutcome {
+  const filerIdText = field(row, 'filerIdent');
+  if (filerIdText === undefined) {
+    return { kind: 'drop', reason: 'expend_row_invalid' };
+  }
+  const filerId = filerIdText.trim();
+  if (!wanted.has(filerId)) {
+    return { kind: 'skip' };
+  }
+  const read = readColumns(row, TX_EXPEND_COLUMNS);
+  if (read === null) {
+    return { kind: 'drop', reason: 'expend_row_invalid' };
+  }
+  const place = placeRow(read['expendDt'] ?? '', read['receivedDt'] ?? '', window, today);
+  if (!place.inWindow) {
+    return { kind: 'skip' };
+  }
+  if ((read['infoOnlyFlag'] ?? '').trim() === 'Y') {
+    return { kind: 'drop', reason: 'expend_info_only' };
+  }
+  if (!TX_EXPEND_SCHEDULES.includes((read['schedFormTypeCd'] ?? '').trim())) {
+    return { kind: 'drop', reason: 'expend_schedule_other' };
+  }
+  const reportId = (read['reportInfoIdent'] ?? '').trim();
+  const amountCents = centsOf(read['expendAmount'] ?? '');
+  const unreadable = place.date === null || !REPORT_ID.test(reportId) || amountCents === null;
+  return {
+    kind: 'row',
+    unreadable,
+    row: {
+      filerId,
+      reportId,
+      date: place.date ?? UNREADABLE_DATE,
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: nonEmpty(read['expendCatCd']),
+      purposeText: nonEmpty(read['expendDescr']),
+      ...txPayee(read),
+    },
+  };
+}
+
+export type TxCoverOutcome =
+  | { kind: 'total'; total: StateExpenditureTotal; unreadable: boolean; blank: boolean }
+  | { kind: 'drop'; reason: string }
+  | { kind: 'skip' };
+
+/**
+ * One cover sheet: its report's own total of political expenditures, placed by the period's end.
+ * A superseded report (information-only) is dropped; a sheet whose period end, report or total
+ * cannot be read, or that states no total (`blank`), is marked unreadable, so the filer's second
+ * source is withheld for the window rather than summed without that report.
+ */
+export function parseTxCoverTotal(
+  row: Readonly<Record<string, string>>,
+  window: StateWindow,
+  wanted: ReadonlySet<string>,
+  today: string,
+): TxCoverOutcome {
+  const filerIdText = field(row, 'filerIdent');
+  if (filerIdText === undefined) {
+    return { kind: 'drop', reason: 'cover_row_invalid' };
+  }
+  const filerId = filerIdText.trim();
+  if (!wanted.has(filerId)) {
+    return { kind: 'skip' };
+  }
+  const read = readColumns(row, TX_COVER_COLUMNS);
+  if (read === null) {
+    return { kind: 'drop', reason: 'cover_row_invalid' };
+  }
+  const place = placeRow(read['periodEndDt'] ?? '', read['receivedDt'] ?? '', window, today);
+  if (!place.inWindow) {
+    return { kind: 'skip' };
+  }
+  if ((read['infoOnlyFlag'] ?? '').trim() === 'Y') {
+    return { kind: 'drop', reason: 'cover_info_only' };
+  }
+  const reportId = (read['reportInfoIdent'] ?? '').trim();
+  const totalText = (read['totalExpendAmount'] ?? '').trim();
+  const totalCents = totalText === '' ? null : centsOf(totalText);
+  const unreadable = place.date === null || !REPORT_ID.test(reportId) || totalCents === null;
+  return {
+    kind: 'total',
+    unreadable,
+    blank: totalText === '',
+    total: {
+      filerId,
+      reportId,
+      periodTo: place.date ?? UNREADABLE_DATE,
+      totalCents: totalCents ?? Number.NaN,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Streaming the zip
 
 /** Latin-1 bytes to text, chunk by chunk. */
@@ -601,12 +901,53 @@ export type TxAdapterDeps = {
   readonly classifier?: StateClassifier;
 };
 
-type TxTecAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type TxTecAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures' | 'expenditureTotals'>> & {
+    report(): AdapterReport;
+  };
 
 type Pass = {
   /** Called once per entry; returns what the reader does with it. */
   readonly onEntry: (name: string, open: () => Readable) => Promise<'consume' | 'skip' | 'stop'>;
 };
+
+/** What one pass read of a window's expenditures and cover totals, kept until both are served. */
+type SpendingRead = {
+  readonly rows: StateExpenditureRow[];
+  readonly totals: StateExpenditureTotal[];
+  rowsServed: boolean;
+  totalsServed: boolean;
+};
+
+/** The counts of one pass's spending reading. */
+type SpendingPass = {
+  readonly read: SpendingRead;
+  /** Cover sheets that state no total, until the pass knows which reports hold a row. */
+  readonly blankTotals: StateExpenditureTotal[];
+  expendEntries: number;
+  coverEntries: number;
+  rows: number;
+  unreadableRows: number;
+  unreadableTotals: number;
+  missing: string | null;
+};
+
+function newSpendingPass(): SpendingPass {
+  return {
+    read: { rows: [], totals: [], rowsServed: false, totalsServed: false },
+    blankTotals: [],
+    expendEntries: 0,
+    coverEntries: 0,
+    rows: 0,
+    unreadableRows: 0,
+    unreadableTotals: 0,
+    missing: null,
+  };
+}
+
+function windowKey(window: StateWindow): string {
+  return `${window.rule}|${String(window.cycle)}|${window.from}|${window.to}|${window.chamber ?? ''}|${window.filerIds.join(',')}`;
+}
 
 /** One fresh `tx-tec` adapter: it remembers its header checks and its counts. */
 export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
@@ -621,6 +962,8 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
   let rowsRead = 0;
   let requests = 0;
   let duplicatesRemoved = 0;
+  /** The expenditures and cover totals a contributions pass read with the receipts, by window. */
+  const spendCache = new Map<string, SpendingRead>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
     entry ??= loadRegister().then((all) => all.find((item) => item.id === TX_DATASET_ID) ?? null);
@@ -690,6 +1033,146 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
     return { entries };
   };
 
+  /** The recorded header checks of the expenditure and cover-sheet files. */
+  const checkSpendingRecorded = async (ctx: RunContext): Promise<void> => {
+    await checkRecorded(ctx, TX_EXPEND_RECORDED, TX_EXPEND_COLUMNS);
+    await checkRecorded(ctx, TX_COVER_ENTRY, TX_COVER_COLUMNS);
+  };
+
+  /**
+   * Reads an expenditure entry or the cover sheets into the window's spending; null when the entry
+   * is neither, so the pass decides what to do with it.
+   */
+  const readSpendingEntry = async (
+    name: string,
+    open: () => Readable,
+    pass: SpendingPass,
+    window: StateWindow,
+    wanted: ReadonlySet<string>,
+    today: string,
+    counts: CsvCounts,
+  ): Promise<'consume' | 'stop' | null> => {
+    if (TX_EXPEND_ENTRY.test(name)) {
+      pass.expendEntries += 1;
+      pass.missing = await readEntry(open(), counts, missingOf(TX_EXPEND_COLUMNS), (record) => {
+        const outcome = parseTxExpenditure(record, window, wanted, today);
+        if (outcome.kind === 'skip') {
+          return;
+        }
+        pass.rows += 1;
+        if (outcome.kind === 'drop') {
+          bump(dropped, outcome.reason);
+          return;
+        }
+        if (outcome.unreadable) {
+          pass.unreadableRows += 1;
+        }
+        pass.read.rows.push(outcome.row);
+      });
+      return pass.missing === null ? 'consume' : 'stop';
+    }
+    if (name === TX_COVER_ENTRY) {
+      pass.coverEntries += 1;
+      pass.missing = await readEntry(open(), counts, missingOf(TX_COVER_COLUMNS), (record) => {
+        const outcome = parseTxCoverTotal(record, window, wanted, today);
+        if (outcome.kind === 'skip') {
+          return;
+        }
+        if (outcome.kind === 'drop') {
+          bump(dropped, outcome.reason);
+          return;
+        }
+        if (outcome.blank) {
+          pass.blankTotals.push(outcome.total);
+          return;
+        }
+        if (outcome.unreadable) {
+          pass.unreadableTotals += 1;
+        }
+        pass.read.totals.push(outcome.total);
+      });
+      return pass.missing === null ? 'consume' : 'stop';
+    }
+    return null;
+  };
+
+  /**
+   * Ends a pass's spending reading: a lacking column fails it; otherwise the window's read is kept.
+   * A cover sheet that states no total withholds its filer's second source only when its report
+   * holds an expenditure row read here (the commission leaves the total empty on reports, such as
+   * final and unexpended-contributions reports, that mostly itemise none); otherwise it is dropped
+   * and counted, since the itemised sum holds nothing of that report.
+   */
+  const finishSpending = (
+    ctx: RunContext,
+    window: StateWindow,
+    pass: SpendingPass,
+  ): SpendingRead => {
+    if (pass.missing !== null) {
+      throw new TxFieldsChanged(TX_DATASET_ID, pass.missing);
+    }
+    const itemised = new Set(pass.read.rows.map((row) => `${row.filerId}|${row.reportId}`));
+    for (const total of pass.blankTotals) {
+      if (itemised.has(`${total.filerId}|${total.reportId}`)) {
+        pass.unreadableTotals += 1;
+        pass.read.totals.push(total);
+      } else {
+        bump(dropped, 'cover_total_blank');
+      }
+    }
+    ctx.log.info('tx_tec.expenditures', {
+      dataset: TX_DATASET_ID,
+      expenditure_entries: pass.expendEntries,
+      cover_entries: pass.coverEntries,
+      rows_read: pass.rows,
+      rows_kept: pass.read.rows.length,
+      rows_unreadable: pass.unreadableRows,
+      totals_kept: pass.read.totals.length,
+      totals_unreadable: pass.unreadableTotals,
+    });
+    spendCache.set(windowKey(window), pass.read);
+    return pass.read;
+  };
+
+  /**
+   * The window's expenditures and cover totals: those its contributions pass read, else one more
+   * pass that reads only the expenditure and cover-sheet entries (counted in `requests`).
+   */
+  const spendingOf = async (ctx: RunContext, window: StateWindow): Promise<SpendingRead> => {
+    if (window.rule !== 'two_year_dated') {
+      throw new TxTecError('window_rule_unsupported');
+    }
+    const cached = spendCache.get(windowKey(window));
+    if (cached !== undefined) {
+      return cached;
+    }
+    await checkSpendingRecorded(ctx);
+    const started = performance.now();
+    const wanted: ReadonlySet<string> = new Set(window.filerIds);
+    const pass = newSpendingPass();
+    const counts: CsvCounts = { csvErrors: 0 };
+    const { entries } = await stream(ctx, {
+      onEntry: async (name, open) =>
+        (await readSpendingEntry(name, open, pass, window, wanted, ctx.today, counts)) ?? 'skip',
+    });
+    bump(dropped, 'csv_error', counts.csvErrors);
+    ctx.log.info('tx_tec.pass', {
+      dataset: TX_DATASET_ID,
+      entries,
+      contribution_entries: 0,
+      rows_read: 0,
+      seconds: Math.round((performance.now() - started) / 1000),
+    });
+    return finishSpending(ctx, window, pass);
+  };
+
+  /** Forgets a window's read once both its expenditures and its totals have been served. */
+  const release = (window: StateWindow, read: SpendingRead): void => {
+    if (read.rowsServed && read.totalsServed) {
+      spendCache.delete(windowKey(window));
+    }
+  };
+
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await checkRecorded(ctx, TX_FILERS_ENTRY, TX_FILER_COLUMNS);
     const started = performance.now();
@@ -753,6 +1236,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
         throw new TxTecError('window_rule_unsupported');
       }
       await checkRecorded(ctx, TX_CONTRIBS_RECORDED, TX_CONTRIB_COLUMNS);
+      await checkSpendingRecorded(ctx);
       const recordedColumns =
         (await sourceEntry())?.files?.find((file) => file.name === TX_CONTRIBS_RECORDED)?.columns ??
         null;
@@ -769,10 +1253,14 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
         rows: 0,
         missing: null,
       };
+      const spending = newSpendingPass();
       const { entries } = await stream(ctx, {
         onEntry: async (name, open) => {
           if (!TX_CONTRIBS_ENTRY.test(name)) {
-            return 'skip';
+            return (
+              (await readSpendingEntry(name, open, spending, window, wanted, ctx.today, counts)) ??
+              'skip'
+            );
           }
           pass.consumed += 1;
           pass.missing = await readEntry(
@@ -826,6 +1314,7 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       if (pass.missing !== null) {
         throw new TxFieldsChanged(TX_DATASET_ID, pass.missing);
       }
+      finishSpending(ctx, window, spending);
       rowsRead += pass.rows;
       bump(dropped, 'csv_error', counts.csvErrors);
       ctx.log.info('tx_tec.pass', {
@@ -846,6 +1335,20 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
       }
       yield* named;
       yield* sums.rows();
+    },
+
+    async *expenditures(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.rowsServed = true;
+      release(window, read);
+      yield* read.rows;
+    },
+
+    async *expenditureTotals(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.totalsServed = true;
+      release(window, read);
+      yield* read.totals;
     },
 
     report() {
