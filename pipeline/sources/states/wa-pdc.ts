@@ -254,9 +254,18 @@ export const WA_FILER_OFFICES: readonly string[] = [
   ...Object.keys(WA_STATEWIDE_OFFICES),
 ];
 
+/**
+ * The filer query is sent once per group: data.wa.gov answers the grouped query over every office
+ * at once too slowly for the fetcher's headers timeout, and each group alone quickly.
+ */
+export const WA_FILER_OFFICE_GROUPS: readonly (readonly string[])[] = [
+  Object.keys(CHAMBERS),
+  Object.keys(WA_STATEWIDE_OFFICES),
+];
+
 /** The filer query's condition: candidates' campaigns of the listed offices since the floor (D-1024). */
-export function waFilerWhere(): string {
-  return `type='Candidate' AND office in(${WA_FILER_OFFICES.map((office) => `'${office}'`).join(',')}) AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`;
+export function waFilerWhere(offices: readonly string[] = WA_FILER_OFFICES): string {
+  return `type='Candidate' AND office in(${offices.map((office) => `'${office}'`).join(',')}) AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`;
 }
 
 /** The spending dataset's office types of the campaigns the adapter lists. */
@@ -990,18 +999,20 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await ensureFields(ctx);
     const rows: unknown[] = [];
-    for await (const page of pages(
-      ctx,
-      WA_PDC_CONTRIBUTIONS,
-      {
-        $select: FILER_SELECT.join(','),
-        $where: waFilerWhere(),
-        $group: FILER_GROUP,
-        $order: 'committee_id,filer_name',
-      },
-      CONTRIBUTIONS_DATASET,
-    )) {
-      for (const row of page) rows.push(row);
+    for (const offices of WA_FILER_OFFICE_GROUPS) {
+      for await (const page of pages(
+        ctx,
+        WA_PDC_CONTRIBUTIONS,
+        {
+          $select: FILER_SELECT.join(','),
+          $where: waFilerWhere(offices),
+          $group: FILER_GROUP,
+          $order: 'committee_id,filer_name',
+        },
+        CONTRIBUTIONS_DATASET,
+      )) {
+        for (const row of page) rows.push(row);
+      }
     }
     const parsed = parseFilerRows(rows);
     if (parsed.dropped > 0) {

@@ -35,6 +35,8 @@ import {
   parseSpendingRows,
   spendingCampaignOf,
   sumSelect,
+  WA_FILER_OFFICE_GROUPS,
+  WA_FILER_OFFICES,
   waFilerWhere,
   waPdcC6DocumentUrl,
   waPdcEntry,
@@ -161,6 +163,9 @@ function fakeFetcher(routes: readonly Route[]): FakeFetcher {
 
 const SELECT_FILERS =
   'committee_id,filer_id,filer_name,office,legislative_district,election_year,count(id) AS row_count';
+/** The filer query's condition for the legislative group and for the statewide group. */
+const LEGISLATIVE_FILER_WHERE = waFilerWhere(WA_FILER_OFFICE_GROUPS[0] ?? []);
+const STATEWIDE_FILER_WHERE = waFilerWhere(WA_FILER_OFFICE_GROUPS[1] ?? []);
 const SELECT_ORG =
   'id,report_number,origin,committee_id,election_year,amount,receipt_date,code,contributor_category,contributor_name';
 /** The individuals' sums query when the recorded fields name the employer and occupation columns. */
@@ -201,6 +206,7 @@ function metadataRoute(overrides: { contributions?: string[]; ie?: string[] } = 
 /** The data queries, each answered by one saved file. */
 function dataRoute(files: {
   filers?: string;
+  statewideFilers?: string;
   org?: string;
   sums?: string;
   ie?: string;
@@ -214,6 +220,9 @@ function dataRoute(files: {
     [SELECT_IE]: files.ie ?? fixtureText('ie.json'),
   };
   return (url) => {
+    if (select(url) === SELECT_FILERS && url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) {
+      return { body: files.statewideFilers ?? '[]', lastModified: files.lastModified ?? null };
+    }
     const chosen = bySelect[select(url) ?? ''];
     return chosen === undefined ? null : { body: chosen, lastModified: files.lastModified ?? null };
   };
@@ -555,7 +564,7 @@ describe('the wa-pdc queries', () => {
     const data = fetcher.urls
       .map((url) => new URL(url))
       .filter((url) => url.pathname.startsWith('/resource/'));
-    expect(data.length).toBe(4);
+    expect(data.length).toBe(5);
     const allowed = new Set([SELECT_FILERS, SELECT_ORG, SELECT_SUMS, SELECT_IE]);
     for (const url of data) {
       const list = select(url) ?? '';
@@ -578,7 +587,7 @@ describe('the wa-pdc queries', () => {
     );
     const base = (url: URL): string => `${url.origin}${url.pathname}`;
     expect(data.filter((url) => select(url) === SELECT_IE).map(base)).toEqual([WA_PDC_IE]);
-    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(3);
+    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(4);
   });
 
   it('the employer and occupation columns are requested only when the recorded fields name them', async () => {
@@ -694,6 +703,7 @@ describe('the wa-pdc queries, continued', () => {
     }));
     const pages: Route = (url) => {
       if (select(url) !== SELECT_FILERS) return null;
+      if (url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) return { body: '[]' };
       return { body: JSON.stringify(url.searchParams.get('$offset') === '0' ? full : rows) };
     };
     const fetcher = fakeFetcher([metadataRoute(), pages]);
@@ -702,7 +712,11 @@ describe('the wa-pdc queries, continued', () => {
     );
     const data = fetcher.urls
       .map((url) => new URL(url))
-      .filter((url) => select(url) === SELECT_FILERS);
+      .filter(
+        (url) =>
+          select(url) === SELECT_FILERS &&
+          url.searchParams.get('$where') === LEGISLATIVE_FILER_WHERE,
+      );
     expect(data).toHaveLength(2);
     expect(data.map((url) => url.searchParams.get('$offset'))).toEqual([
       '0',
@@ -1160,15 +1174,19 @@ describe('the wa-pdc statewide campaigns', () => {
   it('the filer query asks for both chambers and every statewide office, and the spending query for the statewide campaigns too', async () => {
     const fetcher = fakeFetcher([
       metadataRoute(),
-      dataRoute({ filers: JSON.stringify(allFilerRows()) }),
+      dataRoute({ statewideFilers: fixtureText('statewide-filers.json') }),
     ]);
     const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
     const ctx = context(fetcher);
     const filers = await collect(adapter.filers(ctx));
     await collect(adapter.spending(ctx, window(filers.map((filer) => filer.filerId))));
     const urls = fetcher.urls.map((url) => new URL(url));
-    const filerQuery = urls.find((url) => select(url) === SELECT_FILERS);
-    expect(filerQuery?.searchParams.get('$where')).toBe(waFilerWhere());
+    const filerQueries = urls.filter((url) => select(url) === SELECT_FILERS);
+    expect(filerQueries.map((url) => url.searchParams.get('$where'))).toEqual(
+      WA_FILER_OFFICE_GROUPS.map((offices) => waFilerWhere(offices)),
+    );
+    expect(WA_FILER_OFFICE_GROUPS.flat()).toEqual(WA_FILER_OFFICES);
+    expect(filers.length).toBe(parseFilerRows(allFilerRows()).filers.length);
     for (const office of [
       'STATE REPRESENTATIVE',
       'STATE SENATOR',
