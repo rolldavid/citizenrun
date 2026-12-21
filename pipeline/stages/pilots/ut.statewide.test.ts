@@ -352,10 +352,15 @@ describe('Utah statute pass, statewide', () => {
     expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
     expect(entry('state-auditor').powers).toEqual([]);
     expect(powerRows('Utah State Auditor')).toEqual([]);
-    // The chambers keep their national defaults (article VI grants no power beyond lawmaking that
-    // an id names); stage 2 writes them, at low with no quote.
+    // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
       expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
         ['state-legislation', 2],
         ['state-health-law', 2],

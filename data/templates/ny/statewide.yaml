@@ -448,7 +448,17 @@ legislature:
       citation: 'N.Y. Legislative Law § 5(1)'
     schedule: 'ny_primary_general'
     track_set: 'ny_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S1/'
+        quote: 'The legislative power of this state shall be vested in the senate and assembly.'
+        citation: 'N.Y. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S1/'
+        quote: 'The legislative power of this state shall be vested in the senate and assembly.'
+        citation: 'N.Y. Const. art. III, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a resident of New York for the five years before the election'
@@ -508,7 +518,17 @@ legislature:
       citation: 'N.Y. Legislative Law § 5(1)'
     schedule: 'ny_primary_general'
     track_set: 'ny_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S1/'
+        quote: 'The legislative power of this state shall be vested in the senate and assembly.'
+        citation: 'N.Y. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S1/'
+        quote: 'The legislative power of this state shall be vested in the senate and assembly.'
+        citation: 'N.Y. Const. art. III, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a resident of New York for the five years before the election'

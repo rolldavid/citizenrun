@@ -494,7 +494,17 @@ legislature:
     pay: null
     schedule: 'nv_legislature'
     track_set: 'nv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'The Legislative authority of this State shall be vested in a Senate and Assembly which shall be designated "The Legislature of the State of Nevada"'
+        citation: 'Nev. Const. art. 4, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'The Legislative authority of this State shall be vested in a Senate and Assembly which shall be designated "The Legislature of the State of Nevada"'
+        citation: 'Nev. Const. art. 4, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -549,7 +559,17 @@ legislature:
     pay: null
     schedule: 'nv_legislature'
     track_set: 'nv_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'The Legislative authority of this State shall be vested in a Senate and Assembly which shall be designated "The Legislature of the State of Nevada"'
+        citation: 'Nev. Const. art. 4, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'The Legislative authority of this State shall be vested in a Senate and Assembly which shall be designated "The Legislature of the State of Nevada"'
+        citation: 'Nev. Const. art. 4, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

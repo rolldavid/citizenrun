@@ -298,6 +298,8 @@ describe('Montana party part', () => {
               citation: WHERE_TO_FILE,
             });
             expect(declaration?.fee).toEqual({ value: { kind: 'none' }, citation: NO_FEE });
+            expect(declaration?.signatures?.value).toEqual({ kind: 'none' });
+            expect(declaration?.withdrawalDeadline?.value).toBe(dates[2]);
           }
         }
       }

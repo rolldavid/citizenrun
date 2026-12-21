@@ -149,6 +149,8 @@ describe('ID school and education rules', () => {
       '2027-09-03',
       '17:00',
     ]);
+    expect(tracks['write_in']?.signatures?.value).toEqual({ kind: 'none' });
+    expect(tracks['write_in']?.withdrawalDeadline?.value).toBe('2027-09-03');
     // Before 2026 S1376 the petition was filed with the district's own clerk.
     const before = byTrack(rules.filingTracks({ office: trustee, contest: general('2025-11-04') }));
     expect(before['nonpartisan']?.whereToFile?.value).toBe(
@@ -211,10 +213,20 @@ describe('ID school and education rules', () => {
       party?.withdrawalDeadline?.value,
       party?.whereToFile?.value,
     ]).toEqual(['2026-02-23', '2026-02-27', '17:00', '2026-03-06', 'the secretary of state']);
-    // No filing fee section was read: the fee is not known yet, and no petition in lieu of it.
-    expect(party?.fee).toBeNull();
-    expect(party?.alternatives).toEqual([]);
+    // Idaho Code § 34-613(4): $200 filing fee, or 1,000-signature petition in lieu (§ 34-626(a)).
+    expect(party?.fee?.value).toEqual({ kind: 'fixed', cents: 20_000 });
+    expect(party?.fee?.citation.citation).toBe('Idaho Code § 34-613(4)');
+    expect(party?.signatures?.value).toEqual({ kind: 'none' });
+    expect(party?.alternatives).toEqual([
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: expect.objectContaining({ value: { kind: 'fixed', count: 1000 } }),
+      },
+    ]);
     expect(tracks['write_in']?.closesOn.value).toBe('2026-03-06');
+    expect(tracks['write_in']?.fee?.value).toEqual({ kind: 'fixed', cents: 20_000 });
+    expect(tracks['write_in']?.signatures?.value).toEqual({ kind: 'none' });
+    expect(tracks['write_in']?.withdrawalDeadline?.value).toBe('2026-03-06');
   });
 
   it('an independent superintendent files in the same window with 1,000 signatures', () => {
@@ -229,6 +241,8 @@ describe('ID school and education rules', () => {
       independent?.withdrawalDeadline?.value,
     ]).toEqual(['2026-02-23', '2026-02-27', '2026-02-27', '2026-09-04']);
     expect(independent?.signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
+    expect(independent?.fee?.value).toEqual({ kind: 'fixed', cents: 20_000 });
+    expect(independent?.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 1000 });
     expect(Object.keys(tracks).sort()).toEqual(['independent', 'write_in']);
   });
 

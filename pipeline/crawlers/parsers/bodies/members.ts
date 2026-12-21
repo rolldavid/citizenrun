@@ -85,13 +85,17 @@ const STAFF =
   /\b(?:clerk|staff|manager|administrator|attorney|counsel|solicitor|superintendent|assistant|aide|coordinator|specialist|analyst|engineer|liaison|student|ex[- ]?officio|non-?voting|recording|executive\s+(?:director|secretary|assistant)|secretary\s+to|director\s+of|deputy\s+(?:clerk|director)|chief\s+of\s+staff|emerit(?:us|a)|former|retired|candidate|elect)\b/i;
 /** Words that name a seat on a governing body. */
 const MEMBER_WORDS =
-  /\b(?:council\s?(?:member|man|woman|person|lor|or)s?|councilmembers?|alder(?:man|woman|person)s?|alderm[ae]n|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board(?:\s+members?)?|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?|legislators?|freeholders?|magistrates?|burgess(?:es)?|representatives?|committee(?:man|woman|person)s?|committeem[ae]n)\b/i;
+  /\b(?:council[- ]?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board(?:\s+members?)?|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?|legislators?|freeholders?|magistrates?|burgess(?:es)?|representatives?|committee(?:m[ae]n|wom[ae]n|persons?))\b/i;
 /** Officers chosen from among the members. */
 const OFFICER_WORDS =
-  /\b(?:president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|mayor\s+pro[- ]tem(?:pore)?|pro[- ]tem(?:pore)?|vice[- ]mayor|deputy[- ]mayor|presiding\s+officer|speaker|majority\s+leader|minority\s+leader|reeve)\b/i;
-const MAYOR = /^(?:the\s+)?(?:honorable\s+)?mayor$/i;
+  /\b(?:president|vice[- ]president|deputy[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|deputy[- ]chair(?:man|woman|person)?|co[- ]chair(?:man|woman|person)?|mayor\s+pro[- ]?tem(?:pore)?|pro[- ]?tem(?:pore)?|vice[- ]mayor|deputy[- ]mayor|presiding\s+officer|speaker|majority\s+leader|minority\s+leader|reeve)\b/i;
+/** Standalone governing-body names used as a directory title cell (`City Council`, `Township Committee`). */
+const BODY_TITLE =
+  /^(?:(?:city|town|village|borough|township|county|common|municipal|metro(?:politan)?|parish)\s+)?(?:council|board\s+of\s+(?:county\s+|township\s+)?(?:commissioners|supervisors|trustees|directors|education|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|legislators|freeholders)|commissioners'?\s+court|county\s+commission|county\s+legislature|township\s+committee|school\s+committee|school\s+board|governing\s+body|town\s+board|village\s+board|township\s+board|county\s+board|select\s?board|fiscal\s+court|police\s+jury)$/i;
+const MAYOR =
+  /^(?:the\s+)?(?:hon(?:orable)?\.?\s+)?(?:(?:city|town|village|township|municipal)\s+)?mayor(?!\s*[-–—]?\s*pro[- ]?tem\b)(?:\s*(?:,|[-–—/]|of\b|\().*)?$/i;
 const EXECUTIVE =
-  /^(?:(?:county|parish|borough)\s+(?:executive|mayor|president|judge(?:[- ]executive)?)|mayor[- ]president)$/i;
+  /^(?:the\s+)?(?:hon(?:orable)?\.?\s+)?(?:(?:county|parish|borough)\s+(?:executive|mayor|president|judge(?:[- ]executive)?)|mayor[- ]president)(?:\s*(?:,|[-–—/]|of\b|\().*)?$/i;
 
 const SEAT_KINDS: ReadonlySet<string> = new Set([
   'district',
@@ -105,9 +109,18 @@ const SEAT_KINDS: ReadonlySet<string> = new Set([
   'division',
   'post',
   'place',
+  'region',
+  'group',
 ]);
+const SEAT_KIND_ALIAS: Readonly<Record<string, string>> = {
+  dist: 'district',
+  pct: 'precinct',
+  pos: 'position',
+};
 const SEAT =
-  /\b(district|ward|position|seat|precinct|zone|area|subdistrict|division|post|place)\s*(?:no\.?|number|#)?\s*([0-9A-Za-z]{1,6})\b/gi;
+  /\b(district|dist\.?|ward|position|pos\.?|seat|precinct|pct\.?|zone|area|subdistrict|division|post|place|region|group)\s*(?:no\.?|number|#|[:–—-])?\s*([0-9A-Za-z]{1,6})\b/gi;
+const ORDINAL_SEAT =
+  /\b(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(district|dist\.?|ward|position|pos\.?|seat|precinct|pct\.?|zone|area|subdistrict|division|post|place|region|group)\b/gi;
 const NUMBER_WORDS: readonly string[] = [
   'one',
   'two',
@@ -122,6 +135,40 @@ const NUMBER_WORDS: readonly string[] = [
   'eleven',
   'twelve',
 ];
+const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
+  '1st': '1',
+  '2nd': '2',
+  '3rd': '3',
+  '4th': '4',
+  '5th': '5',
+  '6th': '6',
+  '7th': '7',
+  '8th': '8',
+  '9th': '9',
+  '10th': '10',
+  '11th': '11',
+  '12th': '12',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+};
+const ROMAN_SEATS: Readonly<Record<string, string>> = {
+  ii: '2',
+  iii: '3',
+  iv: '4',
+  vi: '6',
+  vii: '7',
+  viii: '8',
+};
 const AT_LARGE = /\bat[- ]large\b/i;
 export const AT_LARGE_LABEL = 'At Large';
 
@@ -129,24 +176,36 @@ function capitalised(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 }
 
+function normaliseSeatKind(raw: string): string | null {
+  const clean = raw.toLowerCase().replace(/\.$/, '');
+  const kind = SEAT_KIND_ALIAS[clean] ?? clean;
+  return SEAT_KINDS.has(kind) ? kind : null;
+}
+
 function seatId(raw: string): string | null {
   if (/^\d{1,3}[A-Z]?$/.test(raw)) return raw;
   if (/^[A-Z]$/.test(raw)) return raw;
+  if (/^(?:II|III|IV|VI|VII|VIII)$/.test(raw)) return raw;
   const word = NUMBER_WORDS.indexOf(raw.toLowerCase());
   return word === -1 ? null : capitalised(raw);
 }
 
 /**
  * The seat label a text states: `District 3`, `Ward 2`, `Position 8`, `Seat A` (a number, a
- * capital letter or a number word up to twelve after a seat word), else `At Large`; null when it
- * states neither.
+ * capital letter, a multi-character Roman numeral, an ordinal or a number word up to twelve with a
+ * seat word), else `At Large`; null when it states neither.
  */
 export function seatLabelOf(text: string | null): string | null {
   if (text === null) return null;
   for (const match of text.matchAll(SEAT)) {
-    const kind = (match[1] ?? '').toLowerCase();
+    const kind = normaliseSeatKind(match[1] ?? '');
     const id = seatId(match[2] ?? '');
-    if (SEAT_KINDS.has(kind) && id !== null) return `${capitalised(kind)} ${id}`;
+    if (kind !== null && id !== null) return `${capitalised(kind)} ${id}`;
+  }
+  for (const match of text.matchAll(ORDINAL_SEAT)) {
+    const id = ORDINAL_NUMBERS[(match[1] ?? '').toLowerCase()];
+    const kind = normaliseSeatKind(match[2] ?? '');
+    if (kind !== null && id !== undefined) return `${capitalised(kind)} ${id}`;
   }
   return AT_LARGE.test(text) ? AT_LARGE_LABEL : null;
 }
@@ -160,6 +219,8 @@ export function seatKey(label: string): string | null {
   const kind = (parts[1] ?? '').toLowerCase();
   if (kind !== '' && !SEAT_KINDS.has(kind)) return null;
   const id = (parts[2] ?? '').toLowerCase();
+  const roman = ROMAN_SEATS[id];
+  if (roman !== undefined) return roman;
   const word = NUMBER_WORDS.indexOf(id);
   const normal = word === -1 ? id.replace(/^0+(?=\d)/, '') : String(word + 1);
   return /^\d{1,3}[a-z]?$|^[a-z]$/.test(normal) ? normal : null;
@@ -168,10 +229,17 @@ export function seatKey(label: string): string | null {
 /** What a title makes its holder, or null when it names no seat (staff, a blank title). */
 export function roleOfTitle(title: string | null, seat: string | null): MemberRole | null {
   const text = words(title ?? '');
+  if (STAFF.test(text)) return null;
   if (MAYOR.test(text)) return 'mayor';
   if (EXECUTIVE.test(text)) return 'executive';
-  if (STAFF.test(text)) return null;
-  if (MEMBER_WORDS.test(text) || OFFICER_WORDS.test(text) || seat !== null) return 'member';
+  if (
+    MEMBER_WORDS.test(text) ||
+    OFFICER_WORDS.test(text) ||
+    BODY_TITLE.test(text) ||
+    seat !== null
+  ) {
+    return 'member';
+  }
   return null;
 }
 
@@ -179,19 +247,52 @@ export function roleOfTitle(title: string | null, seat: string | null): MemberRo
 // Names
 
 const TITLE_PREFIX =
-  /^(?:council\s?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|commissioner|supervisor|trustee|director|board\s+member|member|mayor(?:\s+pro[- ]tem(?:pore)?)?|vice[- ]mayor|deputy\s+mayor|(?:vice[- ])?president|(?:vice[- ])?chair(?:man|woman|person)?|select(?:m[ae]n|wom[ae]n|person)|select\s?board\s+member|legislator|freeholder|judge|magistrate)\s+/i;
-const HONORIFIC = /^(?:the\s+)?(?:hon(?:orable)?\.?|dr\.?|mr\.?|mrs\.?|ms\.?|mx\.?|rev\.?)\s+/i;
+  /^(?:(?:(?:city|town|village|borough|township|county|parish|common|municipal|metro(?:politan)?|school|governing|board|council|at[- ]large|first|second|third)\s+){0,2}(?:council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|commissioner|supervisor|trustee|director|board\s+member|member|mayor(?:\s+pro[- ]?tem(?:pore)?)?|vice[- ]mayor|deputy[- ]mayor|deputy[- ]supervisor|(?:(?:first|second)\s+)?(?:vice[- ])?president(?:\s+of\s+(?:the\s+)?(?:council|board))?|(?:vice[- ]|co[- ]|deputy[- ])?chair(?:man|woman|person)?|select(?:m[ae]n|wom[ae]n|person)|select\s?board\s+member|legislator|freeholder|judge|magistrate|committeem(?:an|en)|committeewom(?:an|en)|committeeperson|executive)|(?:district|ward|place|position|seat|precinct|zone|division|region|group)\s+(?:no\.?\s*|#\s*)?(?:\d{1,3}[A-Z]?|[A-Z])\s+(?:council[- ]?(?:member|man|woman|person|lor|or)|councilmember|alder(?:man|woman|person)|commissioner|supervisor|trustee|director|member|representative))\s+/i;
+const HONORIFIC =
+  /^(?:the\s+)?(?:hon(?:orable)?\.?|dr\.?|mr\.?|mrs\.?|ms\.?|mx\.?|miss|rev\.?|prof\.?|pastor|rabbi|col\.?|capt\.?|maj\.?)\s+/i;
 const SUFFIX_PART = /^(?:jr|sr|ii|iii|iv|v|vi)\.?$/i;
+const CREDENTIAL_PART =
+  /^(?:ph\.?d\.?|m\.?d\.?|ed\.?d\.?|j\.?d\.?|d\.?d\.?s\.?|d\.?v\.?m\.?|d\.?o\.?|esq\.?|c\.?p\.?a\.?|r\.?n\.?|p\.?e\.?|m\.?b\.?a\.?|m\.?p\.?a\.?|m\.?p\.?p\.?|m\.?s\.?w\.?|a\.?i\.?c\.?p\.?|f?a\.?i\.?a\.?|c\.?f\.?p\.?|ret\.?)$/i;
+const TRAILING_CREDENTIAL =
+  /\s+(?:ph\.?d\.?|m\.?d\.?|ed\.?d\.?|j\.?d\.?|d\.?d\.?s\.?|d\.?v\.?m\.?|d\.?o\.?|esq\.?|c\.?p\.?a\.?|r\.?n\.?|p\.?e\.?|m\.?b\.?a\.?|m\.?p\.?a\.?|m\.?p\.?p\.?|m\.?s\.?w\.?|a\.?i\.?c\.?p\.?|f?a\.?i\.?a\.?|c\.?f\.?p\.?)$/i;
 /** Words of link and heading text that are never part of a person's name. */
 const NOT_A_NAME =
   /\b(?:contact|us|email|e-mail|about|board|council|members?|meetings?|agendas?|minutes|directory|staff|department|office|county|district|school|profile|biography|calendar|committee|commission|government|services?|click|here)\b/i;
-const NAME_SPLIT = /\s*(?:,|\s[-–—]\s|\||\(|:)\s*/;
+const TITLE_ONLY_NAME =
+  /^(?:(?:(?:vice|deputy|city|town|village|county|borough|township|parish|board|council|school|first|second|third|acting|interim)\s+)+(?:mayor|clerk|president|chair(?:man|woman|person)?|manager|attorney|counsel|treasurer|secretary|administrator|superintendent|director|supervisor|commissioner|trustee|member|judge|executive|select(?:man|woman|person)|alder(?:man|woman|person))|(?:(?:mayor|president|chair(?:man|woman|person)?)\s+)?pro[- ]?tem(?:pore)?)$/i;
+const NAME_SPLIT = /\s*(?:,|\s[-–—]\s|\||•|·|:|\s\((?=[^)]*\)(?:\s*(?:[,|•·:]|[-–—]\s)|\s*$)))\s*/;
+const SURNAME_PARTICLES = String.raw`(?:de|del|della|der|di|du|da|das|dos|la|le|van|von|st\.?|ter|ten|y|bin|ibn|al|mac|san|santa)`;
+const LAST_FIRST_PARTICLES = String.raw`(?:[Dd][Ee]|[Dd][Ee][Ll]|[Dd][Ee][Ll][Ll][Aa]|[Dd][Ee][Rr]|[Dd][Ii]|[Dd][Uu]|[Dd][Aa]|[Dd][Aa][Ss]|[Dd][Oo][Ss]|[Ll][Aa]|[Ll][Ee]|[Vv][Aa][Nn]|[Vv][Oo][Nn]|[Ss][Tt]\.?|[Tt][Ee][Rr]|[Tt][Ee][Nn]|[Yy]|[Bb][Ii][Nn]|[Ii][Bb][Nn]|[Aa][Ll]|[Mm][Aa][Cc]|[Ss][Aa][Nn]|[Ss][Aa][Nn][Tt][Aa])`;
+const LAST_FIRST = new RegExp(
+  String.raw`^((?:(?:${LAST_FIRST_PARTICLES}|[DdLl]['’])[\s']?)*[\p{Lu}][\p{L}'’-]+(?: (?:Jr|Sr|JR|SR|II|III|IV|V|VI)\.?)?),\s+((?:[\p{Lu}][\p{L}.'’"-]*|\([\p{L}'’-]+\)|["“‘'][\p{L}'’-]+["”’'])(?:\s+(?:[\p{Lu}][\p{L}.'’"-]*|\([\p{L}'’-]+\)|["“‘'][\p{L}'’-]+["”’']))*)(?:,\s+(Jr\.?|Sr\.?|JR\.?|SR\.?|II|III|IV|V|VI))?(?:,\s+([^,()]+))?(?:\s*\(([^)]+)\))?$`,
+  'u',
+);
+
+function normaliseNickQuotes(s: string): string {
+  return s.replace(/(?<=^|\s)[‘']([\p{L}'’-]+)[’'](?=\s|$)/gu, "'$1'");
+}
+
+function stripTrailingCredentials(s: string): string {
+  let out = s.trim();
+  for (let i = 0; i < 3; i += 1) {
+    const next = out.replace(TRAILING_CREDENTIAL, '').trim();
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function isTitleOrSeatPiece(piece: string): boolean {
+  const clean = words(piece).replace(/[)\s]+$/u, '');
+  if (clean === '' || looksPersonal(clean)) return false;
+  return roleOfTitle(clean, seatLabelOf(clean)) !== null;
+}
 
 /** A member's name and any title written with it (`Mayor Jane Doe`, `Jane Doe, Chair`). */
 export function memberName(
   raw: string,
 ): { readonly name: HolderName; readonly titles: readonly string[] } | null {
-  let text = words(raw);
+  let text = normaliseNickQuotes(words(raw));
   const titles: string[] = [];
   for (let i = 0; i < 4; i += 1) {
     const honorific = HONORIFIC.exec(text);
@@ -204,31 +305,78 @@ export function memberName(
     titles.push(prefix[0].trim());
     text = text.slice(prefix[0].length);
   }
-  // `Doe, Jane` (a directory's last-first order) when the part after the comma is not a title.
-  const lastFirst = /^([\p{Lu}][\p{L}'’-]+),\s+([\p{Lu}][\p{L}.'’ -]+)$/u.exec(text);
+  // `Doe, Jane` (a directory's last-first order) when neither side is a title or seat.
+  const lastFirst = LAST_FIRST.exec(text);
   if (
     lastFirst !== null &&
+    !isTitleOrSeatPiece(lastFirst[1] ?? '') &&
     !SUFFIX_PART.test(lastFirst[2] ?? '') &&
+    !CREDENTIAL_PART.test(lastFirst[2] ?? '') &&
     !MEMBER_WORDS.test(lastFirst[2] ?? '') &&
     !OFFICER_WORDS.test(lastFirst[2] ?? '') &&
+    !MAYOR.test(lastFirst[2] ?? '') &&
+    !EXECUTIVE.test(lastFirst[2] ?? '') &&
     seatLabelOf(lastFirst[2] ?? '') === null
   ) {
-    const name = holderName(`${lastFirst[2] ?? ''} ${lastFirst[1] ?? ''}`);
-    return name === null ? null : { name, titles };
+    let rawLast = lastFirst[1] ?? '';
+    let rawFirst = lastFirst[2] ?? '';
+    let suffix = lastFirst[3] ?? '';
+    const lastSuffix = /\s+(Jr\.?|Sr\.?|II|III|IV|V|VI)$/i.exec(rawLast);
+    if (lastSuffix !== null) {
+      rawLast = rawLast.slice(0, lastSuffix.index);
+      if (suffix === '') suffix = lastSuffix[1] ?? '';
+    }
+    const firstSuffix = /\s+(Jr\.?|Sr\.?|II|III|IV|V|VI)$/i.exec(rawFirst);
+    if (firstSuffix !== null) {
+      rawFirst = rawFirst.slice(0, firstSuffix.index);
+      if (suffix === '') suffix = firstSuffix[1] ?? '';
+    }
+    const combined = stripTrailingCredentials(
+      `${rawFirst} ${rawLast}${suffix !== '' ? ` ${suffix}` : ''}`,
+    );
+    const name = holderName(combined);
+    if (name === null || NOT_A_NAME.test(name.full) || TITLE_ONLY_NAME.test(name.full)) return null;
+    const extraComma = (lastFirst[4] ?? '').trim();
+    if (extraComma !== '' && !CREDENTIAL_PART.test(extraComma) && !looksPersonal(extraComma)) {
+      if (isTitleOrSeatPiece(extraComma)) titles.push(extraComma);
+      else return null;
+    }
+    const paren = (lastFirst[5] ?? '').trim();
+    if (paren !== '' && !looksPersonal(paren)) titles.push(paren);
+    return { name, titles };
   }
   const pieces = text.split(NAME_SPLIT);
   let head = pieces[0] ?? '';
   let rest = pieces.slice(1);
-  const suffix = rest[0];
-  if (suffix !== undefined && SUFFIX_PART.test(suffix)) {
-    head = `${head} ${suffix}`;
+  // Leading title/seat separated by punctuation (`District 1: Jane Doe`, `Mayor: Jane Doe`).
+  if (rest.length >= 1 && isTitleOrSeatPiece(head)) {
+    const cleanHead = head.replace(/[)\s]+$/u, '').trim();
+    if (cleanHead !== '' && !looksPersonal(cleanHead)) titles.push(cleanHead);
+    head = rest[0] ?? '';
     rest = rest.slice(1);
+    for (let i = 0; i < 2; i += 1) {
+      const honorific = HONORIFIC.exec(head);
+      if (honorific === null) break;
+      head = head.slice(honorific[0].length);
+    }
   }
-  const name = holderName(head.replace(/[)\s]+$/u, ''));
-  if (name === null || NOT_A_NAME.test(name.full)) return null;
+  while (rest.length > 0) {
+    const next = (rest[0] ?? '').replace(/[)\s]+$/u, '').trim();
+    if (SUFFIX_PART.test(next)) {
+      head = `${head} ${next}`;
+      rest = rest.slice(1);
+    } else if (CREDENTIAL_PART.test(next)) {
+      rest = rest.slice(1);
+    } else {
+      break;
+    }
+  }
+  const cleanHead = stripTrailingCredentials(head.replace(/[)\s]+$/u, ''));
+  const name = holderName(cleanHead);
+  if (name === null || NOT_A_NAME.test(name.full) || TITLE_ONLY_NAME.test(name.full)) return null;
   for (const piece of rest) {
     const value = piece.replace(/[)\s]+$/u, '').trim();
-    if (value !== '' && !looksPersonal(value)) titles.push(value);
+    if (value !== '' && !CREDENTIAL_PART.test(value) && !looksPersonal(value)) titles.push(value);
   }
   return { name, titles };
 }
@@ -402,10 +550,20 @@ function cardMembers($: CheerioAPI, spec: CardSpec, pageUrl: string): Found[] {
     const lines = linesOf($, card);
     const nameLine = lineIndex(lines, nameText);
     if (nameLine === -1) return;
-    const titleLine = titleText === null ? -1 : lineIndex(lines, titleText);
+    let titleLine = titleText === null ? -1 : lineIndex(lines, titleText);
+    let named = titleLine === -1 ? null : span(lines, nameLine, titleLine);
+    if (named === null && titleEl.length > 0) {
+      const titleLines = linesOf($, titleEl)
+        .map((l) => l.replace(/^titles?\s*:\s*/i, '').trim())
+        .filter(Boolean);
+      const lastPart = titleLines.at(-1);
+      if (lastPart !== undefined) {
+        titleLine = lineIndex(lines, lastPart);
+        named = titleLine === -1 ? null : span(lines, nameLine, titleLine);
+      }
+    }
     // A title the card's text does not show, or one a contact line separates from the name, is
     // not read: the quote must state it.
-    const named = titleLine === -1 ? null : span(lines, nameLine, titleLine);
     const quote = named ?? lines[nameLine] ?? '';
     let term: WrittenTerm | null = null;
     let termQuote: string | null = null;
@@ -444,11 +602,11 @@ const HEADER_RULES: readonly (readonly [Column, RegExp])[] = [
   ],
   [
     'title',
-    /^(?:titles?|positions?|offices?|roles?|office\s+(?:held|title)|board\s+(?:position|role|office|title)|council\s+(?:position|role|office|title)|position\s+held|seat\s+title|(?:office|title|position|role|seat)\s*\/\s*(?:title|district|ward|seat|position|role|office))$/i,
+    /^(?:(?:job|official|member|board|council|commission|trustee|supervisor|seat)\s+)?(?:titles?|positions?|offices?|roles?)$|^(?:office\s+(?:held|title)|elected\s+office|position\s+held|(?:office|title|position|role|seat|district|ward|place|precinct)\s*\/\s*(?:title|district|ward|seat|position|role|office|place|precinct))$/i,
   ],
   [
     'seat',
-    /^(?:representing|represents|(?:(?:trustee|board|council|commission(?:er)?|supervisor(?:ial)?|school\s+board|electoral|voting)\s+)?(?:district|ward|precinct|zone|area|seat|division|subdistrict|post|place)(?:\s*(?:represented|no\.?|#|number))?|position\s*(?:represented|no\.?|#|number))$/i,
+    /^(?:representing|represents|(?:(?:trustee|board|council|commission(?:er)?|supervisor(?:ial)?|school\s+board|electoral|voting)\s+)?(?:district|dist\.?|ward|precinct|pct\.?|zone|area|seat|division|subdistrict|post|place|region|group)(?:\s*(?:represented|no\.?|#|number))?|position\s*(?:represented|no\.?|#|number)|(?:district|ward|precinct|zone|area|seat|division|place|region|group)\s*\/\s*(?:district|ward|precinct|zone|area|seat|division|place|region|group))$/i,
   ],
   [
     'start',
@@ -615,21 +773,34 @@ function tableMembers($: CheerioAPI, pageUrl: string): Found[] {
       const seatCell =
         seatIndex !== null && member.kept.has(seatIndex) ? (cells[seatIndex] ?? '') : null;
       const seatHeader = seatIndex === null ? '' : (header.cells[seatIndex] ?? '');
+      const rawTitleCell =
+        titleIndex !== null && member.kept.has(titleIndex) ? (cells[titleIndex] ?? null) : null;
+      const cleanTitleCell =
+        rawTitleCell !== null && !/^(?:[-–—]+|n\/?a|none)$/i.test(rawTitleCell)
+          ? rawTitleCell
+          : null;
+      const seatIsTitle =
+        seatCell !== null && seatLabelOf(seatCell) === null && roleOfTitle(seatCell, null) !== null;
+      const seatHeaderKind = words(seatHeader)
+        .replace(/\s*(?:represented|no\.?|#|number)$/i, '')
+        .replace(/\bdist\.?$/i, 'District')
+        .replace(/\bpct\.?$/i, 'Precinct')
+        .replace(/\bpos\.?$/i, 'Position');
+      const seatValue = (() => {
+        if (seatCell === null || seatIsTitle) return null;
+        if (seatLabelOf(seatCell) !== null) return seatCell;
+        const cleanSeatId = seatCell.replace(/^(?:no\.?|#)\s*/i, '').trim();
+        const ordinal = ORDINAL_NUMBERS[cleanSeatId.toLowerCase()];
+        if (ordinal !== undefined) return `${seatHeaderKind} ${ordinal}`;
+        return seatId(cleanSeatId) !== null ? `${seatHeaderKind} ${cleanSeatId}` : seatCell;
+      })();
       const term = termKept.length === 0 ? null : rowTerm(cells, columns);
       out.push({
         family: legistar ? 'legistar' : 'table',
         nameText,
-        titleText:
-          titleIndex !== null && member.kept.has(titleIndex)
-            ? (cells[titleIndex] ?? null)
-            : headerTitle,
-        // A seat cell holding only an identifier (`3`) takes its kind from the header (`District`).
-        seatText:
-          seatCell === null
-            ? null
-            : seatLabelOf(seatCell) === null && /^[0-9A-Z]{1,4}$/.test(seatCell)
-              ? `${words(seatHeader).replace(/\s*(?:represented|no\.?|#|number)$/i, '')} ${seatCell}`
-              : seatCell,
+        titleText: cleanTitleCell ?? (seatIsTitle ? seatCell : null) ?? headerTitle,
+        // A seat cell holding only an identifier (`3`, `1st`, `One`) takes its kind from the header.
+        seatText: seatValue,
         term,
         memberPage: memberPageOf(cellEls[nameColumn] ?? $('nothing'), pageUrl),
         quote: member.quote,
@@ -640,7 +811,16 @@ function tableMembers($: CheerioAPI, pageUrl: string): Found[] {
   return out;
 }
 
-/** CivicPlus directory rows: a cell linking to `Directory.aspx?EID=`, the title in the next plain cell. */
+function isContactActionCell(cell: Selection, text: string): boolean {
+  if (looksPersonal(text)) return true;
+  if (/^(?:e-?mail|contact|phone|call|website|bio|profile)(?:\s+.+)?$/i.test(text)) {
+    if (cell.find('a[href^="mailto:"], a[href^="tel:"], a[href^="sms:"]').length > 0) return true;
+    if (/^(?:e-?mail|contact|phone|call)$/i.test(text)) return true;
+  }
+  return false;
+}
+
+/** CivicPlus directory rows (and non-table EID item cards): a link to `Directory.aspx?EID=` with an adjacent plain title. */
 function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
   const out: Found[] = [];
   $('tr').each((_, tr) => {
@@ -654,25 +834,102 @@ function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
     );
     if (nameColumn === -1) return;
     const cells = cellEls.map((el) => oneLine($, el));
-    const titleColumn = cells.findIndex(
-      (text, index) => index > nameColumn && text !== '' && !looksPersonal(text),
+    let titleColumn = cells.findIndex(
+      (text, index) =>
+        index > nameColumn &&
+        text !== '' &&
+        !isContactActionCell(cellEls[index] ?? $('nothing'), text),
     );
-    const contactBetween =
-      titleColumn !== -1 &&
-      cells.slice(nameColumn + 1, titleColumn).some((text) => text !== '' && looksPersonal(text));
-    const end = titleColumn === -1 || contactBetween ? nameColumn : titleColumn;
+    let from = nameColumn;
+    let to = nameColumn;
+    if (titleColumn !== -1) {
+      const contactBetween = cells
+        .slice(nameColumn + 1, titleColumn)
+        .some((text) => text !== '' && looksPersonal(text));
+      if (!contactBetween) {
+        to = titleColumn;
+      } else {
+        titleColumn = -1;
+      }
+    }
+    if (titleColumn === -1 && nameColumn > 0) {
+      const prevIndex = nameColumn - 1;
+      const prevText = cells[prevIndex] ?? '';
+      if (prevText !== '' && !isContactActionCell(cellEls[prevIndex] ?? $('nothing'), prevText)) {
+        titleColumn = prevIndex;
+        from = prevIndex;
+      }
+    }
     out.push({
       family: 'civicplus_directory',
       nameText: cells[nameColumn] ?? '',
-      titleText: end === nameColumn ? null : (cells[titleColumn] ?? null),
+      titleText: titleColumn === -1 ? null : (cells[titleColumn] ?? null),
       seatText: null,
       term: null,
       memberPage: memberPageOf(
         cellEls[nameColumn]?.find('a[href*="directory.aspx?eid=" i]').first() ?? $('nothing'),
         pageUrl,
       ),
-      quote: cells.slice(nameColumn, end + 1).join(' | '),
+      quote: cells.slice(from, to + 1).join(' | '),
       termQuote: null,
+    });
+  });
+  if (out.length > 0) return out;
+  // Non-table CivicPlus EID item cards (`.directory-item`, `.staff-member`, `.bio-card`, `li`, `div`, `article`).
+  const seenItems = new Set<unknown>();
+  $('a[href*="directory.aspx?eid=" i]').each((_, a) => {
+    const link = $(a);
+    if (link.closest(ROSTER_EXCLUDED).length > 0) return;
+    const container = link
+      .parents('li,article,div')
+      .filter((__, el) => $(el).find('a[href*="directory.aspx?eid=" i]').length === 1)
+      .filter((__, el) => {
+        const ls = linesOf($, $(el));
+        return ls.length >= 2 && ls.length <= 10;
+      })
+      .first();
+    const rawNode = container.get(0);
+    if (rawNode === undefined || seenItems.has(rawNode)) return;
+    seenItems.add(rawNode);
+    const nameText = oneLine($, link);
+    if (nameText === '') return;
+    const lines = linesOf($, container);
+    const nameLine = lineIndex(lines, nameText);
+    if (nameLine === -1 || words(lines[nameLine] ?? '') !== words(nameText)) return;
+    const nextLine = nameLine + 1 < lines.length ? nameLine + 1 : -1;
+    const prevLine = nameLine - 1 >= 0 ? nameLine - 1 : -1;
+    const candidateIdx =
+      nextLine !== -1 &&
+      !looksPersonal(lines[nextLine] ?? '') &&
+      !/^(?:e-?mail|contact|phone)\b/i.test(lines[nextLine] ?? '')
+        ? nextLine
+        : prevLine !== -1 &&
+            !looksPersonal(lines[prevLine] ?? '') &&
+            !/^(?:e-?mail|contact|phone)\b/i.test(lines[prevLine] ?? '')
+          ? prevLine
+          : -1;
+    const titleText = candidateIdx === -1 ? null : (lines[candidateIdx] ?? null);
+    const quote =
+      candidateIdx === -1 ? (lines[nameLine] ?? '') : (span(lines, nameLine, candidateIdx) ?? '');
+    if (quote === '') return;
+    let term: WrittenTerm | null = null;
+    let termQuote: string | null = null;
+    for (const [index, line] of lines.entries()) {
+      const found = termFromText(line);
+      if (found === null) continue;
+      term = found;
+      termQuote = span(lines, nameLine, index) ?? line;
+      break;
+    }
+    out.push({
+      family: 'civicplus_directory',
+      nameText,
+      titleText,
+      seatText: null,
+      term,
+      memberPage: memberPageOf(link, pageUrl),
+      quote,
+      termQuote,
     });
   });
   return out;
@@ -682,21 +939,36 @@ function civicplusDirectoryMembers($: CheerioAPI, pageUrl: string): Found[] {
 // A governing body page with repeated, self-contained labels. Never join a name in one
 // record to a title in the next, or infer membership from a bare link or a seat map.
 const ROSTER_FAST_GATE =
-  /(?:council|commissioner|supervisor|trustee|alder(?:m|person)|select(?:m[ae]n|wom[ae]n|persons?| ?board)|township board|(?:city|town|village|county) commission|fiscal court|police jury|legislat(?:or|ure)|freeholder)/u;
+  /(?:council|commissioner|supervisor|trustee|alder(?:m|person)|select(?:m[ae]n|wom[ae]n|persons?| ?board)|township board|township committee|town board|village board|county board|governing body|(?:city|town|village|county) commission|commissioners'? court|fiscal court|police jury|legislat(?:or|ure)|freeholder)/u;
 const COUNCIL_HEADING =
-  /^(?:(?:current|meet (?:the|your|our)) )?(?:mayor (?:&|and) )?(?:(?:(?:city|village|town|borough|township|county|common|municipal|metro(?:politan)?|parish) )?(?:council|board of (?:county )?commissioners|county commissioners|board of (?:county )?supervisors|county supervisors|board of trustees|board of alder(?:m[ae]n|persons?)|board of select(?:m[ae]n|persons?)|select ?board|township board|board of legislators|board of (?:chosen )?freeholders)|(?:city|town|village|county) commission|fiscal court|(?:parish )?police jury|county legislature)(?: members| roster)?:?$/iu;
+  /^(?:(?:current|meet (?:the|your|our)) )?(?:(?:(?:city|town|village|borough|township|county|parish) of )?(?:[\p{Lu}][\p{L}'’-]+ ){1,3})?(?:mayor (?:&|and|\/) )?(?:(?:(?:city|village|town|borough|township|county|common|municipal|metro(?:politan)?|parish) )?(?:council|board of (?:county |township )?commissioners|county commissioners|commissioners'? court|board of (?:county |township )?supervisors|county supervisors|board of (?:township )?trustees|board of alder(?:m[ae]n|persons?)|board of mayor (?:&|and) alder(?:m[ae]n|persons?)|board of select(?:m[ae]n|persons?)|select ?board|township board|township committee|town board|village board|county board|governing body|board of legislators|board of (?:chosen )?freeholders)|(?:city|town|village|county) commission|fiscal court|(?:parish )?police jury|county legislature)(?: members| roster| directory)?:?$/iu;
+const COUNCIL_HEADING_REJECT =
+  /\b(?:youth|student|advisory|junior|shadow|planning|zoning|parks?|library|arts?|historic|ethics|appeals?|adjustment|housing|transit|airport|cemetery|redevelopment|authority)\b/iu;
 const ROSTER_SUBHEADING =
-  /^(?:(?:current|meet (?:the|your|our)) )?(?:(?:city|village|town|borough|township|county|board|council) )?(?:members?|officials?|elected officials?|commissioners?|supervisors?|trustees?|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|select ?board|roster|mayor (?:&|and) council(?: members)?):?$/iu;
+  /^(?:(?:current|meet (?:the|your|our)) )?(?:(?:city|village|town|borough|township|county|board|council) )?(?:members?|officials?|elected officials?|commissioners?|supervisors?|trustees?|alder(?:m[ae]n|persons?)|select(?:m[ae]n|persons?)|select ?board|roster|mayor (?:&|and|\/) council(?: members)?):?$/iu;
 const STOP_SECTION_HEADING =
-  /\b(?:staff|employees?|offices?|departments?|committees?|subcommittees?|boards?|commissions?|advisory|task\s+force|panels?|youth|student|foundation|authority|agency|bureau|past|archives?|meetings?|agendas?|minutes|contact|news|events?|calendar|documents?|resources?|forms?|services?|faq|about|history|overview|policies|budget|ordinances?|resolutions?|related|links?)\b/iu;
+  /\b(?:staff|employees?|offices?|departments?|(?<!township\s)(?<!school\s)committees?|subcommittees?|boards?|commissions?|advisory|task\s+force|panels?|youth|student|foundation|authority|agency|bureau|past|archives?|meetings?|agendas?|minutes|contact|news|events?|calendar|documents?|resources?|forms?|services?|faq|about|history|overview|policies|budget|ordinances?|resolutions?|related|links?)\b/iu;
 const NON_TITLE_WORDS =
-  /\b(?:information|details|maps?|links?|meetings?|agendas?|minutes|policies|polic\w+|news|events?|calendar|schedule|overview|about|contact|services?|resources?|documents?|forms?|reports?|projects?|updates?|notices?|boundaries|boundary|bio|biography|profile|directory|faq|budget|ordinances?|resolutions?|packets?|videos?|livestream|office of|department|committee|subcommittee|advisory)\b/iu;
+  /\b(?:information|details|maps?|links?|meetings?|agendas?|minutes|policies|polic\w+|news|events?|calendar|schedule|overview|about|contact|services?|resources?|documents?|forms?|reports?|projects?|updates?|notices?|boundaries|boundary|bio|biography|profile|directory|faq|budget|ordinances?|resolutions?|packets?|videos?|livestream|office of|department|(?<!township\s)(?<!school\s)committee|subcommittee|advisory)\b/iu;
 const PLURAL_ROLE_HEADING =
-  /^(?:(?:city|town|village|county|borough|township|board|council|school board|elected) )?(?:members|commissioners|supervisors|trustees|directors|council\s?(?:members|lors|ors|men|women|persons)|alder(?:men|women|persons)|select(?:men|women|persons)|officials|representatives|legislators)$/iu;
+  /^(?:(?:city|town|village|county|borough|township|board|council|school board|elected) )?(?:members|commissioners|supervisors|trustees|directors|council[- ]?(?:members|lors|ors|men|women|persons)|alder(?:men|women|persons)|select(?:men|women|persons)|officials|representatives|legislators)$/iu;
 const ROSTER_EXCLUDED =
   'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"],del,s';
 const OTHER_ROSTER =
   /\b(?:former|past|previous|retired|candidates?|elections?|nominees?|vacanc(?:y|ies)|vacant|archives?|history|historical|applicants?|deceased|elect|alumni)\b/iu;
+const ROSTER_CAPTION_STOP =
+  /\b(?:former|past|previous|retired|candidates?|nominees?|applicants?|deceased|alumni|historical|archive[ds]?)\b/iu;
+
+function isCouncilHeading(text: string): boolean {
+  return (
+    COUNCIL_HEADING.test(text) &&
+    !OTHER_ROSTER.test(text) &&
+    !STAFF.test(text) &&
+    !COUNCIL_HEADING_REJECT.test(text) &&
+    !/\b(?:19|20)\d{2}\b/u.test(text)
+  );
+}
+
 const ORDINAL_WARDS = [
   'first',
   'second',
@@ -710,13 +982,13 @@ const ORDINAL_WARDS = [
   'tenth',
 ];
 const LABEL_FIRST =
-  /^((?:(?:council|commissioner|supervisor|trustee|alder(?:man|woman|person)) )?(?:(?:ward|district|place|position|seat|precinct|zone) [1-9]\d?|at[- ]large)|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) (?:ward|district)(?: council(?:lor|or|man|woman|person|member)| commissioner| supervisor| alder(?:man|woman|person)| representative| member)?)(?:[:,] | [-–—] |\n)(.+)$/iu;
+  /^((?:(?:council|commissioner|supervisor|trustee|alder(?:man|woman|person)) )?(?:(?:ward|district|place|position|seat|precinct|zone) [1-9]\d?|at[- ]large)|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th) (?:ward|district|precinct)(?: council(?:lor|or|man|woman|person|member)| commissioner| supervisor| alder(?:man|woman|person)| representative| member)?)(?:[:,] | [-–—] |\n)(.+)$/iu;
 const LABEL_LAST =
   /^(.+)(?: [-–—] |\n)((?:ward|district|place|position|seat|precinct|zone) [1-9]\d?|(?:member )?at[- ]large)$/iu;
 const COUNCIL_TITLE =
-  /^(council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman))[ \n](.+)$/iu;
+  /^(council(?:man|woman|person|lor|or|[- ]?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman|person)|committeem(?:an|en)|committeewom(?:an|en)|committeeperson)[ \n](.+)$/iu;
 const TRAILING_COUNCIL_TITLE =
-  /^(.+)[ \n]((?:at[- ]large )?(?:council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman)))$/iu;
+  /^(.+)[ \n]((?:at[- ]large )?(?:council(?:man|woman|person|lor|or|[- ]?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman|person)|committeem(?:an|en)|committeewom(?:an|en)|committeeperson))$/iu;
 
 function councilLabel(text: string): { name: string; title: string } | null {
   if (text.length > 120 || looksPersonal(text) || STAFF.test(text) || OTHER_ROSTER.test(text))
@@ -725,22 +997,31 @@ function councilLabel(text: string): { name: string; title: string } | null {
   const last = LABEL_LAST.exec(text) ?? TRAILING_COUNCIL_TITLE.exec(text);
   const name = first?.[2] ?? last?.[1];
   const title = first?.[1] ?? last?.[2];
-  if (!name || !title || !singleCouncilName(name)) return null;
-  return { name, title };
+  if (!name || !title) return null;
+  const parsed = memberName(name);
+  if (parsed === null || parsed.titles.length > 0 || !singleCouncilName(parsed.name.full))
+    return null;
+  return { name: parsed.name.full, title };
 }
+
+const SINGLE_NAME_TOKEN = String.raw`(?:\p{Lu}\.?|[\p{Lu}][\p{L}'’-]+|["“‘'][\p{L}'’-]+["”’']|\([\p{L}'’-]+\)|${SURNAME_PARTICLES}|(?:d|l)['’][\p{Lu}][\p{L}'’-]+)`;
+const SINGLE_SURNAME = String.raw`(?:(?:${SURNAME_PARTICLES}|(?:d|l)['’])[\s']?)*\p{Lu}[\p{L}'’-]+`;
+const SINGLE_COUNCIL_NAME = new RegExp(
+  String.raw`^(?:\p{Lu}\.|\p{Lu}[\p{L}'’-]+)(?: ${SINGLE_NAME_TOKEN}){0,3} ${SINGLE_SURNAME}(?:,? (?:Jr\.?|Sr\.?|II|III|IV|V|VI))?$`,
+  'u',
+);
 
 function singleCouncilName(name: string): boolean {
   if (MEMBER_WORDS.test(name) || OFFICER_WORDS.test(name) || seatLabelOf(name) !== null)
     return false;
   // Do not let a trailing role, two people or an abbreviated surname become a name.
+  const normalised = normaliseNickQuotes(name);
   if (
-    !/^\p{Lu}[\p{L}'’-]+(?: (?:\p{Lu}\.|\p{Lu}[\p{L}'’-]+)){0,2} \p{Lu}[\p{L}'’-]+(?: (?:Jr|Sr)\.)?$/u.test(
-      name,
-    ) ||
+    !SINGLE_COUNCIL_NAME.test(normalised) ||
     /\b(?:maps?|links?|information|details|read|more|vacated|and|mayor|ward|district|seat|term|city|village|town|vacancy|phone|fax|public|records|pdf|open|vacant|address|website|staff|number)\b/iu.test(
-      name,
+      normalised,
     ) ||
-    memberName(name)?.name.full !== name
+    memberName(normalised)?.name.full !== normalised
   )
     return false;
   return true;
@@ -760,7 +1041,7 @@ function titledCouncil($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
   const heading = root.find('h1').filter((_, h) => !$(h).closest(excluded).length);
   if (
     heading.length !== 1 ||
-    !COUNCIL_HEADING.test(words(heading.text())) ||
+    !isCouncilHeading(words(heading.text())) ||
     !heading[0]?.sourceCodeLocation?.endTag ||
     !isQuoteGrounded(words(heading.text()), keys)
   )
@@ -1047,7 +1328,7 @@ function updateRosterScope(
   keys: TextKeys,
 ): void {
   const grounded = hasEndTag && isQuoteGrounded(text, keys);
-  if (COUNCIL_HEADING.test(text)) {
+  if (isCouncilHeading(text)) {
     if (grounded) {
       if (level === 1 || !state.councilPage) state.councilPage = true;
       state.councilLevel = level;
@@ -1065,6 +1346,7 @@ function updateRosterScope(
     state.councilPage &&
     ROSTER_SUBHEADING.test(text) &&
     !STAFF.test(text) &&
+    !OTHER_ROSTER.test(text) &&
     !/\b(?:19|20)\d{2}\b/u.test(text) &&
     grounded
   ) {
@@ -1074,10 +1356,22 @@ function updateRosterScope(
   }
   if (
     state.inRoster &&
-    (STAFF.test(text) || /\b(?:19|20)\d{2}\b/u.test(text) || STOP_SECTION_HEADING.test(text))
+    (STAFF.test(text) ||
+      OTHER_ROSTER.test(text) ||
+      /\b(?:19|20)\d{2}\b/u.test(text) ||
+      STOP_SECTION_HEADING.test(text))
   ) {
     state.inRoster = false;
   }
+}
+
+function hasUnsafeRosterCaption($: CheerioAPI, el: Selection): boolean {
+  const prev = el.prev();
+  if (prev.length !== 1 || !prev.is('p,div,span')) return false;
+  const text = words(prev.text());
+  if (text === '' || text.length > 100) return false;
+  if (/\b(?:agendas?|minutes|meetings?|videos?|packets?)\b/iu.test(text)) return false;
+  return ROSTER_CAPTION_STOP.test(text);
 }
 
 /** Definition-list rosters (`<dl><dt>District 1</dt><dd>Name</dd></dl>` or vice versa). */
@@ -1106,6 +1400,7 @@ function definitionListRoster(
       !scope.inRoster ||
       el.find('dl').length > 0 ||
       el.find(ROSTER_EXCLUDED).length > 0 ||
+      hasUnsafeRosterCaption($, el) ||
       !hasClosedMarkup(el)
     ) {
       continue;
@@ -1182,7 +1477,7 @@ function headingPairRoster(
       level >= 2 &&
       level <= 5 &&
       level > scope.councilLevel &&
-      !COUNCIL_HEADING.test(hText) &&
+      !isCouncilHeading(hText) &&
       h.find(ROSTER_EXCLUDED).length === 0 &&
       hasClosedMarkup(h)
     ) {
@@ -1190,7 +1485,14 @@ function headingPairRoster(
       if (next.length === 0 && h.parent().is('div,span') && oneLine($, h.parent()) === hText) {
         next = h.parent().next();
       }
-      if (next.is('img,hr,figure') && oneLine($, next) === '') {
+      for (
+        let emptySkipped = 0;
+        emptySkipped < 2 &&
+        next.length === 1 &&
+        oneLine($, next) === '' &&
+        next.find('table,ul,ol,dl').length === 0;
+        emptySkipped += 1
+      ) {
         next = next.next();
       }
       const nextTag = next[0]?.tagName.toLowerCase() ?? '';
@@ -1302,18 +1604,164 @@ function profileCardRoster(
   return !acc.aborted && acc.out.length >= 2 ? acc.out : [];
 }
 
+/**
+ * Repeated multi-line `<p>` or leaf `<li>` member blocks (`<p><strong>Jane Doe</strong><br>
+ * Council Member, District 2<br>Term Expires: December 2028</p>`) under a governing-body heading.
+ */
+function multiLineBlockRoster(
+  $: CheerioAPI,
+  root: Selection,
+  pageUrl: string,
+  keys: TextKeys,
+): Found[] {
+  const scope: ScopeState = { councilPage: false, councilLevel: 0, inRoster: false };
+  const acc = newRosterAccumulator();
+
+  for (const node of root.find('h1,h2,h3,h4,h5,h6,p,li').toArray()) {
+    const el = $(node);
+    if (el.closest(ROSTER_EXCLUDED).length) continue;
+    const tag = node.tagName.toLowerCase();
+    if (/^h[1-6]$/.test(tag)) {
+      updateRosterScope(
+        scope,
+        Number(tag.slice(1)),
+        words(el.text()),
+        Boolean(node.sourceCodeLocation?.endTag),
+        keys,
+      );
+      continue;
+    }
+    if (!scope.inRoster || acc.aborted) continue;
+    if (
+      el.find(ROSTER_EXCLUDED).length > 0 ||
+      el.find('table,ul,ol,dl,h1,h2,h3,h4,h5,h6,p,li').length > 0 ||
+      !hasClosedMarkup(el)
+    ) {
+      continue;
+    }
+    if (tag === 'li' && hasUnsafeRosterCaption($, el.parent())) continue;
+    const lines = linesOf($, el).map(words).filter(Boolean);
+    if (lines.length < 2 || lines.length > 8) continue;
+    if (lines.some((l) => /\bterm\s+ended\b/iu.test(l))) continue;
+    const firstText = lines[0] ?? '';
+    const secondText = lines[1] ?? '';
+    const termLine = lines[2] ?? null;
+    tryAddPair($, acc, firstText, secondText, termLine, el, el, pageUrl, keys);
+  }
+
+  return !acc.aborted && acc.out.length >= 2 ? acc.out : [];
+}
+
+/**
+ * Accordion `<details><summary>` rosters under a governing-body heading, where each `<summary>`
+ * states a member's name and title/seat (`District 1 - Jane Doe`, `Mayor Jane Doe`,
+ * `Jane Doe, Council Member - Ward 2`), or `<summary>` states the title/seat and the first body
+ * line states the name.
+ */
+function detailsAccordionRoster(
+  $: CheerioAPI,
+  root: Selection,
+  pageUrl: string,
+  keys: TextKeys,
+): Found[] {
+  const scope: ScopeState = { councilPage: false, councilLevel: 0, inRoster: false };
+  const out: Found[] = [];
+  const names = new Set<string>();
+  const seats = new Set<string>();
+  const pairAcc = newRosterAccumulator();
+
+  for (const node of root.find('h1,h2,h3,h4,h5,h6,details').toArray()) {
+    const el = $(node);
+    if (el.closest(ROSTER_EXCLUDED).length) continue;
+    const tag = node.tagName.toLowerCase();
+    if (/^h[1-6]$/.test(tag)) {
+      updateRosterScope(
+        scope,
+        Number(tag.slice(1)),
+        words(el.text()),
+        Boolean(node.sourceCodeLocation?.endTag),
+        keys,
+      );
+      continue;
+    }
+    if (
+      !scope.inRoster ||
+      el.find('details').length > 0 ||
+      el.find(ROSTER_EXCLUDED).length > 0 ||
+      !hasClosedMarkup(el)
+    ) {
+      continue;
+    }
+    const summary = el.children('summary').first();
+    if (summary.length !== 1 || !hasEndTag(summary)) continue;
+    const summaryText = oneLine($, summary);
+    if (
+      summaryText === '' ||
+      summaryText.length > 120 ||
+      looksPersonal(summaryText) ||
+      STAFF.test(summaryText) ||
+      OTHER_ROSTER.test(summaryText)
+    ) {
+      continue;
+    }
+    // Case 1: self-contained `<summary>` with both name and title/seat.
+    const named = memberName(summaryText);
+    if (
+      named !== null &&
+      named.titles.length > 0 &&
+      singleCouncilName(named.name.full) &&
+      named.titles.every((t) => isRosterTitleOrSeat(t)) &&
+      isQuoteGrounded(summaryText, keys)
+    ) {
+      const titleJoined = named.titles.join(', ');
+      const seat = seatOfRosterTitle(titleJoined);
+      const role = roleOfTitle(titleJoined, seat);
+      if (role !== null) {
+        const key = named.name.full.toLowerCase();
+        if (names.has(key) || (seat !== null && seat !== AT_LARGE_LABEL && seats.has(seat))) {
+          return [];
+        }
+        names.add(key);
+        if (seat !== null && seat !== AT_LARGE_LABEL) seats.add(seat);
+        out.push({
+          family: 'council_roster',
+          nameText: summaryText,
+          titleText: null,
+          seatText: seat,
+          term: null,
+          memberPage: nameLinkPage($, el, named.name.full, summaryText, pageUrl),
+          quote: summaryText,
+          termQuote: null,
+        });
+        continue;
+      }
+    }
+    // Case 2: `<summary>` holds title/seat (or name) and the first body block holds the other.
+    const bodyEl = el
+      .children()
+      .filter((__, child) => child.tagName.toLowerCase() !== 'summary')
+      .first();
+    if (bodyEl.length === 1 && hasEndTag(bodyEl)) {
+      const bodyLines = linesOf($, bodyEl).map(words).filter(Boolean);
+      const bodyFirst = bodyLines[0] ?? '';
+      const termLine = bodyLines[1] ?? null;
+      if (bodyFirst !== '') {
+        tryAddPair($, pairAcc, summaryText, bodyFirst, termLine, summary, bodyEl, pageUrl, keys);
+      }
+    }
+  }
+
+  if (out.length >= 2) return out;
+  return !pairAcc.aborted && pairAcc.out.length >= 2 ? pairAcc.out : [];
+}
+
 function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] {
   if (!ROSTER_FAST_GATE.test(keys.tight)) return [];
   const main = $('main').first();
   const root = main.length ? main : $('body');
   const excluded = 'nav,header,footer,aside,[role=navigation],[hidden],[aria-hidden="true"]';
   const pageTitle = $('title').text();
-  if (
-    OTHER_ROSTER.test(pageTitle) ||
-    OTHER_ROSTER.test(keys.tight) ||
-    /\b(?:19|20)\d{2}\b/u.test(pageTitle)
-  )
-    return [];
+  if (OTHER_ROSTER.test(pageTitle) || /\b(?:19|20)\d{2}\b/u.test(pageTitle)) return [];
   const titled = titledCouncil($, pageUrl, keys);
   if (titled.length) return titled;
   let councilPage = false;
@@ -1330,7 +1778,7 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
     const heading = /^h[1-6]$/u.test(node.tagName) ? Number(node.tagName.slice(1)) : 0;
     if (heading === 1)
       councilPage =
-        COUNCIL_HEADING.test(text) &&
+        isCouncilHeading(text) &&
         isQuoteGrounded(text, keys) &&
         Boolean(node.sourceCodeLocation?.endTag);
     // In a combined directory each h3 identifies a single office. A clerk's h3 is
@@ -1341,11 +1789,12 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
         heading === 2 &&
         /\bcouncil members and committees:?$/iu.test(text) &&
         !STAFF.test(text) &&
+        !OTHER_ROSTER.test(text) &&
         isQuoteGrounded(text, keys) &&
         Boolean(node.sourceCodeLocation?.endTag);
     }
     if (memberHeadings && heading !== 3) continue;
-    if (heading && COUNCIL_HEADING.test(text)) {
+    if (heading && isCouncilHeading(text)) {
       councilLevel = node.sourceCodeLocation?.endTag && isQuoteGrounded(text, keys) ? heading : 0;
       requireCouncilTitle = false;
       continue;
@@ -1355,7 +1804,7 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
     // introduce explicit council titles, unless it identifies a different roster.
     if (
       !heading &&
-      !/ward|district|place|position|seat|precinct|zone|at[- ]large|council(?:man|woman|person|lor|or| ?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman|person)/iu.test(
+      !/ward|district|place|position|seat|precinct|zone|at[- ]large|council(?:man|woman|person|lor|or|[- ]?member)|alder(?:man|woman|person)|commissioner|supervisor|trustee|select(?:man|woman|person)|committeem(?:an|en)|committeewom(?:an|en)|committeeperson/iu.test(
         text,
       )
     )
@@ -1372,6 +1821,7 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
       if (
         heading <= councilLevel ||
         STAFF.test(text) ||
+        OTHER_ROSTER.test(text) ||
         /\b(?:19|20)\d{2}\b/u.test(text) ||
         /\b(?:staff|employees?|offices?|departments?|committees?|boards?|commissions?|past|archives?)\b/iu.test(
           text,
@@ -1398,7 +1848,9 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
       !label ||
       (!memberHeadings &&
         requireCouncilTitle &&
-        !/\b(?:council|alder|commissioner|supervisor|trustee|select)/iu.test(label.title)) ||
+        !/\b(?:council|alder|commissioner|supervisor|trustee|select|committee)/iu.test(
+          label.title,
+        )) ||
       !isQuoteGrounded(quote, keys)
     )
       continue;
@@ -1435,7 +1887,11 @@ function councilRoster($: CheerioAPI, pageUrl: string, keys: TextKeys): Found[] 
   if (dl.length >= 2) return dl;
   const headingPairs = headingPairRoster($, root, pageUrl, keys);
   if (headingPairs.length >= 2) return headingPairs;
-  return profileCardRoster($, root, pageUrl, keys);
+  const cards = profileCardRoster($, root, pageUrl, keys);
+  if (cards.length >= 2) return cards;
+  const blocks = multiLineBlockRoster($, root, pageUrl, keys);
+  if (blocks.length >= 2) return blocks;
+  return detailsAccordionRoster($, root, pageUrl, keys);
 }
 
 // A page's member list

@@ -223,6 +223,9 @@ describe('South Dakota counties family rules', () => {
       '2026-04-28',
     ]);
     expect(track.closesTime?.value).toBe('17:00');
+    // SDCL 12-6-55: first Tuesday in August (August 4, 2026).
+    expect(track.withdrawalDeadline?.value).toBe('2026-08-04');
+    expect(track.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-55');
   });
 
   it('every even year has each party primary and the general; odd years none', () => {

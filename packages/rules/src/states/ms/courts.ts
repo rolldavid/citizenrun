@@ -375,7 +375,7 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate, holidays: StateH
       petitionOpens: null,
       petitionDue: null,
       fee: fee[filer],
-      signatures: null,
+      signatures: { value: { kind: 'none' }, citation: PLACE_THREE_2026 },
       alternatives: [],
       whereToFile: {
         value: 'the State Board of Election Commissioners',
@@ -392,7 +392,7 @@ function nonpartisanTrack(office: OfficeRef, election: IsoDate, holidays: StateH
     petitionOpens: null,
     petitionDue: null,
     fee: fee[filer],
-    signatures: null,
+    signatures: { value: { kind: 'none' }, citation: text.deadline },
     alternatives: [],
     whereToFile: statewide
       ? { value: 'the State Board of Election Commissioners', citation: text.stateBoard }

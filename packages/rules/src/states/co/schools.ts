@@ -29,6 +29,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -386,6 +387,12 @@ const DIRECTOR_SIGNATURES: Note = {
   quote:
     "Any person who desires to be a candidate for the office of school director in a school district in which fewer than one thousand students are enrolled shall file a nomination petition signed by at least twenty-five eligible electors from throughout the school district, regardless of the school district's plan of representation. Any person who desires to be a candidate for the office of school director in a school district in which one thousand students or more are enrolled shall file a nomination petition signed by at least fifty eligible electors from throughout the school district, regardless of the school district's plan of representation.",
 };
+const DIRECTOR_SIGNATURES_RULE = cite(
+  'C.R.S. 1-4-803(1)(a)',
+  DIRECTOR_SIGNATURES.sourceUrl,
+  DIRECTOR_SIGNATURES.quote,
+  '2017-08-09',
+);
 const WRITE_IN_AFFIDAVIT = {
   ruleCitation: 'C.R.S. 1-4-1101(1)',
   sourceUrl: 'https://olls.info/crs/crs2026-title-01.htm',
@@ -407,9 +414,9 @@ const WRITE_IN_NONPARTISAN = cite(
 
 /**
  * The nomination petition: circulated from ninety days before the election and filed, with the
- * director's written notice of intention, no later than sixty-seven days before it. The signature
- * count follows the district's enrollment (twenty-five or fifty, C.R.S. 1-4-803(1)(a)), which the
- * office reference does not hold, so it is null.
+ * director's written notice of intention, no later than sixty-seven days before it. A school
+ * director needs 25 or 50 signers depending on enrollment (C.R.S. 1-4-803(1)(a)), expressed as a
+ * range because the office reference does not carry enrollment.
  */
 function petitionTrack(
   office: OfficeRef,
@@ -425,6 +432,10 @@ function petitionTrack(
     ...emptyTrack('nonpartisan', due),
     petitionOpens: computed(daysBefore(contest.date, 90), PETITION_OPENS),
     petitionDue: due,
+    signatures:
+      director && fromDay(DIRECTOR_SIGNATURES_RULE, contest)
+        ? computed<SignatureRule>({ kind: 'range', min: 25, max: 50 }, DIRECTOR_SIGNATURES_RULE)
+        : null,
     whereToFile:
       director && fromDay(DIRECTOR_NOTICE, contest)
         ? computed(

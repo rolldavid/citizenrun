@@ -12,8 +12,12 @@ import {
   dispatchFor,
   dispatchHealth,
   dispatchKey,
+  orderWorkBySchedule,
+  summarizeBudgetedDispatch,
 } from './dispatch.ts';
 import type { DispatchDemand } from './dispatch.ts';
+import { OrderSchema } from './work-order.ts';
+import type { Work } from './work-order.ts';
 
 const version = '20261221T014337Z-full',
   day = '2026-12-21';
@@ -265,5 +269,72 @@ describe('complete office routing', () => {
     ]);
     expect(first.items.some((i) => i.method === 'body-page')).toBe(false);
     expect(first.deferred).toEqual([]);
+  });
+
+  it('summarizes starvation-protection metrics and reorders order.json rows without altering schema (ENG-07)', () => {
+    const schedule = allocateDispatchBudget(
+      [
+        {
+          state: 'TX',
+          lane: 'pipeline-crawl',
+          method: 'body-page',
+          field: 'sourcedRoster',
+          scope: 'state',
+          due: 50,
+          overdue: 10,
+          unitsDue: 50,
+          oldest: '2026-12-20',
+          loss: 10,
+        },
+        {
+          state: 'IA',
+          lane: 'pipeline-local',
+          method: 'state-directory',
+          field: 'sourcedRoster',
+          scope: 'local',
+          due: 3,
+          overdue: 3,
+          unitsDue: 3,
+          oldest: '2026-11-10',
+        },
+        {
+          state: 'OH',
+          lane: 'pipeline-local',
+          method: 'state-directory',
+          field: 'sourcedRoster',
+          scope: 'party',
+          due: 2,
+          overdue: 2,
+          unitsDue: 2,
+          oldest: '2026-12-15',
+        },
+      ],
+      { day, budget: 10, staleDays: 14 },
+    );
+
+    const metrics = summarizeBudgetedDispatch(schedule);
+    expect(metrics).toMatchObject({
+      budget: 10,
+      allocatedTotal: 10,
+      starvedAllocated: 2,
+      protectedAllocated: 3,
+      deferredDemands: 3,
+    });
+    expect(metrics.deferredUnits).toBe(45);
+
+    const rows: Work[] = [
+      { state: 'TX', lane: 'crawl', deadlines: [], loss: 10, gap: 50, outstanding: '2026-12-20' },
+      { state: 'OH', lane: 'local', deadlines: [], loss: 0, gap: 2, outstanding: '2026-12-15' },
+      { state: 'IA', lane: 'local', deadlines: [], loss: 0, gap: 3, outstanding: '2026-11-10' },
+      { state: 'WA', lane: 'crawl', deadlines: [], loss: 0, gap: 1, outstanding: null },
+    ];
+    const reordered = orderWorkBySchedule(rows, schedule);
+    expect(reordered.map((r) => `${r.state}:${r.lane}`)).toEqual([
+      'IA:local',
+      'OH:local',
+      'TX:crawl',
+      'WA:crawl',
+    ]);
+    expect(OrderSchema.safeParse({ version, day, rows: reordered }).success).toBe(true);
   });
 });

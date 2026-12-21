@@ -67,6 +67,9 @@ const URL_34_1404 = `${CODE}Title34/T34CH14/SECT34-1404/`;
 const URL_34_1405A = `${CODE}Title34/T34CH14/SECT34-1405A/`;
 const URL_34_1407 = `${CODE}Title34/T34CH14/SECT34-1407/`;
 const URL_34_601 = `${CODE}Title34/T34CH6/SECT34-601/`;
+const URL_34_613 = `${CODE}Title34/T34CH6/SECT34-613/`;
+const URL_34_626 = `${CODE}Title34/T34CH6/SECT34-626/`;
+const URL_34_702 = `${CODE}Title34/T34CH7/SECT34-702/`;
 const URL_34_702A = `${CODE}Title34/T34CH7/SECT34-702A/`;
 const URL_34_704 = `${CODE}Title34/T34CH7/SECT34-704/`;
 const URL_34_705 = `${CODE}Title34/T34CH7/SECT34-705/`;
@@ -292,10 +295,10 @@ function trusteeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
       petitionOpens: null,
       petitionDue: null,
       fee: null,
-      signatures: null,
+      signatures: computed({ kind: 'none' }, TRUSTEE_WRITE_IN),
       alternatives: [],
       whereToFile: computed('the clerk of the political subdivision', TRUSTEE_WRITE_IN),
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(ninthFriday, TRUSTEE_WITHDRAWAL),
     },
   ];
 }
@@ -339,6 +342,38 @@ const PARTISAN_WITHDRAWAL = cite(
   '(2) A candidate for federal, state, or legislative district office may not withdraw later than 5:00 p.m. on the eleventh Friday before a primary election or 5:00 p.m. on the ninth Friday before a general election.',
   PARTISAN_FROM,
 );
+const SUPERINTENDENT_FEE = cite(
+  'Idaho Code § 34-613(4)',
+  URL_34_613,
+  '(4) Each candidate who files a declaration of candidacy shall at the same time pay a filing fee of two hundred dollars ($200) which shall be deposited in the general fund.',
+  PARTISAN_FROM,
+);
+const SUPERINTENDENT_FEE_CENTS = 20_000;
+const NO_PETITION = cite(
+  'Idaho Code § 34-626',
+  URL_34_626,
+  'In lieu of paying the filing fee, candidates may qualify for the offices mentioned in section 34-604 through section 34-623, Idaho Code, by filing a declaration of candidacy and a nominating petition.',
+  PARTISAN_FROM,
+);
+const STATEWIDE_IN_LIEU = cite(
+  'Idaho Code § 34-626(a)',
+  URL_34_626,
+  '(a) One thousand (1,000) for any statewide office;',
+  PARTISAN_FROM,
+);
+const WRITE_IN_FEE = cite(
+  'Idaho Code § 34-702(2)',
+  URL_34_702,
+  '(2) Candidates who are required to file with the secretary of state shall pay the filing fee required for that office no later than the deadline for filing a declaration of intent pursuant to section 34-702A, Idaho Code, or shall file a petition pursuant to section 34-626, Idaho Code.',
+  PARTISAN_FROM,
+);
+
+const SUPERINTENDENT_IN_LIEU: TrackOut['alternatives'] = [
+  {
+    kind: 'petition_in_lieu_of_fee',
+    signatures: computed<SignatureRule>({ kind: 'fixed', count: 1000 }, STATEWIDE_IN_LIEU),
+  },
+];
 
 /** The declaration window before a primary: the thirteenth Monday and the twelfth Friday. */
 function declarationWindow(
@@ -352,8 +387,10 @@ function declarationWindow(
   };
 }
 
-function partisanWriteIn(primary: IsoDate, holidays: StateHolidays): TrackOut {
-  // The eleventh Friday before a Tuesday primary is 74 days before it.
+function partisanWriteIn(primary: IsoDate, contest: ContestRef, holidays: StateHolidays): TrackOut {
+  // The eleventh Friday before a Tuesday primary is 74 days before it; withdrawal is 74 days
+  // before a primary or 60 days before a general (34-717(2)).
+  const withdrawDays = contest.kind === 'primary' ? 74 : 60;
   return {
     track: 'write_in',
     opensOn: null,
@@ -361,11 +398,14 @@ function partisanWriteIn(primary: IsoDate, holidays: StateHolidays): TrackOut {
     closesTime: computed(FIVE_PM, PARTISAN_WRITE_IN),
     petitionOpens: null,
     petitionDue: null,
-    fee: null,
-    signatures: null,
-    alternatives: [],
+    fee: computed({ kind: 'fixed', cents: SUPERINTENDENT_FEE_CENTS }, SUPERINTENDENT_FEE),
+    signatures: computed({ kind: 'none' }, WRITE_IN_FEE),
+    alternatives: SUPERINTENDENT_IN_LIEU,
     whereToFile: computed('the secretary of state', PARTISAN_WRITE_IN),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      moved(daysBefore(contest.date, withdrawDays), holidays),
+      PARTISAN_WITHDRAWAL,
+    ),
   };
 }
 
@@ -377,6 +417,10 @@ function partisanTracks(contest: ContestRef, holidays: StateHolidays): readonly 
   const primary = primaryDay(year);
   const { opens, closes } = declarationWindow(primary, holidays);
   const secretary = computed('the secretary of state', FILES_WITH_SECRETARY);
+  const fee = computed(
+    { kind: 'fixed' as const, cents: SUPERINTENDENT_FEE_CENTS },
+    SUPERINTENDENT_FEE,
+  );
   if (contest.kind === 'primary' && contest.date === primary) {
     return [
       {
@@ -386,14 +430,13 @@ function partisanTracks(contest: ContestRef, holidays: StateHolidays): readonly 
         closesTime: computed(FIVE_PM, DECLARATION_WINDOW),
         petitionOpens: null,
         petitionDue: null,
-        // The filing fee section was not read: not known yet.
-        fee: null,
-        signatures: null,
-        alternatives: [],
+        fee,
+        signatures: computed({ kind: 'none' }, NO_PETITION),
+        alternatives: SUPERINTENDENT_IN_LIEU,
         whereToFile: secretary,
         withdrawalDeadline: computed(moved(daysBefore(primary, 74), holidays), PARTISAN_WITHDRAWAL),
       },
-      partisanWriteIn(primary, holidays),
+      partisanWriteIn(primary, contest, holidays),
     ];
   }
   if (contest.kind === 'general' && contest.date === novemberElectionDay(year)) {
@@ -410,16 +453,16 @@ function partisanTracks(contest: ContestRef, holidays: StateHolidays): readonly 
         petitionOpens: null,
         // The petition accompanies the declaration.
         petitionDue: window.closes,
-        fee: null,
+        fee,
         signatures: computed<SignatureRule>({ kind: 'fixed', count: 1000 }, INDEPENDENT_SIGNERS),
-        alternatives: [],
+        alternatives: SUPERINTENDENT_IN_LIEU,
         whereToFile: secretary,
         withdrawalDeadline: computed(
           moved(daysBefore(contest.date, 60), holidays),
           PARTISAN_WITHDRAWAL,
         ),
       },
-      partisanWriteIn(primary, holidays),
+      partisanWriteIn(primary, contest, holidays),
     ];
   }
   return [];

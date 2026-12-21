@@ -409,6 +409,40 @@ describe('seat placement', () => {
     },
   );
 
+  it('matches qualified district labels, dotless Dist, and lettered district keys', () => {
+    const dist2 = office(
+      'zz-d2-qual',
+      CITY,
+      'county-commission',
+      'Fixture Board',
+      1,
+      'parent_fallback:' + CITY + ':district-2',
+    );
+    const distA = office(
+      'zz-da',
+      CITY,
+      'city-council',
+      'Fixture Council',
+      1,
+      'parent_fallback:' + CITY + ':district-a',
+    );
+    for (const seat of [
+      'Councilmanic District 2',
+      'Supervisorial District 2',
+      'Commissioner District 2',
+      'Dist 2',
+    ]) {
+      expect(placeMember({ role: 'member', seat }, [dist2], [dist2])).toEqual({
+        slug: dist2.slug,
+        seat,
+      });
+    }
+    expect(placeMember({ role: 'member', seat: 'Dist. A' }, [distA], [distA])).toEqual({
+      slug: distA.slug,
+      seat: 'Dist. A',
+    });
+  });
+
   it('lists every member placed on an office beyond its seats', () => {
     const page = stored(
       'https://www.fixturecity.example.gov/council',

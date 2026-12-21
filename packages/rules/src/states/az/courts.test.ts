@@ -237,8 +237,33 @@ describe('Arizona courts part', () => {
       contest: general('2026-11-03'),
     });
     expect(writeIn?.closesOn.citation.citation).toBe('A.R.S. § 16-312');
+    const [, writeIn2028] = rules.filingTracks({
+      office: greenlee,
+      contest: general('2028-11-07'),
+    });
+    expect(writeIn2028?.whereToFile?.value).toBe('the county elections officer');
+    expect(writeIn2028?.whereToFile?.citation.citation).toBe('A.R.S. § 16-312');
     // Before it: the 40th day.
     expect(window(greenlee, general('2024-11-05'), 'write_in')[1]).toBe('2024-09-26');
+  });
+
+  it('superior court primary signature thresholds follow A.R.S. § 16-322(A)(4)', () => {
+    const small = office({ ...GREENLEE_SUPERIOR_JUDGE, population: 9_563 }, 'greenlee');
+    const large = office({ ...MOHAVE_SUPERIOR_JUDGE, population: 213_267 }, 'mohave');
+    const [smallPrimary] = rules.filingTracks({
+      office: small,
+      contest: primary('2026-07-21', 'republican'),
+    });
+    const [largePrimary] = rules.filingTracks({
+      office: large,
+      contest: primary('2026-07-21', 'republican'),
+    });
+    expect(smallPrimary?.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 1 });
+    expect(largePrimary?.signatures?.value).toEqual({
+      kind: 'percent_of_registered',
+      percent: 0.25,
+    });
+    expect(smallPrimary?.signatures?.citation.citation).toBe('A.R.S. § 16-322');
   });
 
   it('retention contests have no filing track', () => {

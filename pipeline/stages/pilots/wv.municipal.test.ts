@@ -204,6 +204,17 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['public-hospital-governance', 2],
     ['election-administration', 2],
   ],
+  'municipal-recorder': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
   'municipal-council': [
     ['zoning-land-use', 3],
     ['building-energy-codes', 2],
@@ -317,13 +328,11 @@ describe('West Virginia statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // The recorder (`city-officer`, not a core type) keeps an empty list, so each recorder office
-    // keeps its type's national default (data/relevance-defaults.yaml) with no quote.
-    expect(entry('municipal-recorder').powers).toEqual([]);
+    // Under W. Va. Code § 8-5-7(a), the recorder sits on the municipal governing body and carries
+    // its nine statutory governing-body powers in place of the city-officer national default.
+    expect(entry('municipal-recorder').powers).toHaveLength(9);
     for (const [key, name] of UNITS) {
-      expect(powerRows(key, `${name} Recorder`), name).toEqual([
-        ['public-fund-investment', 2, null, null],
-      ]);
+      expect(powerRows(key, `${name} Recorder`), name).toEqual(entryRows('municipal-recorder'));
     }
   });
 

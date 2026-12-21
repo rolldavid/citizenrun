@@ -643,7 +643,37 @@ government_types:
         schedule: nj_muni_local
         track_set: nj_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            citation: N.J.S.A. 40:55D-62(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
         pay: null
         pay_range: null
         benefits: null
@@ -683,7 +713,37 @@ government_types:
         schedule: nj_muni_local
         track_set: nj_muni_local
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/36499?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.'
+            citation: N.J.S.A. 40:55D-62(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39462?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of a municipality may determine to utilize the authority granted under Article VIII, Section I, paragraph 6 of the New Jersey Constitution, and adopt an ordinance setting forth the eligibility or noneligibility of dwellings, multiple dwellings, or commercial and industrial structures, or all of these, for exemptions or abatements, or both, from taxation in areas in need of rehabilitation.'
+            citation: N.J.S.A. 40A:21-4
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/112/1246?f=templates$fn=document-frameset.htm$3.0
+            quote: 'In any municipality which has enacted or which hereafter enacts a rent control or rent leveling ordinance, other than under the authority of P.L.1966, c.168 (C.2A:42-74 et seq.), those provisions of the ordinance which limit the periodic or regular increases in base rentals of dwelling units shall not apply to multiple dwellings constructed after the effective date of this act, for a period of time not to exceed the period of amortization of any initial mortgage loan obtained for the multiple dwelling, or for 30 years following completion of construction, whichever is less.'
+            citation: N.J.S.A. 2A:42-84.2(a)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/39270?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of any municipality, by ordinance, may create and establish, as an executive and enforcement function of municipal government, a police force, whether as a department or as a division, bureau or other agency thereof, and provide for the maintenance, regulation and control thereof.'
+            citation: N.J.S.A. 40A:14-118
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37993/38720?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of a municipality, by ordinance, unless otherwise provided by law, shall fix and determine the salaries, wages or compensation to be paid to the officers and employees of the municipality, including the members of the governing body and the mayor or other chief executive, who by law are entitled to salaries, wages, or compensation.'
+            citation: N.J.S.A. 40A:9-165
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/34431/37416?f=templates$fn=document-frameset.htm$3.0
+            quote: 'The governing body of every municipality may make, amend, repeal and enforce ordinances to: a. Ascertain and establish the boundaries of all streets, highways, lanes, alleys and public places in the municipalities, and prevent and remove all encroachments, obstructions and encumbrances in, over or upon the same or any part thereof; b. Establish, change the grade of or vacate any public street, highway, lane or alley, or any part thereof'
+            citation: N.J.S.A. 40:67-1(a), (b)
         pay: null
         pay_range: null
         benefits: null

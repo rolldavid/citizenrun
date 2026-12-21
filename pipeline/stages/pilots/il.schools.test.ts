@@ -487,11 +487,19 @@ describe('Illinois statute pass, school', () => {
       ).toEqual(['none', 0, 'year', null, null]);
     }
     // The regional superintendent's salary (105 ILCS 5/3-2.5) is indexed each year, so no amount
-    // is written; the regional boards' pay is in no section read.
+    // is written; regional board of school trustees members serve without remuneration (105 ILCS 5/6-20).
     for (const office of officesOf(merged, STATE).filter(
-      (o) => o.office_type_id === 'school-superintendent' || o.title.startsWith('Regional Board'),
+      (o) => o.office_type_id === 'school-superintendent',
     )) {
       expect([office.pay_kind, office.pay_max_cents], office.title).toEqual([null, null]);
+    }
+    for (const office of officesOf(merged, STATE).filter((o) =>
+      o.title.startsWith('Regional Board'),
+    )) {
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents],
+        office.title,
+      ).toEqual(['none', 0, null]);
     }
   });
 

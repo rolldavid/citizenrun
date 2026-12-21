@@ -105,14 +105,14 @@ const RANGE = new RegExp(
 );
 /** A cell or line that is only a range: `2023-2027`, `Jan 2023 – Dec 2026`. */
 const BARE_RANGE = new RegExp(String.raw`^${DATE_GROUP}${RANGE_SEPARATOR}${DATE_GROUP}$`, 'iu');
-/** `Term expires December 2026`, `Term ends: 12/31/2026`, `serving through 2027`. */
+/** `Term expires December 2026`, `Term ends: 12/31/2026`, `Term Exp.: 2028`, `serving through 2027`. */
 const END = new RegExp(
-  String.raw`\b(?:(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|ends?|ending)|expires|serv(?:es|ing)\s+(?:through|until)|term\s+through)\b\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
+  String.raw`\b(?:(?:current\s+)?term(?:\s+of\s+office)?\s*(?:expires?|expiration(?:\s+date)?|exp\b\.?|ends?|ending)|expires|serv(?:es|ing)\s+(?:through|thru|until)|term\s*:?\s*(?:through|thru|until))(?![a-z])\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
   'iu',
 );
-/** `Term began January 2023`, `took office December 2022`, `in office since 2019`, `sworn in 1/3/2023`. */
+/** `Term began January 2023`, `took office December 2022`, `assumed office 2023`, `in office since 2019`, `sworn in 1/3/2023`. */
 const START = new RegExp(
-  String.raw`\b(?:term\s*(?:began|begins|start(?:s|ed)?)|took\s+office|in\s+office\s+since|serving\s+since|sworn\s+in)\b\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
+  String.raw`\b(?:term\s*(?:began|begins|start(?:s|ed)?)|took\s+office|assumed\s+office|in\s+office\s+since|serving\s+since|sworn\s+in)\b\s*(?:on|in|:|-)?\s*${DATE_GROUP}`,
   'iu',
 );
 

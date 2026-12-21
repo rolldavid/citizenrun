@@ -231,6 +231,8 @@ describe('Maine counties family rules', () => {
     expect([primary.closesOn.value, primary.closesTime?.value]).toEqual(['2026-03-16', '17:00']);
     expect(primary.closesOn.citation.citation).toBe('21-A M.R.S. §335(8); §6');
     expect(primary.signatures?.value).toEqual({ kind: 'range', min: 150, max: 200 });
+    expect(primary.withdrawalDeadline?.value).toBe('2026-03-31');
+    expect(primary.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. §371(4)');
     const commissioner = trackOf(CUMBERLAND_DISTRICT_1, PRIMARY_2026, 'party_primary');
     expect(commissioner.signatures?.value).toEqual({ kind: 'range', min: 50, max: 75 });
     // 2024's March 15 was a Friday and did not move.
@@ -247,6 +249,8 @@ describe('Maine counties family rules', () => {
       '2026-06-01',
     ]);
     expect(independent.signatures?.value).toEqual({ kind: 'range', min: 300, max: 400 });
+    expect(independent.withdrawalDeadline?.value).toBe('2026-08-25');
+    expect(independent.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. §374-A(3)(A)');
     expect(trackOf(CUMBERLAND_DISTRICT_1, GENERAL_2026, 'independent').signatures?.value).toEqual({
       kind: 'range',
       min: 100,
@@ -258,6 +262,7 @@ describe('Maine counties family rules', () => {
     const general = trackOf(CUMBERLAND_SHERIFF, GENERAL_2026, 'write_in');
     expect([general.closesOn.value, general.closesTime?.value]).toEqual(['2026-08-25', '17:00']);
     expect(general.closesOn.citation.citation).toBe('21-A M.R.S. §722-A(1)');
+    expect(general.signatures?.value).toEqual({ kind: 'none' });
     const primary = trackOf(CUMBERLAND_SHERIFF, PRIMARY_2026, 'write_in');
     expect(primary.closesOn.value).toBe('2026-03-31');
     // 60 days before in 2022, as that year's guide states.

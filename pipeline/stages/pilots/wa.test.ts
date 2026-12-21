@@ -561,6 +561,12 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'county-sheriff': ['jail-and-patrol'], // RCW 36.28.010
   'county-treasurer': ['public-fund-investment'], // RCW 36.29.020
   'town-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35.27.370, 35.63.080
+  'spokane-council-president': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'], // RCW 35.22.280, 35.63.080
+  'spokane-council-position-1': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
+  'spokane-council-position-2': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
+  'tacoma-mayor': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
+  'tacoma-council-at-large': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
+  'tacoma-council-district': ['property-tax-levy', 'local-transport-funding', 'zoning-land-use'],
   'code-city-council': ['property-tax-levy', 'zoning-land-use'], // RCW 35A.33.135, 35A.63.100
   'school-director': ['school-governance'], // RCW 28A.400.010
   'seattle-school-director': ['school-governance'],
@@ -569,6 +575,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly string[]>> = {
   'water-sewer-commissioner': ['water-supply-rates'], // RCW 57.08.081
   'conservation-supervisor': ['soil-water-conservation'], // RCW 89.08.220
   'port-commissioner': ['property-tax-levy'], // RCW 53.36.020
+  'cemetery-commissioner': ['property-tax-levy'], // RCW 68.52.290
 };
 
 /** Every superior court judicial district: key suffix, member county GEOIDs and judges (RCW 2.08.061 to 2.08.065). */

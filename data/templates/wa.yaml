@@ -1025,7 +1025,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1076,7 +1091,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1127,7 +1157,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1178,7 +1223,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1229,7 +1289,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -1280,7 +1355,22 @@ government_types:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(2) To provide for levying and collecting taxes on real and personal property for its corporate uses and purposes, and to provide for the payment of the debts and expenses of the corporation;'
+            citation: 'RCW 35.22.280(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.22.280
+            quote: '(7) To lay out, establish, open, alter, widen, extend, grade, pave, plank, establish grades, or otherwise improve streets, avenues, alleys, lanes, boulevards, bridges, approaches, and other public grounds, and to regulate and control the use thereof'
+            citation: 'RCW 35.22.280(7)'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=35.63.080
+            quote: 'The council or board may provide for the preparation by its commission and the adoption and enforcement of coordinated plans for the physical development of the municipality.'
+            citation: 'RCW 35.63.080(1)'
         pay:
           local: true
         pay_range: null
@@ -5089,7 +5179,12 @@ special_districts:
           source_url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231'
           quote: 'All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.'
           citation: RCW 29A.52.231
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=68.52.290
+            quote: 'Annually, after the county board of equalization has equalized assessments for general tax purposes, the secretary of the district shall prepare a budget of the requirements of the cemetery district fund, certify the same and deliver it to the board of county commissioners in ample time for such board to levy district taxes.'
+            citation: 'RCW 68.52.290'
         pay: null
         pay_range: null
         benefits: null

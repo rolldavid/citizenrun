@@ -295,6 +295,18 @@ describe('Becker County officials table', () => {
       placeDirectoryRows({ ...input, rows: rows.map((r) => ({ ...r, source_url: mower.url })) })
         .holdings,
     ).toEqual([]);
+    const stRows = readTable(table.replaceAll('Fixture Twp', 'St. Fixture Twp'));
+    const stBase = fixtures(source.fips);
+    const stUnits = stBase.units.map((u) => ({ ...u, name: 'Saint Fixture township' }));
+    const stRecords = new Map(
+      [...stBase.records].map(([k, r]) => [
+        k,
+        { ...r, title: r.title.replace('Fixture township', 'Saint Fixture township') },
+      ]),
+    );
+    expect(
+      placeDirectoryRows({ ...stBase, rows: stRows, units: stUnits, records: stRecords }).holdings,
+    ).toHaveLength(5);
   });
   it('holds stale and nonstandard seats without inferring a vacancy or replacing separate offices', () => {
     for (const text of [

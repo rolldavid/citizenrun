@@ -239,6 +239,12 @@ const PETITION_DUE = cite(
   "if the petition is submitted to the officer, commissioner, or other authority, as the case may be, for general elections held under Section 7-13-10, not later than twelve o'clock noon on July fifteenth or, if July fifteenth falls on Saturday or Sunday, not later than twelve o'clock noon on the following Monday.",
   FIRST_SERVED_DATE,
 );
+const WITHDRAWAL = cite(
+  'S.C. Code § 7-13-390',
+  ELECTIONS,
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
+  FIRST_SERVED_DATE,
+);
 const PETITION_SIGNATURES = cite(
   'S.C. Code § 7-11-70',
   NOMINATIONS,
@@ -334,6 +340,7 @@ function petitionTrack(contest: ContestRef): TrackOut {
     petitionDue: due,
     signatures: computed({ kind: 'percent_of_registered', percent: 5 }, PETITION_SIGNATURES),
     whereToFile: computed(COUNTY_BOARD, PETITION_WHERE),
+    withdrawalDeadline: computed(addDays(contest.date, -30), WITHDRAWAL),
   };
 }
 

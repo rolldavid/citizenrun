@@ -35,8 +35,20 @@ import { payClaim, type PayClaim } from '../pay/evidence.ts';
 import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import {
+  DEFAULT_NATIONAL_DISPATCH_BUDGET,
+  allocateDispatchBudget,
+  dispatchDemands,
+  orderWorkBySchedule,
+  summarizeBudgetedDispatch,
+} from './collection/dispatch.ts';
+import type { Dispatch } from './collection/dispatch.ts';
 import { outcomes } from './collection/feedback.ts';
 import type { Observation } from './collection/feedback.ts';
+import {
+  createGapDiagnosticsAccumulator,
+  renderGapDiagnosticsMarkdown,
+} from './collection/gap-diagnostics.ts';
 import { yieldDiagnostics } from './collection/learning.ts';
 import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
@@ -586,7 +598,12 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
   ].join('\n');
 }
 
-export async function publishPriorities(ctx: RunContext, version: string, day: string) {
+export async function publishPriorities(
+  ctx: RunContext,
+  version: string,
+  day: string,
+  opts: { readonly dispatchBudget?: number } = {},
+) {
   const { bucket } = ctx;
   const assignments = holderSignals(day);
   const {
@@ -640,6 +657,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   let rejectedReceipts = 0;
   let zeroYieldReceipts = 0;
   const allOutcomes: Outcome[] = [];
+  const allDispatches: Dispatch[] = [];
+  const partyRoutes = new Set<string>();
+  const gapAcc = createGapDiagnosticsAccumulator();
   const starvedByRoute = new Map<
     string,
     { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
@@ -715,6 +735,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         scores = feedback.scores;
         try {
           const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          allDispatches.push(ledger.dispatch);
+          for (const key of ledger.partyRoutes) partyRoutes.add(key);
+          gapAcc.add(ledger.dispatch, feedback.plan);
           noReaderDue += ledger.health.noReaderDue;
           noReaderOverdue += ledger.health.noReaderOverdue;
           if (
@@ -791,11 +814,25 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
-  if (!unavailable.length && !incomplete.length && !missing.length && order.length) {
+  const demands = dispatchDemands(allDispatches, {
+    scopeFor: ({ state, lane, method, field }) => {
+      if (state === 'US') return 'federal';
+      if (partyRoutes.has(`${state}|${lane}|${method}|${field}`)) return 'party';
+      if (lane === 'pipeline-local') return 'local';
+      return 'state';
+    },
+  });
+  const nationalSchedule = allocateDispatchBudget(demands, {
+    day,
+    budget: opts.dispatchBudget ?? DEFAULT_NATIONAL_DISPATCH_BUDGET,
+  });
+  const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
+  const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
+  if (!unavailable.length && !incomplete.length && !missing.length && prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
-        await bucket.putJson(ORDER_KEY, { version, day, rows: order }, OrderSchema);
+        await bucket.putJson(ORDER_KEY, { version, day, rows: prioritizedOrder }, OrderSchema);
     } catch {
       ctx.log.warn('collection.order_unavailable');
       lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
@@ -873,6 +910,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     )
     .slice(0, 10);
   const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
+  const gapReport = gapAcc.finish({ topBottlenecks: 15, topNoReaderFields: 15 });
   const totalCost =
     Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
   const engineHealth = {
@@ -886,6 +924,24 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     zeroYieldReceipts,
     totalCost,
     starvedRoutes: starvedByRoute.size,
+    dispatchBudget: dispatchMetrics.budget,
+    allocatedTotal: dispatchMetrics.allocatedTotal,
+    protectedAllocated: dispatchMetrics.protectedAllocated,
+    starvedAllocated: dispatchMetrics.starvedAllocated,
+    deferredDemands: dispatchMetrics.deferredDemands,
+    demotedMethodCount: diagnostics.demotedMethods.length,
+    demotedMethods: diagnostics.demotedMethods,
+    gapSummary: {
+      totalMissing: gapReport.totalMissing,
+      totalOverdue: gapReport.totalOverdue,
+      totalLost: gapReport.totalLost,
+      readerMissing: gapReport.readerMissing,
+      noReaderMissing: gapReport.noReaderMissing,
+      noReaderFields: gapReport.noReaderByField.length,
+      bottlenecks: gapReport.topBottlenecks.length,
+    },
+    noReaderByField: gapReport.noReaderByField,
+    topGapBottlenecks: gapReport.topBottlenecks,
     methodYield: diagnostics.byMethod,
     topZeroYieldHotspots: diagnostics.topZeroYieldHotspots,
   };
@@ -908,6 +964,28 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       String(noReaderOverdue) +
       ' overdue).' +
       (oldestMissed === null ? '' : ' Oldest missed check: ' + oldestMissed + '.'),
+    'National dispatch budget: ' +
+      String(dispatchMetrics.allocatedTotal) +
+      '/' +
+      String(dispatchMetrics.budget) +
+      ' allocated (' +
+      String(dispatchMetrics.starvedAllocated) +
+      ' starved-oldest, ' +
+      String(dispatchMetrics.protectedAllocated) +
+      ' protected local/party, ' +
+      String(dispatchMetrics.deferredDemands) +
+      ' deferred routes).',
+    'Gap-closure backlog: ' +
+      String(gapReport.totalMissing) +
+      ' missing checks (' +
+      String(gapReport.readerMissing) +
+      ' with automated reader, ' +
+      String(gapReport.noReaderMissing) +
+      ' without reader), ' +
+      String(gapReport.totalOverdue) +
+      ' overdue, ' +
+      String(gapReport.totalLost) +
+      ' regressions.',
   );
   if (topStarved.length) {
     lines.push(
@@ -946,6 +1024,20 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       ),
     );
   }
+  if (diagnostics.demotedMethods.length) {
+    lines.push(
+      '',
+      '#### Demoted and decaying methods',
+      '',
+      '| State | Method | Status | Reason | Consecutive zero-yield | Verified | Yield / cost | Trend ratio |',
+      '|---|---|---|---|---:|---:|---:|---:|',
+      ...diagnostics.demotedMethods.map(
+        (m) =>
+          `| ${m.state} | ${m.method} | ${m.status} | ${m.reason} | ${String(m.consecutiveZeroYield)} | ${String(m.verified)} | ${m.yieldPerCost === null ? '—' : m.yieldPerCost.toFixed(2)} | ${m.yieldPerCostRatio === null ? '—' : m.yieldPerCostRatio.toFixed(2)} |`,
+      ),
+    );
+  }
+  lines.push(...renderGapDiagnosticsMarkdown(gapReport));
   lines.push(
     '',
     '### Collection decisions',

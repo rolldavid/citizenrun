@@ -260,6 +260,8 @@ describe('Utah counties family rules', () => {
 
   it('the signature path rides on the party track', () => {
     const party = trackOf(PRIMARY_2026, 'party_primary');
+    expect(party.petitionOpens?.value).toBe('2026-01-02');
+    expect(party.petitionOpens?.citation.citation).toBe('Utah Code 20A-9-408(3)(a)');
     expect(party.signatures?.value).toEqual({ kind: 'percent_of_registered', percent: 3 });
     expect(party.signatures?.citation.citation).toBe('Utah Code 20A-9-408(8)(b)(vi)');
     // The deadline is set by each party's county convention (20A-9-408(12)): not computed.
@@ -321,6 +323,7 @@ describe('Utah counties family rules', () => {
     const w2026 = trackOf(GENERAL_2026, 'write_in');
     expect(w2026.closesOn.value).toBe('2026-08-28');
     expect(w2026.closesOn.citation.validFrom).toBe('2025-05-07');
+    expect(w2026.signatures?.value).toEqual({ kind: 'none' });
     // No primary of 2020 is served: its declaration period was not read.
     const primary2020: ContestRef = { date: '2020-06-30', kind: 'primary', party: 'republican' };
     expect(() =>

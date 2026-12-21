@@ -18,6 +18,13 @@ export type TransportResponse = {
 
 export interface Transport {
   send(req: TransportRequest): Promise<TransportResponse>;
+  /**
+   * True when this transport will authenticate `req` with an approved credential and identity
+   * distinct from the default unauthenticated crawler.
+   */
+  authenticatesRequest?(
+    req: Pick<TransportRequest, 'url' | 'method' | 'headers' | 'body'>,
+  ): boolean;
 }
 
 /**

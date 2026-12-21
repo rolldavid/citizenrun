@@ -10659,7 +10659,12 @@ government_types:
         schedule: wv_court_municipal_local
         track_set: wv_court_municipal_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/8-11-1/
+            quote: "(b) The fines, forfeitures and confinement shall be recovered, imposed or enforced under the judgment of the mayor of the municipality or the individual lawfully exercising the mayor's functions, or the police court judge or municipal court judge of a city, if there is one"
+            citation: 'W. Va. Code § 8-11-1(b)'
         pay: null
         pay_range: null
         benefits: null

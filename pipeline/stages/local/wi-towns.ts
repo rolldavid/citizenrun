@@ -9,6 +9,16 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 type Target = { slug: string; unit: string };
+const townKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bste\.?\s+/gu, 'sainte ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 
 // Wis. Stat. 60.30(1)(a)1 includes the chair in the three supervisors.
 // A larger or numbered board must not be assigned to this office.
@@ -50,14 +60,14 @@ export function wiTownSeats(input: {
       o.title !== unit.name + ' Board Supervisor'
     )
       continue;
-    const key = ref.county_geoid + '|' + unit.name.toUpperCase();
+    const key = ref.county_geoid + '|' + townKey(unit.name);
     towns.set(key, towns.has(key) ? null : { slug: ref.slug, unit: unit.source_key });
   }
   const groups = new Map<Target, DirectoryHolder[]>();
   for (const row of input.rows) {
     const book = wiTownBook(row.directory);
     if (!book) continue;
-    const target = towns.get(book.fips + '|' + row.unit_name + ' TOWN');
+    const target = towns.get(book.fips + '|' + townKey(row.unit_name + ' town'));
     if (!target) continue;
     const group = groups.get(target) ?? [];
     group.push(row);

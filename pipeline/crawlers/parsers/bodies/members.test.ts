@@ -1007,3 +1007,317 @@ describe('heading-pair and profile-card rosters', () => {
     },
   );
 });
+
+describe('expanded elected roles, seats, nicknames, credentials, and layouts', () => {
+  const url = 'https://www.fixturecity.example.gov/council';
+  const page = (html: string) => readBodyPage({ html, url, role: 'members', today: TODAY });
+
+  it.each([
+    ['City Mayor', null, 'mayor'],
+    ['Town Mayor', null, 'mayor'],
+    ['Village Mayor', null, 'mayor'],
+    ['Mayor, At-Large', 'At Large', 'mayor'],
+    ['Mayor - Place 1', 'Place 1', 'mayor'],
+    ['Mayor (At Large)', 'At Large', 'mayor'],
+    ['Mayor of Springfield', null, 'mayor'],
+    ['Mayor Pro Tempore', null, 'member'],
+    ['Mayor Protem', null, 'member'],
+    ['Deputy Mayor', null, 'member'],
+    ['Deputy Supervisor', null, 'member'],
+    ['County Judge, Commissioners Court', null, 'executive'],
+    ['County Executive - District 1', 'District 1', 'executive'],
+    ['Parish President', null, 'executive'],
+    ['City Council', null, 'member'],
+    ['Borough Council', null, 'member'],
+    ['Township Committee', null, 'member'],
+    ['Village Board', null, 'member'],
+    ['Town Board', null, 'member'],
+    ['Board of Education', null, 'member'],
+    ['School Committee', null, 'member'],
+    ['Council-Member', null, 'member'],
+    ['Committeewoman', null, 'member'],
+    ['First Selectman', null, 'member'],
+    ['President of Council', null, 'member'],
+    ['Co-Chair', null, 'member'],
+    ['Mayor-Elect', null, null],
+    ['Former Mayor', null, null],
+    ['Mayor (Ex-Officio)', null, null],
+    ['Assistant to the Mayor', null, null],
+    ['City Council Staff', null, null],
+    ['City Council Clerk', null, null],
+    ['City Council Office', null, null],
+    ['Planning Commission', null, null],
+  ] as const)('classifies %s as %s', (title, seat, expected) => {
+    expect(roleOfTitle(title, seat)).toBe(expected);
+  });
+
+  it.each([
+    ['Dist. 3', 'District 3'],
+    ['Pct. 2', 'Precinct 2'],
+    ['Pos. 4', 'Position 4'],
+    ['District - 2', 'District 2'],
+    ['Place: 1', 'Place 1'],
+    ['1st Ward', 'Ward 1'],
+    ['2nd District', 'District 2'],
+    ['Third Precinct', 'Precinct 3'],
+    ['District III', 'District III'],
+    ['Region 2', 'Region 2'],
+    ['Group 1', 'Group 1'],
+    ['First Selectman', null],
+    ['Support Group', null],
+  ])('extracts seat label from %s -> %s', (raw, expected) => {
+    expect(seatLabelOf(raw)).toBe(expected);
+  });
+
+  it('maps Roman numeral seats to numeric seat keys', () => {
+    expect(seatKey('District II')).toBe('2');
+    expect(seatKey('Precinct IV')).toBe('4');
+    expect(seatKey('Region 3')).toBe('3');
+    expect(seatKey('Group 2')).toBe('2');
+  });
+
+  it.each([
+    ['Robert "Bob" Smith', 'Robert "Bob" Smith', []],
+    ['Robert “Bob” Smith', 'Robert “Bob” Smith', []],
+    ["Robert 'Bob' Smith", "Robert 'Bob' Smith", []],
+    ['Robert ‘Bob’ Smith', "Robert 'Bob' Smith", []],
+    ['Robert (Bob) Smith', 'Robert (Bob) Smith', []],
+    ['Robert (Bob) Smith (District 2)', 'Robert (Bob) Smith', ['District 2']],
+    ['Blake Marrow (District 2), Chair', 'Blake Marrow', ['District 2', 'Chair']],
+    ['Maria De La Cruz', 'Maria De La Cruz', []],
+    ['John Van Der Berg III', 'John Van Der Berg III', []],
+    ['Mary St. Clair, Jr.', 'Mary St. Clair Jr.', []],
+    ["Patrick O'Brien", "Patrick O'Brien", []],
+    ['John A Smith', 'John A Smith', []],
+    ['J. R. Smith', 'J. R. Smith', []],
+    ['Avery Quill, Ph.D.', 'Avery Quill', []],
+    ['Avery Quill, M.D., Board Chair', 'Avery Quill', ['Board Chair']],
+    ['Avery Quill, CPA', 'Avery Quill', []],
+    ['Avery Quill Ed.D.', 'Avery Quill', []],
+    ['De La Cruz, Maria', 'Maria De La Cruz', []],
+    ['St. Clair, Mary', 'Mary St. Clair', []],
+    ['Smith, Robert "Bob"', 'Robert "Bob" Smith', []],
+    ['Smith, Robert (Bob)', 'Robert (Bob) Smith', []],
+    ['Smith, Robert, Jr.', 'Robert Smith Jr.', []],
+    ['Smith Jr., Robert', 'Robert Smith Jr.', []],
+    ['Smith, Jane, Ph.D.', 'Jane Smith', []],
+    ['Smith, Jane (District 2)', 'Jane Smith', ['District 2']],
+    ['Smith, Jane, Council Member', 'Jane Smith', ['Council Member']],
+    ['City Mayor Harper Lune', 'Harper Lune', ['City Mayor']],
+    ['County Judge Avery Quill', 'Avery Quill', ['County Judge']],
+    ['County Commissioner Blake Marrow', 'Blake Marrow', ['County Commissioner']],
+    ['Board President Dana Okafor-Reyes', 'Dana Okafor-Reyes', ['Board President']],
+    ['Township Trustee Emery Vance', 'Emery Vance', ['Township Trustee']],
+    ['First Selectman Casey Thornbury', 'Casey Thornbury', ['First Selectman']],
+    ['District 1 Councilmember Avery Quill', 'Avery Quill', ['District 1 Councilmember']],
+    ['District 1: Avery Quill', 'Avery Quill', ['District 1']],
+    ['Ward 2 - Blake Marrow', 'Blake Marrow', ['Ward 2']],
+    ['Mayor: Harper Lune', 'Harper Lune', ['Mayor']],
+    ['Mayor, Harper Lune', 'Harper Lune', ['Mayor']],
+    ['Vice Mayor: Blake Marrow', 'Blake Marrow', ['Vice Mayor']],
+    ['Avery Quill • District 1', 'Avery Quill', ['District 1']],
+  ])('parses member name %s', (raw, expectedFull, expectedTitles) => {
+    const parsed = memberName(raw);
+    expect(parsed?.name.full).toBe(expectedFull);
+    expect(parsed?.titles).toEqual(expectedTitles);
+  });
+
+  it('rejects role-only strings as names', () => {
+    expect(memberName('Vice Mayor')).toBeNull();
+    expect(memberName('Mayor Pro Tem')).toBeNull();
+    expect(memberName('City Clerk')).toBeNull();
+    expect(memberName('Council Member')).toBeNull();
+  });
+
+  it('reads Job Title tables, ordinal/mayor seat cells, and CivicPlus EID tables with contact-action columns', () => {
+    const tableHtml = `<main><h1>City Council</h1><table>
+      <tr><th>Name</th><th>Job Title</th><th>Pct.</th><th>Term</th></tr>
+      <tr><td>Robert "Bob" Smith</td><td>Mayor</td><td>-</td><td>Term Exp.: December 2028</td></tr>
+      <tr><td>Maria De La Cruz, Ph.D.</td><td>-</td><td>1st</td><td>Term through 2027</td></tr>
+      <tr><td>John Van Der Berg III</td><td>Councilmember</td><td>#2</td><td>Assumed office 2023; Term ends 2027</td></tr>
+      <tr><td>Pat Clerkson</td><td>City Clerk</td><td></td><td></td></tr>
+    </table></main>`;
+    const tableRead = page(tableHtml);
+    expect(tableRead.family).toBe('table');
+    expect(summary(tableRead)).toEqual([
+      {
+        name: 'Robert "Bob" Smith',
+        role: 'mayor',
+        seat: null,
+        start: null,
+        end: '2028-12',
+        page: null,
+      },
+      {
+        name: 'Maria De La Cruz',
+        role: 'member',
+        seat: 'Precinct 1',
+        start: null,
+        end: '2027',
+        page: null,
+      },
+      {
+        name: 'John Van Der Berg III',
+        role: 'member',
+        seat: 'Precinct 2',
+        start: '2023',
+        end: '2027',
+        page: null,
+      },
+    ]);
+    expectQuotesClean(tableRead, tableHtml);
+
+    // Seat column holding "Mayor" alongside numbered seats.
+    const seatMayorHtml = `<main><table>
+      <tr><th>Name</th><th>Seat</th><th>Term Expires</th></tr>
+      <tr><td>Harper Lune</td><td>Mayor</td><td>2028</td></tr>
+      <tr><td>Avery Quill</td><td>District 1</td><td>2026</td></tr>
+    </table></main>`;
+    const seatMayorRead = page(seatMayorHtml);
+    expect(summary(seatMayorRead).map((m) => [m.name, m.role, m.seat])).toEqual([
+      ['Harper Lune', 'mayor', null],
+      ['Avery Quill', 'member', 'District 1'],
+    ]);
+    expectQuotesClean(seatMayorRead, seatMayorHtml);
+
+    // CivicPlus directory with preceding title column and mailto action cell.
+    const cpHtml = `<main><h1>Township Committee</h1><table>
+      <tr>
+        <td><a href="/Directory.aspx?EID=11">Smith, Robert "Bob"</a></td>
+        <td><a href="mailto:bsmith@fixture.example.gov">Email</a></td>
+        <td>Mayor</td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?EID=12">De La Cruz, Maria</a></td>
+        <td><a href="mailto:mdelacruz@fixture.example.gov">Email</a></td>
+        <td>Township Committee</td>
+      </tr>
+      <tr>
+        <td><a href="/Directory.aspx?EID=13">Pell, Rowan</a></td>
+        <td><a href="mailto:clerk@fixture.example.gov">Email</a></td>
+        <td>Township Clerk</td>
+      </tr>
+    </table></main>`;
+    const cpRead = page(cpHtml);
+    expect(cpRead.family).toBe('civicplus_directory');
+    expect(summary(cpRead).map((m) => [m.name, m.role, m.page])).toEqual([
+      ['Robert "Bob" Smith', 'mayor', 'https://www.fixturecity.example.gov/Directory.aspx?EID=11'],
+      ['Maria De La Cruz', 'member', 'https://www.fixturecity.example.gov/Directory.aspx?EID=12'],
+    ]);
+    expectQuotesClean(cpRead, cpHtml);
+
+    // Non-table CivicPlus EID cards.
+    const cpCardsHtml = `<main><h1>City Council</h1>
+      <div class="directory-item">
+        <div class="name"><a href="/Directory.aspx?EID=51">Avery Quill</a></div>
+        <div class="title">Council Member, District 1</div>
+        <div class="term">Term expires December 2028</div>
+      </div>
+      <div class="directory-item">
+        <div class="name"><a href="/Directory.aspx?EID=52">Blake Marrow</a></div>
+        <div class="title">Council Member, District 2</div>
+      </div>
+    </main>`;
+    const cpCardsRead = page(cpCardsHtml);
+    expect(cpCardsRead.family).toBe('civicplus_directory');
+    expect(summary(cpCardsRead).map((m) => [m.name, m.seat, m.end])).toEqual([
+      ['Avery Quill', 'District 1', '2028-12'],
+      ['Blake Marrow', 'District 2', null],
+    ]);
+    expectQuotesClean(cpCardsRead, cpCardsHtml);
+  });
+
+  it('reads multiline Finalsite titles without dropping members', () => {
+    const html = `<main><div class="fsConstituentDirectory">
+      <div class="fsConstituentItem">
+        <h3 class="fsFullName">Morgan Ellery</h3>
+        <div class="fsTitles"><strong>Titles:</strong><br>Board Member<br>District 4</div>
+      </div>
+      <div class="fsConstituentItem">
+        <h3 class="fsFullName">Reese Calloway</h3>
+        <div class="fsTitles"><strong>Titles:</strong><br>Board President<br>District 2</div>
+      </div>
+    </div></main>`;
+    const read = page(html);
+    expect(read.family).toBe('finalsite');
+    expect(summary(read).map((m) => [m.name, m.seat])).toEqual([
+      ['Morgan Ellery', 'District 4'],
+      ['Reese Calloway', 'District 2'],
+    ]);
+    expectQuotesClean(read, html);
+  });
+
+  it('reads named city/county headings, Commissioners Court, Township Committee, multiline <p>/<li> blocks, and <details> accordions even when page text mentions elections or archives', () => {
+    const pBlockHtml = `<main>
+      <h1>Harris County Commissioners Court</h1>
+      <p>County elections are held every four years. View past meeting archives below.</p>
+      <p><strong>Robert "Bob" Smith</strong><br>County Judge<br>Term Expires: December 2028<br>judge@fixture.example.gov</p>
+      <p><strong>Maria De La Cruz</strong><br>Commissioner, Precinct 1<br>Term Expires: December 2026<br>(555) 010-1001</p>
+      <p><strong>John Van Der Berg III</strong><br>Commissioner, Precinct 2</p>
+      <p><strong>Casey Thornbury</strong><br>County Clerk</p>
+    </main>`;
+    const pBlockRead = page(pBlockHtml);
+    expect(pBlockRead.family).toBe('council_roster');
+    expect(summary(pBlockRead).map((m) => [m.name, m.role, m.seat, m.end])).toEqual([
+      ['Robert "Bob" Smith', 'executive', null, '2028-12'],
+      ['Maria De La Cruz', 'member', 'Precinct 1', '2026-12'],
+      ['John Van Der Berg III', 'member', 'Precinct 2', null],
+    ]);
+    expectQuotesClean(pBlockRead, pBlockHtml);
+
+    const accordionHtml = `<main>
+      <h1>Springfield City Council</h1>
+      <p>Learn about city history and view agenda archives online.</p>
+      <details>
+        <summary>Mayor - Harper Lune</summary>
+        <p>Serves as presiding officer of the council.</p>
+      </details>
+      <details>
+        <summary>District 1 - Avery Quill</summary>
+        <p>Represents District 1.</p>
+      </details>
+      <details>
+        <summary>District 2 - Blake Marrow</summary>
+        <p>Represents District 2.</p>
+      </details>
+    </main>`;
+    const accRead = page(accordionHtml);
+    expect(accRead.family).toBe('council_roster');
+    expect(summary(accRead).map((m) => [m.name, m.role, m.seat])).toEqual([
+      ['Harper Lune', 'mayor', null],
+      ['Avery Quill', 'member', 'District 1'],
+      ['Blake Marrow', 'member', 'District 2'],
+    ]);
+    expectQuotesClean(accRead, accordionHtml);
+
+    // Heading-pair cards with empty photo wrapper div between heading and title.
+    const photoCardHtml = `<main><h1>Princeton Township Committee</h1>
+      <div class="card">
+        <h3>Avery Quill</h3>
+        <div class="photo"><img src="/quill.jpg" alt=""></div>
+        <p>Mayor</p>
+      </div>
+      <div class="card">
+        <h3>Blake Marrow</h3>
+        <div class="photo"><img src="/marrow.jpg" alt=""></div>
+        <p>Committeewoman</p>
+      </div>
+    </main>`;
+    const photoRead = page(photoCardHtml);
+    expect(photoRead.family).toBe('council_roster');
+    expect(summary(photoRead).map((m) => [m.name, m.role])).toEqual([
+      ['Avery Quill', 'mayor'],
+      ['Blake Marrow', 'member'],
+    ]);
+    expectQuotesClean(photoRead, photoCardHtml);
+
+    // Still rejects youth/advisory/former headings and former-member captions.
+    for (const bad of [
+      `<main><h1>Youth City Council</h1><details><summary>District 1 - Avery Quill</summary></details><details><summary>District 2 - Blake Marrow</summary></details></main>`,
+      `<main><h1>Springfield City Council</h1><h2>Former Members</h2><details><summary>District 1 - Avery Quill</summary></details><details><summary>District 2 - Blake Marrow</summary></details></main>`,
+      `<main><h1>Springfield City Council</h1><p>Former Council Members:</p><dl><dt>District 1</dt><dd>Avery Quill</dd><dt>District 2</dt><dd>Blake Marrow</dd></dl></main>`,
+    ]) {
+      expect(page(bad).members, bad).toEqual([]);
+    }
+  });
+});

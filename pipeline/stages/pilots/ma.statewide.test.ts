@@ -630,10 +630,15 @@ describe('Massachusetts statute pass, statewide', () => {
     expect(powerRows('State Auditor of Massachusetts')).toEqual([[]]);
     expect(statewideEntry('lieutenant-governor').powers).toEqual([]);
     expect(statewideEntry('state-auditor').powers).toEqual([]);
-    // The chambers keep their defaults: the constitution gives them no power beyond lawmaking
-    // that an id names.
-    expect(chamber('state-senate').powers).toEqual([]);
-    expect(chamber('state-house').powers).toEqual([]);
+    // Both chambers carry their constitutional lawmaking powers with quotes.
+    expect(chamber('state-senate').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+    expect(chamber('state-house').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

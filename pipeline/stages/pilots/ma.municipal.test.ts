@@ -264,6 +264,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'town-clerk': [['election-administration', 2]],
   // c. 44, § 55: the treasurer invests the revenue cash the town does not need yet.
   'town-treasurer': [['public-fund-investment', 3]],
+  // c. 39, § 15: the moderator presides over town meeting proceedings and declares all votes.
+  'town-moderator': [['election-administration', 1]],
 };
 
 /** Rows sorted by their first item, the power id. */
@@ -341,10 +343,12 @@ describe('Massachusetts statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The tree warden keeps the public shade trees and the moderator presides over the meeting: no
-    // id names either power, and `township-officer` has no national default.
+    // The tree warden keeps the public shade trees: no id names it, and `township-officer` has no
+    // national default. The moderator carries c. 39, § 15's meeting-voting supervision power.
     expect(entry('town-tree-warden').powers).toEqual([]);
-    expect(entry('town-moderator').powers).toEqual([]);
+    expect(entry('town-moderator').powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['election-administration', 1],
+    ]);
     // A placeholder office gets no power rows (PIPE-expand step 2), so neither the select board
     // nor the council each unread city's charter sizes carries any.
     expect(entry('town-select-board').powers).toEqual([]);
@@ -356,6 +360,7 @@ describe('Massachusetts statute pass, municipal', () => {
       [BOSTON_CITY, 'Boston city City Council, District 4', 'boston-council-district'],
       [NANTUCKET_TOWN, 'Nantucket town Town Clerk', 'town-clerk'],
       [NANTUCKET_TOWN, 'Nantucket town Town Treasurer', 'town-treasurer'],
+      [NANTUCKET_TOWN, 'Nantucket town Moderator', 'town-moderator'],
     ];
     for (const [jurisdiction, title, key] of cases) {
       expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
@@ -381,10 +386,8 @@ describe('Massachusetts statute pass, municipal', () => {
         `${GENERAL_LAWS}TitleVII/Chapter44/Section55`,
       ],
     ]);
-    // Offices with no quoted power have no rows: the tree warden, the moderator and the two
-    // placeholders.
+    // Offices with no quoted power have no rows: the tree warden and the two placeholders.
     expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Tree Warden')).toEqual([]);
-    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Moderator')).toEqual([]);
     expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Select Board')).toEqual([]);
     expect(powerRows(CHELSEA_CITY, 'Chelsea city City Council')).toEqual([]);
   });

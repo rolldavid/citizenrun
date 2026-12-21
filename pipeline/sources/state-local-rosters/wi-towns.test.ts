@@ -160,6 +160,16 @@ describe('Wisconsin county town-board directories', () => {
         checkedAt,
       };
       expect(placeDirectoryRows(f).holdings).toHaveLength(3);
+      const normUnit = { ...unit, name: 'Test-A town' };
+      const normOffice = { ...o, title: normUnit.name + ' Board Supervisor' };
+      expect(
+        placeDirectoryRows({
+          ...f,
+          units: [normUnit],
+          offices: [bodyOfficeOf(normOffice)],
+          records: new Map([[normOffice.slug, normOffice]]),
+        }).holdings,
+      ).toHaveLength(3);
       for (const patch of [
         { refs: [ref, ref] },
         { refs: [{ ...ref, county_geoid: '55001' }] },

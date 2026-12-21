@@ -180,22 +180,39 @@ const NAME_TOKENS: Readonly<Record<string, string>> = {
   gcd: 'groundwater conservation district',
   sud: 'special utility district',
   fpd: 'fire protection district',
+  lid: 'levee improvement district',
+  wid: 'water improvement district',
+  wsd: 'water and sanitation district',
+  metro: 'metropolitan',
+  muni: 'municipal',
+  util: 'utility',
+  san: 'sanitation',
+  rec: 'recreation',
+  mgmt: 'management',
+  hosp: 'hospital',
+  svcs: 'services',
+  svc: 'service',
+  auth: 'authority',
+  emerg: 'emergency',
+  prot: 'protection',
   dist: 'district',
   co: 'county',
   cnty: 'county',
+  ft: 'fort',
   mt: 'mount',
   st: 'saint',
+  ste: 'sainte',
 };
 const DROPPED_NAME_TOKENS: ReadonlySet<string> = new Set(['the', 'no', 'number', 'num', 'of']);
 
 /**
  * A district name in the form the rosters and the Census of Governments listing are compared in:
  * lower-case, `&` → `and`, `#` and `No.` before a number dropped, the common abbreviations
- * (`MUD`, `WCID`, `FWSD`, `ESD`, `Dist`, `Co`) spelt out, leading zeros dropped from numbers, and
- * `the`, `no`, `number` and `of` removed.
+ * (`MUD`, `WCID`, `FWSD`, `ESD`, `Dist`, `Co`, `Metro`, `LID`, `Ft`) spelt out, leading zeros
+ * dropped from numbers, and `the`, `no`, `number` and `of` removed.
  */
 export function districtNameKey(name: string): string {
-  return kebab(name.replace(/#/g, ' '))
+  return kebab(name.replace(/#/g, ' ').replace(/&/g, ' and '))
     .split('-')
     .map((token) => (/^\d+$/.test(token) ? String(Number(token)) : (NAME_TOKENS[token] ?? token)))
     .join(' ')
@@ -1124,6 +1141,15 @@ function isStale(holder: SdHolderRow, today: string): SdUnmatchedReason | null {
   return null;
 }
 
+function sdSeatKey(label: string): string {
+  const normalized = label
+    .trim()
+    .replace(/^(?:director\s+)?dist\.?\s+/iu, 'district ')
+    .replace(/\bno\.?\s*|#/giu, '')
+    .replace(/\b0+(?=\d)/gu, '');
+  return kebab(normalized);
+}
+
 /**
  * Links each director to the one expanded office it stands on (PIPE-known-bodies step 3): the
  * district's unit (by name and county), then that unit's only office, or the office whose seat
@@ -1219,11 +1245,11 @@ export function linkSdHolders(input: {
     // accidentally make a previously ambiguous seat look unique.
     let match = first;
     if (offices.length > 1) {
-      const wanted = holder.seat === null ? '' : kebab(holder.seat);
+      const wanted = holder.seat === null ? '' : sdSeatKey(holder.seat);
       const found =
         wanted === ''
           ? []
-          : offices.filter((office) => office.label !== null && kebab(office.label) === wanted);
+          : offices.filter((office) => office.label !== null && sdSeatKey(office.label) === wanted);
       const [only] = found;
       if (!only || found.length !== 1) {
         miss('seat_unknown');

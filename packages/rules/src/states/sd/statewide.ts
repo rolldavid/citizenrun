@@ -314,6 +314,10 @@ const INDEPENDENT_WHERE = statute(
   '12-7-1',
   'Any candidate for nonjudicial public office, except as provided in § 12-7-7, who is not nominated by a primary election may be nominated by filing a certificate of nomination with the secretary of state or county auditor as prescribed by § 12-6-4,',
 );
+const INDEPENDENT_WITHDRAWAL = statute(
+  '12-6-55',
+  'The request shall be filed with the officer with whom the nominating petition was filed pursuant to § 12-6-4, not later than the first Tuesday in August at 5:00 p.m. before the next election.',
+);
 
 /** The office types whose party petition is signed by a share of the party's vote for Governor. */
 const STATE_OR_FEDERAL: ReadonlySet<string> = new Set(['governor', 'us-senate', 'us-house']);
@@ -357,7 +361,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
     closesOn: computed(closes, rule.closes),
     closesTime: computed('17:00', rule.closes),
     petitionOpens: computed(dayIn(year, '01-01'), CIRCULATE_PRIMARY),
-    petitionDue: null,
+    petitionDue: computed(closes, rule.closes),
     fee: null,
     // A legislative or county petition needs one percent or fifty signers, whichever is less
     // (12-6-7), which no signature rule states.
@@ -383,7 +387,7 @@ function independent(ctx: FilingContext): TrackOut {
     closesOn: computed(closes, INDEPENDENT_CLOSES),
     closesTime: computed('17:00', INDEPENDENT_CLOSES),
     petitionOpens: computed(dayIn(year, '01-01'), CIRCULATE_INDEPENDENT),
-    petitionDue: null,
+    petitionDue: computed(closes, INDEPENDENT_CLOSES),
     fee: null,
     signatures: computed(ONE_PERCENT_OF_GOVERNOR_VOTE, INDEPENDENT_SIGNATURES),
     alternatives: [],
@@ -391,7 +395,10 @@ function independent(ctx: FilingContext): TrackOut {
       county ? 'the county auditor' : 'the Secretary of State',
       INDEPENDENT_WHERE,
     ),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(
+      due(nthWeekdayOfMonth(year, 8, TUESDAY, 1), ctx.holidays),
+      INDEPENDENT_WITHDRAWAL,
+    ),
   };
 }
 

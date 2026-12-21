@@ -159,10 +159,12 @@ describe('DC school and education rules', () => {
     expect(atLarge?.signatures?.value).toEqual({ kind: 'fixed', count: 1000 });
     expect(atLarge?.signatures?.citation.citation).toBe('D.C. Code § 1-1001.08(n)');
     expect(ward?.whereToFile?.value).toBe('District of Columbia Board of Elections');
-    // The section states no hour, no fee and no withdrawal deadline.
-    expect(ward?.closesTime).toBeNull();
+    expect(ward?.closesTime?.value).toBe('17:00');
+    expect(ward?.closesTime?.citation.citation).toBe('D.C. Code § 1-1001.08(q)');
+    expect(ward?.petitionDue?.value).toBe('2026-08-05');
     expect(ward?.fee).toBeNull();
-    expect(ward?.withdrawalDeadline).toBeNull();
+    expect(ward?.withdrawalDeadline?.value).toBe('2026-09-10');
+    expect(ward?.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
   });
 
   it('the 2030 window, worked by hand', () => {
