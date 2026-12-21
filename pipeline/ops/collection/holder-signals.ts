@@ -13,6 +13,7 @@ import type {
   BRollCall,
 } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
+import { voteBatches } from './vote-batches.ts';
 import { emptyRouting, issueRoute } from './vote-routing.ts';
 import type { VoteRouting } from './vote-routing.ts';
 import type { BodyEvidence } from './vote-feedback.ts';
@@ -104,7 +105,8 @@ type Roll = Pick<
   | 'vote_date'
   | 'not_counted_reason'
   | 'kind'
->;
+> &
+  Partial<Pick<BRollCall, 'motion_text' | 'session'>>;
 type Campaign = Pick<
   Cycle,
   | 'office_key'
@@ -130,6 +132,7 @@ export function holderSignals(day: string) {
   const byPerson = new Map<string, Pair[]>();
   const members = new Map<string, Member>();
   const labels = new Map<string, boolean>();
+  const batch = voteBatches();
   const calls = new Map<
     string,
     {
@@ -138,6 +141,7 @@ export function holderSignals(day: string) {
       version: boolean;
       issue: boolean | undefined;
       route: keyof VoteRouting;
+      record: (() => void) | undefined;
     }
   >();
   const dates = new Map<string, string[]>();
@@ -265,12 +269,14 @@ export function holderSignals(day: string) {
     if (r.vote_date > day) return;
     if (calls.has(r.source_key)) throw Error('Duplicate roll call');
     const issue = r.version_key ? labels.get(key(r.measure_key, r.version_key)) : undefined;
+    const route = issueRoute(r, issue);
     calls.set(r.source_key, {
       body: r.body_key,
       date: r.vote_date,
       version: r.version_key !== null,
       issue,
-      route: issueRoute(r, issue),
+      route,
+      record: batch.register(r, route),
     });
     const body = dates.get(r.body_key) ?? [];
     body.push(r.vote_date);
@@ -292,6 +298,7 @@ export function holderSignals(day: string) {
         ? 'needService'
         : r.route;
     m.evidence.routing[route]++;
+    if (route === r.route) r.record?.();
     if (!r.version) m.evidence.missingVersion++;
     else if (r.issue === undefined) m.evidence.missingTopic++;
     else if (route !== 'reviewed') m.evidence.needsReview++;
@@ -411,6 +418,7 @@ export function holderSignals(day: string) {
     executive,
     quote,
     money,
+    batches: batch.rows,
     rows,
   };
 }
