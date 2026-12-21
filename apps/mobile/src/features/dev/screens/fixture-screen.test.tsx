@@ -14,7 +14,7 @@ import {
   personFundingFixtures,
   personSectionFixtures,
 } from '@/features/funding/fixtures';
-import { inboxFixtures } from '@/features/messages/fixtures';
+import { inboxFixtures, threadFixtures } from '@/features/messages/fixtures';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { createFixtures, postFixtures } from '@/features/post/fixtures';
@@ -356,6 +356,8 @@ describe('the registry', () => {
       'messages-requests': Object.keys(inboxFixtures)
         .filter((name) => name.startsWith('requests'))
         .sort(),
+      'messages-id': Object.keys(threadFixtures).sort(),
+      'messages-split': ['inboxExpanded'],
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);
@@ -374,6 +376,8 @@ describe('the registry', () => {
       mode: 'app',
       active: 'messages',
     });
+    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'messages' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();

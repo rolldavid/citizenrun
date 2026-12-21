@@ -252,6 +252,23 @@ describe('AppBar', () => {
     expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 
+  it("screen sets the caller's ref on the box that holds its action", () => {
+    setViewport(...COMPACT);
+    const actionRef: { current: unknown } = { current: null };
+    const withRef = { ...STATES.screenAction, actionRef } as AppBarProps; // a plain ref object
+    const bar = draw(<AppBar {...withRef} />);
+    const action = within(bar).getByTestId('gallery.app-bar-action');
+    // The box is the action's own slot: a menu the action opens stands by it.
+    expect(actionRef.current).toBeInstanceOf(HTMLElement);
+    const box = actionRef.current as HTMLElement; // checked above
+    expect(box.contains(action)).toBe(true);
+    expect(box.style.width).toBe(`${String(size.target)}px`);
+    expect(box.contains(within(bar).getByTestId('shell.app-bar-back'))).toBe(false);
+    // Without a ref the bar is drawn the same.
+    const plain = draw(<AppBar {...STATES.screenAction} />);
+    expect(within(plain).getByTestId('gallery.app-bar-action')).toBeDefined();
+  });
+
   it('screen keeps the title centered between two slots of one width', () => {
     setViewport(...COMPACT);
     for (const state of ['screen', 'screenNoBack', 'screenAction', 'screenLongTitle'] as const) {

@@ -115,6 +115,12 @@ export function presentReportSheet(
   return {
     open: flow.target !== null,
     title: flow.target === null ? '' : titleOf(flow.target.type, t),
+    // A message is reported with the messages around it, and the sheet says so.
+    note:
+      flow.target !== null &&
+      (flow.target.type === 'message' || flow.target.type === 'conversation')
+        ? t('safety:report.messagesNote')
+        : null,
     reasons: REPORT_REASONS.map((value) => {
       const helper = reasonHelper(value, t);
       return helper === null

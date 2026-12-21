@@ -1,0 +1,135 @@
+import type { JSX, RefObject } from 'react';
+import type { HostInstance } from 'react-native';
+
+import { Menu } from '@/ui/components/menu';
+import type { MenuProps } from '@/ui/components/menu';
+
+import type { ThreadMessage, ThreadReady } from '../view-models/thread.types';
+
+import { useInboxT } from './inbox-t';
+
+type Item = MenuProps['items'][number];
+
+/**
+ * The menu of a conversation, behind the bar's button. A pair with no conversation yet can only
+ * be blocked; a request someone sent can be reported and blocked; any other conversation can be
+ * muted, reported, blocked and deleted, in that order. Choosing a row closes the menu first, so
+ * the dialog or the sheet it opens finds no layer still up.
+ */
+export function ConversationMenu({
+  vm,
+  open,
+  onClose,
+  anchor,
+  onAskDelete,
+}: {
+  vm: ThreadReady;
+  open: boolean;
+  onClose: () => void;
+  anchor: RefObject<HostInstance | null>;
+  onAskDelete: () => void;
+}): JSX.Element {
+  const { t } = useInboxT();
+  const { conversation, other } = vm;
+
+  const block: Item = {
+    id: 'block',
+    label: t('common:block', { handle: other.user.handle }),
+    icon: 'block',
+    onSelect: () => {
+      vm.block.onOpen({ userId: other.user.id, handle: other.user.handle });
+    },
+  };
+  let items: Item[] = [block];
+  if (conversation !== null) {
+    const report: Item = {
+      id: 'report',
+      label: t('messages:menu.report'),
+      icon: 'report',
+      onSelect: () => {
+        vm.report.onOpen({ type: 'conversation', id: conversation.id });
+      },
+    };
+    items =
+      conversation.state === 'request_incoming'
+        ? [report, block]
+        : [
+            {
+              id: 'mute',
+              label: vm.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),
+              icon: 'mute',
+              onSelect: vm.onToggleMute,
+            },
+            report,
+            block,
+            {
+              id: 'delete',
+              label: t('messages:menu.delete'),
+              icon: 'trash',
+              destructive: true,
+              onSelect: onAskDelete,
+            },
+          ];
+  }
+
+  return (
+    <Menu
+      open={open}
+      onClose={onClose}
+      anchor={anchor}
+      items={items}
+      label={t('messages:menu.open')}
+      testID="messages.menu-list"
+    />
+  );
+}
+
+/**
+ * The menu of one message, behind a long press or its more button: report it, or remove one's
+ * own. Text cannot be copied from here.
+ */
+export function BubbleMenu({
+  message,
+  open,
+  onClose,
+  anchor,
+  onAskRemove,
+}: {
+  /** Null before a menu was ever opened. A menu that is closing keeps its message. */
+  message: ThreadMessage | null;
+  open: boolean;
+  onClose: () => void;
+  anchor: RefObject<HostInstance | null>;
+  onAskRemove: () => void;
+}): JSX.Element {
+  const { t } = useInboxT();
+  const items: Item[] = [];
+  const onReport = message?.onReport ?? null;
+  if (onReport !== null) {
+    items.push({
+      id: 'report',
+      label: t('messages:bubbleMenu.report'),
+      icon: 'report',
+      onSelect: onReport,
+    });
+  }
+  if (message !== null && message.onRemove !== null) {
+    items.push({
+      id: 'remove',
+      label: t('messages:bubbleMenu.remove'),
+      icon: 'trash',
+      destructive: true,
+      onSelect: onAskRemove,
+    });
+  }
+  return (
+    <Menu
+      open={open && items.length > 0}
+      onClose={onClose}
+      anchor={anchor}
+      items={items}
+      label={t('messages:bubbleMenu.label')}
+      testID="messages.bubble-menu"
+    />
+  );
+}

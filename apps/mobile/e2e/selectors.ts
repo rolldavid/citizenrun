@@ -353,6 +353,21 @@ export const SELECTORS = {
     // The recipient picker's field, and each account in it.
     pickerSearch: 'messages.picker-search',
     pickerRow: 'messages.picker-row',
+    // The thread: its list of messages, each bubble, and "Seen" under the last one read.
+    thread: 'messages.thread',
+    bubble: 'messages.bubble',
+    seen: 'messages.seen',
+    // The composer's field, its send button and its photo button.
+    composer: 'messages.composer',
+    send: 'messages.send',
+    attach: 'messages.attach',
+    // The line that stands in the composer's place while a reply is awaited.
+    waitError: 'messages.wait-error',
+    // Accept and Decline, in the composer's place in a request.
+    requestAccept: 'messages.request-accept',
+    requestDecline: 'messages.request-decline',
+    // The button that opens the conversation's menu.
+    menu: 'messages.menu',
   },
   profile: {
     screen: 'profile.screen',

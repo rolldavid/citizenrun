@@ -6437,6 +6437,142 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-requests/requestsStale',
     auth: 'none',
   },
+  // A thread, each state of it; on a wide screen beside the list of conversations.
+  {
+    id: 'messages-id-thread-loading',
+    path: '/dev/screens/messages-id/threadLoading',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
+  {
+    id: 'messages-id-thread-new-active',
+    path: '/dev/screens/messages-id/threadNewActive',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-incoming',
+    path: '/dev/screens/messages-id/threadRequestIncoming',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-outgoing',
+    path: '/dev/screens/messages-id/threadRequestOutgoing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-awaiting-reply',
+    path: '/dev/screens/messages-id/threadAwaitingReply',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-blocked',
+    path: '/dev/screens/messages-id/threadBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
+  {
+    id: 'messages-id-thread-suspended',
+    path: '/dev/screens/messages-id/threadSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-pending',
+    path: '/dev/screens/messages-id/threadPending',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-failed', path: '/dev/screens/messages-id/threadFailed', auth: 'none' },
+  {
+    id: 'messages-id-thread-photo-processing',
+    path: '/dev/screens/messages-id/threadPhotoProcessing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-photo-blocked',
+    path: '/dev/screens/messages-id/threadPhotoBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  {
+    id: 'messages-id-thread-removed',
+    path: '/dev/screens/messages-id/threadRemoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-collapsed',
+    path: '/dev/screens/messages-id/threadCollapsed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-revealed',
+    path: '/dev/screens/messages-id/threadRevealed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-kinds',
+    path: '/dev/screens/messages-id/threadSharedKinds',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-unavailable',
+    path: '/dev/screens/messages-id/threadSharedUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sharing',
+    path: '/dev/screens/messages-id/threadSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment',
+    path: '/dev/screens/messages-id/threadAttachment',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-uploading',
+    path: '/dev/screens/messages-id/threadAttachmentUploading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-failed',
+    path: '/dev/screens/messages-id/threadAttachmentFailed',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-links', path: '/dev/screens/messages-id/threadLinks', auth: 'none' },
+  { id: 'messages-id-thread-muted', path: '/dev/screens/messages-id/threadMuted', auth: 'none' },
+  {
+    id: 'messages-id-thread-older-loading',
+    path: '/dev/screens/messages-id/threadOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-older-failed',
+    path: '/dev/screens/messages-id/threadOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text',
+    path: '/dev/screens/messages-id/threadLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-not-found',
+    path: '/dev/screens/messages-id/threadNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-error', path: '/dev/screens/messages-id/threadError', auth: 'none' },
+  {
+    id: 'messages-id-thread-offline',
+    path: '/dev/screens/messages-id/threadOffline',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-stale', path: '/dev/screens/messages-id/threadStale', auth: 'none' },
+  // The two panes of a wide screen with a thread open.
+  {
+    id: 'messages-split-inbox-expanded',
+    path: '/dev/screens/messages-split/inboxExpanded',
+    auth: 'none',
+  },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
   // The art contact sheet: every drawing the app holds, for the art review.
   { id: 'dev-art', path: '/dev/art', auth: 'none' },
