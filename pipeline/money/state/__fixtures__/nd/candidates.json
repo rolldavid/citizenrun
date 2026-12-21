@@ -1,0 +1,88 @@
+{
+  "isSuccess": true,
+  "responseData": {
+    "totalRecords": 10,
+    "data": [
+      {
+        "entityId": "1040001646",
+        "candidateName": null,
+        "office": null,
+        "district": null,
+        "orgType": "Independent Expenditure Committee",
+        "election": null
+      },
+      {
+        "entityId": "1010001609",
+        "candidateName": "Kyte, Sarah",
+        "office": "District Court Judge",
+        "district": "Northeast Central District",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001552",
+        "candidateName": "Mrs. Osowski, Constance Lea",
+        "office": "State Representative",
+        "district": "District 42",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001315",
+        "candidateName": "Ms. Davis, Jayme M",
+        "office": "State Representative",
+        "district": "District 9",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001314",
+        "candidateName": "Holle, Dawson A",
+        "office": "State Representative",
+        "district": "District 31",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001307",
+        "candidateName": "Haugen-Hoffart, Sheri",
+        "office": "Public Service Commissioner",
+        "district": null,
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001215",
+        "candidateName": "Mitskog, Alisa",
+        "office": "State Representative",
+        "district": "District 25",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001083",
+        "candidateName": "Kempenich, Keith",
+        "office": "State Representative",
+        "district": "District 39",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001041",
+        "candidateName": "Davison, Kyle R.",
+        "office": "State Senator",
+        "district": "District 41",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      },
+      {
+        "entityId": "1010001035",
+        "candidateName": "Mathern, Tim",
+        "office": "State Senator",
+        "district": "District 11",
+        "orgType": "Candidate/Candidate Committee",
+        "election": "2026 Election - Statewide"
+      }
+    ]
+  }
+}
