@@ -138,8 +138,7 @@ export function multnomahCode(key: string) {
   const code = key.slice(MULTNOMAH.prefix.length);
   return multnomahCodes.includes(code) ? code : null;
 }
-export const precinctDistrictKey = (key: string) =>
-  key.startsWith('tiger:vtd:') || oregonPrecinct(key) !== null;
+
 export const multnomahTitle = (code: string) => 'Precinct ' + code + ' (2026 map)';
 
 export const LANE = {

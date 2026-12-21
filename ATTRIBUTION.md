@@ -98,6 +98,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
+- Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
 - California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services: https://services1.arcgis.com/

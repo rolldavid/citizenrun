@@ -11,6 +11,7 @@ import type {
   BJurisdiction,
   FieldMetaRow,
 } from '@citizenrun/shared';
+import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
 import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
 import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
 import { oregonQuota } from './or-precincts.ts';
@@ -173,6 +174,14 @@ export async function partyCommittees(input: {
     input.rollout === true &&
     committee.unit === 'precinct' &&
     selection === 'primary_ballot';
+  if (
+    state === 'WA' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(WA_MAP.prefix)) &&
+    (!precinctState ||
+      !completeWashington(vtd.districts) ||
+      vtd.allActualCounties.size !== WA_MAP.counties)
+  )
+    throw Error('Unverified Washington precinct map');
   const counties = input.districts
     .filter((d) => d.source_key.startsWith(COUNTY_PREFIX))
     .sort((a, b) => byteOrder(a.source_key, b.source_key));

@@ -8,7 +8,9 @@ import { bodySha256, indexRawFilings, snapshotsOfDay } from '../../filings/raw-s
 import { BucketJsonError } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 
-import { PRECINCT_OFFICE_TYPE as precinct, VTD_PREFIX, vtdCounty } from '../expand/precincts.ts';
+import { washingtonPrecinct } from '../../sources/wa-precincts.ts';
+import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
+import { PRECINCT_OFFICE_TYPE as precinct, vtdCounty } from '../expand/precincts.ts';
 type Office = Pick<
   BOffice,
   | 'slug'
@@ -27,7 +29,7 @@ type Unit = Pick<BJurisdiction, 'source_key' | 'state' | 'name' | 'kind'>;
 function withPrecincts(offices: readonly Office[]) {
   const units = new Set<string>();
   for (const office of offices) {
-    if (office.office_type_id === precinct && office.district_key.startsWith(VTD_PREFIX))
+    if (office.office_type_id === precinct && precinctDistrictKey(office.district_key))
       units.add(office.jurisdiction_key);
   }
   return units;
@@ -53,7 +55,7 @@ export function partyInventory(offices: readonly Office[]) {
     if (o.placeholder) counts.placeholder++;
     else if (o.office_type_id !== precinct) counts.other_party++;
     else if (o.district_key.startsWith('county_approx:')) counts.county_approx++;
-    else if (o.district_key.startsWith(VTD_PREFIX)) counts.precinct_vtd++;
+    else if (precinctDistrictKey(o.district_key)) counts.precinct_vtd++;
     else counts.other_precinct++;
   }
   return counts;
@@ -105,7 +107,8 @@ export function compareWaSchedule(
     }
     if (
       vtdCounty(o.district_key) !== o.jurisdiction_key.split(':')[2] ||
-      !/^tiger:vtd:53\d{3}[a-zA-Z0-9]{6}$/u.test(o.district_key) ||
+      (!/^tiger:vtd:53\d{3}[a-zA-Z0-9]{6}$/u.test(o.district_key) &&
+        !washingtonPrecinct(o.district_key)) ||
       !o.title.startsWith(name + role)
     )
       continue;

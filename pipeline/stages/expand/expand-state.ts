@@ -13,7 +13,7 @@ import type {
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
-import { precinctDistrictKey } from '../../sources/or-precincts.ts';
+import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';

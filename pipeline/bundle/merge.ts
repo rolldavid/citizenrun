@@ -14,7 +14,10 @@ import {
 } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
-import { precinctDistrictKey, oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
+import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { washingtonPrecinct } from '../sources/wa-precincts.ts';
+import { checkWashingtonMap } from './wa-precincts.ts';
+import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
 import { checkedOregonCounties } from './or-precincts.ts';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
@@ -684,6 +687,7 @@ const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
+  readonly washingtonMap?: true;
   readonly oregonCounties?: ReadonlySet<string>;
   readonly offices: number;
   readonly states: ReadonlySet<string>;
@@ -741,6 +745,7 @@ export async function previousPrecincts(
     throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
   }
   let offices = 0;
+  let washingtonMap = false;
   const oregonCounties = new Set<string>();
   const states = new Set<string>();
   for (const entry of entries) {
@@ -758,13 +763,19 @@ export async function previousPrecincts(
       offices += 1;
       const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
       if (state !== undefined) states.add(state);
+      if (state === 'WA' && washingtonPrecinct(row.district_key)) washingtonMap = true;
       if (state === 'OR') {
         const county = oregonPrecinct(row.district_key)?.map.county;
         if (county) oregonCounties.add(county);
       }
     }
   }
-  return { offices, states, ...(oregonCounties.size ? { oregonCounties } : {}) };
+  return {
+    offices,
+    states,
+    ...(washingtonMap ? { washingtonMap: true as const } : {}),
+    ...(oregonCounties.size ? { oregonCounties } : {}),
+  };
 }
 
 /** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
@@ -833,6 +844,7 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
+  checkWashingtonMap(assembled, previous.washingtonMap === true);
   const oregonReady = checkedOregonCounties(
     assembled,
     previous.oregonCounties ?? new Set(previous.states.has('OR') ? [MULTNOMAH.county] : []),

@@ -28,6 +28,20 @@ const a =
 const csv = (...rows: string[]) => Buffer.from([header, ...rows].join('\n'));
 
 describe('party inventory', () => {
+  it('uses reviewed Washington maps without counting a second county office', () => {
+    const mapped = { ...office, district_key: 'precinct:WA:53001:AD00000123' };
+    const approx = { ...office, district_key: 'county_approx:' + key };
+    expect(partyInventory([mapped, approx])).toMatchObject({ precinct_vtd: 1, county_approx: 0 });
+    expect(compareWaSchedule(csv(a), [mapped, approx], [unit])?.exact_labels).toBe(1);
+    expect(
+      compareWaSchedule(
+        csv(a),
+        [{ ...mapped, district_key: 'precinct:WA:53001:SP00000123' }],
+        [unit],
+      )?.exact_labels,
+    ).toBe(0);
+    expect(compareWaSchedule(csv(a), [mapped, office], [unit])?.exact_labels).toBe(0);
+  });
   it('partitions modeled offices without counting stand-ins as modeled precincts', () => {
     const approx = { ...office, district_key: 'county_approx:' + key };
     expect(

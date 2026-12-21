@@ -6519,6 +6519,24 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: wa-sos-precincts
+  kind: dataset
+  name: Washington statewide general election precincts
+  publisher: Washington Secretary of State
+  url: https://www.sos.wa.gov/elections/data-research/election-data-and-maps/reports-data-and-statistics/precinct-shapefiles
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-21
+  basis: 'The state publishes downloadable election boundary files for public use. The policy identifies the site as public domain. Only precinct identifiers, names and geometry are used.'
+  licence_spdx: null
+  attribution: Washington Secretary of State, 2026 general election precincts
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  notes: 'Use precincts, not splits. Both 2026 editions checked. The statewide lookup uses the October general edition. Election evidence must independently establish the same precinct and party. Changed bytes require new boundary review.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: wa-sos
   kind: adapter
   name: Washington candidate list (VoteWA)

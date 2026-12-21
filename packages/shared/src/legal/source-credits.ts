@@ -92,6 +92,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Library of Congress', url: 'https://api.congress.gov/' },
   { name: 'Wikimedia Foundation', url: 'https://en.wikipedia.org/' },
   { name: 'Wikimedia Foundation', url: 'https://commons.wikimedia.org/' },
+  { name: 'Washington Secretary of State, 2026 general election precincts', url: 'https://www.sos.wa.gov/' },
   { name: 'Colorado Department of Local Affairs', url: 'https://storage.googleapis.com/' },
   { name: 'Arkansas GIS Office', url: 'https://gis.arkansas.gov/' },
   { name: 'California Department of Forestry and Fire Protection; California Governor\'s Office of Emergency Services', url: 'https://services1.arcgis.com/' },
