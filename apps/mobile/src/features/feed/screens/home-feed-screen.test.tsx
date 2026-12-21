@@ -20,6 +20,7 @@ import type * as SafetyModule from '@/features/safety';
 import type * as ListModule from '@/ui/components/list';
 import { useScreenTop } from '@/ui/components/screen';
 import { emitReselect } from '@/ui/shells/reselect';
+import { size } from '@/ui/tokens';
 import type { Row } from '../components/feed-items';
 import {
   homeExpandedAside,
@@ -75,6 +76,23 @@ function draw(data: Partial<HomeData>, stale = false) {
   const vm = { ...homeFeed, stale, data: { ...homeFeed.data, ...data } };
   return <HomeScreenView vm={vm} />;
 }
+
+it('draws the aside in the one right column the screen gives it', () => {
+  setViewport(1440, 900);
+  const aside = homeExpandedAside.data.aside;
+  if (!aside) throw new Error('missing aside');
+  const view = renderWithProviders(draw({ items: [], aside }));
+  const modules = screen.getByTestId('feed.right-column');
+  // A column stands a column gap from the feed. A second one inside it would start a gap further
+  // right and be cut by the first.
+  const columns: HTMLElement[] = [];
+  for (let at = modules.parentElement; at !== null; at = at.parentElement) {
+    if (at.style.marginLeft === `${String(size.columnGap)}px`) columns.push(at);
+  }
+  expect(columns).toHaveLength(1);
+  expect(columns[0]?.style.width).toBe(`${String(size.rightColumn)}px`);
+  view.unmount();
+});
 
 it('keeps today in the ledger and drops expired and closed deadlines on a cached page', () => {
   setViewport(1440, 900);
