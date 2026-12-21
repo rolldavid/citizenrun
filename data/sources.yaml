@@ -32712,15 +32712,15 @@
   name: 'Kentucky Court of Justice court pages'
   publisher: 'Kentucky Court of Justice'
   url: https://www.kycourts.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-21
   basis: 'Public government records: court organisation pages, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Kentucky Court of Justice'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-21
   ci_status: unknown
   state: KY
-  notes: 'Serves the circuit and district court pages the courts family cites.'
+  notes: 'Serves the circuit and district court pages the courts family cites. S09 checks the county selector and judicial cards on the Kentucky Court of Justice county pages weekly, starting with https://www.kycourts.gov/Courts/County-Information/Pages/Adair.aspx. Current clerk and judicial roles only. Each judicial bench must agree across its counties. Family Court is a division of Circuit Court under https://www.kycourts.gov/Courts/Family-Court/Pages/default.aspx. No contacts, service dates or party affiliation extracted. Recheck before January 4, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 

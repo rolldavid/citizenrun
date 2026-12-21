@@ -121,6 +121,8 @@ import {
 } from '../sources/state-local-rosters/oh-courts.ts';
 import { IN_AIM, aimPeriod, readInAim } from '../sources/state-local-rosters/in-aim.ts';
 import { aimSeats } from './local/in-aim.ts';
+import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-courts.ts';
+import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
 import { coSeats } from './local/co-courts.ts';
@@ -1572,6 +1574,7 @@ export function placeDirectoryRows(input: {
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
       row.directory === IN_AIM.key ||
+      row.directory === KY_COURTS.key ||
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
@@ -3236,7 +3239,8 @@ async function runRosters(
           okCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'KY' &&
           kyPeriod(ctx.today) &&
-          kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          (stored?.payload.outcomes[KY_COURTS.key] === undefined ||
+            kySources.some((s) => stored.payload.outcomes[s.key] === undefined))) ||
         (state === 'NJ' &&
           sussexPeriod(ctx.today) &&
           stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined) ||
@@ -3669,12 +3673,12 @@ async function runRosters(
 
   const template = await readTemplateOutput(ctx, state);
   if (
-    (state === 'WV' || state === 'CO' || state === 'OH') &&
+    (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY') &&
     directories.read &&
     template?.state === state &&
     template.template.state === state
   ) {
-    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats }[state]({
+    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats, KY: kyCourtSeats }[state]({
       read: directories.read,
       now: ctx.now,
       units,
@@ -4029,7 +4033,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NJ_DCA, readNjMayors],
     [SUSSEX_COMMITTEE.key, readSussex],
   ],
-  KY: kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
+  KY: [
+    ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
+    [KY_COURTS.key, readKyCourts],
+  ],
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
