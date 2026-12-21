@@ -257,6 +257,13 @@ import {
 } from '../sources/state-local-rosters/mi-mta.ts';
 import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
 import {
+  illinoisTownships,
+  readIllinoisTownships,
+  ilTownPeriod,
+  isIllinoisTownship,
+} from '../sources/state-local-rosters/il-townships.ts';
+import { illinoisTownSeats } from './local/il-townships.ts';
+import {
   IL_CIRCUIT_CLERKS,
   readIllinoisCircuitClerks,
   inIllinoisClerkScope,
@@ -1534,6 +1541,9 @@ export function placeDirectoryRows(input: {
   const pa = input.rows.some((row) => row.directory === PA_DCED_OFFICIALS.key)
     ? pennsylvaniaSeats(input)
     : null;
+  const ilTowns = input.rows.some((r) => isIllinoisTownship(r.directory))
+    ? illinoisTownSeats(input)
+    : null;
   const wiTowns = input.rows.some((r) => wiTownBook(r.directory)) ? wiTownSeats(input) : null;
   const townships = input.rows.some((row) => row.directory.startsWith('mn-'))
     ? townshipSeats(input)
@@ -1602,6 +1612,7 @@ export function placeDirectoryRows(input: {
         isMunicipalMayor(row.directory) ||
         isMta(row.directory) ||
         isTxTax(row.directory) ||
+        isIllinoisTownship(row.directory) ||
         row.directory === NJ_DCA ||
         singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
@@ -1654,6 +1665,7 @@ export function placeDirectoryRows(input: {
       league?.get(row) ??
       mta?.get(row) ??
       townships?.get(row) ??
+      ilTowns?.get(row) ??
       wiTowns?.get(row) ??
       pa?.get(row) ??
       ms?.get(row) ??
@@ -1684,6 +1696,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('ky-') ||
         row.directory.startsWith('ar-') ||
         row.directory.startsWith('ok-') ||
+        isIllinoisTownship(row.directory) ||
         wiTownBook(row.directory) ||
         row.directory.startsWith('ia-') ||
         row.directory.startsWith('sc-masc-') ||
@@ -1859,6 +1872,7 @@ export function placeDirectoryRows(input: {
       mta?.has(row) === true ||
       oklahoma?.has(row) === true ||
       townships?.has(row) === true ||
+      ilTowns?.has(row) === true ||
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
       orPcp?.has(row) === true ||
@@ -3258,6 +3272,8 @@ async function runRosters(
           iowaDirectories.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'IL' &&
           (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
+            (ilTownPeriod(ctx.today) &&
+              illinoisTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
@@ -4106,6 +4122,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ],
   ],
   IL: [
+    ...illinoisTownships.map((s): DirectoryReader => [
+      s.key,
+      (ctx) => readIllinoisTownships(ctx, s),
+    ]),
     [IL_CIRCUIT_CLERKS.key, readIllinoisCircuitClerks],
     [SANGAMON_COMMITTEE.key, readSangamon],
     [KANE_COMMITTEE.key, readKane],

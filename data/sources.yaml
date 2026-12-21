@@ -34399,6 +34399,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-17001-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Adams County, Illinois'
+  url: https://www.adamscountyil.gov/government/townships/
+  terms_url: https://www.adamscountyil.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The county publishes public township service registers. The privacy page provided no additional conditions and no restriction on reading these public office facts was found.'
+  licence_spdx: null
+  attribution: 'Adams County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Read only township, name, office and term year from the four official tables. Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-courts-circuit-clerks
   kind: crawl_host
   name: 'Circuit Court Clerks'
