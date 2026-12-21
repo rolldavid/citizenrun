@@ -331,6 +331,7 @@ describe('the command line', () => {
         'templates-reground',
         'local-cycles',
         'second-pass',
+        'field-reports',
         'legistar-discover',
         'owner-saves load',
         'owner-saves list',
@@ -1608,6 +1609,56 @@ describe('coverage and second-pass', () => {
       expect.stringContaining('no_model'),
     ]);
     expect(printed).not.toContain('skipped: no endpoint');
+  });
+});
+
+describe('field-reports', () => {
+  it('a flag or --state is a usage error that exits 2 before the environment', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['field-reports', '--state', 'ZZ'], deps)).toBe(2);
+    expect(await main(['field-reports', '--from', 'exports'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('prints the count of every status, one line each, and exits 0', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports'], deps)).toBe(0);
+    expect(printed).toEqual([
+      'no_link 0',
+      'office_unknown 0',
+      'field_not_extractable 0',
+      'host_not_allowed 0',
+      'fetch_waiting 0',
+      'fetch_failed 0',
+      'queued 0',
+      'no_value 0',
+      'supported 0',
+      'resolved 0',
+      'not_supported 0',
+    ]);
+  });
+
+  it('an invalid state file exits 1 with its key and is never overwritten', async () => {
+    const bucket = newMemoryBucket();
+    const key = 'pipeline-state/field-reports/processed.json';
+    await bucket.putBytes(key, new TextEncoder().encode('{"version":2}'), 'application/json');
+    bucketCalls.memory = true;
+    bucketCalls.preset = bucket;
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps } = fixtureDeps();
+    expect(await main(['field-reports'], deps)).toBe(1);
+    expect(errors).toEqual([`field-reports: FieldReportStateError ${key}`]);
+    expect(printed).toEqual([]);
+    const kept = await bucket.getBytes(key);
+    expect(new TextDecoder().decode(kept ?? new Uint8Array())).toBe('{"version":2}');
   });
 });
 
