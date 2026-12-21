@@ -42,6 +42,7 @@ import {
   petitionBoard,
   PRIMARY_PARTIES,
 } from './local-petitions.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
@@ -928,14 +929,11 @@ function runPlan(
   if (!(NY_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < IN_FORCE) {
     return null;
   }
-  // Only these two types unambiguously identify a town in a run plan.
-  // The council type spans towns and cities. The petition destination carries
-  // the primary condition for town councils on the individual track.
-  if (
-    on >= METHOD_REVIEW &&
-    (kind === 'party_primary' || kind === null) &&
-    (officeTypeId === 'township-board' || officeTypeId === 'township-officer')
-  )
+  // Villages never emit write_in. The mixed council type keeps the
+  // town-primary qualification on the individual track's filing board.
+  const town = officeTypeId === 'township-board' || officeTypeId === 'township-officer';
+  if (kind === 'write_in') return opportunityPlan(on, town ? TOWN_METHOD : undefined);
+  if (on >= METHOD_REVIEW && (kind === 'party_primary' || kind === null) && town)
     return runPlanTemplate(TOWN_METHOD);
   if (kind === null) {
     return runPlanTemplate(CAUCUS_NOTE);

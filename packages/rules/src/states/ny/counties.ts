@@ -35,6 +35,7 @@ import {
   petitionBoard,
   PRIMARY_PARTIES,
 } from './local-petitions.ts';
+import { opportunityPlan } from './opportunity-plan.ts';
 
 export const NY_COUNTY_CONSTITUTIONAL = 'ny_county_constitutional';
 export const NY_COUNTY_EVEN_YEAR = 'ny_county_even_year';
@@ -612,13 +613,13 @@ function runPlan(
 ): RunPlanTemplate | null {
   if (
     filer === null ||
-    !FILER_TRACKS.has(filer) ||
     !(NY_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     on < SERVED_FROM
   ) {
     return null;
   }
-  return runPlanFor(filer, on);
+  if (filer === 'write_in') return opportunityPlan(on);
+  return FILER_TRACKS.has(filer) ? runPlanFor(filer, on) : null;
 }
 
 export const nyCountiesPart: StateRulesPart = {
