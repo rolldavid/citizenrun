@@ -8,7 +8,6 @@ export type {
 export { showsSolicitingControl } from './view-models/soliciting';
 export { loadPersonFunding } from './components/funding-parts';
 export { loadPersonRecord } from './components/record-parts';
-export { loadPersonPage } from './components/person-page-loader';
 export { OwnProfileScreen, OwnProfileScreenView } from './screens/own-profile-screen';
 export { useOwnProfileViewModel } from './view-models/use-own-profile-view-model';
 export type {

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
@@ -10,6 +10,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 
+import { loadUserPage } from '../components/user-page-loader';
 import * as fixtures from '../view-models/user-profile.fixtures';
 import type { FollowListViewModel, UserProfileViewModel } from '../view-models/user-profile.types';
 
@@ -231,6 +232,11 @@ afterEach(() => {
   resetNavigationState();
   hook.vm = null;
   hook.handles = [];
+});
+
+// What draws a loaded account arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadUserPage();
 });
 
 describe('UserProfileScreenView', () => {

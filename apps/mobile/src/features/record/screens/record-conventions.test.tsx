@@ -10,12 +10,16 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { byTestIdPattern, registeredFixtures } from '@/conventions/testing/render-registry';
+import {
+  byTestIdPattern,
+  loadOnDemandPages,
+  registeredFixtures,
+} from '@/conventions/testing/render-registry';
 import type { RegisteredFixture } from '@/conventions/testing/render-registry';
 import { textNodes } from '@/conventions/testing/ui-probe';
 import type { CommitteeViewModel } from '@/features/funding';
 import type { HowWeCountViewModel } from '@/features/method';
-import { loadPersonFunding, loadPersonPage, loadPersonRecord } from '@/features/profile';
+import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
 import type { PersonViewModel } from '@/features/profile';
 import { getI18n } from '@/lib/i18n';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -268,7 +272,7 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   // What draws a loaded person loads on demand as well.
-  await loadPersonPage();
+  await loadOnDemandPages();
 });
 
 afterEach(() => {
