@@ -12508,6 +12508,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: sd-board-of-finance
+  kind: crawl_host
+  name: 'South Dakota State Board of Finance legislative salary vote'
+  publisher: 'South Dakota State Board of Finance'
+  url: https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state board minutes. The quoted action item sets the regular session salary under SDCL 2-4-2. Link to the source for informational use.'
+  licence_spdx: null
+  attribution: 'South Dakota State Board of Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The official listing at https://boardsandcommissions.sd.gov/Meetings.aspx?BoardID=121 links the October 20, 2026 text draft and the signed scan at https://boardsandcommissions.sd.gov/bcuploads/Final%20Minutes%20(23).pdf. The action carried unanimously. Reviewed page 2 of the signed minutes for the same $16,492 for 2027. Use the text draft for quote checks. Exclude travel, expenses and interim service. Both PDFs accessible through PIPE. No separate board terms link found.'
+  hosts: [boardsandcommissions.sd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: sd-sos-site
   kind: crawl_host
   name: 'South Dakota Secretary of State elections pages and forms'

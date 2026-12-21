@@ -71,6 +71,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
     { from: '2025-07-01', through: '2027-06-30' },
   ],
+  // SDCL 2-4-2 (https://sdlegislature.gov/api/Statutes/2-4-2.html). The board
+  // resets the regular session salary every January 1. Require a grounded
+  // vote in each chamber even when this is the first reported year.
+  [
+    'https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf',
+    { from: '2027-01-01', through: '2027-12-31', series: 'sd-legislature' },
+  ],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).
