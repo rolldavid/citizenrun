@@ -377,6 +377,12 @@ describe('Connecticut municipal family', () => {
     const general = electionsOf(run, slug).find(
       (e) => e.kind === 'general' && e.election_date === '2027-11-02',
     );
+    const [nominating] = tracksOf(run, general?.source_key ?? '');
+    expect(nominating?.petition_opens).toBe('2027-01-04');
+    expect(nominating?.field_meta.petition_opens?.source_url).toBe(
+      'https://www.cga.ct.gov/current/pub/chap_153.htm',
+    );
+    expect(nominating?.where_to_file).toContain('97th day');
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [
         t.track,

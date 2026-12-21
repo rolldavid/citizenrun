@@ -231,6 +231,37 @@ describe('Connecticut composed rules', () => {
     });
   });
 
+  it('distinguishes the first possible nominating forms, town close and earlier state submission', () => {
+    for (const [ref, election, first, clerk] of [
+      [FIRST_SELECTMAN, '2027-11-02', '2027-01-04', '2027-08-04'],
+      [MAY_FIRST_SELECTMAN, '2027-05-03', '2027-01-04', '2027-02-02'],
+      [TOWN_BOARD, '2027-11-02', '2027-01-04', '2027-08-04'],
+      [TOWN_REGISTRARS, '2028-11-07', '2028-01-03', '2028-08-09'],
+      [STATE_HOUSE, '2028-11-07', '2028-01-03', '2028-08-09'],
+      [PROBATE_DISTRICT, '2030-11-05', '2030-01-02', '2030-08-07'],
+    ] as const) {
+      const o = office(ref, ref.templateKey);
+      const independent = byKind(o, general(election), 'independent');
+      expect(independent.opensOn).toBeNull();
+      expect(independent.petitionOpens?.value).toBe(first);
+      expect(independent.petitionOpens?.citation.citation).toBe('Conn. Gen. Stat. § 9-453b');
+      expect(independent.petitionDue?.value).toBe(clerk);
+      expect(independent.closesOn.value).toBe(clerk);
+      expect(independent.closesOn.citation.quote).toContain('ninety-seventh day');
+      expect(independent.whereToFile?.value).toContain('Secretary of the State, submit earlier');
+      expect(byKind(o, general(election), 'write_in').petitionOpens).toBeNull();
+    }
+    const selectman = office(FIRST_SELECTMAN, 'municipal');
+    expect(byKind(selectman, primary('2027-09-14'), 'party_primary').petitionOpens).toBeNull();
+    expect(byKind(selectman, general('2025-11-04'), 'independent').petitionOpens).toBeNull();
+    expect(
+      ctRules.filingTracks({
+        office: selectman,
+        contest: { kind: 'special', date: '2027-11-02', party: null },
+      }),
+    ).toEqual([]);
+  });
+
   it('a write-in deadline on Columbus Day moves to the next day', async () => {
     await eachZone(() => {
       // 2034: the election is Tuesday 7 November; 29 days earlier is Monday 9 October, the second
