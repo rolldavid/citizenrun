@@ -24,6 +24,7 @@ import {
   TX_CONTRIB_COLUMNS,
   TX_DATASET_ID,
   TX_FILER_COLUMNS,
+  TX_STATEWIDE_OFFICES,
   TX_TEC_ZIP,
   TxFieldsChanged,
   TxSourceRefused,
@@ -42,6 +43,7 @@ import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts'
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -1118,6 +1120,142 @@ describe('the tx-tec join and links', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Statewide campaigns
+
+const STATEWIDE = csvRecords(fixtureBytes('statewide-filers.csv'));
+const OFFICE_CODES = JSON.parse(fixtureBytes('office-codes.json').toString('utf8')) as {
+  filerHoldOfficeCd: Record<string, number>;
+  ctaSeekOfficeCd: Record<string, number>;
+};
+
+/** The saved statewide rows of one held and one sought office code; throws when none is saved. */
+function statewideRow(hold: string, seek: string): Record_ {
+  const row = STATEWIDE.rows.find(
+    (item) =>
+      (item['filerHoldOfficeCd'] ?? '').trim() === hold &&
+      (item['ctaSeekOfficeCd'] ?? '').trim() === seek,
+  );
+  if (row === undefined) {
+    throw new Error(`statewide-filers.csv holds no account holding ${hold} and seeking ${seek}`);
+  }
+  return row;
+}
+
+describe('the tx-tec statewide campaigns', () => {
+  it("every statewide code the adapter maps is a code of the capture's office-codes.json and names a statewide office type; the chamber codes and the trial courts' are not statewide", () => {
+    const seen = new Set([
+      ...Object.keys(OFFICE_CODES.filerHoldOfficeCd),
+      ...Object.keys(OFFICE_CODES.ctaSeekOfficeCd),
+    ]);
+    for (const [code, type] of Object.entries(TX_STATEWIDE_OFFICES)) {
+      expect(seen.has(code), code).toBe(true);
+      expect(STATE_SCOPE_STATEWIDE_TYPES, code).toContain(type);
+      expect(txTecProfile.statewideOfficeOf?.(` ${code.toLowerCase()} `)).toBe(type);
+      expect(txTecProfile.chamberOf(code), code).toBeNull();
+    }
+    for (const code of ['STATEREP', 'STATESEN', 'JUDGEDIST', 'DISTATTY']) {
+      expect(seen.has(code), code).toBe(true);
+      expect(txTecProfile.statewideOfficeOf?.(code) ?? null, code).toBeNull();
+    }
+    expect(txTecProfile.statewideOfficeOf?.(null) ?? null).toBeNull();
+    expect(txTecProfile.statewideTermYears ?? null).toBeNull();
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    const governor = statewideRow('GOVERNOR', 'GOVERNOR');
+    const legislator = statewideRow('STATEREP', 'GOVERNOR');
+    const board = statewideRow('STATEEDU', 'GOVERNOR');
+    const seeker = STATEWIDE.rows.find(
+      (row) =>
+        (row['filerHoldOfficeCd'] ?? '').trim() === '' &&
+        (row['ctaSeekOfficeCd'] ?? '').trim() === 'GOVERNOR',
+    );
+    if (seeker === undefined) throw new Error('statewide-filers.csv holds no candidate account');
+    const filers = encodeCsv(FILERS.header, [...FILERS.rows, ...STATEWIDE.rows]);
+    const listed = (await run({ zip: testZip({ filers }) })).filers;
+    const byId = (row: Record_): StateFiler | undefined =>
+      listed.find((filer) => filer.filerId === (row['filerIdent'] ?? '').trim());
+
+    const held = byId(governor);
+    expect(held).toEqual(
+      expect.objectContaining({ officeText: 'GOVERNOR', district: null, electionYear: null }),
+    );
+    expect(txTecProfile.statewideOfficeOf?.(held?.officeText ?? null)).toBe('governor');
+    expect(txTecProfile.chamberOf(held?.officeText ?? null)).toBeNull();
+    // A sought office is the filer's office when it holds none.
+    expect(txTecProfile.statewideOfficeOf?.(byId(seeker)?.officeText ?? null)).toBe('governor');
+    // A seat held outranks the statewide office sought: the account is the member's.
+    const member = byId(legislator);
+    expect(member?.officeText).toBe('STATEREP');
+    expect(txTecProfile.chamberOf(member?.officeText ?? null)).toBe('house');
+    expect(txTecProfile.statewideOfficeOf?.(member?.officeText ?? null) ?? null).toBeNull();
+    // A districted statewide board seat keeps its district.
+    expect(byId(board)).toEqual(
+      expect.objectContaining({
+        officeText: 'STATEEDU',
+        district: (board['filerHoldOfficeDistrict'] ?? '').trim(),
+      }),
+    );
+    expect(txTecProfile.statewideOfficeOf?.('STATEEDU')).toBe('state-education-board');
+    // The legislative fixture filers are unchanged by the statewide rows.
+    const legislative = (await run()).filers;
+    for (const filer of legislative) {
+      expect(listed).toContainEqual(filer);
+    }
+  });
+
+  it('a statewide person is linked only through office_full_name or full_name, and a legislator never through office_full_name', async () => {
+    const filers = encodeCsv(FILERS.header, [...FILERS.rows, ...STATEWIDE.rows]);
+    const listed = (await run({ zip: testZip({ filers }) })).filers;
+    const governorRow = statewideRow('GOVERNOR', 'GOVERNOR');
+    const filer = listed.find((item) => item.filerId === (governorRow['filerIdent'] ?? '').trim());
+    if (filer === undefined) throw new Error('the governor account is not listed');
+    const parts = filerNameVariants(filer.candidateName, 'last_first')[0];
+    if (parts === undefined) throw new Error('the governor account has no name');
+    const governor = person({
+      personKey: 'roster:fixture-governor',
+      firstName: parts.first,
+      lastName: parts.last,
+      chamber: null,
+      officeTypeId: 'governor',
+    });
+    const propose = (persons: StatePerson[]) =>
+      proposeLinks({
+        persons,
+        filers: listed,
+        profile: txTecProfile,
+        rule: 'two_year_dated',
+        pairs: NO_PAIRS,
+        today: TODAY,
+      }).proposals;
+
+    const linked = propose([governor]);
+    expect(linked).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: governor.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'office_full_name',
+          outcome: 'proposed',
+        }),
+      ),
+    );
+    // The same name in another statewide office is never matched by office; at most by full name.
+    const general = propose([{ ...governor, officeTypeId: 'attorney-general' }]);
+    expect(general.every((proposal) => proposal.tier === 'full_name')).toBe(true);
+    // A legislator of the same name is tried on the chamber tiers and full_name only.
+    const member = propose([
+      { ...governor, chamber: 'house', district: 999, officeTypeId: 'state-house' },
+    ]);
+    expect(member.some((proposal) => proposal.tier === 'office_full_name')).toBe(false);
+    for (const proposal of [...linked, ...general]) {
+      expect(['office_full_name', 'full_name']).toContain(proposal.tier);
+    }
+  });
+});
+
 describe('the tx-tec entry and the saved files', () => {
   it('the entry names the adapter, its state and its profile, with no report link', () => {
     expect(txTecEntry.id).toBe('tx-tec');
@@ -1125,7 +1263,11 @@ describe('the tx-tec entry and the saved files', () => {
     expect(txTecEntry.create(unclassifiedStateClassifier())).not.toBe(
       txTecEntry.create(unclassifiedStateClassifier()),
     );
-    expect(txTecProfile.tiers).toEqual(['chamber_district_family', 'full_name']);
+    expect(txTecProfile.tiers).toEqual([
+      'chamber_district_family',
+      'office_full_name',
+      'full_name',
+    ]);
     expect(txTecProfile.reportUrl('1', '2')).toBeNull();
     expect(txTecProfile.chamberOf(' staterep ')).toBe('house');
     expect(txTecProfile.chamberOf('STATESEN')).toBe('senate');
@@ -1138,7 +1280,14 @@ describe('the tx-tec entry and the saved files', () => {
     const names = readdirSync(FIXTURE_DIR).sort();
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(files).toEqual(['codes.json', 'contribs.csv', 'filers.csv', 'zip-entries.json']);
+    expect(files).toEqual([
+      'codes.json',
+      'contribs.csv',
+      'filers.csv',
+      'office-codes.json',
+      'statewide-filers.csv',
+      'zip-entries.json',
+    ]);
     const allowed = new Set([
       'url',
       'fetchedAt',
@@ -1161,7 +1310,7 @@ describe('the tx-tec entry and the saved files', () => {
       expect(meta.url).toBe(TX_TEC_ZIP);
       expect(meta.originalSha256 === undefined).toBe(meta.transformations === undefined);
       const entries = meta.transformations ?? [];
-      if (name === 'contribs.csv' || name === 'filers.csv') {
+      if (name === 'contribs.csv' || name === 'filers.csv' || name === 'statewide-filers.csv') {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.originalSha256).not.toBe(meta.sha256);
         expect(entries.some((entry) => entry.startsWith('cut to '))).toBe(true);
