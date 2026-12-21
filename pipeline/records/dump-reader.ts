@@ -38,6 +38,7 @@ const readerRevisions = {
   NH: 1,
   NM: 1,
   OK: 1,
+  VA: 1,
   VT: 1,
 } as const;
 export type ReaderScope = keyof typeof readerRevisions;
