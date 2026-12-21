@@ -62,7 +62,72 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c47.pdf'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing body of any city may, subject to the provisions of chapter 54-21.3, regulate and restrict the height, number of stories, and the size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 40-47-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: 'The governing body of a municipality may adopt by ordinance the conditions, provisions, and terms of a building code, a fire prevention code, a plumbing code, an electrical code, a sanitary code, vehicle traffic code, or any other standard code which contains rules and regulations printed as a code in book or pamphlet form by reference to such code or portions thereof alone without setting forth in said ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: 'N.D.C.C. § 40-05-01(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c40.pdf'
+            quote: 'The levy as finally adopted must be approved by a majority vote of the members of the governing body and noted in the proceedings of the governing body. The amount levied is subject to the limitations as prescribed by the laws of this state and is subject to the further limitation that the amount may not exceed the levy requested by the municipality.'
+            citation: 'N.D.C.C. § 40-40-09'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. § 40-57.1-03(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: 'All complaints and grievances of residents of the city must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the city board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-11-03'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '9. Police. To regulate the police of the municipality and to pass and enforce all necessary police ordinances.'
+            citation: 'N.D.C.C. § 40-05-02(9)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '8. Streets, sidewalks, and public grounds. To lay out, establish, open, alter, repair, clean, widen, vacate, grade, pave, park, or otherwise improve and regulate the use of streets, alleys, avenues, sidewalks, crossings, and public grounds, and to acquire, construct, maintain, and operate parking lots and facilities for motor vehicles;'
+            citation: 'N.D.C.C. § 40-05-01(8)'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '36. Waterworks system. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain any system of waterworks, well reservoirs, pipes, machinery, buildings, and all other property comprising a waterworks system, such as hydrants, supply of water, fire stations, fire signals, fire engines, or fire apparatus that may be of use in the prevention and extinguishment of fires, and to fix and regulate the rates, use, and sale of water.'
+            citation: 'N.D.C.C. § 40-05-01(36)'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '66. Light and power plants and gas transmission or distribution systems. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain electric light and power plants, gasworks, steam heating plants and appurtenances for distribution, and to regulate and fix the rates to its patrons'
+            citation: 'N.D.C.C. § 40-05-01(66)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '10. Hospitals and medical dispensaries. To establish, control, and regulate hospitals and medical dispensaries.'
+            citation: 'N.D.C.C. § 40-05-02(10)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'The governing body of any city at the time of calling any general or special municipal election, or prior to the time of registration for said election, if such registration is required by law, when officers of said city are not to be elected by wards or districts, may by resolution designate such voting precincts and polling places for said election as it may deem necessary for the conduct of the same and shall in giving notice of said election designate such voting precincts and polling places.'
+            citation: 'N.D.C.C. § 40-21-03.1'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For city elections that are not held under an agreement with any county, the governing body of the city shall appoint one inspector and two judges of election for each polling place in the city at least ten days before the election is held and the polls must be opened and closed as provided for the opening and closing of polls at statewide elections.'
+            citation: 'N.D.C.C. § 40-21-02(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
         pay:
           local: true
         pay_range: null
@@ -126,7 +191,72 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c47.pdf'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing body of any city may, subject to the provisions of chapter 54-21.3, regulate and restrict the height, number of stories, and the size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 40-47-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: 'The governing body of a municipality may adopt by ordinance the conditions, provisions, and terms of a building code, a fire prevention code, a plumbing code, an electrical code, a sanitary code, vehicle traffic code, or any other standard code which contains rules and regulations printed as a code in book or pamphlet form by reference to such code or portions thereof alone without setting forth in said ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: 'N.D.C.C. § 40-05-01(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c40.pdf'
+            quote: 'The levy as finally adopted must be approved by a majority vote of the members of the governing body and noted in the proceedings of the governing body. The amount levied is subject to the limitations as prescribed by the laws of this state and is subject to the further limitation that the amount may not exceed the levy requested by the municipality.'
+            citation: 'N.D.C.C. § 40-40-09'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. § 40-57.1-03(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: 'All complaints and grievances of residents of the city must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the city board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-11-03'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '9. Police. To regulate the police of the municipality and to pass and enforce all necessary police ordinances.'
+            citation: 'N.D.C.C. § 40-05-02(9)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '8. Streets, sidewalks, and public grounds. To lay out, establish, open, alter, repair, clean, widen, vacate, grade, pave, park, or otherwise improve and regulate the use of streets, alleys, avenues, sidewalks, crossings, and public grounds, and to acquire, construct, maintain, and operate parking lots and facilities for motor vehicles;'
+            citation: 'N.D.C.C. § 40-05-01(8)'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '36. Waterworks system. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain any system of waterworks, well reservoirs, pipes, machinery, buildings, and all other property comprising a waterworks system, such as hydrants, supply of water, fire stations, fire signals, fire engines, or fire apparatus that may be of use in the prevention and extinguishment of fires, and to fix and regulate the rates, use, and sale of water.'
+            citation: 'N.D.C.C. § 40-05-01(36)'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '66. Light and power plants and gas transmission or distribution systems. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain electric light and power plants, gasworks, steam heating plants and appurtenances for distribution, and to regulate and fix the rates to its patrons'
+            citation: 'N.D.C.C. § 40-05-01(66)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '10. Hospitals and medical dispensaries. To establish, control, and regulate hospitals and medical dispensaries.'
+            citation: 'N.D.C.C. § 40-05-02(10)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'The governing body of any city at the time of calling any general or special municipal election, or prior to the time of registration for said election, if such registration is required by law, when officers of said city are not to be elected by wards or districts, may by resolution designate such voting precincts and polling places for said election as it may deem necessary for the conduct of the same and shall in giving notice of said election designate such voting precincts and polling places.'
+            citation: 'N.D.C.C. § 40-21-03.1'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For city elections that are not held under an agreement with any county, the governing body of the city shall appoint one inspector and two judges of election for each polling place in the city at least ten days before the election is held and the polls must be opened and closed as provided for the opening and closing of polls at statewide elections.'
+            citation: 'N.D.C.C. § 40-21-02(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
         pay:
           local: true
         pay_range: null
@@ -192,7 +322,72 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c47.pdf'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing body of any city may, subject to the provisions of chapter 54-21.3, regulate and restrict the height, number of stories, and the size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 40-47-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: 'The governing body of a municipality may adopt by ordinance the conditions, provisions, and terms of a building code, a fire prevention code, a plumbing code, an electrical code, a sanitary code, vehicle traffic code, or any other standard code which contains rules and regulations printed as a code in book or pamphlet form by reference to such code or portions thereof alone without setting forth in said ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: 'N.D.C.C. § 40-05-01(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c40.pdf'
+            quote: 'The levy as finally adopted must be approved by a majority vote of the members of the governing body and noted in the proceedings of the governing body. The amount levied is subject to the limitations as prescribed by the laws of this state and is subject to the further limitation that the amount may not exceed the levy requested by the municipality.'
+            citation: 'N.D.C.C. § 40-40-09'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. § 40-57.1-03(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: 'All complaints and grievances of residents of the city must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the city board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-11-03'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '9. Police. To regulate the police of the municipality and to pass and enforce all necessary police ordinances.'
+            citation: 'N.D.C.C. § 40-05-02(9)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '8. Streets, sidewalks, and public grounds. To lay out, establish, open, alter, repair, clean, widen, vacate, grade, pave, park, or otherwise improve and regulate the use of streets, alleys, avenues, sidewalks, crossings, and public grounds, and to acquire, construct, maintain, and operate parking lots and facilities for motor vehicles;'
+            citation: 'N.D.C.C. § 40-05-01(8)'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '36. Waterworks system. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain any system of waterworks, well reservoirs, pipes, machinery, buildings, and all other property comprising a waterworks system, such as hydrants, supply of water, fire stations, fire signals, fire engines, or fire apparatus that may be of use in the prevention and extinguishment of fires, and to fix and regulate the rates, use, and sale of water.'
+            citation: 'N.D.C.C. § 40-05-01(36)'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '66. Light and power plants and gas transmission or distribution systems. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain electric light and power plants, gasworks, steam heating plants and appurtenances for distribution, and to regulate and fix the rates to its patrons'
+            citation: 'N.D.C.C. § 40-05-01(66)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '10. Hospitals and medical dispensaries. To establish, control, and regulate hospitals and medical dispensaries.'
+            citation: 'N.D.C.C. § 40-05-02(10)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'The governing body of any city at the time of calling any general or special municipal election, or prior to the time of registration for said election, if such registration is required by law, when officers of said city are not to be elected by wards or districts, may by resolution designate such voting precincts and polling places for said election as it may deem necessary for the conduct of the same and shall in giving notice of said election designate such voting precincts and polling places.'
+            citation: 'N.D.C.C. § 40-21-03.1'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For city elections that are not held under an agreement with any county, the governing body of the city shall appoint one inspector and two judges of election for each polling place in the city at least ten days before the election is held and the polls must be opened and closed as provided for the opening and closing of polls at statewide elections.'
+            citation: 'N.D.C.C. § 40-21-02(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
         pay:
           local: true
         pay_range: null
@@ -262,7 +457,67 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c47.pdf'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing body of any city may, subject to the provisions of chapter 54-21.3, regulate and restrict the height, number of stories, and the size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 40-47-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: 'The governing body of a municipality may adopt by ordinance the conditions, provisions, and terms of a building code, a fire prevention code, a plumbing code, an electrical code, a sanitary code, vehicle traffic code, or any other standard code which contains rules and regulations printed as a code in book or pamphlet form by reference to such code or portions thereof alone without setting forth in said ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: 'N.D.C.C. § 40-05-01(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c40.pdf'
+            quote: 'The levy as finally adopted must be approved by a majority vote of the members of the governing body and noted in the proceedings of the governing body. The amount levied is subject to the limitations as prescribed by the laws of this state and is subject to the further limitation that the amount may not exceed the levy requested by the municipality.'
+            citation: 'N.D.C.C. § 40-40-09'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. § 40-57.1-03(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: 'All complaints and grievances of residents of the city must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the city board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-11-03'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '41. Jails. To establish, maintain, and regulate a jail and, with the consent of the board of county commissioners, to use the county jail for the confinement of persons charged with or convicted of the violation of any ordinance.'
+            citation: 'N.D.C.C. § 40-05-01(41)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '8. Streets, sidewalks, and public grounds. To lay out, establish, open, alter, repair, clean, widen, vacate, grade, pave, park, or otherwise improve and regulate the use of streets, alleys, avenues, sidewalks, crossings, and public grounds, and to acquire, construct, maintain, and operate parking lots and facilities for motor vehicles;'
+            citation: 'N.D.C.C. § 40-05-01(8)'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '36. Waterworks system. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain any system of waterworks, well reservoirs, pipes, machinery, buildings, and all other property comprising a waterworks system, such as hydrants, supply of water, fire stations, fire signals, fire engines, or fire apparatus that may be of use in the prevention and extinguishment of fires, and to fix and regulate the rates, use, and sale of water.'
+            citation: 'N.D.C.C. § 40-05-01(36)'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '66. Light and power plants and gas transmission or distribution systems. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain electric light and power plants, gasworks, steam heating plants and appurtenances for distribution, and to regulate and fix the rates to its patrons'
+            citation: 'N.D.C.C. § 40-05-01(66)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'The governing body of any city at the time of calling any general or special municipal election, or prior to the time of registration for said election, if such registration is required by law, when officers of said city are not to be elected by wards or districts, may by resolution designate such voting precincts and polling places for said election as it may deem necessary for the conduct of the same and shall in giving notice of said election designate such voting precincts and polling places.'
+            citation: 'N.D.C.C. § 40-21-03.1'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For city elections that are not held under an agreement with any county, the governing body of the city shall appoint one inspector and two judges of election for each polling place in the city at least ten days before the election is held and the polls must be opened and closed as provided for the opening and closing of polls at statewide elections.'
+            citation: 'N.D.C.C. § 40-21-02(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
         pay:
           local: true
         pay_range: null
@@ -336,7 +591,67 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c47.pdf'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing body of any city may, subject to the provisions of chapter 54-21.3, regulate and restrict the height, number of stories, and the size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 40-47-01'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: 'The governing body of a municipality may adopt by ordinance the conditions, provisions, and terms of a building code, a fire prevention code, a plumbing code, an electrical code, a sanitary code, vehicle traffic code, or any other standard code which contains rules and regulations printed as a code in book or pamphlet form by reference to such code or portions thereof alone without setting forth in said ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: 'N.D.C.C. § 40-05-01(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c40.pdf'
+            quote: 'The levy as finally adopted must be approved by a majority vote of the members of the governing body and noted in the proceedings of the governing body. The amount levied is subject to the limitations as prescribed by the laws of this state and is subject to the further limitation that the amount may not exceed the levy requested by the municipality.'
+            citation: 'N.D.C.C. § 40-40-09'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c57-1.pdf'
+            quote: 'After negotiation with a potential project operator, a municipality may grant a partial or complete exemption from ad valorem taxation on all buildings, structures, fixtures, and improvements used in or necessary to the operation of a project for a period not exceeding five years from the date of commencement of project operations.'
+            citation: 'N.D.C.C. § 40-57.1-03(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: 'All complaints and grievances of residents of the city must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the city board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-11-03'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '41. Jails. To establish, maintain, and regulate a jail and, with the consent of the board of county commissioners, to use the county jail for the confinement of persons charged with or convicted of the violation of any ordinance.'
+            citation: 'N.D.C.C. § 40-05-01(41)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '8. Streets, sidewalks, and public grounds. To lay out, establish, open, alter, repair, clean, widen, vacate, grade, pave, park, or otherwise improve and regulate the use of streets, alleys, avenues, sidewalks, crossings, and public grounds, and to acquire, construct, maintain, and operate parking lots and facilities for motor vehicles;'
+            citation: 'N.D.C.C. § 40-05-01(8)'
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '36. Waterworks system. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain any system of waterworks, well reservoirs, pipes, machinery, buildings, and all other property comprising a waterworks system, such as hydrants, supply of water, fire stations, fire signals, fire engines, or fire apparatus that may be of use in the prevention and extinguishment of fires, and to fix and regulate the rates, use, and sale of water.'
+            citation: 'N.D.C.C. § 40-05-01(36)'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t40c05.pdf'
+            quote: '66. Light and power plants and gas transmission or distribution systems. To purchase, acquire by eminent domain in accordance with chapter 32-15, erect, lease, rent, manage, and maintain electric light and power plants, gasworks, steam heating plants and appurtenances for distribution, and to regulate and fix the rates to its patrons'
+            citation: 'N.D.C.C. § 40-05-01(66)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'The governing body of any city at the time of calling any general or special municipal election, or prior to the time of registration for said election, if such registration is required by law, when officers of said city are not to be elected by wards or districts, may by resolution designate such voting precincts and polling places for said election as it may deem necessary for the conduct of the same and shall in giving notice of said election designate such voting precincts and polling places.'
+            citation: 'N.D.C.C. § 40-21-03.1'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For city elections that are not held under an agreement with any county, the governing body of the city shall appoint one inspector and two judges of election for each polling place in the city at least ten days before the election is held and the polls must be opened and closed as provided for the opening and closing of polls at statewide elections.'
+            citation: 'N.D.C.C. § 40-21-02(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
         pay:
           local: true
         pay_range: null
@@ -404,7 +719,32 @@ government_types:
           source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
           quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
           citation: 'N.D.C.C. § 40-21-06'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+            quote: 'The mayor shall sign or veto each ordinance or resolution passed by the council. Any action vetoed by the mayor may be overridden by the city council as provided under section 40-11-05.'
+            citation: 'N.D.C.C. § 40-08-24'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+            quote: 'The mayor shall sign or veto each ordinance or resolution passed by the council. Any action vetoed by the mayor may be overridden by the city council as provided under section 40-11-05.'
+            citation: 'N.D.C.C. § 40-08-24'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+            quote: 'The mayor may appoint any number of police officers the mayor and the city council deem necessary to preserve the peace of the city and the mayor shall appoint one of the number as chief of police. Such appointment shall be subject to the approval of the council.'
+            citation: 'N.D.C.C. § 40-08-27'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c11.pdf'
+            quote: "The board of equalization of a city consists of the members of the governing body, and shall meet at the usual place of meeting of the governing body of the city within the first fifteen days of April of each year. The executive officer of the governing body shall act as chairman, but in the executive officer's absence the governing body may elect one of its members to preside."
+            citation: 'N.D.C.C. § 57-11-01(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+            quote: 'For any city election not held in conjunction with a county election, the city canvassing board must be composed of the city auditor, city attorney, mayor or commission president, and two members of the city commission or council, or appointed replacements for any of these officials.'
+            citation: 'N.D.C.C. § 40-21-16.1'
         pay:
           local: true
         pay_range: null
@@ -531,8 +871,39 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t58c03.pdf'
+            quote: 'For the purpose of promoting the health, safety, morals, or the general welfare, or to secure the orderly development of approaches to municipalities, the board of township supervisors may establish one or more zoning districts and within the districts, subject to the provisions of chapter 54-21.3 and section 58-03-11.1, may regulate and restrict the erection, construction, reconstruction, alteration, repair, or use of buildings and structures; the height, number of stories, and size of buildings and structures; the percentage of lot that may be occupied; the size of courts, yards, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: 'N.D.C.C. § 58-03-11'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t58c06.pdf'
+            quote: '9. To levy the annual taxes for the ensuing calendar year as voted at the annual township meeting.'
+            citation: 'N.D.C.C. § 58-06-01(9)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t24c06.pdf'
+            quote: 'The board of township supervisors shall order the expenditure of all road taxes paid into the township treasury in the improvement of the highways under such regulations as it may deem most expedient for the public interests'
+            citation: 'N.D.C.C. § 24-06-19'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c09.pdf'
+            quote: 'All complaints and grievances of residents of the township must be heard and decided by the board and it may make corrections as appear to be just. Complaints by nonresidents with reference to the assessment of any real property and complaints by others with reference to any assessment made after the meeting of the township board of equalization must be heard and determined by the county board of equalization.'
+            citation: 'N.D.C.C. § 57-09-04'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+            quote: 'The electors of each township annually shall assemble and hold a township meeting in the month of March at the place in the township or in an adjacent township designated by the board of township supervisors.'
+            citation: 'N.D.C.C. § 58-04-01'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'Any financial institution duly incorporated in this state under and pursuant to the laws governing the incorporation of financial institutions, and any financial institution situated and doing business within this state, and the Bank of North Dakota, may be designated a depository of public funds by the proper board as herein defined.'
+            citation: 'N.D.C.C. § 21-04-05'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -580,7 +951,8 @@ government_types:
         track_set: 'nd_muni_meeting'
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -626,8 +998,14 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t21c04.pdf'
+            quote: 'The treasurer of a public corporation and every other person legally charged with the custody of public funds, which, according to the provisions of this chapter, must be deposited in the Bank of North Dakota or in a depository duly designated as provided in this chapter, promptly upon receipt of such funds, shall deposit the same in such depository.'
+            citation: 'N.D.C.C. § 21-04-04'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -679,7 +1057,12 @@ government_types:
         schedule: 'nd_muni_township_meeting'
         track_set: 'nd_muni_meeting'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t57c02.pdf'
+            quote: 'The assessor shall determine both the true and full value as defined by law and the assessed value of each tract or lot of real property listed for taxation'
+            citation: 'N.D.C.C. § 57-02-34'
         pay: null
         pay_range: null
         benefits: null
