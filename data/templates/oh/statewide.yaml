@@ -586,7 +586,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.15'
         quote: 'The members of the state teachers retirement board shall be the trustees of the funds created by section 3307.14 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 3307.15(A)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 20000
+      period: 'meeting'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.10'
+      quote: '(A)(1) The members of the state teachers retirement board holding office under divisions (A)(3) to (6) of section 3307.05 of the Revised Code, for their service on the board, are entitled to both of the following: (a) Two hundred dollars for each regular board meeting attended, provided that no member shall be entitled to more than four hundred dollars per month, regardless of the number of regular board meetings held in a month;'
+      citation: 'R.C. 3307.10(A)(1)(a)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -633,7 +639,13 @@ statewide:
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.15'
         quote: 'The members of the state teachers retirement board shall be the trustees of the funds created by section 3307.14 of the Revised Code. The board shall have full power to invest the funds.'
         citation: 'R.C. 3307.15(A)'
-    pay: null
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 20000
+      period: 'meeting'
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.10'
+      quote: '(A)(1) The members of the state teachers retirement board holding office under divisions (A)(3) to (6) of section 3307.05 of the Revised Code, for their service on the board, are entitled to both of the following: (a) Two hundred dollars for each regular board meeting attended, provided that no member shall be entitled to more than four hundred dollars per month, regardless of the number of regular board meetings held in a month;'
+      citation: 'R.C. 3307.10(A)(1)(a)'
     pay_range: null
     benefits: null
     eligibility: []

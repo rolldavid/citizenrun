@@ -65,7 +65,12 @@ party_committee:
         source_url: https://www.scstatehouse.gov/code/t07c001.php
         quote: '"County chairman" means the chairman of the county executive committee of a political party.'
         citation: S.C. Code § 7-1-20(11)
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 2
+          source_url: 'https://www.scstatehouse.gov/code/t07c009.php'
+          quote: 'Each county convention shall be called to order by the county chairman and shall proceed to elect a temporary president, a temporary secretary and a committee on credentials for the purpose of organizing.'
+          citation: 'S.C. Code § 7-9-80'
       pay: null
       pay_range: null
       benefits: null

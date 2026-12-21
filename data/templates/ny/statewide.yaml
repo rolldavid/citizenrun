@@ -346,7 +346,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN508/'
         quote: 'The members of the retirement board shall be the trustees of the several funds created by this article, and shall determine from time to time what part of the moneys belonging to the retirement system shall be invested.'
         citation: 'N.Y. Education Law § 508(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN506/'
+      quote: 'The members of the retirement board shall serve without compensation, but they shall be reimbursed from the expense fund for all actual necessary expenses and for any loss of salary or wages they may suffer through serving on the retirement board.'
+      citation: 'N.Y. Education Law § 506(4)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -397,7 +403,13 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN508/'
         quote: 'The members of the retirement board shall be the trustees of the several funds created by this article, and shall determine from time to time what part of the moneys belonging to the retirement system shall be invested.'
         citation: 'N.Y. Education Law § 508(1)'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN506/'
+      quote: 'The members of the retirement board shall serve without compensation, but they shall be reimbursed from the expense fund for all actual necessary expenses and for any loss of salary or wages they may suffer through serving on the retirement board.'
+      citation: 'N.Y. Education Law § 506(4)'
     pay_range: null
     benefits: null
     eligibility:
