@@ -1,0 +1,35 @@
+# DATA-records-aliases
+- source_name: Beck
+  person: openstates:ocd-person/722a4f1a-1019-44ad-955e-eb25c96d219c
+- source_name: Campbell
+  person: openstates:ocd-person/b4356789-3561-4110-ad59-00c7cf36e0fd
+- source_name: Campbell S
+  person: openstates:ocd-person/f2616284-aa01-4673-b782-e5dc8da11c80
+- source_name: Hazlewood
+  person: openstates:ocd-person/dc0002aa-08b6-48b0-84b4-3352065cb7c9
+- source_name: Helton-Haynes
+  person: openstates:ocd-person/f0cdd239-6095-49bc-9d82-e8ebd7c10254
+- source_name: Holsclaw
+  person: openstates:ocd-person/ab93d1cd-f6a8-4dd9-a861-071487e805a3
+- source_name: Jernigan
+  person: openstates:ocd-person/64763c0c-7ac4-4a76-8402-95cab163d713
+- source_name: Lundberg
+  person: openstates:ocd-person/98424377-d7d3-4c6d-b511-b63e4fd548e4
+- source_name: Mr. Speaker Sexton
+  person: openstates:ocd-person/421c9380-99f4-47ff-9d70-5c5eced05a89
+- source_name: Niceley
+  person: openstates:ocd-person/3622913f-ad6b-46d7-9bae-7dc83fee9da6
+- source_name: Pearson
+  person: openstates:ocd-person/df116f27-98bd-497d-a5bc-9f1d7ddff506
+- source_name: Ragan
+  person: openstates:ocd-person/bd3237b9-5968-4af2-b036-25a6dc4a304a
+- source_name: Raper
+  person: openstates:ocd-person/96936d32-69d1-4956-a3e7-12833239e2bb
+- source_name: Richey
+  person: openstates:ocd-person/e69ccd6e-f085-4e21-a8a6-c92ecdac9028
+- source_name: Swann
+  person: openstates:ocd-person/9c438a2b-61bd-4cf5-80f7-d3cac3a86108
+- source_name: Thompson
+  person: openstates:ocd-person/1405aba3-6359-491e-915b-0a9a0ecaaee8
+- source_name: Whitson
+  person: openstates:ocd-person/3ec7aed7-4927-419a-b9e3-5bb337fd4a6c
