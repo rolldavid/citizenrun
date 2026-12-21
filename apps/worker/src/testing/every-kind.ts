@@ -13,6 +13,7 @@ import {
   insertAppEvent,
   insertBlock,
   insertBookmark,
+  insertClaim,
   insertComment,
   insertConsents,
   insertConversation,
@@ -29,6 +30,7 @@ import {
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
+  insertHelpOffer,
   insertLike,
   insertMessage,
   insertModelVersion,
@@ -36,6 +38,7 @@ import {
   insertNotification,
   insertOffice,
   insertPerson,
+  insertPersonMerge,
   insertPersonReply,
   insertPost,
   insertPostMedia,
@@ -103,6 +106,31 @@ export type EveryKind = {
   social: EveryKindSocial;
   /** The feed and learning rows: the user's, the other user's about the user, and the survivors. */
   feed: EveryKindFeed;
+  /** The candidate rows: the user's claims, the person the user owns, help offers and a merge. */
+  candidate: EveryKindCandidate;
+};
+
+/** The ids and values the candidate step records as it runs; empty until its step has run. */
+export type EveryKindCandidate = {
+  /** The person the user's approved claim owns. */
+  personId: string;
+  personSlug: string;
+  /** The user's pending claim on another person, and the approved one. */
+  pendingClaimId: string;
+  approvedClaimId: string;
+  /** The links the user set as the owner, and the Volunteer link an admin set. */
+  ownerWebsite: string;
+  ownerDonateUrl: string;
+  adminVolunteerUrl: string;
+  /** The owner-set photo's upload and its object under `people/<person id>/<upload id>/`. */
+  photoUploadId: string;
+  photoKeys: string[];
+  /** The user the user offered help to, and that user's handle; the other user offered help to the user. */
+  helpedId: string;
+  helpedHandle: string;
+  /** The merge whose moved followers list the user and one more id. */
+  mergeId: string;
+  mergeOtherFollowerId: string;
 };
 
 /** The ids and values the feed step records as it runs; empty until its step has run. */
@@ -252,6 +280,7 @@ export type EveryKindBuild = {
   run: EveryKindRun;
   social: EveryKindSocial;
   feed: EveryKindFeed;
+  candidate: EveryKindCandidate;
 };
 
 const MINUTE_MS = 60_000;
@@ -376,6 +405,21 @@ export async function everyKindUsers(
       affinity: { kind: '', key: '', weight: 0 },
       otherSuggestedId: '',
       modelVersionId: '',
+    },
+    candidate: {
+      personId: '',
+      personSlug: '',
+      pendingClaimId: '',
+      approvedClaimId: '',
+      ownerWebsite: '',
+      ownerDonateUrl: '',
+      adminVolunteerUrl: '',
+      photoUploadId: '',
+      photoKeys: [],
+      helpedId: '',
+      helpedHandle: '',
+      mergeId: '',
+      mergeOtherFollowerId: '',
     },
   };
 }
@@ -1256,6 +1300,102 @@ export async function everyKindConversations(build: EveryKindBuild): Promise<voi
   build.social.sharedCardMessageId = card.id;
 }
 
+/**
+ * `claims`, `help_offers`, `person_merges` and the claimed profile (02 section 10.1 step 5): a
+ * pending claim on one person and an approved claim on the person the user owns, whose website,
+ * Donate link and photo (with its object) the user set and whose Volunteer link an admin set; an
+ * offer of help from the user to a third user and one from the other user to the user; and a merge
+ * whose moved followers list the user.
+ */
+export async function everyKindCandidates(build: EveryKindBuild): Promise<void> {
+  const { db, now, user } = build;
+  const at = now.toISOString();
+  const adminId = newId();
+  const ownerEntry = (value: string | number | null, suppressed = false) => ({
+    value,
+    suppressed,
+    by: user.id,
+    role: 'owner',
+    at,
+  });
+  const upload = await insertUpload(db, {
+    userId: user.id,
+    purpose: 'person_photo',
+    kind: 'photo',
+    consumedAt: now,
+    objectDeletedAt: now,
+  });
+  const personId = newId();
+  const photoKey = `people/${personId}/${upload.id}/320.jpg`;
+  const website = `https://campaign-${String(build.seq)}.example.test`;
+  const donateUrl = `https://campaign-${String(build.seq)}.example.test/donate`;
+  const volunteerUrl = `https://campaign-${String(build.seq)}.example.test/volunteer`;
+  const person = await insertPerson(db, {
+    id: personId,
+    claimedBy: user.id,
+    website,
+    donateUrl,
+    volunteerUrl,
+    photoKey,
+    photoWidth: 320,
+    photoHeight: 400,
+    photoCredit: null,
+    photoLicense: null,
+    photoSourceUrl: null,
+    pendingLinks: { website: `${website}/new` },
+    overrides: {
+      website: ownerEntry(website),
+      donate_url: ownerEntry(donateUrl),
+      volunteer_url: { value: volunteerUrl, suppressed: false, by: adminId, role: 'admin', at },
+      photo_key: ownerEntry(photoKey),
+      photo_width: ownerEntry(320),
+      photo_height: ownerEntry(400),
+      photo_credit: ownerEntry(null, true),
+      photo_license: ownerEntry(null, true),
+      photo_source_url: ownerEntry(null, true),
+    },
+  });
+  await putObject(build.media, photoKey, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+  const approved = await insertClaim(db, {
+    userId: user.id,
+    personId: person.id,
+    status: 'approved',
+    decidedAt: now,
+    website,
+  });
+  const pending = await insertClaim(db, { userId: user.id });
+
+  const helped = await insertUser(db, {}, { now });
+  await insertHelpOffer(db, { userId: user.id, candidateUserId: helped.id });
+  await insertHelpOffer(db, { userId: build.other.id, candidateUserId: user.id });
+
+  const otherFollowerId = newId();
+  const merge = await insertPersonMerge(db, {
+    moved: {
+      candidacy_ids: [],
+      officeholder_ids: [],
+      aliases: [],
+      follower_ids: [user.id, otherFollowerId],
+      tag_post_ids: [],
+      claim_id: null,
+    },
+  });
+
+  build.candidate.personId = person.id;
+  build.candidate.personSlug = person.slug;
+  build.candidate.pendingClaimId = pending.id;
+  build.candidate.approvedClaimId = approved.id;
+  build.candidate.ownerWebsite = website;
+  build.candidate.ownerDonateUrl = donateUrl;
+  build.candidate.adminVolunteerUrl = volunteerUrl;
+  build.candidate.photoUploadId = upload.id;
+  build.candidate.photoKeys = [photoKey];
+  build.candidate.helpedId = helped.id;
+  build.candidate.helpedHandle = helped.handle ?? '';
+  build.candidate.mergeId = merge.id;
+  build.candidate.mergeOtherFollowerId = otherFollowerId;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1292,6 +1432,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindCopyrightStrikes,
   everyKindFeed,
   everyKindConversations,
+  everyKindCandidates,
 ];
 
 /**
@@ -1333,5 +1474,6 @@ export async function insertEveryKind(
       userPhotoKeys: [...build.social.userPhotoKeys],
     },
     feed: { ...build.feed, affinity: { ...build.feed.affinity } },
+    candidate: { ...build.candidate, photoKeys: [...build.candidate.photoKeys] },
   };
 }

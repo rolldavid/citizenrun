@@ -808,3 +808,29 @@ describe('PATCH /v1/me, dmPolicy', () => {
     expect(sent.status).toBe(201);
   });
 });
+
+describe('PATCH /v1/me, acceptsHelp', () => {
+  it('acceptsHelp is written and returned', async () => {
+    const { user, auth } = await member();
+    for (const acceptsHelp of [false, true, false]) {
+      const me = await expectMe(await patchMe({ acceptsHelp }, { auth }));
+      expect(me.acceptsHelp).toBe(acceptsHelp);
+      expect((await userRow(user.id)).acceptsHelp).toBe(acceptsHelp);
+    }
+    // An omitted key leaves it unchanged.
+    const other = await expectMe(await patchMe({ name: 'Fixture Name' }, { auth }));
+    expect(other.acceptsHelp).toBe(false);
+  });
+
+  it('a value that is not a boolean gives 400 with fields.acceptsHelp', async () => {
+    const { user, auth } = await member();
+    for (const acceptsHelp of ['yes', null, 1]) {
+      const envelope = await expectEnvelope(
+        await patchMe({ acceptsHelp }, { auth }),
+        'invalid_request',
+      );
+      expect(Object.keys(envelope.error.fields)).toEqual(['acceptsHelp']);
+    }
+    expect((await userRow(user.id)).acceptsHelp).toBe(true);
+  });
+});

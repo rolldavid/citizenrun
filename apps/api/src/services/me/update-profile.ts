@@ -136,7 +136,8 @@ async function screenChangedBio(
 }
 
 /**
- * E-ME-02: edits name, bio, link, locale, the tag and message policies and personalize; screens
+ * E-ME-02: edits name, bio, link, locale, the tag and message policies, personalize and whether
+ * the user accepts help offers; screens
  * the name, the link and the bio (step 4); attaches an avatar upload (consumed and
  * sent to `media.process.image` in the same transaction, advancing onboarding from `photo`) or
  * removes the avatar (one `uploads.cleanup` per old key). Never writes `email` or `role`. Nothing
@@ -224,6 +225,10 @@ export async function updateProfile(
     // A changed policy ends no existing conversation (PCM-04).
     if (body.dmPolicy !== undefined) {
       changes.dmPolicy = body.dmPolicy;
+    }
+    // "I'll help" off hides the button and refuses new offers; the offers made stay.
+    if (body.acceptsHelp !== undefined) {
+      changes.acceptsHelp = body.acceptsHelp;
     }
     if (body.avatarUploadKey === null) {
       changes.avatarKey = null;
