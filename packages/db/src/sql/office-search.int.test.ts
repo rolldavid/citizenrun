@@ -53,6 +53,27 @@ describe('refreshOfficeSearch', () => {
     expect(row?.empty).toBe(true);
   });
 
+  it('writes the loader timestamp with the vector and skips a replay only when both agree', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const clock = new Date('2026-12-20T05:17:11.123Z');
+    const later = new Date(clock.getTime() + 1000);
+    expect(await refreshOfficeSearch(db, [office.id], clock)).toBe(1);
+    expect(await refreshOfficeSearch(db, [office.id], clock)).toBe(0);
+    expect(await refreshOfficeSearch(db, [office.id], later)).toBe(1);
+    const [row] = await db.execute<{ matches: boolean }>(
+      sql`select updated_at=${later.toISOString()}::timestamptz as matches from offices where id=${office.id}`,
+      'objects',
+    );
+    expect(row?.matches).toBe(true);
+    await db.execute(
+      sql`update offices set title='Lighthouse representative', updated_at=${later.toISOString()}::timestamptz where id=${office.id}`,
+    );
+    expect(await refreshOfficeSearch(db, [office.id], later)).toBe(1);
+    expect(await matches(office.id, 'lighthouse:A')).toBe(true);
+    expect(await refreshOfficeSearch(db, [office.id], later)).toBe(0);
+  });
+
   it('an empty list sends nothing', async () => {
     let sent = 0;
     const counting = {
