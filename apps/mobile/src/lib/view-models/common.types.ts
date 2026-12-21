@@ -110,7 +110,7 @@ export type ShareMenuItemId = 'shareImage' | 'shareLink' | 'copyLink' | 'downloa
 export type ShareMenuViewModel = {
   open: boolean;
   items: readonly ShareMenuItemId[]; // what the device can do, in the menu's order
-  extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // 1.7, milestone 7
+  extraItems: readonly { id: ShareMenuExtraId; onSelect: () => void }[]; // after items: repost, office share, message
   notice: { seq: number; kind: 'copied' | 'failed' } | null; // a new seq is a new toast, shown once
   onSelect: (id: ShareMenuItemId) => void; // runs the item on the share the hook prepared
   onClose: () => void; // closes the menu and releases every prepared share of that opening

@@ -51,7 +51,7 @@ const ALLOWED: ReadonlySet<string> = new Set([
   'scripts/e2e-stack.test.ts',
   'scripts/ci-local.ts',
   'scripts/ci-local.test.ts',
-  // INV-43: the realtime check refuses the variable for the API processes it starts.
+  // The realtime check refuses it for each extra API process it starts.
   'scripts/realtime-check.ts',
   'scripts/realtime-check.test.ts',
   // The checks of this rule.

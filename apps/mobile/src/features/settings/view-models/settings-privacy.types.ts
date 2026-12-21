@@ -9,5 +9,5 @@ export type SettingsPrivacyViewModel = ViewState<{
   errorCode: ErrorCode | null; // the last failed change, cleared by the next attempt: the error toast
   onSetTagPolicy: (p: Me['tagPolicy']) => void; // E-ME-02 { tagPolicy }, not optimistic (R-132)
   onSetPersonalize: (on: boolean) => void; // E-ME-02 { personalize }, not optimistic (INV-20)
-  onSetDmPolicy: (p: Me['dmPolicy']) => void; // E-ME-02 { dmPolicy }, not optimistic (T:923)
+  onSetDmPolicy: (p: Me['dmPolicy']) => void; // E-ME-02 { dmPolicy }, not optimistic
 }>;

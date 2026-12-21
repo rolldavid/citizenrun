@@ -56,7 +56,7 @@ export const privacyPersonalizeSaving = readyWith({
   saving: 'personalize',
 }) satisfies SettingsPrivacyViewModel;
 
-// Every control through milestone 7; anyone can start a conversation
+// Every control, with anyone able to start a conversation
 export const privacyAll = readyWith({
   me: { dmPolicy: 'everyone' },
 }) satisfies SettingsPrivacyViewModel;
