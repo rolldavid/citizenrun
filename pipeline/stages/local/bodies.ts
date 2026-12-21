@@ -512,9 +512,14 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
         only?.schoolBoard &&
         only.officeTypeId === 'school-board' &&
         body.office_type_ids.length === 1 &&
-        ['unit_website', 'census_listing', 'registry', 'nces', 'state_directory'].includes(
-          body.found_via,
-        ) &&
+        [
+          'unit_website',
+          'census_listing',
+          'registry',
+          'nces',
+          'state_directory',
+          'dotgov',
+        ].includes(body.found_via) &&
         (page.role === 'members' || page.role === 'home') &&
         stored.checkedUnit === body.unit_key &&
         stored.url === page.url &&
