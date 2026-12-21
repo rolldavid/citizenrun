@@ -102,6 +102,11 @@ export const NOMINATED_AT_PRIMARY = cite(
   statute('gel', '8-804'),
   'In each year that one or more members of a board of education are to be elected, candidates shall be nominated at the primary election.',
 );
+const WRITE_IN_NO_FEE = cite(
+  'Md. Code, Election Law § 5-401(a)(1)',
+  statute('gel', '5-401'),
+  '(a) (1) This section does not apply to a write–in candidate.',
+);
 
 /** Md. Code, Elec. Law § 5-303(a)(1): the certificate of candidacy in a gubernatorial year. */
 export const FILING_GUBERNATORIAL = cite(
@@ -341,7 +346,7 @@ function generalTracks(contest: ContestRef, cal: HolidayCalendar): readonly Trac
       closesTime: computed('17:00', WRITE_IN),
       petitionOpens: null,
       petitionDue: null,
-      fee: null,
+      fee: computed({ kind: 'none' } as const, WRITE_IN_NO_FEE),
       signatures: null,
       alternatives: [],
       whereToFile: computed('the local board of elections of the county', WHERE_TO_FILE),

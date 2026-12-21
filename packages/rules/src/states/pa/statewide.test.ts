@@ -281,16 +281,21 @@ describe('PA statewide part', () => {
         petitionOpens: '2026-03-11',
         petitionDue: '2026-08-03',
         closesOn: '2026-08-03',
-        closesTime: null,
-        withdrawalDeadline: null,
+        closesTime: '17:00',
+        withdrawalDeadline: '2026-08-10',
       });
       expect(t2026.closesOn.citation.citation).toContain('1 Pa.C.S. § 1908');
-      // 2024: 1 August is a Thursday and does not move.
+      expect(t2026.withdrawalDeadline?.citation.citation).toBe(
+        '25 P.S. § 2938(b) (Election Code § 978(b))',
+      );
+      // 2024: 1 August is a Thursday and does not move; withdrawal is seven days later.
       const t2024 = byKind(
         rules.filingTracks({ office: HOUSE, contest: general('2024-11-05') }),
         'independent',
       );
-      expect([t2024.opensOn?.value, t2024.closesOn.value]).toEqual(['2024-02-14', '2024-08-01']);
+      expect([t2024.opensOn?.value, t2024.closesOn.value, t2024.withdrawalDeadline?.value]).toEqual(
+        ['2024-02-14', '2024-08-01', '2024-08-08'],
+      );
       expect(t2024.closesOn.citation.citation).not.toContain('1 Pa.C.S. § 1908');
       // 2032: 1 August is a Sunday, so Monday 2 August.
       expect(
