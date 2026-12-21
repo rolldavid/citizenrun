@@ -1,0 +1,174 @@
+# Georgia HB 974, signed FY 2027 appropriations, section 53. The published
+# state base excludes county supplements. The district attorney adjustment
+# starts midyear, so the pay join checks the role as well as the fiscal year.
+schema_version: 1
+state: GA
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23000000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective July 1, 2026, the salary for each justice of the Supreme Court shall be $230,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(3), justice of the Supreme Court state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22770000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective July 1, 2026, the salary for each judge of the Court of Appeals shall be $227,700.'
+      citation: 'Georgia HB 974, FY 2027, § 53(4), judge of the Court of Appeals state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-judge-alapaha-through-coweta
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-judge-(?:alapaha|alcovy|appalachian|atlanta|atlantic|augusta|bell-forsyth|blue-ridge|brunswick|chattahoochee|cherokee|clayton|cobb|columbia|conasauga|cordele|coweta)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20106000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-judge-dekalb-through-ocmulgee
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-judge-(?:dekalb|dougherty|douglas|dublin|eastern|enotah|flint|griffin|gwinnett|houston|lookout-mountain|macon|middle|mountain|northeastern|northern|ocmulgee)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20106000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-judge-oconee-through-western
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-judge-(?:oconee|ogeechee|pataula|paulding|piedmont|rockdale|rome|south-georgia|southern|southwestern|tallapoosa|tifton|toombs|towaliga|waycross|west-georgia|western)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20106000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective July 1, 2026, the state-paid salary for each superior court judge shall be $201,060.'
+      citation: 'Georgia HB 974, FY 2027, § 53(7), superior court judge state base, July 1, 2026 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-attorney-alapaha-through-coweta
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:alapaha|alcovy|appalachian|atlanta|atlantic|augusta|bell-forsyth|blue-ridge|brunswick|chattahoochee|cherokee|clayton|cobb|columbia|conasauga|cordele|coweta)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-attorney-dekalb-through-ocmulgee
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:dekalb|dougherty|douglas|dublin|eastern|enotah|flint|griffin|gwinnett|houston|lookout-mountain|macon|middle|mountain|northeastern|northern|ocmulgee)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-attorney-oconee-through-western
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-attorney-(?:oconee|ogeechee|pataula|paulding|piedmont|rockdale|rome|south-georgia|southern|southwestern|tallapoosa|tifton|toombs|towaliga|waycross|west-georgia|western)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17500000
+      period: year
+      source_url: https://gov.georgia.gov/document/2026-signed-legislation/hb-974/download
+      quote: 'Effective January 1, 2027, the salary for each district attorney shall be $175,000.'
+      citation: 'Georgia HB 974, FY 2027, § 53(8), district attorney state base, January 1, 2027 through June 30, 2027. Excludes local supplements.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

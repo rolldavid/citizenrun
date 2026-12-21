@@ -552,6 +552,36 @@ describe('J-money.load', () => {
     expect(await allJobs()).toEqual([]);
   });
 
+  describe('the new_money notice (D-948)', () => {
+    it('a changed covered total enqueues one new_money for its scope, 30 minutes on', async () => {
+      await loadThroughJob(baseMoneyRows(world), 1);
+      // A scope's first load is a backfill: no notice.
+      expect(await allJobs()).toEqual([]);
+      const bundleId = await loadThroughJob(
+        withChange(world, (rows) => {
+          rows.money_person_cycles = rows.money_person_cycles.map((cycle) =>
+            cycle.cycle === 2026 ? { ...cycle, total_receipts_cents: 2_500_000 } : cycle,
+          );
+        }),
+        2,
+      );
+      const stats = (await row(bundleId)).stats as { new_money_people?: unknown };
+      expect(stats.new_money_people).toEqual({ federal: [world.personAId] });
+      const queued = await peekQueue('notify.event');
+      expect(queued.map((job) => job.data)).toEqual([
+        { event: 'new_money', bundleId, scope: 'federal' },
+      ]);
+      // A revert within the half hour cancels it.
+      expect(queued[0]?.startAfter.getTime()).toBeGreaterThan(Date.now() + 25 * 60_000);
+    });
+
+    it('an unchanged total enqueues nothing', async () => {
+      await loadThroughJob(baseMoneyRows(world), 1);
+      await loadThroughJob(baseMoneyRows(world), 2);
+      expect(await allJobs()).toEqual([]);
+    });
+  });
+
   it('the same bundle twice changes nothing', async () => {
     const bundleId = await loadThroughJob(baseMoneyRows(world), 1);
     const content = await moneyContent();

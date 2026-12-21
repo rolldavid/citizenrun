@@ -7,7 +7,7 @@ on:
     - cron: '47 16 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
     - cron: '17 6 * * *' # daily: the executive actions' sources, by conditional request; bundled only when one changed
     - cron: '29 9 * * *' # daily: the local bodies (the day's one Legistar process, with the month's discovery), then every planned state's build
-    - cron: '43 6 * * *' # daily: the committees and their members; the next records-build copies them
+    - cron: '17 10 * * *' # Refresh committees against the new full people edition before the afternoon records builds
     - cron: '17 16 * * *' # daily, in the crawl class's business hours: the minutes bodies, then the planned and minutes states' builds
     - cron: '41 9 3 * *' # monthly (the 3rd): the Socrata catalog's council vote sets
   workflow_dispatch:
@@ -38,12 +38,16 @@ on:
         type: choice
         options: ['', golive, monthly, recall, fairness]
         default: ''
+      bundle_after_build:
+        description: For records-build, publish a staging bundle only after all requested scopes succeed
+        type: boolean
+        default: false
       check:
         description: Check the body's committed audits file (records-audit)
         type: boolean
         default: false
       scope:
-        description: Scope, US or state codes separated by commas (own-words, records-build, records-documents; empty runs every documents scope)
+        description: US or comma-separated states for own-words, records-build or records-documents. For records-states, list only states. Empty keeps the default.
         type: string
         default: ''
       environment:
@@ -55,9 +59,13 @@ on:
 permissions:
   contents: read
 
+# One records run at a time, so each records output and the records pointer have one writer. A run
+# that waits for the group keeps its place (queue: max, as in pipeline-records-daily.yml, which
+# shares the group): a newer schedule or dispatch queues behind it and never replaces it.
 concurrency:
   group: pipeline-records
   cancel-in-progress: false
+  queue: max
 
 # The staging jobs read the staging Environment's data bucket and run once staging exists; the
 # production jobs run once production exists (D-561). A notice list is written straight into the
@@ -65,6 +73,8 @@ concurrency:
 # counts only, and no step uploads anything from raw/, funding-private/ or notices-private/ (D-116):
 # the artifacts hold the worker's exports and the published bundle's open files only. Dispatch
 # inputs reach a script only through env, checked against their pattern first.
+# As for full bundles, records publishers read every jurisdiction and the previous bundle.
+# Allow 12 GiB of old space on the 16 GiB hosted runner, including manual bundle dispatches.
 jobs:
   reports-pull:
     # A dispatch of records-states pulls as the weekly cron does: states-build bundles the exports.
@@ -106,6 +116,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -173,7 +184,22 @@ jobs:
       - uses: ./.github/actions/setup
       # Standard output also carries the logger's lines; only the two output lines reach the output.
       - id: plan
-        run: pnpm -s run pipeline records-dump-check | grep -E '^(new=(true|false)|states=\[.*\])$' >> "$GITHUB_OUTPUT"
+        env:
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ -n "$SCOPE" ]; then
+            if ! [[ "$SCOPE" =~ ^[A-Z]{2}(,[A-Z]{2})*$ ]]; then echo "not a state list"; exit 1; fi
+            args+=(--scope "$SCOPE")
+          fi
+          plan=$(pnpm -s run pipeline records-dump-check "${args[@]}")
+          changed=$(grep -E '^new=(true|false)$' <<< "$plan")
+          states=$(grep -E '^states=\["[A-Z]{2}"(,"[A-Z]{2}")*\]$' <<< "$plan")
+          if [ -n "$SCOPE" ]; then
+            jq -e --arg scope "$SCOPE" 'sort == ($scope | split(",") | sort)' <<< "${states#states=}" >/dev/null
+          fi
+          printf '%s\n' "$changed" "$states" >> "$GITHUB_OUTPUT"
 
   states-ingest:
     needs: states-plan
@@ -197,20 +223,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # Each job reads only its state's rows of the dump, by byte range.
+      # Reopen an unchanged dump only for an explicit list of reviewed
+      # readers. Each state owns its receipt. One publisher follows all shards.
       - env:
           STATE: ${{ matrix.state }}
+          SCOPE: ${{ inputs.scope }}
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          pnpm run pipeline records-openstates --state "$STATE"
+          reader='(CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT)'
+          reviewed="^${reader}(,${reader})*$"
+          if [[ "$SCOPE" =~ $reviewed && ",$SCOPE," == *",$STATE,"* ]]; then
+            pnpm run pipeline records-openstates --scope "$STATE"
+          else
+            pnpm run pipeline records-openstates --state "$STATE"
+          fi
           pnpm run pipeline records-executive --scope "$STATE"
 
   states-build:
     needs: [states-plan, states-ingest, reports-pull]
-    # A failed or skipped matrix job must not skip this job: a state's build reads its last good
-    # ingest output.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.outputs.new == 'true' && needs.reports-pull.result != 'failure' }}
+    # The weekly build may reuse prior outputs. An explicit repair needs every selected ingest.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.new == 'true' && (inputs.scope == '' || needs.states-ingest.result == 'success') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -221,6 +254,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -235,24 +269,28 @@ jobs:
           path: ${{ runner.temp }}/records-exports
       - env:
           STATES: ${{ needs.states-plan.outputs.states }}
+          SCOPE: ${{ inputs.scope }}
           EXECUTIVE_STATES: AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC
         run: |
           pattern='^[A-Z]{2}$'
-          list="$(jq -r '.[]' <<< "$STATES")"
+          list="$(jq -er '.[]' <<< "$STATES")"
+          if [ -z "$list" ]; then echo "missing states"; exit 1; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
           # The governors' actions of the states with no records body, from the same dump, in one run.
           rest=()
           for ST in $EXECUTIVE_STATES; do
             if ! grep -qx "$ST" <<< "$list"; then rest+=("$ST"); fi
           done
-          if [ "${#rest[@]}" -gt 0 ]; then
+          if [ -z "$SCOPE" ] && [ "${#rest[@]}" -gt 0 ]; then
             pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"
           fi
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -414,6 +452,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The federal judges' disclosures unpack CourtListener's bulk files with the system bzip2
+      # (pipeline/sources/judicial-disclosures.ts), which the Playwright image lacks.
+      - run: apt-get update && apt-get install -y --no-install-recommends bzip2
       # The change test (D-945): the scheduled run reads the scope only when its Clerk edition,
       # listing pages or datasets changed; a dispatch reads it whether or not it changed. Standard
       # output also carries the logger's lines; only changed= reaches the output. A scope that fails
@@ -459,6 +500,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -518,6 +560,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -545,12 +588,14 @@ jobs:
         run: |
           pattern='^(US|[A-Z]{2})$'
           list="$(jq -r '.[]' <<< "$BUILD")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a scope code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - if: ${{ !cancelled() && steps.checks.outputs.changed == 'true' }}
         run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
@@ -585,6 +630,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -602,6 +648,8 @@ jobs:
       # leaves the last output, and the builds below apply the failure and age rules to it, so a
       # failure here never stops the job.
       - run: pnpm run pipeline records-local --state all --with-discovery
+        env:
+          NYC_LEGISTAR_TOKEN: ${{ github.ref == 'refs/heads/main' && secrets.NYC_LEGISTAR_TOKEN || '' }}
         continue-on-error: true
       # Standard output also carries the logger's lines; only the states line reaches the output.
       - id: plan
@@ -611,12 +659,14 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -651,6 +701,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       version: ${{ steps.published.outputs.version }}
@@ -682,12 +733,14 @@ jobs:
           pattern='^[A-Z]{2}$'
           list="$(jq -r '.[]' <<< "$STATES")"
           if [ -n "$MINUTES_STATES" ]; then list="$(printf '%s\n%s\n' "$list" "$(jq -r '.[]' <<< "$MINUTES_STATES")" | sort -u)"; fi
+          scopes=()
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+            scopes+=("$ST")
           done
-          for ST in $list; do
-            pnpm run pipeline records-build --scope "$ST"
-          done
+          if [ "${#scopes[@]}" -gt 0 ]; then
+            pnpm run pipeline records-build --scope "$(IFS=,; echo "${scopes[*]}")"
+          fi
       - run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
       # As in congress: version= (empty) when nothing was published.
       - id: published
@@ -733,7 +786,7 @@ jobs:
     # scope. A conditional request makes an unchanged file cost one request. A scope whose source
     # fails keeps its last output and fails the job. A dispatch of records-committees runs it alone;
     # records-bundle reads a scope's committees output itself while its records output holds none.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '17 10 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -782,7 +835,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && inputs.command != 'records-local' && inputs.command != 'records-minutes' && inputs.command != 'records-socrata-catalog' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.command == 'records-audit' || inputs.command == 'own-words' || inputs.command == 'records-build' || inputs.command == 'records-bundle' || inputs.command == 'records-congress') && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -797,6 +850,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      NODE_OPTIONS: --max-old-space-size=12288
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
     steps:
@@ -805,6 +859,7 @@ jobs:
       # The dispatch inputs reach the shell only through these variables, checked below.
       - env:
           COMMAND: ${{ inputs.command }}
+          BUNDLE_AFTER_BUILD: ${{ inputs.bundle_after_build }}
           BODY: ${{ inputs.body }}
           DRAW: ${{ inputs.draw }}
           CHECK: ${{ inputs.check }}
@@ -843,7 +898,8 @@ jobs:
               # One run per scope; no scope is US.
               if [ "${#scopes[@]}" -eq 0 ]; then scopes=(US); fi ;;
             'records-build')
-              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi ;;
+              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi
+              args=(records-build --scope "$SCOPE") ;;
             'records-bundle')
               if [ -n "$SCOPE" ]; then echo "records-bundle takes no scope"; exit 1; fi
               args=(records-bundle) ;;
@@ -855,9 +911,7 @@ jobs:
           esac
           if [ "${#args[@]}" -eq 0 ]; then
             for code in "${scopes[@]}"; do
-              if [ "$COMMAND" = 'records-build' ]; then
-                args=(records-build --scope "$code")
-              elif [ "$code" = 'US' ]; then
+              if [ "$code" = 'US' ]; then
                 args=(own-words)
               else
                 args=(own-words --state "$code")
@@ -865,7 +919,12 @@ jobs:
               pnpm run pipeline "${args[@]}"
             done
           else
-            pnpm run pipeline "${args[@]}"
+            pnpm run pipeline "${args[@]}" || exit "$?"
+            # Keep both steps under the same records writer. A failed or
+            # cancelled build must leave the previous pointer untouched.
+            if [ "$COMMAND" = 'records-build' ] && [ "$BUNDLE_AFTER_BUILD" = 'true' ]; then
+              pnpm run pipeline records-bundle
+            fi
           fi
 
   notice-list:

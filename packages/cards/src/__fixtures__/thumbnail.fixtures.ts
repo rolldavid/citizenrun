@@ -1,8 +1,18 @@
-import type { FieldMeta, OfficeSummary } from '@citizenrun/shared';
+import type { CandidacyView, FieldMeta, OfficeSummary } from '@citizenrun/shared';
+import type {
+  DeadlineData,
+  IssueSpotlightData,
+  NationwideStoryData,
+  ResultsData,
+  SleeperWinData,
+} from '../model/card-data.ts';
 import type { RunAgainstData } from '../model/run-against.ts';
+import { DEADLINE_FIXTURES } from './deadline.fixtures.ts';
+import { HEADLINE_FIXTURES } from './headline.fixtures.ts';
 import { FIXTURE_OFFICE } from './office.fixtures.ts';
+import { POSTER_FIXTURES } from './poster.fixtures.ts';
 
-// CARD-tests: the fixtures of the office thumbnail. Every place here is invented: place names start
+// CARD-tests: the fixtures of the thumbnails. Every place here is invented: place names start
 // with "Fixture", and ZZ is no state.
 
 /** The fixed instant every thumbnail fixture is built at: 9 am on November 15, 2026 in the fixtures' zone. */
@@ -101,4 +111,31 @@ export const THUMBNAIL_FIXTURES: Readonly<
     issues: [{ issueId: 'water-land', relevance: 3 }],
     fieldMeta: {},
   }),
+};
+
+/**
+ * The thumbnails of the other kinds, each from a fixture of the card it stands for: a poster, a
+ * deadline, a title page, a filing's statement and a story's statement. Each is built at the
+ * fixtures' instant.
+ */
+export const KIND_THUMBNAIL_FIXTURES: Readonly<{
+  poster: { kind: 'sleeper_win'; data: SleeperWinData } | { kind: 'results'; data: ResultsData };
+  deadline: DeadlineData;
+  titlePage: { kind: 'issue_spotlight'; data: IssueSpotlightData };
+  statement: { office: OfficeSummary; candidacy: CandidacyView };
+  storyStatement: NationwideStoryData;
+}> = {
+  // Nobody ran last time, over the district's outline.
+  poster: POSTER_FIXTURES.sleeperUncontested,
+  // Twelve days left, with the date filing closes.
+  deadline: DEADLINE_FIXTURES.twelveDays,
+  // Five offices near the viewer that decide one issue.
+  titlePage: { kind: 'issue_spotlight', data: HEADLINE_FIXTURES.spotlightTitle },
+  // Someone filed for the fixture office.
+  statement: {
+    office: HEADLINE_FIXTURES.newFiling.office,
+    candidacy: HEADLINE_FIXTURES.newFiling.candidacy,
+  },
+  // Utility regulators on the ballot in eleven states: a statement that runs on under the drawing.
+  storyStatement: HEADLINE_FIXTURES.storyWithFacts,
 };

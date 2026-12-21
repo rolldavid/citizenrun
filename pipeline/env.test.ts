@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AI_SHARE_USD } from '@citizenrun/ai';
+import { AI_SHARE_USD, SUMMARY_BUDGET_MAX_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import {
   DONORS_BUDGET_MAX_USD,
@@ -77,6 +77,27 @@ describe('loadEnv', () => {
     expect(env.AI_BUDGET_USD).toBe(42);
     expect(env.AI_LABELS_BUDGET_USD).toBe(5);
     expect(env.AI_DONORS_BUDGET_USD).toBe(10);
+    expect(env.AI_SUMMARY_BUDGET_USD).toBe(3);
+  });
+
+  it('AI_SUMMARY_BUDGET_USD parses 3 and 10, refuses 11 naming the variable, unset is null', () => {
+    const { log } = captureLogger();
+    expect(SUMMARY_BUDGET_MAX_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '3' }, log).AI_SUMMARY_BUDGET_USD).toBe(3);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '10' }, log).AI_SUMMARY_BUDGET_USD).toBe(10);
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '2.5' }, log).AI_SUMMARY_BUDGET_USD).toBe(2.5);
+    for (const value of ['11', '10.01', '100', '-1', 'three']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: value }, log),
+      );
+      expect(message).toContain('AI_SUMMARY_BUDGET_USD');
+    }
+    expect(loadEnv(BASE, log).AI_SUMMARY_BUDGET_USD).toBeNull();
+    expect(loadEnv({ ...BASE, AI_SUMMARY_BUDGET_USD: '' }, log).AI_SUMMARY_BUDGET_USD).toBeNull();
+    const above = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: '2', AI_SUMMARY_BUDGET_USD: '3' }, log),
+    );
+    expect(above).toContain('AI_SUMMARY_BUDGET_USD');
   });
 
   it('FEC_API_KEY unset is null and logged once', () => {

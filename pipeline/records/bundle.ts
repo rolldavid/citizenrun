@@ -15,7 +15,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R25 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R29 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
@@ -26,6 +26,7 @@ import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
 import { BundleRowInvalid, gzipFixed, sha256Hex } from '../bundle/files.ts';
+import { currentLoads } from '../bundle/load-status.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
 import type { RecordsDisputeOutcome } from '../disputes/records.ts';
@@ -124,7 +125,17 @@ import { loadHolderIndex } from './executive-holders.ts';
 import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
+import { activeReferenceFailure, retryReferences } from './bundle-references.ts';
 import { applyVisibility } from './bundle-visibility.ts';
+import {
+  POSITION_SUMMARIES_FILE,
+  encodePositionSummaries,
+  positionSummariesFingerprint,
+  positionSummaryCandidates,
+  resolvableSummaries,
+} from './summary-bundle.ts';
+import { loadMeasureSource } from './summary-measure.ts';
+import type { MeasureSource } from './summary-measure.ts';
 import {
   encodeRecordsFiles,
   filePath,
@@ -150,6 +161,8 @@ export type RecordsBundleOptions = {
   readonly inputs?: RecordsBundleInputs;
   /** data/sources.yaml; read from `data/` when absent. */
   readonly sources?: SourcesFile;
+  /** The position summaries' pairs (PIPE-ai-summary); read only when a findings file exists. */
+  readonly summarySource?: (ctx: RunContext) => Promise<MeasureSource>;
 };
 
 export type RecordsBundleOutcome = { result: StageResult; published: string | null };
@@ -198,7 +211,7 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
 
 function loadOrder(name: RecordsLoadFileName): number {
-  return RECORDS_FILES_R25.indexOf(name);
+  return RECORDS_FILES_R29.indexOf(name);
 }
 
 /** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */
@@ -213,23 +226,26 @@ type ServiceInputs = {
 /**
  * Each scope's committees and attendance (PIPE-records-committees, PIPE-records-attendance): a
  * records scope's from its `s13-records` output, or its committees from its newest complete
- * committees output when that output carries none; then every other scope with a complete
- * committees output (every state with a committee folder, records body or not), with no
- * attendance. A scope with neither leaves its committee part out, so the loader keeps its rows.
+ * committees output when that output carries none or its only committee failures are orphan seats.
+ * Every other scope with a complete committees output contributes committees without attendance.
+ * A scope with neither leaves its committee part out, so the loader keeps its rows.
  */
 async function readServiceInputs(
   ctx: RunContext,
   outputs: readonly ScopeOutput[],
+  known: ReadonlySet<string>,
 ): Promise<ServiceInputs> {
   const out: ServiceInputs = { scopes: [], fingerprint: {}, datasets: [] };
-  const direct = async (scope: string): Promise<ServiceScope | null> => {
-    const copy = await copyCommittees(ctx, scope);
+  const direct = async (scope: string, newerThan?: string): Promise<ServiceScope | null> => {
+    const copy = await copyCommittees(ctx, scope, newerThan);
     if (copy === null) return null;
+    const replacement = await copiedServiceScope(scope, copy);
+    if (newerThan !== undefined && replacement.service.committee_seats.length === 0) return null;
     for (const [name, sha] of Object.entries(copy.fileSha)) {
       out.fingerprint[`${COMMITTEES_STAGE}/${scope}/${name}`] = sha;
     }
     out.datasets.push(copy.datasets);
-    return copiedServiceScope(scope, copy);
+    return replacement;
   };
   for (const output of outputs) {
     const own: ServiceScope = {
@@ -237,11 +253,39 @@ async function readServiceInputs(
       service: output.service,
       queue: recordsQueue(ctx, output.scope, output.meta),
     };
+    let newerThan: string | undefined;
     if (output.service.committees_listed) {
-      out.scopes.push(own);
-      continue;
+      // The full edition can change between a scope build and publication. Only a missing
+      // person warrants a fresh committee snapshot. Never filter rows or replace attendance.
+      let missing = 0;
+      let otherFailures = 0;
+      const committees = mergeService([own]);
+      serviceGate(
+        { ...committees, member_attendance: [] },
+        {
+          knownPerson: (key) => known.has(key),
+          bodies: new Set(),
+          members: new Set(),
+          onFailure: (_scope, reason) => {
+            if (reason === 'person_missing') missing++;
+            else otherFailures++;
+          },
+        },
+      );
+      if (missing === 0 || otherFailures > 0) {
+        out.scopes.push(own);
+        continue;
+      }
+      newerThan = output.meta.finished_at;
+      ctx.log.warn('records.committees_stale', { scope: output.scope, missing });
     }
-    const read = await direct(output.scope);
+    const read = await direct(output.scope, newerThan);
+    if (read !== null && newerThan !== undefined) {
+      ctx.log.info('records.committees_refreshed', {
+        scope: output.scope,
+        seats: read.service.committee_seats.length,
+      });
+    }
     out.scopes.push(
       read === null
         ? own
@@ -710,7 +754,6 @@ async function loadInputs(
     ctx.log.info('records.own_words_missing', { scopes: missing });
   }
   const documents = await readDocumentsOutputs(ctx);
-  const service = await readServiceInputs(ctx, outputs);
   let people: PeopleFacts;
   let previous: PreviousBundle | null;
   try {
@@ -722,6 +765,7 @@ async function loadInputs(
     if (error instanceof PreviousBundleInvalid) return refused(ctx, 'previous_bundle_invalid');
     throw error;
   }
+  const service = await readServiceInputs(ctx, outputs, people.known);
   return { inputs, scopes, bodies, outputs, service, quotes, documents, people, previous };
 }
 
@@ -922,6 +966,8 @@ export async function runRecordsBundle(
 
   // 3. Nothing new: the last good bundle stays.
   const executive = await loadExecutiveParts(ctx, loaded.outputs);
+  // PIPE-ai-summary: the current pairs' summaries are an input of their own.
+  const summaries = await positionSummaryCandidates(ctx, opts.summarySource ?? loadMeasureSource);
   const fingerprint = Object.fromEntries(
     Object.entries({
       ...(await inputFingerprint(ctx, {
@@ -934,10 +980,17 @@ export async function runRecordsBundle(
       })),
       ...loaded.service.fingerprint,
       ...executive.fingerprint,
+      ...(summaries.rows.length === 0
+        ? {}
+        : { [POSITION_SUMMARIES_FILE]: positionSummariesFingerprint(summaries.rows) }),
     }).sort(([a], [b]) => byteOrder(a, b)),
   );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
-  if (sameInputs(last, fingerprint)) {
+  const loads = await currentLoads(ctx.bucket, ctx.now);
+  if (
+    sameInputs(last, fingerprint) &&
+    !retryReferences(loads, loaded.people.fullVersion, last, ctx.now)
+  ) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: 'nothing_new' }], null);
   }
@@ -1002,6 +1055,7 @@ export async function runRecordsBundle(
         ),
     });
   }
+  const serviceFailures = new Map<string, number>();
   const checks: GateResult[] = [
     ...checkRecordsGates(rows, { families: assembled.families, previous: loaded.previous }),
     ...perBodyChecks(
@@ -1014,6 +1068,10 @@ export async function runRecordsBundle(
       knownPerson: (key) => loaded.people.known.has(key),
     }),
     serviceGate(service, {
+      onFailure: (scope, reason) => {
+        const code = `${scope}.${reason}`;
+        serviceFailures.set(code, (serviceFailures.get(code) ?? 0) + 1);
+      },
       knownPerson: (key) => loaded.people.known.has(key),
       bodies: new Set(loaded.bodies),
       members: new Set(rows.record_body_members.map((m) => `${m.body_key}|${m.person_key}`)),
@@ -1028,6 +1086,9 @@ export async function runRecordsBundle(
           executiveLabelsGate(executive.parts, rows.issue_families),
         ]),
   ];
+  if (serviceFailures.size > 0) {
+    ctx.log.warn('records.service_gate_failed', { counts: Object.fromEntries(serviceFailures) });
+  }
   if (publishers.missing.length > 0) {
     preliminary.push({
       name: 'document_publishers',
@@ -1074,6 +1135,23 @@ export async function runRecordsBundle(
       part: '',
       path: filePath('person_documents', ''),
       ...encodePersonDocuments(documents.rows),
+    });
+    // PIPE-ai-summary step 8: every bundle carries the file, so a summary gone is removed.
+    const shipped = resolvableSummaries(summaries.rows, {
+      ...rows,
+      executive_actions: executive.parts.flatMap((part) => part.rows),
+      executive_action_labels: executive.parts.flatMap((part) => part.labels),
+    });
+    ctx.log.info('records.position_summaries', {
+      rows: shipped.rows.length,
+      unresolved: shipped.unresolved,
+      stale: summaries.stale,
+    });
+    encoded.push({
+      name: POSITION_SUMMARIES_FILE,
+      part: '',
+      path: filePath(POSITION_SUMMARIES_FILE, ''),
+      ...encodePositionSummaries(shipped.rows),
     });
     // The manifest lists the files in the load order (stable: parts keep their order).
     encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));
@@ -1141,6 +1219,14 @@ export async function runRecordsBundle(
       return refused(ctx, 'bundle_invalid', error.name);
     }
     throw error;
+  }
+  const failure = await activeReferenceFailure(ctx.bucket, loads, loaded.people.fullVersion, [
+    ...encoded,
+    ...executiveFiles,
+  ]);
+  if (failure) {
+    ctx.log.warn('records.full_dependency', { detail: failure });
+    return refused(ctx, 'active_full_references', failure);
   }
   for (const file of executiveFiles) {
     await ctx.bucket.putBytes(

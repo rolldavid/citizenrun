@@ -30,6 +30,7 @@ import {
   ElectionViewSchema,
   OfficeDetailSchema,
   OfficeSummarySchema,
+  payFactor,
   PersonDetailSchema,
   PersonSummarySchema,
   ResultViewSchema,
@@ -464,6 +465,66 @@ describe('loadOfficeSummaries', () => {
     expect(await summaryOf(office.id)).toMatchObject({
       featuredOfficeholder: null,
       featuredHolderSince: null,
+    });
+  });
+
+  it('overall is Opportunity times both factors, rounded', async () => {
+    const db = testApp.deps.db;
+    const ids = await issueIds();
+    const viewer = await insertUser(db);
+    await setUserIssues(db, viewer.id, [{ issueId: at(ids, 0), starred: true }]);
+    // Impact 100 × (0.9 × 3 / 3) × 0.8 = 72 and Ease 84: Opportunity 60.48 (L-overall row R1).
+    const scored = { scale: '0.8', pivot: '1', termFactor: '1', ease: '84', rankBase: '0.672' };
+    const paid = await chicagoOffice({
+      ...scored,
+      payKind: 'salary',
+      payAnnualCents: 17_400_000,
+      paySortCents: 17_400_000,
+      paySortBasis: 'annual',
+      payFactor: String(payFactor({ cents: 17_400_000, basis: 'annual' })),
+      relevanceBasis: 'quoted',
+      confidenceFactor: '1',
+    });
+    // Pay not known (0.6) on the national default map (0.85): 60.48 × 0.51 = 30.8448.
+    const unknownPay = await chicagoOffice({
+      ...scored,
+      payFactor: '0.6',
+      relevanceBasis: 'default',
+      confidenceFactor: '0.85',
+    });
+    // Scored before the rank columns were stored: no factor, so no overall.
+    const notRescored = await chicagoOffice(scored);
+    const noEase = await chicagoOffice({
+      ...scored,
+      ease: null,
+      rankBase: null,
+      payFactor: '0.6',
+      confidenceFactor: '0.85',
+    });
+    for (const office of [paid, unknownPay, notRescored, noEase]) {
+      await setOfficeIssues(db, office.id, [{ issueId: at(ids, 0), relevance: 3 }]);
+    }
+    const paidSummary = await summaryOf(paid.id, viewer.id);
+    expect(OfficeSummarySchema.parse(paidSummary)).toEqual(paidSummary);
+    // 60.48 × 0.9942954106857487 = 60.134986438274076.
+    expect(paidSummary).toMatchObject({
+      impact: 72,
+      opportunity: 60,
+      overall: 60,
+      paySort: { cents: 17_400_000, basis: 'annual' },
+    });
+    expect(await summaryOf(unknownPay.id, viewer.id)).toMatchObject({
+      opportunity: 60,
+      overall: 31,
+      paySort: { cents: null, basis: null },
+    });
+    expect(await summaryOf(notRescored.id, viewer.id)).toMatchObject({
+      opportunity: 60,
+      overall: null,
+    });
+    expect(await summaryOf(noEase.id, viewer.id)).toMatchObject({
+      opportunity: null,
+      overall: null,
     });
   });
 

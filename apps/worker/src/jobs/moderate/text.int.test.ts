@@ -609,6 +609,26 @@ describe('J-moderate.text', () => {
     expect([after.repostCount, after.rankedRepostCount]).toEqual([0, 0]);
   });
 
+  it("a reported live repost held by the screen lowers the original's counters", async () => {
+    const original = await insertPost(getTestDb());
+    // Two established reposters: the held one gives back exactly its own +1 on both counters.
+    const kept = await insertRepost(getTestDb(), { original });
+    const reported = await insertRepost(getTestDb(), {
+      original,
+      caption: `Fixture note ${marker()}`,
+    });
+    const before = await postRow(original.id);
+    expect([before.repostCount, before.rankedRepostCount]).toEqual([2, 2]);
+    await screen(
+      { kind: 'caption', targetId: reported.id, reason: 'report' },
+      { ai: new FakeAi({ defaultOutcome: 'hold:threat' }) },
+    );
+    expect((await postRow(reported.id)).status).toBe('held');
+    expect((await postRow(kept.id)).status).toBe('live');
+    const after = await postRow(original.id);
+    expect([after.repostCount, after.rankedRepostCount]).toEqual([1, 1]);
+  });
+
   it('a stale verdict changes nothing', async () => {
     const comment = await keywordComment();
     // An admin resolves the keyword flag while the call is out.

@@ -336,6 +336,30 @@ function csvTable(text: string): { columns: string[]; rows: Row[] } {
   return { columns: header, rows };
 }
 
+/** A delimited file's rows: tab-separated with or without quoting, or comma-separated under another extension. */
+function delimitedTable(
+  delimiter: string,
+  quoted: boolean,
+): (text: string) => { columns: string[]; rows: Row[] } {
+  return (text) => {
+    const records: unknown[] = parseCsv(text, {
+      bom: true,
+      delimiter,
+      relax_quotes: true,
+      relax_column_count: true,
+      ...(quoted ? {} : { quote: false }),
+    });
+    const strings = records.map((record) =>
+      Array.isArray(record) ? record.map((value) => (typeof value === 'string' ? value : '')) : [],
+    );
+    const header = strings[0] ?? [];
+    const rows = strings
+      .slice(1)
+      .map((record) => Object.fromEntries(header.map((column, i) => [column, record[i] ?? ''])));
+    return { columns: header, rows };
+  };
+}
+
 function jsonTable(text: string): { columns: string[]; rows: Row[] } {
   const value = JSON.parse(text) as unknown;
   const rows = Array.isArray(value) ? value.filter(isRecord) : [];
@@ -371,6 +395,76 @@ function ncTypeColumn(columns: readonly string[]): string {
 }
 
 const NC_NOT_INDIVIDUAL = ['Party Comm', 'Non-Party Comm', 'Outside Source', 'Nonprofit'];
+
+/** A fixture value once surrounding blanks are removed (Massachusetts writes a lone space for none). */
+const blankOrFixture = (value: unknown) =>
+  isFixtureValue(value) || (typeof value === 'string' && FIXTURE_VALUES.has(value.trim()));
+
+/** California's contact, treasurer, intermediary, employer and description columns. */
+const CA_CONTACT =
+  /(_CITY|_ST|_ZIP4|_PHON|_FAX|_EMP|_OCC)$|EMAIL$|^(TRES|INTR)_NAM[LFTS]$|^(EMPLOYER|OCCUPATION)$|^AMENDEXP_\d$|^CTRIB_DSCR$/;
+const CO_CONTACT = [
+  'Address1',
+  'Address2',
+  'City',
+  'State',
+  'Zip',
+  'Employer',
+  'Occupation',
+  'OccupationComments',
+];
+const CO_INDIVIDUAL = ['Individual', 'Individual (Member of LLC)', 'Candidate'];
+const IA_CONTACT = ['address_line_1', 'address_line_2', 'city', 'state', 'zip_code'];
+const MA_CONTACT = [
+  'Street_Address',
+  'City',
+  'State',
+  'Zip',
+  'Occupation',
+  'Employer',
+  'Principal_Officer',
+  'Description',
+];
+const MN_INDIVIDUAL = ['Individual', 'Lobbyist', 'Self'];
+const NY_INDIVIDUAL = ['Individual', 'Candidate Family Member', 'Sole Proprietorship'];
+const NY_SELF = 'Candidate/Candidate Spouse';
+const NY_CONTACT = [
+  'flng_ent_add1',
+  'flng_ent_city',
+  'flng_ent_state',
+  'flng_ent_zip',
+  'flng_ent_country',
+  'pay_number',
+  'trans_explntn',
+  'employer',
+  'emp_occupation',
+];
+const NY_FILER_CONTACT = [
+  'treasurer_first_name',
+  'treasurer_middle_name',
+  'treasurer_last_name',
+  'address',
+  'city',
+  'state',
+  'zipcode',
+];
+const PA_CONTRIB_CONTACT = [
+  'ADDRESS1',
+  'ADDRESS2',
+  'CITY',
+  'STATE',
+  'ZIPCODE',
+  'OCCUPATION',
+  'ENAME',
+  'EADDRESS1',
+  'EADDRESS2',
+  'ECITY',
+  'ESTATE',
+  'EZIPCODE',
+  'CONTDESC',
+];
+const PA_FILER_CONTACT = ['ADDRESS1', 'ADDRESS2', 'CITY', 'STATE', 'ZIPCODE', 'COUNTY', 'PHONE'];
+const PA_INDIVIDUAL = ['IB', 'ID'];
 
 const TABLE: readonly [RegExp, (columns: readonly string[]) => TableRule][] = [
   [
@@ -511,6 +605,205 @@ const TABLE: readonly [RegExp, (columns: readonly string[]) => TableRule][] = [
           (value: unknown) => typeof value === 'string' && value.startsWith('Fixture'),
         ),
       ],
+    }),
+  ],
+  [
+    /^ca\/RCPT_CD\.TSV$/,
+    () => ({
+      rows: delimitedTable('\t', false),
+      required: ['ENTITY_CD', 'CTRIB_NAML', 'TRAN_ID'],
+      isIndividual: (row) => row.ENTITY_CD === 'IND',
+      onIndividual: () => [
+        check('CTRIB_NAML', exactly('Person', '')),
+        check('CTRIB_NAMF', exactly('Fixture', '')),
+        check('CTRIB_NAMT', exactly('')),
+        check('CTRIB_NAMS', exactly('')),
+      ],
+      onEvery: (columns) => [
+        ...columns.filter((c) => CA_CONTACT.test(c)).map((c) => check(c, isFixtureValue)),
+        check('TRAN_ID', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^ca\/CVR_CAMPAIGN_DISCLOSURE_CD\.TSV$/,
+    () => ({
+      rows: delimitedTable('\t', false),
+      required: ['FILING_ID'],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns.filter((c) => CA_CONTACT.test(c)).map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^co\/\d{4}_ContributionData\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['ContributorType', 'LastName', 'FirstName', 'RecordID'],
+      isIndividual: (row) =>
+        CO_INDIVIDUAL.includes(
+          typeof row.ContributorType === 'string' ? row.ContributorType : '',
+        ) || row.FirstName !== '',
+      onIndividual: () => [
+        check('LastName', exactly('Person', '')),
+        check('FirstName', exactly('Fixture', '')),
+        check('MI', exactly('')),
+        check('Suffix', exactly('')),
+      ],
+      onEvery: () => [
+        ...CO_CONTACT.map((c) => check(c, isFixtureValue)),
+        check('RecordID', transactionId),
+        check('AmendedRecordID', (value) => value === '0' || transactionId(value)),
+      ],
+    }),
+  ],
+  [
+    /^ia\/contributions\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['first_nm', 'last_nm', 'organization_nm'],
+      isIndividual: (row) => row.first_nm !== '' || row.last_nm !== '',
+      onIndividual: () => [],
+      // A row may name a person and an organisation together: the person's name is redacted on every row.
+      onEvery: () => [
+        check('first_nm', exactly('Fixture', '')),
+        check('last_nm', exactly('Person', '')),
+        ...IA_CONTACT.map((c) => check(c, isFixtureValue)),
+        check('check_number', (value) => isFixtureValue(value) || transactionId(value)),
+      ],
+    }),
+  ],
+  [
+    /^ia\/committees\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: [],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns
+          .filter(
+            (c) =>
+              /^(chair|treasurer|contact)_/.test(c) ||
+              holds(['address', 'city_state_zip', 'phone', 'email'])(c),
+          )
+          .map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^ma\/ocpf-\d{4}-report-items\.txt$/,
+    () => ({
+      rows: delimitedTable('\t', true),
+      required: ['Record_Type_ID', 'Name', 'First_Name', 'Item_ID'],
+      isIndividual: (row) => row.Record_Type_ID === '201',
+      onIndividual: () => [
+        check('Name', exactly('Person', '')),
+        check('First_Name', exactly('Fixture', '')),
+      ],
+      onEvery: () => [
+        ...MA_CONTACT.map((c) => check(c, isFixtureValue)),
+        check('First_Name', exactly('Fixture', '')),
+        check('Item_ID', (value) => typeof value === 'string' && /^FIXTURE-\d{4}-\d+$/.test(value)),
+      ],
+    }),
+  ],
+  [
+    /^ma\/ocpf-\d{4}-reports\.txt$/,
+    () => ({
+      rows: delimitedTable('\t', true),
+      required: ['Report_ID'],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: () => ['Reimbursee', 'Vendor_Name'].map((c) => check(c, blankOrFixture)),
+    }),
+  ],
+  [
+    /^mn\/contributions\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['Contrib type', 'Contributor', 'Contrib zip'],
+      isIndividual: (row) =>
+        MN_INDIVIDUAL.includes(typeof row['Contrib type'] === 'string' ? row['Contrib type'] : ''),
+      onIndividual: () => [
+        check('Contributor', exactly('Fixture Person')),
+        check('Contrib Reg Num', exactly('')),
+      ],
+      onEvery: () => [
+        check('Contrib zip', isFixtureValue),
+        check('Contrib Employer name', isFixtureValue),
+      ],
+    }),
+  ],
+  [
+    /^ny\/contributions-full\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: [],
+      isIndividual: (row) =>
+        NY_INDIVIDUAL.includes(
+          typeof row.cntrbr_type_desc === 'string' ? row.cntrbr_type_desc : '',
+        ) || row.cntrbr_type_desc === NY_SELF,
+      onIndividual: () => [
+        check('flng_ent_first_name', exactly('Fixture')),
+        check('flng_ent_middle_name', exactly('Fixture', '')),
+        check('flng_ent_last_name', exactly('Person')),
+        check('flng_ent_name', exactly('Fixture Person', '')),
+      ],
+      onEvery: () => [
+        ...NY_CONTACT.map((c) => check(c, isFixtureValue)),
+        check('flng_ent_first_name', exactly('Fixture', '')),
+        check('flng_ent_middle_name', exactly('Fixture', '')),
+        check('flng_ent_last_name', exactly('Person', '')),
+        check('trans_number', transactionId),
+        check('filing_trans_id', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^ny\/contributions-org\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: [],
+      isIndividual: (row) =>
+        NY_INDIVIDUAL.includes(
+          typeof row.cntrbr_type_desc === 'string' ? row.cntrbr_type_desc : '',
+        ) || row.cntrbr_type_desc === NY_SELF,
+      onIndividual: () => [check('flng_ent_name', exactly('Fixture Person', ''))],
+      onEvery: () => NY_CONTACT.map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^ny\/filers\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: [],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: () => NY_FILER_CONTACT.map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^pa\/contrib_\d{4}\.txt$/,
+    () => ({
+      rows: delimitedTable(',', true),
+      required: ['Section', 'CONTRIBUTOR'],
+      isIndividual: (row) =>
+        PA_INDIVIDUAL.includes(typeof row.Section === 'string' ? row.Section : '') ||
+        row.OCCUPATION !== '' ||
+        row.ENAME !== '',
+      onIndividual: () => [check('CONTRIBUTOR', exactly('Fixture Person'))],
+      onEvery: () => PA_CONTRIB_CONTACT.map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^pa\/filer_\d{4}\.txt$/,
+    () => ({
+      rows: delimitedTable(',', true),
+      required: ['FILERNAME'],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: () => PA_FILER_CONTACT.map((c) => check(c, isFixtureValue)),
     }),
   ],
 ];
@@ -684,6 +977,39 @@ describe('the checker', () => {
     for (const finding of [...patterns, ...rows]) {
       expect(finding).not.toContain('Real Name');
       expect(finding).not.toContain('12 Main St');
+    }
+  });
+
+  it('the test finds a planted name and employer in a tab-separated file', () => {
+    const source = join(STATE_ROOT, 'ca', 'RCPT_CD.TSV');
+    expect(existsSync(source)).toBe(true);
+    const text = readFileSync(source, 'utf8');
+    expect(rowFindings('copy', 'ca/RCPT_CD.TSV', text)).toEqual([]);
+    const lines = text.split('\n');
+    const header = (lines[0] ?? '').split('\t');
+    const nameAt = header.indexOf('CTRIB_NAML');
+    const employerAt = header.indexOf('CTRIB_EMP');
+    const typeAt = header.indexOf('ENTITY_CD');
+    const row = lines.findIndex((line, i) => i > 0 && line.split('\t')[typeAt] === 'IND');
+    expect(row).toBeGreaterThan(0);
+    const leaked = lines
+      .map((line, i) =>
+        i === row
+          ? line
+              .split('\t')
+              .map((value, j) =>
+                j === nameAt ? 'Realname' : j === employerAt ? 'Real Employer' : value,
+              )
+              .join('\t')
+          : line,
+      )
+      .join('\n');
+    const rows = rowFindings('copy', 'ca/RCPT_CD.TSV', leaked);
+    expect(rows.some((finding) => finding.includes('column CTRIB_NAML'))).toBe(true);
+    expect(rows.some((finding) => finding.includes('column CTRIB_EMP'))).toBe(true);
+    for (const finding of rows) {
+      expect(finding).not.toContain('Realname');
+      expect(finding).not.toContain('Real Employer');
     }
   });
 });

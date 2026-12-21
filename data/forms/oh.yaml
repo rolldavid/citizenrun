@@ -1,16 +1,16 @@
-# Ohio's official candidate forms (PIPE-forms, D-334): the Secretary of State's prescribed forms. The candidate forms'
-# URLs are the Secretary of State's own addresses as its Forms and Petitions page links them (each file saved from a
-# web archive capture, because the Secretary of State's host refuses automated requests); the change of party
-# affiliation form keeps the address the Secretary of State's 2026 Candidate Requirement Guide links, and the treasurer
-# designation is from the Union County Board of Elections' forms page. Every entry is link only until the owner seeds
-# the file.
+# Ohio candidate forms, PIPE-forms D-334. Retain the official state originals.
+# The state now posts Form 10-Y under /assets/ on its current host. Each new PDF
+# must pass the normal inspection before the app may fill it.
+# The Secretary of State lists the following 2-series declarations for party
+# primaries. Scope them to the two current primary lines modeled in oh/base.ts.
+# Forms 2-L and 2-M remain conditional alternatives under R.C. 3513.051.
 - id: oh-declaration-governor
   kind: declaration
   title: Form 2-A (party candidates for Governor and Lieutenant Governor)
   office_types:
     - governor
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-a.pdf
   field_map: null
 - id: oh-declaration-state-executive
@@ -22,7 +22,7 @@
     - secretary-of-state
     - state-treasurer
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-b.pdf
   field_map: null
 - id: oh-declaration-us-senate
@@ -31,7 +31,7 @@
   office_types:
     - us-senate
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-c.pdf
   field_map: null
 - id: oh-declaration-supreme-court
@@ -40,7 +40,7 @@
   office_types:
     - state-appellate-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-d.pdf
   field_map: null
 - id: oh-declaration-us-house
@@ -49,7 +49,7 @@
   office_types:
     - us-house
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-e.pdf
   field_map: null
 - id: oh-declaration-general-assembly
@@ -59,7 +59,7 @@
     - state-senate
     - state-house
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-f.pdf
   field_map: null
 - id: oh-declaration-court-of-appeals
@@ -68,7 +68,7 @@
   office_types:
     - state-appellate-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-fj.pdf
   field_map: null
 - id: oh-declaration-county-office
@@ -78,7 +78,7 @@
     - county-commission
     - county-clerk
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-g.pdf
   field_map: null
 - id: oh-declaration-common-pleas
@@ -87,7 +87,7 @@
   office_types:
     - trial-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-gj.pdf
   field_map: null
 - id: oh-declaration-state-central-committee
@@ -96,25 +96,25 @@
   office_types:
     - party-committee
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-j.pdf
   field_map: null
 - id: oh-declaration-county-central-committee-petition
   kind: declaration
-  title: Form 2-L "Declaration of Candidacy – Petition"
+  title: Form 2-L Declaration of Candidacy — County Central Committee if a petition is required
   office_types:
     - party-precinct-committee
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-l.pdf
   field_map: null
 - id: oh-declaration-county-central-committee-no-petition
   kind: declaration
-  title: Form 2-M "Declaration of Candidacy – No Petition"
+  title: Form 2-M Declaration of Candidacy — County Central Committee if the county party waived the petition
   office_types:
     - party-precinct-committee
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.ohiosos.gov/assets/2-m.pdf
   field_map: null
 - id: oh-petition-governor
@@ -219,7 +219,10 @@
     - city-council
     - city-officer
     - township-board
+    - township-officer
     - school-board
+    # Form 13 has a separate county central committee election option.
+    - party-precinct-committee
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://www.ohiosos.gov/assets/13.pdf
@@ -262,7 +265,7 @@
   office_types: null
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/10-Y.pdf
+  source_url: https://www.ohiosos.gov/assets/10-y.pdf
   field_map: null
 - id: oh-designation-of-treasurer
   kind: finance_registration

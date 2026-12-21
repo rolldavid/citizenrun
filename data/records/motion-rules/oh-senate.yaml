@@ -8,7 +8,9 @@
 # concurring in House amendments and on conference reports (Senate Rule 65); for the 2023-2024
 # session the source writes the Senate's concurrence in House amendments "Concurred in Senate
 # amendments". A failed vote to concur, written "Refused to concur in ... amendments", does not
-# decide the bill.
+# decide the bill. "Item passed notwithstanding objections of the Governor" repasses one item of an
+# appropriation bill over the Governor's item veto (Ohio Constitution, Article II, Section 16); it
+# decides that item, not the bill, and is a procedure vote.
 body: oh-senate
 version: '2026.1'
 rules:
@@ -18,9 +20,9 @@ rules:
   - id: oh-senate-refused-to-concur
     match: { question_pattern: '^Refused to concur in (?:House|Senate) amendments$' }
     kind: procedure
-  - id: oh-senate-veto-override
+  - id: oh-senate-item-veto-override
     match: { question: 'Item passed notwithstanding objections of the Governor' }
-    kind: passage
+    kind: procedure
   - id: oh-senate-concurrence
     match: { question_pattern: '^Concurred in (?:House|Senate) amendments$' }
     kind: passage

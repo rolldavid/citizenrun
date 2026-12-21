@@ -14,7 +14,6 @@ import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { FactRow } from '@/ui/components/fact-row';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { Link } from '@/ui/components/link';
-import { Notice } from '@/ui/components/notice';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { Rule } from '@/ui/components/rule';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
@@ -176,7 +175,7 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
       : -1;
   const dropped = page.dropped + (topics?.dropped ?? 0);
 
-  const { transfers, status, changes } = page;
+  const { transfers, status, registrant, changes } = page;
   return (
     <Frame plainTitle={true} offline={vm.stale}>
       <View style={PAGE}>
@@ -293,8 +292,17 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
           </View>
         </View>
 
+        {registrant === null ? null : (
+          <View style={BLOCK} testID={registrant.testID}>
+            <SectionHeader label={registrant.title} />
+            {registrant.rows.map((row) => (
+              <FactRow key={row.testID} {...row} />
+            ))}
+          </View>
+        )}
+
         {page.links.links.length === 0 ? null : (
-          <View style={BLOCK}>
+          <View style={BLOCK} testID={COMMITTEE_TEST_IDS.links}>
             <ReceiptLinks {...page.links} testID={COMMITTEE_TEST_IDS.links} />
           </View>
         )}
@@ -316,7 +324,9 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
 
         {dropped === 0 ? null : (
           <View style={NOTE}>
-            <Notice kind="info" text={t('funding:ui.newerLines')} />
+            <Text role="caption" tone="secondary">
+              {t('funding:ui.newerLines')}
+            </Text>
           </View>
         )}
 

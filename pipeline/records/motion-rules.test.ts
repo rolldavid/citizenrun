@@ -157,6 +157,54 @@ describe('classifyRollCall', () => {
     ).toEqual({ kind: 'passage', fastTrackStatute: null, ruleId: 'house-agree-resolution' });
   });
 
+  it.each(['Adopted', 'Resolution for Immediate Adoption - Agreed To'])(
+    'distinguishes an appointment from another resolution on %s',
+    (question) => {
+      const match = { question, measure_types: ['resolution'] };
+      const title = { measure_title_pattern: '^confirm the appointment of\\b' };
+      const config = (qualifiers: object) => ({
+        body: 'zz-house',
+        version: '2026.1',
+        default: 'unknown',
+        rules: [
+          { id: 'confirmation', kind: 'nomination', match: qualifiers },
+          { id: 'adoption', kind: 'passage', match },
+        ],
+      });
+      expect(MotionRulesFileSchema.safeParse(config(title)).success).toBe(false);
+      const file = MotionRulesFileSchema.parse(config({ ...match, ...title }));
+      const row = ingestRow({
+        question,
+        motion_text: question,
+        measure_type: 'resolution',
+        measure_title: '  CONFIRM  the appointment of a board member  ',
+      });
+      const calls = classifyRollCalls(file, [
+        row,
+        { ...row, measure_title: 'Confirm the appointment process' },
+        { ...row, measure_title: 'Change the appointment process' },
+        { ...row, measure_title: null },
+        { ...row, question: 'Reported' },
+        { ...row, measure_type: 'bill' },
+      ]);
+      expect(calls.map((c) => c.kind)).toEqual([
+        'nomination',
+        'passage',
+        'passage',
+        'passage',
+        'unknown',
+        'unknown',
+      ]);
+      expect(decideRollCalls(calls.slice(0, 1), [])[0]).toMatchObject({
+        yes_relation: 'none',
+        not_counted_reason: 'motion_kind',
+      });
+      expect(motionRuleSummary(file).rows.find((r) => r.kind === 'nomination')?.examples).toEqual(
+        [],
+      );
+    },
+  );
+
   it("a statute holds by the measure's title", () => {
     const senate = committed('us-senate');
     expect(

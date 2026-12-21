@@ -10,6 +10,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -974,3 +975,51 @@ export const personDocuments = pgTable(
 
 export type PersonDocumentRow = typeof personDocuments.$inferSelect;
 export type NewPersonDocumentRow = typeof personDocuments.$inferInsert;
+
+/** One sentence of a position summary and the record keys (L-record-keys) it cites. */
+export type PositionSummarySentence = { text: string; cites: string[] };
+
+/**
+ * A model-written summary of a person's record on one issue, every sentence citing the person's
+ * record items (T-position_summaries, D-943). Replaced by each records bundle; the row follows the
+ * person (on delete cascade).
+ */
+export const positionSummaries = pgTable(
+  'position_summaries',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    personId: uuid('person_id').notNull(),
+    issueId: text('issue_id').notNull(),
+    inputHash: text('input_hash').notNull(),
+    tier: smallint('tier').notNull(),
+    model: text('model').notNull(),
+    promptVersion: text('prompt_version').notNull(),
+    generatedAt: timestamp('generated_at', { withTimezone: true, mode: 'date' }).notNull(),
+    sentences: jsonb('sentences').$type<PositionSummarySentence[]>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'position_summaries_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'position_summaries_issue_id_fkey',
+      columns: [table.issueId],
+      foreignColumns: [issues.id],
+    }),
+    unique('position_summaries_source_key_key').on(table.sourceKey),
+    unique('position_summaries_pair_key').on(table.personId, table.issueId),
+    check('position_summaries_tier_check', sql`tier between 1 and 4`),
+    check('position_summaries_hash_check', sql`input_hash ~ '^[0-9a-f]{64}$'`),
+    check(
+      'position_summaries_sentences_check',
+      sql`jsonb_typeof(sentences) = 'array' and jsonb_array_length(sentences) between 1 and 4`,
+    ),
+  ],
+);
+
+export type PositionSummaryRow = typeof positionSummaries.$inferSelect;
+export type NewPositionSummaryRow = typeof positionSummaries.$inferInsert;

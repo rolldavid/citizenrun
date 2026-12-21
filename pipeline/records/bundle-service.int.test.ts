@@ -1,11 +1,12 @@
 import type { BMemberAttendance } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { recordsReportKey } from '../lib/bucket.ts';
+import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
-import { runStage } from '../lib/runner.ts';
+import { readStageMeta, runStage, StageMetaSchema } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   COMMITTEE_CONFLICTS_FILE,
@@ -383,6 +384,83 @@ describe('the committee and attendance files of records-bundle', () => {
       nextFiles.find((file) => file.name === COMMITTEE_SEATS_FILE && file.part === 'NE')?.rows,
     ).toBe(0);
   });
+
+  it.each(['newer', 'older', 'empty', 'invalid', 'attendance', 'duplicate', 'healthy'])(
+    'only refreshes orphan seats from a newer complete committee snapshot (%s)',
+    async (variant) => {
+      const bucket = createMemoryBucket();
+      await writeHome(bucket);
+      const key = 'congress-committee:HSAG';
+      const missing = 'bioguide:Z999999';
+      const stale = seat(key, missing);
+      const us = usService();
+      await writeServiceScopes(bucket, {
+        US:
+          variant === 'healthy'
+            ? us
+            : {
+                committees: copied(
+                  [committee('US', key, null)],
+                  variant === 'duplicate' ? [stale, stale] : [stale, seat(key, FM1)],
+                  'US',
+                  [],
+                  [],
+                ),
+                attendance:
+                  variant === 'attendance'
+                    ? [attendance('us-senate', FM1, 'c119', 3)]
+                    : us.attendance,
+              },
+        NC: ncService(),
+      });
+      await runCommittees(bucket, {
+        US: {
+          committees: [committee('US', key, null)],
+          seats: variant === 'empty' ? [] : [seat(key, variant === 'invalid' ? missing : FM1)],
+          unlinked: [{ kind: 'fixture' }],
+        },
+      });
+      const meta = await readStageMeta(bucket, COMMITTEES_STAGE, 'US');
+      if (!meta) throw new Error('missing fixture stage');
+      await bucket.putJson(
+        bucketKeys.stageMeta(COMMITTEES_STAGE, 'US'),
+        {
+          ...meta,
+          finished_at:
+            variant === 'older' ? '2000-01-01T00:00:00.000Z' : '2099-01-01T00:00:00.000Z',
+        },
+        StageMetaSchema,
+      );
+      const { log, lines } = captureLogger();
+      const outcome = await runBundle(bucket, { log });
+      expect(lines.map((l) => l.raw).join('')).not.toContain(missing);
+      if (variant === 'newer' || variant === 'healthy') {
+        expect(failedNames(outcome)).toEqual([]);
+        const files = await serviceFiles(bucket, outcome.published);
+        expect(files.find((f) => f.name === COMMITTEE_SEATS_FILE && f.part === 'US')?.rows).toBe(
+          variant === 'newer' ? 1 : 2,
+        );
+        expect(
+          files.find((f) => f.name === MEMBER_ATTENDANCE_FILE && f.part === 'us-house')?.rows,
+        ).toBe(2);
+        const queue = await queueOf(bucket, outcome.published, 'committee-members-unlinked.json');
+        expect(queue.entries.some((e) => e.kind === 'fixture')).toBe(variant === 'newer');
+        expect((await runBundle(bucket, { now: LATER })).result.checks[0]?.name).toBe(
+          'bundle_skipped',
+        );
+      } else {
+        expect(outcome.published).toBeNull();
+        expect(failedNames(outcome)).toContain(SERVICE_GATE);
+        const counts = lines.find((l) => l.parsed.event === 'records.service_gate_failed')?.parsed
+          .counts;
+        expect(counts).toMatchObject(
+          variant === 'attendance'
+            ? { 'attendance.member_missing': 1 }
+            : { 'US.person_missing': variant === 'duplicate' ? 2 : 1 },
+        );
+      }
+    },
+  );
 
   it('refuses a seat whose person the full bundle does not know and an attendance row with no member row', async () => {
     const bucket = createMemoryBucket();

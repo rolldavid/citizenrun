@@ -49,6 +49,7 @@ const suite: StateSuiteInput = {
   declaredRules,
   officialHosts: [
     'legis.iowa.gov',
+    'sos.iowa.gov',
     'johnsoncountyiowa.gov',
     'poweshiekcounty.iowa.gov',
     'storycountyiowa.gov',
@@ -215,7 +216,7 @@ describe('Iowa municipal family', () => {
       t?.withdrawalDeadline?.value,
       t?.signatures?.value,
       t?.whereToFile?.value,
-      t?.fee,
+      t?.fee?.value,
     ]).toEqual([
       '2029-08-27',
       '2029-09-20',
@@ -223,10 +224,55 @@ describe('Iowa municipal family', () => {
       '2029-09-25',
       { kind: 'percent_of_votes', percent: 2, base: 'last_same_office' },
       'the county commissioner of elections',
-      null,
+      { kind: 'none' },
     ]);
     expect(t?.closesOn.citation.citation).toBe('Iowa Code § 376.4(1)(a)');
     expect(t?.withdrawalDeadline?.citation.citation).toBe('Iowa Code §§ 376.4(7), 44.9(6)');
+  });
+
+  it('anchors current city filing in the commissioner acceptance duty and flags the primary exception', () => {
+    const [prior] = rules.filingTracks({ office: COUNCIL, contest: general('2025-11-04') });
+    const [current] = rules.filingTracks({ office: COUNCIL, contest: general('2027-11-02') });
+    expect(prior?.whereToFile?.citation.citation).toBe('Iowa Code § 376.4(1)(a)');
+    expect(current?.whereToFile?.citation.validFrom).toBe('2026-07-01');
+    expect(current?.whereToFile?.citation.quote).toContain(
+      'The county commissioner shall review each petition',
+    );
+    expect(current?.whereToFile?.citation.quote).toContain('shall accept the petition for filing');
+    for (const type of ['city-council', 'mayor']) {
+      const plan = (day: string) => iaMunicipalPart.runPlan(type, 'nonpartisan', day);
+      const changed = plan('2026-07-01');
+      if (!changed) throw Error('Missing current plan');
+      assertRunPlanTemplate(changed, 'IA');
+      expect(changed.steps.find((s) => s.id === 'file_paperwork')?.note?.quote).toContain(
+        'greatest taxable base',
+      );
+      expect(changed.steps.find((s) => s.id === 'prepare_declaration')?.note?.quote).toContain(
+        'may be required to hold a primary election',
+      );
+      expect(plan('2026-06-30')?.steps.find((s) => s.id === 'file_paperwork')?.note).toBeNull();
+    }
+  });
+
+  it('cites the verified fee independently of the vote-dependent petition', () => {
+    for (const office of [COUNCIL, DSM_MAYOR]) {
+      const [current] = rules.filingTracks({ office, contest: general('2027-11-02') });
+      expect(current?.fee).toMatchObject({
+        value: { kind: 'none' },
+        citation: {
+          sourceUrl: 'https://sos.iowa.gov/iowans/candidate-faq',
+          validFrom: '2026-12-20',
+        },
+      });
+      expect(current?.signatures?.value).toEqual({
+        kind: 'percent_of_votes',
+        percent: 2,
+        base: 'last_same_office',
+      });
+      expect(current?.signatures?.citation.quote).toContain('not less than ten persons');
+      expect(current?.alternatives).toEqual([]);
+      expect(rules.filingTracks({ office, contest: general('2025-11-04') })[0]?.fee).toBeNull();
+    }
   });
 
   it('no closing hour without a source', () => {

@@ -1,4 +1,4 @@
-import { STATE_CODES, looksPersonal } from '@citizenrun/shared';
+import { STATE_CODES, TOTALS_CHECK_REVISION, looksPersonal } from '@citizenrun/shared';
 import {
   BDonorCategorySchema,
   BMoneyCategoryBreakdownSchema,
@@ -10,7 +10,12 @@ import {
 } from '@citizenrun/shared/kinds';
 import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
-import { ROW_FLOOR_CENTS, agreementOf, medianCents } from '@citizenrun/shared/funding';
+import {
+  ROW_FLOOR_CENTS,
+  agreementOf,
+  medianCents,
+  moneyAgreement,
+} from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
@@ -276,7 +281,72 @@ const PLATFORM_ENTRIES = (c: MoneyGateContext): SQL => sql`
     case when jsonb_typeof(p.data -> 'platform_totals') = 'array'
          then p.data -> 'platform_totals' else '[]'::jsonb end) as e`;
 
-/** money_gate_03: a reconciled filer's raw filings equal their line 23 (or within its recorded tolerance); a complete filer's itemised totals are within 0.1% of its summary. */
+/** A staged whole number of cents, or null; a value that is not one never equals a stored result. */
+function centsOf(value: string | null): number | null {
+  if (value === null) {
+    return null;
+  }
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : Number.NaN;
+}
+
+/**
+ * The staged state person cycles whose `totals_agreement` is not what L-money-agreement gives for
+ * their `total_receipts_cents` and `second_source_cents` (D-944): each line with its source key.
+ * Before TOTALS_CHECK_REVISION a bundle carries no totals check, and none is required.
+ */
+async function totalsCheckFailures(
+  c: MoneyGateContext,
+): Promise<{ lines: number[]; keys: string[] }> {
+  const lines: number[] = [];
+  const keys: string[] = [];
+  if (c.manifest.schema_revision < TOTALS_CHECK_REVISION) {
+    return { lines, keys };
+  }
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{
+      key: string;
+      scope: string;
+      stored: string | null;
+      rows: string | null;
+      second: string | null;
+    }>(
+      c,
+      'money_person_cycles',
+      sql`s.source_key as key, s.data ->> 'scope' as scope, s.data ->> 'totals_agreement' as stored,
+          s.data ->> 'total_receipts_cents' as rows, s.data ->> 'second_source_cents' as second`,
+      after,
+    );
+    for (const row of page) {
+      if (row.scope === 'federal') {
+        continue;
+      }
+      const rowsCents = centsOf(row.rows);
+      const secondCents = centsOf(row.second);
+      const expected =
+        Number.isNaN(rowsCents) || Number.isNaN(secondCents)
+          ? null
+          : moneyAgreement(rowsCents, secondCents);
+      if (row.stored === null || row.stored !== expected) {
+        lines.push(row.line);
+        keys.push(row.key);
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      return { lines, keys };
+    }
+    after = last.line;
+  }
+}
+
+/**
+ * money_gate_03: a reconciled filer's raw filings equal their line 23 (or within its recorded
+ * tolerance); a complete filer's itemised totals are within 0.1% of its summary; a state person
+ * cycle's totals check is the one L-money-agreement gives (D-944), named by its source key and
+ * never by an amount.
+ */
 export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult> {
   const num = (column: string): SQL => sql`(f.data ->> ${column})::numeric`;
   const query = sql`
@@ -291,7 +361,7 @@ export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult>
                       (e.filing ->> 'rows')::numeric as rows) x
              where (${num('tolerance_bp')} is null and x.rows_cents <> x.line23_cents)
                 or (${num('tolerance_bp')} is not null
-                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * x.line23_cents)
+                    and abs(x.rows_cents - x.line23_cents) * 10000 > ${num('tolerance_bp')} * abs(x.line23_cents))
                 or (x.rows = 0 and x.line23_cents <> 0)))
        or (f.data ->> 'line23_status' = 'complete'
            and (${num('line23_summary_cents')} is null or ${num('line23_itemised_cents')} is null
@@ -301,7 +371,11 @@ export async function moneyGate03(c: MoneyGateContext): Promise<MoneyGateResult>
            and (${num('ie_summary_cents')} is null or ${num('ie_itemised_cents')} is null
                 or abs(${num('ie_itemised_cents')} - ${num('ie_summary_cents')}) * 1000
                    > ${num('ie_summary_cents')}))`;
-  return sqlGate(c, 'money_gate_03', query);
+  const totals = await totalsCheckFailures(c);
+  const keyed = sql`
+    select 'money_person_cycles' as file, t.line, t.ref
+    from unnest(${sql.param(totals.lines)}::int[], ${sql.param(totals.keys)}::text[]) as t(line, ref)`;
+  return keyedGate(c, 'money_gate_03', query, keyed);
 }
 
 /** money_gate_04: the provenance of earmarked, direct and via_jfc rows. */

@@ -200,7 +200,7 @@ export const BOfficeSchema = z
     pay_annual_cents: z.int().min(0).nullable(),
     pay_kind: z.enum(['salary', 'stipend', 'per_meeting', 'none']).nullable(),
     pay_amount_cents: z.int().min(0).nullable(),
-    pay_period: z.enum(['year', 'month', 'meeting']).nullable(),
+    pay_period: z.enum(['year', 'month', 'meeting', 'day']).nullable(),
     pay_change_note: text(500).nullable(),
     // D-942 O-C: a statutory maximum, never pay. Defaulted so a row of an earlier revision still parses.
     pay_max_cents: z.int().min(0).nullable().default(null),
@@ -225,8 +225,23 @@ export const BOfficeSchema = z
     // field_meta. Optional so a row of an earlier revision, or one that has neither, still parses.
     body_page_url: BodyPageUrlSchema.nullable().optional(),
     contact_url: BodyPageUrlSchema.nullable().optional(),
+    // D-948: the body-level roll-call count, written by the bundle writer; absent or null when the
+    // office sits in no body with records. Optional so a row of an earlier revision still parses.
+    record_activity: z.int().min(0).nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
+  .refine(
+    (o) =>
+      o.pay_period !== 'day' ||
+      (!o.placeholder &&
+        (o.pay_kind === 'stipend' ||
+          (o.pay_kind === 'salary' &&
+            (o.office_type_id === 'state-house' || o.office_type_id === 'state-senate'))) &&
+        o.pay_amount_cents !== null &&
+        o.pay_amount_cents > 0 &&
+        o.pay_annual_cents === null),
+    'A daily stipend or state legislative salary has a positive amount and no annual equivalent',
+  )
   .refine((o) => o.seats_up_next === null || o.body_size === null || o.seats_up_next <= o.body_size)
   .refine(
     (o) =>

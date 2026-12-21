@@ -56,7 +56,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'village-mayor': ['pay', 'eligibility', 'powers', 'term_start'],
   'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions', 'powers'],
   'township-trustee': ['powers', 'term_start'],
-  'township-fiscal-officer': ['term_start'],
+  'township-fiscal-officer': ['powers', 'term_start'],
 };
 
 /**
@@ -300,6 +300,24 @@ describe('Ohio municipal family', () => {
     // No section names the year of a four-year city office, so its elections read "not known yet".
     expect(dates(CELINA_CITY, 'Celina city Mayor')).toEqual([]);
     expect(dates(CELINA_CITY, 'Celina city Director of Law')).toEqual([]);
+  });
+
+  it('keeps ward and at-large petition counts distinct through expansion and deadline calculation', () => {
+    for (const [title, count] of [
+      ['Celina city Council, Ward 2', 25],
+      ['Celina city Council, At Large', 50],
+    ] as const) {
+      const primaries = electionsOf(run, office(CELINA_CITY, title).slug).filter(
+        (e) => e.kind === 'primary' && e.election_date === '2027-05-04',
+      );
+      expect(primaries).toHaveLength(2);
+      for (const election of primaries) {
+        const track = tracksOf(run, election.source_key).find((t) => t.track === 'party_primary');
+        expect(track).toMatchObject({ opens_on: null, closes_on: '2027-02-03', signatures: count });
+        if (count === 25)
+          expect(track?.field_meta['signatures']?.quote).toContain('elected by ward');
+      }
+    }
   });
 
   it('cited eligibility and local pay reach the offices', () => {
@@ -556,9 +574,18 @@ describe('Ohio statute pass, municipal', () => {
     expect(
       powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
     ).toEqual([['public-fund-investment', 2, null]]);
-    // The fiscal officer's sections (R.C. 507.01 to 507.12) grant no power an id names, and its
-    // type has no default: no rows.
-    expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Fiscal Officer')).toEqual([]);
+    // The fiscal officer performs treasury functions (R.C. 135.01(M)), and
+    // sets assistants' compensation within the budget (R.C. 507.021(A)–(B)).
+    const fiscal = 'Black Creek township Fiscal Officer';
+    expect(ids(BLACK_CREEK_TOWNSHIP, fiscal)).toEqual([
+      ['public-employee-bargaining', 1, `${RC}507.021`],
+      ['public-fund-investment', 2, `${RC}135.14`],
+    ]);
+    expectQuotesOf(BLACK_CREEK_TOWNSHIP, fiscal, 'township-fiscal-officer');
+    expect(entry('township-fiscal-officer').powers.map((p) => p.citation)).toEqual([
+      expect.stringContaining('135.01(L)–(M)'),
+      expect.stringContaining('assistants'),
+    ]);
   });
 
   it('terms start as the law says', () => {

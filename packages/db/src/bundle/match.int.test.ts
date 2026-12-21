@@ -390,16 +390,120 @@ describe('matchFilings', () => {
     ).toBe(0);
   });
 
-  it('a committee_registered filing enqueues no notify.event', async () => {
-    const row = named('Jane Committee', { raw: { status: 'committee_registered' } });
-    const { result } = await run([row]);
-    expect(result.match.created).toBe(1);
+  it('keeps an archived filing and registration without announcing either or a later upgrade', async () => {
+    const election_date = '2026-11-03';
+    await zzElection(db, {
+      today: TODAY,
+      officeId: zz.officeId,
+      jurisdictionId: zz.jurisdictionId,
+      districtId: zz.districtId,
+      electionDate: election_date,
+      window: 'none',
+    });
+    const archived = named('Fixture Past', { raw: { election_date, status: 'on_ballot' } });
+    const registered = named('Fixture Registered', {
+      raw: { election_date, status: 'committee_registered' },
+    });
+    const { result } = await run([archived, registered]);
+    expect(result.match.created).toBe(2);
+    expect((await candidacyOf(archived.filing_key))?.status).toBe('on_ballot');
+    const filed = named('Fixture Registered', { source: 'zz-clerk', raw: { election_date } });
+    const second = await run([registered, filed], { now: LATER });
+    expect(second.result.match.matched).toBe(1);
+    expect((await candidacyOf(registered.filing_key))?.status).toBe('filed');
     expect(await noticeJobs(db)).toEqual([]);
+    expect(sent).toEqual([]);
+    const [office] = await db.execute<{ changed: boolean }>(
+      sql`select changed_at in (${NOW.toISOString()}::timestamptz,${LATER.toISOString()}::timestamptz) as changed from offices where id = ${zz.officeId}::uuid`,
+      'objects',
+    );
+    expect(office?.changed).not.toBe(true);
+  });
+
+  it('counts each candidacy on local election day and excludes filings after local midnight', async () => {
+    await db.execute(
+      sql`update jurisdictions set timezone = 'America/Los_Angeles' where id = ${zz.jurisdictionId}::uuid`,
+    );
+    const first = await run([named('Current One'), named('Current Two')], {
+      now: new Date('2027-11-03T06:59:59Z'),
+    });
+    expect(first.result.match.created).toBe(2);
+    expect(await noticeJobs(db)).toHaveLength(2);
+    const second = await run([named('Later Three')], { now: new Date('2027-11-03T07:00:00Z') });
+    expect(second.result.match.created).toBe(1);
+    expect(await noticeJobs(db)).toHaveLength(2);
+    const stats = await db.execute<{ n: number }>(
+      sql`select (stats -> 'notices' ->> 'new_candidacies')::int as n from data_bundles where id in (${first.bundleId}::uuid, ${second.bundleId}::uuid) order by n`,
+      'objects',
+    );
+    expect(stats.map((r) => r.n)).toEqual([0, 2]);
+  });
+
+  it('a committee_registered filing enqueues one new_registration and no new_candidacy', async () => {
+    const row = named('Jane Committee', { raw: { status: 'committee_registered' } });
+    const { bundleId, result } = await run([row]);
+    expect(result.match.created).toBe(1);
+    const candidacy = await candidacyOf(row.filing_key);
+    expect(candidacy?.status).toBe('committee_registered');
+    expect(await noticeJobs(db)).toEqual([
+      {
+        data: { event: 'new_registration', candidacyId: candidacy?.id, bundleId },
+        delaySeconds: 1800,
+      },
+    ]);
+    const [office] = await db.execute<{ changed: boolean }>(
+      sql`select changed_at = ${NOW.toISOString()}::timestamptz as changed from offices
+          where id = ${zz.officeId}::uuid`,
+      'objects',
+    );
+    expect(office?.changed).toBe(true);
     const [stats] = await db.execute<{ notices: unknown }>(
-      sql`select stats -> 'notices' as notices from data_bundles order by created_at desc limit 1`,
+      sql`select stats -> 'notices' as notices from data_bundles where id = ${bundleId}::uuid`,
       'objects',
     );
     expect(stats?.notices).toEqual({ deadline_changed: 0, new_candidacies: 0 });
+  });
+
+  it("a registered candidacy's later filing enqueues one new_candidacy, and a re-run nothing", async () => {
+    const registered = named('Jane Committee', { raw: { status: 'committee_registered' } });
+    const first = await run([registered]);
+    const candidacy = await candidacyOf(registered.filing_key);
+    // The clerk's list reports the same person filed: rule 2 attaches it, rule 5 moves the status.
+    const filed = named('Jane Committee', { source: 'zz-clerk' });
+    const second = await run([registered, filed], { now: LATER });
+    expect(second.result.match).toMatchObject({ known: 1, matched: 1, created: 0 });
+    expect((await candidacyOf(filed.filing_key))?.id).toBe(candidacy?.id);
+    expect((await candidacyOf(registered.filing_key))?.status).toBe('filed');
+    const third = await run([registered, filed], { now: new Date('2027-01-17T18:00:00Z') });
+    expect(third.result.match).toMatchObject({ known: 2, matched: 0, created: 0 });
+    expect(await noticeJobs(db)).toEqual([
+      {
+        data: {
+          event: 'new_registration',
+          candidacyId: candidacy?.id,
+          bundleId: first.bundleId,
+        },
+        delaySeconds: 1800,
+      },
+      {
+        data: { event: 'new_candidacy', candidacyId: candidacy?.id, bundleId: second.bundleId },
+        delaySeconds: 1800,
+      },
+    ]);
+    const [stats] = await db.execute<{ notices: unknown }>(
+      sql`select stats -> 'notices' as notices from data_bundles where id = ${second.bundleId}::uuid`,
+      'objects',
+    );
+    expect(stats?.notices).toEqual({ deadline_changed: 0, new_candidacies: 1 });
+  });
+
+  it('a registered candidacy that stays registered is not told again', async () => {
+    const registered = named('Jane Committee', { raw: { status: 'committee_registered' } });
+    await run([registered]);
+    await run([registered], { now: LATER });
+    expect((await noticeJobs(db)).map((job) => (job.data as { event: string }).event)).toEqual([
+      'new_registration',
+    ]);
   });
 
   it('a new candidacy enqueues new_candidacy after 1800 seconds and sets offices.changed_at', async () => {

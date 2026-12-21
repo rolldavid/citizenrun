@@ -11,6 +11,7 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertLegalHold,
   insertMediaHashBlock,
   insertPost,
   insertUser,
@@ -29,6 +30,7 @@ import { listAllObjects } from '../../lib/storage.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { FakeAi } from '../../testing/fakes/ai.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
+import { RefusedPut, refusingPut } from '../../testing/fakes/refusing-bucket.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import type { RunJobOverrides, RunJobResult } from '../../testing/job.ts';
 import {
@@ -40,6 +42,7 @@ import {
   standInTool,
 } from '../../testing/media-samples.ts';
 import type { PostVideo, SampleName } from '../../testing/media-samples.ts';
+import { uploadsCleanup } from '../cleanup/uploads-cleanup.ts';
 import { createMediaProcessVideo, mediaProcessVideo, scratchDirOf } from './process-video.ts';
 
 // TEST-media-video: J-media.process for post videos on the worker image's ffmpeg, ffprobe and
@@ -646,6 +649,76 @@ describe('TEST-media-video further cases', () => {
       { event: 'post_live', postId: fixture.post.id },
     ]);
   });
+
+  it.each([
+    { refused: 'object', held: false },
+    { refused: 'poster', held: false },
+    { refused: 'thumb', held: false },
+    { refused: 'thumb', held: true },
+  ] as const)(
+    'a post deleted before its $refused write fails gets its cleanup queued (legal hold: $held)',
+    async ({ refused, held }) => {
+      const clock = new FakeClock();
+      const fixture = await fixtureOf(clock, 'with-location.mp4');
+      if (held) {
+        await insertLegalHold(getTestDb(), {
+          targetType: 'post',
+          targetId: fixture.post.id,
+          userId: fixture.author.id,
+        });
+      }
+      const deleted = {
+        scope: 'post' as const,
+        postId: fixture.post.id,
+        uploadIds: [fixture.upload.id],
+      };
+      // E-POST-03 lands while the frames are screened, and its cleanup runs before the writes.
+      let removed = false;
+      const classifier = new (class extends FakeClassifier {
+        override async score(
+          images: readonly Uint8Array[],
+          signal?: AbortSignal,
+        ): ReturnType<FakeClassifier['score']> {
+          if (!removed) {
+            removed = true;
+            await getTestDb().delete(posts).where(eq(posts.id, fixture.post.id));
+            expect((await runJob(uploadsCleanup, deleted, { clock })).outcome).toBe('completed');
+          }
+          return super.score(images, signal);
+        }
+      })();
+      const media = refusingPut(await getTestBucket('media'), fixture.keys[refused]);
+      const order = ['object', 'poster', 'thumb'] as const;
+      const landed = order.slice(0, order.indexOf(refused)).map((name) => fixture.keys[name]);
+      const prefix = async (): Promise<string[]> => {
+        const found: string[] = [];
+        for await (const item of listAllObjects(media, `posts/${fixture.post.id}/`)) {
+          found.push(item.key);
+        }
+        return found.sort();
+      };
+
+      const first = await run(fixture, { clock, classifier, media });
+      expect(first.outcome).toBe('failed');
+      expect(first.error).toBeInstanceOf(RefusedPut);
+      expect(await prefix()).toEqual([...landed].sort());
+      expect(
+        (await peekQueue('uploads.cleanup'))
+          .map((job) => job.data)
+          .filter((data) => JSON.stringify(data).includes(fixture.post.id)),
+      ).toEqual([deleted]);
+
+      // The retry finds no medium, so it has nothing to clean up after.
+      expect((await run(fixture, { clock, retryCount: 1 })).outcome).toBe('completed');
+      expect(events('media.skipped')).toEqual([
+        expect.objectContaining({ target: 'post_media', reason: 'not_found' }),
+      ]);
+
+      expect((await runJob(uploadsCleanup, deleted, { clock })).outcome).toBe('completed');
+      // An active legal hold keeps what landed; otherwise the prefix is empty again.
+      expect(await prefix()).toEqual(held ? [...landed].sort() : []);
+    },
+  );
 
   it('no marker reaches the logs', async () => {
     const clock = new FakeClock();

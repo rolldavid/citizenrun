@@ -1,13 +1,15 @@
-// `records-daily-plan` (PIPE-wf-records, D-945): the states the daily states job reads, printed as one line
+// `records-daily-plan` (PIPE-wf-records, D-945): the states the daily states job reads, printed as
 // `states=<JSON array>` for the workflow's matrix. A state is planned when it has a daily records
 // file and an Open States body in bodies.yaml, and either one of its daily sessions is current or
 // the daily crawl saw its roll-call listing change since its last daily run. It makes no request
-// and writes nothing; logs carry counts only.
+// and writes nothing. A separate build list includes late findings and roster changes on stored state votes.
 import { readChangeEvents } from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { DailyRecordsFile } from './daily-file.ts';
+import { findingRebuilds } from './finding-refresh.ts';
+import { membershipRebuilds } from './membership-refresh.ts';
 import { openstatesBodies, readDailyMeta } from './openstates.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -78,13 +80,30 @@ export async function runDailyPlan(
   ctx: RunContext,
   files: ReadonlyMap<string, DailyRecordsFile>,
   bodies: readonly RecordsBodyEntry[],
-): Promise<{ readonly states: readonly string[]; readonly line: string }> {
+): Promise<{
+  readonly states: readonly string[];
+  readonly line: string;
+  readonly build: readonly string[];
+}> {
   const changed = await listingChanges(ctx, files, bodies);
   const states = planDailyStates({ files, bodies, today: ctx.today, changed });
+  const rebuild = await findingRebuilds(ctx, bodies, states);
+  const selected = new Set([...states, ...rebuild]);
+  const changes = await membershipRebuilds(
+    ctx,
+    bodies,
+    [...openstatesBodies(bodies).keys()].filter((state) => !selected.has(state)),
+  );
   ctx.log.info('records.daily_plan', {
+    rosterRefresh: changes.length,
+    labelRefresh: rebuild.length,
     files: files.size,
     changed: changed.size,
     planned: states.length,
   });
-  return { states, line: `states=${JSON.stringify(states)}` };
+  return {
+    states,
+    build: [...states, ...rebuild, ...changes],
+    line: `states=${JSON.stringify(states)}`,
+  };
 }

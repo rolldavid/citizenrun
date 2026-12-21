@@ -33,6 +33,66 @@ describe('data/owner-saves.yaml', () => {
     }
   });
 
+  it('matches hand-saved results only for private staging in the correct state', async () => {
+    const items = await loadOwnerSaves(dataDir());
+    for (const [folder, id, names] of [
+      [
+        'la',
+        'la-sos-results-workbooks',
+        ['Election Results (11-06-2018).xlsx', 'Election Results (06-27-2026).xlsx'],
+      ],
+      [
+        'hi',
+        'hi-election-results-media',
+        ['hi-media-2024-primary.txt', 'hi-media-2024-general.txt', 'hi-media-2026-primary.txt'],
+      ],
+      [
+        'md',
+        'md-sbe-results-files',
+        [
+          'All_By_Precinct_2020_General.csv',
+          'GG18_AllPrecincts.csv',
+          'PG24_AllPrecincts.csv',
+          'GP22_AllPrecinctsDemocratic.csv',
+          'PP24_AllPrecinctsRepublican.csv',
+          'GP22_AllPrecinctsNon-partisian.csv',
+          'PP24_AllPrecinctsNonPartisan.csv',
+          'PP24_AllPrecinctsNonpartisian.csv',
+          'GP22_AllPrecinctsNon-Partisan.csv',
+        ],
+      ],
+    ] as const) {
+      for (const name of names) {
+        expect(matchSave(folder, name, items), name).toMatchObject({
+          id,
+          folder,
+          seed: { kind: 'none' },
+          consumer: null,
+          closed: false,
+        });
+        expect(matchSave(folder === 'md' ? 'la' : 'md', name, items), name).toBeNull();
+      }
+    }
+  });
+
+  it('leaves ambiguous and unrelated results names unmatched', async () => {
+    const items = await loadOwnerSaves(dataDir());
+    for (const [folder, name] of [
+      ['la', 'Election Results (13-32-2024).xlsx'],
+      ['la', 'Election Results (06-27-2026).xlsm'],
+      ['la', 'Election Results (06-27-2026) (1).xlsx'],
+      ['hi', 'media.txt'],
+      ['hi', 'hi-media-2022-primary.txt'],
+      ['hi', 'hi-media-2024-special.txt'],
+      ['md', 'GP22_AllPrecincts.csv'],
+      ['md', 'GG22_AllPrecinctsDemocratic.csv'],
+      ['md', 'GP22_AllPrecinctsIndependent.csv'],
+      ['md', 'GG22_AllPrecincts.csv.html'],
+    ] as const) {
+      expect(matchSave(folder, name, items), name).toBeNull();
+    }
+  });
+
   it('holds no local path and no plan id', async () => {
     const text = await readFile(join(dataDir(), OWNER_SAVES_FILE), 'utf8');
     expect(text).not.toMatch(/\/Users\/|~\/|[A-Za-z]:\\/);

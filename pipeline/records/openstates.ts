@@ -62,12 +62,19 @@ import {
 import { loadPublishedPeopleKeys } from './inputs.ts';
 import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
+import type { ReaderScope } from './dump-reader.ts';
+import {
+  ALIAS_CHECK,
+  aliasDigest,
+  isReaderScope,
+  needsReaderReplay,
+  recordReaderRevision,
+} from './dump-reader.ts';
 import { writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
 import {
   ARTEFACT_VOTER_NAMES,
   arrayElements,
   billAbstract,
-  billSourceUrl,
   buildRollCall,
   bump,
   cleanText,
@@ -76,6 +83,7 @@ import {
   cutChars,
   datedVersions,
   hostOf,
+  measureSourceUrl,
   measureTypeOf,
   membershipContains,
   serviceRows,
@@ -90,14 +98,20 @@ import type {
   RawMembership,
   RawVote,
 } from './openstates-build.ts';
+import { coloradoVersionDates } from './openstates-colorado.ts';
+import { floridaVersionEvidence } from './openstates-florida.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
 import { DEFAULT_WINDOW_FROM, extractStates, readSelectedTexts } from './openstates-extract.ts';
 import { chamberBodyKey, stateJurisdictionId } from './openstates-jurisdictions.ts';
 import {
   FullBundleInvalidError,
   FullBundleMissingError,
-  readPeopleFacts,
+  readPeopleRows,
+  buildPeopleFacts,
 } from './own-words-people.ts';
+import { senateProfiles } from './official-members.ts';
+import { officialRolls } from './official-rolls.ts';
+import { stateService } from './state-service.ts';
 import { selectByRules } from './select.ts';
 import { currentMembersOf, executiveMeasures, sponsoredOnly } from './select-sponsored.ts';
 import type { ExecutiveMeasureSelection, SponsorLink } from './select-sponsored.ts';
@@ -180,6 +194,8 @@ export class TextUnitHashError extends Error {
 export type OpenstatesStageOptions = {
   /** The states one run reads the dump for together; absent: every state of `states()`. */
   readonly states?: readonly string[];
+  /** The manual single-state repair also checks the committed reader revision. */
+  readonly repairScope?: ReaderScope;
   /** `--from-restore <dir> --month <YYYY-MM>` (OI-local-fetches). */
   readonly restore?: { readonly dir: string; readonly month: string } | null;
   /** The alias files by state code; absent: `data/records/aliases/` (DATA-records-aliases). */
@@ -209,6 +225,7 @@ function loadBodies(): readonly RecordsBodyEntry[] {
 type Check = { name: string; passed: boolean; detail: string };
 
 type CommitState = {
+  readonly aliasDigest?: string;
   readonly bodies: readonly string[];
   readonly versionMaps: ReadonlyMap<string, readonly VersionMapRow[]>;
   readonly selections: ReadonlyMap<string, readonly SelectionRow[]>;
@@ -229,6 +246,7 @@ type BuiltState = {
   readonly rates: Record<string, number>;
   readonly sourceHosts: readonly string[];
   readonly commit: CommitState;
+  readonly versionChecks: readonly Check[];
 };
 
 type StateOutcome =
@@ -238,6 +256,7 @@ type StateOutcome =
   | {
       readonly kind: 'built';
       readonly built: BuiltState;
+      readonly aliasDigest: string | undefined;
       readonly transport: DumpTransport;
       readonly month: string;
     };
@@ -279,7 +298,7 @@ function failAll(
   );
 }
 
-async function readCursor(ctx: RunContext): Promise<DumpCursor> {
+async function readCursor(ctx: RunContext, strict: boolean): Promise<DumpCursor> {
   try {
     return (
       (await ctx.bucket.getJson(recordsStateKey('dump-cursor.json'), DumpCursorSchema)) ?? {
@@ -287,7 +306,7 @@ async function readCursor(ctx: RunContext): Promise<DumpCursor> {
       }
     );
   } catch (error) {
-    if (!(error instanceof BucketJsonError)) throw error;
+    if (strict || !(error instanceof BucketJsonError)) throw error;
     ctx.log.warn('records.dump_cursor_unreadable', {});
     return { states: {} };
   }
@@ -1014,7 +1033,7 @@ function billText(method: RecordsMethod, bill: RawBill, raw: string | null): Bil
   };
 }
 
-function phaseTwo(
+async function phaseTwo(
   method: RecordsMethod,
   one: PhaseOne,
   bodies: readonly RecordsBodyEntry[],
@@ -1025,8 +1044,9 @@ function phaseTwo(
     readonly checkedAt: string;
     readonly today: string;
     readonly cursor: CommitState['cursor'];
+    readonly florida?: RunContext;
   },
-): BuiltState {
+): Promise<BuiltState> {
   const { state, counts } = one;
   const cacheTexts = new Map<string, string>();
   const hosts = new Set<string>();
@@ -1035,10 +1055,18 @@ function phaseTwo(
 
   // Measures: every bill a written roll call names, and every bill rules 6 and 7 selected.
   const named = new Set<string>();
+  const colorado = state.state === 'CO' && ctx.cursor.lastModified !== 'daily';
+  const rollDates = new Map<string, string[]>();
   for (const rows of one.votes.rollCalls.values()) {
     for (const row of rows) {
       const parsed = row.measure_key === null ? null : parseMeasureKey(row.measure_key);
-      if (parsed?.source === 'openstates') named.add(parsed.billId);
+      if (parsed?.source !== 'openstates') continue;
+      named.add(parsed.billId);
+      if (colorado) {
+        const dates = rollDates.get(parsed.billId) ?? [];
+        dates.push(row.vote_date);
+        rollDates.set(parsed.billId, dates);
+      }
     }
   }
   for (const id of one.ruleBills) named.add(id);
@@ -1060,9 +1088,13 @@ function phaseTwo(
     for (const row of sponsorRows(measureKey, bill.sponsors, counts)) sponsors.push(row);
 
     const bodyKey = bill.fromOrgId === null ? null : (state.chambers.get(bill.fromOrgId) ?? null);
-    const sourceUrl = billSourceUrl(
+    const identifier = cleanText(bill.identifier ?? '');
+    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
+    const sourceUrl = measureSourceUrl(
       bill.sources,
       bodyKey === null ? allHosts : (bodyHosts.get(bodyKey) ?? allHosts),
+      { state: state.state, session, identifier },
+      counts,
     );
     if (sourceUrl === null) bump(counts, 'measures_no_source');
     else hosts.add(hostOf(sourceUrl));
@@ -1073,8 +1105,6 @@ function phaseTwo(
       cacheTexts.set(summarySha, abstract);
     }
     const title = cleanText(bill.title ?? '');
-    const identifier = cleanText(bill.identifier ?? '');
-    const session = bill.sessionId === null ? undefined : state.sessions.get(bill.sessionId);
     if (title === '' || identifier === '' || session === undefined || session === '') {
       bump(counts, 'measures_incomplete');
     } else {
@@ -1110,12 +1140,34 @@ function phaseTwo(
       return sha;
     });
     const first = label.units[0];
+    // Keep raw dump completeness counters and the original abstract hash.
+    const recovered =
+      colorado && !dated.versions.length && abstract !== null && unitShas.length === 1
+        ? coloradoVersionDates({
+            session,
+            identifier,
+            bodyKey,
+            sourceUrl,
+            sources: bill.sources,
+            versions: bill.versions,
+            votes: rollDates.get(billId) ?? [],
+            today: ctx.today,
+            basis: label.basis,
+            summarySha,
+            textSha: unitShas[0] ?? null,
+          })
+        : null;
+    if (recovered) {
+      bump(counts, 'co_bills_with_note_dates');
+      bump(counts, 'co_versions_with_note_dates', recovered.length);
+    }
+    const chronology = recovered ?? dated.versions;
     const version: VersionRow = {
       source_key: measureVersionKey(measureKey, code),
       measure_key: measureKey,
       version_code: code,
-      version_date: dated.versions.at(-1)?.date ?? null,
-      dated_versions: dated.versions,
+      version_date: chronology.at(-1)?.date ?? null,
+      dated_versions: chronology,
       source_url: null,
       raw_sha256: null,
       full_text_sha256: null,
@@ -1129,6 +1181,38 @@ function phaseTwo(
     };
     versions.push(version);
     versionsByMeasure.set(measureKey, version);
+  }
+
+  const versionChecks: Check[] = [];
+  if (
+    state.state === 'FL' &&
+    ctx.florida &&
+    ['fl-house', 'fl-senate'].every((key) => bodyHosts.get(key)?.includes('www.flsenate.gov'))
+  ) {
+    const verified = await floridaVersionEvidence(ctx.florida, {
+      measures,
+      versions: versionsByMeasure,
+      bills: state.bills,
+      rolls: [...one.votes.rollCalls.values()].flat(),
+      counts,
+    });
+    for (const version of versions) {
+      const evidence = verified.get(version.measure_key);
+      if (!evidence) continue;
+      version.dated_versions = evidence.dates;
+      version.version_date = evidence.dates.at(-1)?.date ?? null;
+      version.source_url = evidence.url;
+      hosts.add(hostOf(evidence.url));
+      versionChecks.push({
+        name: 'fl_version_page',
+        passed: true,
+        detail: JSON.stringify({
+          version: version.source_key,
+          url: evidence.url,
+          sha256: evidence.sha256,
+        }),
+      });
+    }
   }
 
   // Ties and decisions, per body.
@@ -1199,6 +1283,7 @@ function phaseTwo(
     counts,
     rates,
     sourceHosts: sortedHosts.slice(0, SOURCE_HOSTS_MAX),
+    versionChecks,
     commit: {
       bodies: bodies.map((body) => body.key),
       versionMaps,
@@ -1217,9 +1302,22 @@ function phaseTwo(
 async function readStateMembers(
   ctx: RunContext,
   bodies: readonly RecordsBodyEntry[],
-): Promise<ReadonlyMap<string, string> | null> {
+  states: readonly string[],
+) {
   try {
-    return currentMembersOf(await readPeopleFacts(ctx), bodies);
+    const rows = await readPeopleRows(ctx);
+    const people = buildPeopleFacts(rows);
+    const profiles =
+      rows.legislatureEdition && states.some((s) => s === 'MA' || s === 'VA')
+        ? await senateProfiles(
+            ctx,
+            rows.legislatureEdition,
+            people,
+            stateService(rows, ctx.today),
+            states,
+          ).catch(() => 'unavailable' as const)
+        : null;
+    return { current: currentMembersOf(people, bodies), profiles, version: rows.fullVersion };
   } catch (error) {
     if (!(error instanceof FullBundleMissingError) && !(error instanceof FullBundleInvalidError)) {
       throw error;
@@ -1251,6 +1349,7 @@ async function prepareRun(
   requested: readonly string[],
   restore: OpenstatesStageOptions['restore'],
   aliasFiles: OpenstatesStageOptions['aliases'],
+  repairScope: OpenstatesStageOptions['repairScope'],
 ): Promise<Map<string, StateOutcome>> {
   const outcomes = new Map<string, StateOutcome>();
   let tables: DumpTables;
@@ -1269,11 +1368,18 @@ async function prepareRun(
       tables = await openRestoredTables(restore.dir);
     } else {
       const located = await locateDump(ctx);
-      const current = await readCursor(ctx);
+      const current = await readCursor(ctx, repairScope !== undefined);
       stale = [];
       for (const state of requested) {
         const entry = current.states[state];
-        if (entry?.dump_month === located.month && entry.last_modified === located.lastModified) {
+        const same =
+          entry?.dump_month === located.month && entry.last_modified === located.lastModified;
+        const replay =
+          same &&
+          repairScope === state &&
+          requested.length === 1 &&
+          (await needsReaderReplay(ctx, repairScope, entry, aliases.get(state)));
+        if (same && !replay) {
           outcomes.set(state, { kind: 'skipped' });
           ctx.log.info('records.openstates_not_modified', { state, month: located.month });
         } else {
@@ -1298,7 +1404,8 @@ async function prepareRun(
 
   // Rules 6 and 7's inputs, read before the dump so its bills can be kept in one pass.
   const staleBodies = stale.flatMap((state) => bodiesByState.get(state) ?? []);
-  const currentMembers = await readStateMembers(ctx, staleBodies);
+  const published = await readStateMembers(ctx, staleBodies, transport === 'fetch' ? stale : []);
+  const currentMembers = published?.current ?? null;
   const executive = new Map<string, readonly ExecutiveMeasureSelection[]>();
   const executiveBills = new Set<string>();
   const windowFrom = new Map<string, string>();
@@ -1385,7 +1492,8 @@ async function prepareRun(
   const people = await loadPublishedPeopleKeys(ctx);
   for (const [state, one] of ones) {
     try {
-      const built = phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+      let built = await phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+        ...(state === 'FL' && transport === 'fetch' ? { florida: ctx } : {}),
         texts,
         extract: read.extract,
         peopleKeys: people?.keys ?? null,
@@ -1393,7 +1501,21 @@ async function prepareRun(
         today: ctx.today,
         cursor,
       });
-      outcomes.set(state, { kind: 'built', built, transport, month: cursor.month });
+      if ((state === 'VA' || state === 'MA') && published?.profiles) {
+        // An unavailable supplemental archive is a state-local failure,
+        // never a reason to abandon other states sharing a dump read.
+        if (published.profiles === 'unavailable') throw Error('Chamber profiles unavailable');
+        if (published.version !== people?.version)
+          throw Error('Chamber people edition changed during ingest');
+        built = await officialRolls(ctx, state, published.profiles.get(state) ?? [], built);
+      }
+      outcomes.set(state, {
+        kind: 'built',
+        built,
+        transport,
+        month: cursor.month,
+        aliasDigest: aliasDigest(state, aliases.get(state)),
+      });
     } catch (error) {
       outcomes.set(state, { kind: 'error', error });
     }
@@ -1430,7 +1552,15 @@ export function createRecordsOpenstatesStage(
     const requested = [...new Set([...(options.states ?? [...bodiesByState.keys()]), state])]
       .filter((s) => bodiesByState.has(s))
       .filter((s) => !memo?.outcomes.has(s));
-    const all = prepareRun(ctx, method, bodiesByState, requested, options.restore, options.aliases);
+    const all = prepareRun(
+      ctx,
+      method,
+      bodiesByState,
+      requested,
+      options.restore,
+      options.aliases,
+      options.repairScope,
+    );
     for (const s of requested) {
       memo.outcomes.set(
         s,
@@ -1530,7 +1660,8 @@ export function createRecordsOpenstatesStage(
       if (linkRate !== undefined && linkRate < LOW_LINK_RATE) {
         ctx.log.warn('records.link_rate_low', { state, linkRate });
       }
-      commits.set(state, built.commit);
+      const digest = outcome.aliasDigest;
+      commits.set(state, digest ? { ...built.commit, aliasDigest: digest } : built.commit);
       return {
         files: [
           ...RECORDS_INGEST_FILE_ORDER.map((name, i) => ({
@@ -1539,7 +1670,10 @@ export function createRecordsOpenstatesStage(
             sha256: files[i]?.sha256 ?? '',
           })),
         ],
-        checks: [],
+        checks: [
+          ...built.versionChecks,
+          ...(digest ? [{ name: ALIAS_CHECK, passed: true, detail: digest }] : []),
+        ],
         datasets: {
           [DATASET]: { edition: month, downloaded_on: ctx.today, source_url: dumpUrl(month) },
         },
@@ -1562,18 +1696,29 @@ export function createRecordsOpenstatesStage(
           SelectionRowSchema,
         );
       }
-      const cursor = await readCursor(ctx);
-      const next: DumpCursor = {
-        states: {
-          ...cursor.states,
-          [state]: {
-            dump_month: commit.cursor.month,
-            last_modified: commit.cursor.lastModified,
-            finished_at: ctx.now.toISOString(),
-          },
-        },
+      const cursor = await readCursor(ctx, options.repairScope !== undefined);
+      const entry = {
+        dump_month: commit.cursor.month,
+        last_modified: commit.cursor.lastModified,
+        finished_at: ctx.now.toISOString(),
       };
-      await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+      const published = cursor.states[state];
+      if (
+        state === options.repairScope &&
+        !options.restore &&
+        published &&
+        published.dump_month === entry.dump_month &&
+        published.last_modified === entry.last_modified
+      ) {
+        // Reader-only changes have their own per-state completion receipt.
+        // Concurrent shards must not rewrite the shared publisher cursor.
+        await recordReaderRevision(ctx, options.repairScope, published, commit.aliasDigest);
+      } else {
+        const next: DumpCursor = { states: { ...cursor.states, [state]: entry } };
+        await writeRecordsState(ctx, recordsStateKey('dump-cursor.json'), [next], DumpCursorSchema);
+        if (isReaderScope(state) && !options.restore)
+          await recordReaderRevision(ctx, state, entry, commit.aliasDigest);
+      }
       commits.delete(state);
     },
   };
@@ -1834,7 +1979,7 @@ export type DailyMerge = {
 /**
  * The state's monthly output with its daily rows merged by roll-call key (D-945): a roll call the
  * monthly output holds, by key or as the same vote, keeps the monthly row; a member vote both hold
- * keeps the dump's option, and a differing one is a conflict; every other daily row is added.
+ * keeps the dump's option, and a differing one is a conflict. Only new roll calls add member votes.
  */
 export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRows): DailyMerge {
   const base: IngestOutput = monthly ?? { ...EMPTY_DAILY, datasets: {} };
@@ -1856,6 +2001,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
   const votes = reconcileMemberVotes(
     base.memberVotes,
     daily.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
+    new Set(added.map(sourceKeyOf)),
   );
   return {
     output: {
@@ -1874,7 +2020,7 @@ export function mergeDailyAdditions(monthly: IngestOutput | null, daily: DailyRo
 }
 
 /** The last run's daily rows with this run's, a row read again taking this run's copy. */
-function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
+export function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
   const newest = <T>(older: readonly T[], newer: readonly T[], key: (row: T) => string): T[] => {
     const out = new Map<string, T>();
     for (const row of older) out.set(key(row), row);
@@ -1882,9 +2028,15 @@ function combineDaily(previous: DailyRows | null, next: DailyRows): DailyRows {
     return [...out.values()];
   };
   const old = previous ?? EMPTY_DAILY;
+  // Re-read events replace their full member list, including any newly withheld votes.
+  const refreshed = new Set(next.rollCalls.map(sourceKeyOf));
   return {
     rollCalls: newest(old.rollCalls, next.rollCalls, sourceKeyOf),
-    memberVotes: newest(old.memberVotes, next.memberVotes, sourceKeyOf),
+    memberVotes: newest(
+      old.memberVotes.filter((row) => !refreshed.has(row.roll_call_key)),
+      next.memberVotes,
+      sourceKeyOf,
+    ),
     members: newest(old.members, next.members, memberKeyOf),
     measures: newest(old.measures, next.measures, sourceKeyOf),
     versions: newest(old.versions, next.versions, sourceKeyOf),

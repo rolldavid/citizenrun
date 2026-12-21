@@ -409,3 +409,34 @@ describe('UT statewide part', () => {
     expect(JSON.stringify(UT_STATEWIDE_FIXTURES)).not.toMatch(/2027-1[12]-|2028-/);
   });
 });
+
+it('gives both legislative filing options and reserves the lieutenant governor alone for federal and constitutional offices', () => {
+  const p = primary('2028-06-27', 'democratic');
+  const g = general('2028-11-07');
+  for (const candidate of [
+    house,
+    senatorB,
+    governor,
+    lieutenant,
+    auditor,
+    { ...house, schedule: 'ut_federal', officeTypeId: 'us-house' },
+  ]) {
+    const legislative = candidate.schedule === 'ut_legislature';
+    for (const track of [...tracksOf(candidate, p), ...tracksOf(candidate, g)]) {
+      expect(track.whereToFile?.value).toBe(
+        legislative
+          ? 'the lieutenant governor or the county clerk (for a multicounty district, the clerk in your county of residence)'
+          : 'the lieutenant governor',
+      );
+      expect(track.whereToFile?.citation.sourceUrl).toBe(
+        legislative
+          ? 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S101_2026050620260506.pdf'
+          : 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9_1800010118000101.pdf',
+      );
+    }
+  }
+  expect(
+    only({ ...auditor, templateKey: 'unverified' }, p, 'party_primary').whereToFile,
+  ).toBeNull();
+  expect(only(house, general('2026-11-03'), 'independent').whereToFile).toBeNull();
+});

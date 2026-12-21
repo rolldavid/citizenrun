@@ -321,14 +321,14 @@ describe('Colorado counties family rules', () => {
   });
 
   it('county pay by category', () => {
-    // Table 1 of Legislative Council Staff's November 7, 2025 memorandum, terms beginning in 2026
+    // Table 1 of Legislative Council Staff's September 14, 2026 memorandum, terms beginning in 2026
     // and 2027: Gilpin County (III-B) and Kiowa County (VI-D) sheriffs.
     const gilpin = payOf('sheriff', 'sheriff', '08047', 2026);
     expect(gilpin?.value).toEqual({ amountCents: 12_750_600, period: 'year' });
     expect(gilpin?.citation.quote).toBe(
       'III-B $98,146 $127,506 $98,146 Alamosa, Gilpin, and Logan',
     );
-    expect(gilpin?.citation.sourceUrl).toContain('R25-975');
+    expect(gilpin?.citation.sourceUrl).toContain('r26-872');
     expect(payOf('sheriff', 'sheriff', '08061', 2027)?.value.amountCents).toBe(6_501_100);
     // Table 7, terms beginning in 2024 and 2025.
     expect(payOf('sheriff', 'sheriff', '08047', 2025)?.value.amountCents).toBe(12_133_600);
@@ -361,10 +361,66 @@ describe('Colorado counties family rules', () => {
     expect(Object.keys(CO_COUNTY_CATEGORY)).toHaveLength(60);
   });
 
+  it.each([
+    ['08065', 'Lake', 'IV-A', 90330, 121046, 3999, null],
+    ['08017', 'Cheyenne', 'V-C', 67360, 75511, 1692, 15225],
+    ['08033', 'Dolores', 'V-D', 61236, 68646, 1538, 13841],
+  ] as const)(
+    'uses SB 26-092 from the change date for %s',
+    (geoid, county, category, base, sheriff, surveyor, coroner) => {
+      expect(payOf('sheriff', 'sheriff', geoid, 2026)).toBeNull();
+      const result = payOf('sheriff', 'sheriff', geoid, 2027);
+      expect(result?.citation.validFrom).toBe('2026-08-12');
+      expect(result?.citation.quote.startsWith(category + ' ')).toBe(true);
+      expect(result?.citation.quote).toContain(county);
+      expect(result?.value.amountCents).toBe(sheriff * 100);
+      expect(payOf('county-assessor', 'county-assessor', geoid, 2027)?.value.amountCents).toBe(
+        base * 100,
+      );
+      expect(payOf('county-surveyor', 'county-row-other', geoid, 2027)?.value.amountCents).toBe(
+        surveyor * 100,
+      );
+      expect(
+        payOf('county-coroner', 'county-row-other', geoid, 2027)?.value.amountCents ?? null,
+      ).toBe(coroner === null ? null : coroner * 100);
+      expect(payOf('sheriff', 'sheriff', geoid, 2025)?.citation.sourceUrl).toContain('R25-975');
+    },
+  );
+
   it('no computed date in a fixture', () => {
     // data/wave-dates.yaml's Colorado row is computed from statute (2028-01-03).
     for (const fixture of CO_COUNTIES_FIXTURES) {
       expect(JSON.stringify(fixture)).not.toMatch(/2028-/);
     }
+  });
+});
+
+describe('Colorado partisan filing offices', () => {
+  const general: ContestRef = { kind: 'general', party: null, date: '2028-11-07' };
+  const primary: ContestRef = { kind: 'primary', party: 'republican', date: '2028-06-27' };
+  function offices(type: string, contest: ContestRef) {
+    return rules
+      .filingTracks({ office: { ...office(GILPIN_CLERK, 'county'), officeTypeId: type }, contest })
+      .map((t) => [t.track, t.whereToFile?.value, t.whereToFile?.citation.citation]);
+  }
+  it.each([
+    ['district-attorney', 'Colorado Secretary of State'],
+    ['county-commission', 'County clerk and recorder'],
+  ] as const)('separates petition and write-in evidence for %s', (type, name) => {
+    expect(offices(type, primary)).toEqual([
+      ['party_primary', name, 'C.R.S. 1-4-907'],
+      ['write_in', name, 'C.R.S. 1-4-1101(1)'],
+    ]);
+    expect(offices(type, general)).toEqual([
+      ['independent', name, 'C.R.S. 1-4-907'],
+      ['write_in', name, 'C.R.S. 1-4-1101(1)'],
+    ]);
+  });
+  it('does not apply to old cycles or unidentified rows', () => {
+    expect(trackOf(GENERAL_2026, 'independent').whereToFile).toBeNull();
+    expect(offices('county-row-other', general)).toEqual([
+      ['independent', undefined, undefined],
+      ['write_in', undefined, undefined],
+    ]);
   });
 });

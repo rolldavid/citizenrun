@@ -189,8 +189,11 @@ describe('MS statewide part', () => {
         office: senator,
         contest: contest('2027-08-03', 'primary', 'democratic'),
       });
-      expect([track?.opensOn?.value, track?.closesOn.value]).toEqual(['2027-01-01', '2027-02-01']);
-      expect(track?.closesOn.citation.citation).toContain('Laws 2025, HB 811');
+      expect([track?.opensOn?.value, track?.closesOn.value]).toEqual(['2027-01-04', '2027-02-01']);
+      expect(track?.closesOn.citation.quote).toContain(
+        'FEBRUARY 1st Qualifying Deadline, 5:00 p.m.',
+      );
+      expect(track?.whereToFile?.citation.citation).toContain('Laws 2025, HB 811');
       // 1 February 2031 is a Saturday: the next business day is Monday 3 February.
       const [later] = rules.filingTracks({
         office: senator,
@@ -198,6 +201,66 @@ describe('MS statewide part', () => {
       });
       expect(later?.closesOn.value).toBe('2031-02-03');
     });
+  });
+
+  it('uses the 2027 in-office opening for state, district and legislative candidates', () => {
+    for (const ref of [governor, psc, senator, representative]) {
+      const [independent] = rules.filingTracks({
+        office: ref,
+        contest: contest('2027-11-02', 'general', null),
+      });
+      const [party] = rules.filingTracks({
+        office: ref,
+        contest: contest('2027-08-03', 'primary', 'republican'),
+      });
+      for (const track of [party, independent]) {
+        expect(track?.opensOn).toMatchObject({
+          value: '2027-01-04',
+          citation: {
+            sourceUrl:
+              'https://www.sos.ms.gov/content/documents/elections/2027%20Elections%20Calendar%20final.12.9.2026.pdf',
+            validFrom: '2027-01-01',
+            validTo: '2027-12-31',
+          },
+        });
+        expect(track?.closesOn.value).toBe('2027-02-01');
+        expect(track?.closesOn.citation.citation).toContain('23-15-299');
+      }
+      expect(independent?.petitionDue?.value).toBe('2027-02-01');
+      expect(independent?.petitionDue?.citation.sourceUrl).toContain('HB0811SG.pdf');
+      expect(independent?.whereToFile?.citation.sourceUrl).not.toContain('Elections%20Calendar');
+      expect(party?.closesTime?.citation).toEqual(party?.closesOn.citation);
+      const events = rules.contests({ office: ref, year: 2027 });
+      expect(
+        events
+          .filter((c) => c.dateCitation.sourceUrl.includes('Elections%20Calendar'))
+          .map((c) => c.kind),
+      ).toEqual(['primary', 'primary', 'general']);
+      expect(independent?.whereToFile?.value).toBe('the Secretary of State');
+      expect(party?.whereToFile?.value).toContain('state executive committee');
+      expect(party?.fee?.citation.sourceUrl ?? '').not.toContain('candidate-qualifying-forms');
+      if (ref === senator || ref === representative) {
+        expect(independent?.fee?.citation.quote).toContain('50 qualified electors of district');
+        expect(independent?.fee?.citation.quote).toContain('$250 qualifying fee');
+        expect(independent?.whereToFile?.citation.sourceUrl).toContain(
+          'candidate-qualifying-forms',
+        );
+      } else {
+        expect(independent?.fee?.citation.sourceUrl).not.toContain('candidate-qualifying-forms');
+      }
+    }
+    for (const ref of [congress, { ...governor, state: 'OH' }]) {
+      const [track] = rules.filingTracks({
+        office: ref,
+        contest: contest('2027-11-02', 'general', null),
+      });
+      expect(track?.opensOn?.value).not.toBe('2027-01-04');
+    }
+    const [other] = rules.filingTracks({
+      office: governor,
+      contest: contest('2027-11-09', 'general', null),
+    });
+    expect(other?.opensOn?.value).not.toBe('2027-01-04');
   });
 
   it('congressional qualifying rolls over Christmas', async () => {
@@ -373,7 +436,7 @@ describe('MS statewide part', () => {
   });
 
   it('no computed date in a fixture', () => {
-    // The 2027 qualifying window is not published: no fixture holds a date of it (D-380).
+    // The earlier 2026–27 fixture calendar has no qualifying dates for 2027.
     expect(JSON.stringify(MS_STATEWIDE_FIXTURES)).not.toMatch(/2027-0[12]-|2028-0[1-9]-/);
   });
 });

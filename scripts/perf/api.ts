@@ -1,8 +1,11 @@
 // The API budgets' measuring tool (TEST-perf-api):
 //   tsx scripts/perf/api.ts --base-url <url> --out <file> [--address] [--budgets <ids>] [--note <text>]
 //     [--email <address>]
+//   tsx scripts/perf/api.ts --base-url <url> --out-dir <dir> [--prefix <text>] [--address]
 //   tsx scripts/perf/api.ts --base-url <url> --funding --people-file <file> --out <file> [--note <text>]
-// The funding run (PC12C-39) reads E-FND-01 logged out, with no sign-in.
+//   tsx scripts/perf/api.ts --base-url <url> --records --people-file <file> --out <file> [--note <text>]
+// The funding run (PC12C-39) reads E-FND-01 and the records run (PC12C-39) reads E-REC-01, each
+// logged out, with no sign-in.
 // It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
 // from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
 // from the Server-Timing header (TC-31) and writes one record per budget. A record holds
@@ -11,16 +14,21 @@ import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PERF_ACCOUNT_PATTERN, PerfAccountError, signIn } from './perf-account.ts';
+import { PERF_ACCOUNT_PATTERN, PerfAccountError, ensureOnboarded, signIn } from './perf-account.ts';
 import type { ApiCall } from './perf-account.ts';
 import { CAPITOLS, PERF_POINTS, PERF_STATES } from './points.ts';
 
 export { PERF_ACCOUNT_PATTERN } from './perf-account.ts';
 
 export type ApiBudgetId =
-  'BUD-api-office' | 'BUD-api-explore' | 'BUD-api-lookup' | 'BUD-api-address-lookup' | 'PC12C-39';
+  | 'BUD-api-feed'
+  | 'BUD-api-office'
+  | 'BUD-api-explore'
+  | 'BUD-api-lookup'
+  | 'BUD-api-address-lookup'
+  | 'PC12C-39';
 
 /** The most people a funding run reads, in the file's order. */
 export const FUNDING_PEOPLE_MAX = 100;
@@ -37,10 +45,13 @@ export const COORDINATE_BUDGETS: readonly ApiBudgetId[] = [
   'BUD-api-office',
   'BUD-api-explore',
 ];
+const DIRECTORY_BUDGETS: readonly ApiBudgetId[] = ['BUD-api-feed', ...COORDINATE_BUDGETS];
 
 export type PerfApiArgs = {
   baseUrl: string;
-  out: string;
+  out: string | null;
+  outDir: string | null;
+  prefix: string;
   address: boolean;
   budgets: readonly ApiBudgetId[];
   notes: readonly string[];
@@ -48,7 +59,9 @@ export type PerfApiArgs = {
   email: string;
   /** `--funding`: measure E-FND-01 only (PC12C-39). */
   funding: boolean;
-  /** `--people-file <path>`: one person id (uuid) per line; set with `--funding` only. */
+  /** `--records`: measure E-REC-01 only (PC12C-39). */
+  records: boolean;
+  /** `--people-file <path>`: one person id (uuid) per line; set with `--funding` or `--records` only. */
   peopleFile: string | null;
 };
 
@@ -60,15 +73,13 @@ const NOTE_MAX = 200;
 const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--base-url',
   '--out',
+  '--out-dir',
+  '--prefix',
   '--budgets',
   '--note',
   '--email',
   '--people-file',
 ]);
-
-function isCoordinateBudget(value: string): value is ApiBudgetId {
-  return (COORDINATE_BUDGETS as readonly string[]).includes(value);
-}
 
 function flagName(arg: string): string {
   return arg.startsWith('--') ? (arg.split('=')[0] ?? arg) : 'an argument that is not a flag';
@@ -78,10 +89,13 @@ function flagName(arg: string): string {
 export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   let baseUrl: string | undefined;
   let out: string | undefined;
+  let outDir: string | undefined;
+  let prefix: string | undefined;
   let address = false;
   let budgetList: string | undefined;
   let email: string | undefined;
   let funding = false;
+  let records = false;
   let peopleFile: string | undefined;
   const notes: string[] = [];
 
@@ -101,6 +115,13 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
       funding = true;
       continue;
     }
+    if (arg === '--records') {
+      if (records) {
+        throw new PerfArgsError('--records is given twice');
+      }
+      records = true;
+      continue;
+    }
     if (!VALUE_FLAGS.has(arg)) {
       throw new PerfArgsError(`unknown argument: ${flagName(arg)}`);
     }
@@ -109,6 +130,20 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
       throw new PerfArgsError(`${arg} needs a value`);
     }
     i += 1;
+    if (arg === '--out-dir') {
+      if (outDir !== undefined) throw new PerfArgsError('--out-dir is given twice');
+      if (value.trim() === '') throw new PerfArgsError('--out-dir needs a directory');
+      outDir = value;
+      continue;
+    }
+    if (arg === '--prefix') {
+      if (prefix !== undefined) throw new PerfArgsError('--prefix is given twice');
+      if (value.includes('/') || value.includes('\\') || value.includes('\0')) {
+        throw new PerfArgsError('--prefix must be a filename prefix');
+      }
+      prefix = value;
+      continue;
+    }
     if (arg === '--note') {
       if (value.length > NOTE_MAX) {
         throw new PerfArgsError(`--note is longer than ${String(NOTE_MAX)} characters`);
@@ -148,6 +183,30 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     }
   }
 
+  if (outDir !== undefined && (out !== undefined || funding || records)) {
+    throw new PerfArgsError('--out-dir cannot be combined with --out, --funding or --records');
+  }
+  if (prefix !== undefined && outDir === undefined) {
+    throw new PerfArgsError('--prefix requires --out-dir');
+  }
+  if (records) {
+    if (address) {
+      throw new PerfArgsError('--records and --address are not allowed together');
+    }
+    if (funding) {
+      throw new PerfArgsError('--records and --funding are not allowed together');
+    }
+    if (budgetList !== undefined) {
+      throw new PerfArgsError('--budgets is not allowed with --records');
+    }
+    if (peopleFile === undefined) {
+      throw new PerfArgsError('--records needs --people-file');
+    }
+    if (out === undefined) {
+      throw new PerfArgsError('--records needs --out');
+    }
+  }
+
   if (baseUrl === undefined) {
     throw new PerfArgsError('--base-url is required');
   }
@@ -175,45 +234,49 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   if (funding && peopleFile === undefined) {
     throw new PerfArgsError('--funding needs --people-file');
   }
-  if (!funding && peopleFile !== undefined) {
-    throw new PerfArgsError('--people-file is allowed only with --funding');
+  if (!funding && !records && peopleFile !== undefined) {
+    throw new PerfArgsError('--people-file is allowed only with --funding or --records');
   }
   if (address && budgetList !== undefined) {
     throw new PerfArgsError('--budgets is not allowed with --address');
   }
+  const available = outDir === undefined ? COORDINATE_BUDGETS : DIRECTORY_BUDGETS;
   let budgets: readonly ApiBudgetId[];
-  if (funding) {
+  if (funding || records) {
     budgets = ['PC12C-39'];
   } else if (address) {
     budgets = ['BUD-api-address-lookup'];
   } else if (budgetList === undefined) {
-    budgets = COORDINATE_BUDGETS;
+    budgets = available;
   } else {
     const ids = budgetList.split(',');
-    if (ids.some((id) => !isCoordinateBudget(id)) || new Set(ids).size !== ids.length) {
-      throw new PerfArgsError(`--budgets takes distinct ids of ${COORDINATE_BUDGETS.join(', ')}`);
+    budgets = available.filter((id) => ids.includes(id));
+    if (budgets.length !== ids.length) {
+      throw new PerfArgsError(`--budgets takes distinct ids of ${available.join(', ')}`);
     }
-    budgets = COORDINATE_BUDGETS.filter((id) => ids.includes(id));
   }
 
-  if (out === undefined) {
-    throw new PerfArgsError('--out is required');
+  if (out === undefined && outDir === undefined) {
+    throw new PerfArgsError('one of --out and --out-dir is required');
   }
-  if (!out.endsWith('.json')) {
+  if (out !== undefined && !out.endsWith('.json')) {
     throw new PerfArgsError('--out must end in .json');
   }
-  if (budgets.length > 1 && !out.includes(BUDGET_TOKEN)) {
+  if (out !== undefined && budgets.length > 1 && !out.includes(BUDGET_TOKEN)) {
     throw new PerfArgsError(`--out must hold ${BUDGET_TOKEN} when a run measures several budgets`);
   }
 
   return {
     baseUrl: baseUrl.replace(/\/+$/, ''),
-    out,
+    out: out ?? null,
+    outDir: outDir ?? null,
+    prefix: prefix ?? '',
     address,
     budgets,
     notes,
     email: email ?? PERF_EMAIL,
     funding,
+    records,
     peopleFile: peopleFile ?? null,
   };
 }
@@ -252,8 +315,37 @@ export function fundingSchedule(
   return out;
 }
 
-/** Where a budget's record is written: `--out` with `{budget}` replaced by the budget id. */
+/** The client header of a records run: the web app's, as a logged-out browser sends it. */
+export const RECORDS_CLIENT = 'web';
+
+/** One scheduled request of a people run, with the headers it sends (never a cookie or a token). */
+export type PerfRequest = {
+  atMs: number;
+  method: 'GET';
+  path: string;
+  headers: Readonly<Record<string, string>>;
+};
+
+/**
+ * E-REC-01 for each id (at most the first FUNDING_PEOPLE_MAX, in file order), twice in two passes
+ * as the funding run does, logged out with `X-OS-Client: web`, FUNDING_REQUEST_SPACING_MS apart
+ * over the whole run (record.read allows 240 a minute per address, 12c section 1.6).
+ */
+export function recordsSchedule(ids: readonly string[]): PerfRequest[] {
+  return fundingSchedule(ids.slice(0, FUNDING_PEOPLE_MAX)).map(({ atMs, personId }) => ({
+    atMs,
+    method: 'GET',
+    path: `/v1/people/${encodeURIComponent(personId)}/record`,
+    headers: { 'X-OS-Client': RECORDS_CLIENT },
+  }));
+}
+
+/** A prefixed file in the output directory, or the supplied path with its budget token resolved. */
 export function recordPathFor(args: PerfApiArgs, budget: ApiBudgetId): string {
+  if (args.outDir !== null) {
+    return join(args.outDir, `${args.prefix}${budget}.json`);
+  }
+  if (args.out === null) throw new PerfArgsError('one of --out and --out-dir is required');
   return args.out.replace(BUDGET_TOKEN, budget);
 }
 
@@ -324,6 +416,8 @@ export type RunMeta = {
   environment: 'local' | 'staging';
   device: DeviceInfo;
   notes: readonly string[];
+  /** The route a PC12C-39 run measured, when it is E-REC-01 (the records run). */
+  route?: 'E-REC-01';
 };
 
 export type PartStat = { sampleSize: number; samples: number[]; p95Ms: number };
@@ -335,6 +429,7 @@ export type PerfRecord = {
   environment: 'local' | 'staging';
   device: DeviceInfo;
   method: string;
+  route?: 'E-REC-01';
   sampleSize: number;
   samples: number[];
   statistic: { kind: 'nearest-rank p95'; valueMs: number };
@@ -345,6 +440,7 @@ export type PerfRecord = {
 };
 
 export const TARGET_MS: Readonly<Record<ApiBudgetId, number>> = {
+  'BUD-api-feed': 300,
   'BUD-api-office': 150,
   'BUD-api-explore': 250,
   'BUD-api-lookup': 100,
@@ -353,6 +449,8 @@ export const TARGET_MS: Readonly<Record<ApiBudgetId, number>> = {
 };
 
 const METHOD: Readonly<Record<ApiBudgetId, string>> = {
+  'BUD-api-feed':
+    'GET /v1/feed?refresh=1 at the first 10 points of points.ts, 6 builds each 31 s apart, server time from Server-Timing',
   'BUD-api-office':
     'GET /v1/offices/:idOrSlug for the 100 offices of the first two pages of GET /v1/offices?scope=nation&sort=opportunity&limit=50, each requested twice; server time from Server-Timing',
   'BUD-api-explore':
@@ -364,6 +462,9 @@ const METHOD: Readonly<Record<ApiBudgetId, string>> = {
   'PC12C-39':
     'GET /v1/people/:id/money with no cookie for up to 100 people of the people file, each requested twice in two passes, 400 ms apart; server time from Server-Timing',
 };
+
+const RECORDS_METHOD =
+  'E-REC-01: GET /v1/people/:id/record with no cookie and X-OS-Client: web for up to 100 people of the people file, each requested twice in two passes, 400 ms apart; server time from Server-Timing';
 
 /** A budget's record; the explore record's value is the larger of its search and list p95. */
 export function buildRecord(
@@ -390,7 +491,8 @@ export function buildRecord(
     gitSha: meta.gitSha,
     environment: meta.environment,
     device: meta.device,
-    method: METHOD[budget],
+    method: meta.route === 'E-REC-01' ? RECORDS_METHOD : METHOD[budget],
+    ...(meta.route === undefined ? {} : { route: meta.route }),
     sampleSize: samplesMs.length,
     samples: [...samplesMs],
     statistic: { kind: 'nearest-rank p95', valueMs },
@@ -489,11 +591,39 @@ const EXIT_MEASURE = 4;
 const ISSUES_PICKED = 5;
 const ISSUES_STARRED = 2;
 const LOOKUP_ROUNDS = 20;
+const FEED_POINTS = 10;
+const BUILDS_PER_POINT = 6;
+const FIRST_BUILD_DELAY_MS = 1_000;
+// BUD-api-feed: one build per 30 seconds (snapshotMinIntervalSeconds) plus one second
+const FEED_BUILD_INTERVAL_MS = 31_000;
 const OFFICE_PAGE = 50;
 const OFFICE_SLUGS = 100;
 const OFFICE_PASSES = 2;
 const SEARCH_PASSES = 5;
 const MINE_LIMIT = 50;
+
+export type ScheduledCall = { atMs: number; kind: 'location' | 'feed'; pointIndex: number };
+
+/** Offsets from the first location update, including the gap between build groups. */
+export function locationSchedule(pointCount: number): ScheduledCall[] {
+  if (!Number.isInteger(pointCount) || pointCount < 0 || pointCount > LOOKUP_ROUNDS) {
+    throw new RangeError('invalid location count');
+  }
+  const calls: ScheduledCall[] = [];
+  let atMs = 0;
+  for (let pointIndex = 0; pointIndex < pointCount; pointIndex += 1) {
+    calls.push({ atMs, kind: 'location', pointIndex });
+    if (pointIndex >= FEED_POINTS) {
+      atMs += SPACING_MS.location;
+      continue;
+    }
+    for (let build = 0; build < BUILDS_PER_POINT; build += 1) {
+      calls.push({ atMs: atMs + FIRST_BUILD_DELAY_MS, kind: 'feed', pointIndex });
+      atMs += FEED_BUILD_INTERVAL_MS;
+    }
+  }
+  return calls;
+}
 
 const RATE_LIMIT_HINT =
   'check SPACING_MS, or wait for the next UTC day for location calls (20 a day)';
@@ -564,12 +694,12 @@ class Client {
     method: 'GET' | 'POST' | 'PUT',
     route: string,
     path: string,
-    options: { body?: unknown; pace?: PaceKind } = {},
+    options: { body?: unknown; pace?: PaceKind; headers?: Readonly<Record<string, string>> } = {},
   ): Promise<Answer> {
     if (options.pace !== undefined) {
       await this.pace(options.pace);
     }
-    const headers: Record<string, string> = { 'X-OS-Client': PERF_CLIENT };
+    const headers: Record<string, string> = { 'X-OS-Client': PERF_CLIENT, ...options.headers };
     if (this.token !== null) {
       headers.Authorization = `Bearer ${this.token}`;
     }
@@ -682,19 +812,54 @@ async function locate(
   return sample;
 }
 
-async function measureLookup(client: Client): Promise<{ samples: number[] }> {
-  const samples: number[] = [];
-  for (const point of PERF_POINTS.slice(0, LOOKUP_ROUNDS)) {
-    samples.push(
-      await locate(
-        client,
-        { lat: point.lat, lng: point.lng, precision: 'exact' },
-        point.index,
-        point.state,
-      ),
-    );
+async function measureCoordinates(
+  client: Client,
+  deps: PerfDeps,
+  budgets: readonly ApiBudgetId[],
+  save: (budget: ApiBudgetId, samples: number[]) => Promise<void>,
+): Promise<void> {
+  const lookup = budgets.includes('BUD-api-lookup');
+  const feed = budgets.includes('BUD-api-feed');
+  if (lookup) deps.print('perf:api: measuring BUD-api-lookup');
+  if (feed) deps.print('perf:api: measuring BUD-api-feed');
+  const locations: number[] = [];
+  const builds: number[] = [];
+  const snapshotIds = new Set<string>();
+  let previousStart = deps.nowMs();
+  let previousOffset = 0;
+  for (const call of locationSchedule(lookup ? LOOKUP_ROUNDS : FEED_POINTS)) {
+    if (feed) {
+      // A slow response shifts later calls forward. Never catch up inside the reuse window.
+      await sleepUntil(deps, previousStart + call.atMs - previousOffset);
+      previousStart = deps.nowMs();
+      previousOffset = call.atMs;
+    } else if (call.kind === 'feed') {
+      continue;
+    }
+    if (call.kind === 'location') {
+      const point = PERF_POINTS[call.pointIndex];
+      if (!point) throw new MeasureError('missing measurement point');
+      const body = { lat: point.lat, lng: point.lng, precision: 'exact' };
+      locations.push(await locate(client, body, point.index, point.state));
+      continue;
+    }
+    const answer = await client.send('GET', '/v1/feed', '/v1/feed?refresh=1');
+    const id = field(answer.body, 'snapshotId');
+    if (
+      answer.status !== 200 ||
+      typeof id !== 'string' ||
+      id.trim() === '' ||
+      snapshotIds.has(id)
+    ) {
+      throw new MeasureError('feed build skipped: the snapshot did not change');
+    }
+    snapshotIds.add(id);
+    builds.push(sampleOf(answer, 'GET', '/v1/feed'));
+    if (builds.length === FEED_POINTS * BUILDS_PER_POINT) {
+      await save('BUD-api-feed', builds);
+    }
   }
-  return { samples };
+  if (lookup) await save('BUD-api-lookup', locations);
 }
 
 async function measureAddress(client: Client): Promise<{ samples: number[] }> {
@@ -793,8 +958,8 @@ async function measureExplore(
   return { samples: [...searchSamples, ...listSamples], parts };
 }
 
-/** A funding answer that is not 200: the run stops with exit 1, naming the request's index only. */
-class FundingAnswerError extends Error {}
+/** A people answer that is not 200: the run stops with exit 1, naming the request's index only. */
+class PeopleAnswerError extends Error {}
 
 /** Sleeps until `deps.nowMs()` reaches `at`; a timer may wake a little early, so it waits again. */
 async function sleepUntil(deps: PerfDeps, at: number): Promise<void> {
@@ -803,39 +968,66 @@ async function sleepUntil(deps: PerfDeps, at: number): Promise<void> {
   }
 }
 
-/** E-FND-01 for each scheduled id, logged out, never sooner than the schedule's spacing after the previous request. */
-async function measureFunding(
+/** What a people run reads: E-FND-01 (`--funding`) or E-REC-01 (`--records`). */
+type PeopleRun = {
+  route: string;
+  schedule: (personIds: readonly string[]) => PerfRequest[];
+  /** How a stopped request is named: never by its id. */
+  requestLabel: (index: number) => string;
+  meta: Pick<RunMeta, 'route'>;
+};
+
+const FUNDING_RUN: PeopleRun = {
+  route: '/v1/people/:id/money',
+  schedule: (personIds) =>
+    fundingSchedule(personIds).map(({ atMs, personId }) => ({
+      atMs,
+      method: 'GET',
+      path: `/v1/people/${encodeURIComponent(personId)}/money`,
+      headers: {},
+    })),
+  requestLabel: (index) => `request ${String(index + 1)}`,
+  meta: {},
+};
+
+const RECORDS_RUN: PeopleRun = {
+  route: '/v1/people/:id/record',
+  schedule: recordsSchedule,
+  requestLabel: (index) => `request index ${String(index)}`,
+  meta: { route: 'E-REC-01' },
+};
+
+/** Each scheduled request, logged out, never sooner than the schedule's spacing after the previous request. */
+async function measurePeople(
   client: Client,
   deps: PerfDeps,
+  run: PeopleRun,
   personIds: readonly string[],
 ): Promise<number[]> {
-  const route = '/v1/people/:id/money';
   const samples: number[] = [];
   const start = deps.nowMs();
   let last: number | null = null;
-  for (const [index, entry] of fundingSchedule(personIds).entries()) {
+  for (const [index, request] of run.schedule(personIds).entries()) {
     await sleepUntil(
       deps,
-      Math.max(start + entry.atMs, last === null ? start : last + FUNDING_REQUEST_SPACING_MS),
+      Math.max(start + request.atMs, last === null ? start : last + FUNDING_REQUEST_SPACING_MS),
     );
     last = deps.nowMs();
-    const answer = await client.send(
-      'GET',
-      route,
-      `/v1/people/${encodeURIComponent(entry.personId)}/money`,
-    );
+    const answer = await client.send(request.method, run.route, request.path, {
+      headers: request.headers,
+    });
     if (answer.status !== 200) {
-      throw new FundingAnswerError(
-        `GET ${route} request ${String(index + 1)} answered ${String(answer.status)} ${errorCodeOf(answer.body)}`,
+      throw new PeopleAnswerError(
+        `GET ${run.route} ${run.requestLabel(index)} answered ${String(answer.status)} ${errorCodeOf(answer.body)}`,
       );
     }
-    samples.push(sampleOf(answer, 'GET', route));
+    samples.push(sampleOf(answer, 'GET', run.route));
   }
   return samples;
 }
 
-/** The funding run (PC12C-39): no sign-in; 0 pass, 1 a miss or an answer that is not 200, 2 a bad people file, 4 a measurement failed. */
-async function runFunding(args: PerfApiArgs, deps: PerfDeps): Promise<number> {
+/** A people run (PC12C-39, funding or records): no sign-in; 0 pass, 1 a miss or an answer that is not 200, 2 a bad people file, 4 a measurement failed. */
+async function runPeople(args: PerfApiArgs, deps: PerfDeps, run: PeopleRun): Promise<number> {
   let personIds: string[];
   try {
     const read = deps.readText ?? ((path: string) => readFile(path, 'utf8'));
@@ -860,15 +1052,16 @@ async function runFunding(args: PerfApiArgs, deps: PerfDeps): Promise<number> {
     environment,
     device: deps.device(environment),
     notes: args.notes,
+    ...run.meta,
   };
   const client = new Client(args.baseUrl, deps);
   const budget: ApiBudgetId = 'PC12C-39';
   deps.print(`perf:api: measuring ${budget} over ${String(personIds.length)} people`);
   let samples: number[];
   try {
-    samples = await measureFunding(client, deps, personIds);
+    samples = await measurePeople(client, deps, run, personIds);
   } catch (error) {
-    if (error instanceof FundingAnswerError) {
+    if (error instanceof PeopleAnswerError) {
       deps.print(`perf:api: ${error.message}`);
       return EXIT_MISS;
     }
@@ -899,7 +1092,10 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
     throw error;
   }
   if (args.funding) {
-    return runFunding(args, deps);
+    return runPeople(args, deps, FUNDING_RUN);
+  }
+  if (args.records) {
+    return runPeople(args, deps, RECORDS_RUN);
   }
   const code = deps.env.PERF_REVIEW_CODE;
   if (code === undefined || !/^[0-9]{6}$/.test(code)) {
@@ -932,40 +1128,50 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
   }
   deps.print('perf:api: signed in');
 
-  let missed = false;
+  const misses: ApiBudgetId[] = [];
+  async function save(
+    budget: ApiBudgetId,
+    samples: number[],
+    parts?: Readonly<Record<string, PartStat>>,
+  ) {
+    const record = buildRecord(budget, samples, meta, parts);
+    await deps.writeFile(recordPathFor(args, budget), `${JSON.stringify(record, null, 2)}\n`);
+    deps.print(
+      `${budget} p95 ${String(record.statistic.valueMs)} ms (target under ${String(record.target.lt)} ms): ${record.pass ? 'pass' : 'miss'}`,
+    );
+    if (!record.pass) misses.push(budget);
+  }
   try {
-    if (!args.address) {
+    // Feed reads require completed onboarding. Skipping location here saves all 20 updates.
+    const onboarding = args.budgets.includes('BUD-api-feed')
+      ? await ensureOnboarded(apiCallOf(client), { point: null })
+      : null;
+    if (!args.address && !onboarding?.stepsTaken.includes('set-issues')) {
       await setIssues(client);
     }
+    if (args.budgets.includes('BUD-api-feed') || args.budgets.includes('BUD-api-lookup')) {
+      await measureCoordinates(client, deps, args.budgets, save);
+    }
     for (const budget of args.budgets) {
+      if (budget === 'BUD-api-feed' || budget === 'BUD-api-lookup') continue;
       deps.print(`perf:api: measuring ${budget}`);
-      let record: PerfRecord;
       if (budget === 'BUD-api-explore') {
         const { samples, parts } = await measureExplore(client);
-        record = buildRecord(budget, samples, meta, parts);
+        await save(budget, samples, parts);
       } else {
         const { samples } =
-          budget === 'BUD-api-lookup'
-            ? await measureLookup(client)
-            : budget === 'BUD-api-office'
-              ? await measureOffice(client)
-              : await measureAddress(client);
-        record = buildRecord(budget, samples, meta);
+          budget === 'BUD-api-office' ? await measureOffice(client) : await measureAddress(client);
+        await save(budget, samples);
       }
-      await deps.writeFile(recordPathFor(args, budget), `${JSON.stringify(record, null, 2)}\n`);
-      deps.print(
-        `${budget} p95 ${String(record.statistic.valueMs)} ms (target under ${String(record.target.lt)} ms): ${record.pass ? 'pass' : 'miss'}`,
-      );
-      missed ||= !record.pass;
     }
   } catch (error) {
-    if (error instanceof MeasureError) {
+    if (error instanceof MeasureError || error instanceof PerfAccountError) {
       deps.print(`perf:api: ${error.message}`);
       return EXIT_MEASURE;
     }
     throw error;
   }
-  return missed ? EXIT_MISS : EXIT_PASS;
+  return misses.length > 0 ? EXIT_MISS : EXIT_PASS;
 }
 
 /** The measuring machine: the host's model, processor and memory locally, never its name (D-411). */

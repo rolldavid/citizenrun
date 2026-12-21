@@ -1,0 +1,80 @@
+# New Hampshire: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). Title LXIII puts one party office on a public ballot: at every
+# state primary the voters of each state representative district elect delegates to each state
+# party convention (RSA 653:6), in the same manner and proportion as state representatives
+# (RSA 662:6). Those delegates are elected by a legislative district, which the party block cannot
+# place (its offices are made once per county), so they are not in this fragment (contract gap 12).
+# The convention's nominees and elected delegates then determine each county committee, in the
+# state convention or in county convention (RSA 667:22); a county committee member is therefore
+# the office written here, chosen at a party convention with no public election and no filing
+# (D-318). The party members in each town, ward or city "may effect such an organization as they
+# may deem expedient" (RSA 667:22): the code leaves town and ward committees to the parties, so
+# none is written.
+schema_version: 1
+state: 'NH'
+party_committee:
+  selection:
+    value: 'party_meeting'
+    source_url: 'https://gc.nh.gov/rsa/html/LXIII/667/667-mrg.htm'
+    quote: 'The nominees from a party, state delegates of each county, the incumbent United States senator or senators and the incumbent county commissioners serving 4-year terms, if any, if they have met the requirements of RSA 667:21, shall determine the membership of a county committee for their party either in said state convention or in county convention upon call of the chairman of the state committee.'
+    citation: 'RSA 667:22'
+  unit: 'county'
+  seats_rule:
+    value: "a county committee of each party in each county, of the number of members the party's nominees and state delegates apportion to the county"
+    source_url: 'https://gc.nh.gov/rsa/html/LXIII/667/667-mrg.htm'
+    quote: 'The county committee shall consist of such number of persons as the nominees from a party, the state delegates of each county, the incumbent United States senator or senators and the incumbent county commissioners serving 4-year terms, if any, if they have met the requirements of RSA 667:21, shall determine to apportion to each county.'
+    citation: 'RSA 667:22'
+  term_years:
+    value: 2
+    source_url: 'https://gc.nh.gov/rsa/html/LXIII/667/667-mrg.htm'
+    quote: 'shall meet in state convention for the purpose of adopting the platform of their party, nominating presidential electors and effecting an organization for the following 2 years.'
+    citation: 'RSA 667:21, I'
+  # The parties: a party is an organization that received at least 4 percent of the votes for
+  # governor or United States senator at the preceding state general election (RSA 652:11). The
+  # Secretary of State's election details pages report Democratic and Republican state primaries in
+  # 2022, 2024 and 2026, and no other party's.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # The nominees and state delegates apportion each county's members (RSA 667:22): no count is
+    # written.
+    - key: 'county-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/667/667-mrg.htm'
+        quote: 'shall meet in state convention for the purpose of adopting the platform of their party, nominating presidential electors and effecting an organization for the following 2 years.'
+        citation: 'RSA 667:21, I'
+      term_limit_terms: null
+      # O-D: no term start; the committee is chosen at the state convention, held on a day the
+      # party's state chairman calls between the third Tuesday of September and the last Tuesday of
+      # October (RSA 667:21, I), or in county convention on the chairman's call (RSA 667:22).
+      term_start: null
+      schedule: 'nh_party_no_public_election'
+      track_set: 'nh_party_no_filing'
+      partisan:
+        value: true
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/667/667-mrg.htm'
+        quote: 'The members of several committees thus chosen shall constitute the state committee of the party.'
+        citation: 'RSA 667:22'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      # RSA 667:22 states no qualification for a county committee member.
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

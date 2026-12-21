@@ -18,6 +18,7 @@ import type {
   BJurisdiction,
   BLegislativeCommittee,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
   BOfficeholder,
   BParty,
@@ -28,6 +29,9 @@ import type {
   BSearchSynonym,
   BZipCentroid,
 } from '@citizenrun/shared';
+import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
+import { annualOnlyConflicts } from './coop-assignments.ts';
+import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import { factKey } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -38,6 +42,8 @@ import { stateElections } from '../stages/shared/elections-io.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { RECORD_ACTIVITY_ON, withRecordActivity } from './record-activity.ts';
+import type { PowerIssues, RecordActivityRecords } from './record-activity.ts';
 
 /** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
@@ -46,6 +52,7 @@ export type AssembledRows = {
   district_fallbacks: BDistrictFallback[];
   offices: BOffice[];
   office_powers: BOfficePower[];
+  office_pay_years: BOfficePayYear[];
   elections: BElection[];
   filing_tracks: BFilingTrack[];
   results: BResult[];
@@ -177,6 +184,7 @@ export function emptyRows(): AssembledRows {
     district_fallbacks: [],
     offices: [],
     office_powers: [],
+    office_pay_years: [],
     elections: [],
     filing_tracks: [],
     results: [],
@@ -210,6 +218,9 @@ export function combineRows(
       appendAll(out[file] as unknown[], rows[file]);
     }
   }
+  out.office_pay_years = states
+    .flatMap(({ rows }) => rows.office_pay_years)
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
   out.finance_report_deadlines = uniqueByKey(
@@ -258,7 +269,17 @@ function record<T extends { source_key: string }>(
   return [...rows];
 }
 
-function assembleState(input: StateInputs): {
+/** What the body-level record count of B-offices reads (D-948); null when it is not written. */
+type RecordActivityContext = {
+  readonly records: RecordActivityRecords;
+  readonly powers: readonly PowerIssues[];
+} | null;
+
+function assembleState(
+  input: StateInputs,
+  activity: RecordActivityContext = null,
+  today?: string,
+): {
   state: AssembledState;
   geometry: BGeometry[];
   refs: OfficeRefRow[];
@@ -295,7 +316,18 @@ function assembleState(input: StateInputs): {
     ...record(origins, 'offices', coops.offices, 's02-coops', coops.meta),
     ...record(origins, 'offices', expand.offices, 's04-expand', expand.meta),
   ];
+  rows.office_pay_years = [...(expand.office_pay_years ?? [])];
   rows.office_powers = [...known.office_powers, ...coops.office_powers, ...expand.office_powers];
+  // The body-level record count of each office whose body has records (D-948); never a member's vote.
+  if (activity !== null) {
+    rows.offices = withRecordActivity(
+      rows.offices,
+      rows.office_powers,
+      input.state,
+      activity.records,
+      activity.powers,
+    );
+  }
   // Stage 2's elections of an office stage 4 dates are left out (D-940, `stateElections`).
   const elections = stateElections(known.elections, expand.elections);
   counts.known_elections_superseded = elections.superseded;
@@ -328,10 +360,8 @@ function assembleState(input: StateInputs): {
   const keptHolders = s09.officeholders.filter((holder) => officeKeys.has(holder.office_key));
   counts.holder_office_missing = s09.officeholders.length - keptHolders.length;
   const stage2People = [...known.people, ...coops.people];
-  const members = new Set([
-    ...stage2People.map((person) => person.source_key),
-    ...keptHolders.map((holder) => holder.person_key),
-  ]);
+  const knownPeople = new Set(stage2People.map((person) => person.source_key));
+  const members = new Set([...knownPeople, ...keptHolders.map((holder) => holder.person_key)]);
   const stage9People = new Map(
     s09.people
       .filter((person) => members.has(person.source_key))
@@ -339,9 +369,7 @@ function assembleState(input: StateInputs): {
   );
   rows.people = [
     ...stage2People.map((person) => stage9People.get(person.source_key) ?? person),
-    ...[...stage9People.values()].filter(
-      (person) => !stage2People.some((other) => other.source_key === person.source_key),
-    ),
+    ...[...stage9People.values()].filter((person) => !knownPeople.has(person.source_key)),
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
@@ -360,9 +388,24 @@ function assembleState(input: StateInputs): {
   // holder key another stage also wrote is stage 9b's, which merged it with its other sources (B4):
   // stage 9 leaves such a holder to stage 9b only when its output is newer than stage 9b's.
   const local = input.local;
+  let expired = 0;
   if (local !== undefined) {
-    const localHolders = local.officeholders.filter((holder) => officeKeys.has(holder.office_key));
-    counts.holder_office_missing += local.officeholders.length - localHolders.length;
+    // The previous term's VT register cannot establish service in the new
+    // term, including when a state run still points to an older S09 output.
+    const currentRegister = input.state !== 'VT' || (today && justicePeriod(today));
+    const localHolders = local.officeholders.filter((holder) => {
+      if (!officeKeys.has(holder.office_key)) return false;
+      if (
+        !currentRegister &&
+        holder.until === null &&
+        holder.field_meta['person']?.source_url === VT_JP_URL
+      ) {
+        expired++;
+        return false;
+      }
+      return true;
+    });
+    counts.holder_office_missing += local.officeholders.length - localHolders.length - expired;
     const localKeys = new Set(localHolders.map((holder) => holder.source_key));
     const before = rows.officeholders.length;
     rows.officeholders = rows.officeholders.filter((holder) => !localKeys.has(holder.source_key));
@@ -389,14 +432,29 @@ function assembleState(input: StateInputs): {
   // wrote keeps that row. Step 1 makes none beside a sourced holder; this only keeps it so.
   const derive = input.derive;
   let derivedSuperseded = 0;
+  let derivedOverSeats = 0;
   if (derive !== undefined) {
     const held = new Set(
       rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
     );
     const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
     counts.holder_office_missing += derive.officeholders.length - inBundle.length;
-    const derivedHolders = inBundle.filter((holder) => !held.has(holder.office_key));
-    derivedSuperseded = inBundle.length - derivedHolders.length;
+    const candidates = inBundle.filter((holder) => !held.has(holder.office_key));
+    derivedSuperseded = inBundle.length - candidates.length;
+    // A cached result may describe more winners than the latest office has
+    // seats. Keep the election result intact and withhold the entire cohort.
+    const byOffice = new Map<string, Set<string>>();
+    for (const h of candidates) {
+      const names = byOffice.get(h.office_key) ?? new Set<string>();
+      names.add(h.person_key);
+      byOffice.set(h.office_key, names);
+    }
+    const over = new Set<string>();
+    for (const office of rows.offices) {
+      if ((byOffice.get(office.source_key)?.size ?? 0) > office.seats) over.add(office.source_key);
+    }
+    const derivedHolders = candidates.filter((h) => !over.has(h.office_key));
+    derivedOverSeats = candidates.length - derivedHolders.length;
     const written = new Set(rows.people.map((person) => person.source_key));
     const named = new Set(derivedHolders.map((holder) => holder.person_key));
     const derivedPeople = derive.people.filter(
@@ -487,9 +545,35 @@ function assembleState(input: StateInputs): {
     };
   }
 
+  // Reconcile the one seat after both holder sources and the derived flags
+  // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  const referenced = new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key));
+  let matchedMayors = 0;
+  if (today && local) {
+    const mayor = mayorAssignments({
+      today,
+      offices: rows.offices,
+      officeholders: rows.officeholders,
+      people: rows.people,
+      referenced,
+    });
+    rows.officeholders = mayor.rows;
+    matchedMayors = mayor.omitted.size;
+    for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
+  }
+  // Suppress unsupported simultaneous assignments only after the sourced
+  // merge, so a result-derived link cannot replace a disputed annual roster.
+  const annual = annualOnlyConflicts(coops, rows.officeholders, referenced);
+  if (annual.size) rows.officeholders = rows.officeholders.filter((h) => !annual.has(h));
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
+  const joinedCounts = {
+    ...counts,
+    ...(expired ? { vt_justice_expired: expired } : {}),
+    ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
+    ...(annual.size ? { annual_directors_withheld: annual.size } : {}),
+  };
   return {
     state: {
       state: input.state,
@@ -497,7 +581,13 @@ function assembleState(input: StateInputs): {
       facts,
       origins,
       counts:
-        derive === undefined ? counts : { ...counts, derived_holder_superseded: derivedSuperseded },
+        derive === undefined
+          ? joinedCounts
+          : {
+              ...joinedCounts,
+              derived_holder_superseded: derivedSuperseded,
+              derived_over_seats: derivedOverSeats,
+            },
     },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
@@ -508,13 +598,16 @@ function assembleState(input: StateInputs): {
 }
 
 /** Builds every state's rows from its stage outputs; duplicate keys are kept for the integrity check. */
-export function assemble(inputs: BundleInputs): Assembled {
+export function assemble(inputs: BundleInputs, today?: string): Assembled {
   const states: AssembledState[] = [];
   const geometry = new Map<string, readonly BGeometry[]>();
   const officeRefs = new Map<string, OfficeRefRow>();
   const assets = new Map<string, AssetRow>();
+  const records = inputs.records ?? null;
+  const activity: RecordActivityContext =
+    RECORD_ACTIVITY_ON && records !== null ? { records, powers: inputs.powers ?? [] } : null;
   for (const input of inputs.states) {
-    const built = assembleState(input);
+    const built = assembleState(input, activity, today);
     states.push(built.state);
     geometry.set(input.state, built.geometry);
     for (const ref of built.refs) {
@@ -529,7 +622,7 @@ export function assemble(inputs: BundleInputs): Assembled {
   let electorContests: BElectorContest[] = [];
   const nation = inputs.nation ?? null;
   if (nation !== null) {
-    const built = assembleState(nation);
+    const built = assembleState(nation, activity);
     const statePeople = new Set(
       states.flatMap((state) => state.rows.people.map((person) => person.source_key)),
     );

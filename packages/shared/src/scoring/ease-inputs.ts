@@ -6,9 +6,11 @@ export type EaseInputKey =
   | 'open_seat'
   | 'margin_pct'
   | 'incumbent_cash'
+  | 'cash_advantage'
   | 'ballot_cost'
   | 'deadline_pressure'
-  | 'lean';
+  | 'lean'
+  | 'turnout';
 
 export type EaseNote =
   | 'lean_approximate'
@@ -16,7 +18,13 @@ export type EaseNote =
   | 'fee_unknown'
   | 'filing_closed'
   | 'votes_estimated'
-  | 'primary_decides';
+  | 'primary_decides'
+  | 'turnout_registered'
+  | 'turnout_adults'
+  | 'turnout_table'
+  | 'open_seat_derived'
+  | 'retention_only'
+  | 'benchmark_national';
 
 /** One row of offices.ease_inputs; snake_case keys because the column is stored JSON. */
 export type EaseInputRow = {
@@ -32,8 +40,12 @@ export type EaseInputRow = {
   note?: EaseNote;
 };
 
-/** Where a holder fact came from: its officeholders.field_meta entry, or null when none is stored. */
-export type HolderFactProof = { sourceUrl: string | null; checkedAt: string | null } | null;
+/** Where a holder fact came from: its officeholders.field_meta entry, or null when none is stored. `derived` is true when the entry carries a derived mark (the value was worked out from a result or a list, not stated). */
+export type HolderFactProof = {
+  sourceUrl: string | null;
+  checkedAt: string | null;
+  derived?: boolean | undefined;
+} | null;
 
 /** The proofs a holder up next carries for the open_seat row (L-ease-inputs): field_meta.term_limited and field_meta.not_running. Absent reads as null. */
 export type HolderUpNextProofs = {
@@ -41,19 +53,24 @@ export type HolderUpNextProofs = {
   notRunningProof?: HolderFactProof | undefined;
 };
 
-/** The eight keys, in the order of the stored rows (L-ease-inputs). */
+/** The ten keys, in the order of the stored rows (L-ease-inputs, D-943, D-949). */
 export const EASE_INPUT_KEYS = [
   'votes_to_win',
   'uncontested',
   'open_seat',
   'margin_pct',
   'incumbent_cash',
+  'cash_advantage',
   'ballot_cost',
   'deadline_pressure',
   'lean',
+  'turnout',
 ] as const satisfies readonly EaseInputKey[];
 
-/** The six note values (L-ease-inputs, D-505). */
+/** The rows the previous version stored, before `cash_advantage` and `turnout`; read until every office is scored again. */
+const PREVIOUS_EASE_INPUT_COUNT = 8;
+
+/** The note values (L-ease-inputs, D-505, D-943, D-949). */
 const EASE_NOTES = [
   'lean_approximate',
   'signatures_unknown',
@@ -61,6 +78,12 @@ const EASE_NOTES = [
   'filing_closed',
   'votes_estimated',
   'primary_decides',
+  'turnout_registered',
+  'turnout_adults',
+  'turnout_table',
+  'open_seat_derived',
+  'retention_only',
+  'benchmark_national',
 ] as const satisfies readonly EaseNote[];
 
 /** One stored row of offices.ease_inputs, strict. */
@@ -76,5 +99,10 @@ export const EaseInputRowSchema = z
   })
   .strict();
 
-/** offices.ease_inputs as J-score.offices writes it: always eight rows. */
-export const EaseInputsSchema = z.array(EaseInputRowSchema).length(EASE_INPUT_KEYS.length);
+/** offices.ease_inputs as J-score.offices writes it: always ten rows; the eight rows of the previous version are still read until the office is scored again. */
+export const EaseInputsSchema = z
+  .array(EaseInputRowSchema)
+  .refine(
+    (rows) => rows.length === EASE_INPUT_KEYS.length || rows.length === PREVIOUS_EASE_INPUT_COUNT,
+    { message: 'ease_inputs holds ten rows (eight from the previous version).' },
+  );

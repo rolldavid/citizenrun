@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { CELL_STATUSES, EVIDENCE_QUALITIES, REQUIREMENTS } from '../catalog/index.ts';
 
 /** The reader's own version: a change to what is counted or how bumps it, and reports of two readers do not compare. */
-export const READER_VERSION = 1;
+export const READER_VERSION = 2;
 
 /** The planning horizon: elections from the as-of day through this many days later are measured. */
 export const HORIZON_DAYS = 730;
@@ -203,6 +203,17 @@ export const StateLedgerSchema = z.strictObject({
         z.strictObject({ applicable: count, supported: count }),
       ),
     }),
+    // Reader 2+. Counts route instances, except offices (distinct office slugs).
+    // Supported requires every other counting cell, including dates. Additional
+    // excludes hosted/portal overlap and absent (unmeasured) forms files.
+    official_links: z
+      .strictObject({
+        matched: count,
+        offices: count,
+        supported: count,
+        additional: count,
+      })
+      .optional(),
     requirements: z.record(z.enum(RUN_IDS), StatusCountsSchema),
     intersections: z.array(z.strictObject({ through: z.enum(COUNTING_IDS), usable: count })),
     first_failure: z.record(z.enum(COUNTING_IDS), count),

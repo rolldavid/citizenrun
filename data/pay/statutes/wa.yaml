@@ -39,7 +39,7 @@ entries:
       period: day
       annual_cap_cents: null
       source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
-      quote: Notice of Fire District Dollar Threshold Adjustment Compensation limits for fire district board members are set in statute. RCW 52.14.010 provides that payment of compensation for each board member shall be at a rate of one hundred and four dollars ($104) per day, with compensation for each board member not to exceed nine thousand nine hundred and eighty-four dollars ($9,984) per year. RCW 52.14.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2019. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      quote: &fire-notice Notice of Fire District Dollar Threshold Adjustment Compensation limits for fire district board members are set in statute. RCW 52.14.010 provides that payment of compensation for each board member shall be at a rate of one hundred and four dollars ($104) per day, with compensation for each board member not to exceed nine thousand nine hundred and eighty-four dollars ($9,984) per year. RCW 52.14.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2019. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
       citation: RCW 52.14.010(2)(a) and (4); WSR 23-23-158
     benefits: null
     full_time: null
@@ -60,7 +60,7 @@ entries:
       period: day
       annual_cap_cents: 1545600
       source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
-      quote: Notice of Water Sewer District Dollar Threshold Adjustment Compensation limits for water sewer district board members are set in statute. RCW 57.12.010 provides that payment of compensation for each board member shall be at a rate of ninety dollars ($90) per day, with compensation for each board member not to exceed eight thousand six hundred and forty dollars ($8,640) per year. RCW 57.12.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2024. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      quote: &water-sewer-notice Notice of Water Sewer District Dollar Threshold Adjustment Compensation limits for water sewer district board members are set in statute. RCW 57.12.010 provides that payment of compensation for each board member shall be at a rate of ninety dollars ($90) per day, with compensation for each board member not to exceed eight thousand six hundred and forty dollars ($8,640) per year. RCW 57.12.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2024. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
       citation: RCW 57.12.010; WSR 23-23-158
     benefits: null
     full_time: null
@@ -152,3 +152,75 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+  - key: superior-court-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-[a-z]+(?:-[a-z]+)*$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24463100
+      period: year
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=43.03.012
+      quote: '(3) Effective July 1, 2026: (a) Chief justice of the supreme court. . . . $273,819 (b) Justices of the supreme court. . . . $269,924 (c) Judges of the court of appeals. . . . $256,949 (d) Judges of the superior court. . . . $244,631'
+      citation: RCW 43.03.012(3)(d)
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Superior court only. District court pay depends on the authorized fraction of full-time work under subsection (4). Recheck the commission schedule before July 2027.'
+  - key: fire-commissioner-service-day
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^fire-commissioner$'
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: '\bfire protection district\b'
+      population_min: null
+      population_max: null
+    service_basis:
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.14.010
+      quote: 'Each member of an elected board of fire commissioners shall each receive one hundred four dollars per day or portion thereof, not to exceed nine thousand nine hundred eighty-four dollars per year, for time spent in actual attendance at official meetings of the board or in performance of other services or duties on behalf of the district, except that a commissioner of a district which has an operating budget of $10,000,000 or more may receive not more than 144 per diem payments at the per diem rate specified by the office of financial management, adjusted for inflation per subsection (4) of this section. Members serving in an ex officio capacity on a board of fire commissioners may not receive compensation, but shall receive necessary expenses in accordance with (b) of this subsection. (b) Each member of a board of fire commissioners shall receive necessary expenses incurred in attending meetings of the board or when otherwise engaged in district business, and shall be entitled to receive the same insurance available to all firefighters of the district: PROVIDED, That the premiums for such insurance, except liability insurance, shall be paid by the individual commissioners who elect to receive it. (c) Any commissioner may waive all or any portion of his or her compensation payable under this section as to any month or months during his or her term of office, by a written waiver filed with the secretary as provided in this section.'
+      citation: RCW 52.14.010
+    pay:
+      kind: stipend
+      amount_cents: 16100
+      period: day
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: *fire-notice
+      citation: 'RCW 52.14.010 and WSR 23-23-158. Official service day or part, 2024–28. Written waiver and joint service limits apply. Elected commissioners only. Ex officio service is unpaid. Annual limits vary with the operating budget.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The published day rate for official meetings or district duties can be waived. It excludes expenses and does not state what any individual received.'
+  - key: water-sewer-commissioner-service-day
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^water-sewer-commissioner$'
+      special_district_functions:
+        ['91 - WATER SUPPLY UTILITY', '98 - SEWERAGE AND WATER SUPPLY', '80 - SEWERAGE']
+      name_pattern: '\b(?:water|water-sewer|sewer) district\b'
+      population_min: null
+      population_max: null
+    service_basis:
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12.010
+      quote: "Each commissioner shall receive ninety dollars for each day or portion thereof spent in actual attendance at official meetings of the district commission, or in performance of other official services or duties on behalf of the district. However, the compensation for each commissioner shall not exceed eight thousand six hundred forty dollars per year. In addition, the secretary may be paid a reasonable sum for clerical services. Any commissioner may waive all or any portion of his or her compensation payable under this section as to any month or months during the commissioner's term of office, by a written waiver filed with the district at any time after the commissioner's election and prior to the date on which the compensation would otherwise be paid."
+      citation: RCW 57.12.010
+    pay:
+      kind: stipend
+      amount_cents: 16100
+      period: day
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: *water-sewer-notice
+      citation: 'RCW 57.12.010 and WSR 23-23-158. Official service day or part, 2024–28. Written waiver and joint service limits apply. Annual limit $15,456. Excludes any separate compensation for clerical services.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The published day rate for official meetings or district duties can be waived. It excludes expenses and does not state what any individual received.'

@@ -2,12 +2,15 @@
 // the template matches on, and the district each unit's offices stand on.
 import type { BDistrict, BDistrictFallback, BJurisdiction } from '@citizenrun/shared';
 import type { ParsedListingRow } from '../../sources/census-gus.ts';
+import type { TexasWaterMatch } from './tx-water.ts';
 import { unitTypeCode } from '../base/listing.ts';
 
 export type ExpandUnitKind =
   'county' | 'city' | 'township' | 'school_district' | 'special_district';
 
 export type ExpandUnit = {
+  /** Present only after the legal class and active district have been independently confirmed. */
+  readonly txWater?: TexasWaterMatch;
   readonly key: string; // census:<PID6>
   readonly kind: ExpandUnitKind;
   readonly name: string;
@@ -101,9 +104,10 @@ export function planUnits(
         listed !== null && fipsCounty !== null ? `${listed.fips_state}${fipsCounty}` : null,
       placeGeoid: listed !== null && fipsPlace !== null ? `${listed.fips_state}${fipsPlace}` : null,
       ownDistrictKey: ownDistrict.source_key,
+      // A boundary upgrade keeps the original county_approx key and removes its fallback rows.
       exactViaKeys:
-        exact !== undefined
-          ? [exact.source_key]
+        ownDistrict.geometry_quality === 'exact'
+          ? [ownDistrict.source_key]
           : [...(viaOf.get(ownDistrict.source_key) ?? [])].sort(byteOrder),
     });
   }

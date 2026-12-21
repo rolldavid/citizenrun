@@ -1,0 +1,683 @@
+schema_version: 1
+state: 'WY'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.laramiecountywy.gov/County-Government/Elected-Officials/County-Clerk/Elections/2026-Election-Information'
+    scope: 'county'
+    notes: 'Laramie County Clerk, 2026 election information: the county offices on the ballot and the county election notices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+      quote: 'There shall be elected in each county a county clerk, who shall be a resident of the county in which the county clerk serves, beginning on the first day of the term and through the last day of the term for which the county clerk serves.'
+      citation: 'W.S. 18-3-401'
+    offices:
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Sheridan|Sublette|Teton) County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) Each board of county commissioners shall consist of three (3) qualified electors who shall be elected in the following manner:'
+            citation: 'W.S. 18-3-501(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: '(a) Each board of county commissioners shall consist of three (3) qualified electors who shall be elected in the following manner:'
+          citation: 'W.S. 18-3-501(a)'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'at the general election held in the year 1980 and every fourth year thereafter, there shall be elected one (1) commissioner for a term of four (4) years and at the general election held in the year of 1978 and every fourth year thereafter there shall be elected two (2) commissioners for a term of four (4) years each.'
+          citation: 'W.S. 18-3-501(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_commission'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'In addition to the other residency requirements imposed by this section, each county commissioner shall be a resident of the county in which the county commissioner serves, beginning on the first day of the term and through the last day of the term for which the county commissioner serves.'
+            citation: 'W.S. 18-3-501(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheridan-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sheridan County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.sheridancountywy.gov/county_government/elected_offices/county_commissioners/index.php'
+            quote: 'The public elected to increase the number of Commissioners from three to five in November, 2008.'
+            citation: 'Sheridan County, Board of County Commissioners page'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.sheridancountywy.gov/county_government/elected_offices/county_commissioners/index.php'
+          quote: 'The public elected to increase the number of Commissioners from three to five in November, 2008.'
+          citation: 'Sheridan County, Board of County Commissioners page'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'At that general election, not more than one (1) commissioner shall be elected for a term of two (2) years, and the election ballots shall so state. Each term shall otherwise be four (4) years.'
+          citation: 'W.S. 18-3-501(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_commission'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'In addition to the other residency requirements imposed by this section, each county commissioner shall be a resident of the county in which the county commissioner serves, beginning on the first day of the term and through the last day of the term for which the county commissioner serves.'
+            citation: 'W.S. 18-3-501(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'At every general election there shall be elected the necessary member or members of the Wyoming senate and county commissioners.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+      - key: 'sublette-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sublette County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.sublettecountywy.gov/229/What-is-a-County-Commissioner'
+            quote: "Sublette County's Board of County Commissioners consists of five members:"
+            citation: 'Sublette County, What is a County Commissioner?'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.sublettecountywy.gov/229/What-is-a-County-Commissioner'
+          quote: "Sublette County's Board of County Commissioners consists of five members:"
+          citation: 'Sublette County, What is a County Commissioner?'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'At that general election, not more than one (1) commissioner shall be elected for a term of two (2) years, and the election ballots shall so state. Each term shall otherwise be four (4) years.'
+          citation: 'W.S. 18-3-501(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_commission'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'In addition to the other residency requirements imposed by this section, each county commissioner shall be a resident of the county in which the county commissioner serves, beginning on the first day of the term and through the last day of the term for which the county commissioner serves.'
+            citation: 'W.S. 18-3-501(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'At every general election there shall be elected the necessary member or members of the Wyoming senate and county commissioners.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+      - key: 'teton-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Teton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://tetonwyo.org/246/Board-of-County-Commissioners'
+            quote: 'The Teton County Board of County Commissioners (the Board) is comprised of 5 elected officials whose primary responsibilities include setting policy regarding:'
+            citation: 'Teton County, Board of County Commissioners page'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://tetonwyo.org/246/Board-of-County-Commissioners'
+          quote: 'The Teton County Board of County Commissioners (the Board) is comprised of 5 elected officials whose primary responsibilities include setting policy regarding:'
+          citation: 'Teton County, Board of County Commissioners page'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'At that general election, not more than one (1) commissioner shall be elected for a term of two (2) years, and the election ballots shall so state. Each term shall otherwise be four (4) years.'
+          citation: 'W.S. 18-3-501(b)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_commission'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'In addition to the other residency requirements imposed by this section, each county commissioner shall be a resident of the county in which the county commissioner serves, beginning on the first day of the term and through the last day of the term for which the county commissioner serves.'
+            citation: 'W.S. 18-3-501(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'At every general election there shall be elected the necessary member or members of the Wyoming senate and county commissioners.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county clerk, who shall be a resident of the county in which the county clerk serves, beginning on the first day of the term and through the last day of the term for which the county clerk serves.'
+            citation: 'W.S. 18-3-401'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'There shall be elected in each county a county clerk, who shall be a resident of the county in which the county clerk serves, beginning on the first day of the term and through the last day of the term for which the county clerk serves.'
+          citation: 'W.S. 18-3-401'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ii) Four Year Term. - At the general election in 1974 and in every fourth (4th) year thereafter, there shall be elected the following officers: one (1) governor, one (1) secretary of state, one (1) state treasurer, one (1) state auditor, one (1) superintendent of public instruction, county clerks, county treasurers, county assessors, county coroners, county and prosecuting attorneys, district attorneys, sheriffs, clerks of the district court.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county clerk, who shall be a resident of the county in which the county clerk serves, beginning on the first day of the term and through the last day of the term for which the county clerk serves.'
+            citation: 'W.S. 18-3-401'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county treasurer, who shall be a resident of the county in which the county treasurer serves, beginning on the first day of the term and through the last day of the term for which the county treasurer serves.'
+            citation: 'W.S. 18-3-801'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'There shall be elected in each county a county treasurer, who shall be a resident of the county in which the county treasurer serves, beginning on the first day of the term and through the last day of the term for which the county treasurer serves.'
+          citation: 'W.S. 18-3-801'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ii) Four Year Term. - At the general election in 1974 and in every fourth (4th) year thereafter, there shall be elected the following officers: one (1) governor, one (1) secretary of state, one (1) state treasurer, one (1) state auditor, one (1) superintendent of public instruction, county clerks, county treasurers, county assessors, county coroners, county and prosecuting attorneys, district attorneys, sheriffs, clerks of the district court.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county treasurer, who shall be a resident of the county in which the county treasurer serves, beginning on the first day of the term and through the last day of the term for which the county treasurer serves.'
+            citation: 'W.S. 18-3-801'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) There shall be elected in each county a county assessor as provided by the Wyoming Election Code of 1973 as amended, who shall be a qualified elector and own real property in the county in which he is elected.'
+            citation: 'W.S. 18-3-201(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: '(a) There shall be elected in each county a county assessor as provided by the Wyoming Election Code of 1973 as amended, who shall be a qualified elector and own real property in the county in which he is elected.'
+          citation: 'W.S. 18-3-201(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ii) Four Year Term. - At the general election in 1974 and in every fourth (4th) year thereafter, there shall be elected the following officers: one (1) governor, one (1) secretary of state, one (1) state treasurer, one (1) state auditor, one (1) superintendent of public instruction, county clerks, county treasurers, county assessors, county coroners, county and prosecuting attorneys, district attorneys, sheriffs, clerks of the district court.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The county assessor shall be a resident of the county in which the county assessor serves, beginning on the first day of the term and through the last day of the term for which the county assessor serves.'
+            citation: 'W.S. 18-3-201(a)'
+          - kind: 'other'
+            value: 'a qualified elector who owns real property in the county'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) There shall be elected in each county a county assessor as provided by the Wyoming Election Code of 1973 as amended, who shall be a qualified elector and own real property in the county in which he is elected.'
+            citation: 'W.S. 18-3-201(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county sheriff, who shall be a resident of the county in which the county sheriff serves, beginning on the first day of the term and through the last day of the term for which the county sheriff serves.'
+            citation: 'W.S. 18-3-601'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'There shall be elected in each county a county sheriff, who shall be a resident of the county in which the county sheriff serves, beginning on the first day of the term and through the last day of the term for which the county sheriff serves.'
+          citation: 'W.S. 18-3-601'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ii) Four Year Term. - At the general election in 1974 and in every fourth (4th) year thereafter, there shall be elected the following officers: one (1) governor, one (1) secretary of state, one (1) state treasurer, one (1) state auditor, one (1) superintendent of public instruction, county clerks, county treasurers, county assessors, county coroners, county and prosecuting attorneys, district attorneys, sheriffs, clerks of the district court.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county throughout the term'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'There shall be elected in each county a county sheriff, who shall be a resident of the county in which the county sheriff serves, beginning on the first day of the term and through the last day of the term for which the county sheriff serves.'
+            citation: 'W.S. 18-3-601'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title07.pdf'
+            quote: 'A coroner shall be elected in each county for a term of four (4) years.'
+            citation: 'W.S. 7-4-101'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title07.pdf'
+          quote: 'A coroner shall be elected in each county for a term of four (4) years.'
+          citation: 'W.S. 7-4-101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title07.pdf'
+          quote: 'A coroner shall be elected in each county for a term of four (4) years.'
+          citation: 'W.S. 7-4-101'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-district-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of District Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+            quote: 'There shall be a clerk of the district court in each organized county of the state whose term of office shall be four (4) years and until his successor is elected and qualified.'
+            citation: 'W.S. 5-3-201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+          quote: 'There shall be a clerk of the district court in each organized county of the state whose term of office shall be four (4) years and until his successor is elected and qualified.'
+          citation: 'W.S. 5-3-201'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+          quote: 'There shall be a clerk of the district court in each organized county of the state whose term of office shall be four (4) years and until his successor is elected and qualified.'
+          citation: 'W.S. 5-3-201'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-and-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: 59999
+        title: 'County and Prosecuting Attorney, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) In judicial districts in which the office of district attorney has not been created there shall be elected in each county a county and prosecuting attorney who at the time of his nomination and election and during his term of office, shall be a member in good standing of the bar of this state.'
+            citation: 'W.S. 18-3-301(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: '(a) In judicial districts in which the office of district attorney has not been created there shall be elected in each county a county and prosecuting attorney who at the time of his nomination and election and during his term of office, shall be a member in good standing of the bar of this state.'
+          citation: 'W.S. 18-3-301(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ii) Four Year Term. - At the general election in 1974 and in every fourth (4th) year thereafter, there shall be elected the following officers: one (1) governor, one (1) secretary of state, one (1) state treasurer, one (1) state auditor, one (1) superintendent of public instruction, county clerks, county treasurers, county assessors, county coroners, county and prosecuting attorneys, district attorneys, sheriffs, clerks of the district court.'
+          citation: 'W.S. 22-2-105(a)(ii)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a member in good standing of the bar of Wyoming'
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: '(a) In judicial districts in which the office of district attorney has not been created there shall be elected in each county a county and prosecuting attorney who at the time of his nomination and election and during his term of office, shall be a member in good standing of the bar of this state.'
+            citation: 'W.S. 18-3-301(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: null
+          population_min: 60000
+          population_max: null
+        title: 'District Attorney, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+            quote: '(a) At the general election in 1982 and every four (4) years thereafter, a district attorney shall be elected in each judicial district in which the office of district attorney has been created six (6) months or more prior to the date of the general election.'
+            citation: 'W.S. 9-1-802(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+          quote: '(a) At the general election in 1982 and every four (4) years thereafter, a district attorney shall be elected in each judicial district in which the office of district attorney has been created six (6) months or more prior to the date of the general election.'
+          citation: 'W.S. 9-1-802(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+          quote: 'The district attorney shall serve for a term of four (4) years and until his successor is elected and qualified.'
+          citation: 'W.S. 9-1-802(a)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'All county officers elected at a general election shall qualify and assume their offices on the first Monday in January next following their election.'
+          citation: 'W.S. 18-3-101'
+        schedule: 'wy_county_officers'
+        track_set: 'wy_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(ix) Candidates for county commissioner, coroner, district attorney, county attorney, sheriff, clerk, treasurer, assessor, and clerk of the district court;'
+          citation: 'W.S. 22-6-117(a)(ix)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a licensed attorney for at least four years and a member in good standing of the Wyoming state bar'
+            source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+            quote: '(b) Each district attorney shall have been a licensed attorney for at least four (4) years and a member in good standing of the Wyoming state bar immediately prior to his election.'
+            citation: 'W.S. 9-1-802(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time; no private practice'
+            source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+            quote: '(c) Each district attorney shall devote full time to the performance of his duties and shall not engage in any private practice except to complete business pending at the time of his election if not in conflict with the duties of his office.'
+            citation: 'W.S. 9-1-802(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []

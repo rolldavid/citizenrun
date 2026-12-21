@@ -1,6 +1,111 @@
-# California statute pay (PIPE-pay, D-942). The California codes' host answers automated requests with
-# a challenge, so no section could be read and quoted yet; each entry waits for a copy of its page
-# saved by hand.
+# The chart labels $200,042 over 2017-18 and $244,727 over 2026-27.
+# San Francisco uses a state template entry for its one-county district.
+# Omit the generic placeholder and the separate appellate courts.
 schema_version: 1
-state: 'CA'
-entries: []
+state: CA
+entries:
+  - key: superior-court-san-francisco
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^superior-court-san-francisco$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, October 21, 2026, p. 3, 2026-27 bar, San Francisco Superior Court base salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-a-k
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^superior-court-(?:alameda|alpine|amador|butte|calaveras|colusa|contra-costa|del-norte|el-dorado|fresno|glenn|humboldt|imperial|inyo|kern|kings)$'
+      special_district_functions: null
+      name_pattern: '^(?:Alameda|Alpine|Amador|Butte|Calaveras|Colusa|Contra Costa|Del Norte|El Dorado|Fresno|Glenn|Humboldt|Imperial|Inyo|Kern|Kings) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, October 21, 2026, p. 3, 2026-27 bar, Superior Court base salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-l-r
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^superior-court-(?:lake|lassen|los-angeles|madera|marin|mariposa|mendocino|merced|modoc|mono|monterey|napa|nevada|orange|placer|plumas|riverside)$'
+      special_district_functions: null
+      name_pattern: '^(?:Lake|Lassen|Los Angeles|Madera|Marin|Mariposa|Mendocino|Merced|Modoc|Mono|Monterey|Napa|Nevada|Orange|Placer|Plumas|Riverside) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, October 21, 2026, p. 3, 2026-27 bar, Superior Court base salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-sacramento-santa-cruz
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^superior-court-(?:sacramento|san-benito|san-bernardino|san-diego|san-joaquin|san-luis-obispo|san-mateo|santa-barbara|santa-clara|santa-cruz)$'
+      special_district_functions: null
+      name_pattern: '^(?:Sacramento|San Benito|San Bernardino|San Diego|San Joaquin|San Luis Obispo|San Mateo|Santa Barbara|Santa Clara|Santa Cruz) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, October 21, 2026, p. 3, 2026-27 bar, Superior Court base salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: superior-court-shasta-yuba
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^superior-court-(?:shasta|sierra|siskiyou|solano|sonoma|stanislaus|sutter|tehama|trinity|tulare|tuolumne|ventura|yolo|yuba)$'
+      special_district_functions: null
+      name_pattern: '^(?:Shasta|Sierra|Siskiyou|Solano|Sonoma|Stanislaus|Sutter|Tehama|Trinity|Tulare|Tuolumne|Ventura|Yolo|Yuba) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 24472700
+      period: year
+      source_url: https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf
+      quote: 'Trial Court Judges’ Salaries Have Grown Slowly Over the Past Decade $200,042 $244,727'
+      citation: 'California Legislative Analyst’s Office, October 21, 2026, p. 3, 2026-27 bar, Superior Court base salary'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

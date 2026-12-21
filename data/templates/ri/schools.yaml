@@ -1,0 +1,217 @@
+# Rhode Island: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ri/).
+# One school_district type (stage 1 reads a listing UNIT_TYPE only for general-purpose units, so the
+# type cannot be split by it). The school committee of each city or town is "three (3) residents of the
+# city or town, or of any number as at the present time constitute the committee" (R.I. Gen. Laws
+# § 16-2-5), and special statutes and charters prevail (§ 16-2-26), so no general default count exists:
+# Providence's and Newport's bodies, read on the cities' own hosts, have their own entries, and every
+# other city's or town's committee takes one of the two placeholder entries (08 section 5.6 rule 2),
+# split by the ballot the State Board of Elections' 2024 general election results show for it: a
+# committee elected without party marks files the nonpartisan track, the others the party tracks.
+# Central Falls and the four regional districts (Bristol-Warren, Chariho, Exeter-West Greenwich,
+# Foster-Glocester), each governed by its own act (§ 16-3-25), match no entry and get PIPE-expand
+# step 3's placeholder. The board of education, its two councils, the commissioners and the boards of
+# the University of Rhode Island and the other public colleges are appointed (§§ 16-97-1, 16-59-2,
+# 16-60-2, 16-60-6, 16-32-2.2), and each superintendent is employed by the school committee
+# (§ 16-2-9(a)(12)), so the fragment has no statewide entry.
+schema_version: 1
+state: 'RI'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
+      quote: 'In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.'
+      citation: 'R.I. Gen. Laws § 16-2-5'
+    offices:
+      - key: 'providence-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Providence School District$'
+          population_min: null
+          population_max: null
+        title: 'Providence School Board member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://providenceri.gov/school-board-election-information/'
+            quote: 'Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.'
+            citation: 'City of Providence, School Board Election Information'
+          label_pattern: 'Region {n}'
+        body_size:
+          value: 10
+          source_url: 'https://providenceri.gov/school-board-election-information/'
+          quote: 'Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.'
+          citation: 'City of Providence, School Board Election Information'
+        stagger: []
+        # The page gives the elections (2024 and every four years) and no term in words: null.
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ri_school_providence'
+        track_set: 'ri_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://providenceri.gov/school-board-election-information/'
+          quote: 'The elected school board members are Non-Partisan and elected during the General Election on November 5, 2024, and every four (4) years thereafter.'
+          citation: 'City of Providence, School Board Election Information'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-25.htm'
+            quote: 'In the cities of Providence and Cranston the school committee of each city shall employ the superintendent and teachers, have charge and custody of all school buildings and school property, manage and regulate the schools'
+            citation: 'R.I. Gen. Laws § 16-2-25'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'newport-school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Newport School District$'
+          population_min: null
+          population_max: null
+        title: 'Newport School Committee'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
+            quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
+            citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
+          quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
+          citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
+          quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
+          citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ri_school_nonpartisan'
+        track_set: 'ri_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.ri.gov/election/results/2024/general_election/races/241.html'
+          quote: 'Non-Partisan School Committee CITY OF NEWPORT 7 to elect'
+          citation: 'State Board of Elections, 2024 General Election official results'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
+            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
+            citation: 'R.I. Gen. Laws § 16-2-9(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
+            quote: 'The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.'
+            citation: 'R.I. Gen. Laws § 16-2-5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The committees the 2024 general election results list with party candidates: the party
+      # primary in September and the general election in November of each even year.
+      - key: 'town-school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Barrington|Burrillville|East Greenwich|Jamestown|Johnston|Little Compton|North (Kingstown|Providence)|Pawtucket|Portsmouth|Scituate|Smithfield|South Kingstown|West(erly| Warwick)) School District$'
+          population_min: null
+          population_max: null
+        title: 'School Committee, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ri_school_committee'
+        track_set: 'ri_school_partisan'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
+            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
+            citation: 'R.I. Gen. Laws § 16-2-9(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city or town'
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
+            quote: 'The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.'
+            citation: 'R.I. Gen. Laws § 16-2-5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # The committees the 2024 general election results list as elected without party marks: the
+      # November general election of each even year, on the nonpartisan track.
+      - key: 'nonpartisan-school-committee'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(Coventry|Cranston|Cumberland|East Providence|Foster Elementary|Glocester Elementary|Lincoln|Middletown|Narragansett|New Shoreham|North Smithfield|Tiverton|Warwick|Woonsocket) School District$'
+          population_min: null
+          population_max: null
+        title: 'School Committee, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ri_school_nonpartisan'
+        track_set: 'ri_school_nonpartisan'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
+            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
+            citation: 'R.I. Gen. Laws § 16-2-9(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: 'https://providenceri.gov/school-board-election-information/'
+    scope: 'school_district'
+    notes: 'The City of Providence page for its elected school board members: the regions, the general election and the candidate guide.'

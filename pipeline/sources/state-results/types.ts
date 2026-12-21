@@ -50,6 +50,9 @@ export type ResultsSourceId =
   | 'pa-dos-results'
   | 'clarity-enr'
   | 'ca-sos-results'
+  | 'ca-ceda-city-results'
+  | 'ca-ceda-school-results'
+  | 'ny-nyc-boe-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
   | 'ia-sos-results'
@@ -71,6 +74,7 @@ export type ResultsSourceId =
   | 'mi-sos-results'
   | 'mo-sos-results'
   | 'nd-results'
+  | 'nd-enr-results'
   | 'nh-sos-results'
   | 'nm-sos-results'
   | 'nv-sos-results'
@@ -98,6 +102,8 @@ export interface StateResultsSource {
   readonly status: 'export' | 'robots' | 'terms';
   /** Absent: 'filing_map' (the four sources written before the contest inventory). */
   readonly resolver?: ResultsResolver;
+  /** Only contest headings were read. Never send any of these exports to vote resolution. */
+  readonly inventoryOnly?: true;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
   /**
@@ -105,6 +111,8 @@ export interface StateResultsSource {
    * of a date is read. Absent: the newest download of a date is its one export.
    */
   readonly severalPerDate?: boolean;
+  /** For a known set of independent files, resume partial dates even after the due window. */
+  expectedExportUrls?(date: string): readonly string[];
   /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
   parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
   /** True when the stored export itself states its results are certified or official (amendment A1). */

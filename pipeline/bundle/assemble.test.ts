@@ -19,6 +19,7 @@ import {
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
+import { VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { integrityCheck } from './checks.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
@@ -29,6 +30,7 @@ import {
   jurisdiction,
   office,
   person,
+  power,
   proof,
   stageMeta,
   stateInputs,
@@ -61,6 +63,31 @@ function inputs(state: StateInputs): BundleInputs {
 }
 
 describe('assemble', () => {
+  it('expires only serving VT register links in a cached S09 after the term boundary', () => {
+    const key = 'vt-justice';
+    const fields = { person: proof({ source_url: VT_JP_URL }) };
+    const input = inputs({
+      ...stateInputs({ state: 'VT', expand: { offices: [office(key)] } }),
+      local: {
+        meta: stageMeta('s09-local', 'VT'),
+        people: [person('a'), person('b'), person('c')],
+        person_aliases: [],
+        assets: [],
+        facts: [],
+        officeholders: [
+          holder(key, 'a', { field_meta: fields }),
+          holder(key, 'b', { field_meta: fields, until: '2026-12-21' }),
+          holder(key, 'c'),
+        ],
+      },
+    });
+    expect(assemble(input, '2027-01-31').states[0]?.rows.officeholders).toHaveLength(3);
+    const after = assemble(input, '2027-02-01').states[0];
+    expect(after?.rows.officeholders.map((r) => r.person_key)).toEqual(['b', 'c']);
+    expect(after?.rows.people.map((r) => r.source_key)).toEqual(['b', 'c']);
+    expect(after?.counts['vt_justice_expired']).toBe(1);
+    expect(after?.counts['holder_office_missing']).toBe(0);
+  });
   it('a stage 9 person replaces the stage 2 row and adds the photo', () => {
     const senator = person('bioguide:Z000001');
     const withPhoto = person('bioguide:Z000001', { photo: PHOTO });
@@ -972,6 +999,42 @@ describe('district registrations', () => {
 });
 
 describe('derived facts', () => {
+  it('rechecks cached derived cohorts against current office capacity without trimming winners', () => {
+    const key = 'zz-fixture-one';
+    const other = 'zz-fixture-two';
+    const rows = [
+      holder(key, 'result:zz1:one'),
+      holder(key, 'result:zz1:two'),
+      holder(other, 'result:zz2:one'),
+      holder(other, 'result:zz2:two'),
+    ];
+    const [state] = assemble(
+      inputs({
+        ...stateInputs({
+          expand: { offices: [office(key, { seats: 1 }), office(other, { seats: 2 })] },
+        }),
+        derive: {
+          meta: stageMeta('s10-derive'),
+          officeholders: rows,
+          people: rows.map((r) => person(r.person_key)),
+          person_aliases: rows.map((r) => ({
+            source_key: r.person_key + '|Fixture',
+            person_key: r.person_key,
+            alias: 'Fixture',
+          })),
+          facts: [],
+        },
+      }),
+    ).states;
+    expect(state?.rows.officeholders).toEqual(rows.slice(2));
+    expect(state?.rows.people.map((p) => p.source_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.rows.person_aliases.map((p) => p.person_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.counts).toMatchObject({ derived_over_seats: 2, derived_holder_superseded: 0 });
+  });
   it('derived holders and facts are assembled with origin s10-derive', () => {
     const open = 'zz-fixture-open-seat';
     const held = 'zz-fixture-held-seat';
@@ -1201,5 +1264,57 @@ describe('finance report deadlines and campaign links', () => {
     expect(out.states[0]?.rows.finance_report_deadlines).toEqual([]);
     expect(out.states[0]?.rows.campaign_links).toEqual([]);
     expect(combineRows(out.states).campaign_links).toEqual([]);
+  });
+});
+
+describe('the body-level record count', () => {
+  const house = office('zz-house-1', { office_type_id: 'state-house' });
+  const house2 = office('zz-house-2', { office_type_id: 'state-house' });
+  const clerk = office('zz-county-clerk');
+  const state = stateInputs({
+    known: {
+      offices: [house, house2, clerk],
+      office_powers: [
+        power('zz-house-1', 'rent-tenant-rules'),
+        power('zz-house-2', 'rent-tenant-rules'),
+      ],
+    },
+  });
+  const records: NonNullable<BundleInputs['records']> = {
+    today: '2026-12-16',
+    bodies: [
+      {
+        source_key: 'zz-house',
+        state: 'ZZ',
+        office_type_ids: ['state-house'],
+        jurisdiction_key: null,
+        sort: 1,
+      },
+    ],
+    rollCalls: [
+      { bodyKey: 'zz-house', date: '2026-03-01', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2026-03-02', measureKey: 'm-rent' },
+      { bodyKey: 'zz-house', date: '2023-03-02', measureKey: 'm-rent' },
+    ],
+    labels: [{ measureKey: 'm-rent', issueId: 'rent-housing', withdrawn: false }],
+  };
+  const powers = [{ id: 'rent-tenant-rules', issues: ['rent-housing'] }];
+
+  it('sets record_activity on every seat of a body with records, and on no other office', () => {
+    const out = assemble({ ...inputs(state), records, powers });
+    const offices = out.states[0]?.rows.offices ?? [];
+    expect(offices.map((row) => [row.slug, row.record_activity])).toEqual([
+      ['zz-house-1', 2],
+      ['zz-house-2', 2],
+      ['zz-county-clerk', undefined],
+    ]);
+    expect(Object.hasOwn(offices[2] ?? {}, 'record_activity')).toBe(false);
+  });
+
+  it('without a records output no office carries a count', () => {
+    for (const without of [{ ...inputs(state) }, { ...inputs(state), records: null, powers }]) {
+      const offices = assemble(without).states[0]?.rows.offices ?? [];
+      expect(offices.some((row) => Object.hasOwn(row, 'record_activity'))).toBe(false);
+    }
   });
 });

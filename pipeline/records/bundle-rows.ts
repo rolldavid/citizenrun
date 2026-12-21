@@ -18,6 +18,8 @@ import type {
   BRollCall,
 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
+import { STATE_HISTORY_FILE } from './state-history.ts';
+import type { StateHistory } from './state-history.ts';
 import { checkoutGitSha } from '../bundle/publish.ts';
 import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
@@ -146,6 +148,9 @@ export type ScopeReports = {
   readonly recallPool: RecallPoolReport;
   readonly stability: StabilityReport | null;
   readonly queues?: ScopeQueues;
+  // Write-only private evidence. The national reader verifies its checksum but
+  // never materializes this file as bundle data or as an issues report.
+  readonly stateHistory?: StateHistory['calls'];
 };
 
 /**
@@ -178,7 +183,7 @@ const ExecutiveJsonSchemas = {
 } as const;
 
 /** The members of ScopeReports written as `report-<name>.json` (the queues have their own files). */
-export type ScopeReportMember = Exclude<keyof ScopeReports, 'queues'>;
+export type ScopeReportMember = Exclude<keyof ScopeReports, 'queues' | 'stateHistory'>;
 
 export type CheckLine = StageResult['checks'][number];
 export type DatasetsBlock = StageResult['datasets'];
@@ -453,6 +458,16 @@ export async function writeScopeOutput(
       object: `${file}.ndjson.gz`,
       bytes: encoded.bytes,
       rows: encoded.rows,
+      contentType: 'application/gzip',
+    });
+  }
+  if (reports.stateHistory?.length) {
+    const history = [...reports.stateHistory].sort((a, b) => byteOrder(a.source_key, b.source_key));
+    prepared.push({
+      name: STATE_HISTORY_FILE,
+      object: STATE_HISTORY_FILE + '.ndjson.gz',
+      bytes: encodeNdjsonGz(history),
+      rows: history.length,
       contentType: 'application/gzip',
     });
   }
@@ -821,21 +836,31 @@ export function serviceGate(
   rows: ServiceRows,
   i: {
     readonly knownPerson: (key: string) => boolean;
+    /** Static categories only. Gate detail contains row identifiers and must stay out of logs. */
+    readonly onFailure?: (scope: string, reason: string) => void;
     readonly bodies: ReadonlySet<string>;
     /** `<body key>|<person key>` of every record_body_members row of the bundle. */
     readonly members: ReadonlySet<string>;
   },
 ): { name: string; passed: boolean; detail: string } {
   const failures: string[] = [];
+  function fail(scope: string, reason: string, detail: string): void {
+    i.onFailure?.(scope, reason);
+    failures.push(detail);
+  }
   const committees = new Map<string, string>();
   for (const { scope, row } of rows.record_committees) {
     const parsed = CommitteeRowShape.safeParse(row);
     if (!parsed.success || parsed.data.scope !== scope) {
-      failures.push(`${RECORD_COMMITTEES_FILE} ${keyOf(row)}`);
+      fail(scope, 'committee_invalid', `${RECORD_COMMITTEES_FILE} ${keyOf(row)}`);
       continue;
     }
     if (committees.has(parsed.data.source_key)) {
-      failures.push(`${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} repeated`);
+      fail(
+        scope,
+        'committee_repeated',
+        `${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} repeated`,
+      );
     }
     committees.set(parsed.data.source_key, scope);
   }
@@ -843,37 +868,41 @@ export function serviceGate(
     const parsed = CommitteeRowShape.safeParse(row);
     if (!parsed.success || parsed.data.parent_key === null) continue;
     if (committees.get(parsed.data.parent_key) !== scope) {
-      failures.push(`${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} parent`);
+      fail(scope, 'parent_missing', `${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} parent`);
     }
   }
   const seats = new Set<string>();
   for (const { scope, row } of rows.committee_seats) {
     const parsed = BCommitteeSeatSchema.safeParse(row);
     if (!parsed.success) {
-      failures.push(`committee_seats ${keyOf(row)}`);
+      fail(scope, 'seat_invalid', `committee_seats ${keyOf(row)}`);
       continue;
     }
     const seat: BCommitteeSeat = parsed.data;
-    if (seats.has(seat.source_key)) failures.push(`committee_seats ${seat.source_key} repeated`);
+    if (seats.has(seat.source_key))
+      fail(scope, 'seat_repeated', `committee_seats ${seat.source_key} repeated`);
     seats.add(seat.source_key);
     if (committees.get(seat.committee_key) !== scope) {
-      failures.push(`committee_seats ${seat.source_key} committee`);
+      fail(scope, 'committee_missing', `committee_seats ${seat.source_key} committee`);
     }
-    if (!i.knownPerson(seat.person_key)) failures.push(`committee_seats ${seat.source_key} person`);
+    if (!i.knownPerson(seat.person_key))
+      fail(scope, 'person_missing', `committee_seats ${seat.source_key} person`);
   }
   const attendance = new Set<string>();
   for (const row of rows.member_attendance) {
     const parsed = BMemberAttendanceSchema.safeParse(row);
     if (!parsed.success) {
-      failures.push(`member_attendance ${keyOf(row)}`);
+      fail('attendance', 'attendance_invalid', `member_attendance ${keyOf(row)}`);
       continue;
     }
     const a = parsed.data;
-    if (attendance.has(a.source_key)) failures.push(`member_attendance ${a.source_key} repeated`);
+    if (attendance.has(a.source_key))
+      fail('attendance', 'attendance_repeated', `member_attendance ${a.source_key} repeated`);
     attendance.add(a.source_key);
-    if (!i.bodies.has(a.body_key)) failures.push(`member_attendance ${a.source_key} body`);
+    if (!i.bodies.has(a.body_key))
+      fail('attendance', 'body_missing', `member_attendance ${a.source_key} body`);
     if (!i.members.has(`${a.body_key}|${a.person_key}`)) {
-      failures.push(`member_attendance ${a.source_key} member`);
+      fail('attendance', 'member_missing', `member_attendance ${a.source_key} member`);
     }
   }
   return {

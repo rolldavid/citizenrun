@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { rankUnits } from '../office-scan.ts';
+import { bit, prepare } from './engine.ts';
+import type { Observation } from './feedback.ts';
+import { buildLedger, officeSteps, publishLedger } from './office-ledger.ts';
+import { discoveryUnits } from './discovery.ts';
+import { DispatchSchema, dispatchFor, dispatchKey } from './dispatch.ts';
+
+const version = '20261221T014337Z-full',
+  day = '2026-12-21';
+function office(unit: string, due: string | null = null): Observation {
+  return {
+    unit,
+    due,
+    hits: bit('nonPlaceholder'),
+    type: 'city-council',
+    district: null,
+    page: false,
+  };
+}
+function sample(offices: Map<string, Observation>) {
+  const { plan } = prepare({
+    state: 'IA',
+    version,
+    day,
+    offices,
+    access: [],
+    receipts: [],
+    pending: 0,
+    previous: null,
+  });
+  plan.actions = [];
+  return plan;
+}
+
+describe('complete office routing', () => {
+  it('matches the expanded office instructions without the sample and carries missed deadlines', async () => {
+    const offices = new Map([
+      ['west-seat', office('census:100000', '2026-12-28')],
+      ['east-seat', office('census:100000', '2026-12-27')],
+      ['other-seat', office('census:100001')],
+    ]);
+    const plan = sample(offices);
+    const first = buildLedger(plan, offices, null);
+    const later = buildLedger({ ...plan, day: '2027-04-30' }, offices, first.book);
+    DispatchSchema.parse(later.dispatch);
+    const steps = later.book.offices
+      .flatMap((row) => officeSteps(later.book, row))
+      .filter((s) => s.checkOn !== null);
+    const rows = later.dispatch.routes.flatMap((route) => route.fields);
+    expect(rows.reduce((n, r) => n + r.scheduled, 0)).toBe(steps.length);
+    expect(rows.reduce((n, r) => n + r.due, 0)).toBe(later.refresh.due);
+    expect(rows.reduce((n, r) => n + r.overdue, 0)).toBe(later.refresh.scheduled);
+    expect(rows.reduce((n, r) => n + r.applicability, 0)).toBe(
+      steps.filter((s) => s.status === 'check-applicability').length,
+    );
+    expect(rows.find((r) => r.field === 'nearBasics')?.scheduled).toBe(2);
+    expect(later.order.find((w) => w.lane === 'crawl')?.outstanding).toBe(day);
+    expect(first.order.find((w) => w.lane === 'local')?.deadlines).toEqual([
+      '2026-12-27',
+      '2026-12-28',
+    ]);
+    expect(later.roster.size).toBe(2);
+    expect(later.body.size).toBe(2);
+    const bucket = createMemoryBucket();
+    await publishLedger(bucket, plan, offices);
+    expect(await bucket.getJson(dispatchKey('IA'), DispatchSchema)).toEqual(first.dispatch);
+  });
+  it('counts a shared reader once per unit and apportions each deficit across first choices', () => {
+    const o = office('census:100000', day);
+    const offices = new Map(
+      Array.from({ length: 20 }, (_, i) => ['seat-' + String(i), o] as const),
+    );
+    const plan = sample(offices);
+    const queue = dispatchFor(plan);
+    for (let i = 0; i < 20; i++)
+      queue.note(
+        o,
+        'sourcedRoster',
+        i < 5 ? 'roster-page' : 'state-directory',
+        i === 0 ? '2026-11-21' : day,
+        false,
+        true,
+        i === 0,
+      );
+    queue.note(o, 'withHolder', 'state-directory', '2026-12-22', false, true, false);
+    const { dispatch, order } = queue.finish(20);
+    DispatchSchema.parse(dispatch);
+    expect(dispatch.routes.map((r) => r.unitsDue)).toEqual([1, 1]);
+    expect(order[1]).toMatchObject({ gap: 4.75, loss: 1, outstanding: '2026-11-21' });
+    expect(order[0]?.gap).toBeCloseTo(15.2);
+    expect(order[0]?.deadlines).toEqual([day]);
+    expect(order[0]?.outstanding).toEqual(day);
+    expect(
+      DispatchSchema.safeParse({ ...dispatch, routes: [...dispatch.routes, ...dispatch.routes] })
+        .success,
+    ).toBe(false);
+    const route = dispatch.routes[0];
+    if (!route) throw Error('No reader');
+    expect(
+      DispatchSchema.safeParse({ ...dispatch, routes: [{ ...route, unitsDue: 21 }] }).success,
+    ).toBe(false);
+    expect(
+      DispatchSchema.safeParse({ ...dispatch, routes: [{ ...route, lane: 'pipeline-base' }] })
+        .success,
+    ).toBe(false);
+    expect(() => dispatchKey('../')).toThrow();
+  });
+  it('orders only eligible units, preserving imminent closes and losses before oldest checks', () => {
+    const rows = ['census:100001', 'census:100002', 'census:100003', 'census:100004'].map(
+      (unit, i) => ({
+        unit,
+        closing: i === 3 ? day : null,
+        missing: 5 - i,
+        page: true,
+      }),
+    );
+    const earlier = new Map([
+      ['census:100002', '2026-10-21'],
+      ['census:100003', '2026-11-12'],
+      ['unrelated', '2026-01-21'],
+    ]);
+    expect(rankUnits(rows, new Map(), new Map([['census:100001', null]]), earlier)).toEqual([
+      'census:100004',
+      'census:100001',
+      'census:100002',
+      'census:100003',
+    ]);
+    const offices = new Map(rows.map((row) => [row.unit, office(row.unit, row.closing)]));
+    expect(discoveryUnits(offices, new Map([['census:100001', 10]]), earlier)).toEqual([
+      'census:100004',
+      'census:100002',
+      'census:100003',
+      'census:100001',
+    ]);
+  });
+});

@@ -8,7 +8,7 @@ import type { UnitIndex, UnitKind } from './units.ts';
 export type RegisterRate = {
   readonly kind: 'salary' | 'stipend' | 'per_meeting';
   readonly amount_cents: number;
-  readonly period: 'year' | 'month' | 'meeting';
+  readonly period: 'year' | 'month' | 'meeting' | 'day';
 };
 
 /** The unit a record belongs to: its Census PID6, or its name, county and kind (ruling R1). */
@@ -21,6 +21,9 @@ export type RegisterRecord = {
   readonly year: number;
   readonly unit: RegisterUnit;
   readonly position: string;
+  /** The reader verified the calendar year and a numeric annual pay field,
+   * including an explicit zero that gives no publishable rate. */
+  readonly annual_observed?: boolean;
   readonly rate: RegisterRate | null;
   /** The amount reported paid in the year, when the register reports amounts paid. */
   readonly paid_cents: number | null;

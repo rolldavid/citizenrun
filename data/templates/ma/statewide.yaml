@@ -683,7 +683,13 @@ legislature:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 8204432
+      period: year
+      source_url: 'https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2'
+      quote: '"2026","SEN","Senator","Full Time Employee","40","40","40","82044.32","82044.32","40"'
+      citation: 'Massachusetts Comptroller, CTHRU 2026. Same Annual Rate for all 40 Senate records, checked Dec 21 for periods ending Nov 28 or later. Excludes leadership pay and earnings. Recheck in January under Mass. Const. amend. CXVIII.'
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
     powers: []

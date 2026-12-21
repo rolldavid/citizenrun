@@ -72,16 +72,13 @@ export const EVERY_STATE_WRITERS: Readonly<Record<string, string>> = {
 
 /**
  * A matrix job that holds a global resource yet keeps one writer inside its run:
- * `one_shard`: the resource's host belongs to exactly one shard of the matrix;
- * `planned_serial`: the plan sets the matrix to one job at a time whenever the key is set.
+ * `one_shard`: the resource's host belongs to exactly one shard of the matrix.
  */
-export type InRunExemption = 'one_shard' | 'planned_serial';
+export type InRunExemption = 'one_shard';
 export const IN_RUN_EXEMPTIONS: Readonly<Record<string, Readonly<Record<string, InRunExemption>>>> =
   {
     // Corpus Law's host is packed into one collect shard, the ledger's one writer in the run.
     'pipeline-crawl.yml#collect': { 'corpus-law-ledger': 'one_shard' },
-    // The plan's `parallel` output is 1 while the Corpus Law key is set (D-1025 item 3).
-    'pipeline-local.yml#local-bodies': { 'corpus-law-ledger': 'planned_serial' },
   };
 
 /** A job's use of one resource. */

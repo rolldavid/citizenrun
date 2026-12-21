@@ -11,7 +11,7 @@ import {
   sourceHostRules,
   sourceHosts,
 } from './data-files.ts';
-import { RECORD_HOST_CLASSES } from './fetch/hosts.ts';
+import { RECORD_HOST_CLASSES, isForbiddenHost } from './fetch/hosts.ts';
 import { repoRoot } from './paths.ts';
 
 const DECLARATION = /export\s+const\s+SOURCE_IDS\s*=\s*\[([^\]]*)\]\s*as\s+const/g;
@@ -290,6 +290,14 @@ const FORBIDDEN_PLATFORM_SOURCES = [
   { id: 'boarddocs', hosts: ['go.boarddocs.com', 'boarddocs.com'] },
   { id: 'civicweb', hosts: ['civicweb.net'] },
   { id: 'civicclerk-portal', hosts: ['www.civicclerk.com', 'portal.civicclerk.com'] },
+  { id: 'municode-meetings', hosts: ['municodemeetings.com', 'meetings.municode.com'] },
+] as const;
+
+/** The meeting platforms beyond Legistar whose terms allow reading, with a client host each serves. */
+const MEETING_PLATFORM_SOURCES = [
+  { id: 'primegov', fetchClass: 'api', clientHost: 'okc.primegov.com' },
+  { id: 'escribe', fetchClass: 'crawl', clientHost: 'pub-arcata.escribemeetings.com' },
+  { id: 'granicus-peak', fetchClass: 'crawl', clientHost: 'chanhassen.granicus.com' },
 ] as const;
 
 describe('the local vote sources', () => {
@@ -337,7 +345,7 @@ describe('the local vote sources', () => {
     expect(minutes?.hosts).toBeUndefined();
   });
 
-  it('BoardDocs, CivicWeb and the CivicClerk portals are forbidden and never read', async () => {
+  it('BoardDocs, CivicWeb, the CivicClerk portals and Municode Meetings are forbidden and never read', async () => {
     const sources = await loadSources();
     const rules = sourceHostRules(sources);
     for (const want of FORBIDDEN_PLATFORM_SOURCES) {
@@ -367,6 +375,56 @@ describe('the local vote sources', () => {
         host,
       ).toEqual([]);
     }
+  });
+});
+
+describe('the meeting platforms beyond Legistar', () => {
+  it('PrimeGov, eScribe and Granicus Peak are registered and read, with their terms and robots reading', async () => {
+    const sources = await loadSources();
+    for (const want of MEETING_PLATFORM_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe('dataset');
+      expect(entry.forbidden, want.id).toBe(false);
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.fetch_class, want.id).toBe(want.fetchClass);
+      expect(entry.cadence, want.id).toBe('daily');
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(entry.terms_url, want.id).not.toBeNull();
+      expect(entry.terms_read_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.robots_checked_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.attribution, want.id).not.toBeNull();
+      // No screen shows their records yet, so they are not credits.
+      expect(entry.credit, want.id).toBe(false);
+      expect(new URL(entry.url).hostname, want.id).toBe(want.clientHost);
+      expect(entry.notes ?? '', want.id).toMatch(/^URL pattern: per client, https:\/\//);
+    }
+  });
+
+  it('no forbidden host covers a client host of an allowed platform', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const want of MEETING_PLATFORM_SOURCES) {
+      expect(isForbiddenHost(want.clientHost, rules), want.clientHost).toBe(false);
+    }
+  });
+
+  it('every Municode Meetings client host is refused, and the Municode library keeps its own entry', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const host of [
+      'sheboygan-wi.municodemeetings.com',
+      'norman-ok.municodemeetings.com',
+      'meetings.municode.com',
+    ]) {
+      expect(isForbiddenHost(host, rules), host).toBe(true);
+    }
+    expect(isForbiddenHost('library.municode.com', rules)).toBe(false);
+    const library = sources.find((entry) => entry.id === 'us-library-municode-com');
+    expect(library?.forbidden).toBe(false);
   });
 });
 

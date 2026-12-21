@@ -187,8 +187,10 @@ export const common = {
     },
     share: {
       share: 'Share',
+      shareImage: 'Share image',
       shareLink: 'Share link',
       copyLink: 'Copy link',
+      downloadImage: 'Download image',
       copied: 'Link copied',
       failed: "Couldn't share. Try another way.",
     },
@@ -436,7 +438,15 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
-    carousel: { previous: 'Previous', next: 'Next' },
+    ledger: {
+      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
+      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+    },
+    carousel: {
+      previous: 'Previous',
+      next: 'Next',
+      position: 'Page {{current}} of {{total}}',
+    },
     media: {
       counter: '{{current}} / {{total}}',
       photoOf: 'Photo {{current}} of {{total}}',
@@ -449,7 +459,21 @@ export const common = {
       portrait: '4:5',
       frame: 'Crop area',
     },
-    composer: { send: 'Send' },
+    composer: { send: 'Send', image: 'Add a photo', removeAttachment: 'Remove' },
+    message: {
+      sending: 'Sending',
+      removed: 'Message removed',
+      processing: 'Processing',
+      retry: 'Retry',
+      discard: 'Discard',
+      show: 'Show',
+      block: 'Block',
+      report: 'Report',
+    },
+    conversation: {
+      label: '{{name}}. {{preview}}. {{time}}',
+      labelMuted: '{{name}}. Muted. {{preview}}. {{time}}',
+    },
     tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

@@ -1,0 +1,282 @@
+// Connecticut's special-districts fragment checked alone and expanded in process over saved special
+// districts of the Capitol, South Central, Southeastern and Western planning regions (the kinds
+// whose boards are appointed, the fire, taxing and other districts whose officers each special act
+// or district sets, and a district the listing gives no function) with the family's own rules part,
+// before the folder is the state (D-950, D-951). Every expected value below is worked by hand from
+// the fragment, the saved listing rows and the part; the test asserts on this family's offices only.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ctSpecialDistrictsPart } from '@citizenrun/rules/states/ct/special-districts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { matchUnit } from '../expand/match.ts';
+import type { ExpandUnit } from '../expand/units.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-12-15';
+const NOW = new Date('2026-12-15T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ct', 'special-districts.yaml');
+const FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'ct',
+  'special-districts',
+);
+
+// Appointed boards: a block with `elected: false`, so no office.
+const MDC = 'census:101762'; // Special Act 75-73, § 2(a)
+const HARTFORD_HOUSING = 'census:206207'; // Conn. Gen. Stat. § 8-41(a)
+const NEW_HAVEN_HOUSING = 'census:144218';
+const CHARTER_OAK = 'census:144107'; // the Housing Authority of the City of Stamford
+const GREATER_HARTFORD_TRANSIT = 'census:144174'; // § 7-273c
+const GREATER_NEW_HAVEN_TRANSIT = 'census:144239';
+const NORWALK_TRANSIT = 'census:204166';
+const CMEEC = 'census:144256'; // § 7-233c(a)
+const TWEED = 'census:213789'; // § 15-120i(b)
+// No block: districts whose officers each special act, charter, ordinance or agreement sets, or
+// whose enabling act was not read, and a district with no listing function.
+const SIMSBURY_FD = 'census:101766';
+const KENSINGTON_FD = 'census:101763';
+const NOANK_FD = 'census:144246';
+const SALMON_BROOK = 'census:101765';
+const NORWALK_SECOND = 'census:144103';
+const LANSDOWNE = 'census:124083';
+const RWA = 'census:144233';
+const GNH_WPCA = 'census:219595';
+const SCRRRA = 'census:144251';
+const HRRA = 'census:213155';
+const MASHANTUCKET_HOUSING = 'census:144253';
+
+let run: PilotRun;
+let template: StateTemplate;
+let scratch: string;
+
+/**
+ * The family's part with the ids of the stubbed sections (the fixture template's government type,
+ * chambers, federal block and party committee) declared to answer nothing, so the lone fragment
+ * validates; the family's own blocks name no id.
+ */
+function rulesWithStubs(entries: readonly { schedule: string; track_set: string }[]): StateRules {
+  const stub: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(entries.map((e) => e.schedule))],
+    trackSets: [...new Set(entries.map((e) => e.track_set))],
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'CT',
+    holidays: (year) => ({ state: 'CT', year, holidays: federalHolidays(year) }),
+    parts: [ctSpecialDistrictsPart, stub],
+  });
+}
+
+function stubbedEntries(t: StateTemplate): readonly { schedule: string; track_set: string }[] {
+  return [
+    ...t.government_types.flatMap((type) => type.offices),
+    ...t.statewide,
+    ...t.legislature,
+    t.federal.us_house,
+    t.federal.us_senate,
+    ...t.party_committee.offices,
+  ];
+}
+
+beforeAll(async () => {
+  const fragment = await fragmentTemplateForTest(FRAGMENT);
+  template = fragment.template;
+  scratch = await mkdtemp(join(tmpdir(), 'ct-special-districts-'));
+  const path = join(scratch, 'ct.yaml');
+  await writeFile(path, fragment.text);
+  run = await runPilotExpansion({
+    templatePath: path,
+    rules: rulesWithStubs(stubbedEntries(template)),
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+type Row = [string, string, number, boolean, string];
+
+/** A unit's offices: [title, office type, seats, placeholder, district key], by title. */
+function offices(jurisdictionKey: string): Row[] {
+  return officesOf(run, jurisdictionKey)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder, o.district_key])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+function placeholder(jurisdictionKey: string, name: string): Row[] {
+  return [[name, 'special-district-other', 1, true, `county_approx:${jurisdictionKey}`]];
+}
+
+type SavedUnit = {
+  readonly key: string;
+  readonly kind: string;
+  readonly name: string;
+  readonly FUNCTION_NAME: string | null;
+};
+
+function expandUnit(unit: SavedUnit): ExpandUnit {
+  return {
+    key: unit.key,
+    kind: 'special_district',
+    name: unit.name,
+    population: null,
+    censusActive: true,
+    timezone: null,
+    unitTypeCode: null,
+    functionName: unit.FUNCTION_NAME,
+    schoolLevel: null,
+    countyGeoid: null,
+    placeGeoid: null,
+    ownDistrictKey: `county_approx:${unit.key}`,
+    exactViaKeys: [],
+  };
+}
+
+describe('CT special-districts fragment', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'special-districts', { officeTypeIds }, { state: 'CT' })).toEqual({
+      ok: true,
+    });
+  });
+
+  it('the fragment and the part name no id', async () => {
+    type Fragment = {
+      special_districts: { key: string; elected: { value: boolean }; offices: unknown[] }[];
+    };
+    const fragment = parseYaml(
+      await readFile(FRAGMENT, 'utf8'),
+      'special-districts.yaml',
+    ) as Fragment;
+    // Every block is an appointed board: no office, so no schedule or track set to name.
+    expect(
+      fragment.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
+    ).toEqual([
+      ['metropolitan-district', false, 0],
+      ['housing-authority', false, 0],
+      ['transit-district', false, 0],
+      ['municipal-electric-energy-cooperative', false, 0],
+      ['tweed-new-haven-airport-authority', false, 0],
+    ]);
+    expect(ctSpecialDistrictsPart.schedules).toEqual([]);
+    expect(ctSpecialDistrictsPart.trackSets).toEqual([]);
+  });
+
+  it('an appointed board gets no office', () => {
+    for (const key of [
+      MDC,
+      HARTFORD_HOUSING,
+      NEW_HAVEN_HOUSING,
+      CHARTER_OAK,
+      GREATER_HARTFORD_TRANSIT,
+      GREATER_NEW_HAVEN_TRANSIT,
+      NORWALK_TRANSIT,
+      CMEEC,
+      TWEED,
+    ]) {
+      expect(offices(key), key).toEqual([]);
+    }
+  });
+
+  it('a fire or taxing district gets a placeholder', () => {
+    // Districts continued under their own acts may keep their organization (Conn. Gen. Stat.
+    // § 7-324) and may enlarge their boards (§ 7-327(d)): no general statute fixes the officers of
+    // every fire district, so no block takes them, whatever function the listing gives them.
+    for (const [key, name] of [
+      [SIMSBURY_FD, 'Simsbury Fire District'],
+      [KENSINGTON_FD, 'Kensington Fire District'],
+      [NOANK_FD, 'Noank Fire District'],
+      [SALMON_BROOK, 'Salmon Brook District'],
+      [NORWALK_SECOND, 'Norwalk 2ND Tax District'],
+    ] as const) {
+      expect(offices(key), name).toEqual(placeholder(key, name));
+    }
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    for (const [key, name] of [
+      [LANSDOWNE, 'Lansdowne Tax District'],
+      [RWA, 'South Central Connecticut Regional Water Authority'],
+      [GNH_WPCA, 'Greater New Haven Regional Water Pollution Control Authority'],
+      [SCRRRA, 'Southeastern Ct Regional Resource Recovery Authority'],
+      [HRRA, 'Housatonic Resources Recovery Authority'],
+      [MASHANTUCKET_HOUSING, 'Mashantucket Pequot Indian Housing Authority'],
+    ] as const) {
+      expect(offices(key), name).toEqual(placeholder(key, name));
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    // The family names no schedule and a placeholder office has none: no election at all.
+    const family = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
+    // Eleven saved units on the placeholder, nine on appointed blocks with no office.
+    expect(family).toHaveLength(11);
+    expect(family.every((o) => o.placeholder)).toBe(true);
+    for (const office of family) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('every unit gets an office or a placeholder', async () => {
+    // The family's share of the full-state check over every special district of stage 1 (the
+    // compact fixture special-district-units.json): each unit is classified by a block, or no
+    // block takes it and it gets PIPE-expand step 3's placeholder office; so no unit is left
+    // without an office unless its block is `elected: false`.
+    const saved = JSON.parse(
+      await readFile(join(FIXTURE, 'special-district-units.json'), 'utf8'),
+    ) as readonly SavedUnit[];
+    expect(saved).toHaveLength(416);
+    const counts = new Map<string, number>();
+    let placeholders = 0;
+    let uncovered = 0;
+    for (const unit of saved) {
+      expect(unit.kind).toBe('special_district');
+      const match = matchUnit(expandUnit(unit), template);
+      if (match.kind !== 'special_district') {
+        placeholders += 1;
+        continue;
+      }
+      const block = template.special_districts[match.index];
+      if (block === undefined) {
+        throw new Error(`no block ${String(match.index)}`);
+      }
+      counts.set(block.key, (counts.get(block.key) ?? 0) + 1);
+      if (block.elected.value && block.offices.length === 0) {
+        uncovered += 1;
+      }
+    }
+    expect(Object.fromEntries(counts)).toEqual({
+      'metropolitan-district': 1,
+      'housing-authority': 103,
+      'transit-district': 15,
+      'municipal-electric-energy-cooperative': 1,
+      'tweed-new-haven-airport-authority': 1,
+    });
+    // 121 classified (29 per cent by unit count), 295 on the placeholder, 0 uncovered.
+    expect(placeholders).toBe(295);
+    expect(uncovered).toBe(0);
+  });
+});

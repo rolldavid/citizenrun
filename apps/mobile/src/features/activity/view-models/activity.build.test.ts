@@ -143,6 +143,34 @@ const VIEWS: {
     claimId: OTHER_ID,
     decision: 'approved',
   },
+  new_registration: {
+    ...COMMON,
+    type: 'new_registration',
+    office: OFFICE,
+    person: PERSON,
+    candidacyId: OTHER_ID,
+  },
+  new_vote: {
+    ...COMMON,
+    type: 'new_vote',
+    office: OFFICE,
+    person: PERSON,
+    voteDate: '2027-01-20',
+    rollCallCount: 1,
+    issueIds: [],
+    vote: null,
+  },
+  new_money: {
+    ...COMMON,
+    type: 'new_money',
+    office: OFFICE,
+    person: PERSON,
+    scope: 'federal',
+    cycle: 2026,
+    totalReceiptsCents: null,
+    asOf: null,
+    sourceUrl: null,
+  },
   report_outcome: { ...COMMON, type: 'report_outcome', reportId: OTHER_ID, outcome: 'actioned' },
   account_notice: {
     ...COMMON,
@@ -211,6 +239,9 @@ describe('isShownInActivity', () => {
     expect(isShownInActivity(VIEWS.claim_prompt)).toBe(false);
     expect(isShownInActivity(VIEWS.help_offer)).toBe(false);
     expect(isShownInActivity(VIEWS.new_filing)).toBe(false);
+    expect(isShownInActivity(VIEWS.new_registration)).toBe(false);
+    expect(isShownInActivity(VIEWS.new_vote)).toBe(false);
+    expect(isShownInActivity(VIEWS.new_money)).toBe(false);
     expect(isShownInActivity(VIEWS.claim_decision)).toBe(false);
     expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_approved' })).toBe(false);
     expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_rejected' })).toBe(false);
@@ -261,6 +292,9 @@ describe('activityHref', () => {
   it('has no link for a kind it does not draw', () => {
     expect(activityHref(VIEWS.repost)).toBeNull();
     expect(activityHref(VIEWS.claim_prompt)).toBeNull();
+    expect(activityHref(VIEWS.new_registration)).toBeNull();
+    expect(activityHref(VIEWS.new_vote)).toBeNull();
+    expect(activityHref(VIEWS.new_money)).toBeNull();
     expect(activityHref({ ...VIEWS.account_notice, notice: 'links_approved' })).toBeNull();
   });
 

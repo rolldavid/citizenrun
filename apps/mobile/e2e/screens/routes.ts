@@ -95,11 +95,6 @@ async function waitForCardSpike(page: Page): Promise<void> {
   await page.getByTestId('dev.card-spike-card').waitFor({ state: 'visible', timeout: 30000 });
 }
 
-/** The list spike has drawn its first row. */
-async function waitForListSpike(page: Page): Promise<void> {
-  await page.getByTestId('dev.list-spike-row-0').waitFor({ state: 'visible', timeout: 30000 });
-}
-
 /**
  * Taps one chip or star of the issues step that is past its limit, and waits for the footer to say
  * so, then moves the pointer to the page's top corner, so no chip is drawn under it.
@@ -819,8 +814,56 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-deadline-card',
+    path: '/dev/gallery?only=deadline-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filing-card',
+    path: '/dev/gallery?only=filing-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-spotlight-carousel',
+    path: '/dev/gallery?only=spotlight-carousel',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-prompt-card',
+    path: '/dev/gallery?only=prompt-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-post-card',
     path: '/dev/gallery?only=post-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-repost-header',
+    path: '/dev/gallery?only=repost-header',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-suggested-follows',
+    path: '/dev/gallery?only=suggested-follows',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-new-posts-pill',
+    path: '/dev/gallery?only=new-posts-pill',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-feed-end',
+    path: '/dev/gallery?only=feed-end',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -897,6 +940,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-conversation-row',
+    path: '/dev/gallery?only=conversation-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble',
+    path: '/dev/gallery?only=message-bubble',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-media-grid',
     path: '/dev/gallery?only=media-grid',
     auth: 'none',
@@ -959,6 +1014,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list',
     path: '/dev/gallery?only=calendar-list',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-get-app-card',
+    path: '/dev/gallery?only=get-app-card',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-deadline-ledger',
+    path: '/dev/gallery?only=deadline-ledger',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1703,8 +1770,56 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-deadline-card-x130',
+    path: '/dev/gallery?only=deadline-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-filing-card-x130',
+    path: '/dev/gallery?only=filing-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-spotlight-carousel-x130',
+    path: '/dev/gallery?only=spotlight-carousel&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-prompt-card-x130',
+    path: '/dev/gallery?only=prompt-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-post-card-x130',
     path: '/dev/gallery?only=post-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-repost-header-x130',
+    path: '/dev/gallery?only=repost-header&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-suggested-follows-x130',
+    path: '/dev/gallery?only=suggested-follows&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-new-posts-pill-x130',
+    path: '/dev/gallery?only=new-posts-pill&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-feed-end-x130',
+    path: '/dev/gallery?only=feed-end&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1781,6 +1896,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-conversation-row-x130',
+    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble-x130',
+    path: '/dev/gallery?only=message-bubble&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-media-grid-x130',
     path: '/dev/gallery?only=media-grid&textScale=1.3',
     auth: 'none',
@@ -1843,6 +1970,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-calendar-list-x130',
     path: '/dev/gallery?only=calendar-list&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-get-app-card-x130',
+    path: '/dev/gallery?only=get-app-card&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-deadline-ledger-x130',
+    path: '/dev/gallery?only=deadline-ledger&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -3043,71 +3182,176 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: agreementsSheetAtRest,
   },
-  // Home: the offices of the viewer's districts, or of the nation. The fixture route has no tab
+  // Home: the feed, each of its states and each kind of item first. The fixture route has no tab
   // navigator, so no tab bar is drawn.
   {
-    id: 'home-home-offices-loading',
-    path: '/dev/screens/home/homeOfficesLoading',
+    id: 'home-home-loading',
+    path: '/dev/screens/home/homeLoading',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-mine',
-    path: '/dev/screens/home/homeOfficesMine',
+    id: 'home-home-feed',
+    path: '/dev/screens/home/homeFeed',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-nation',
-    path: '/dev/screens/home/homeOfficesNation',
+    id: 'home-home-no-location',
+    path: '/dev/screens/home/homeNoLocation',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-empty',
-    path: '/dev/screens/home/homeOfficesEmpty',
+    id: 'home-home-no-follows',
+    path: '/dev/screens/home/homeNoFollows',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-all-unknown',
-    path: '/dev/screens/home/homeOfficesAllUnknown',
+    id: 'home-home-confirm-districts',
+    path: '/dev/screens/home/homeConfirmDistricts',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-following',
-    path: '/dev/screens/home/homeOfficesFollowing',
+    id: 'home-home-end',
+    path: '/dev/screens/home/homeEnd',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-approximate',
-    path: '/dev/screens/home/homeOfficesApproximate',
+    id: 'home-home-loading-more',
+    path: '/dev/screens/home/homeLoadingMore',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-long-title',
-    path: '/dev/screens/home/homeOfficesLongTitle',
+    id: 'home-home-more-failed',
+    path: '/dev/screens/home/homeMoreFailed',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-loading-more',
-    path: '/dev/screens/home/homeOfficesLoadingMore',
+    id: 'home-home-offline',
+    path: '/dev/screens/home/homeOffline',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-more-failed',
-    path: '/dev/screens/home/homeOfficesMoreFailed',
+    id: 'home-home-offline-empty',
+    path: '/dev/screens/home/homeOfflineEmpty',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-error',
-    path: '/dev/screens/home/homeOfficesError',
+    id: 'home-home-error',
+    path: '/dev/screens/home/homeError',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-offline',
-    path: '/dev/screens/home/homeOfficesOffline',
+    id: 'home-home-post-states',
+    path: '/dev/screens/home/homePostStates',
     auth: 'none',
   },
   {
-    id: 'home-home-offices-stale',
-    path: '/dev/screens/home/homeOfficesStale',
+    id: 'home-home-all-unknown',
+    path: '/dev/screens/home/homeAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-why-open',
+    path: '/dev/screens/home/homeWhyOpen',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-menu-open',
+    path: '/dev/screens/home/homeMenuOpen',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-expanded-aside',
+    path: '/dev/screens/home/homeExpandedAside',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-expanded-aside-loading',
+    path: '/dev/screens/home/homeExpandedAsideLoading',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-video',
+    path: '/dev/screens/home/homeItemVideo',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-repost',
+    path: '/dev/screens/home/homeItemRepost',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-office-share',
+    path: '/dev/screens/home/homeItemOfficeShare',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-run-against',
+    path: '/dev/screens/home/homeItemRunAgainst',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-sleeper-win',
+    path: '/dev/screens/home/homeItemSleeperWin',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-results',
+    path: '/dev/screens/home/homeItemResults',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-deadline',
+    path: '/dev/screens/home/homeItemDeadline',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-new-filing',
+    path: '/dev/screens/home/homeItemNewFiling',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-issue-spotlight',
+    path: '/dev/screens/home/homeItemIssueSpotlight',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-paid-offices',
+    path: '/dev/screens/home/homeItemPaidOffices',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-nationwide-story',
+    path: '/dev/screens/home/homeItemNationwideStory',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-item-suggestions',
+    path: '/dev/screens/home/homeItemSuggestions',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-new-posts',
+    path: '/dev/screens/home/homeNewPosts',
+    auth: 'none',
+    prepare: async (page) => {
+      await page.getByTestId('feed.list').hover();
+      await page.mouse.wheel(0, 1200);
+      await page.getByTestId('feed.new-posts').waitFor();
+    },
+  },
+  {
+    id: 'home-home-delete-confirm',
+    path: '/dev/screens/home/homeDeleteConfirm',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-prompt-locating',
+    path: '/dev/screens/home/homePromptLocating',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-toast-hidden',
+    path: '/dev/screens/home/homeToastHidden',
     auth: 'none',
   },
   // The office page, in the app's shell with no item lit. A sheet is captured once it is where it
@@ -4578,6 +4822,31 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-funding-funding-state',
+    path: '/dev/screens/c-slug-funding/fundingState',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-state-as-filed',
+    path: '/dev/screens/c-slug-funding/fundingStateAsFiled',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-state-as-filed-no-summary',
+    path: '/dev/screens/c-slug-funding/fundingStateAsFiledNoSummary',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-bundled',
+    path: '/dev/screens/c-slug-funding/fundingBundled',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-funding-funding-platform-total',
+    path: '/dev/screens/c-slug-funding/fundingPlatformTotal',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-funding-person-funding-row-link',
     path: '/dev/screens/c-slug-funding/personFundingRowLink',
     auth: 'none',
@@ -4620,6 +4889,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-ready',
     path: '/dev/screens/committees-id/committeeReady',
+    auth: 'none',
+  },
+  {
+    id: 'committees-id-committee-registrant',
+    path: '/dev/screens/committees-id/committeeRegistrant',
     auth: 'none',
   },
   {
@@ -4700,6 +4974,31 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'funding-section-funding-ready',
     path: '/dev/screens/funding-section/fundingReady',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state',
+    path: '/dev/screens/funding-section/fundingState',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state-as-filed',
+    path: '/dev/screens/funding-section/fundingStateAsFiled',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-state-as-filed-no-summary',
+    path: '/dev/screens/funding-section/fundingStateAsFiledNoSummary',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-bundled',
+    path: '/dev/screens/funding-section/fundingBundled',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-platform-total',
+    path: '/dev/screens/funding-section/fundingPlatformTotal',
     auth: 'none',
   },
   {
@@ -4869,6 +5168,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-record-record-documents-only',
+    path: '/dev/screens/c-slug-record/recordDocumentsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-no-recorded-votes',
+    path: '/dev/screens/c-slug-record/recordNoRecordedVotes',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-record-prior-office',
+    path: '/dev/screens/c-slug-record/recordPriorOffice',
+    auth: 'none',
+  },
+  {
     id: 'c-slug-record-person-record-logged-out',
     path: '/dev/screens/c-slug-record/personRecordLoggedOut',
     auth: 'none',
@@ -4901,6 +5215,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-directed',
     path: '/dev/screens/record-section/recordDirected',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-documents-only',
+    path: '/dev/screens/record-section/recordDocumentsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-no-recorded-votes',
+    path: '/dev/screens/record-section/recordNoRecordedVotes',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-prior-office',
+    path: '/dev/screens/record-section/recordPriorOffice',
     auth: 'none',
   },
   {
@@ -5108,6 +5437,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-issue-record-issue-directed',
     path: '/dev/screens/c-slug-record-issue/recordIssueDirected',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-two-bodies',
+    path: '/dev/screens/c-slug-record-issue/recordIssueTwoBodies',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-local',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLocal',
     auth: 'none',
   },
   // The directed rows with the first row's detail sheet open.
@@ -5503,8 +5842,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: atFixtureTime,
   },
   {
-    id: 'home-home-offices-mine-x130',
-    path: '/dev/screens/home/homeOfficesMine?textScale=1.3',
+    id: 'home-home-feed-x130',
+    path: '/dev/screens/home/homeFeed?textScale=1.3',
     auth: 'none',
   },
   {
@@ -5921,6 +6260,17 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/settings-privacy/privacySaveFailed',
     auth: 'none',
   },
+  // Personalize my feed.
+  {
+    id: 'settings-privacy-privacy-personalize-off',
+    path: '/dev/screens/settings-privacy/privacyPersonalizeOff',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-personalize-saving',
+    path: '/dev/screens/settings-privacy/privacyPersonalizeSaving',
+    auth: 'none',
+  },
   // The profile form's refusals.
   {
     id: 'settings-profile-profile-edit-bio-held',
@@ -6032,15 +6382,198 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeReportSheet',
     auth: 'none',
   },
-  { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
-  // The spike's 1,000 rows are far more than the 60 screens one capture takes, so the design review
-  // captures twelve of them, four of each kind; the scroll test covers the whole list.
+  // Messages: the inbox and Requests, in the app's shell with Messages active.
+  { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
+  { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
+  { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
+  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
   {
-    id: 'dev-spike-list',
-    path: '/dev/spikes/list?rows=12',
+    id: 'messages-inbox-picker-sharing',
+    path: '/dev/screens/messages/inboxPickerSharing',
     auth: 'none',
-    prepare: waitForListSpike,
   },
+  {
+    id: 'messages-inbox-picker-loading',
+    path: '/dev/screens/messages/inboxPickerLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-empty',
+    path: '/dev/screens/messages/inboxPickerEmpty',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
+  { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
+  { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
+  {
+    id: 'messages-requests-requests-loading',
+    path: '/dev/screens/messages-requests/requestsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-ready',
+    path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-empty',
+    path: '/dev/screens/messages-requests/requestsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-error',
+    path: '/dev/screens/messages-requests/requestsError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-offline',
+    path: '/dev/screens/messages-requests/requestsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-stale',
+    path: '/dev/screens/messages-requests/requestsStale',
+    auth: 'none',
+  },
+  // A thread, each state of it; on a wide screen beside the list of conversations.
+  {
+    id: 'messages-id-thread-loading',
+    path: '/dev/screens/messages-id/threadLoading',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
+  {
+    id: 'messages-id-thread-new-active',
+    path: '/dev/screens/messages-id/threadNewActive',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-incoming',
+    path: '/dev/screens/messages-id/threadRequestIncoming',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-outgoing',
+    path: '/dev/screens/messages-id/threadRequestOutgoing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-awaiting-reply',
+    path: '/dev/screens/messages-id/threadAwaitingReply',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-blocked',
+    path: '/dev/screens/messages-id/threadBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
+  {
+    id: 'messages-id-thread-suspended',
+    path: '/dev/screens/messages-id/threadSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-pending',
+    path: '/dev/screens/messages-id/threadPending',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-failed', path: '/dev/screens/messages-id/threadFailed', auth: 'none' },
+  {
+    id: 'messages-id-thread-photo-processing',
+    path: '/dev/screens/messages-id/threadPhotoProcessing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-photo-blocked',
+    path: '/dev/screens/messages-id/threadPhotoBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  {
+    id: 'messages-id-thread-removed',
+    path: '/dev/screens/messages-id/threadRemoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-collapsed',
+    path: '/dev/screens/messages-id/threadCollapsed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-revealed',
+    path: '/dev/screens/messages-id/threadRevealed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-kinds',
+    path: '/dev/screens/messages-id/threadSharedKinds',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-unavailable',
+    path: '/dev/screens/messages-id/threadSharedUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sharing',
+    path: '/dev/screens/messages-id/threadSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment',
+    path: '/dev/screens/messages-id/threadAttachment',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-uploading',
+    path: '/dev/screens/messages-id/threadAttachmentUploading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-failed',
+    path: '/dev/screens/messages-id/threadAttachmentFailed',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-links', path: '/dev/screens/messages-id/threadLinks', auth: 'none' },
+  { id: 'messages-id-thread-muted', path: '/dev/screens/messages-id/threadMuted', auth: 'none' },
+  {
+    id: 'messages-id-thread-older-loading',
+    path: '/dev/screens/messages-id/threadOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-older-failed',
+    path: '/dev/screens/messages-id/threadOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text',
+    path: '/dev/screens/messages-id/threadLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-not-found',
+    path: '/dev/screens/messages-id/threadNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-error', path: '/dev/screens/messages-id/threadError', auth: 'none' },
+  {
+    id: 'messages-id-thread-offline',
+    path: '/dev/screens/messages-id/threadOffline',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-stale', path: '/dev/screens/messages-id/threadStale', auth: 'none' },
+  // The two panes of a wide screen with a thread open.
+  {
+    id: 'messages-split-inbox-expanded',
+    path: '/dev/screens/messages-split/inboxExpanded',
+    auth: 'none',
+  },
+  { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
   // The art contact sheet: every drawing the app holds, for the art review.
   { id: 'dev-art', path: '/dev/art', auth: 'none' },
   { id: 'legal-privacy', path: '/privacy', auth: 'none' },

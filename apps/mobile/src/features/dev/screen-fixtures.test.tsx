@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadOfficeFundingPointer } from '@/features/office';
@@ -256,8 +257,8 @@ function suggestionRowLines(label: string): string[] {
   return at === -1 ? [label] : [label.slice(0, at), label.slice(at + 2)];
 }
 
-/** What every root layout fixture is drawn around: Home, with the offices of the viewer's districts. */
-const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeOfficesMine' } as const;
+/** What every root layout fixture is drawn around: Home, with its feed. */
+const UNDER_ROOT_LAYOUT = { screen: 'home', fixture: 'homeFeed' } as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -409,6 +410,8 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   await loadOfficeFundingPointer();
+  // What draws a loaded post, person, office and account loads on demand as well.
+  await loadOnDemandPages();
 });
 
 afterEach(() => {

@@ -24,7 +24,8 @@ export type UnitIndexEntry = {
 export type PlaceableGroup = Pick<
   ContestGroup,
   'source' | 'officeText' | 'districtText' | 'jurisdictionText' | 'countyFips'
->;
+> &
+  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude'>>;
 
 /**
  * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
@@ -204,6 +205,34 @@ function collapse(value: string | null | undefined): string | null {
   return text === '' ? null : text;
 }
 
+/** Both the report county and full agency name are mandatory. Retain 'City' in a name
+ * such as Nevada City and 'Union' in a district name. */
+function californiaUnit(
+  group: PlaceableGroup,
+  units: readonly UnitIndexEntry[],
+  kind: 'city' | 'school_district',
+  county: string,
+  names: readonly string[],
+): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  const counties = units.filter(
+    (u) => u.active && u.kind === 'county' && u.name.toLowerCase() === county + ' county',
+  );
+  const code = counties[0]?.countyGeoids.length === 1 ? counties[0].countyGeoids[0] : null;
+  if (counties.length > 1) return 'unit_ambiguous';
+  if (!code || !/^06[0-9]{3}$/.test(code)) return 'unit_not_found';
+  if (group.countyFips !== null && group.countyFips !== code) return 'unit_not_found';
+  const hits = units.filter(
+    (u) =>
+      u.active &&
+      u.kind === kind &&
+      u.countyGeoids.length === 1 &&
+      u.countyGeoids[0] === code &&
+      names.includes(u.name.toLowerCase()),
+  );
+  if (hits.length > 1) return 'unit_ambiguous';
+  return hits[0] ?? 'unit_not_found';
+}
+
 /** The unit a placed rule names, or why there is none. */
 function findUnit(
   group: PlaceableGroup,
@@ -211,6 +240,83 @@ function findUnit(
   match: RegExpExecArray,
   units: readonly UnitIndexEntry[],
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  // In the 2022 Indiana file the reporting jurisdiction is a county. Even
+  // a township whose name is unique statewide must be inside that county.
+  if (rule.state === 'IN' && group.source === 'medsl' && rule.unit_kind === 'township') {
+    const code = group.countyFips;
+    const county = group.jurisdictionText;
+    const printed = match.groups?.['county_name'];
+    const township = match.groups?.['unit'];
+    if (
+      rule.office_type_id !== 'township-officer' ||
+      rule.title !== 'Trustee' ||
+      group.electionDate !== '2022-11-08' ||
+      group.kind !== 'general' ||
+      group.special !== false ||
+      group.magnitude !== 1 ||
+      group.districtText !== null ||
+      !code ||
+      !/^18[0-9]{3}$/.test(code) ||
+      !county ||
+      !township ||
+      (printed !== undefined && printed !== county)
+    )
+      return 'unit_not_found';
+    const local = units.filter(
+      (u) => u.active && u.countyGeoids.length === 1 && u.countyGeoids[0] === code,
+    );
+    const counties = local.filter((u) => u.kind === 'county');
+    const hits = local.filter(
+      (u) => u.kind === 'township' && u.name.toUpperCase() === township + ' TOWNSHIP',
+    );
+    if (counties.length > 1 || hits.length > 1) return 'unit_ambiguous';
+    if (counties[0]?.name.toUpperCase() !== county + ' COUNTY') return 'unit_not_found';
+    return hits[0] ?? 'unit_not_found';
+  }
+  if (group.source === 'ca-ceda-city-results') {
+    if (
+      rule.unit_kind !== 'city' ||
+      rule.unit_from !== 'jurisdiction_name' ||
+      rule.unit_key !== undefined ||
+      !(
+        (group.officeText === 'CITY COUNCIL' &&
+          rule.office_type_id === 'city-council' &&
+          rule.district_from === 'district' &&
+          /^[1-9][0-9]?$/.test(group.districtText ?? '')) ||
+        (group.officeText === 'MAYOR' &&
+          rule.office_type_id === 'mayor' &&
+          rule.district_from === 'none' &&
+          group.districtText === null)
+      )
+    )
+      return 'unit_not_found';
+    const parts = group.jurisdictionText?.toLowerCase().split(', ') ?? [];
+    const [city, county] = parts;
+    if (parts.length !== 2 || !city || !county) return 'unit_not_found';
+    return californiaUnit(group, units, 'city', county, [city + ' city', city + ' town']);
+  }
+  if (group.source === 'ca-ceda-school-results') {
+    const county = group.jurisdictionText?.toLowerCase();
+    const agency = match.groups?.['agency'];
+    const college = agency?.endsWith(' Community College');
+    if (
+      !county ||
+      !agency ||
+      agency !== group.officeText ||
+      rule.unit_kind !== 'school_district' ||
+      rule.unit_key !== undefined ||
+      rule.unit_from !== 'agency' ||
+      rule.district_from !== 'district' ||
+      !/^[1-9][0-9]?$/.test(group.districtText ?? '') ||
+      (college
+        ? rule.office_type_id !== 'community-college-board'
+        : rule.office_type_id !== 'school-board' || !/(?: Elementary| Union)$/u.test(agency))
+    )
+      return 'unit_not_found';
+    return californiaUnit(group, units, 'school_district', county, [
+      agency.toLowerCase() + (college ? ' district' : ' school district'),
+    ]);
+  }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
     return unit !== undefined && unit.active && unit.kind === rule.unit_kind
@@ -423,5 +529,21 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     text: placed.rule.title,
     required: placed.rule.match_title === true,
   });
+  if (
+    placed.rule.state === 'IN' &&
+    group.source === 'medsl' &&
+    placed.rule.unit_kind === 'township'
+  ) {
+    const ref = ctx.offices.find((o) => o.slug === officeSlug);
+    const title = group.officeText.split(',')[0];
+    if (
+      !ref ||
+      ref.title?.toUpperCase() !== title ||
+      ref.identity !== [placed.unitKey, 'township-trustee', ref.district_key].join('|') ||
+      !ref.district_key.startsWith('tiger:cousub:' + (group.countyFips ?? '')) ||
+      !/^tiger:cousub:18[0-9]{8}$/.test(ref.district_key)
+    )
+      return { reason: 'no_office' };
+  }
   return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
 }

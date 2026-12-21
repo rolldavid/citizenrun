@@ -115,6 +115,7 @@ import {
   BAF_DATASET,
   VTD_DATASET,
   VTD_EDITION,
+  VtdCodeSkips,
   ensureVtdEdition,
   readVtd,
   readVtdBlockAssignment,
@@ -154,6 +155,10 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
+import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readTexasLayer } from './base/tx-precincts.ts';
+import { readWashingtonLayer } from './base/wa-precincts.ts';
+import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
 import { compareStateWithVest } from './base/vtd-compare.ts';
 import type { StateVestComparison, VtdShape } from './base/vtd-compare.ts';
@@ -165,6 +170,7 @@ import {
   joinUnits,
   refusedPlaceOverrides,
   schoolJoinPermille,
+  unjoinedConnecticutTowns,
 } from './base/joins.ts';
 import type { TigerGeoids } from './base/joins.ts';
 import {
@@ -488,17 +494,21 @@ export const VtdCountyRowSchema = z.strictObject({
   county_geoid: z.string().regex(/^\d{5}$/),
   actual: z.int().min(0),
   pseudo: z.int().min(0),
+  /** Older stage files omit this. A skipped feature or assignment keeps the county stand-in. */
+  incomplete: z.literal(true).optional(),
 });
 export type VtdCountyRow = z.infer<typeof VtdCountyRowSchema>;
 
 /** The voting districts of a rollout state, ready for the state's files. */
 export type VotingDistrictLayer = {
-  /** Exact `tiger:vtd:` districts with a geometry row each, by key. */
+  /** Authoritative identifiers without a published polygon stay separate. */
+  readonly unmapped?: readonly ApproxDistrict[];
+  /** Exact voting districts with geometry keyed by edition. */
   readonly districts: readonly BDistrict[];
   readonly geometry: readonly GeometryRow[];
   /** By county GEOID. */
   readonly counties: readonly VtdCountyRow[];
-  /** `vtd:actual`, `vtd:pseudo`, `vtd:counties_all_actual`, and with VEST `vtd:vest_agree`, `vtd:vest_differ`. */
+  /** Actual, pseudo, fully covered county and skipped code counts, plus VEST when compared. */
   readonly counters: Readonly<Record<string, number>>;
   /** The layer's part of the state's `geometry_valid` check. */
   readonly check: { readonly passed: boolean; readonly detail: string };
@@ -524,8 +534,9 @@ async function* storedBlocks(ctx: RunContext, blocksKey: string): AsyncIterable<
 }
 
 /** Each county's actual and pseudo voting districts, by county GEOID. */
-function vtdCounties(vtds: readonly VtdFeature[]): VtdCountyRow[] {
-  const counts = new Map<string, { actual: number; pseudo: number }>();
+function vtdCounties(vtds: readonly VtdFeature[], incomplete: ReadonlySet<string>): VtdCountyRow[] {
+  const counts = new Map<string, { actual: number; pseudo: number; incomplete?: true }>();
+  for (const county of incomplete) counts.set(county, { actual: 0, pseudo: 0, incomplete: true });
   for (const vtd of vtds) {
     const entry = counts.get(vtd.countyGeoid) ?? { actual: 0, pseudo: 0 };
     if (vtd.actual) entry.actual += 1;
@@ -541,7 +552,8 @@ function vtdCounties(vtds: readonly VtdFeature[]): VtdCountyRow[] {
  * PIPE-precincts in stage 1: for a state of data/precinct-rollout.yaml, its actual 2020 voting
  * districts as exact districts (population by the block assignment join), their geometry rows
  * (PIPE-geometry), then the VEST 2020 comparison over the districts that have one. Null for a state
- * outside the rollout, and for one the VTD20 folder lists no file for. A voting district left
+ * outside the rollout (except the Texas preview), or without a VTD20 file or official map.
+ * A voting district left
  * without a valid shape holds the state's: no districts, a passing check that names them.
  */
 export async function votingDistrictLayer(
@@ -556,26 +568,63 @@ export async function votingDistrictLayer(
   },
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
+  // Stage the reviewed Texas map with the production mask before enabling seats.
+  // S04 and the bundle keep the county form until the separate rollout decision.
+  if (state === 'TX') {
+    if (input.stateFips !== '48') throw Error('Inconsistent Texas map state');
+    return readTexasLayer(ctx, input.mask);
+  }
   if (!input.rollout.has(state)) return null;
+  // The county map has its own codes, no TIGER block join or VEST comparison.
+  if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);
+  if (state === 'WA' && input.stateFips === '53') return readWashingtonLayer(ctx, input.mask);
   const files = await ensureVtdEdition(ctx, state);
   if (files === null) {
     ctx.log.warn('vtd.no_file', { state });
     return null;
   }
+  const skipped = new VtdCodeSkips();
   const vtds = await withTemp(ctx, files.vtdKey, async (path) => {
     const out: VtdFeature[] = [];
-    for await (const feature of readVtd(path)) out.push(feature);
+    for await (const feature of readVtd(path, skipped)) out.push(feature);
     return out;
   });
   const assignment = await withTemp(ctx, files.assignmentKey, (path) =>
-    readVtdBlockAssignment(path),
+    readVtdBlockAssignment(path, skipped),
   );
+  if (skipped.counties.size > 0) {
+    ctx.log.warn('vtd.invalid_codes', {
+      state,
+      features: skipped.features,
+      blocks: skipped.blocks.size,
+      counties: skipped.counties.size,
+    });
+  }
+  const counties = vtdCounties(vtds, skipped.counties);
   const made = await vtdDistricts(ctx, state, {
     vtds,
+    skipped,
     assignment,
     blocks: storedBlocks(ctx, input.blocksKey),
     plFileUrl: input.plFileUrl,
   });
+  const used: [string, string][] = [
+    [VTD_DATASET, VTD_EDITION],
+    [BAF_DATASET, VTD_EDITION],
+  ];
+  if (skipped.counties.size > 0 && made.counters['vtd:actual'] === 0) {
+    return {
+      districts: [],
+      geometry: [],
+      counties,
+      counters: made.counters,
+      used,
+      check: {
+        passed: true,
+        detail: 'no actual voting districts after skipping unsupported codes',
+      },
+    };
+  }
   const shaped = await vtdGeometryRows(made.geometryInputs, {
     stateFips: input.stateFips,
     mask: input.mask,
@@ -594,10 +643,6 @@ export async function votingDistrictLayer(
   }
   invalid.sort(byteOrder);
   const [layerCheck] = shaped.checks;
-  const used: [string, string][] = [
-    [VTD_DATASET, VTD_EDITION],
-    [BAF_DATASET, VTD_EDITION],
-  ];
   if (invalid.length > 0 || layerCheck?.passed === false) {
     // A voting district without a valid shape holds the state's voting districts back, and so its
     // precinct seats (stage 4 keeps every county's stand-in), rather than failing geometry_valid
@@ -606,7 +651,7 @@ export async function votingDistrictLayer(
     return {
       districts: [],
       geometry: [],
-      counties: vtdCounties(vtds),
+      counties,
       counters: { ...made.counters },
       check: {
         passed: true,
@@ -643,7 +688,10 @@ export async function votingDistrictLayer(
     invalid: invalid.length,
     vest: compared.status,
   });
-  return { districts, geometry, counties: vtdCounties(vtds), counters, check, used };
+  const layer = { districts, geometry, counties, counters, check, used };
+  return state === 'NY' && input.stateFips === '36'
+    ? withNycPrecincts(ctx, layer, input.mask)
+    : layer;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -898,15 +946,15 @@ export async function runState(
     }
   }
   ctx.log.info('districts.undefined_skipped', { state, count: undefinedSkipped });
-  // The county subdivision of each Massachusetts city, a member a county set of named towns may name
-  // (D-997 item 1). It is the state's district, not the city's: the city's own district stays its
-  // PLACE feature.
+  // Town boundaries for county sets (D-997). An unowned subdivision belongs to the state.
+  // A city keeps its own PLACE district even when the town has a different code.
   const cityCousubRefs = cityCousubs(
     units.map((unit) => ({ ...unit.row, kind: unit.kind })),
     tiger,
     joined,
   );
-  for (const ref of cityCousubRefs.values()) {
+  const townRefs = unjoinedConnecticutTowns(state, tiger.cousub, joined.owners);
+  for (const ref of [...cityCousubRefs.values(), ...townRefs]) {
     const key = districtKey(ref.layer, ref.geoid);
     if (exact.has(key)) continue;
     exact.set(key, {
@@ -919,6 +967,10 @@ export async function runState(
   }
   if (cityCousubRefs.size > 0) {
     ctx.log.info('districts.city_cousubs', { state, count: cityCousubRefs.size });
+  }
+
+  if (townRefs.length > 0) {
+    ctx.log.info('districts.unjoined_towns', { state, count: townRefs.length });
   }
 
   // Approximate and fallback districts, and the county districts they stand in through.
@@ -1146,10 +1198,14 @@ export async function runState(
   const fallbacks: BDistrictFallback[] = [];
   let approxCount = 0;
   let parentCount = 0;
-  for (const district of drawn.approx) {
+  for (const district of [...drawn.approx, ...(precincts?.unmapped ?? [])]) {
     const via = geometry.rows.get(district.via);
     const viaDisplay = geometry.display.get(district.via) ?? null;
-    if (via === undefined || viaDisplay === null) continue; // the via feature failed geometry_valid
+    if (via === undefined || viaDisplay === null) {
+      if (precincts?.unmapped?.includes(district))
+        throw Error('Missing county outline for a reporting district');
+      continue;
+    }
     districts.push(approxDistrictRow(district));
     fallbacks.push(fallbackRow(district));
     geometryRows.push(await approxGeometryRow(district, via, viaDisplay));

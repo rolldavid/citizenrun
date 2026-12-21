@@ -106,6 +106,11 @@ describe('stage 5', () => {
         detail:
           'elections=20 tracks=20 rule_implausible=0 ref_missing=0 ref_unscheduled=0 facts=11',
       },
+      {
+        name: 'known_calendar_input',
+        passed: true,
+        detail: expect.stringMatching(/^[0-9a-f]{64}:absent$/),
+      },
     ]);
     const tracks = await rows(bucket, S05_FILES.filingTracks, BFilingTrackSchema);
     // Stage 2's senate office gets its tracks from its own ref.

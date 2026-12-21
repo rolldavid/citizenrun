@@ -7,6 +7,7 @@
 // to the last Saturday in January (3-5-7(c)), or a write-in candidate's certificate by the
 // forty-ninth day before the election (3-6-4a(c)). The fragment's other kinds are appointed and name
 // no schedule.
+import { writeInRecipient } from './write-in.ts';
 import { MONDAY, SATURDAY, TUESDAY, daysBefore, nthWeekdayOfMonth } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -144,7 +145,7 @@ function nonpartisanTrack(office: OfficeRef, year: number): TrackOut {
 }
 
 /** 3-6-4a(c)(1): the write-in certificate by the close of business on the 49th day before. */
-function writeInTrack(contestDate: IsoDate): TrackOut {
+function writeInTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
   return {
     track: 'write_in',
     opensOn: null,
@@ -155,7 +156,12 @@ function writeInTrack(contestDate: IsoDate): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    // § 19-21A-6(a) has voters in each county elect its own supervisors.
+    // The park district has a separate act and mixed county representation.
+    whereToFile:
+      office.officeTypeId === 'soil-water-conservation-board' && !isPark(office)
+        ? writeInRecipient(contestDate, 'the clerk of the county commission', COUNTY_CLERK)
+        : null,
     withdrawalDeadline: null,
   };
 }
@@ -168,7 +174,7 @@ function nonpartisanTracks(office: OfficeRef, contestRef: ContestRef): readonly 
   if (contestRef.date !== primaryDay(year)) {
     return [];
   }
-  return [nonpartisanTrack(office, year), writeInTrack(contestRef.date)];
+  return [nonpartisanTrack(office, year), writeInTrack(office, contestRef.date)];
 }
 
 // The run plan (PIPE-runplan-format, D-479): the generic steps in their order, each with its generic

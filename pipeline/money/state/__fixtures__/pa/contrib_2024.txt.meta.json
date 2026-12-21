@@ -1,0 +1,13 @@
+{
+  "url": "https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/campaign-finance-data/2024.zip",
+  "fetchedAt": "2026-12-21T00:14:50.368Z",
+  "sha256": "757740a2eb046b4493a2412608d72bd4daf220f2783e534c6afa97f44b30c17d",
+  "contentType": "text/csv",
+  "originalSha256": "258843c69f6d39ea31840d821b50d8c884e9192b2f8e35c3348a69cb14c9291d",
+  "transformations": [
+    "cut to 2 rows of filers 2008319, 2002041 (period 2023-01-01 to 2024-12-31)",
+    "redacted: replaced by fixture values: CITY, CONTRIBUTOR, EADDRESS1, ECITY, ENAME, ESTATE, EZIPCODE, OCCUPATION, STATE, ZIPCODE",
+    "redacted: emptied: CONTDESC",
+    "committee names with an organisation word, ids, sections, dates and amounts are as filed"
+  ]
+}

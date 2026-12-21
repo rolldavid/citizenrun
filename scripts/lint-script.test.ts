@@ -5,7 +5,9 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(import.meta.dirname, '..');
 
 /** The smallest heap, in megabytes, the lint step gives each ESLint run. */
-const MIN_ESLINT_HEAP_MB = 4096;
+// The lint script appends its own heap after CI's NODE_OPTIONS. Six GiB fails on the
+// typed pipeline, so the last flag must leave room for the complete source graph.
+const MIN_ESLINT_HEAP_MB = 10240;
 
 function rootScripts(): Record<string, string> {
   const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {

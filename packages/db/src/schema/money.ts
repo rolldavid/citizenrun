@@ -830,6 +830,10 @@ export const moneyPersonCycles = pgTable(
     form3lLobbyistCount: integer('form3l_lobbyist_count'),
     form3lLobbyistCents: bigint('form3l_lobbyist_cents', { mode: 'number' }),
     platformTotals: jsonb('platform_totals').notNull().default([]),
+    // D-944: the agency's own summary figure and whether the itemised receipts agree with it.
+    secondSourceCents: bigint('second_source_cents', { mode: 'number' }),
+    secondSourceUrl: text('second_source_url'),
+    totalsAgreement: text('totals_agreement'),
     coverage: text('coverage').notNull(),
     through: date('through', { mode: 'string' }),
     checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
@@ -890,6 +894,15 @@ export const moneyPersonCycles = pgTable(
       'money_person_cycles_own_check',
       sql`(candidate_contributions_cents is null or candidate_contributions_cents >= 0)
     and (candidate_loans_cents is null or candidate_loans_cents >= 0)`,
+    ),
+    check(
+      'money_person_cycles_agreement_check',
+      sql`(totals_agreement is null and second_source_cents is null and second_source_url is null)
+    or (scope <> 'federal' and totals_agreement = 'no_second_source'
+        and second_source_cents is null and second_source_url is null)
+    or (scope <> 'federal' and totals_agreement is not null and totals_agreement in ('agrees', 'conflict')
+        and second_source_cents is not null and second_source_url is not null
+        and second_source_url like 'https://%')`,
     ),
     index('money_person_cycles_election')
       .on(table.electionId, table.cycle)

@@ -1,0 +1,12 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2024-reports.zip",
+  "fetchedAt": "2026-12-20T23:49:29.522Z",
+  "sha256": "c28784d71a011ae32bdcdb325dee19c2bd243199dfe81b34a06ac48b83a4a14a",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "543e8ac581b64cd5630ad3b0dd51c88c2dc75f1375cfefafc8dc6f0f70b37c3f",
+  "transformations": [
+    "cut to the header and the 4 reports of the fixture items and the fixture filers' newest of 2024",
+    "amounts written with two decimals where the last two of four are zero; line ends written as LF",
+    "candidate and committee names, offices, districts, dates, totals and report ids are as filed"
+  ]
+}

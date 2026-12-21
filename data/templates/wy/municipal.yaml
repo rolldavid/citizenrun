@@ -1,0 +1,727 @@
+# Wyoming: municipalities (the municipal fragment, D-950). Wyoming's municipalities are its cities
+# and towns (Title 15); the state has no township government. Every unit of the listing is a
+# municipal unit (UNIT_TYPE 2) whose TIGER name ends " city" (a first class city, W.S. 15-3-101) or
+# " town" (an incorporated town). Municipal offices are nonpartisan (W.S. 22-23-102) and are elected
+# at the municipal primary and general, held with the statewide primary and general (22-23-201(a)),
+# except in a town whose charter ordinance moves its election to May (22-23-202).
+schema_version: 1
+state: 'WY'
+calendar_pages:
+  - url: 'https://www.cheyennecity.org/Your-Government/Departments/City-Clerk/Municipal-Elections'
+    scope: 'city'
+    notes: 'City of Cheyenne, City Clerk: the municipal election page with the filing period, the seats up and the candidate filings'
+  - url: 'https://www.casperwy.gov/government/city_council/city_council_elections/index.php'
+    scope: 'city'
+    notes: 'City of Casper, City Council candidate filing: the seats up by ward and the primary and general dates'
+  - url: 'https://www.laramiecountywy.gov/County-Government/Elected-Officials/County-Clerk/Elections/Campaign-Corner'
+    scope: 'city'
+    notes: 'Laramie County Clerk, Campaign Corner: the filing periods and the municipal filing forms for Cheyenne and Pine Bluffs'
+government_types:
+  - key: 'municipality'
+    kind: 'city'
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+      quote: 'The offices specified in this article shall be filled by the vote of the residents of a city or town at the general municipal election.'
+      citation: 'W.S. 15-11-101'
+    offices:
+      # An incorporated town: one mayor and four councilmen, elected at large for four years
+      # (15-11-102), two councilmen at each general election (15-11-201).
+      - key: 'town-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^(?!Pinedale town$).* town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+            citation: 'W.S. 15-11-102'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+          citation: 'W.S. 15-11-102'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 2400000
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The salary for mayor shall be paid in twelve (12) or more installments and may not exceed the maximum of twenty-four thousand dollars ($24,000.00) per year.'
+          citation: 'W.S. 15-2-103'
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'town-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!Pinedale town$).* town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+            citation: 'W.S. 15-11-102'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+          citation: 'W.S. 15-11-102'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+          citation: 'W.S. 15-11-102'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # A first class city on the mayor and council form: a mayor elected at large, and a council
+        # whose size the city's governing body sets with its wards (15-11-103): the placeholder entry.
+      - key: 'city-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^(?!(Casper city|Cheyenne city|Laramie city)$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'The mayor shall be elected at large and the councilmen shall be elected at large or by wards or by a combination of at large and ward election districts.'
+            citation: 'W.S. 15-11-103'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The term of office of the mayor and a councilman is four (4) years and until his successor is qualified.'
+          citation: 'W.S. 15-11-103'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!(Casper city|Cheyenne city|Laramie city)$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The term of office of the mayor and a councilman is four (4) years and until his successor is qualified.'
+          citation: 'W.S. 15-11-103'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+        # Cheyenne: a first class city on the mayor and council form, nine council members, three from
+        # each of three wards on staggered four-year terms; the 2026 election fills one seat of each
+        # ward, the 2024 election filled the other six, and the mayor was on the 2024 ballot.
+      - key: 'cheyenne-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Cheyenne city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+            quote: 'The Governing Body is comprised of all nine Council members and the Mayor, who is elected at-large for a four-year term.'
+            citation: 'City of Cheyenne, City Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+          quote: 'The Governing Body is comprised of all nine Council members and the Mayor, who is elected at-large for a four-year term.'
+          citation: 'City of Cheyenne, City Council'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+          quote: 'The Governing Body is comprised of all nine Council members and the Mayor, who is elected at-large for a four-year term.'
+          citation: 'City of Cheyenne, City Council'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cheyenne-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Cheyenne city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+            quote: 'The Cheyenne City Council is composed of nine members elected on a non-partisan basis. Three Council persons are elected from each of the three wards established within the City and serve staggered four-year terms.'
+            citation: 'City of Cheyenne, City Council'
+          label_pattern: 'Ward {n}'
+          per_district: 3
+        body_size:
+          value: 9
+          source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+          quote: 'The Cheyenne City Council is composed of nine members elected on a non-partisan basis. Three Council persons are elected from each of the three wards established within the City and serve staggered four-year terms.'
+          citation: 'City of Cheyenne, City Council'
+        stagger:
+          - group: 'A'
+            seats: 6
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.cheyennecity.org/Your-Government/City-Council'
+          quote: 'The Cheyenne City Council is composed of nine members elected on a non-partisan basis. Three Council persons are elected from each of the three wards established within the City and serve staggered four-year terms.'
+          citation: 'City of Cheyenne, City Council'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 200000
+          period: 'month'
+          source_url: 'https://cheyennecity.org/files/sharedassets/public/v/1/departments/city-clerk/municipal-election/2024-primary-general-candidate-packet.pdf'
+          quote: 'Monetary compensation for each City Council member is $2,000.00 per month.'
+          citation: 'City of Cheyenne, 2026 Municipal Election Guide'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality and the ward'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality and ward on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'residency'
+            value: 'a resident of the ward for at least one year next preceding the election'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(b) Except as provided in subsection (c) of this section, a person shall not be a candidate for the council from a ward for the purpose of meeting residency requirements for the city ward, unless he has been a resident of that ward for at least one (1) year next preceding his election.'
+            citation: 'W.S. 22-23-103(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Casper and Laramie: the city manager form (15-11-105), nine councilmen from three wards; the
+        # council chooses the mayor from among its members, so no mayor is elected by the voters.
+      - key: 'casper-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Casper city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.casperwy.gov/government/city_council/index.php'
+            quote: 'The City of Casper has a council-manager form of government. The nine members of the City Council are elected from three different wards to 4-year terms.'
+            citation: 'City of Casper, Mayor and City Council'
+          label_pattern: 'Ward {n}'
+          per_district: 3
+        body_size:
+          value: 9
+          source_url: 'https://www.casperwy.gov/government/city_council/index.php'
+          quote: 'The City of Casper has a council-manager form of government. The nine members of the City Council are elected from three different wards to 4-year terms.'
+          citation: 'City of Casper, Mayor and City Council'
+        stagger:
+          - group: 'A'
+            seats: 5
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 4
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.casperwy.gov/government/city_council/index.php'
+          quote: 'The City of Casper has a council-manager form of government. The nine members of the City Council are elected from three different wards to 4-year terms.'
+          citation: 'City of Casper, Mayor and City Council'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality and the ward'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality and ward on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'residency'
+            value: 'a resident of the ward for at least one year next preceding the election'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(b) Except as provided in subsection (c) of this section, a person shall not be a candidate for the council from a ward for the purpose of meeting residency requirements for the city ward, unless he has been a resident of that ward for at least one (1) year next preceding his election.'
+            citation: 'W.S. 22-23-103(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'laramie-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Laramie city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.cityoflaramie.org/208/Members'
+            quote: 'City Council consists of nine members who serve overlapping four-year terms. They are elected from three wards, with three members from each ward.'
+            citation: 'City of Laramie, City Council Members'
+          label_pattern: 'Ward {n}'
+          per_district: 3
+        body_size:
+          value: 9
+          source_url: 'https://www.cityoflaramie.org/208/Members'
+          quote: 'City Council consists of nine members who serve overlapping four-year terms. They are elected from three wards, with three members from each ward.'
+          citation: 'City of Laramie, City Council Members'
+        stagger:
+          - group: 'A'
+            seats: 5
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 4
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.cityoflaramie.org/208/Members'
+          quote: 'City Council consists of nine members who serve overlapping four-year terms. They are elected from three wards, with three members from each ward.'
+          citation: 'City of Laramie, City Council Members'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Except as otherwise provided by W.S. 22-23-202, the term of office of a person elected at the municipal general election commences on the first Monday in January following the general election.'
+          citation: 'W.S. 22-23-404'
+        schedule: 'wy_muni_general'
+        track_set: 'wy_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality and the ward'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+          - kind: 'registered_voter'
+            value: 'a registered voter of the municipality and ward on the day the application is filed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'other'
+            value: 'not an employee of the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'In order to be eligible, a candidate must be a registered voter and a resident of the municipality and ward which he seeks to represent on the day the petition is filed, and shall not be an employee of the municipality.'
+            citation: 'W.S. 22-23-301'
+          - kind: 'residency'
+            value: 'a resident of the ward for at least one year next preceding the election'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: '(b) Except as provided in subsection (c) of this section, a person shall not be a candidate for the council from a ward for the purpose of meeting residency requirements for the city ward, unless he has been a resident of that ward for at least one (1) year next preceding his election.'
+            citation: 'W.S. 22-23-103(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Pinedale: a town whose charter ordinance holds its election on the Tuesday next following
+        # the first Monday in May every two years (22-23-202); its 2022 proclamation elected the mayor
+        # and two council members.
+      - key: 'pinedale-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Pinedale town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+            citation: 'W.S. 15-11-102'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+          citation: 'W.S. 15-11-102'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.townofpinedale.us/post/town-of-pinedale-election-proclamation'
+          quote: 'One Mayor, to serve a term of four years'
+          citation: 'Town of Pinedale, Election Proclamation'
+        term_limit_terms: null
+        schedule: 'wy_muni_town_may'
+        track_set: 'wy_muni_charter'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range:
+          min_cents: 0
+          max_cents: 2400000
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The salary for mayor shall be paid in twelve (12) or more installments and may not exceed the maximum of twenty-four thousand dollars ($24,000.00) per year.'
+          citation: 'W.S. 15-2-103'
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pinedale-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Pinedale town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+            quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+            citation: 'W.S. 15-11-102'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title15.pdf'
+          quote: 'The elective officers of an incorporated town are one (1) mayor and four (4) councilmen. The term of office of mayor and councilman is four (4) years, and until his successor is qualified. They are elected at large.'
+          citation: 'W.S. 15-11-102'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 2022
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.townofpinedale.us/post/town-of-pinedale-election-proclamation'
+          quote: 'Two Council Members, to serve a term of four years'
+          citation: 'Town of Pinedale, Election Proclamation'
+        term_limit_terms: null
+        schedule: 'wy_muni_town_may'
+        track_set: 'wy_muni_charter'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+          citation: 'W.S. 22-23-102'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the municipality'
+            source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+            quote: 'All municipal offices are nonpartisan, and municipal officers shall be qualified electors residing in the municipality and any ward established under W.S. 22-23-103 or 15-11-105(b).'
+            citation: 'W.S. 22-23-102'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

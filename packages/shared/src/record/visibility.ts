@@ -1,5 +1,6 @@
 // L-record-visibility: what may show, from the kill switches, the per-scope record rules, a body's
 // stage and audit, and the loaded money scopes. Pure: no clock, no environment, no logging.
+import { FIXED_STATE_BY_OFFICE_TYPE } from './constants.ts';
 
 type RecordStage = 'off' | 'listed' | 'directed';
 type RecordBodyCoverage = 'votes' | 'no_vote_data' | 'documents_only' | 'no_recorded_votes';
@@ -94,10 +95,18 @@ export function topicLinesShown(
   );
 }
 
+/** The fixed record state of an office type no body covers; null for an unknown type or a type with none. */
+export function fixedStateOf(officeTypeId: string): 'no_recorded_votes' | 'documents_only' | null {
+  return Object.hasOwn(FIXED_STATE_BY_OFFICE_TYPE, officeTypeId)
+    ? (FIXED_STATE_BY_OFFICE_TYPE[officeTypeId] ?? null)
+    : null;
+}
+
 /**
  * The record state of a person: the first current `votes` body's member coverage (`no_votes_yet`
- * without a member row), else the first current body's own coverage, else `no_covered_office` for
- * a candidate in a covered scope, else null (no Record section).
+ * without a member row), else the first current body's own coverage (a fixed office joins as a
+ * body of its fixed state), else `no_covered_office` for a candidate in a covered scope, else null
+ * (no Record section).
  */
 export function personCoverage(i: {
   currentBodies: Array<{

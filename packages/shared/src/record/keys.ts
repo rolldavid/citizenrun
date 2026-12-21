@@ -862,3 +862,59 @@ export function measureSlug(
   }
   return `${head}-${sha256Hex(sourceKey).slice(0, SLUG_HASH_CHARS)}`;
 }
+
+// Local forms --------------------------------------------------------------------------------
+
+// The local keys of the key table: a local body `legistar:<client>`, whatever source reads it,
+// its matters `legistar:<client>:<matter id>` and event items `legistar:<client>:<event item id>`
+// with the id as 1 to 15 decimal digits ("Local ids"), and a matter's version with a text hash or
+// `title`, a local source having no version code. The parsers above read the Congress and state
+// forms only and stay so; a caller that takes a local key reads it with these as well.
+
+const LOCAL_CLIENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const LOCAL_BODY_KEY = new RegExp(`^legistar:${LOCAL_CLIENT}$`);
+const LOCAL_ITEM_KEY = new RegExp(`^legistar:${LOCAL_CLIENT}:[0-9]{1,15}$`);
+const LOCAL_VERSION_CODE = /^(?:t[0-9a-f]{12}|title)$/;
+
+/** `legistar:<client>`: a local body's key. */
+export function isLocalBodyKey(key: string): boolean {
+  return LOCAL_BODY_KEY.test(key);
+}
+
+/** `legistar:<client>:<id>`: a local matter's or event item's key, the two having one form. */
+export function isLocalItemKey(key: string): boolean {
+  return LOCAL_ITEM_KEY.test(key);
+}
+
+/** A local matter's version code: `t` and 12 hex characters of its text's SHA-256, or `title`. */
+export function isLocalVersionCode(code: string): boolean {
+  return LOCAL_VERSION_CODE.test(code);
+}
+
+/** `<local matter key>@<version code>`. */
+export function isLocalVersionKey(key: string): boolean {
+  const at = key.indexOf('@');
+  return at > 0 && isLocalItemKey(key.slice(0, at)) && isLocalVersionCode(key.slice(at + 1));
+}
+
+/** `<local event item key>|<person key>`, the key of a member's vote in a local body. */
+export function localMemberVoteKey(p: { rollCallKey: string; personKey: string }): string {
+  if (!isLocalItemKey(p.rollCallKey)) {
+    fail('not a local roll-call key');
+  }
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  return done(`${p.rollCallKey}|${p.personKey}`);
+}
+
+export function parseLocalMemberVoteKey(
+  key: string,
+): { rollCallKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [rollCallKey, personKey] = split;
+  return isLocalItemKey(rollCallKey) && isPersonKey(personKey) ? { rollCallKey, personKey } : null;
+}

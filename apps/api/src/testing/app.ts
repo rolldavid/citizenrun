@@ -18,6 +18,7 @@ import { createApp } from '../app.ts';
 import { countedMailer } from '../deps.ts';
 import type { Deps } from '../deps.ts';
 import { createLifecycle } from '../lib/lifecycle.ts';
+import type { Hub } from '../realtime/hub.ts';
 import type { Lifecycle } from '../lib/lifecycle.ts';
 import { isCaptureMailer } from '../lib/mailer.ts';
 import { devMailboxEnabled } from '../routes/dev/index.ts';
@@ -46,6 +47,8 @@ export type TestAppOverrides = {
   documents?: LegalDocumentPages;
   /** Replaces the seeded random source of the feed build. */
   rng?: () => number;
+  /** The socket hub the app's `GET /v1/ws` hands sockets to (TEST-harness-ws); default none, so the route answers 503. */
+  realtime?: { hub: Hub };
 };
 
 /** The fakes behind a test app's dependencies, for a test to read and drive. */
@@ -112,6 +115,10 @@ const TEST_RNG_SEED = 20261116;
 // The committed documents, and the origin of the test environment (TEST-harness-app).
 const DOCUMENTS_DIR = fileURLToPath(new URL('../../assets/documents/', import.meta.url));
 const TEST_DOCUMENTS_PUBLIC_URL = 'https://app.example.test';
+// The committed card fonts every test render uses.
+const FONT_DIR = fileURLToPath(
+  new URL('../../../../packages/cards/assets/fonts/', import.meta.url),
+);
 let defaultDocuments: LegalDocumentPages | null = null;
 
 /** The legal pages a test app serves by default: the `development` variant's name, rendered once per test file. */
@@ -141,8 +148,9 @@ afterAll(async () => {
  * development mailbox when the environment allows it, a fake
  * clock, the API's capture mailer fake behind the email counters, the worker's media bucket, a
  * send-only pg-boss, a fake outbound fetch with no routes, the fake sign-in key sets, the log
- * capture, the feed model cache over the test database and the fake clock, and
- * `seededRandom(20261116)` as the random source unless `overrides.rng` is given. The model cache is
+ * capture, the feed model cache over the test database and the fake clock,
+ * `seededRandom(20261116)` as the random source unless `overrides.rng` is given, and no socket hub
+ * unless `overrides.realtime` is given. The model cache is
  * never started: a test reads it with `deps.modelCache.reload()` or `ensureFresh`. No port is
  * opened; `request` calls the app in process. Every message the mailer holds is read by the
  * always-on privacy scan until the next test (D-855), so make the app inside the test.
@@ -183,6 +191,8 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     documents: overrides.documents ?? testDocuments(),
     modelCache: createModelCache({ db, log: logger, clock }),
     rng: overrides.rng ?? seededRandom(TEST_RNG_SEED),
+    fontDir: FONT_DIR,
+    realtime: overrides.realtime ?? null,
   };
   const app = createApp(deps, { devMailbox: devMailboxEnabled(env) });
   const resetStatementCount = (): void => {

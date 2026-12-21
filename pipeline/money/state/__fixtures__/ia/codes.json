@@ -1,0 +1,139 @@
+{
+  "contributions": {
+    "rows": 3453656,
+    "bytes": 434405611,
+    "files": [
+      "iowa_campaign_contributions_received_917_rows_part_0001.csv",
+      "iowa_campaign_contributions_received_917_rows_part_0002.csv",
+      "iowa_campaign_contributions_received_917_rows_part_0003.csv",
+      "iowa_campaign_contributions_received_917_rows_part_0004.csv"
+    ],
+    "malformedLines": 0,
+    "csvErrors": 0,
+    "transactionTypes": {
+      "": 7,
+      "(other)": 13,
+      "CON": 3379856,
+      "INK": 69173,
+      "LOANREC": 4607
+    },
+    "committeeTypes": {
+      "": 58239,
+      "(other)": 2070,
+      "Attorney General": 33623,
+      "Auditor of State": 7655,
+      "City Candidate - City Council": 63510,
+      "City Candidate - Mayor": 26664,
+      "City PAC": 1584,
+      "County Candidate - Attorney": 13205,
+      "County Candidate - Auditor": 9624,
+      "County Candidate - Recorder": 6168,
+      "County Candidate - Sheriff": 22457,
+      "County Candidate - Supervisor": 68451,
+      "County Candidate - Treasurer": 6594,
+      "County Central Committee": 283174,
+      "County PAC": 1891,
+      "Governor": 589413,
+      "Iowa PAC": 1220905,
+      "Local Ballot Issue": 12243,
+      "Other Political Subdivision Candidate": 215,
+      "School Board Candidate": 18504,
+      "School Board or Other Political Subdivision PAC": 1141,
+      "Secretary of Agriculture": 25758,
+      "Secretary of State": 52233,
+      "State Central Committee": 102187,
+      "State House": 543057,
+      "State Senate": 275603,
+      "Treasurer of State": 7488
+    },
+    "classes": {
+      "COMMITTEE": 163614,
+      "INDIVIDUAL": 3133962,
+      "ORGANIZATION": 97734,
+      "PARTY_COMMITTEE": 23024,
+      "UNCLASSIFIED": 35322
+    },
+    "amounts": {
+      "negative": 2535,
+      "positive": 3439171,
+      "unreadable": 40,
+      "zero": 11910
+    },
+    "dates": {
+      "readable": 3453636,
+      "unreadable": 20
+    },
+    "chamberPeriodClasses": {
+      "COMMITTEE": 10142,
+      "INDIVIDUAL": 69085,
+      "ORGANIZATION": 1001,
+      "PARTY_COMMITTEE": 1291,
+      "UNCLASSIFIED": 765
+    },
+    "chamberPeriodTransactionTypes": {
+      "CON": 79700,
+      "INK": 2584
+    }
+  },
+  "committees": {
+    "rows": 1628,
+    "bytes": 652470,
+    "malformedLines": 0,
+    "csvErrors": 0,
+    "chamberCommittees": 357,
+    "chamberCommitteesFiledAsRecipients": 354,
+    "partyCommittees": 202,
+    "committeeTypes": {
+      "Attorney General": 2,
+      "Auditor of State": 3,
+      "City Candidate - City Council": 165,
+      "City Candidate - Mayor": 41,
+      "City PAC": 8,
+      "County Candidate - Attorney": 34,
+      "County Candidate - Auditor": 42,
+      "County Candidate - Recorder": 32,
+      "County Candidate - Sheriff": 66,
+      "County Candidate - Supervisor": 245,
+      "County Candidate - Treasurer": 32,
+      "County Central Committee": 197,
+      "County PAC": 10,
+      "Governor": 10,
+      "Iowa PAC": 235,
+      "Local Ballot Issue": 30,
+      "Other Political Subdivision Candidate": 2,
+      "School Board Candidate": 105,
+      "School Board or Other Political Subdivision PAC": 2,
+      "Secretary of Agriculture": 3,
+      "Secretary of State": 2,
+      "State Central Committee": 2,
+      "State House": 253,
+      "State Senate": 104,
+      "Treasurer of State": 3
+    },
+    "chamberCandidateNameForms": {
+      "no comma, 2 words": 345,
+      "no comma, 3 words": 11,
+      "no comma, 4 words": 1
+    },
+    "chamberCodeForms": {
+      "9999": 154,
+      "SWGA99999": 203
+    },
+    "chamberElectionYears": {
+      "2014": 1,
+      "2016": 2,
+      "2018": 4,
+      "2019": 1,
+      "2020": 9,
+      "2021": 1,
+      "2022": 28,
+      "2023": 2,
+      "2024": 51,
+      "2025": 4,
+      "2026": 246,
+      "2028": 5,
+      "2035": 1,
+      "": 2
+    }
+  }
+}

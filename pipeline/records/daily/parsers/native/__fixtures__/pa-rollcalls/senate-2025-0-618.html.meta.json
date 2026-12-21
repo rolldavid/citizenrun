@@ -1,0 +1,11 @@
+{
+  "url": "https://www.palegis.us/senate/roll-calls/summary?sessYr=2025&sessInd=0&rcNum=618",
+  "fetchedAt": "2026-12-16T12:34:43.390Z",
+  "contentType": "text/html;charset=UTF-8",
+  "originalSha256": "fbf8000980de9b59179e867e52c11621eb53287b61e97798feddfcd6358f3c98",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending",
+    "kept the title line, the main column (lines 598 to 2822: the roll call's details and every member's vote) and the two script lines that state the chamber and the vote totals, each byte for byte"
+  ],
+  "sha256": "5b94b884a8a2b35e09720d8c4e53b69e315ebddbaf49b5655e323ab51f9ba3f0"
+}

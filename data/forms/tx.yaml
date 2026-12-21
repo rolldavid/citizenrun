@@ -1,8 +1,84 @@
 # Texas's official candidate forms (PIPE-forms, D-334): the Secretary of State's fillable ("f") forms and the
-# Texas Ethics Commission's treasurer appointment. Office types are the D-080 scope of the Texas template.
+# Texas Ethics Commission's treasurer appointment. https://www.sos.texas.gov/elections/run-for-office
+# pairs the federal primary application (2-5) with the filing fee or petition
+# in lieu (2-7). The state application (2-4) includes the State Board of
+# Education in its fee schedule. Do not extend these additions to other routes.
+- id: tx-application-federal-primary
+  kind: declaration
+  title: Application for a Place on the General Primary Ballot for a Federal Office (2-5)
+  office_types: [us-senate, us-house]
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-5f.pdf
+  reviewed_sha256: 7c9ae6481fb04899165ee14b8ca222392ac2ec7bf20f7ba3f5e63e3e2cb6dd66
+  field_map: null
 - id: tx-application-general-primary
   kind: declaration
   title: Application for a Place on the General Primary Ballot (2-4)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - oil-gas-land-commission
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - state-education-board
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-4f.pdf
+  field_map: data/forms/tx/tx-application-general-primary.fieldmap.yaml
+- id: tx-petition-in-lieu-primary
+  kind: petition
+  title: Petition in Lieu of a Filing Fee and/or Petition for Judicial Office for a Primary Election (2-7)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - oil-gas-land-commission
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - state-education-board
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-7f.pdf
+  field_map: data/forms/tx/tx-petition-in-lieu-primary.fieldmap.yaml
+- id: tx-application-precinct-county-chair
+  kind: declaration
+  title: Application for a Place on the General Primary Ballot for a Precinct or County Chair (2-3)
+  office_types: &party-offices
+    - party-precinct-committee
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: ['party:democratic', 'party:republican']
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-3f.pdf
+  field_map: data/forms/tx/tx-application-precinct-county-chair.fieldmap.yaml
+- id: tx-write-in-precinct-county-chair
+  kind: declaration
+  title: Declaration of Write-in Candidacy for the Office of County and/or Precinct Chair (2-19)
+  office_types: *party-offices
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-19f.pdf
+  field_map: data/forms/tx/tx-write-in-precinct-county-chair.fieldmap.yaml
+- id: tx-application-nomination-by-convention
+  kind: declaration
+  title: Application for Nomination by Convention (2-13)
   office_types: &state-county
     - governor
     - statewide-executive-other
@@ -17,40 +93,6 @@
     - county-assessor
     - county-row-other
     - sheriff
-  jurisdiction_key: null
-  ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-4f.pdf
-  field_map: data/forms/tx/tx-application-general-primary.fieldmap.yaml
-- id: tx-petition-in-lieu-primary
-  kind: petition
-  title: Petition in Lieu of a Filing Fee and/or Petition for Judicial Office for a Primary Election (2-7)
-  office_types: *state-county
-  jurisdiction_key: null
-  ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-7f.pdf
-  field_map: data/forms/tx/tx-petition-in-lieu-primary.fieldmap.yaml
-- id: tx-application-precinct-county-chair
-  kind: declaration
-  title: Application for a Place on the General Primary Ballot for a Precinct or County Chair (2-3)
-  office_types: &party-offices
-    - party-precinct-committee
-    - party-committee
-  jurisdiction_key: null
-  ballot_line: null
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-3f.pdf
-  field_map: data/forms/tx/tx-application-precinct-county-chair.fieldmap.yaml
-- id: tx-write-in-precinct-county-chair
-  kind: declaration
-  title: Declaration of Write-in Candidacy for the Office of County and/or Precinct Chair (2-19)
-  office_types: *party-offices
-  jurisdiction_key: null
-  ballot_line: write_in
-  source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-19f.pdf
-  field_map: data/forms/tx/tx-write-in-precinct-county-chair.fieldmap.yaml
-- id: tx-application-nomination-by-convention
-  kind: declaration
-  title: Application for Nomination by Convention (2-13)
-  office_types: *state-county
   jurisdiction_key: null
   ballot_line: null
   source_url: https://www.sos.texas.gov/elections/forms/pol-sub/2-13f.pdf
@@ -148,7 +190,7 @@
     - trial-judge
     - state-appellate-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-6f.pdf
   field_map: data/forms/tx/tx-judicial-application-primary.fieldmap.yaml
 - id: tx-petition-judicial-supreme-cca-primary
@@ -157,7 +199,7 @@
   office_types:
     - state-appellate-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.texas.gov/sites/default/files/form-library/documents/2-8f.pdf
   field_map: data/forms/tx/tx-petition-judicial-supreme-cca-primary.fieldmap.yaml
 - id: tx-judicial-application-convention

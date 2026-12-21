@@ -10,8 +10,8 @@ import { dataDir } from '../../lib/paths.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { INVENTORY_UNIT_KINDS, LocalContestRulesSchema, loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
-import { foldUnitName, placeGroup } from './resolve.ts';
-import type { PlaceableGroup, UnitIndexEntry } from './resolve.ts';
+import { foldUnitName, placeGroup, resolveInventoryContest } from './resolve.ts';
+import type { InventoryOfficeRef, PlaceableGroup, UnitIndexEntry } from './resolve.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'history');
 const RULES_TEXT = readFileSync(join(dataDir(), 'local-contests.yaml'), 'utf8');
@@ -67,6 +67,14 @@ const ResultsGroupSchema = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   source: z.string(),
   year: z.int(),
+  election_date: z.iso.date().optional(),
+  kind: z.literal('general').optional(),
+  special: z.boolean().optional(),
+  magnitude: z.int().positive().optional(),
+  county_fips: z
+    .string()
+    .regex(/^\d{5}$/)
+    .optional(),
   office_text: z.string(),
   district_text: z.string().nullable(),
   jurisdiction_text: z.string().nullable(),
@@ -133,10 +141,25 @@ function group(row: {
   office_text: string;
   district_text: string | null;
   jurisdiction_text: string | null;
-  county_fips?: string | null;
+  county_fips?: string | null | undefined;
+  election_date?: string | undefined;
+  kind?: string | undefined;
+  special?: boolean | undefined;
+  magnitude?: number | undefined;
 }): PlaceableGroup {
   return {
     source: row.source,
+    ...(row.election_date !== undefined &&
+    row.kind === 'general' &&
+    row.special !== undefined &&
+    row.magnitude !== undefined
+      ? {
+          electionDate: row.election_date,
+          kind: row.kind,
+          special: row.special,
+          magnitude: row.magnitude,
+        }
+      : {}),
     officeText: row.office_text,
     districtText: row.district_text,
     jurisdictionText: row.jurisdiction_text,
@@ -154,7 +177,13 @@ const STATE_FILES = readdirSync(FIXTURES)
 const STATES: readonly StateFixture[] = STATE_FILES.map((name) =>
   StateFixtureSchema.parse(readFixture(name)),
 );
-const RESULTS = ResultsFixtureSchema.parse(readFixture('results-sources.json'));
+const RESULT_FILES = ['results-sources.json', 'ca-ceda.json', 'in-trustee.json'];
+const samples = RESULT_FILES.map((name) => ResultsFixtureSchema.parse(readFixture(name)));
+const RESULTS = {
+  groups: samples.flatMap((sample) => sample.groups),
+  unplaced: samples.flatMap((sample) => sample.unplaced),
+  units: samples.flatMap((sample) => sample.units),
+};
 
 type Measure = { localGroups: number; localPlaced: number; placedRules: Set<LocalContestRule> };
 
@@ -232,7 +261,7 @@ describe('the history fixtures', () => {
   });
 
   it('hold counts, offices and places only: no personal data', () => {
-    for (const name of [...STATE_FILES, 'results-sources.json']) {
+    for (const name of [...STATE_FILES, ...RESULT_FILES]) {
       const text = readFileSync(join(FIXTURES, name), 'utf8');
       expect(text, name).not.toMatch(EMAIL);
       expect(text, name).not.toMatch(PHONE);
@@ -298,6 +327,77 @@ describe('placement of the measured local contests', () => {
       const share = m.localGroups === 0 ? 0 : m.localPlaced / m.localGroups;
       expect(fixture.state in BELOW_BAR, `${fixture.state} ${share.toFixed(3)}`).toBe(share <= BAR);
     }
+  });
+
+  it('binds the 17 Arizona Recorder contest groups to 15 countywide Recorder seats only', () => {
+    const az = STATES.find((fixture) => fixture.state === 'AZ');
+    if (!az) throw new Error('missing Arizona history fixture');
+    const index = units(az.units);
+    const recorders = az.families.filter((family) =>
+      family.office_text.endsWith(' COUNTY RECORDER'),
+    );
+    expect(recorders).toHaveLength(15);
+    expect(new Set(recorders.map((row) => row.key)).size).toBe(15);
+    expect(recorders.reduce((n, r) => n + r.groups, 0)).toBe(17);
+    for (const row of recorders) {
+      const county = index.find(
+        (u) => u.kind === 'county' && u.countyGeoids.includes(row.county_fips ?? ''),
+      );
+      if (!county) throw new Error('missing county');
+      const key = 'AZ|' + county.key + '|county-row-other|all';
+      const recorder: InventoryOfficeRef = {
+        slug: 'recorder',
+        identity: county.key + '|county-recorder',
+        office_type_id: 'county-row-other',
+        jurisdiction_key: county.key,
+        district_key: county.key,
+        title: county.name + ' Recorder',
+      };
+      const clerk = {
+        ...recorder,
+        slug: 'court-clerk',
+        identity: county.key + '|clerk-of-superior-court',
+        title: county.name + ' Clerk of the Superior Court',
+      };
+      const resolve = (offices: InventoryOfficeRef[]) =>
+        resolveInventoryContest(group(row), { state: 'AZ', rules: RULES, units: index, offices });
+      expect(resolve([clerk, recorder])).toEqual({ key, officeSlug: 'recorder' });
+      expect(resolve([clerk])).toEqual({ reason: 'no_office' });
+      expect(resolve([recorder, { ...recorder, slug: 'duplicate' }])).toEqual({
+        reason: 'no_office',
+      });
+      expect(resolve([{ ...recorder, office_type_id: 'county-clerk' }])).toEqual({
+        reason: 'no_office',
+      });
+    }
+  });
+
+  it('leaves Texas MEDSL tax assessor-collectors unplaced and preserves separate results offices', () => {
+    const texas = STATES.find((fixture) => fixture.state === 'TX');
+    if (!texas) throw new Error('missing Texas history fixture');
+    const index = units(texas.units);
+    const place = (source: string, officeText: string) =>
+      placeGroup(
+        group({
+          source,
+          office_text: officeText,
+          district_text: null,
+          jurisdiction_text: 'Harris County',
+          county_fips: '48201',
+        }),
+        RULES,
+        index,
+        'TX',
+      );
+    expect(place('medsl', 'HARRIS COUNTY TAX ASSESSOR-COLLECTOR')).toMatchObject({
+      reason: 'no_rule',
+    });
+    expect(place('clarity-enr', 'County Tax Assessor-Collector')).toMatchObject({
+      key: 'TX|census:175891|county-assessor|all',
+    });
+    expect(place('clarity-enr', 'County Treasurer')).toMatchObject({
+      key: 'TX|census:175891|county-treasurer|all',
+    });
   });
 
   it('places the local contests the results sources name, on the same keys', () => {

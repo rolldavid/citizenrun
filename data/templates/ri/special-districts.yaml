@@ -1,0 +1,148 @@
+# Rhode Island: special districts (the special-districts fragment, D-950). Fire districts and most
+# water, utility and community districts are each incorporated by their own act of the General
+# Assembly, which sets the district's officers, electorate and meeting (the Union Fire District of
+# South Kingstown's act of 1883, the Charlestown Fire District's act of 1974, the Nasonville and
+# Quonochontaug East Beach water districts' chapters 45-48 and 45-52, the Pascoag Utility District's
+# chapter 45-58): no general statute fixes the officers of every district of a kind, so no block
+# classifies them and each takes PIPE-expand step 3's placeholder office (R-012). Dam management
+# districts are governed as each town's ordinance provides (R.I. Gen. Laws § 45-62-3(a)). The blocks
+# below are the kinds whose boards are appointed or chosen by an electorate other than the
+# district's registered voters, in D-321's order: water, soil and water conservation, then the other
+# kinds by unit count.
+schema_version: 1
+state: RI
+special_districts:
+  # The Kent County Water Authority: members appointed by the city and town councils.
+  - key: kent-county-water-authority
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 39-16 (Kent County Water District)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE39/39-16/39-16-3.htm
+      quote: 'A board to be known as the Kent County Water Authority is hereby created.'
+      citation: 'R.I. Gen. Laws § 39-16-3'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE39/39-16/39-16-4.htm
+      quote: 'The board shall consist of seven (7) members, one member to be appointed by the town council of East Greenwich and two (2) members by the city council of the city of Warwick, and two (2) members each appointed by the town councils of the towns of Coventry and West Warwick.'
+      citation: 'R.I. Gen. Laws § 39-16-4(a)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^kent county water authority$']
+    offices: []
+  # The Bristol County Water Authority: directors appointed by the three towns' governing bodies.
+  - key: bristol-county-water-authority
+    enabling_statute:
+      value: 'P.L. 1981, ch. 102 (An Act To Create The Bristol County Water Authority), as amended'
+      source_url: https://webserver.rilegislature.gov/BillText14/HouseText14/H8278.htm
+      quote: 'Section 7 of chapter 102 of the 1981 Public Laws entitled'
+      citation: '2014 -- H 8278, § 1'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/BillText14/HouseText14/H8278.htm
+      quote: 'of nine members, three members each to be appointed by the local governing bodies respectively'
+      citation: 'P.L. 1981, ch. 102, § 7(a), as amended by 2014 -- H 8278'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^bristol county water authority$']
+    offices: []
+  # The three conservation districts: three directors appointed by the state conservation committee
+  # and two elected by the occupiers of land in the district, not by its registered voters.
+  - key: conservation-district
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 2-4 (soil conservation)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE2/2-4/2-4-7.htm
+      quote: 'There are established, three (3) conservation districts as follows:'
+      citation: 'R.I. Gen. Laws § 2-4-7'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE2/2-4/2-4-9.htm
+      quote: 'All occupiers of lands lying within the district shall be eligible to vote in the election.'
+      citation: 'R.I. Gen. Laws § 2-4-9(d)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices: []
+  # Town housing authorities: commissioners appointed by the town council. The city authorities are
+  # left out by name and take the next block.
+  - key: town-housing-authority
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 45-26 (town housing authorities)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-26/45-26-2.htm
+      quote: 'In each town of the state there is created a public body corporate and politic to be known as the “housing authority” of the town'
+      citation: 'R.I. Gen. Laws § 45-26-2(a)'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-26/45-26-4.htm
+      quote: 'When the town council adopts a resolution creating a town authority, the town council shall appoint five (5) persons as commissioners of the town authority;'
+      citation: 'R.I. Gen. Laws § 45-26-4(a)(1)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns:
+        - '^(?!(central falls|cranston|east providence|newport city|pawtucket city|providence|warwick|woonsocket city) housing authority$).* housing authority$'
+    offices: []
+  # City housing authorities (the eight cities): commissioners appointed by the mayor.
+  - key: city-housing-authority
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 45-25 (city housing authorities)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-25/45-25-7.htm
+      quote: 'The commission shall be a public body and a body corporate and politic upon the completion of the taking of the following proceedings:'
+      citation: 'R.I. Gen. Laws § 45-25-7(a)'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-25/45-25-10.htm
+      quote: 'An authority consists of five (5) commissioners appointed by the mayor and the mayor shall designate the first chairperson;'
+      citation: 'R.I. Gen. Laws § 45-25-10(a)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns:
+        - '^(central falls|cranston|east providence|newport city|pawtucket city|providence|warwick|woonsocket city) housing authority$'
+    offices: []
+  # The Pawtuxet River Authority: members appointed by two mayors and three town council presidents.
+  - key: pawtuxet-river-authority
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 46-24 (Pawtuxet River Authority)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE46/46-24/46-24-2.htm
+      quote: 'A board to be known as the Pawtuxet River authority is hereby created.'
+      citation: 'R.I. Gen. Laws § 46-24-2'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE46/46-24/46-24-3.htm
+      quote: 'The board shall consist of fifteen (15) members, three (3) members to be appointed by the presidents of the town councils of Coventry, West Warwick, and Scituate, respectively, and three (3) members each to be appointed by the mayors of the cities of Warwick and Cranston.'
+      citation: 'R.I. Gen. Laws § 46-24-3(a)'
+    classifier:
+      function_names: ['80 - SEWERAGE']
+      name_patterns: ['^pawtuxet river authority$']
+    offices: []
+  # The Block Island Utility District: its commissioners are elected by one designated person per
+  # active account, not by the town's registered voters.
+  - key: block-island-utility-district
+    enabling_statute:
+      value: 'R.I. Gen. Laws chapter 45-67 (Block Island Utility District Act of 2017)'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-67/45-67-4.htm
+      quote: 'There is hereby created a quasi-municipal corporation, having a distinct legal existence from the state, to be known as the Block Island utility district,'
+      citation: 'R.I. Gen. Laws § 45-67-4(a)'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-67/45-67-2.htm
+      quote: 'means any person whose name appears on an active account with the utility district and who is designated by the account holder to be the qualified elector.'
+      citation: 'R.I. Gen. Laws § 45-67-2(5)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['^block island utility district$']
+    offices: []
+  # The East Providence Waterfront Special Development District Commission: voting members appointed
+  # by the City Council, the Governor, and the Mayor and the Governor jointly.
+  - key: east-providence-waterfront-commission
+    enabling_statute:
+      value: 'P.L. 2003, ch. 344 (East Providence waterfront special development district)'
+      source_url: https://webserver.rilegislature.gov/PublicLaws/law03/law03344.htm
+      quote: 'The powers of the District shall be exercised by a commission as herein provided.'
+      citation: 'P.L. 2003, ch. 344, § 5'
+    elected:
+      value: false
+      source_url: https://webserver.rilegislature.gov/PublicLaws/law03/law03344.htm
+      quote: 'There shall be a commission of nineteen (19) members as follows: five (5) members shall be appointed by the City Council,'
+      citation: 'P.L. 2003, ch. 344, § 5(a)'
+    classifier:
+      function_names: ['89 - OTHER SINGLE FUNCTION DISTRICTS']
+      name_patterns: ['^east providence waterfront special dev\. dist\. comm\.$']
+    offices: []

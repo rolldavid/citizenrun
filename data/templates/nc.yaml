@@ -9635,7 +9635,12 @@ party_committee:
         source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_163/GS_163-99.html
         quote: 'by political parties, as defined in G.S. 163-96, for the express purpose of annual or biennial precinct meetings and county and district conventions'
         citation: G.S. 163-99
-      powers: []
+      powers:
+        - power: 'party-nominations'
+          relevance: 3
+          source_url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_115C/GS_115C-37.html'
+          quote: 'such vacancy caused thereby may be filled by the actions of the county executive committee of the political party of such candidate.'
+          citation: 'G.S. 115C-37(e), partisan county school board nomination vacancies'
       pay: null
       pay_range: null
       benefits: null

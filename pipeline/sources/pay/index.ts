@@ -1,7 +1,12 @@
 // The pay registers PIPE-pay reads, each a reader module with its data/sources.yaml ids.
+import { IA_ISAC_REGISTER } from '../../pay/county-period.ts';
 import type { PayRegister } from '../../pay/register.ts';
 import { SOURCE_IDS as CA_GCC_IDS, caGccRegister } from './ca-gcc.ts';
 import { SOURCE_IDS as FL_EDR_IDS, flEdrRegister } from './fl-edr.ts';
+import { SOURCE_IDS as AR_IDS, arkansasRegister } from './ar-aac.ts';
+import { nhSurveys } from '../../pay/new-hampshire-county.ts';
+import { nhRegister } from './nh-nhac.ts';
+import { iowaRegister } from './ia-isac.ts';
 import { SOURCE_IDS as IN_GATEWAY_IDS, inGatewayRegister } from './in-gateway.ts';
 import { SOCRATA_PAYROLL_ENTRIES } from './socrata-payroll.ts';
 import { STATE_PAYROLL_ENTRIES } from '../state-payrolls.ts';
@@ -18,6 +23,9 @@ export const PAY_REGISTER_ENTRIES: readonly RegisteredPayRegister[] = Object.fre
   // One register per payroll dataset, each mapped by its own positions.
   ...SOCRATA_PAYROLL_ENTRIES,
   { register: flEdrRegister, sourceIds: FL_EDR_IDS },
+  { register: arkansasRegister(), sourceIds: AR_IDS },
+  ...nhSurveys.map((issue) => ({ register: nhRegister(issue), sourceIds: [issue.id] })),
+  { register: iowaRegister(), sourceIds: [IA_ISAC_REGISTER] },
   // The open-data payroll registers states publish for their local governments.
   ...STATE_PAYROLL_ENTRIES,
 ]);

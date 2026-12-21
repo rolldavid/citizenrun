@@ -1,15 +1,23 @@
 import type { Db } from '@citizenrun/db';
-import { issueFamilies, winPathOffices, winPathRecordRows } from '@citizenrun/db/records';
+import {
+  issueFamilies,
+  winPathOffices,
+  winPathRecordRows,
+  winPathSummaryRows,
+} from '@citizenrun/db/records';
 import type {
   FamilyRow,
   RecordBodyRow,
   WinPathLatestRow,
   WinPathRecordPerson,
   WinPathRecordRows,
+  WinPathSummaryCite,
+  WinPathSummaryRow,
 } from '@citizenrun/db/records';
 import { WIN_RECORD_LATEST, WIN_RECORD_TOPICS } from '@citizenrun/shared';
 import type {
   OfficeWinLine,
+  PositionSummary,
   RenderedLine,
   WinRecordPart,
   WinRecordTopic,
@@ -33,11 +41,14 @@ import type { RecordReadChanges } from '../records/read-changes.ts';
 import { recordScopesOf } from '../records/record-scope.ts';
 import { memberCoverageOf, recordSectionsOf } from '../records/section-gate.ts';
 import { familyIndex } from '../records/votes.ts';
+import { servablePositionSummary } from './position-summary.ts';
+import type { ShownCite } from './position-summary.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
 
 // The record part of "What it takes to win" (D-943) and the record item of the card line (D-948).
 // They show what the person's Record section shows on the viewer's issues, under the same switches,
 // scope rules, holds and overrides (12c L-record-visibility, L-record-hold), with one batched read.
+// A topic of the part carries the stored position summary only while every item it cites shows.
 
 /** What buildWinPathRecord reads about the office and the viewer. */
 export type WinPathRecordInput = {
@@ -191,16 +202,33 @@ function recordPerson(
   };
 }
 
-/** The holds and overrides in force on the rows read (12c L-record-hold, PC12C-01). */
-function changesFor(db: Db, rows: WinPathRecordRows): Promise<RecordReadChanges> {
+/**
+ * The holds and overrides in force on the rows read and on the items the stored summaries cite
+ * (12c L-record-hold, PC12C-01).
+ */
+function changesFor(
+  db: Db,
+  rows: WinPathRecordRows,
+  summaries: readonly WinPathSummaryRow[] = [],
+): Promise<RecordReadChanges> {
+  const cites = summaries.flatMap((summary) => summary.cites);
   return loadRecordChanges(db, {
-    measureKeys: rows.latest.flatMap((row) => (row.measureKey === null ? [] : [row.measureKey])),
-    memberVoteKeys: rows.latest.flatMap((row) =>
-      row.memberVoteKey === null ? [] : [row.memberVoteKey],
-    ),
+    measureKeys: [
+      ...rows.latest.flatMap((row) => (row.measureKey === null ? [] : [row.measureKey])),
+      ...cites.flatMap((cite) => (cite.measureKey === null ? [] : [cite.measureKey])),
+    ],
+    memberVoteKeys: [
+      ...rows.latest.flatMap((row) => (row.memberVoteKey === null ? [] : [row.memberVoteKey])),
+      ...cites.flatMap((cite) =>
+        cite.kind === 'vote' || cite.kind === 'local_vote' ? [cite.key] : [],
+      ),
+    ],
     claimKeys: [],
     personKeys: [],
-    quoteKeys: rows.quotes.map((quote) => quote.sourceKey),
+    quoteKeys: [
+      ...rows.quotes.map((quote) => quote.sourceKey),
+      ...cites.flatMap((cite) => (cite.kind === 'own_words' ? [cite.key] : [])),
+    ],
   });
 }
 
@@ -315,6 +343,8 @@ type TopicInput = {
   changes: RecordReadChanges;
   claims: readonly ShownClaim[];
   topicNames: ReadonlyMap<string, string>;
+  /** The stored position summaries of the person on the topics read. */
+  summaries: readonly WinPathSummaryRow[];
 };
 
 /** One topic of the record part, or null when the person has nothing listed on it. */
@@ -399,8 +429,111 @@ function topicOf(t: TopicInput): WinRecordTopic | null {
     listedCount,
     ownWords,
     votesHref: `/c/${t.personSlug}/record/${t.issueId}`,
-    positionSummary: null,
+    positionSummary: positionSummaryOf(t),
   };
+}
+
+/**
+ * A cited item as the Record section shows it on the topic, with its link and label; null when
+ * its body, scope or own words do not show, or it has no link (L-record-item-url).
+ */
+function shownCiteOf(cite: WinPathSummaryCite, t: TopicInput): ShownCite | null {
+  const target = {
+    targetKey: cite.key,
+    personSlug: t.personSlug,
+    committeeFecId: null,
+    issueId: t.issueId,
+  };
+  const bodyShown =
+    cite.bodyId !== null && t.view.bodies.some((shown) => shown.body.id === cite.bodyId);
+  try {
+    switch (cite.kind) {
+      case 'vote':
+      case 'local_vote':
+        return bodyShown && t.view.personKey !== null && cite.identifier !== null
+          ? {
+              itemUrl: itemUrl({ ...target, targetType: 'member_vote' }),
+              label: cite.identifier,
+              ownWords: null,
+            }
+          : null;
+      case 'sponsored':
+      case 'executive': {
+        const shown =
+          cite.kind === 'sponsored'
+            ? bodyShown
+            : cite.scope !== null && t.view.executiveScopes.includes(cite.scope);
+        return shown &&
+          cite.measureKey !== null &&
+          cite.measureSlug !== null &&
+          cite.identifier !== null
+          ? {
+              itemUrl: itemUrl({
+                ...target,
+                targetType: 'measure_label',
+                targetKey: cite.measureKey,
+                measureSlug: cite.measureSlug,
+              }),
+              label: cite.identifier,
+              ownWords: null,
+            }
+          : null;
+      }
+      case 'own_words': {
+        const sourceUrl = httpsOrNull(cite.sourceUrl);
+        return t.view.ownWords && cite.quote !== null && sourceUrl !== null
+          ? {
+              itemUrl: itemUrl({ ...target, targetType: 'person_quote' }),
+              label: hostOf(sourceUrl),
+              ownWords: { quote: cite.quote, sourceUrl },
+            }
+          : null;
+      }
+    }
+  } catch {
+    // A key that makes no link is an item the section cannot show.
+    return null;
+  }
+}
+
+/** Whether a cited item is under an active hold or correction: its own, or its measure's label's. */
+function citeHeld(cite: WinPathSummaryCite, changes: RecordReadChanges): boolean {
+  if (
+    cite.measureKey !== null &&
+    (changes.heldMeasures.has(cite.measureKey) || changes.labelOverrides.has(cite.measureKey))
+  ) {
+    return true;
+  }
+  switch (cite.kind) {
+    case 'vote':
+    case 'local_vote':
+      return changes.heldMemberVotes.has(cite.key) || changes.voteOverrides.has(cite.key);
+    case 'own_words':
+      return changes.heldQuotes.has(cite.key) || changes.withdrawnQuotes.has(cite.key);
+    case 'sponsored':
+    case 'executive':
+      return false;
+  }
+}
+
+/** The topic's stored position summary, when it is servable (servablePositionSummary); else null. */
+function positionSummaryOf(t: TopicInput): PositionSummary | null {
+  const row = t.summaries.find((summary) => summary.issueId === t.issueId);
+  if (row === undefined) {
+    return null;
+  }
+  const shown = new Map<string, ShownCite>();
+  const held = new Set<string>();
+  for (const cite of row.cites) {
+    const item = shown.has(cite.key) ? null : shownCiteOf(cite, t);
+    if (item !== null) {
+      shown.set(cite.key, item);
+      if (citeHeld(cite, t.changes)) {
+        held.add(cite.key);
+      }
+    }
+  }
+  return servablePositionSummary(row, shown, held);
 }
 
 /** The issue ids in order, each once. */
@@ -435,7 +568,8 @@ export const buildWinPathRecord: BuildWinPathRecord = async (deps, input) => {
     issueIds,
     limit: WIN_RECORD_LATEST,
   });
-  const changes = await changesFor(db, rows);
+  const summaries = await winPathSummaryRows(db, { personId: holder.personId, issueIds });
+  const changes = await changesFor(db, rows, summaries);
   const families = await issueFamilies(db);
   const claims =
     view.personKey === null || view.claimBodyIds.length === 0 || issueIds.length === 0
@@ -458,6 +592,7 @@ export const buildWinPathRecord: BuildWinPathRecord = async (deps, input) => {
       changes,
       claims,
       topicNames,
+      summaries,
     });
     return topic === null ? [] : [topic];
   });

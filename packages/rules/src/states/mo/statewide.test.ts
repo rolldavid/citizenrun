@@ -419,7 +419,7 @@ describe('MO statewide part, rules', () => {
         'RSMo 130.021.5',
       );
       expect(plan.steps.find((s) => s.id === 'prepare_declaration')?.note?.ruleCitation).toBe(
-        'RSMo 115.349.1',
+        track === 'independent' ? 'RSMo 115.327' : 'RSMo 115.349.1',
       );
     }
   });

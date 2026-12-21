@@ -8,7 +8,12 @@ import { FORBIDDEN_PLATFORMS, forbiddenPlatformOfHost, hostIsOrUnder } from '../
  * The register ids of the meeting platforms whose terms or robots refuse collection (12b 1.8):
  * their `forbidden: true` rows of data/sources.yaml.
  */
-export const MINUTES_DENY_SOURCE_IDS = ['boarddocs', 'civicweb', 'civicclerk-portal'] as const;
+export const MINUTES_DENY_SOURCE_IDS = [
+  'boarddocs',
+  'civicweb',
+  'civicclerk-portal',
+  'municode-meetings',
+] as const;
 
 /**
  * The host patterns of those rows: every host under one of these domains is denied, except the

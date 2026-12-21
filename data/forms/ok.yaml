@@ -1,3 +1,4 @@
+# Only the explicitly dated 2026 state filing packets are archived. The 2027 and undated forms are separate.
 # Oklahoma's official candidate forms (PIPE-forms, D-334): the State Election Board's candidate
 # filing packets, each holding the office's Declaration of Candidacy with its instructions, the
 # Board's petition supporting a candidate filed in lieu of the filing fee, its withdrawal form for
@@ -8,6 +9,7 @@
 # committee in the Ethics Commission's online system, which publishes no form for it; the Commission
 # marks its local registration forms as reference copies, filings being made in the same system.
 - id: ok-us-senator-us-representative-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 United States Senator and United States Representative Candidate Filing Packet
   office_types:
@@ -17,7 +19,43 @@
   ballot_line: null
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-us-senator-us-rep-filing-packet.pdf
   field_map: null
+# Lieutenant Governor and State Auditor share one office type but require different
+# declarations. Keep the shared type out of both packets until they can be distinguished.
+- id: ok-governor-state-officers-packet
+  distribution: past-edition
+  kind: declaration
+  title: 2026 Governor, Lieutenant Governor, Attorney General, State Treasurer and Superintendent of Public Instruction Candidate Filing Packet
+  office_types:
+    - governor
+    - attorney-general
+    - state-treasurer
+    - state-education-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-governor-state-officers-filing-packet.pdf
+  field_map: null
+- id: ok-insurance-commissioner-packet
+  distribution: past-edition
+  kind: declaration
+  title: 2026 Insurance Commissioner Candidate Filing Packet
+  office_types:
+    - insurance-commissioner
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-insurance-commissioner-filing-packet.pdf
+  field_map: null
+- id: ok-corporation-commissioner-packet
+  distribution: past-edition
+  kind: declaration
+  title: 2026 Corporation Commissioner Candidate Filing Packet
+  office_types:
+    - utility-commission
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-corporation-commissioner-filing-packet.pdf
+  field_map: null
 - id: ok-labor-commissioner-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 Labor Commissioner Candidate Filing Packet
   office_types:
@@ -27,6 +65,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-labor-commissioner-filing-packet.pdf
   field_map: null
 - id: ok-state-senator-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 State Senator Candidate Filing Packet
   office_types:
@@ -36,6 +75,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-state-senator-filing-packet.pdf
   field_map: null
 - id: ok-state-representative-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 State Representative Candidate Filing Packet
   office_types:
@@ -45,6 +85,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-state-representative-filing-packet.pdf
   field_map: null
 - id: ok-district-attorney-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 District Attorney Candidate Filing Packet
   office_types:
@@ -54,6 +95,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf
   field_map: null
 - id: ok-district-judge-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 District Judge Candidate Filing Packet
   office_types:
@@ -63,6 +105,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-judge-filing-packet.pdf
   field_map: null
 - id: ok-associate-district-judge-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 Associate District Judge Candidate Filing Packet
   office_types:
@@ -72,6 +115,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-associate-district-judge-filing-packet.pdf
   field_map: null
 - id: ok-county-sheriff-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 County Sheriff Candidate Filing Packet
   office_types:
@@ -81,6 +125,7 @@
   source_url: https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-sheriff-filing-packet.pdf
   field_map: null
 - id: ok-county-clerk-court-clerk-packet
+  distribution: past-edition
   kind: declaration
   title: 2026 County Clerk or Court Clerk Candidate Filing Packet
   office_types:

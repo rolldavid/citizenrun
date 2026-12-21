@@ -13,6 +13,8 @@ function partisan(
     templateKey,
     officeTypeId,
     jurisdictionKind,
+    // The county races come from Franklin County's published schedules.
+    countyGeoid: jurisdictionKind === 'county' ? '39049' : null,
     partisan: true,
     population: null,
     schedule: 'oh_general',
@@ -44,6 +46,7 @@ export const STATE = {
 } as const;
 
 export const COUNTY_CENTRAL_COMMITTEE: FixtureOffice = {
+  countyGeoid: '39049',
   templateKey: 'county-central-committee-member',
   officeTypeId: 'party-precinct-committee',
   jurisdictionKind: 'party',

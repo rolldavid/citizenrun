@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'VT'
+name: 'Vermont'
+rules_module: 'vt'
+notes: null

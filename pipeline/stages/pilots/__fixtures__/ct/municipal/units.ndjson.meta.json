@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "9d2144c245e9bc8e74202e7de87476eb6093edd018f1c49d01fd99ffac28da1b",
+  "contentType": "application/x-ndjson",
+  "description": "Connecticut's city and township units of stage 1 (stage-out/s01-base/CT/jurisdictions, 179 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "d52fc07355b2cee3b74e167d1fc77ef304a95ffd",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

@@ -237,8 +237,45 @@ describe('renderLine', () => {
     expect(unknown).toBeNull();
     expect(String(unknown)).not.toContain('money.not_a_template');
     // An id a newer server may send that this build's catalog does not hold.
-    expect(renderLine(wireLine('record.prior_office', {}), t)).toBeNull();
+    expect(renderLine(wireLine('record.fixture_unknown', {}), t)).toBeNull();
     expect(renderLine(wireLine('ui.section.title', {}), t)).toBeNull();
+  });
+
+  it('a prior office line renders', () => {
+    expect(
+      render('record.prior_office', {
+        office: 'state senator',
+        fromYear: 2019,
+        toYear: 2024,
+        x: 6,
+        count: 7,
+        phrase: 'expand fixture housing',
+      }),
+    ).toBe(
+      'As a state senator (2019 to 2024): voted for 6 of 7 contested measures that would expand fixture housing.',
+    );
+  });
+
+  it('a unanimous local item renders', () => {
+    expect(render('record.approved_unanimous', { yes: 9, no: 0 })).toBe('Approved 9-0.');
+  });
+
+  it('a state row with one contribution renders', () => {
+    expect(
+      render('money.state_row', { entity: 'Fixture Org', amountCents: 250000, count: 1 }),
+    ).toBe('Fixture Org $2,500 (1 contribution)');
+  });
+
+  it('a platform total renders', () => {
+    expect(
+      render('money.platform_total', {
+        platform: 'Fixture Platform One',
+        amountCents: 1250000,
+        cycle: 2026,
+      }),
+    ).toBe(
+      "Donors' contributions passed on through Fixture Platform One, a payment platform, as the campaign reported them: $12,500 in 2025-26.",
+    );
   });
 
   it('a plural template with its keys removed is unknown too', () => {

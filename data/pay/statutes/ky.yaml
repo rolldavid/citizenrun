@@ -1,0 +1,387 @@
+# The table lists FY2026 before FY2027. Use the second salary column.
+# Chief and regional chief rates are separate from the base office rates.
+schema_version: 1
+state: KY
+entries:
+  - key: supreme-court
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice-district-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17865400
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Fiscal Year 2026 | Fiscal Year 2027 Justice | $175,151 | $178,654'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Justice'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: court-of-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge-district-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17155400
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Appellate Judge | $168,191 | $171,554'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Appellate Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-judge-circuit-(?:[1-9]|[1-4][0-9]|5[0-7])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16448700
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'Circuit Judge | $161,262 | $164,487'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, Circuit Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-district-(?:[1-9]|[1-5][0-9])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14893500
+      period: year
+      source_url: https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx
+      quote: 'District Judge | $146,014 | $148,935'
+      citation: 'Kentucky Court of Justice, Judicial Salaries, FY2027 column, District Judge'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  # Kentucky Court of Justice, Circuit Clerks Salaries FY 2027, pp. 1–3.
+  # Use the court's own county groups, not a later population estimate.
+  # The clerk in each consolidated government has a county-specific template.
+  # KRS 64.056 assigns compensation to the judicial personnel system.
+  - key: circuit-clerk-1-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Ballard|Bracken|Carlisle|Clinton|Crittenden|Cumberland|Elliott|Fulton|Gallatin|Hancock|Hickman|Lee|Livingston|Lyon|McLean|Menifee|Nicholas|Owsley|Robertson|Trimble) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9728904
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '1 0-9,999 8,107.42 97,289.04'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 1, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-1-2
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Wolfe) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9728904
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '1 0-9,999 8,107.42 97,289.04'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 1, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-2-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Adair|Bath|Breathitt|Butler|Caldwell|Carroll|Casey|Edmonson|Estill|Fleming|Garrard|Green|Harrison|Hart|Henry|Jackson|Knott|Larue|Lawrence|Leslie) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10419024
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '2 10,000-19,999 8,682.52 104,190.24'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 2, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-2-2
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Lewis|Magoffin|Marion|Martin|Mason|McCreary|Metcalfe|Monroe|Morgan|Owen|Pendleton|Powell|Rockcastle|Russell|Simpson|Spencer|Todd|Trigg|Union|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10419024
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '2 10,000-19,999 8,682.52 104,190.24'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 2, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-2-3
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Wayne|Webster) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 10419024
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '2 10,000-19,999 8,682.52 104,190.24'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 2, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-3-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Allen|Anderson|Bell|Bourbon|Breckinridge|Carter|Clay|Grant|Grayson|Harlan|Johnson|Letcher|Lincoln|Logan|Mercer|Montgomery|Ohio|Perry|Rowan|Taylor) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11109960
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '3 20,000-29,999 9,258.30 111,099.60'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 3, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-3-2
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Woodford) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11109960
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '3 20,000-29,999 9,258.30 111,099.60'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 3, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-4-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Barren|Boyle|Calloway|Clark|Floyd|Graves|Greenup|Henderson|Knox|Marshall|Meade|Muhlenberg|Whitley) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 11838072
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '4 30,000-44,999 9,865.06 118,380.72'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 4, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-5-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Boyd|Franklin|Hopkins|Jessamine|Nelson|Pike|Scott|Shelby) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12501336
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '5 45,000-59,999 10,417.78 125,013.36'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 5, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-6-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Bullitt|Christian|Laurel|McCracken|Oldham|Pulaski) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13191480
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '6 60,000-89,999 10,992.90 131,914.80'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 6, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-fayette
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^fayette-circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^Lexington-Fayette urban county$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13880928
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '7 90,000-499,999 11,567.44 138,809.28'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 7, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-7-1
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Boone|Campbell|Daviess|Hardin|Kenton|Madison|Warren) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13880928
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '7 90,000-499,999 11,567.44 138,809.28'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 7, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-jefferson
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^jefferson-circuit-court-clerk$'
+      special_district_functions: null
+      name_pattern: '^Louisville/Jefferson County metro government$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14573520
+      period: year
+      source_url: https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf
+      quote: '8 500,000+ 12,144.60 145,735.20'
+      citation: 'Kentucky Court of Justice, Circuit Clerks Salaries, FY2027, pp. 1–3, county group 8, Annual column'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: school-board-attendance-limit
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^(?:(?:county|independent)-board-of-education|jefferson-county-board-of-education-division-[1-5])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 15000
+      period: day
+      annual_cap_cents: 600000
+      source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406
+      quote: 'Members of boards of education shall receive no salaries, but members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses. Members shall receive this same per diem for training required by KRS 160.180. In no case shall the expenses incurred within the district or per diem of any member exceed six thousand dollars ($6,000) in any calendar year.'
+      citation: 'KRS 160.280(1), effective July 1, 2019. Meeting-day per diem is optional. Required training pays the same daily rate. The calendar-year limit also covers in-district expenses.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'No salary. A meeting allowance depends on attendance and local payment. The required training rate does not establish how many days a member will serve.'

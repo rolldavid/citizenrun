@@ -21,6 +21,7 @@ import { LEGISLATORS_URL } from '../../sources/congress.ts';
 import { weballFile } from '../../sources/fec.ts';
 import type { WeballRow } from '../../sources/fec.ts';
 import type { ExecutivePerson } from '../../sources/openstates-executive.ts';
+import type { MunicipalityPerson } from '../../sources/openstates-municipalities.ts';
 
 /** The publishers whose statements of a party count as sources (A6). */
 export type PartyFamily = 'unitedstates' | 'openstates' | 'fec' | 'results' | 'state';
@@ -142,12 +143,28 @@ export function executivePartyEvidence(
   person: Pick<ExecutivePerson, 'id' | 'party'>,
   opts: { state: string; checkedAt: string; parties: PartyAliases },
 ): PartyEvidence | null {
+  return officerPartyEvidence('executive', person, opts);
+}
+
+/** Only the current party explicitly declared in the matched municipality file. */
+export function municipalPartyEvidence(
+  person: Pick<MunicipalityPerson, 'id' | 'party'>,
+  opts: { state: string; checkedAt: string; parties: PartyAliases },
+): PartyEvidence | null {
+  return officerPartyEvidence('municipalities', person, opts);
+}
+
+function officerPartyEvidence(
+  folder: 'executive' | 'municipalities',
+  person: { readonly id: string; readonly party: string | null },
+  opts: { state: string; checkedAt: string; parties: PartyAliases },
+): PartyEvidence | null {
   if (person.party === null) {
     return null;
   }
   return evidence('openstates', normaliseParty(person.party, opts.parties), {
     label: person.party,
-    sourceUrl: `${OPENSTATES_TREE}/${opts.state.toLowerCase()}/executive`,
+    sourceUrl: `${OPENSTATES_TREE}/${opts.state.toLowerCase()}/${folder}`,
     quote: `${person.id}, party ${person.party}`,
     checkedAt: opts.checkedAt,
     rank: PARTY_LABEL_RANK.datasets,
@@ -221,7 +238,7 @@ export type PartyEvidenceInput = {
   readonly knownPerson: PartyEvidence | null;
   /** The Open States legislator file's current party (legislatorPartyEvidence), or null. */
   readonly legislator: PartyEvidence | null;
-  /** The executive file's current party, from stage 9's holders. */
+  /** Executive and municipal files' current parties, from stage 9's holders. */
   readonly executive: readonly PartyEvidence[];
   /** The member's `weball` evidence (weballPartyEvidence). */
   readonly weball: readonly PartyEvidence[];

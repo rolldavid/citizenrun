@@ -1,6 +1,12 @@
 // The windows of a state funding run (PIPE-money-state step 3), and its person cycles with the
 // race rule, finance links and scope row (steps 5 and 7). Pure: no clock, bucket or request.
-import { financeLinkKey, moneyScopeKey, personCycleKey } from '@citizenrun/shared/funding';
+import {
+  financeLinkKey,
+  moneyAgreement,
+  moneyScopeKey,
+  personCycleKey,
+} from '@citizenrun/shared/funding';
+import type { TotalsAgreement } from '@citizenrun/shared/funding';
 import { cycleOfYear } from '../period.ts';
 import type { BFinanceFilerLink, BMoneyPersonCycle, BMoneyScope } from '../types.ts';
 import type { StatePerson } from './inputs.ts';
@@ -148,12 +154,47 @@ function personWindow(
   );
 }
 
+/** The agency's own summary figure of a person window and the page it links to (D-944). */
+export type StateSecondSource = { readonly cents: number; readonly url: string };
+
+type TotalsCheckFields = {
+  second_source_cents: number | null;
+  second_source_url: string | null;
+  totals_agreement: TotalsAgreement;
+};
+
+/**
+ * The three totals-check columns of a state person cycle (L-money-agreement): `no_second_source`
+ * with both figures null when the totals or the second source are unknown; else both figures as
+ * filed and their agreement. A conflict changes no figure.
+ */
+export function totalsCheckFields(
+  totalCents: number | null,
+  second: StateSecondSource | null,
+): TotalsCheckFields {
+  if (totalCents === null || second === null) {
+    return {
+      second_source_cents: null,
+      second_source_url: null,
+      totals_agreement: 'no_second_source',
+    };
+  }
+  return {
+    second_source_cents: second.cents,
+    second_source_url: second.url,
+    totals_agreement: moneyAgreement(totalCents, second.cents),
+  };
+}
+
 /**
  * One person cycle per person and cycle of the used links, then the race rule (L-42): when a filed
  * candidate of a race has no used link for the race's cycle, every candidate of the race gets a
  * `race_pending` person cycle of that cycle. A person with no used link and no pending race gets
  * none. `type_breakdown` holds the party and caucus share only when the state files a party or
- * caucus class (`partyClassFiled`), and is null whenever the totals are.
+ * caucus class (`partyClassFiled`), and is null whenever the totals are. A window holding
+ * `unclassified` cents stores the full total and no share: `committee_money_cents`,
+ * `individual_itemised_cents` and `type_breakdown` null (D-414 rule 1). Every person cycle carries the totals
+ * check of `secondSourceOf` (none when absent: `no_second_source`).
  */
 export function buildStatePersonCycles(input: {
   state: string;
@@ -163,6 +204,7 @@ export function buildStatePersonCycles(input: {
   termYears: Readonly<Record<Chamber, number>> | null;
   totalsOf: (personKey: string, cycle: number) => PersonTotals;
   partyClassFiled: boolean;
+  secondSourceOf?: (personKey: string, cycle: number) => StateSecondSource | null;
   now: string;
 }): { personCycles: BMoneyPersonCycle[]; racesPending: string[] } {
   const { state, rule, termYears, now } = input;
@@ -192,6 +234,8 @@ export function buildStatePersonCycles(input: {
     }
     const totals = input.totalsOf(personKey, cycle);
     const known = totals.totalCents !== null;
+    // Money the state filed with no class leaves no share it did not file (D-414 rule 1).
+    const shares = known && (totals.unclassifiedCents ?? 0) <= 0;
     const dated = personWindow(rule, cycle, person, termYears);
     const window =
       rule === 'latest_campaign' && totals.firstDate !== null && totals.lastDate !== null
@@ -221,19 +265,23 @@ export function buildStatePersonCycles(input: {
       elections_in_cycle: null,
       total_receipts_cents: totals.totalCents,
       committee_money_cents:
-        known && totals.organisationCents !== null && totals.partyCaucusCents !== null
+        shares && totals.organisationCents !== null && totals.partyCaucusCents !== null
           ? totals.organisationCents + totals.partyCaucusCents
           : null,
       type_breakdown:
-        !known || !input.partyClassFiled
+        !shares || !input.partyClassFiled
           ? null
           : [{ fec_kind: 'party', cents: totals.partyCaucusCents ?? 0 }],
       lobbyist_pac_cents: null,
-      individual_itemised_cents: totals.individualCents,
+      individual_itemised_cents: shares ? totals.individualCents : null,
       individual_unitemised_cents: null,
       form3l_lobbyist_count: null,
       form3l_lobbyist_cents: null,
       platform_totals: [],
+      ...totalsCheckFields(
+        totals.totalCents,
+        known ? (input.secondSourceOf?.(personKey, cycle) ?? null) : null,
+      ),
       coverage: 'covered',
       through: totals.lastDate,
       checked_at: now,
@@ -296,6 +344,7 @@ export function buildStatePersonCycles(input: {
         form3l_lobbyist_count: null,
         form3l_lobbyist_cents: null,
         platform_totals: [],
+        ...totalsCheckFields(null, null),
         coverage: 'race_pending',
         through: null,
         checked_at: now,

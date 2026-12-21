@@ -411,6 +411,10 @@ export const BMoneyScopeSchema = z
     check(ctx, !federal || s.cycles.every(isEvenCycle), 'a federal cycle is even');
   });
 
+// FEC instructs PACs to report a void on Form 3X, Schedule B, line 23 as a
+// negative entry. A period, including either component, can net below zero.
+// https://www.fec.gov/help-candidates-and-committees/filing-pac-reports/voided-contributions/
+// Only per-filing checks are signed. Donor totals and receipts retain their own constraints.
 export const RawFilingSchema = z
   .strictObject({
     file_number: z.int().min(1),
@@ -418,11 +422,11 @@ export const RawFilingSchema = z
     coverage_from: IsoDateSchema,
     coverage_through: IsoDateSchema,
     amends: z.int().min(1).nullable(),
-    line23_cents: NonNegCentsSchema,
-    rows_cents: NonNegCentsSchema,
+    line23_cents: CentsSchema,
+    rows_cents: CentsSchema,
     rows: z.int().min(0),
-    own_cents: NonNegCentsSchema,
-    earmark_cents: NonNegCentsSchema,
+    own_cents: CentsSchema,
+    earmark_cents: CentsSchema,
   })
   .refine(
     (f) => f.own_cents + f.earmark_cents === f.rows_cents,
@@ -985,6 +989,11 @@ export const BMoneyPersonCycleSchema = z
     form3l_lobbyist_count: z.int().min(5).nullable(),
     form3l_lobbyist_cents: NonNegCentsSchema.nullable(),
     platform_totals: PlatformTotalsSchema, // [] for a state scope
+    // From TOTALS_CHECK_REVISION (D-944): the agency's own summary figure for the window and whether
+    // the itemised receipts agree with it; null on every federal row, and in an earlier bundle.
+    second_source_cents: z.int().nullable().default(null),
+    second_source_url: SafeUrlSchema.nullable().default(null),
+    totals_agreement: z.enum(['agrees', 'conflict', 'no_second_source']).nullable().default(null),
     coverage: z.enum([
       'covered',
       'no_committee_link',
@@ -1030,6 +1039,22 @@ export const BMoneyPersonCycleSchema = z
       'money_person_cycles_form3l_check',
     );
     check(ctx, federal || p.candidate_ids.length === 0, 'money_person_cycles_candidate_ids_check');
+    check(
+      ctx,
+      (p.totals_agreement === null &&
+        p.second_source_cents === null &&
+        p.second_source_url === null) ||
+        (!federal &&
+          p.totals_agreement === 'no_second_source' &&
+          p.second_source_cents === null &&
+          p.second_source_url === null) ||
+        (!federal &&
+          (p.totals_agreement === 'agrees' || p.totals_agreement === 'conflict') &&
+          p.second_source_cents !== null &&
+          p.second_source_url !== null &&
+          p.second_source_url.startsWith('https://')),
+      'money_person_cycles_agreement_check',
+    );
     check(
       ctx,
       federal ||

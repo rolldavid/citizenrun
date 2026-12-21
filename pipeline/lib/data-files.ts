@@ -41,6 +41,13 @@ import { loadFundingDir as loadFundingFolder, validateFundingDir } from './data-
 import type { StateDonorsFile } from './data-files-funding.ts';
 import { dataFileLabel, parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
+import {
+  allSites,
+  hostOf,
+  spelling,
+  readOfficerSites,
+  type ReviewedSite,
+} from './data-files-officers.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
@@ -986,6 +993,160 @@ export const WaveDatesSchema = z.array(WaveDateRowSchema).superRefine((rows, ctx
   });
 });
 
+// --- data/finance-calendars.yaml: the finance states' report due dates (PIPE-data-registers, D-945) ---
+
+/** The file under data/ that holds the finance states' reporting calendars. */
+export const FINANCE_CALENDARS_FILE = 'finance-calendars.yaml';
+
+const CalendarDateSchema = IsoDateSchema.refine(isCalendarDate, 'not a calendar date');
+
+/**
+ * One reporting calendar page of a finance state: the report due dates it states, the page and the
+ * text that states them. `money --due` runs the state while a date d holds d <= today <= d + 2.
+ */
+export const FinanceCalendarRowSchema = z.strictObject({
+  state: StateCodeSchema,
+  /** The state's finance source in data/sources.yaml. */
+  source_id: RegisterIdSchema,
+  due_dates: z
+    .array(CalendarDateSchema)
+    .min(1)
+    .max(60)
+    .refine(
+      (dates) => dates.every((date, i) => i === 0 || (dates[i - 1] ?? '') < date),
+      'due dates are ascending and unique',
+    ),
+  source_url: SafeUrlSchema,
+  quote: text(4000),
+  retrieved_on: CalendarDateSchema,
+});
+export type FinanceCalendarRow = z.infer<typeof FinanceCalendarRowSchema>;
+
+export const FinanceCalendarsFileSchema = z
+  .array(FinanceCalendarRowSchema)
+  .max(500)
+  .superRefine((rows, ctx) => {
+    const pages = new Set<string>();
+    const sourceOf = new Map<string, string>();
+    rows.forEach((row, i) => {
+      const page = `${row.state} ${row.source_url}`;
+      if (pages.has(page)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_url'],
+          message: 'duplicate calendar page',
+        });
+      }
+      pages.add(page);
+      const named = sourceOf.get(row.state);
+      if (named !== undefined && named !== row.source_id) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'source_id'],
+          message: "a state's calendars name one source",
+        });
+      }
+      sourceOf.set(row.state, row.source_id);
+    });
+  });
+
+/** The problems of calendar rows whose `source_id` is not a read source of their state. */
+export function financeCalendarProblems(
+  rows: readonly FinanceCalendarRow[],
+  sources: readonly SourceEntry[],
+): readonly string[] {
+  const byId = new Map(sources.map((entry) => [entry.id, entry]));
+  return rows.flatMap((row, i) => {
+    const source = byId.get(row.source_id);
+    if (source === undefined || !isReadSource(source)) {
+      return [
+        `${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: not a read source of sources.yaml`,
+      ];
+    }
+    if (source.state !== row.state) {
+      return [`${FINANCE_CALENDARS_FILE} [${String(i)}].source_id: a source of another state`];
+    }
+    return [];
+  });
+}
+
+/**
+ * The finance calendars, each row's source checked against data/sources.yaml. A data folder without
+ * the file has no calendar, so `money --due` runs no state.
+ */
+export async function loadFinanceCalendars(
+  dir: string = dataDir(),
+): Promise<readonly FinanceCalendarRow[]> {
+  if (!existsSync(join(dir, FINANCE_CALENDARS_FILE))) {
+    return Object.freeze([]);
+  }
+  const rows = await load(dir, FINANCE_CALENDARS_FILE, FinanceCalendarsFileSchema);
+  const problems = financeCalendarProblems(rows, await loadSources(dir));
+  if (problems.length > 0) {
+    throw new DataFileError(problems);
+  }
+  return rows;
+}
+
+// --- data/funding/states/<ST>/report-dates.yaml (DATA-funding-state-report-dates, D-945) ---
+
+/** The most calendar years a report-dates file spans: the current and the next two-year cycle. */
+const REPORT_DATES_YEARS = 4;
+
+const StateReportDateSchema = z.strictObject({
+  date: CalendarDateSchema,
+  /** The report's name as the calendar prints it. */
+  report: text(300),
+  /** The calendar's words for that date. */
+  quote: text(2000),
+});
+
+/**
+ * A state's published report due dates for its legislators' campaigns, each with the agency
+ * calendar's words, read from `source_url` on `checked_on`. Dates ascending (two reports may fall
+ * due on one day, never one report twice on a day), at most the current and next cycle's.
+ * `money-state-due` reads it for the deadline runs.
+ */
+export const StateReportDatesSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    source_url: SafeUrlSchema,
+    checked_on: CalendarDateSchema,
+    dates: z.array(StateReportDateSchema).min(1).max(200),
+  })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.dates.forEach((entry, i) => {
+      const previous = file.dates[i - 1];
+      if (previous !== undefined && previous.date > entry.date) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dates', i, 'date'],
+          message: 'dates are ascending',
+        });
+      }
+      const key = `${entry.date} ${entry.report}`;
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['dates', i, 'report'],
+          message: 'a report is due once on a date',
+        });
+      }
+      seen.add(key);
+    });
+    const first = Number(file.dates[0]?.date.slice(0, 4));
+    const last = Number(file.dates[file.dates.length - 1]?.date.slice(0, 4));
+    if (last - first >= REPORT_DATES_YEARS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['dates'],
+        message: 'the dates span more than the current and next cycle',
+      });
+    }
+  });
+export type StateReportDates = z.infer<typeof StateReportDatesSchema>;
+
 // --- data/training.yaml: the training referrals at the end of a run plan (D-479) ---
 
 export const TrainingLinkSchema = z.strictObject({
@@ -1045,8 +1206,72 @@ async function load<T>(dir: string, file: string, schema: z.ZodType<T>): Promise
   return deepFreeze(await readYamlFile(join(dir, file), schema));
 }
 
-export function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
-  return load(dir, REGISTER_FILES.sources.file, REGISTER_FILES.sources.schema);
+// The municipal roster registry is independently bounded like governing-bodies.yaml.
+// It cannot override a general source id, host policy, or service mode.
+export function generalSourceIndex(entries: readonly SourceEntry[]) {
+  const ids = new Set(entries.map((e) => e.id));
+  const hosts = new Set(entries.flatMap((e) => [hostOf(e.url), ...sourceHosts(e).map(spelling)]));
+  return (site: Pick<ReviewedSite, 'key' | 'url'>) => {
+    if (ids.has(site.key)) return true;
+    let domain = hostOf(site.url);
+    while (domain.includes('.')) {
+      if (hosts.has(domain)) return true;
+      domain = domain.slice(domain.indexOf('.') + 1);
+    }
+    return false;
+  };
+}
+export function officerSources(entries: readonly SourceEntry[], sites: readonly ReviewedSite[]) {
+  const collision = generalSourceIndex(entries);
+  return sites.map((s) => {
+    if (collision(s))
+      throw new DataFileError([
+        'data/official-sites.json: conflicting source id or host in sources.yaml',
+      ]);
+    const title = s.name.replace(/ township$/u, ' Township').replace(/ borough$/u, ' Borough');
+    const publisher = title + ', ' + (s.state === 'MI' ? 'Michigan' : 'New Jersey');
+    return SourceEntrySchema.parse({
+      id: s.key,
+      kind: 'crawl_host',
+      name: title + ' officers',
+      publisher,
+      url: s.url,
+      terms_url: s.terms,
+      terms_read_on: s.terms ? s.checked : null,
+      basis:
+        'Official municipal roster. Screen linked terms before each read. Stop on restrictions or an unread policy.',
+      licence_spdx: null,
+      attribution: publisher,
+      robots_checked_on: s.checked,
+      ci_status: 'unknown',
+      state: s.state,
+      notes:
+        'Path discovered via CivicPatch open-data (CC0). Read only the live official roster, excluding contacts and inferred dates.',
+      cadence: 'weekly',
+      schedule: { workflow: 'pipeline-local.yml', job: 'local-bodies', cron: '17 3 * * *' },
+    });
+  });
+}
+
+// The registry is read by several stages in a single job. Read the file on
+// every call, but parse and validate an unchanged edition only once. Keep a
+// single immutable entry. A replacement with the same length or mtime, a
+// deletion and a malformed update are all visible on the very next call.
+let lastSourceEdition: { readonly text: string; readonly rows: readonly SourceEntry[] } | undefined;
+
+async function sourceRegister(dir: string): Promise<readonly SourceEntry[]> {
+  const path = join(dir, REGISTER_FILES.sources.file);
+  const text = await readFile(path, 'utf8');
+  if (lastSourceEdition?.text === text) return lastSourceEdition.rows;
+  const rows = deepFreeze(parseYamlWith(text, dataFileLabel(path), REGISTER_FILES.sources.schema));
+  lastSourceEdition = { text, rows };
+  return rows;
+}
+
+export async function loadSources(dir: string = dataDir()): Promise<readonly SourceEntry[]> {
+  const base = await sourceRegister(dir);
+  const sites = dir === dataDir() ? allSites : readOfficerSites(dir);
+  return deepFreeze([...base, ...officerSources(base, sites)]);
 }
 
 export function loadPhotoTerms(dir: string = dataDir()): Promise<readonly PhotoTermsEntry[]> {
@@ -1797,6 +2022,7 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     parties: loadParties,
     waveDates: loadWaveDates,
     training: loadTraining,
+    financeCalendars: loadFinanceCalendars,
     powers: loadPowers,
     issues: loadIssues,
     powerPhrases: loadPowerPhrases,

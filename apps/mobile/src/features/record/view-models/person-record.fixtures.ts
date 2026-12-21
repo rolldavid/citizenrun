@@ -4,8 +4,8 @@ import type { ShareMenuViewModel } from '../data/share';
 
 import type { PersonRecordReadyData, PersonRecordViewModel } from './person-record.types';
 import { publicPageVisitor } from './public-page-states';
-import { DANA, SENATE_SEAT } from './record-fixture-builders';
-import { recordDirected } from './record-section.fixtures';
+import { DANA, LEE, SENATE_SEAT } from './record-fixture-builders';
+import * as section from './record-section.fixtures';
 import type { RecordSectionData } from './record-section.types';
 import { reportLoggedOut } from './report-flow-states';
 import type { SectionState } from './shared.types';
@@ -13,10 +13,10 @@ import type { SectionState } from './shared.types';
 // SCR-c-slug-record's states: Dana Fixture, a senator of the invented state ZZ.
 
 function readySection(): Extract<SectionState<RecordSectionData>, { status: 'ready' }> {
-  if (recordDirected === null || recordDirected.status !== 'ready') {
-    throw new RangeError('recordDirected is a ready section');
+  if (section.recordDirected === null || section.recordDirected.status !== 'ready') {
+    throw new RangeError('section.recordDirected is a ready section');
   }
-  return recordDirected;
+  return section.recordDirected;
 }
 
 const SECTION = readySection();
@@ -75,3 +75,24 @@ export const personRecordStale: PersonRecordViewModel = ready(
   { ...READY_DATA, section: { ...SECTION, stale: true } },
   true,
 );
+
+const LEE_ROW: PersonRecordReadyData['person'] = {
+  id: LEE.id,
+  name: LEE.name,
+  slug: LEE.slug,
+  href: `/c/${LEE.slug}`,
+  photo: null,
+  line: null,
+};
+
+export const recordDocumentsOnly = ready({
+  ...READY_DATA,
+  person: LEE_ROW,
+  section: section.recordDocumentsOnly,
+});
+export const recordNoRecordedVotes = ready({
+  ...READY_DATA,
+  person: LEE_ROW,
+  section: section.recordNoRecordedVotes,
+});
+export const recordPriorOffice = ready({ ...READY_DATA, section: section.recordPriorOffice });

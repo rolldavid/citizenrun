@@ -262,6 +262,11 @@ describe('Arizona party family', () => {
         ['write_in', null, '2028-04-03', '17:00'],
       ],
     ]);
+    for (const election of electionsOf(run, office.slug)) {
+      const writeIn = tracksOf(run, election.source_key).find((t) => t.track === 'write_in');
+      expect(writeIn?.where_to_file).toBe('the county elections officer');
+      expect(writeIn?.field_meta.where_to_file?.source_url).toContain('00311.htm');
+    }
   });
 });
 

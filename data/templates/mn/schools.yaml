@@ -86,6 +86,21 @@ government_types:
             source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
             quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
             citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/118A.02'
+            quote: 'The governing body may authorize the treasurer or chief financial officer to: (1) designate depositories of the funds; (2) make investments of funds under sections 118A.01 to 118A.06 or other applicable law; or (3) both designate depositories and make investments as provided in this subdivision.'
+            citation: 'Minn. Stat. 118A.02, subd. 1(b), authority to delegate investments under 118A.01, subd. 2 and 123B.02, subd. 1'
+          - power: election-administration
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.10'
+            quote: 'Between the third and 14th days after a school district election, the school board shall canvass the returns and declare the candidate duly elected who received the highest number of votes for each school district office and the results of any ballot question.'
+            citation: 'Minn. Stat. 205A.10, subd. 3, school district canvass'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.10'
+            quote: 'For school district elections not held in conjunction with a statewide election, the school board shall appoint election judges as provided in section 204B.21, subdivision 2.'
+            citation: 'Minn. Stat. 205A.10, subd. 2, school elections held separately from statewide elections'
         pay:
           local: true
         pay_range: null
@@ -167,6 +182,18 @@ government_types:
             source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
             quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
             citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
+          - &minneapolis-investment
+            power: public-fund-investment
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.17'
+            quote: 'The school board may invest any funds not currently needed by the district in bonds of the state of Minnesota, or in bonds of any county, city, home rule charter or statutory city, or school district in Minnesota, or in bonds of the United States, or in United States Treasury bills, certificates of indebtedness, or Treasury notes, all of which must mature within one year from the date of purchase.'
+            citation: 'Minn. Stat. 128D.17, Minneapolis school board investments'
+          - &minneapolis-canvass
+            power: election-administration
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.08'
+            quote: 'All school elections shall be canvassed by the board of education.'
+            citation: 'Minn. Stat. 128D.08, subd. 3, Minneapolis school election canvass'
         pay:
           local: true
         pay_range: null
@@ -248,6 +275,8 @@ government_types:
             source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
             quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
             citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
+          - *minneapolis-investment
+          - *minneapolis-canvass
         pay:
           local: true
         pay_range: null

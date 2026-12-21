@@ -80,6 +80,30 @@ const WRITE_IN = cite(
   'A write-in vote for any local government office is counted only if an affidavit of intent to be a write-in candidate is filed with the designated election official by the person whose name is written in not later than sixty-four days before the day of the election.',
   REGULAR_FROM,
 );
+const INTENT_CONTENTS = cite(
+  TITLE_01,
+  'C.R.S. 1-13.5-305',
+  'The affidavit of intent must indicate that the signer desires the office and is qualified to assume the duties of that office if elected.',
+  REGULAR_FROM,
+);
+const INTENT_RECIPIENT = cite(
+  TITLE_01,
+  'C.R.S. 1-13.5-305',
+  'an affidavit of intent to be a write-in candidate is filed with the designated election official',
+  REGULAR_FROM,
+);
+const LOCAL_ELIGIBILITY = cite(
+  TITLE_01,
+  'C.R.S. 1-13.5-301(1)(a)',
+  'No person except an eligible elector who is at least eighteen years of age, unless another age is required by law, is eligible to hold any office in this state.',
+  REGULAR_FROM,
+);
+const POSSIBLE_CANCELLATION = cite(
+  TITLE_01,
+  'C.R.S. 1-13.5-513(1)',
+  'If the only matter before the electors in a nonpartisan election is the election of persons to office and if, at the close of business on the sixty-third day before the election or at any time thereafter, there are not more candidates than offices to be filled at the election, including candidates filing affidavits of intent to be a write-in candidate, the designated election official, if instructed by resolution of the governing body, shall cancel the election and declare the candidates elected.',
+  REGULAR_FROM,
+);
 const ELIGIBLE_ELECTOR = cite(
   TITLE_01,
   'C.R.S. 1-13.5-303(2)',
@@ -227,7 +251,9 @@ function selfNominationTracks(
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: computed('the designated election official', WRITE_IN),
+    // Preserve the affidavit's own recipient proof. Section 303(4)'s
+    // alternative officers apply only to a self-nomination.
+    whereToFile: computed('the designated election official', INTENT_RECIPIENT),
     withdrawalDeadline: null,
   };
   return [nomination, writeIn];
@@ -287,7 +313,49 @@ function plan(validFrom: IsoDate, steps: readonly Generic[]): RunPlanTemplate {
   };
 }
 
-/** A special district director: one self-nomination and acceptance form, no signatures and no fee. */
+// The regular director election has a distinct affidavit route. Neither
+// the January 1 opening nor the witness on a self-nomination applies here.
+const WRITE_IN_PLAN = plan('2026-12-20', [
+  {
+    id: 'check_eligibility',
+    when: 'always',
+    anchor: null,
+    formKinds: [],
+    note: note(LOCAL_ELIGIBILITY),
+  },
+  { id: 'choose_ballot_line', when: 'partisan', anchor: null, formKinds: [], note: null },
+  {
+    id: 'collect_signatures',
+    when: 'signatures',
+    anchor: 'petition_due',
+    formKinds: ['petition'],
+    note: null,
+  },
+  {
+    id: 'prepare_declaration',
+    when: 'always',
+    anchor: 'closes_on',
+    formKinds: ['declaration'],
+    note: note(INTENT_CONTENTS),
+  },
+  { id: 'pay_filing_fee', when: 'fee', anchor: 'closes_on', formKinds: [], note: null },
+  {
+    id: 'file_paperwork',
+    when: 'always',
+    anchor: 'closes_on',
+    formKinds: [],
+    note: note(WRITE_IN),
+  },
+  {
+    id: 'confirm_on_ballot',
+    when: 'always',
+    anchor: null,
+    formKinds: [],
+    note: note(POSSIBLE_CANCELLATION),
+  },
+]);
+
+/** A special district director files a self-nomination and acceptance form or letter. */
 const SELF_NOMINATION_PLAN = plan(REGULAR_FROM, [
   {
     id: 'check_eligibility',
@@ -370,6 +438,12 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (track === 'write_in') {
+    return on >= WRITE_IN_PLAN.validFrom &&
+      (SELF_NOMINATION_TYPES as readonly string[]).includes(officeTypeId)
+      ? WRITE_IN_PLAN
+      : null;
+  }
   if (track !== null && track !== 'nonpartisan') {
     return null;
   }

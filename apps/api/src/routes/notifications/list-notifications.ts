@@ -5,6 +5,7 @@ import {
   NotificationsPageSchema,
 } from '@citizenrun/shared';
 import type { ListNotificationsQuery } from '@citizenrun/shared';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
@@ -61,7 +62,7 @@ export function listNotificationsHandler(
       deps.db,
       userId,
       { cursor: query.cursor, limit: query.limit },
-      { media: deps.storage.media, now, logger: deps.logger },
+      { media: deps.storage.media, now, logger: deps.logger, flags: flagsOf(deps) },
     );
     return respond(c, NotificationsPageSchema, page);
   };

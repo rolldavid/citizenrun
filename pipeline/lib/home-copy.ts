@@ -1,6 +1,10 @@
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
-import { BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
+import {
+  BUNDLE_LOAD_STATUS_KEY,
+  BundleManifestSchema,
+  BundlePointerSchema,
+} from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
@@ -80,6 +84,7 @@ function isRawKey(key: string): boolean {
 export function isNeverCopied(key: string): boolean {
   return (
     key === bucketKeys.loaderInfo() ||
+    key === BUNDLE_LOAD_STATUS_KEY ||
     key.startsWith(bucketKeys.fieldReportsPrefix()) ||
     AI_LEDGER_WORKER.test(key) ||
     key === bucketKeys.fieldReportsProcessed() ||

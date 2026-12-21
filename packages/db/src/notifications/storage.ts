@@ -110,6 +110,12 @@ export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
 export const PostTargetSchema = z.object({ type: z.literal('post'), id: Id }).strict();
 export type PostTarget = z.infer<typeof PostTargetSchema>;
 
+/** A repost's original and the repost. */
+export const RepostTargetSchema = z
+  .object({ type: z.literal('post'), id: Id, repost_id: Id })
+  .strict();
+export type RepostTarget = z.infer<typeof RepostTargetSchema>;
+
 /** A top-level comment and its post. */
 export const CommentTargetSchema = z
   .object({ type: z.literal('comment'), id: Id, post_id: Id })
@@ -144,6 +150,45 @@ export const ClaimPromptTargetSchema = z
   .strict();
 export type ClaimPromptTarget = z.infer<typeof ClaimPromptTargetSchema>;
 
+/** A candidacy that is only registered, on a followed or declared office (D-945). */
+export const NewRegistrationTargetSchema = z
+  .object({ type: z.literal('candidacy'), id: Id, office_id: Id, person_id: Id })
+  .strict();
+export type NewRegistrationTarget = z.infer<typeof NewRegistrationTargetSchema>;
+
+// An issue id of the reference list (T-issues).
+const IssueId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+// The roll calls one records load lists for one body (J-records.load step 7).
+const MAX_ROLL_CALLS = 500;
+// The issues of the reference list.
+const MAX_ISSUES = 19;
+
+/** A holder's recorded votes in one records bundle, on a followed office (D-948). */
+export const NewVoteTargetSchema = z
+  .object({
+    type: z.literal('office'),
+    id: Id,
+    person_id: Id,
+    vote_date: IsoDate,
+    roll_call_count: z.number().int().min(1).max(MAX_ROLL_CALLS),
+    issue_ids: z.array(IssueId).max(MAX_ISSUES),
+    headline_roll_call_id: Id,
+  })
+  .strict();
+export type NewVoteTarget = z.infer<typeof NewVoteTargetSchema>;
+
+/** A holder's or filed candidate's new cycle total in one money bundle, on a followed office (D-948). */
+export const NewMoneyTargetSchema = z
+  .object({
+    type: z.literal('office'),
+    id: Id,
+    person_id: Id,
+    scope: z.string().regex(/^(federal|[A-Z]{2})$/),
+    cycle: z.number().int().min(1976).max(2100),
+  })
+  .strict();
+export type NewMoneyTarget = z.infer<typeof NewMoneyTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
   | 'new_filing'
@@ -151,6 +196,7 @@ export type StoredNotificationType =
   | 'like'
   | 'comment'
   | 'reply'
+  | 'repost'
   | 'follow'
   | 'tag'
   | 'public_declaration'
@@ -158,7 +204,10 @@ export type StoredNotificationType =
   | 'deadline_changed'
   | 'report_outcome'
   | 'account_notice'
-  | 'admin_alert';
+  | 'admin_alert'
+  | 'new_registration'
+  | 'new_vote'
+  | 'new_money';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -180,6 +229,7 @@ export const TARGET_SCHEMAS = {
   like: PostTargetSchema,
   comment: CommentTargetSchema,
   reply: ReplyTargetSchema,
+  repost: RepostTargetSchema,
   follow: FollowTargetSchema,
   tag: PostTargetSchema,
   public_declaration: PublicDeclarationTargetSchema,
@@ -188,6 +238,9 @@ export const TARGET_SCHEMAS = {
   report_outcome: ReportOutcomeTargetSchema,
   account_notice: AccountNoticeTargetSchema,
   admin_alert: AdminAlertTargetSchema,
+  new_registration: NewRegistrationTargetSchema,
+  new_vote: NewVoteTargetSchema,
+  new_money: NewMoneyTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -264,6 +317,29 @@ export function replyRow(input: {
     target,
     groupKey: `reply:${target.parent_id}`,
     dedupeKey: `reply:${target.parent_id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a live repost gives the original's author; the reposter is the actor, one group per original. */
+export function repostRow(input: {
+  originalId: string;
+  repostId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = RepostTargetSchema.parse({
+    type: 'post',
+    id: input.originalId,
+    repost_id: input.repostId,
+  });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'repost',
+    actorId,
+    target,
+    groupKey: `repost:${target.id}`,
+    dedupeKey: `repost:${target.id}:${actorId}:${dated(input.utcDate)}`,
     pinned: false,
   };
 }
@@ -361,6 +437,88 @@ export function claimPromptRow(input: {
     groupKey: null,
     dedupeKey: `claim_prompt:${target.candidacy_id}`,
     pinned: true,
+  };
+}
+
+/** The row a registered candidacy gives a follower or a declarer of its office; no actor. */
+export function newRegistrationRow(input: {
+  candidacyId: string;
+  officeId: string;
+  personId: string;
+}): NotificationRowInput {
+  const target = NewRegistrationTargetSchema.parse({
+    type: 'candidacy',
+    id: input.candidacyId,
+    office_id: input.officeId,
+    person_id: input.personId,
+  });
+  return {
+    type: 'new_registration',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `new_registration:${target.id}`,
+    pinned: false,
+  };
+}
+
+/**
+ * The row a holder's recorded votes in one records bundle give a follower of the office: grouped by
+ * office and vote date, one per office and bundle. Throws on a value its schema refuses.
+ */
+export function newVoteRow(input: {
+  officeId: string;
+  personId: string;
+  bundleId: string;
+  voteDate: string;
+  rollCallCount: number;
+  issueIds: readonly string[];
+  headlineRollCallId: string;
+}): NotificationRowInput {
+  const target = NewVoteTargetSchema.parse({
+    type: 'office',
+    id: input.officeId,
+    person_id: input.personId,
+    vote_date: input.voteDate,
+    roll_call_count: input.rollCallCount,
+    issue_ids: [...input.issueIds],
+    headline_roll_call_id: input.headlineRollCallId,
+  });
+  return {
+    type: 'new_vote',
+    actorId: null,
+    target,
+    groupKey: `new_vote:${target.id}:${target.vote_date}`,
+    dedupeKey: `new_vote:${target.id}:${Id.parse(input.bundleId)}`,
+    pinned: false,
+  };
+}
+
+/**
+ * The row a person's new cycle total in one money bundle gives a follower of an office the person
+ * holds or runs for: grouped by office, one per office, person and bundle. Throws on a bad value.
+ */
+export function newMoneyRow(input: {
+  officeId: string;
+  personId: string;
+  bundleId: string;
+  scope: string;
+  cycle: number;
+}): NotificationRowInput {
+  const target = NewMoneyTargetSchema.parse({
+    type: 'office',
+    id: input.officeId,
+    person_id: input.personId,
+    scope: input.scope,
+    cycle: input.cycle,
+  });
+  return {
+    type: 'new_money',
+    actorId: null,
+    target,
+    groupKey: `new_money:${target.id}`,
+    dedupeKey: `new_money:${target.id}:${target.person_id}:${Id.parse(input.bundleId)}`,
+    pinned: false,
   };
 }
 

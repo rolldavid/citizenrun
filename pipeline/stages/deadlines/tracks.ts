@@ -2,7 +2,7 @@
 // returns, with its fee and signatures evaluated, its proof from the closing date's citation and a
 // `field_meta` entry for every other column whose citation differs.
 import { evaluateFee, evaluateSignatures } from '@citizenrun/rules';
-import type { Citation, StateRules } from '@citizenrun/rules';
+import type { Citation, StateRules, TrackOut } from '@citizenrun/rules';
 import { BFilingTrackSchema } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { resolve } from '../../lib/confidence.ts';
@@ -10,6 +10,8 @@ import { checkTrackDates } from '../../lib/plausibility.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { ohioMunicipalReview, reviewedMunicipalTrack } from './ohio-municipal.ts';
+import type { MunicipalReview } from './ohio-municipal.ts';
 
 export type ImplausibleRule =
   | 'closes_after_election'
@@ -27,6 +29,7 @@ export type TrackInput = {
 };
 
 export type TrackResult = {
+  readonly municipalReview?: MunicipalReview;
   readonly kept: readonly BFilingTrack[];
   readonly implausible: readonly { readonly sourceKey: string; readonly rule: ImplausibleRule }[];
 };
@@ -59,7 +62,7 @@ type MetaColumn =
   | 'where_to_file';
 
 function sameCitation(a: Citation, b: Citation): boolean {
-  return a.citation === b.citation && a.sourceUrl === b.sourceUrl;
+  return a.citation === b.citation && a.sourceUrl === b.sourceUrl && a.quote === b.quote;
 }
 
 /** PIPE-confidence over one computed value: its level, check time and proof. */
@@ -80,6 +83,90 @@ function computedMeta(
   return meta;
 }
 
+const NY_DESIGNATING_CAPS = new Map([
+  ['N.Y. Election Law § 6-136(1)', 15000],
+  ['N.Y. Election Law § 6-136(2)(g)', 1250],
+  ['N.Y. Election Law § 6-136(2)(h)', 1000],
+  ['N.Y. Election Law § 6-136(2)(i)', 500],
+]);
+const NY_INDEPENDENT_CAPS = new Map([
+  ['N.Y. Election Law § 6-142(1)', 45000],
+  ['N.Y. Election Law § 6-142(2)(e)', 3500],
+  ['N.Y. Election Law § 6-142(2)(f)', 3000],
+  ['N.Y. Election Law § 6-142(2)(g)', 1500],
+]);
+
+// These provisions encode bounds with a separate
+// statutory formula. Never publish a bound as the required number
+// without the applicable voter, party enrollment or election denominator.
+function petitionLimit(state: string, out: TrackOut): Citation | null {
+  const rule = out.signatures;
+  // Unlike an allowed interval for petition submissions, these are bounds
+  // on the required minimum. Office population is not voter registration.
+  if (
+    state === 'IA' &&
+    out.track === 'nonpartisan' &&
+    rule?.value.kind === 'range' &&
+    rule.value.min === 10 &&
+    rule.value.max === 50 &&
+    rule.citation.citation === 'Iowa Code § 277.4(2)(a)'
+  )
+    return rule.citation;
+  // New Jersey uses a party's previous Assembly primary vote within
+  // this jurisdiction for both countywide and election-district petitions.
+  if (state === 'NJ' && out.track === 'party_primary' && rule?.value.kind === 'range') {
+    const { min, max } = rule.value;
+    const section = rule.citation.citation;
+    if (section === 'N.J.S.A. 19:23-8(b)' && min === 150 && max === 300) return rule.citation;
+    if (
+      min === 1 &&
+      max === 10 &&
+      (section === 'N.J.S.A. 19:23-8(d), (e)' ||
+        section === 'N.J.S.A. 19:23-8, as amended by P.L.2023, c.288')
+    )
+      return rule.citation;
+  }
+  if (rule?.value.kind !== 'fixed') return null;
+  const section = rule.citation.citation;
+  // Direct nominations depend on the last Assembly general election.
+  // The primary's fixed minima under 19:23-8(a) remain exact.
+  if (
+    state === 'NJ' &&
+    out.track === 'independent' &&
+    section === 'N.J.S.A. 19:13-5' &&
+    (rule.value.count === 250 || rule.value.count === 2000)
+  )
+    return rule.citation;
+  // New York P6 item 5. Section 6-164 adopts the designating threshold.
+  // Signature and deadline sources differ. The run plan cites the formula
+  // directly, without attaching it to the section 6-158 deadline.
+  if (state === 'NY') {
+    const designation = out.track === 'write_in' || out.track === 'party_primary';
+    const key =
+      out.track === 'write_in' ? section.replace(/^N\.Y\. Election Law § 6-164; /, '') : section;
+    const cap = designation
+      ? NY_DESIGNATING_CAPS.get(key)
+      : out.track === 'independent'
+        ? NY_INDEPENDENT_CAPS.get(key)
+        : undefined;
+    return cap === rule.value.count ? rule.citation : null;
+  }
+  if (
+    state === 'MO' &&
+    out.track === 'independent' &&
+    rule.value.count === 10_000 &&
+    section === 'RSMo 115.321.4'
+  )
+    return rule.citation;
+  if (state !== 'VT' || rule.value.count !== 30) return null;
+  if (
+    (out.track === 'nonpartisan' && section === '17 V.S.A. § 2681(b)') ||
+    (out.track === 'independent' && section === '17 V.S.A. § 2402(b)(1)(E)')
+  )
+    return rule.citation;
+  return null;
+}
+
 /** The B-filing_tracks rows of one election; implausible tracks are dropped and reported. */
 export function tracksFor(input: TrackInput): TrackResult {
   const { election, ref, state, rules } = input;
@@ -90,7 +177,10 @@ export function tracksFor(input: TrackInput): TrackResult {
   });
   const kept: BFilingTrack[] = [];
   const implausible: { sourceKey: string; rule: ImplausibleRule }[] = [];
-  for (const out of outs) {
+  const review = state === 'OH' ? ohioMunicipalReview(ref, election) : null;
+  for (const proposed of outs) {
+    const out = review === null ? proposed : reviewedMunicipalTrack(review, proposed);
+    if (out === null) continue;
     const sourceKey = `${election.source_key}|${out.track}`;
     const dates = {
       opens_on: out.opensOn?.value ?? null,
@@ -108,9 +198,37 @@ export function tracksFor(input: TrackInput): TrackResult {
       continue;
     }
     // A fee of `none` is a real 0; a percent of unknown pay is null (00 section 4.5).
-    const feeCents = out.fee === null ? null : evaluateFee(out.fee.value, office);
+    // Florida ss. 99.092(1) and 105.031(3) use 12 times the monthly salary
+    // authorized on the July 1 immediately before qualifying. Chapter 99 also
+    // excludes special qualification pay. OfficeRef has no such rate evidence.
+    // Keep the percentage in the rules and leave direct fee notices alone.
+    const needsJulyRate = state === 'FL' && out.fee?.value.kind === 'percent_of_annual_pay';
+    const feeCents = out.fee === null || needsJulyRate ? null : evaluateFee(out.fee.value, office);
+    const limit = petitionLimit(state, out);
     const signatures =
-      out.signatures === null ? null : evaluateSignatures(out.signatures.value, { office });
+      out.signatures === null || limit !== null
+        ? null
+        : evaluateSignatures(out.signatures.value, { office });
+    const due = out.petitionDue?.citation ?? null;
+    // Null counts cannot carry field_meta. Keep the deadline quote verbatim and
+    // separately identify the petition's signature clause only on the same source.
+    const petitionCitation =
+      state === 'VT' && limit && due && limit.sourceUrl === due.sourceUrl
+        ? {
+            ...due,
+            citation: `${due.citation} (deadline). ${limit.citation} (signatures) — ${limit.quote}`,
+          }
+        : due;
+    // Missouri's filing authority and lesser-of clause share §115.321.
+    // §115.329 supplies only the window. Keep each field's quote intact.
+    const filing = out.whereToFile?.citation ?? null;
+    const filingCitation =
+      state === 'MO' && limit && filing && limit.sourceUrl === filing.sourceUrl
+        ? {
+            ...filing,
+            citation: `${filing.citation} (filing). ${limit.citation} (signatures) — lesser of 10,000 or 2% of voters who voted at the last election for candidates for this office.`,
+          }
+        : filing;
     const closing = out.closesOn.citation;
     const proof = computedMeta('closes_on', out.closesOn.value, closing, input);
     const columns: readonly {
@@ -132,14 +250,14 @@ export function tracksFor(input: TrackInput): TrackResult {
       {
         field: 'petition_due',
         value: dates.petition_due,
-        citation: out.petitionDue?.citation ?? null,
+        citation: petitionCitation,
       },
       { field: 'fee_cents', value: feeCents, citation: out.fee?.citation ?? null },
       { field: 'signatures', value: signatures, citation: out.signatures?.citation ?? null },
       {
         field: 'where_to_file',
         value: out.whereToFile?.value ?? null,
-        citation: out.whereToFile?.citation ?? null,
+        citation: filingCitation,
       },
     ];
     const fieldMeta: Record<string, FieldMetaRow> = {};
@@ -177,5 +295,5 @@ export function tracksFor(input: TrackInput): TrackResult {
       }),
     );
   }
-  return { kept, implausible };
+  return review === null ? { kept, implausible } : { kept, implausible, municipalReview: review };
 }

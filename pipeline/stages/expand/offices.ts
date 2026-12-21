@@ -4,9 +4,21 @@
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
+import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
+import { countyPayOn } from '../../pay/county-period.ts';
+import {
+  HI_EXECUTIVES,
+  MD_CALVERT_BOARD,
+  payForRules,
+  payInForce,
+} from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -17,9 +29,10 @@ import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
-import { matchUnit, patternMatches } from './match.ts';
+import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
+import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
-import type { PayInputs, StatedPay } from './pay.ts';
+import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
 import type { ExpandUnit, ExpandUnitKind } from './units.ts';
 
 /** An office row before its slug is assigned. */
@@ -40,6 +53,7 @@ export type DraftOffice = {
   readonly statewide: boolean;
   /** The pay join's disagreements, keyed by the office's identity until its slug is known. */
   readonly payConflicts?: readonly ConflictRow[];
+  readonly payYears?: readonly OfficePayYear[];
   /** The pay join's counters of this office (PAY_COUNTS). */
   readonly payCounts?: Readonly<Record<string, number>>;
 };
@@ -55,6 +69,7 @@ export type FallbackPlan = {
 
 /** Where an entry's offices are made. */
 export type EntryTarget = {
+  readonly censusActive?: boolean | null;
   readonly jurisdictionKey: string;
   readonly jurisdictionName: string;
   readonly jurisdictionKind: OfficeRefRow['jurisdiction_kind'];
@@ -160,15 +175,103 @@ function entryPayEvidence(
   entry: OfficeEntry,
   path: string,
 ): Evidence | 'county_pay' | null {
-  const pay = entry.pay;
+  const next = entry.next_pay;
+  const useNext = next !== undefined && payInForce(next.source_url, ctx.today);
+  const pay = useNext ? next : entry.pay;
   if (pay === null || 'local' in pay) {
     return null;
   }
   if ('rule' in pay) {
     return 'county_pay';
   }
+  if (!payInForce(pay.source_url, ctx.today)) return null;
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
-  return citedEvidence(ctx.out, `${path}.pay`, pay, stated);
+  const payPath = path + (useNext ? '.next_pay' : '.pay');
+  if (
+    (next !== undefined ||
+      pay.source_url === HI_EXECUTIVES ||
+      pay.source_url === MD_CALVERT_BOARD) &&
+    ctx.out.grounded[payPath]?.grounded !== true
+  )
+    return null;
+  // Older template snapshots assign the second amount from the same quote.
+  if (
+    pay.source_url === MD_CALVERT_BOARD &&
+    (ctx.state !== 'MD' ||
+      entry.key !== 'calvert-board-of-education' ||
+      entry.office_type !== 'school-board' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      pay.amount_cents !== 550_000)
+  )
+    return null;
+  if (isWestVirginiaCourt(pay.source_url)) {
+    const rate = westVirginiaSalary(
+      pay.source_url,
+      pay.quote,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+    );
+    if (
+      ctx.state !== 'WV' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      !rate ||
+      rate.base !== pay.amount_cents ||
+      (rate.effective !== null && ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation = rate.effective ? pay.citation + ', effective ' + rate.effective : pay.citation;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
+  if (pay.source_url === MS_JUDICIAL) {
+    const base = mississippiSalary(pay.quote, '2026-07-01', entry.office_type);
+    const rate = mississippiSalary(pay.quote, ctx.today, entry.office_type, entry.key);
+    if (
+      ctx.state !== 'MS' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      base?.min_cents !== pay.amount_cents ||
+      !rate ||
+      (ctx.today >= '2027-01-01' && ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation =
+      pay.citation +
+      (entry.office_type === 'state-appellate-judge' ? ', associate rate' : '') +
+      ', ' +
+      ctx.today.slice(0, 4);
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: rate.min_cents },
+    );
+  }
+  if (pay.source_url === VT_SALARIES) {
+    if (ctx.state !== 'VT' || pay.kind !== 'salary' || pay.period !== 'year') return null;
+    const rate = vermontExecutive(
+      pay,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+      ctx.out.grounded[payPath]?.grounded === true,
+    );
+    if (!rate) return null;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation: rate.citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
+  return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
 /** Statutory county pay from the rules (D-317) as computed evidence; null when there is none. */
@@ -185,7 +288,7 @@ function countyPayEvidence(
   }
   // The slug is not part of the rules' office reference.
   const office = toRulesOfficeRef({ ...ref, slug: '' }, ctx.state);
-  const computed = ctx.rules.countyPay({ office, year: Number(ctx.today.slice(0, 4)) });
+  const computed = countyPayOn(ctx.rules, office, ctx.today);
   if (computed === null) {
     return null;
   }
@@ -197,9 +300,47 @@ function countyPayEvidence(
   return computedEvidence(stated, computed.citation, ctx.newestRetrievedOn, ctx.now);
 }
 
-function powerRows(ctx: OfficeContext, entry: OfficeEntry, path: string): DraftPowerRow[] {
+// The Census functions include forms that can have a different governing body.
+// Keep every office in the catalogue. Apply these two boards' cited duties only
+// to unambiguous district titles with a grounded statute for the specific power.
+function districtPowerScope(
+  state: string,
+  entry: OfficeEntry,
+  target: EntryTarget,
+): boolean | null {
+  const name = target.jurisdictionName;
+  if (state === 'KS' && entry.key === 'cemetery-district-directors') {
+    // A city and its townships can instead use trustees under K.S.A. 17-1344.
+    return (
+      target.jurisdictionKind === 'special_district' &&
+      entry.office_type === 'special-district-other' &&
+      target.specialDistrictFunction === '02 - CEMETERIES' &&
+      /\bcemetery district\b/i.test(name) &&
+      !/\b(?:city|township|association|joint|union|consolidated)\b/i.test(name)
+    );
+  }
+  if (state === 'OR' && entry.key === 'rural-fire-protection-district-directors') {
+    return (
+      target.jurisdictionKind === 'special_district' &&
+      entry.office_type === 'fire-district-board' &&
+      target.specialDistrictFunction === '24 - LOCAL FIRE PROTECTION' &&
+      /\bfire(?: protection)? district\b/i.test(name) &&
+      !/\bauthority\b/i.test(name)
+    );
+  }
+  return null;
+}
+
+function powerRows(
+  ctx: OfficeContext,
+  entry: OfficeEntry,
+  path: string,
+  target: EntryTarget,
+): DraftPowerRow[] {
   const seen = new Set<string>();
   const rows: DraftPowerRow[] = [];
+  const district = districtPowerScope(ctx.state, entry, target);
+  if (district === false) return [];
   if (entry.powers.length > 0) {
     entry.powers.forEach((power, j) => {
       if (seen.has(power.power)) {
@@ -207,6 +348,11 @@ function powerRows(ctx: OfficeContext, entry: OfficeEntry, path: string): DraftP
       }
       seen.add(power.power);
       const at = `${path}.powers.${String(j)}`;
+      if (district === true) {
+        const mark = ctx.out.grounded[at];
+        if (!mark?.grounded || mark.reason !== 'grounded' || !mark.checked_at || !mark.text_sha256)
+          return;
+      }
       rows.push({
         power_id: power.power,
         relevance: power.relevance,
@@ -248,7 +394,7 @@ export function entryOffices(
   path: string,
   target: EntryTarget,
   ctx: OfficeContext,
-  opts: { readonly atLargeOnly?: boolean } = {},
+  opts: { readonly atLargeOnly?: boolean; readonly keepUnitIdentity?: boolean } = {},
 ): EntryOffices {
   const facts: Record<string, FieldMetaRow> = {};
   const cite = (field: string, node: CitedNode | null) => {
@@ -270,7 +416,7 @@ export function entryOffices(
       ? null
       : citedEvidence(ctx.out, `${path}.benefits`, entry.benefits, entry.benefits.value);
   const placeholder = entry.placeholder === true;
-  const powers = placeholder ? [] : powerRows(ctx, entry, path);
+  const powers = placeholder ? [] : powerRows(ctx, entry, path, target);
 
   const union =
     entry.district === null ? null : `county_union:${ctx.state}:${entry.district.county_union}`;
@@ -291,7 +437,15 @@ export function entryOffices(
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
   }) => {
-    const identity = officeIdentity(target.jurisdictionKey, entry.key, variant.districtKey);
+    const identity = officeIdentity(
+      target.jurisdictionKey,
+      opts.keepUnitIdentity
+        ? 'placeholder'
+        : ctx.state === 'OH' && target.jurisdictionKind === 'city'
+          ? ohioCouncilIdentityKey(target.jurisdictionKey, target.ownDistrictKey, entry.key)
+          : entry.key,
+      variant.districtKey,
+    );
     const ref: DraftRef = {
       identity,
       origin: 's04-expand',
@@ -315,14 +469,20 @@ export function entryOffices(
       pay_range:
         entry.pay_range === null
           ? null
-          : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
+          : entry.pay_range.source_url === MS_JUDICIAL
+            ? mississippiSalary(entry.pay_range.quote, ctx.today, entry.office_type, entry.key)
+            : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
     };
     const joined = officePay({
       office: {
+        state: ctx.state,
+        census_active: target.censusActive ?? null,
         source_key: identity,
+        body_size: ref.body_size,
+        template_key: entry.key,
         jurisdiction_key: target.jurisdictionKey,
         jurisdiction_kind: target.jurisdictionKind,
         special_district_function: target.specialDistrictFunction ?? null,
@@ -367,10 +527,17 @@ export function entryOffices(
         field_meta: fieldMeta,
       },
       powers,
-      ref: { ...ref, pay_annual_cents: joined.columns.pay_annual_cents },
+      ref: {
+        ...ref,
+        pay_annual_cents: payForRules(
+          joined.columns.pay_annual_cents,
+          joined.meta['pay_annual_cents']?.source_url,
+        ),
+      },
       seatsUpNext: variant.seatsUpNext,
       statewide: target.statewide,
       payConflicts: joined.conflicts,
+      payYears: joined.years,
       payCounts: joined.counts,
     });
   };
@@ -619,6 +786,7 @@ export function unitOffices(
     return { ...none, outcome: 'not_elected' };
   }
   const target: EntryTarget = {
+    censusActive: unit.censusActive,
     jurisdictionKey: unit.key,
     jurisdictionName: unit.name,
     jurisdictionKind: unit.kind,
@@ -634,9 +802,11 @@ export function unitOffices(
   const drafts: DraftOffice[] = [];
   const fallbacks: FallbackPlan[] = [];
   let staggerUnmapped = 0;
-  const applying = owner.offices
+  const candidates = owner.offices
     .map((entry, j) => ({ entry, path: `${prefix}.${String(j)}` }))
     .filter(({ entry, path }) => appliesTo(entry, path, unit.name, unit.population));
+  const applying =
+    ctx.state === 'OH' && unit.kind === 'city' ? ohioCouncilChoices(unit, candidates) : candidates;
   for (const { entry, path } of applying) {
     if (entry.placeholder === true) {
       // Given only when no other entry of the type for the same body applies to the unit.
@@ -648,7 +818,43 @@ export function unitOffices(
       }
       continue;
     }
-    const made = entryOffices(template, entry, path, target, ctx);
+    // This single, district-wide office takes over the original unit's
+    // placeholder identity and registered slug. Never alias a split board.
+    const board = ctx.state === 'TX' ? texasBoards.find((b) => b.key === entry.key) : undefined;
+    if (
+      board &&
+      (unit.key !== board.pid ||
+        unit.ownDistrictKey !== board.tiger ||
+        unit.countyGeoid !== board.fips ||
+        unit.kind !== 'school_district' ||
+        unit.name !== board.name + ' Independent School District' ||
+        unit.censusActive !== true ||
+        entry.office_type !== 'school-board' ||
+        entry.seats.arrangement !== 'at_large' ||
+        applying.length !== 1)
+    )
+      continue;
+    const shortWater =
+      ctx.state === 'TX' &&
+      match.kind === 'special_district' &&
+      texasWaterBlock(unit, template, match.index)
+        ? unit.txWater
+        : undefined;
+    if (
+      shortWater &&
+      (applying.length !== 1 ||
+        entry.key !== 'municipal-utility-district-directors' ||
+        entry.seats.arrangement !== 'at_large' ||
+        entry.seats.count?.value !== 5 ||
+        entry.district !== null)
+    )
+      continue;
+    const made = entryOffices(template, entry, path, target, ctx, {
+      keepUnitIdentity: board !== undefined || shortWater !== undefined,
+    });
+    if (shortWater) {
+      for (const draft of made.drafts) draft.office.field_meta['office_type_id'] = shortWater.proof;
+    }
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;

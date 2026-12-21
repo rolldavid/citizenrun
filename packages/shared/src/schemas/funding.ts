@@ -146,6 +146,22 @@ export const MoneyGroupSchema = z
   .meta({ id: 'MoneyGroup' });
 export type MoneyGroup = z.infer<typeof MoneyGroupSchema>;
 
+/**
+ * The totals check of a state period (L-money-agreement, D-944): the sum of the period's itemised
+ * receipts, the agency's own summary figure for the same reports, whether they agree, and the
+ * `money.totals_conflict` line when they do not. Both figures are as stored; nothing is adjusted.
+ */
+export const TotalsCheckSchema = z
+  .object({
+    agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
+    rowsCents: CentsSchema.nullable(),
+    secondSourceCents: CentsSchema.nullable(),
+    secondSourceUrl: z.url().startsWith('https://').nullable(),
+    line: RenderedLineSchema.nullable(),
+  })
+  .meta({ id: 'TotalsCheck' });
+export type TotalsCheck = z.infer<typeof TotalsCheckSchema>;
+
 /** One period of a person's window. */
 export const MoneyPeriodSchema = z
   .object({
@@ -162,9 +178,14 @@ export const MoneyPeriodSchema = z
     typeBreakdownRows: LinesSchema,
     registrantTotal: RenderedLineSchema.nullable(),
     individualsTotal: RenderedLineSchema.nullable(),
+    // L-35, D-721: one `money.platform_total` per platform; `[]` for a state or uncovered period.
+    platformTotals: LinesSchema,
     // D-946: where the money comes from in this period; null when neither giver row exists.
     sources: MoneySourcesSchema.nullable(),
     groups: z.array(MoneyGroupSchema),
+    // D-944: a state period's totals check; null for a federal period and for a state period whose
+    // person cycle carries none.
+    totalsCheck: TotalsCheckSchema.nullable(),
     ieNone: RenderedLineSchema.nullable(),
     noneItemUrls: z.object({
       ie: z.string().nullable(),
@@ -217,7 +238,7 @@ export const PersonMoneySchema = z
     personId: z.uuid(),
     name: z.string(),
     scope: MoneyScopeSchema,
-    scopes: z.array(MoneyScopeSchema),
+    scopes: z.array(MoneyScopeSchema).min(1),
     coverage: MoneyCoverageSchema,
     coverageLine: RenderedLineSchema.nullable(),
     seat: z
@@ -233,7 +254,7 @@ export const PersonMoneySchema = z
     notShown: RenderedLineSchema.nullable(),
     stateSummary: RenderedLineSchema.nullable(),
     asFiled: z.boolean(),
-    stateSiteUrl: z.string().nullable(),
+    stateSiteUrl: z.url().startsWith('https://').nullable(),
     lobbying: z.array(StateLobbyingLineSchema),
     footer: RenderedLineSchema,
     itemUrl: z.string(),
@@ -324,7 +345,7 @@ export const CommitteeDetailSchema = z
       }),
     ),
     registrant: z
-      .object({ name: z.string(), issueCodes: z.array(z.string()).nullable() })
+      .object({ name: z.string().min(1), issueCodes: z.array(z.string()).nullable() })
       .nullable(),
     // D-946: the committee's own receipts by the givers' category per cycle, newest first.
     sources: z.array(z.strictObject({ cycle: PeriodSchema, ...MoneySourcesSchema.shape })),
@@ -458,12 +479,27 @@ const COMMITTEES_MAX = 20;
 const ROWS_LIMIT_MAX = 50;
 const ROWS_LIMIT_DEFAULT = 25;
 
-const RequestCycleSchema = z.coerce
-  .number()
-  .int()
-  .min(2000)
-  .max(2100)
-  .refine((cycle) => cycle % 2 === 0, { params: { code: 'invalid_value' }, message: 'odd cycle' });
+const RequestCycleSchema = z.coerce.number().int().min(2000).max(2100);
+
+const STATE_SCOPE = /^[A-Z]{2}$/;
+
+/** A federal cycle is even; a state scope's period year may be odd. */
+function cycleFitsScope(query: {
+  cycle?: number | undefined;
+  scope?: string | undefined;
+}): boolean {
+  return (
+    query.cycle === undefined ||
+    query.cycle % 2 === 0 ||
+    (query.scope !== undefined && STATE_SCOPE.test(query.scope))
+  );
+}
+
+const ODD_CYCLE = {
+  path: ['cycle'],
+  params: { code: 'invalid_value' },
+  message: 'odd cycle',
+};
 
 /** A comma list of 1 to `max` values, each matching `one`. */
 function commaList(one: string, max: number) {
@@ -479,25 +515,29 @@ export const PersonMoneyParamsSchema = z.object({ id: z.uuid() });
 export type PersonMoneyParams = z.infer<typeof PersonMoneyParamsSchema>;
 
 /** The query of `GET /v1/people/:id/money` (E-FND-01). */
-export const PersonMoneyQuerySchema = z.object({
-  cycle: RequestCycleSchema.optional(),
-  scope: MoneyScopeSchema.optional(),
-});
+export const PersonMoneyQuerySchema = z
+  .object({
+    cycle: RequestCycleSchema.optional(),
+    scope: MoneyScopeSchema.optional(),
+  })
+  .refine(cycleFitsScope, ODD_CYCLE);
 export type PersonMoneyQuery = z.infer<typeof PersonMoneyQuerySchema>;
 
 /** The query of `GET /v1/people/:id/money/rows` (E-FND-02). */
-export const PersonMoneyRowsQuerySchema = z.object({
-  cycle: RequestCycleSchema,
-  channel: commaList(`(${MoneyChannelSchema.options.join('|')})`, CHANNELS_MAX).refine(
-    isDistinctList,
-    { params: { code: 'invalid_value' }, message: 'a channel is repeated' },
-  ),
-  recipientKind: RecipientKindSchema,
-  committee: commaList('fec:C\\d{8}', COMMITTEES_MAX).optional(),
-  scope: MoneyScopeSchema.optional(),
-  cursor: z.string().max(512).optional(),
-  limit: z.coerce.number().int().min(1).max(ROWS_LIMIT_MAX).default(ROWS_LIMIT_DEFAULT),
-});
+export const PersonMoneyRowsQuerySchema = z
+  .object({
+    cycle: RequestCycleSchema,
+    channel: commaList(`(${MoneyChannelSchema.options.join('|')})`, CHANNELS_MAX).refine(
+      isDistinctList,
+      { params: { code: 'invalid_value' }, message: 'a channel is repeated' },
+    ),
+    recipientKind: RecipientKindSchema,
+    committee: commaList('fec:C\\d{8}', COMMITTEES_MAX).optional(),
+    scope: MoneyScopeSchema.optional(),
+    cursor: z.string().max(512).optional(),
+    limit: z.coerce.number().int().min(1).max(ROWS_LIMIT_MAX).default(ROWS_LIMIT_DEFAULT),
+  })
+  .refine(cycleFitsScope, ODD_CYCLE);
 export type PersonMoneyRowsQuery = z.infer<typeof PersonMoneyRowsQuerySchema>;
 
 export const CommitteeParamsSchema = z.object({ fecId: z.string().regex(/^C\d{8}$/) });

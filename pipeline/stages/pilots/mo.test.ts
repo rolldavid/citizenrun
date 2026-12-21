@@ -608,7 +608,7 @@ describe('Missouri statute pass, merged', () => {
       ['public-fund-investment', 2, `${RSMO}65.470`],
     ]);
     const clerk = officeByTitle(run, CASS_TOWNSHIP, 'Cass township Clerk');
-    expect(powersOf(run, clerk.slug)).toEqual([]);
+    expect(powersOf(run, clerk.slug)).toEqual([['election-administration', 1, `${RSMO}65.130`]]);
   });
 
   it("schools: a seven-director board's powers and the St. Louis board's pay", () => {

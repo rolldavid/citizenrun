@@ -9,9 +9,11 @@ import type {
   BGeometry,
   BJurisdiction,
   BOffice,
+  BOfficePayYear,
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { precinctDistrictKey } from '../../sources/precinct-keys.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
@@ -20,12 +22,13 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { fallbackDistricts } from './districts.ts';
 import { buildElections } from './elections.ts';
+import { flCddPlan } from './fl-cdd.ts';
 import { templatePatternErrors } from './match.ts';
 import { unitOffices } from './offices.ts';
 import type { FallbackPlan, OfficeContext } from './offices.ts';
 import { partyCommittees } from './party.ts';
 import type { PartyDraft, PrecinctInput } from './party.ts';
-import { PAY_COUNTS } from './pay.ts';
+import { PAY_COUNTS, officePayYearRows } from './pay.ts';
 import type { PayInputs } from './pay.ts';
 import type { BlockSumInput } from './population.ts';
 import { countyUnionDistricts, statewideOffices } from './statewide.ts';
@@ -78,12 +81,13 @@ export type VtdCountyCounts = {
   readonly county_geoid: string;
   readonly actual: number;
   readonly pseudo: number;
+  readonly incomplete?: true | undefined;
 };
 
 /**
  * The `vtd` input of a state (PIPE-precincts): stage 1's `tiger:vtd:` districts and the counties
- * whose voting districts are all actual, from stage 1's per-county counts. Null when stage 1 wrote
- * no counts (a state outside the rollout, or an output from before them).
+ * whose voting districts are all actual and whose codes all passed validation. Null when stage 1
+ * wrote no counts (a state outside the rollout, or an output from before them).
  */
 export function precinctInputOf(
   districts: readonly BDistrict[],
@@ -93,9 +97,11 @@ export function precinctInputOf(
     return null;
   }
   return {
-    districts: districts.filter((d) => d.source_key.startsWith('tiger:vtd:')),
+    districts: districts.filter((d) => precinctDistrictKey(d.source_key)),
     allActualCounties: new Set(
-      counties.filter((c) => c.actual > 0 && c.pseudo === 0).map((c) => c.county_geoid),
+      counties
+        .filter((c) => c.actual > 0 && c.pseudo === 0 && !c.incomplete)
+        .map((c) => c.county_geoid),
     ),
   };
 }
@@ -108,6 +114,7 @@ export type ExpandCheck = {
 
 export type ExpandOutput = {
   readonly offices: readonly BOffice[];
+  readonly officePayYears: readonly BOfficePayYear[];
   readonly officePowers: readonly BOfficePower[];
   readonly elections: readonly BElection[];
   readonly jurisdictions: readonly BJurisdiction[];
@@ -181,6 +188,7 @@ function zeroCounts(): Record<string, number> {
 
 const NO_OUTPUT = {
   offices: [],
+  officePayYears: [],
   officePowers: [],
   elections: [],
   jurisdictions: [],
@@ -250,8 +258,10 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
 
   const drafts: PartyDraft[] = [];
   const plans: FallbackPlan[] = [];
+  const cdd = input.state === 'FL' ? flCddPlan(input) : null;
   for (const unit of input.units) {
-    const made = unitOffices(unit, template, ctx);
+    const original = unitOffices(unit, template, ctx);
+    const made = cdd ? cdd(unit, original) : original;
     if (made.outcome === 'inactive') {
       counts['inactive_unit_skipped'] = (counts['inactive_unit_skipped'] ?? 0) + 1;
     } else if (made.outcome === 'placeholder') {
@@ -344,10 +354,12 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
   });
 
   const offices: BOffice[] = [];
+  const payYears: BOfficePayYear[] = [];
   const powers: BOfficePower[] = [];
   const conflicts: ConflictRow[] = [];
   for (const { draft, slug } of kept) {
     // The pay join named the office by its identity: its rows now take the slug.
+    if (draft.payYears?.length) payYears.push(...officePayYearRows(slug, draft.payYears));
     for (const row of draft.payConflicts ?? []) {
       conflicts.push({ ...row, row_key: slug });
     }
@@ -383,6 +395,7 @@ export async function expandState(input: ExpandInput): Promise<ExpandOutput> {
 
   return {
     offices: bySourceKey(offices),
+    officePayYears: bySourceKey(payYears),
     officePowers: bySourceKey(powers),
     elections: bySourceKey([...elections]),
     jurisdictions: bySourceKey([...party.jurisdictions]),

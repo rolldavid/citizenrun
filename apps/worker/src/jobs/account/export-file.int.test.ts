@@ -31,7 +31,11 @@ import { buildExportFile } from './export-file.ts';
 import type { FeatureSections } from './export-file.ts';
 
 // The feature's sections, which J-account.export reads; these cases read the launch tables only.
-const NO_FEATURE_ROWS: FeatureSections = { recordReportsFiled: [], repliesWritten: [] };
+const NO_FEATURE_ROWS: FeatureSections = {
+  recordReportsFiled: [],
+  repliesWritten: [],
+  conversations: [],
+};
 
 function testKeys(): KeyRing {
   const env = testWorkerEnv();
@@ -426,7 +430,7 @@ describe('the export file', () => {
     const plain = await buildExportFile(db, media, empty.id, now, NO_FEATURE_ROWS);
 
     const settings = file.account.notificationSettings;
-    expect(settings.items).toHaveLength(16);
+    expect(settings.items).toHaveLength(19);
     expect(settings.items.map((item) => item.type)).toEqual(
       defaults.items.map((item) => item.type),
     );

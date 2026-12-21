@@ -184,10 +184,16 @@ export function readingOrder<T extends { readonly client: string }>(
 export const ROSTER_SOURCES = [
   'judges',
   'directories',
+  'il_comptroller',
+  'il_iasb',
   'special_districts',
+  'tx_water',
+  'co_notices',
   'charters',
   'elections',
   'site_candidates',
+  'nyc_ed_2026',
+  'ny_manhattan_democrats',
 ] as const;
 export type RosterSource = (typeof ROSTER_SOURCES)[number];
 
@@ -309,6 +315,11 @@ export type StoredJudges = z.infer<typeof StoredJudgesSchema>;
 
 /** One holder, office or unit fact of a state directory, as matching reads it (`DirectoryRow`). */
 export const DirectoryHolderSchema = z.strictObject({
+  // Only a vetted serving-member directory can supply an explicit party label.
+  council_term: z
+    .strictObject({ termEnd: IsoDateSchema, sourceUrl: SafeUrlSchema, quote: Text(400) })
+    .optional(),
+  roster_party: z.enum(['democratic', 'republican']).optional(),
   directory: Text(100),
   unit_name: Text(300),
   unit_kind: z
@@ -343,11 +354,28 @@ export const DirectoryHolderSchema = z.strictObject({
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
+  saved_at: IsoInstantSchema.optional(),
+  as_of: z.iso.date().optional(),
 });
 export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 
 /** Every directory of the state: its rows, and how each read came out. */
 export const StoredDirectoriesSchema = z.strictObject({
+  // A partial run does not change the last attempted time of a skipped source.
+  attempted_at: z.record(z.string(), IsoInstantSchema).optional(),
+  retried_on: z.record(z.string(), IsoDateSchema).optional(),
+  // Only readers with a reviewed recovery path write this. Absent on legacy data.
+  reader_checks: z
+    .record(
+      z.string(),
+      z.strictObject({
+        revision: z.int().nonnegative(),
+        cloud: z.boolean(),
+      }),
+    )
+    .optional(),
+  // Original successful checks for sources interrupted during this batch. Never reset on retry.
+  retained_checks: z.record(z.string(), IsoInstantSchema).optional(),
   rows: z.array(DirectoryHolderSchema).max(200_000),
   outcomes: z.record(z.string(), z.string().max(40)),
 });

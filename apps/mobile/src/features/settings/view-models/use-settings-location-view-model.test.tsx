@@ -3,7 +3,7 @@ import { getGetMeQueryKey } from '@citizenrun/shared/api';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FIXTURE_DISTRICTS } from '@/features/onboarding';
+import { FIXTURE_DISTRICTS } from '@/features/onboarding/fixtures';
 import { readMeFromCache, useRootViewModel, writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';

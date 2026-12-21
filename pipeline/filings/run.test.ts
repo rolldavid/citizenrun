@@ -557,6 +557,65 @@ describe('--no-publish', () => {
 });
 
 describe('runFilings', () => {
+  it.each(['304', 'identical bytes'])(
+    'rechecks verified placement on %s without refreshing the source date',
+    async (mode) => {
+      const bucket = await windowBucket();
+      const raw = body(names('Fixture', 2));
+      const source = 'zz-alpha';
+      await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-one' }), {
+        ...RUN,
+        adapters: [adapter(source, [raw])],
+      });
+      const before = await bucket.getJson(
+        sourceFileKey('ZZ', source, 'snapshot'),
+        SourceSnapshotSchema,
+      );
+      const mapped = {
+        ...adapter(source, mode === '304' ? [] : [raw], {
+          rows: (bytes) => {
+            const parsed = parseNames(bytes);
+            return { ...parsed, rows: parsed.rows.map((r) => ({ ...r, officeHint: OFFICE })) };
+          },
+        }),
+        recheckPlacement: true,
+      };
+      const replay = await runFilings(
+        filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z', runId: 'run-two' }),
+        { ...RUN, adapters: [mapped] },
+      );
+      expect(replay.outcomes[0]).toMatchObject({ outcome: 'full', changed: true });
+      expect((await rowsOf(bucket, source)).map((r) => r.office_hint)).toEqual([OFFICE, OFFICE]);
+      expect(
+        await bucket.getJson(sourceFileKey('ZZ', source, 'snapshot'), SourceSnapshotSchema),
+      ).toMatchObject({ raw_key: before?.raw_key, fetched_at: before?.fetched_at });
+      const repeat = await runFilings(
+        filingsRunContext({ bucket, now: '2027-05-04T11:29:00.000Z', runId: 'run-three' }),
+        { ...RUN, adapters: [mapped] },
+      );
+      expect(repeat.outcomes[0]?.outcome).toBe('not_modified');
+    },
+  );
+  it('keeps the last good rows when a reparse would change source data', async () => {
+    const bucket = await windowBucket();
+    const source = 'zz-alpha';
+    await runFilings(filingsRunContext({ bucket, now: NOW, runId: 'run-one' }), {
+      ...RUN,
+      adapters: [adapter(source, [body(names('Fixture', 2))])],
+    });
+    const before = await rowsOf(bucket, source);
+    const drift = {
+      ...adapter(source, [], { rows: (bytes) => parseNames(bytes, 'withdrawn') }),
+      recheckPlacement: true,
+    };
+    const result = await runFilings(
+      filingsRunContext({ bucket, now: '2027-05-04T10:29:00.000Z', runId: 'run-two' }),
+      { ...RUN, adapters: [drift] },
+    );
+    expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'format' });
+    expect(await rowsOf(bucket, source)).toEqual(before);
+  });
+
   it('a body equal to the last full snapshot is not modified: its copy goes, an unchanged sidecar stays', async () => {
     const bucket = await windowBucket();
     const lines = names('Fixture', 2);

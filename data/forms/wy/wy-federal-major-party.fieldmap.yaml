@@ -1,0 +1,49 @@
+form_id: wy-federal-major-party
+sha256: 8169548cf73db65cad79550c78133eeb277eacdd31927278540f03aea8f9ff05
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'DATED the'
+  - 'day of'
+  - '20'
+fields:
+  - {
+      pdf_name: 'day',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. Birth date, residence dates, county and gender are left for the candidate.',
+    }
+  - {
+      pdf_name: 'City State Zip and registered as a member of the',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence on the voter roll: house number, street, city, state and ZIP. The mailing address, telephones, e-mail and website are left for the candidate.',
+    }
+  - {
+      pdf_name: 'my name be printed upon the official party ballot at the next primary election as a candidate for the office of',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party the candidate is registered with.',
+    }
+  - {
+      pdf_name: 'the office of United States senator or representative in congress I have not at any time when knowingly seeking',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

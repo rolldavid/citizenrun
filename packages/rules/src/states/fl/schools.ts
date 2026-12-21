@@ -13,6 +13,7 @@
 // chosen on the party ballot in each year that is a multiple of four (Art. IX, s. 5, Fla. Const.;
 // s. 100.041(1)), qualifying in the county period of s. 99.061(2). No section moves a qualifying
 // day off a weekend or holiday, so none is rolled (D-330).
+import { chapter99Plan, writeInOfficer } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -403,7 +404,11 @@ function superintendentTrack(
       : [],
     whereToFile:
       track === 'write_in'
-        ? computed('The qualifying officer', FL_SUPERINTENDENT_WRITE_IN)
+        ? writeInOfficer(
+            opensOn,
+            computed('The supervisor of elections of the county', FL_SUPERINTENDENT_PERIOD),
+            computed('The qualifying officer', FL_SUPERINTENDENT_WRITE_IN),
+          )
         : computed('The supervisor of elections of the county', FL_SUPERINTENDENT_PERIOD),
     withdrawalDeadline: null,
   };
@@ -453,7 +458,8 @@ function step(
 
 type Filer = 'party_primary' | 'independent' | 'nonpartisan' | 'write_in';
 
-function runPlanFor(filer: Filer): RunPlanTemplate {
+function runPlanFor(filer: Filer, on: IsoDate): RunPlanTemplate {
+  const showBasis = filer === 'nonpartisan' && on >= '2026-12-21';
   const board = filer === 'nonpartisan' || filer === 'write_in';
   const signatures =
     filer === 'write_in' ? null : board ? note(BOARD_PETITION_AFTER_TREASURER) : note(PETITION_DUE);
@@ -468,7 +474,7 @@ function runPlanFor(filer: Filer): RunPlanTemplate {
     : note(FL_SUPERINTENDENT_PERIOD);
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
+    validFrom: showBasis ? '2026-12-21' : SERVED_FROM,
     steps: [
       step('check_eligibility', 'always', null, [], board ? note(BOARD_ELECTORS) : null),
       step(
@@ -479,7 +485,21 @@ function runPlanFor(filer: Filer): RunPlanTemplate {
         filer === 'independent' ? note(NO_PARTY) : null,
       ),
       step('collect_signatures', 'signatures', 'petition_due', ['petition'], signatures),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        showBasis
+          ? {
+              sourceUrl: S105_031,
+              ruleCitation:
+                's. 105.031(3), F.S. Unless qualifying by petition, check the 3% filing fee and 1% election assessment with the filing officer.',
+              quote:
+                'The annual salary of the office for purposes of computing the qualifying fee shall be computed by multiplying 12 times the monthly salary authorized for such office as of July 1 immediately preceding the first day of qualifying.',
+            }
+          : null,
+      ),
       step('register_committee', 'always', 'closes_on', ['finance_registration'], note(TREASURER)),
       step('pay_filing_fee', 'fee', 'closes_on', [], fee),
       step('file_paperwork', 'always', 'closes_on', [], where),
@@ -500,14 +520,16 @@ function runPlan(
   if (on < SERVED_FROM) {
     return null;
   }
+  if (officeTypeId === 'school-superintendent' && filer === 'write_in')
+    return chapter99Plan(on, 'ordinary', filer);
   if (officeTypeId === 'school-board' && (filer === 'nonpartisan' || filer === 'write_in')) {
-    return runPlanFor(filer);
+    return runPlanFor(filer, on);
   }
   if (
     officeTypeId === 'school-superintendent' &&
     (filer === 'party_primary' || filer === 'independent')
   ) {
-    return runPlanFor(filer);
+    return runPlanFor(filer, on);
   }
   return null;
 }

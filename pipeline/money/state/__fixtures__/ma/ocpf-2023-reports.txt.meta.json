@@ -1,0 +1,12 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2023-reports.zip",
+  "fetchedAt": "2026-12-20T23:49:29.522Z",
+  "sha256": "43afce6a3fd11a1faed4a7fb0f7474744e5a341772d8bab4513ea9c8a4d4b1c4",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "9dcea725086406f6ad5bd1ca0771899752818a790720968cd4db8ddc77f5b968",
+  "transformations": [
+    "cut to the header and the 11 reports of the fixture items and the fixture filers' newest of 2023",
+    "amounts written with two decimals where the last two of four are zero; line ends written as LF",
+    "candidate and committee names, offices, districts, dates, totals and report ids are as filed"
+  ]
+}

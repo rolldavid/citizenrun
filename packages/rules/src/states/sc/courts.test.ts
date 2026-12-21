@@ -330,7 +330,11 @@ describe('South Carolina courts part', () => {
       contest: { date: '2026-06-09', kind: 'primary', party: 'democratic' },
     });
     // One percent of a four-year term's salary.
-    expect(primary?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 4 });
+    expect(primary?.fee?.value).toEqual({
+      kind: 'percent_of_annual_pay',
+      percent: 4,
+      minimumCents: 10_000,
+    });
     expect(primary?.fee?.citation.citation).toBe('S.C. Code § 7-13-40');
     if (primary?.fee != null) {
       expect(evaluateFee(primary.fee.value, { ...probate, payAnnualCents: 9_000_000 })).toBe(

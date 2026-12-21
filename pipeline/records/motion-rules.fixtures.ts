@@ -110,6 +110,9 @@ function tableRows(doc: TableDoc): DumpRow[] {
 }
 
 const OpenStatesRecordSchema = z.strictObject({
+  member_tally: z
+    .strictObject({ yes: z.int().nonnegative(), no: z.int().nonnegative() })
+    .optional(),
   voteevent: z.strictObject({ columns: z.array(z.string()), row: z.array(z.string().nullable()) }),
   votecount: z.strictObject({
     columns: z.array(z.string()),
@@ -121,6 +124,26 @@ const OpenStatesRecordSchema = z.strictObject({
     rows: z.array(z.array(z.string().nullable())),
   }),
 });
+
+/** The saved aggregate is a fallback, never an addition to explicit source counts. */
+function fixtureCounts(doc: z.infer<typeof OpenStatesRecordSchema>, voteId: string): DumpRow[] {
+  const rows = tableRows(doc.votecount);
+  const tally = doc.member_tally;
+  if (!tally) return rows;
+  if (
+    rows.some(
+      (row) =>
+        row['vote_event_id'] === voteId && (row['option'] === 'yes' || row['option'] === 'no'),
+    )
+  ) {
+    throw new Error('an Open States record mixes explicit counts with a member tally');
+  }
+  return (['yes', 'no'] as const).map((option) => ({
+    vote_event_id: voteId,
+    option,
+    value: String(tally[option]),
+  }));
+}
 
 export async function readBodyFixtures(
   body: string,
@@ -192,7 +215,7 @@ export async function readBodyFixtures(
         versions: tableRows(doc.billversion),
       };
       entry.votes.push({ name, vote });
-      appendAll(entry.counts, tableRows(doc.votecount));
+      appendAll(entry.counts, fixtureCounts(doc, vote['id'] ?? ''));
       states.set(billId, entry);
     }
   }
@@ -483,7 +506,7 @@ async function readCases(body: string, dir: string): Promise<BodyCases> {
       const billId = bill['id'] ?? '';
       const voteId = vote['id'] ?? '';
       const measureKey = openStatesMeasureKey(billId);
-      const counts = tableRows(doc.votecount);
+      const counts = fixtureCounts(doc, voteId);
       const motion = vote['motion_text'] ?? '';
       if (!stateBills.has(measureKey)) stateBills.set(measureKey, tableRows(doc.billversion));
       rows.set(name, {

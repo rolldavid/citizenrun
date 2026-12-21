@@ -6,6 +6,7 @@
 // fourteenth from 28 August 2021, the sixteenth and the thirteenth (rolled past a state or federal
 // holiday) from 28 August 2026. Nursing home districts elect six directors, but 198.280 states no
 // term and no cycle, so their schedule gives no contest and their years read "not known yet".
+import { localDeclarationPlan } from './local-filing.ts';
 import {
   MONDAY,
   TUESDAY,
@@ -339,7 +340,8 @@ function runPlan(
   if (on < FROM_2021 || !(RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)) {
     return null;
   }
-  return track === null || track === 'nonpartisan' ? selectVersion(PLANS, on) : null;
+  if (track === null) return selectVersion(PLANS, on);
+  return track === 'nonpartisan' ? localDeclarationPlan(selectVersion(PLANS, on), on) : null;
 }
 
 export const moSpecialDistrictsPart: StateRulesPart = {

@@ -1,67 +1,74 @@
 import { createElement } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 
-import { ActivityScreenView, activityFixtures } from '@/features/activity';
-import {
-  ReauthSheet,
-  SignInScreenView,
-  WelcomeScreenView,
-  reauthFixtures,
-  signInFixtures,
-  welcomeFixtures,
-} from '@/features/auth';
-import { ExploreScreenView, exploreFixtures } from '@/features/explore';
-import { HomeScreenView, homeFixtures } from '@/features/feed';
+import { ActivityScreenView } from '@/features/activity';
+import { activityFixtures } from '@/features/activity/fixtures';
+import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
+import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { ExploreScreenView } from '@/features/explore';
+import { exploreFixtures } from '@/features/explore/fixtures';
+import { HomeScreenView } from '@/features/feed';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   CommitteeScreenView,
   FundingSectionScreenView,
   PersonFundingScreenView,
+} from '@/features/funding';
+import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
-} from '@/features/funding';
+} from '@/features/funding/fixtures';
 import {
-  CorrectionsScreenView,
-  HowWeCountScreenView,
-  correctionsFixtures,
-  howWeCountFixtures,
-} from '@/features/method';
-import { officeFixtures } from '@/features/office';
+  InboxScreenView,
+  MessagesSplitPreview,
+  RequestsScreenView,
+  ThreadScreenPreview,
+  inboxFixtures,
+  threadFixtures,
+} from '@/features/messages/fixtures';
+import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
-import { CreateScreenView, PostScreenView, createFixtures, postFixtures } from '@/features/post';
+import { CreateScreenView, PostScreenView } from '@/features/post';
+import { createFixtures, postFixtures } from '@/features/post/fixtures';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
   OnboardingLocationScreenView,
   OnboardingPhotoScreenView,
   OnboardingRevealScreenView,
+} from '@/features/onboarding';
+import {
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
   revealFixtures,
-} from '@/features/onboarding';
+} from '@/features/onboarding/fixtures';
+import { OwnProfileScreenView, PersonScreenView, UserProfileScreenView } from '@/features/profile';
 import {
-  OwnProfileScreenView,
-  PersonScreenView,
-  UserProfileScreenView,
   ownProfileFixtures,
   personFixtures,
   userProfileFixtures,
-} from '@/features/profile';
+} from '@/features/profile/fixtures';
 import {
   MeasureScreenView,
   PersonRecordScreenView,
   RecordIssueScreenView,
   RecordSectionScreenView,
+} from '@/features/record';
+import {
   measureFixtures,
   personRecordFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
-} from '@/features/record';
-import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
-import { safetyFixtures } from '@/features/safety';
+} from '@/features/record/fixtures';
+import { RunPlanScreenView } from '@/features/run';
+import { runPlanFixtures } from '@/features/run/fixtures';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
@@ -76,6 +83,8 @@ import {
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
   SettingsScreenView,
+} from '@/features/settings';
+import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -89,7 +98,7 @@ import {
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
-} from '@/features/settings';
+} from '@/features/settings/fixtures';
 import {
   AdultsOnlyScreenView,
   AgreementsScreenView,
@@ -100,6 +109,8 @@ import {
   SystemErrorScreenView,
   SystemUpdateScreenView,
   UnavailableInStateScreenView,
+} from '@/features/system';
+import {
   adultsOnlyFixtures,
   agreementsFixtures,
   notFoundFixtures,
@@ -108,7 +119,7 @@ import {
   suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
@@ -193,7 +204,7 @@ function RootLayoutView(props: { vm: RootViewModel }): ReactElement {
       vm.shell.suspended === null
         ? null
         : createElement(SuspendedBanner, { onAppeal: vm.suspendedScreen?.onAppeal ?? null }),
-    children: createElement(HomeScreenView, { vm: homeFixtures.homeOfficesMine }),
+    children: createElement(HomeScreenView, { vm: homeFixtures.homeFeed }),
   };
   return createElement(RootLayoutScreenView, shell);
 }
@@ -238,6 +249,71 @@ const OFFICE_FIXTURE_TIME = new Date('2026-11-15T17:00:00.000Z');
 
 /** The shell of every settings screen: the app's, with Profile as the active item. */
 const SETTINGS_SHELL: ScreenShell = { mode: 'app', active: 'profile' };
+
+/** The shell of the inbox, Requests and a thread: the app's, with Messages as the active item. */
+const MESSAGES_SHELL: ScreenShell = { mode: 'app', active: 'messages' };
+/** The time the conversation fixtures are written at: under an hour after their newest message. */
+const MESSAGES_FIXTURE_TIME = new Date('2026-11-16T17:00:00.000Z');
+
+type InboxFixture = (typeof inboxFixtures)['inboxReady'];
+type ThreadFixture = (typeof threadFixtures)['threadActive'];
+
+/**
+ * The list of conversations a thread's fixture is drawn beside on a wide screen: the ready inbox,
+ * with the row of the thread's other member marked as the open one, or no row where the list
+ * holds none of theirs.
+ */
+function inboxBeside(thread: ThreadFixture): InboxFixture {
+  const list = inboxFixtures.inboxReady;
+  if (list.status !== 'ready' || thread.status !== 'ready') {
+    return list;
+  }
+  const { conversation, other } = thread.data;
+  const row = list.data.conversations.items.find(
+    (entry) => entry.conversation.other.id === other.user.id,
+  );
+  return {
+    ...list,
+    data: { ...list.data, selectedId: row?.conversation.id ?? conversation?.id ?? null },
+  };
+}
+
+/**
+ * A screen whose view is drawn with a second view-model beside its fixture's own. Both are props of
+ * the element drawn, so what reads a fixture's data from that element reads the pair.
+ */
+function definePairedScreen<VM, P extends { vm: VM }>(
+  view: ComponentType<P>,
+  fixtures: Readonly<Record<string, VM>>,
+  propsOf: (vm: VM) => P,
+  shell: ScreenShell,
+  now: Date,
+): ScreenRegistryEntry {
+  const names = Object.keys(fixtures);
+  return {
+    fixtures: names,
+    render: (fixture) =>
+      names.includes(fixture)
+        ? createElement(
+            NowOverrideContext.Provider,
+            { value: now },
+            createElement(view, propsOf(fixtures[fixture] as VM)),
+          )
+        : null,
+    shell,
+  };
+}
+
+/** The fixtures of one module whose names start with `prefix`, less the ones `leave` names. */
+function fixturesNamed<VM>(
+  all: Readonly<Record<string, VM>>,
+  prefix: string,
+  leave: readonly string[] = [],
+): Readonly<Record<string, VM>> {
+  return Object.fromEntries(
+    Object.entries(all).filter(([name]) => name.startsWith(prefix) && !leave.includes(name)),
+  );
+}
 
 /** Screen id to its view and named fixtures. Each screen adds its row with its view. */
 export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
@@ -407,6 +483,36 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     SETTINGS_SHELL,
   ),
   'system-suspended': defineScreen(SuspendedScreenView, suspendedFixtures, { mode: 'bare' }),
+  // The inbox and Requests share one fixtures module: each screen draws the states named for it.
+  // The wide state with a thread open is drawn with the thread's screen.
+  messages: defineScreen(
+    InboxScreenView,
+    fixturesNamed(inboxFixtures, 'inbox', ['inboxExpanded']),
+    MESSAGES_SHELL,
+    { now: MESSAGES_FIXTURE_TIME },
+  ),
+  'messages-requests': defineScreen(
+    RequestsScreenView,
+    fixturesNamed(inboxFixtures, 'requests'),
+    MESSAGES_SHELL,
+    { now: MESSAGES_FIXTURE_TIME },
+  ),
+  // Every state of a thread; on a wide screen it is the right pane beside the list.
+  'messages-id': definePairedScreen(
+    ThreadScreenPreview,
+    threadFixtures,
+    (vm) => ({ vm, list: inboxBeside(vm) }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // The inbox's wide state: the two panes with the reference thread open.
+  'messages-split': definePairedScreen(
+    MessagesSplitPreview,
+    { inboxExpanded: inboxFixtures.inboxExpanded },
+    (vm) => ({ vm, thread: threadFixtures.threadActive }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
   // The safety feature's overlays over a plain page: one state of a flow in each fixture.
   'dev-safety': defineScreen(SafetyPreviewScreenView, SAFETY_FLOW_FIXTURES, { mode: 'bare' }),
   // The person's Funding and a committee's page: pushed pages, no navigation item lit.

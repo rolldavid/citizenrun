@@ -13,6 +13,7 @@ import {
   readStageRows,
 } from '../lib/runner.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
+import { stateElections } from '../stages/shared/elections-io.ts';
 import type {
   ContestDistrict,
   ContestElection,
@@ -174,20 +175,76 @@ async function rampHidden(ctx: RunContext, state: string): Promise<ReadonlySet<s
   return new Set(refs.filter((row) => row.ramp === hidden).map((row) => row.slug));
 }
 
+function contestOffice(row: z.infer<typeof OfficeFields>): ContestOffice {
+  return {
+    slug: row.slug,
+    title: row.title,
+    jurisdictionKey: row.jurisdiction_key,
+    districtKey: row.district_key,
+    officeTypeId: row.office_type_id,
+    seats: row.seats,
+    placeholder: row.placeholder,
+  };
+}
+
+function contestElection(row: z.infer<typeof ElectionFields>): ContestElection {
+  return {
+    key: row.source_key,
+    officeSlug: row.office_key,
+    date: row.election_date,
+    kind: row.kind,
+    party: row.party,
+  };
+}
+
+/**
+ * A state's offices and elections from stage 4's and stage 2's outputs (D-1048): stage 4's rows
+ * first, then stage 2's known offices (the legislature's and Congress's seats) and their elections.
+ * An office both list keeps stage 4's row; stage 2's elections of an office stage 4 dates are left
+ * out (D-1044, `stateElections`), so no seat has the elections of both. The `hidden` offices (the
+ * precinct ramp's form no bundle carries, `rampHidden`) and their elections are left out.
+ */
+async function stateOffices(
+  ctx: RunContext,
+  state: string,
+  hidden: ReadonlySet<string> = new Set(),
+): Promise<{ offices: ContestOffice[]; elections: ContestElection[] }> {
+  const shown = <T>(rows: readonly T[], slug: (row: T) => string): T[] =>
+    rows.filter((row) => !hidden.has(slug(row)));
+  const expandOffices = shown(
+    await readRows(ctx, 's04-expand', state, 'offices', OfficeFields),
+    (row) => row.slug,
+  );
+  const knownOffices = shown(
+    await readRows(ctx, 's02-known', state, 'offices', OfficeFields),
+    (row) => row.slug,
+  );
+  const expandElections = shown(
+    await readRows(ctx, 's04-expand', state, 'elections', ElectionFields),
+    (row) => row.office_key,
+  );
+  const knownElections = shown(
+    await readRows(ctx, 's02-known', state, 'elections', ElectionFields),
+    (row) => row.office_key,
+  );
+  const { known } = stateElections(knownElections, expandElections);
+  return {
+    offices: firstByKey([expandOffices, knownOffices], (row) => row.slug).map(contestOffice),
+    elections: firstByKey([expandElections, known], (row) => row.source_key).map(contestElection),
+  };
+}
+
 /**
  * The ParseContext of one state from the newest complete stage outputs (PIPE-runner rule 1); empty
- * lists for a state with none. `checkedAt` is `ctx.now`. Offices and elections are stage 4's; with
- * `knownOffices` stage 2's known offices (the legislature's and Congress's seats) and their
- * elections are read as well, after stage 4's, as the results stage places on them.
+ * lists for a state with none. `checkedAt` is `ctx.now`. Offices and elections are stage 4's and
+ * stage 2's (`stateOffices`), as every stage that places contests, candidacies or money on offices
+ * reads them (D-1048).
  */
 export async function loadParseContext(
   ctx: RunContext,
   state: string,
   today: string,
-  options: { readonly knownOffices?: boolean } = {},
 ): Promise<ParseContext> {
-  const officeStages: readonly StageId[] =
-    options.knownOffices === true ? ['s04-expand', 's02-known'] : ['s04-expand'];
   const jurisdictionLists: (readonly ContestJurisdiction[])[] = [];
   const districtLists: (readonly ContestDistrict[])[] = [];
   for (const stage of UNIT_STAGES) {
@@ -209,37 +266,7 @@ export async function loadParseContext(
       })),
     );
   }
-  const hidden = await rampHidden(ctx, state);
-  const officeLists: (readonly ContestOffice[])[] = [];
-  const electionLists: (readonly ContestElection[])[] = [];
-  for (const stage of officeStages) {
-    officeLists.push(
-      (await readRows(ctx, stage, state, 'offices', OfficeFields))
-        .filter((row) => !hidden.has(row.slug))
-        .map((row) => ({
-          slug: row.slug,
-          title: row.title,
-          jurisdictionKey: row.jurisdiction_key,
-          districtKey: row.district_key,
-          officeTypeId: row.office_type_id,
-          seats: row.seats,
-          placeholder: row.placeholder,
-        })),
-    );
-    electionLists.push(
-      (await readRows(ctx, stage, state, 'elections', ElectionFields))
-        .filter((row) => !hidden.has(row.office_key))
-        .map((row) => ({
-          key: row.source_key,
-          officeSlug: row.office_key,
-          date: row.election_date,
-          kind: row.kind,
-          party: row.party,
-        })),
-    );
-  }
-  const offices: ContestOffice[] = firstByKey(officeLists, (row) => row.slug);
-  const elections: ContestElection[] = firstByKey(electionLists, (row) => row.key);
+  const { offices, elections } = await stateOffices(ctx, state, await rampHidden(ctx, state));
   const tracks: ContestTrack[] = (
     await readRows(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields)
   ).map((row) => ({
@@ -270,9 +297,6 @@ export async function loadParseContext(
   };
 }
 
-/** The stages whose `offices` and `elections` a national context reads: the known and the expanded offices. */
-const OFFICE_STAGES: readonly StageId[] = ['s02-known', 's04-expand'];
-
 const STATE_META = /^([A-Z]{2})\/_meta\.json$/;
 
 /** The states (never `US`) with a `_meta.json` of the stage, in byte order. */
@@ -301,7 +325,7 @@ export async function loadNationalParseContext(
 ): Promise<ParseContext> {
   const types = new Set(officeTypeIds);
   const states = new Set<string>();
-  for (const stage of OFFICE_STAGES) {
+  for (const stage of ['s04-expand', 's02-known'] as const) {
     for (const state of await statesWithOutput(ctx, stage)) {
       states.add(state);
     }
@@ -310,30 +334,9 @@ export async function loadNationalParseContext(
   const electionLists: ContestElection[][] = [];
   const trackLists: ContestTrack[][] = [];
   for (const state of [...states].sort()) {
-    for (const stage of OFFICE_STAGES) {
-      officeLists.push(
-        (await readRows(ctx, stage, state, 'offices', OfficeFields))
-          .filter((row) => types.has(row.office_type_id))
-          .map((row) => ({
-            slug: row.slug,
-            title: row.title,
-            jurisdictionKey: row.jurisdiction_key,
-            districtKey: row.district_key,
-            officeTypeId: row.office_type_id,
-            seats: row.seats,
-            placeholder: row.placeholder,
-          })),
-      );
-      electionLists.push(
-        (await readRows(ctx, stage, state, 'elections', ElectionFields)).map((row) => ({
-          key: row.source_key,
-          officeSlug: row.office_key,
-          date: row.election_date,
-          kind: row.kind,
-          party: row.party,
-        })),
-      );
-    }
+    const own = await stateOffices(ctx, state);
+    officeLists.push(own.offices.filter((office) => types.has(office.officeTypeId)));
+    electionLists.push(own.elections);
     trackLists.push(
       (await readRows(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields)).map((row) => ({
         electionKey: row.election_key,

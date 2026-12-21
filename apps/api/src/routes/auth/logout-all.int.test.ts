@@ -1,15 +1,17 @@
 import { pushTickets, pushTokens, sessions } from '@citizenrun/db';
 import {
+  captureOsEvents,
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
   insertUser,
 } from '@citizenrun/db/testing';
+import type { OsEventCapture } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -239,5 +241,51 @@ describe('POST /v1/auth/logout-all', () => {
         expect(line.raw).not.toContain(auth.token);
       }
     }
+  });
+});
+
+// E-16 for End all: every socket of the user closes on every replica (TEST-sessions, CTL-18).
+describe('POST /v1/auth/logout-all live events', () => {
+  let capture: OsEventCapture;
+
+  beforeEach(async () => {
+    capture = await captureOsEvents(testApp.deps.db);
+  });
+
+  afterEach(async () => {
+    await capture.stop();
+  });
+
+  async function settle(): Promise<void> {
+    await capture.flush();
+    capture.clear();
+  }
+
+  it('logout-all sends one session_ended without s', async () => {
+    const { user, ios } = await threeSessions();
+    expect(await sessionCountOf(user.id)).toBe(3);
+    await settle();
+
+    expect((await logoutAll({ auth: ios })).status).toBe(204);
+
+    await capture.flush();
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
+    expect(capture.events.every((event) => !('s' in event))).toBe(true);
+    expect(await sessionCountOf(user.id)).toBe(0);
+  });
+
+  it("another user's sessions send nothing", async () => {
+    const { user, ios } = await threeSessions();
+    const other = await insertUser(testApp.deps.db);
+    await signIn(testApp.deps.db, other, 'bearer');
+    await signIn(testApp.deps.db, other, 'cookie');
+    await settle();
+
+    expect((await logoutAll({ auth: ios })).status).toBe(204);
+
+    await capture.flush();
+    expect(capture.forUser(other.id)).toEqual([]);
+    expect(capture.events).toStrictEqual([{ u: user.id, t: 'session_ended' }]);
+    expect(await sessionCountOf(other.id)).toBe(2);
   });
 });

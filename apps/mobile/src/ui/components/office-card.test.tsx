@@ -1,6 +1,6 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { getI18n } from '@/lib/i18n';
@@ -10,7 +10,20 @@ import { clearOncePerItem } from '@/ui/motion';
 import { color, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
-import { FIXTURE_ALT_TEXT, FIXTURE_NOW, fixtureOffice } from './__fixtures__/fixture-canvas';
+import {
+  FIXTURE_LONG_NOTE,
+  FIXTURE_SHARE_NOTE,
+  officeShare,
+  results,
+  sleeperWin,
+} from './__fixtures__/feed-items';
+import {
+  FIXTURE_ALT_TEXT,
+  FIXTURE_NOW,
+  fixtureAltText,
+  fixtureOffice,
+} from './__fixtures__/fixture-canvas';
+import { pressOrder } from './__fixtures__/following-link';
 import { OfficeCard } from './office-card';
 import type { OfficeCardProps } from './office-card';
 import { GROUND, PREVIEW, STATES } from './office-card.fixtures';
@@ -27,7 +40,25 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-type StateName = keyof typeof STATES;
+// The router's link, standing in a test: it gives its child the anchor a browser would get and
+// follows it after the child's own press, so a case reads the order of the two.
+vi.mock('expo-router', async () => {
+  const { FollowingLink } = await import('./__fixtures__/following-link');
+  return { Link: FollowingLink };
+});
+
+/** The states a feed card adds: the two posters, a shared office and a page of a set. */
+const FEED_STATE_NAMES = [
+  'sleeperWin',
+  'results',
+  'officeShare',
+  'officeShareNoNote',
+  'officeShareLongNote',
+  'withPosition',
+] as const;
+
+type FeedStateName = (typeof FEED_STATE_NAMES)[number];
+type StateName = Exclude<keyof typeof STATES, FeedStateName>;
 
 const STATE_NAMES = [
   'known',
@@ -47,6 +78,7 @@ const STATE_NAMES = [
 const RESULT_STATE_NAMES = ['wonBy', 'unopposed', 'wonByUnofficial', 'closestSeat'] as const;
 
 const ALL: Readonly<Record<StateName, OfficeCardProps>> = STATES;
+const FEED: Readonly<Record<FeedStateName, OfficeCardProps>> = STATES;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const UNKNOWN = 'not known yet';
@@ -54,6 +86,12 @@ const OFFICE_PAGE = '/office/fixture-county-treasurer';
 const REASON = 'In your county';
 const MATCH = 'Matches Property taxes';
 const CLOSING = 'Filing closes Fri, Nov 27. Confirm with your election office.';
+const SHARED = 'Dana Okafor shared an office';
+const SHARER = 'test_dana_okafor';
+const SHARER_PAGE = `/u/${SHARER}`;
+/** Three lines of body text, and a note far longer than that. */
+const THREE_LINES = 66;
+const WHOLE = 200;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -99,8 +137,31 @@ function before(first: HTMLElement, second: HTMLElement): boolean {
   return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+/**
+ * Tells a box its height, as the page does once it is laid out. jsdom lays nothing out, so the
+ * handler the page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function layOut(testID: string, height: number): void {
+  const box = screen.getByTestId(testID);
+  const handler: unknown = Reflect.get(box, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error(`the box ${testID} listens for no layout`);
+  }
+  act(() => {
+    Reflect.apply(handler, box, [{ nativeEvent: { layout: { x: 0, y: 0, width: 320, height } } }]);
+  });
+}
+
+/** Lays a sharer's note out: the cut text at one height and the whole text at another. */
+function measureNote(card: string, cut: number, whole: number): void {
+  layOut(`${card}-note-lines`, cut);
+  layOut(`${card}-note-whole`, whole);
+}
+
 afterEach(() => {
   clearOncePerItem();
+  pressOrder.length = 0;
 });
 
 describe('OfficeCard', () => {
@@ -148,8 +209,29 @@ describe('OfficeCard', () => {
     }
   });
 
-  it('the fixtures hold the eleven states', () => {
-    expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
+  it('the fixtures hold the eleven states, then the states of a feed card', () => {
+    expect(Object.keys(STATES)).toEqual([...STATE_NAMES, ...FEED_STATE_NAMES]);
+    for (const state of FEED_STATE_NAMES) {
+      expect(FEED[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
+      expect(FEED[state].actions.testID, state).toBe(`gallery.office-card-${kebab(state)}-actions`);
+      expect(FEED[state].href, state).toBe(OFFICE_PAGE);
+    }
+    // Each poster's alt text is its builder's, for the feed item it stands for.
+    expect(STATES.sleeperWin.altText).toBe(fixtureAltText(sleeperWin, 0));
+    expect(STATES.results.altText).toBe(fixtureAltText(results, 0));
+    expect(STATES.sleeperWin.altText).toContain('County Treasurer');
+    expect(STATES.results.altText).toContain('County Treasurer');
+    expect(STATES.results.altText).not.toBe(STATES.sleeperWin.altText);
+    // A shared office: the sharer's line, which goes to her page, over the office's own card.
+    for (const state of ['officeShare', 'officeShareNoNote', 'officeShareLongNote'] as const) {
+      expect(STATES[state].repost, state).toEqual({ text: SHARED, href: SHARER_PAGE });
+      expect(STATES[state].altText, state).toBe(fixtureAltText(officeShare, 0));
+    }
+    expect(STATES.officeShare.note).toEqual({ handle: SHARER, text: FIXTURE_SHARE_NOTE });
+    expect(STATES.officeShareNoNote.note).toBeNull();
+    expect(STATES.officeShareLongNote.note.text).toBe(FIXTURE_LONG_NOTE);
+    expect(FIXTURE_LONG_NOTE).toHaveLength(280);
+    expect(STATES.withPosition.header).toMatchObject({ position: '2 of 6', match: MATCH });
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.office-card-${kebab(state)}`);
       expect(ALL[state].actions.testID, state).toBe(`gallery.office-card-${kebab(state)}-actions`);
@@ -479,6 +561,214 @@ describe('OfficeCard', () => {
     expect(
       within(headerOf(draw(STATES.approximate))).getByText('May include you. Check your district.'),
     ).toBeTruthy();
+  });
+
+  it('renders the states of a feed card', () => {
+    const errors = vi.spyOn(console, 'error');
+    const warnings = vi.spyOn(console, 'warn');
+    for (const theme of ['light', 'dark'] as const) {
+      for (const scale of [1, 1.3]) {
+        for (const state of FEED_STATE_NAMES) {
+          const props = FEED[state];
+          const card = draw(props, { theme, textScale: scale });
+          const name = `${state} ${theme} ${String(scale)}`;
+          expect(card.getAttribute('role'), name).toBe('group');
+          // The reason, the canvas the caller built, the office's row and its rows.
+          expect(within(headerOf(card)).getByText(props.header.reason), name).toBeTruthy();
+          expect(canvasOf(props.testID).querySelector('svg'), name).not.toBeNull();
+          expect(screen.getByTestId(`${props.actions.testID}-run`), name).toBeTruthy();
+          expect(screen.getByTestId(`${props.actions.testID}-follow`), name).toBeTruthy();
+          expect(screen.getByTestId(`${props.actions.testID}-bookmark`), name).toBeTruthy();
+          expect(screen.getByTestId(`${props.testID}-closing`), name).toBeTruthy();
+          expect(screen.getByTestId(`${props.testID}-source`), name).toBeTruthy();
+          // The box is a link named by the alt text of its canvas.
+          const box = screen.getByTestId(`${props.testID}-box`);
+          expect(box.getAttribute('role'), name).toBe('link');
+          expect(box.getAttribute('aria-label'), name).toBe(props.altText);
+          expect(props.altText, name).not.toBe('');
+          // Everything a person can press has a name, and every id is the card's own, given once.
+          for (const control of card.querySelectorAll<HTMLElement>(
+            '[role="link"], [role="button"]',
+          )) {
+            expect(control.getAttribute('aria-label') ?? control.textContent, name).not.toBe('');
+          }
+          const ids = [...document.querySelectorAll('[data-testid]')].map((part) =>
+            String(part.getAttribute('data-testid')),
+          );
+          expect(new Set(ids).size, name).toBe(ids.length);
+          for (const id of ids) {
+            expect(id.startsWith(props.testID), `${name} ${id}`).toBe(true);
+          }
+        }
+      }
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
+    errors.mockRestore();
+    warnings.mockRestore();
+  });
+
+  it('a feed card adds no motion of its own', () => {
+    for (const reducedMotion of [true, false]) {
+      for (const state of FEED_STATE_NAMES) {
+        const props = FEED[state];
+        const card = draw(props, { reducedMotion });
+        const box = screen.getByTestId(`${props.testID}-box`);
+        fireEvent.pointerDown(box);
+        fireEvent.mouseDown(box);
+        // A poster arrives whole and holds still: nothing round it fades, rises or scales.
+        for (
+          let part: HTMLElement | null = canvasOf(props.testID);
+          part !== null && part !== card.parentElement;
+          part = part.parentElement
+        ) {
+          expect(['', '1'], state).toContain(part.style.opacity);
+          expect(part.style.transform, state).toBe('');
+          expect(part.style.animationName, state).toBe('');
+        }
+      }
+    }
+  });
+
+  it('a poster stands in the box as the office card does', () => {
+    for (const state of ['sleeperWin', 'results'] as const) {
+      const props = FEED[state];
+      const card = draw(props);
+      // The canvas draws its own ground: the component changes nothing for a poster.
+      const canvas = canvasOf(props.testID);
+      expect(canvas.querySelector('svg text'), state).not.toBeNull();
+      expect(canvas.getAttribute('style'), state).toMatch(/aspect-ratio: ?0\.8\b/);
+      // Header, row and meta rows exactly as for the office's own card.
+      expect(within(headerOf(card)).getByText(MATCH), state).toBeTruthy();
+      const closing = screen.getByTestId(`${props.testID}-closing`);
+      const result = screen.getByTestId(`${props.testID}-result`);
+      const cost = screen.getByTestId(`${props.testID}-cost`);
+      const source = screen.getByTestId(`${props.testID}-source`);
+      expect(before(screen.getByTestId(props.actions.testID), closing), state).toBe(true);
+      expect(before(closing, result), state).toBe(true);
+      expect(before(result, cost), state).toBe(true);
+      expect(before(cost, source), state).toBe(true);
+      // No line above the header, and no note.
+      expect(card.firstElementChild, state).toBe(headerOf(card));
+      expect(screen.queryByTestId(`${props.testID}-note`), state).toBeNull();
+    }
+  });
+
+  it('office share draws the note as the first meta row', () => {
+    const scored = {
+      ease: { name: 'Ease', score: 72, phrase: 'Easier than most', onPress: () => undefined },
+      impact: { name: 'Impact', score: 45, phrase: 'Medium', onPress: () => undefined },
+    };
+    const card = draw({ ...STATES.officeShare, ...scored });
+    const id = 'gallery.office-card-office-share';
+    // The sharer's line stands above the header and goes to her page.
+    const line = screen.getByRole('link', { name: SHARED });
+    expect(line.getAttribute('href')).toBe(SHARER_PAGE);
+    expect(line.getAttribute('data-testid')).toBe(`${id}-repost`);
+    expect(card.firstElementChild?.contains(line)).toBe(true);
+    expect(before(line, headerOf(card))).toBe(true);
+    // The note reads as a post's caption does: the handle in `meta`, a space, the words in `body`.
+    const note = screen.getByTestId(`${id}-note`);
+    expect(note.textContent).toBe(`@${SHARER} ${FIXTURE_SHARE_NOTE}`);
+    const handle = note.firstElementChild;
+    expect(handle?.textContent).toBe(`@${SHARER}`);
+    expect(handle instanceof HTMLElement ? parseFloat(handle.style.fontSize) : null).toBe(
+      typography.meta.style.fontSize,
+    );
+    expect(handle instanceof HTMLElement ? handle.style.fontFamily : null).toBe(
+      typography.meta.style.fontFamily,
+    );
+    expect(parseFloat(note.style.fontSize)).toBe(typography.body.style.fontSize);
+    expect(note.style.color).toBe(written(color.light.text));
+    // It is the first row of the meta block, before the meters and the office's other rows.
+    const meta = card.lastElementChild;
+    expect(meta?.firstElementChild?.contains(note)).toBe(true);
+    expect(before(screen.getByTestId(STATES.officeShare.actions.testID), note)).toBe(true);
+    expect(before(note, screen.getByTestId(`${id}-ease`))).toBe(true);
+    expect(before(note, screen.getByTestId(`${id}-closing`))).toBe(true);
+    expect(meta?.children).toHaveLength(5);
+    // A short note says nothing of more.
+    measureNote(id, THREE_LINES, THREE_LINES);
+    expect(screen.queryByRole('button', { name: 'more' })).toBeNull();
+
+    // With no note the meta block starts with the office's own rows, under the same line.
+    const bare = draw(STATES.officeShareNoNote);
+    expect(screen.queryByTestId('gallery.office-card-office-share-no-note-note')).toBeNull();
+    expect(screen.getByRole('link', { name: SHARED })).toBeTruthy();
+    expect(bare.lastElementChild?.firstElementChild).toBe(
+      screen.getByTestId('gallery.office-card-office-share-no-note-closing'),
+    );
+    // A card that is no share has neither.
+    const plain = draw(STATES.known);
+    expect(plain.firstElementChild).toBe(headerOf(plain));
+    expect(screen.queryByRole('link', { name: SHARED })).toBeNull();
+  });
+
+  it('a long note is cut at three lines with more', () => {
+    draw(STATES.officeShareLongNote);
+    const id = 'gallery.office-card-office-share-long-note';
+    // Nothing says there is more until the note is laid out.
+    expect(screen.queryByTestId(`${id}-note-more`)).toBeNull();
+    measureNote(id, THREE_LINES, WHOLE);
+    const more = screen.getByRole('button', { name: 'more' });
+    expect(more).toBe(screen.getByTestId(`${id}-note-more`));
+    // The note is cut: the whole of it is laid out unseen, for its height alone.
+    expect(screen.getByTestId(`${id}-note-whole`).getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(more);
+    // The whole note in place: the cut and the word are gone, and so is the copy it was measured with.
+    expect(screen.queryByTestId(`${id}-note-more`)).toBeNull();
+    expect(screen.queryByTestId(`${id}-note-whole`)).toBeNull();
+    expect(screen.getByTestId(`${id}-note`).textContent).toBe(`@${SHARER} ${FIXTURE_LONG_NOTE}`);
+  });
+
+  it('passes onOpen to the box', () => {
+    draw({
+      ...STATES.known,
+      onOpen: () => {
+        pressOrder.push('onOpen');
+      },
+    });
+    fireEvent.click(screen.getByTestId('gallery.office-card-known-box'));
+    // The screen is told once, before the office page is opened.
+    expect(pressOrder).toEqual(['onOpen', `follow ${OFFICE_PAGE}`]);
+    // The sharer's line is no part of the box: it opens her page and tells the screen nothing.
+    pressOrder.length = 0;
+    draw({
+      ...STATES.officeShare,
+      onOpen: () => {
+        pressOrder.push('onOpen');
+      },
+    });
+    fireEvent.click(screen.getByRole('link', { name: SHARED }));
+    expect(pressOrder).toEqual([`follow ${SHARER_PAGE}`]);
+    // Without the callback the box opens the page all the same.
+    pressOrder.length = 0;
+    draw(STATES.known);
+    fireEvent.click(screen.getByTestId('gallery.office-card-known-box'));
+    expect(pressOrder).toEqual([`follow ${OFFICE_PAGE}`]);
+  });
+
+  it('the position starts the second line of the header', () => {
+    const line = (props: OfficeCardProps): string | null =>
+      headerOf(draw(props)).querySelector<HTMLElement>('[style*="font-size"] + *')?.textContent ??
+      null;
+    // The position, then the match.
+    expect(line(STATES.withPosition)).toBe(`2 of 6 · ${MATCH}`);
+    const second = within(headerOf(draw(STATES.withPosition))).getByText(`2 of 6 · ${MATCH}`);
+    expect(second.style.color).toBe(written(color.light.textSecondary));
+    expect(parseFloat(second.style.fontSize)).toBe(typography.caption.style.fontSize);
+    // With no match the position stands alone.
+    const alone = headerOf(
+      draw({ ...STATES.withPosition, header: { ...STATES.withPosition.header, match: null } }),
+    );
+    expect(alone.textContent).toBe(`${REASON}2 of 6`);
+    // Null, or left out, the line is the match as before.
+    const none = headerOf(
+      draw({ ...STATES.withPosition, header: { ...STATES.withPosition.header, position: null } }),
+    );
+    expect(none.textContent).toBe(`${REASON}${MATCH}`);
+    expect(headerOf(draw(STATES.known)).textContent).toBe(`${REASON}${MATCH}`);
   });
 
   it('the box opens the office page', () => {

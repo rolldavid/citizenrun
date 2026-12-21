@@ -1,0 +1,147 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "db2ce12f-95e5-41b8-9fce-0647375bbefb",
+  "prevIds": [
+    "db48bfa2-6ad6-4c46-8852-c1dd0ad0590b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "second_source_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.second_source_cents",
+        "n|col|public.money_person_cycles.second_source_cents",
+        "e|col|public.money_person_cycles.second_source_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "second_source_url"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.second_source_url",
+        "n|col|public.money_person_cycles.second_source_url",
+        "e|col|public.money_person_cycles.second_source_url"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "totals_agreement"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.totals_agreement",
+        "n|col|public.money_person_cycles.totals_agreement",
+        "e|col|public.money_person_cycles.totals_agreement"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_agreement_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_agreement_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_agreement_check",
+        "n|con|public.money_person_cycles.money_person_cycles_agreement_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.totals_agreement",
+        "n|col|public.money_person_cycles.second_source_cents",
+        "n|col|public.money_person_cycles.second_source_url",
+        "n|col|public.money_person_cycles.scope"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "second_source_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "second_source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "totals_agreement",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_agreement_check",
+        "value": "(totals_agreement is null and second_source_cents is null and second_source_url is null)\n    or (scope <> 'federal' and totals_agreement = 'no_second_source'\n        and second_source_cents is null and second_source_url is null)\n    or (scope <> 'federal' and totals_agreement is not null and totals_agreement in ('agrees', 'conflict')\n        and second_source_cents is not null and second_source_url is not null\n        and second_source_url like 'https://%')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

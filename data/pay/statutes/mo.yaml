@@ -1,0 +1,235 @@
+# Judicial entries from the Missouri Register, FY27, Appendix D. Only positions identified by the schedule.
+schema_version: 1
+state: MO
+entries:
+  - key: supreme-court-judge
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21155400
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Supreme Court judges, excluding the Chief Justice rate'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: appeals-judge
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-(?:eastern|western|southern)-district-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19337700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Court of Appeals judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-judge
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-(?:19-judge-seat-(?:1982|1984|2002|2030)|(?:[1-9]|[1-3][0-9]|4[0-6])-judge(?:-(?:division-[1-9][0-9]?|retention))?)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18242700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Circuit Court judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: associate-circuit-city
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^associate-circuit-judge-st-louis-city$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16783300
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Associate Circuit judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: associate-circuit-county
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^associate-circuit-judge-(?:[1-6]|retention-(?:[3-9]|1[0-2])|jackson|(?:st-louis-county|greene|cass|boone)-additional|jefferson-division-1[12]|st-charles-(?:2015|2019|treatment-court))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 16783300
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Salaries as of July 1, 2026 Office FY27 Salary Supreme Court Chief Justice $221,283 Judges $211,554 Court of Appeals Judges $193,377 Circuit Court Circuit Court Judges $182,427 Associate Circuit Judges $167,833'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Associate Circuit judges'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-jasper-cape-girardeau
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-clerk$'
+      special_district_functions: null
+      name_pattern: '^(?:Jasper|Cape Girardeau) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 9467400
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Circuit Clerk 1st Class Counties $89,330 St. Louis City $144,044 Jackson, Jasper, and Cape Girardeau $94,674'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Circuit clerks, Jasper and Cape Girardeau'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-clerk-randolph
+    office_types: ['county-row-other']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^circuit-clerk$'
+      special_district_functions: null
+      name_pattern: '^Randolph County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 7706700
+      period: year
+      source_url: https://www.sos.mo.gov/CMSImages/AdRules/moreg/2026/v51n23Dec1/v51n23.pdf
+      quote: 'Circuit Clerk 1st Class Counties $89,330 St. Louis City $144,044 Jackson, Jasper, and Cape Girardeau $94,674 2nd and 4th Class Counties $80,573 3rd Class Counties $70,565 Marion-Hannibal and Palmyra $79,328 Randolph $77,067'
+      citation: 'Missouri Register, December 1, 2026, Appendix D, RSMo 476.405, FY27 Circuit clerk, Randolph'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  # General school law acknowledges the unpaid membership rule in the
+  # insurance provision. RSMo 162.511 extends ordinary restrictions to urban
+  # districts. Leave St. Louis's own 162.581 proof and special boards alone.
+  - key: ordinary-school-board-membership
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^board-of-education(?:-kansas-city-(?:at-large|subdistrict)|-independence|-st-charles-county)?$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=162.013
+      quote: 'Notwithstanding other sections of the school laws which provide that members of school boards shall serve without compensation, the school board of any school district in the state'
+      citation: 'RSMo 162.013, ordinary board membership only. Excludes separately compensated secretary or treasurer duties (162.301, 162.391, 162.521 and 162.551).'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Section 162.013, effective August 28, 1977, permits indemnity insurance. No benefit or reimbursement is inferred. See also the Missouri School Boards’ Association, https://www.mosba.org/page/school-board-recognition-month/.'
+
+  - key: mo-township-clerk-meetings
+    office_types: ['township-officer']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-clerk$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule: &mo-township-meetings
+      source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.230
+      effective_from: '2005-08-28'
+      review_through: '2027-03-31'
+      base:
+        kind: up_to
+        amount_cents: 5000
+        period: day
+        condition: 'The first meeting each month has a ceiling of $50 per day. Verify the rate set locally.'
+        quote: '(1) The township clerk, as clerk, the township trustee, as trustee, members of the township board, shall each receive a maximum amount of fifty dollars per day for the first meeting each month and a maximum amount of twenty dollars for each meeting thereafter during the month;'
+        citation: 'RSMo § 65.230(1). First meeting of the month.'
+      alternate:
+        kind: up_to
+        amount_cents: 2000
+        period: meeting
+        condition: 'Each later meeting during the same month has a ceiling of $20 per meeting. Verify the rate set locally.'
+        quote: '(1) The township clerk, as clerk, the township trustee, as trustee, members of the township board, shall each receive a maximum amount of fifty dollars per day for the first meeting each month and a maximum amount of twenty dollars for each meeting thereafter during the month;'
+        citation: 'RSMo § 65.230(1). Later meetings within the month.'
+      effective:
+        quote: 'Effective - 28 Aug 2005'
+        citation: 'RSMo § 65.230, effective August 28, 2005.'
+      eligibility:
+        quote: '65.230. Compensation of officers. — The following township officers shall be entitled to compensation at the following rates for each day necessarily devoted by them to the services of the township in discharging the duties of their respective offices:'
+        citation: 'RSMo § 65.230. Applies to necessary township service.'
+      limits:
+        quote: '(3) Township officials may receive an hourly wage set by the township board for labor performed for the benefit of the township. Such wage shall not exceed the local prevailing wage limits and shall not include pay received for attending monthly meetings or pay received by the treasurer for performing duties required of his or her office.'
+        citation: 'RSMo § 65.230(3). A separate labor wage excludes monthly meeting pay.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Conditional meeting limits only. Exclude trustee and treasurer compensation under RSMo § 65.230(2) and any separate hourly wage.'
+
+  - key: mo-township-board-meetings
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: township
+      template_key_pattern: '^township-board$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule: *mo-township-meetings
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Conditional meeting limits only. Exclude trustee and treasurer compensation under RSMo § 65.230(2) and any separate hourly wage.'

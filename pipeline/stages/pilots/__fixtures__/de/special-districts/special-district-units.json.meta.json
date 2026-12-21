@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "eae0c0f60fefd3a72be1ba5d98dbe212ec3213acfa68d933bdbf65fb93dc787c",
+  "contentType": "application/json",
+  "description": "Delaware's special_district units of stage 1 (stage-out/s01-base/DE/jurisdictions, finished 2026-12-14T04:59:52.791Z) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "0e79856d019968cf15264dd28ba7eabdddbd9388",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}

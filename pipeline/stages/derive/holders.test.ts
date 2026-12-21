@@ -55,6 +55,32 @@ describe('derived holders', () => {
     expect(out.conflicts).toEqual([]);
   });
 
+  it('requires capacity for the whole set of winners before interpreting names', () => {
+    const derive = (seats: number, name: string) =>
+      deriveHolders(
+        input({
+          offices: [office(DISTRICT_1, { term_years: 4, seats })],
+          results: [
+            result(DISTRICT_1, '2024-11-05', {
+              candidates: [
+                { name: 'Pat Rivera', party: null, votes: 800, winner: true },
+                { name, party: null, votes: 700, winner: true },
+                { name: 'Sky Test', party: null, votes: 500, winner: false },
+              ],
+            }),
+          ],
+        }),
+      );
+    for (const name of ['Robin Hale', '?']) {
+      const out = derive(1, name);
+      expect(out.counts).toEqual({ derived_over_seats: 2 });
+      expect(out.officeholders).toEqual([]);
+      expect(out.people).toEqual([]);
+      expect(out.aliases).toEqual([]);
+    }
+    expect(derive(2, 'Robin Hale').officeholders).toHaveLength(2);
+  });
+
   it('the proof cites the result and is low', () => {
     const [row] = deriveHolders(input()).officeholders;
     const meta = FieldMetaRowSchema.parse(row?.field_meta['person']);

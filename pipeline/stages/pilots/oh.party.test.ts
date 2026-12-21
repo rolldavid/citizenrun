@@ -151,7 +151,7 @@ describe('Ohio party family', () => {
     expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
   });
 
-  it('the moved entries are unchanged', () => {
+  it('the moved entry keeps its identity and gains the committee organization vote', () => {
     const moved = fragment.party_committee;
     const before = single.party_committee;
     expect(moved.selection).toEqual(before.selection);
@@ -180,7 +180,20 @@ describe('Ohio party family', () => {
     // city ward (D-318's precinct seats).
     expect(was?.per_precinct).toBeUndefined();
     expect(entry?.per_precinct).toEqual({ name_pattern: '^(?!Franklin County ).*$' });
-    expect({ ...entry, applies_to: null, eligibility: [], per_precinct: undefined }).toEqual(was);
+    expect(entry?.powers).toMatchObject([
+      {
+        power: 'party-nominations',
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.04',
+        quote: expect.stringContaining('election of a chairman'),
+      },
+    ]);
+    expect({
+      ...entry,
+      applies_to: null,
+      eligibility: [],
+      powers: [],
+      per_precinct: undefined,
+    }).toEqual(was);
   });
 
   it('the Franklin County Democratic entry takes the four-year presidential-year schedule', () => {
@@ -246,10 +259,15 @@ describe('Ohio party family', () => {
     // 2026-primary fixtures: "Filing Deadline (90 days) … 4:00 p.m., February 4, 2026"; the write-in
     // deadline of the 72nd day, Sunday 22 February, moved to Monday 23 February (R.C. 1.14).
     expect(
-      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.closes_time,
+        t.fee_cents,
+      ]),
     ).toEqual([
-      ['party_primary', '2026-02-04', '16:00'],
-      ['write_in', '2026-02-23', '16:00'],
+      ['party_primary', '2026-02-04', '16:00', 0],
+      ['write_in', '2026-02-23', '16:00', 0],
     ]);
   });
 });

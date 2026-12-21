@@ -110,8 +110,7 @@ export function joinUnits(
 }
 
 /**
- * The FIPS codes of the states whose county sets name cities by their county subdivision (MCD) of
- * TIGER: Massachusetts. Other New England states join here when one of their templates needs it.
+ * States whose city PLACE codes also identify their county subdivisions for county sets.
  */
 export const COUSUB_MUNICIPALITY_STATES: ReadonlySet<string> = new Set(['25']);
 
@@ -143,6 +142,26 @@ export function cityCousubs(
       .map(([geoid, pid6]): [string, FeatureRef] => [pid6, { layer: 'cousub', geoid }])
       .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   );
+}
+
+/**
+ * Connecticut probate districts use town boundaries, including towns whose city has a different
+ * PLACE code or whose listing unit never joined. Keep those real TIGER features under the state
+ * without assigning a town to a unit by name. COUSUBFP 00000 means subdivisions are not defined.
+ */
+export function unjoinedConnecticutTowns(
+  state: string,
+  cousubs: ReadonlySet<string>,
+  owners: ReadonlyMap<string, string>,
+): FeatureRef[] {
+  if (state !== 'CT') return [];
+  const towns: FeatureRef[] = [];
+  for (const geoid of cousubs) {
+    if (!/^09\d{8}$/.test(geoid) || geoid.endsWith('00000')) continue;
+    const ref: FeatureRef = { layer: 'cousub', geoid };
+    if (!owners.has(featureId(ref))) towns.push(ref);
+  }
+  return towns;
 }
 
 /**

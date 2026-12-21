@@ -9,6 +9,11 @@
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
 // voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+import { serviceDiagnostics, stateService } from './state-service.ts';
+import type { StateHistory } from './state-history.ts';
+import { stateVenue } from './state-venue.ts';
+import { stateRecessPlan } from './state-recess.ts';
+import { bodyCheckName } from './body-check-name.ts';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import {
@@ -45,7 +50,7 @@ import type { AuditBatch } from './audit-promote.ts';
 import { readAuditBatches } from './audit-worksheets.ts';
 import { auditState, bodyAsOf, bodyCoverage, recallState, recordBodyRow } from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
-import { buildLocalBodies, heldReason } from './build-local.ts';
+import { bodyCheckLines, buildLocalBodies, heldReason } from './build-local.ts';
 import { buildMinutesBodies } from './build-minutes.ts';
 import {
   applyBodyLinks,
@@ -56,7 +61,7 @@ import {
   serviceWindows,
 } from './build-prior-office.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
-import { buildAttendance, copyCommittees } from './build-service.ts';
+import { buildAttendance, copyCommittees, termFacts } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import {
   assembleExecutiveActionLabels,
@@ -81,7 +86,12 @@ import { executiveMeasures, readScopeExecutive } from './build-executive.ts';
 import type { CheckLine, ScopeReports, ScopeRows } from './bundle-rows.ts';
 import { buildVoteClaims, fairnessSigned } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
-import { buildBodyMembers, completeShare, serviceFromVotes } from './claims-members.ts';
+import {
+  buildBodyMembers,
+  completeShare,
+  latestMemberRoll,
+  serviceFromVotes,
+} from './claims-members.ts';
 import type { MembersInput } from './claims-members.ts';
 import { createRecordsMethod } from './ingest.ts';
 import {
@@ -96,7 +106,8 @@ import {
 import type { LabelKind, LabelQueueEntry } from './label-queue.ts';
 import { runBodyFixtures } from './motion-rules.fixtures.ts';
 import { motionRuleSummary } from './motion-rules.ts';
-import { readPeopleFacts } from './own-words-people.ts';
+import { membershipCheck, membershipInputs } from './membership-refresh.ts';
+import { buildPeopleFacts, readPeopleRows } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import type { FormerMembership } from './prior-office.ts';
 import {
@@ -170,7 +181,7 @@ export function recentFrom(today: string): string {
 }
 
 /**
- * A body's output with the 30-day rule (D-945): each roll call voted on or after `from` that the labels did not
+ * A body's output with the 30-day rule (D-945) and retained state calls: each eligible call that the labels did not
  * send out (no committee or nomination vote) is added with its kept member votes, its measure, its
  * version and the measure's sponsors, when the measure goes out (it has an https source) and its
  * version is known. No label, claim or evidence row is added.
@@ -179,6 +190,7 @@ export function withRecentRollCalls(
   sent: BodyOutput,
   i: {
     readonly from: string;
+    readonly retained?: ReadonlySet<string>;
     readonly rollCalls: readonly BRollCall[];
     readonly memberVotes: readonly BMemberVote[];
     readonly sponsors: readonly BMeasureSponsor[];
@@ -189,7 +201,7 @@ export function withRecentRollCalls(
   const already = new Set(sent.rollCalls.map((row) => row.source_key));
   const recent = i.rollCalls.filter(
     (row) =>
-      row.vote_date >= i.from &&
+      (row.vote_date >= i.from || i.retained?.has(row.source_key) === true) &&
       !already.has(row.source_key) &&
       !NEVER_SENT.has(row.kind) &&
       i.measureSent(row.measure_key) &&
@@ -287,6 +299,9 @@ function knownPerson(people: PeopleFacts, personKey: string): boolean {
 /** What the first pass of a body leaves for the second. */
 type BodyWork = {
   readonly entry: RecordsBodyEntry;
+  readonly service: ReturnType<typeof serviceDiagnostics> | null;
+  readonly sourceCommittees: number;
+  readonly scopeReview: number;
   readonly hold: 'no_rule_file' | 'fixtures_failed' | null;
   readonly rollCalls: readonly RecordsRollCallRow[];
   readonly selection: readonly SelectionRow[];
@@ -295,6 +310,7 @@ type BodyWork = {
   readonly keptVotes: readonly BMemberVote[];
   readonly peopleMissing: number;
   readonly members: readonly BRecordBodyMember[];
+  readonly share: ReturnType<typeof completeShare>;
   readonly auditFile: RecordsAuditsFile | null;
 };
 
@@ -398,18 +414,86 @@ export async function runRecordsBuild(
   scope: string,
   opts: RecordsBuildOptions = {},
 ): Promise<StageResult> {
-  // 1. Inputs.
+  const batch = await prepareBuild(ctx, [scope], opts);
+  return buildScope(ctx, scope, batch);
+}
+
+/** Read the full edition once. Never share mutable per-scope ingest or label state. */
+async function prepareBuild(ctx: RunContext, scopes: readonly string[], opts: RecordsBuildOptions) {
   const inputs = opts.inputs ?? (await loadRecordsBuildInputs());
+  const known = new Set(inputs.bodies.map((body) => body.scope));
+  if (
+    scopes.length === 0 ||
+    scopes.length !== new Set(scopes).size ||
+    scopes.some((scope) => !known.has(scope))
+  ) {
+    throw new RecordsScopeError();
+  }
+  const localFiles = opts.localFiles ?? loadRecordsFiles(inputs.fixtureRoot);
+  const rows = await readPeopleRows(ctx);
+  const people = buildPeopleFacts(rows);
+  const terms = termFacts(rows.officeholders, rows.offices);
+  const files: RecordsFiles = {
+    bodies: inputs.bodies,
+    motionRules: inputs.motionRules,
+    screenKeywords: inputs.screenKeywords,
+    labelOverrides: null,
+    corrections: null,
+    audits: inputs.audits,
+    fairness: inputs.fairness,
+    ownWordsSources: null,
+    priorOffice: localFiles.priorOffice,
+  };
+  const earlier = earlierOfficeInputs(files, people, inputs.bodies);
+  const membership = membershipInputs(rows, inputs.bodies);
+  return {
+    inputs,
+    localFiles,
+    people,
+    files,
+    earlier,
+    terms,
+    membership,
+    service: stateService(rows, ctx.today),
+  };
+}
+
+/** A single writer in caller order. A failed check stops the batch before another scope starts. */
+export async function runRecordsBatch(
+  ctx: RunContext,
+  scopes: readonly string[],
+  opts: RecordsBuildOptions = {},
+): Promise<StageResult[]> {
+  const prepared = await prepareBuild(ctx, scopes, opts);
+  ctx.log.info('records.batch_start', {
+    version: prepared.people.fullVersion,
+    scopes: scopes.length,
+  });
+  const results: StageResult[] = [];
+  for (const scope of scopes) {
+    const result = await buildScope(ctx, scope, prepared);
+    results.push(result);
+    if (result.checks.some((check) => !check.passed)) break;
+  }
+  ctx.log.info('records.batch_done', {
+    version: prepared.people.fullVersion,
+    processed: results.length,
+    requested: scopes.length,
+  });
+  return results;
+}
+
+async function buildScope(
+  ctx: RunContext,
+  scope: string,
+  prepared: Awaited<ReturnType<typeof prepareBuild>>,
+): Promise<StageResult> {
+  const { inputs, localFiles, people, files, earlier } = prepared;
   const scopeBodies = inputs.bodies
     .filter((body) => body.scope === scope)
     .sort((a, b) => a.sort - b.sort);
-  if (scopeBodies.length === 0) {
-    throw new RecordsScopeError();
-  }
   // Congress and state chambers here; the local bodies after them (buildLocalBodies).
   const bodies = scopeBodies.filter((body) => body.tier !== 'local');
-  const localFiles = opts.localFiles ?? loadRecordsFiles(inputs.fixtureRoot);
-  const people = await readPeopleFacts(ctx);
   const monthly = await readIngestOutput(ctx, scope);
   // A state's daily additions are merged with its last monthly output by roll-call key (D-945).
   const daily = scope === 'US' ? null : await readDailyAdditions(ctx, scope);
@@ -426,18 +510,6 @@ export async function runRecordsBuild(
   }
   const ingest = ingested ?? EMPTY_INGEST;
   const recentStart = recentFrom(ctx.today);
-  const files: RecordsFiles = {
-    bodies: inputs.bodies,
-    motionRules: inputs.motionRules,
-    screenKeywords: inputs.screenKeywords,
-    labelOverrides: null,
-    corrections: null,
-    audits: inputs.audits,
-    fairness: inputs.fairness,
-    ownWordsSources: null,
-    priorOffice: localFiles.priorOffice,
-  };
-  const earlier = earlierOfficeInputs(files, people, inputs.bodies);
   const former: FormerMembership[] = [];
   const linkCounts = { links_applied: 0, person_unknown: 0, moved: 0 };
   const method = createRecordsMethod(files, inputs.rubric);
@@ -470,6 +542,7 @@ export async function runRecordsBuild(
 
   // 2. Per body, first pass: everything up to the members.
   const works: BodyWork[] = [];
+  const excludedFromFloor = new Set<string>();
   for (const entry of bodies) {
     const windowFrom = entry.window_from;
     const inWindow = ingest.rollCalls.filter(
@@ -528,13 +601,26 @@ export async function runRecordsBuild(
         now: ctx.now,
       });
     }
+    // Only the chamber can create a chamber-wide attendance opportunity.
+    // Retain the original ingest for committee work. A venue still under review
+    // stays in the member diagnostics, but cannot create a public vote or absence.
+    const identifiedCommittees = new Set<string>();
+    let scopeReview = 0;
+    if (entry.tier === 'state')
+      for (const motion of rollCalls) {
+        const venue = stateVenue(motion);
+        if (venue === 'no-hold') continue;
+        excludedFromFloor.add(motion.source_key);
+        if (venue === 'committee') identifiedCommittees.add(motion.source_key);
+        else scopeReview++;
+      }
     // The tally-only flag comes from the ingest row, never from the votes.
     const inWindowKeys = new Set(inWindow.map((row) => row.source_key));
     const bodyVotes = (votesByBody.get(entry.key) ?? []).filter((vote) =>
       inWindowKeys.has(vote.roll_call_key),
     );
     const chamberRollCalls = rollCalls
-      .filter((row) => row.kind !== 'committee')
+      .filter((row) => row.kind !== 'committee' && !identifiedCommittees.has(row.source_key))
       .map((row) => ({
         key: row.source_key,
         date: row.vote_date,
@@ -579,6 +665,22 @@ export async function runRecordsBuild(
       current,
       priorOffice: applied.windows,
     });
+    // State service rows in the ingest are linked-voters only. Count a missing current holder
+    // against completeness only when the full bundle confirms service by a floor roll.
+    const latest =
+      entry.tier === 'state'
+        ? latestMemberRoll(
+            rollCalls.filter((m) => !excludedFromFloor.has(m.source_key)),
+            ctx.today,
+          )
+        : null;
+    const serving = new Set<string>();
+    if (latest !== null) {
+      for (const { bodyKey, personKey, since } of earlier.current) {
+        if (bodyKey !== entry.key || since === null || since > latest) continue;
+        if (people.known.has(personKey)) serving.add(personKey);
+      }
+    }
     // The former memberships the earlier-office queue proposes from, any key, known or not.
     appendAll(
       former,
@@ -592,6 +694,12 @@ export async function runRecordsBuild(
     );
     works.push({
       entry,
+      service:
+        entry.tier === 'state'
+          ? serviceDiagnostics(current, prepared.service, members, latest)
+          : null,
+      sourceCommittees: identifiedCommittees.size,
+      scopeReview,
       hold,
       rollCalls,
       selection,
@@ -600,6 +708,7 @@ export async function runRecordsBuild(
       keptVotes,
       peopleMissing: applied.votes.length - keptVotes.length,
       members,
+      share: completeShare(members, serving),
       auditFile: inputs.audits.get(entry.key) ?? null,
     });
   }
@@ -608,8 +717,12 @@ export async function runRecordsBuild(
   // every roll call of the ingest output (PIPE-records-committees, PIPE-records-attendance).
   const committees = await copyCommittees(ctx, scope);
   const attendance = await buildAttendance(ctx, scope, {
+    terms: prepared.terms,
     bodies: works.map((work) => ({ entry: work.entry, members: work.members })),
-    ingest,
+    ingest: {
+      ...ingest,
+      rollCalls: ingest.rollCalls.filter((row) => !excludedFromFloor.has(row.source_key)),
+    },
     currentOffices: (body) => people.currentOffices(body),
   });
 
@@ -623,7 +736,7 @@ export async function runRecordsBuild(
       const check = checkAuditFile(file);
       if (check.mismatches > 0 || check.agentPassed > 0) {
         checks.push({
-          name: `audit_file:${work.entry.key}`,
+          name: bodyCheckName('audit_file', work.entry.key),
           passed: false,
           detail: `mismatches=${String(check.mismatches)}; agent_passed=${String(check.agentPassed)}`,
         });
@@ -669,12 +782,14 @@ export async function runRecordsBuild(
   const coalition: ScopeReports['coalition']['pairs'] = [];
   const classes: ScopeReports['motionClasses']['bodies'] = [];
   const bodyCounts: Record<string, unknown>[] = [];
+  const stateHistory: StateHistory['calls'] = [];
   for (const work of works) {
     const { entry } = work;
     const bodyLabels = (work.labelWork?.labels ?? []).map(
       (label) => promoted.get(label.source_key) ?? label,
     );
-    const rollCallsB = work.rollCalls.flatMap((row) => {
+    const publishable = work.rollCalls.filter((row) => !excludedFromFloor.has(row.source_key));
+    const rollCallsB = publishable.flatMap((row) => {
       const converted = bundleRollCall(row);
       return converted === null ? [] : [converted];
     });
@@ -690,7 +805,7 @@ export async function runRecordsBuild(
       const converted = row === undefined ? null : bundleMeasure(row);
       return converted === null ? [] : [converted];
     });
-    const share = completeShare(work.members);
+    const share = work.share;
     const auditFile = work.auditFile;
     const checksOfBody: BodyChecks = {
       coverage: bodyCoverage(
@@ -754,25 +869,59 @@ export async function runRecordsBuild(
         ? recordBodyRow({ ...rowInput, composition: publishedComposition(report) })
         : first;
     // 2.12 What goes out.
-    const sent = withRecentRollCalls(
-      bodyOutput({
-        rollCalls: rollCallsB,
-        memberVotes: work.keptVotes,
-        labels: bodyLabels,
-        sponsors: keptSponsors,
-      }),
-      {
-        from: recentStart,
-        rollCalls: rollCallsB,
-        memberVotes: work.keptVotes,
-        sponsors: keptSponsors,
-        measureSent: (key) => {
-          const row = measuresByKey.get(key);
-          return row !== undefined && bundleMeasure(row) !== null;
-        },
-        versionKnown: (key) => versionsByKey.has(key),
-      },
-    );
+    const measureSent = (key: string) => {
+      const row = measuresByKey.get(key);
+      return row !== undefined && bundleMeasure(row) !== null;
+    };
+    const versionKnown = (key: string) => versionsByKey.has(key);
+    const base = bodyOutput({
+      rollCalls: rollCallsB,
+      memberVotes: work.keptVotes,
+      labels: bodyLabels,
+      sponsors: keptSponsors,
+    });
+    const { retained, receipts, eligible, history } =
+      entry.tier === 'state' && work.hold !== 'fixtures_failed'
+        ? stateRecessPlan({
+            measures: measuresByKey,
+            sourceVotes: votesByBody.get(entry.key) ?? [],
+            service: prepared.service,
+            windowFrom: entry.window_from,
+            today: ctx.today,
+            rollCalls: publishable,
+            members: work.members,
+            memberVotes: work.keptVotes,
+            measureSent,
+            versionKnown,
+            existing: new Set([
+              ...base.rollCalls.map((call) => call.source_key),
+              ...rollCallsB
+                .filter((call) => call.vote_date >= recentStart)
+                .map((call) => call.source_key),
+            ]),
+          })
+        : {
+            retained: new Set<string>(),
+            receipts: new Map<string, string>(),
+            eligible: 0,
+            history: undefined,
+          };
+    const sent = withRecentRollCalls(base, {
+      from: recentStart,
+      rollCalls: rollCallsB,
+      memberVotes: work.keptVotes,
+      sponsors: keptSponsors,
+      retained,
+      measureSent,
+      versionKnown,
+    });
+    if (history) {
+      const published = new Set(sent.rollCalls.map((call) => call.source_key));
+      if (history.calls.some((call) => call.in_edition !== published.has(call.source_key))) {
+        throw new Error('state history selection disagrees with published roll calls');
+      }
+      appendAll(stateHistory, history.calls);
+    }
     out.bodies.push(row);
     for (const key of sent.measureKeys) {
       const source = measuresByKey.get(key);
@@ -781,7 +930,11 @@ export async function runRecordsBuild(
     out.versions.push(versionRows(sent.versionKeys));
     out.labels.push(sent.labels);
     out.sponsors.push(sent.sponsors);
-    appendAll(out.rollCalls, sent.rollCalls);
+    // Keep corrected citations out of the classifier, claims and audit inputs.
+    for (const call of sent.rollCalls) {
+      const source = receipts.get(call.source_key);
+      out.rollCalls.push(source ? { ...call, source_url: source } : call);
+    }
     appendAll(out.memberVotes, sent.memberVotes);
     appendAll(out.members, work.members);
     appendAll(out.claims, claims);
@@ -798,17 +951,23 @@ export async function runRecordsBuild(
     classes.push(motionClasses({ bodyKey: entry.key, kinds: work.rollCalls.map((r) => r.kind) }));
 
     const reason = heldReason(work.hold, checksOfBody, entry);
-    const detail = `stage=${row.stage}; reason=${reason}`;
-    checks.push(
-      { name: `motion_rules:${entry.key}`, passed: true, detail },
-      { name: `recall:${entry.key}`, passed: true, detail },
-      { name: `people_missing:${entry.key}`, passed: true, detail: String(work.peopleMissing) },
-    );
+    appendAll(checks, bodyCheckLines(entry.key, row.stage, reason, work.peopleMissing));
     bodyCounts.push({
       bodyKey: entry.key,
       stage: row.stage,
       reason,
       roll_calls: work.rollCalls.length,
+      published_roll_calls: sent.rollCalls.length,
+      published_member_votes: sent.memberVotes.length,
+      eligible_state_calls: eligible,
+      known_state_committee_calls: work.sourceCommittees,
+      state_venue_review_calls: work.scopeReview,
+      ...work.service,
+      ...history?.counts,
+      verified_floor_receipts: receipts.size,
+      retained_older_state_calls: sent.rollCalls.filter(
+        (r) => r.vote_date < recentStart && retained.has(r.source_key),
+      ).length,
       tally_only: work.rollCalls.filter((r) => r.tally_only).length,
       selected: work.selection.filter((s) => s.selected).length,
       selected_sponsorship: work.ruleCounts?.selected_sponsorship ?? 0,
@@ -820,6 +979,8 @@ export async function runRecordsBuild(
       screen_pending: work.labelWork?.counts.screen_pending ?? 0,
       recall_pool: work.labelWork?.recallPool.length ?? 0,
       members: work.members.length,
+      completeness_total: share.of,
+      completeness_passed: share.complete,
       complete_members: work.members.filter((m) => m.complete).length,
       people_missing: work.peopleMissing,
       claims: claims.length,
@@ -912,6 +1073,7 @@ export async function runRecordsBuild(
   // 3. Reports.
   const scopeLabels = distinctByKey(out.labels);
   const reports: ScopeReports = {
+    stateHistory,
     composition: { bodies: compositions },
     unlabelled: unlabelledReport({
       pool: out.recallPool,
@@ -952,6 +1114,7 @@ export async function runRecordsBuild(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
+  checks.push(membershipCheck(prepared.membership, scope));
   const result = await writeScopeOutput(
     ctx,
     scope,

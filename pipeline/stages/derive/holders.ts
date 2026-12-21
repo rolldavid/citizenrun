@@ -12,6 +12,7 @@ import {
   sourceKeyName,
 } from '@citizenrun/shared';
 import type {
+  BElection,
   BOffice,
   BOfficeholder,
   BPerson,
@@ -21,6 +22,7 @@ import type {
 } from '@citizenrun/shared';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { idahoRegister, idahoWinners } from '../../sources/id-precincts.ts';
 import { addYears, bump, byteOrder, isCurrentHolder } from './output.ts';
 import type { Counts } from './output.ts';
 
@@ -28,6 +30,8 @@ type Winner = NonNullable<BResult['candidates']>[number];
 
 export type HoldersInput = {
   readonly today: string;
+  /** Only Idaho's statutory party office, with both vacancy sources checked. */
+  readonly idaho?: { elections: readonly BElection[]; blocked: ReadonlySet<string> };
   readonly offices: readonly BOffice[];
   /** Stage 7's results of the state. */
   readonly results: readonly BResult[];
@@ -169,10 +173,32 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
   const officeholders = new Map<string, BOfficeholder>();
   const conflicts: ConflictRow[] = [];
 
+  const idaho = input.idaho
+    ? idahoWinners({
+        ...input,
+        elections: input.idaho.elections,
+        blocked: new Set([
+          ...input.idaho.blocked,
+          ...input.holders
+            .filter((h) => h.until === null || h.until >= '2026-05-27')
+            .map((h) => h.office_key),
+        ]),
+      })
+    : null;
   const offices = [...input.offices].sort((a, b) => byteOrder(a.slug, b.slug));
   for (const office of offices) {
     const results = byOffice.get(office.slug) ?? [];
-    const general = newestGeneral(results);
+    const precinct = idaho?.get(office.slug);
+    const idParty = input.idaho && office.office_type_id === 'party-precinct-committee';
+    if (idParty && !precinct) {
+      if (results.length) bump(counts, 'id_precinct_unverified');
+      continue;
+    }
+    if (precinct && idahoRegister(precinct.district)) {
+      bump(counts, 'id_precinct_roster_scope');
+      continue;
+    }
+    const general = precinct?.result ?? newestGeneral(results);
     if (general === null) continue;
     const special = results.some(
       (result) =>
@@ -192,6 +218,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const checkedAt = general.checked_at ?? input.resultsCheckedAt;
 
     if (sourced.length === 0) {
+      // Count every declared winner before parsing any names. An unreadable
+      // name cannot resolve an uncertain district or a contested seat count.
+      if (winners.length > office.seats) {
+        bump(counts, 'derived_over_seats', winners.length);
+        continue;
+      }
       for (const winner of winners) {
         const key = winnerKey(winner);
         if (key === null || looksPersonal(winner.name)) {
@@ -211,6 +243,14 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           quote: winnerQuote(winner),
           confidence: 'low',
           checked_at: checkedAt,
+          ...(precinct
+            ? {
+                rule_citation:
+                  'Idaho Code §§ 34-601, 34-624, 34-502. Elected at primary, subject to replacement. State precinct ID ' +
+                  precinct.district.sourceId +
+                  '.',
+              }
+            : {}),
           derived: { rule: 'result_winner', inputs: [general.source_key] },
         };
         people.set(person.source_key, person);
@@ -234,6 +274,7 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             field_meta: { person: proof },
           }),
         );
+        if (precinct) bump(counts, 'id_precinct_derived');
         bump(counts, 'derived_holders');
       }
       continue;

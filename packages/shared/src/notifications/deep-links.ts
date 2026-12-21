@@ -9,7 +9,12 @@ export type DeepLinkInput =
   | { type: 'repost'; originalId: string }
   | { type: 'follow'; actorHandle: string }
   | { type: 'help_offer' }
-  | { type: 'new_filing' | 'claim_prompt'; personSlug: string; generic: boolean }
+  | {
+      type: 'new_filing' | 'claim_prompt' | 'new_registration';
+      personSlug: string;
+      generic: boolean;
+    }
+  | { type: 'new_vote' | 'new_money'; personSlug: string }
   | { type: 'public_declaration'; officeSlug: string; generic: boolean }
   | { type: 'deadline_reminder'; officeSlug: string; declared: boolean; generic: boolean }
   | { type: 'deadline_changed'; officeSlug: string; generic: boolean }
@@ -67,8 +72,13 @@ export function notificationDeepLink(input: DeepLinkInput): string {
       return '/profile';
     case 'new_filing':
     case 'claim_prompt':
+    case 'new_registration':
     case 'claim_decision':
       return `/c/${segment(input.personSlug)}`;
+    case 'new_vote':
+      return `/c/${segment(input.personSlug)}/record`;
+    case 'new_money':
+      return `/c/${segment(input.personSlug)}/funding`;
     case 'public_declaration':
       return `/office/${segment(input.officeSlug)}`;
     case 'deadline_reminder':

@@ -205,6 +205,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['eligibility', 'jsonb'],
     ['body_page_url', 'text'],
     ['contact_url', 'text'],
+    // D-948: the body-level roll-call count of B-offices; null when the row has none.
+    ['record_activity', 'int'],
     ['field_meta', 'jsonb'],
     ['changed_at', 'timestamptz'],
     ['retired_at', 'timestamptz'],

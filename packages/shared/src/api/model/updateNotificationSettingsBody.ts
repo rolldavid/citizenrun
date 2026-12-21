@@ -4,7 +4,7 @@
 import type { UpdateNotificationSettingsBodyItemsItem } from './updateNotificationSettingsBodyItemsItem.ts';
 
 export interface UpdateNotificationSettingsBody {
-  /** @maxItems 16 */
+  /** @maxItems 19 */
   items?: UpdateNotificationSettingsBodyItemsItem[];
   messagePreviews?: boolean;
 }

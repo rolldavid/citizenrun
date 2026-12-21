@@ -134,6 +134,57 @@ describe('ShareMenu', () => {
     expect(rows()).toHaveLength(2);
   });
 
+  it('labels the two image items', () => {
+    const items = ['shareImage', 'shareLink', 'copyLink', 'downloadImage'] as const;
+    for (const at of [COMPACT, EXPANDED]) {
+      const view = draw({ ...fixtures.shareOpenWeb, items }, at);
+      // The image first, then the link, in the order the view-model lists them.
+      expect(drawn()).toEqual([
+        [`${MENU}-share-image`, 'Share image'],
+        [`${MENU}-share-link`, 'Share link'],
+        [`${MENU}-copy-link`, 'Copy link'],
+        [`${MENU}-download-image`, 'Download image'],
+      ]);
+      // Each row keeps a finger's height, and carries its icon.
+      for (const row of rows()) {
+        const box = row.querySelector<HTMLElement>('[style*="min-height"]');
+        expect(Number.parseFloat(box?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
+        expect(row.querySelector('svg')).not.toBeNull();
+      }
+      // The two image rows are told apart by their drawings as well as their words.
+      const drawing = (id: string): string | null =>
+        screen.getByTestId(`${MENU}-${id}`).querySelector('path')?.getAttribute('d') ?? null;
+      expect(drawing('share-image')).toBe(drawing('share-link'));
+      expect(drawing('download-image')).not.toBe(drawing('share-image'));
+      expect(drawing('download-image')).not.toBe(drawing('copy-link'));
+      view.unmount();
+    }
+    // Only what the view-model lists is offered: an image row never arrives by itself.
+    draw(fixtures.shareOpenWeb);
+    expect(screen.queryByTestId(`${MENU}-share-image`)).toBeNull();
+    expect(screen.queryByTestId(`${MENU}-download-image`)).toBeNull();
+  });
+
+  it('selecting an image item calls the view-model at once', () => {
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    draw({
+      ...fixtures.shareOpenWeb,
+      items: ['shareImage', 'shareLink', 'copyLink', 'downloadImage'],
+      onSelect,
+      onClose,
+    });
+    // The share starts inside the press itself: when the press handler returns, it has been asked for.
+    fireEvent.click(screen.getByTestId(`${MENU}-share-image`));
+    expect(onSelect.mock.calls).toEqual([['shareImage']]);
+    fireEvent.click(screen.getByTestId(`${MENU}-download-image`));
+    expect(onSelect.mock.calls).toEqual([['shareImage'], ['downloadImage']]);
+    // Choosing an image does not close the menu: the view-model closes it when the share ends.
+    settle();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(rows()).toHaveLength(4);
+  });
+
   it('dismissing the menu closes it through the view-model', () => {
     const onSelect = vi.fn();
     const onClose = vi.fn();

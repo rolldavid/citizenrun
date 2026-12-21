@@ -1,0 +1,240 @@
+import { describe, expect, it } from 'vitest';
+import type { ContestOffice, ParseContext } from '../../filings/types.ts';
+import type { ContestTally } from './types.ts';
+import { resolveResultContest } from './contest.ts';
+import { resolveCtGeneral } from './ct-map.ts';
+
+const day = '2024-11-05';
+const tally: ContestTally = {
+  contestName: 'State Representative',
+  districtText: '151',
+  jurisdictionText: 'Fixture Town',
+  partyText: null,
+  electionLabel: 'General',
+  magnitude: null,
+  candidates: [
+    { name: 'Fixture Candidate', partyText: 'Fixture Party', votes: 10, writeIn: false },
+  ],
+  writeInTotal: 0,
+};
+const office: ContestOffice = {
+  jurisdictionKey: 'state:CT',
+  slug: 'fixture-house',
+  officeTypeId: 'state-house',
+  districtKey: 'tiger:sldl:09151',
+  title: 'State Representative, District 151',
+  seats: 1,
+  placeholder: false,
+};
+const parse: ParseContext = {
+  state: 'CT',
+  today: '2026-12-01',
+  checkedAt: '2026-12-01T12:00:00.000Z',
+  offices: [office],
+  elections: [],
+  districts: [],
+  jurisdictions: [],
+  tracks: [],
+  officeholders: [],
+};
+
+describe('Connecticut district returns', () => {
+  it('uses only statewide Connecticut exports with a named choice', () => {
+    const source = { id: 'ct-sots-results', resolver: 'inventory' } as const;
+    const url = 'https://example.test/results';
+    expect(resolveResultContest('CT', tally, day, url, parse, source)?.officeSlug).toBe(
+      office.slug,
+    );
+    expect(
+      resolveResultContest('CT', tally, day, url, parse, { ...source, severalPerDate: true }),
+    ).toBeNull();
+    expect(
+      resolveResultContest('CT', tally, day, url, parse, { ...source, id: 'vt-sos-results' }),
+    ).toBeNull();
+    expect(
+      resolveResultContest('CT', { ...tally, candidates: [] }, day, url, parse, source),
+    ).toBeNull();
+  });
+  it('places a single-town district on the state seat and retains the calendar key only when verified', () => {
+    const general = { officeSlug: office.slug, kind: 'general' as const, party: null };
+    expect(resolveCtGeneral(tally, '2022-11-08', parse)).toEqual({ ...general, electionKey: null });
+    const election = { ...general, date: day, key: 'fixture-key' };
+    expect(resolveCtGeneral(tally, day, { ...parse, elections: [election] })).toEqual({
+      ...general,
+      electionKey: election.key,
+    });
+    expect(
+      resolveCtGeneral(tally, day, { ...parse, elections: [{ ...election, kind: 'special' }] }),
+    ).toBeNull();
+  });
+  it.each([
+    ['State Senator', '36', 'state-senate', 'tiger:sldu:09036', 'State Senator, District 36'],
+    [
+      'Representative in Congress',
+      '5',
+      'us-house',
+      'tiger:cd:0905',
+      'U.S. Representative, Congressional District 5',
+    ],
+  ] as const)(
+    'requires the exact %s district and layer',
+    (contestName, districtText, officeTypeId, districtKey, title) => {
+      const race = { ...tally, contestName, districtText, jurisdictionText: null };
+      const ctx = {
+        ...parse,
+        offices: [{ ...office, slug: officeTypeId, officeTypeId, districtKey, title }],
+      };
+      expect(resolveCtGeneral(race, day, ctx)?.officeSlug).toBe(officeTypeId);
+      expect(resolveCtGeneral({ ...race, jurisdictionText: 'Fixture Town' }, day, ctx)).toBeNull();
+      expect(resolveCtGeneral(race, day, parse)).toBeNull();
+    },
+  );
+  it('holds prior maps, off-cycle general labels, partial terms and unsupported ballots', () => {
+    for (const date of ['2020-11-03', '2023-11-07', '2024-11-06', '2025-02-25'])
+      expect(resolveCtGeneral(tally, date, parse)).toBeNull();
+    for (const patch of [
+      { contestName: 'State Representative Full Term' },
+      { contestName: 'First Selectman' },
+      { electionLabel: 'Special' },
+      { electionLabel: 'Primary' },
+      { electionLabel: null },
+      { partyText: 'Democratic' },
+      { magnitude: 2 },
+      { districtText: null },
+      { districtText: '0151' },
+      { districtText: '151A' },
+    ])
+      expect(resolveCtGeneral({ ...tally, ...patch }, day, parse)).toBeNull();
+  });
+  it('requires one exact nonplaceholder, single-seat office in the correct jurisdiction', () => {
+    for (const patch of [
+      { title: 'State Representative, District 15' },
+      { officeTypeId: 'us-house' },
+      { seats: null },
+      { seats: 2 },
+      { placeholder: true },
+      { districtKey: 'tiger:sldu:09151' },
+      { jurisdictionKey: 'state:RI' },
+    ])
+      expect(
+        resolveCtGeneral(tally, day, { ...parse, offices: [{ ...office, ...patch }] }),
+      ).toBeNull();
+    expect(resolveCtGeneral(tally, day, { ...parse, state: 'RI' })).toBeNull();
+    expect(
+      resolveCtGeneral(tally, day, {
+        ...parse,
+        offices: [office, { ...office, slug: 'duplicate' }],
+      }),
+    ).toBeNull();
+  });
+});
+
+describe('Connecticut municipal election returns', () => {
+  const source = { id: 'ct-sots-results', resolver: 'inventory' } as const;
+  const key = 'census:991234';
+  const districtKey = 'tiger:cousub:0911000123';
+  const unit = { key, name: 'Fixture town', kind: 'township', parentKey: null };
+  const area = { key: districtKey, jurisdictionKey: key, name: unit.name };
+  const seat = {
+    slug: 'ct-fixture-first-selectman',
+    title: 'First selectman, Fixture town',
+    jurisdictionKey: key,
+    districtKey,
+    officeTypeId: 'township-board',
+    seats: 1,
+    placeholder: false,
+  };
+  const ctx = { ...parse, jurisdictions: [unit], districts: [area], offices: [seat] };
+  const ballot = {
+    ...tally,
+    contestName: 'First Selectman',
+    jurisdictionText: 'Fixture',
+    districtText: 'Fixture',
+    electionLabel: 'Municipal',
+  };
+  const date = '2025-11-04';
+  const place = (row: ContestTally, context: ParseContext, day = date) =>
+    resolveResultContest('CT', row, day, 'https://example.test/results', context, source);
+  it.each([
+    ['2019-11-05', 'Municipal'],
+    ['2021-11-02', 'Municipal'],
+    ['2023-11-07', 'General'],
+    [date, 'Municipal'],
+  ])('uses the reviewed regular election date and label for %s', (day, electionLabel) => {
+    expect(place({ ...ballot, electionLabel }, ctx, day)).toEqual({
+      officeSlug: seat.slug,
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
+  it.each([
+    ['City/Town Treasurer', 'Town treasurer'],
+    ['Tax Collector', 'Collector of taxes'],
+    ['City/Town Clerk', 'Town clerk'],
+  ])('requires the separate title and type for %s', (contestName, title) => {
+    const r = { ...ballot, contestName };
+    const o = { ...seat, officeTypeId: 'township-officer', title: title + ', Fixture town' };
+    const c = { ...ctx, offices: [o] };
+    expect(place(r, c)?.officeSlug).toBe(o.slug);
+    expect(place(r, ctx)).toBeNull();
+    if (contestName === 'City/Town Clerk') expect(place(r, c, '2021-11-02')).toBeNull();
+  });
+  it('holds other ballots, split territories, multi-seat contests and unverified votes', () => {
+    for (const patch of [
+      { contestName: 'Selectman' },
+      { contestName: 'First Selectman Partial Term' },
+      { contestName: 'Registrar of Voters' },
+      { electionLabel: 'Primary' },
+      { electionLabel: 'General' },
+      { electionLabel: 'Special' },
+      { partyText: 'DEM' },
+      { jurisdictionText: null },
+      { districtText: null },
+      { districtText: 'Fixture - 1st Taxing' },
+      { magnitude: 2 },
+      { candidates: tally.candidates.map((c) => ({ ...c, votes: 0 })) },
+    ])
+      expect(place({ ...ballot, ...patch }, ctx)).toBeNull();
+    for (const day of ['2019-05-06', '2023-12-26', '2025-11-03', '2023-11-07'])
+      expect(place(ballot, ctx, day)).toBeNull();
+    expect(place(ballot, { ...ctx, today: '2025-11-03' })).toBeNull();
+  });
+  it('holds an ambiguous place, conflicting area or seat and mismatched election calendar', () => {
+    for (const patch of [
+      {
+        jurisdictions: [
+          unit,
+          { ...unit, key: 'census:111222', name: 'Fixture borough', kind: 'city' },
+        ],
+      },
+      { jurisdictions: [unit, unit] },
+      { districts: [area, area] },
+      { districts: [{ ...area, name: 'Other town' }] },
+      { districts: [{ ...area, key: 'tiger:place:0900001' }] },
+      { offices: [seat, seat] },
+      ...[
+        { seats: 2 },
+        { placeholder: true },
+        { districtKey: 'other' },
+        { officeTypeId: 'township-officer' },
+        { title: 'Other, Fixture town' },
+      ].map((change) => ({ offices: [{ ...seat, ...change }] })),
+    ])
+      expect(place(ballot, { ...ctx, ...patch })).toBeNull();
+    const election = {
+      key: 'fixture',
+      officeSlug: seat.slug,
+      kind: 'general' as const,
+      party: null,
+      date,
+    };
+    expect(place(ballot, { ...ctx, elections: [election] })?.electionKey).toBe('fixture');
+    for (const elections of [
+      [election, election],
+      [{ ...election, kind: 'special' as const }],
+      [{ ...election, party: 'democratic' }],
+    ])
+      expect(place(ballot, { ...ctx, elections })).toBeNull();
+  });
+});

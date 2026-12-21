@@ -24,6 +24,7 @@ import type { OfficeWinLine } from './officeWinLine.ts';
 import type { PayKind } from './payKind.ts';
 import type { PayMaxPeriod } from './payMaxPeriod.ts';
 import type { PayPeriod } from './payPeriod.ts';
+import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 
 export interface OfficeSummary {
@@ -59,6 +60,7 @@ export interface OfficeSummary {
   payMaxPeriod: PayMaxPeriod | null;
   /** @nullable */
   payMaxAnnualCents: number | null;
+  paySort: PaySort;
   /** @nullable */
   hoursPerWeek: number | null;
   fitsDayJob: FitsDayJob | null;
@@ -81,6 +83,8 @@ export interface OfficeSummary {
   impactIssueId: string | null;
   /** @nullable */
   opportunity: number | null;
+  /** @nullable */
+  overall: number | null;
   /** @nullable */
   votesToWin: number | null;
   /** @nullable */

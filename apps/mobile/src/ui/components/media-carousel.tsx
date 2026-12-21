@@ -17,7 +17,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
-import { IconButton } from './icon-button';
+import { CarouselPagerButtons, useHoverOrFocusWithin } from './carousel-pager';
 import { SCROLL_SETTLE_MS } from './list-video';
 import { MediaBoxContext, MediaImage, MediaTapLayer } from './media-tap-layer';
 import { Text } from './text';
@@ -42,11 +42,6 @@ export type MediaCarouselProps = {
 
 type Item = MediaCarouselProps['items'][number];
 type Box = { width: number; height: number };
-/** Where focus is inside the carousel: on a page's press target, on a pager button. */
-type FocusInside = { page: boolean; previous: boolean; next: boolean };
-
-const NO_FOCUS: FocusInside = { page: false, previous: false, next: false };
-
 /** 4:5, the shape of the shared box. */
 const BOX_RATIO = 4 / 5;
 /** How far a photo's sides may differ, as a share of its width, and still be square. */
@@ -65,22 +60,6 @@ const COUNTER: ViewStyle = {
   paddingHorizontal: space.x2,
   borderRadius: radius.small,
 };
-/** The room a pager button takes beside the box: the button and the gap between it and the box. */
-const PAGER_ROOM = size.buttonSmall + space.x2;
-// A strip the height of the box, from its edge outward, so a pointer that goes from the photo to
-// the button never leaves the carousel on the way.
-const PAGER: ViewStyle = {
-  position: 'absolute',
-  top: 0,
-  bottom: 0,
-  width: PAGER_ROOM,
-  justifyContent: 'center',
-};
-const PAGER_PREVIOUS: ViewStyle = { left: -PAGER_ROOM, alignItems: 'flex-start' };
-const PAGER_NEXT: ViewStyle = { right: -PAGER_ROOM, alignItems: 'flex-end' };
-// Shown and hidden by a cut. A hidden button takes no pointer.
-const SHOWN: ViewStyle = { opacity: 1, pointerEvents: 'auto' };
-const HIDDEN: ViewStyle = { opacity: 0, pointerEvents: 'none' };
 
 /** True for a square photo: its sides are known and equal within 1%. */
 function isSquare(item: Item): boolean {
@@ -160,7 +139,6 @@ export function MediaCarousel({
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastOffset = useRef(0);
   const [box, setBox] = useState<Box | null>(null);
-  const [hovered, setHovered] = useState(false);
 
   const count = items.length;
   const many = count > 1;
@@ -168,7 +146,10 @@ export function MediaCarousel({
   // Per-item state in a recycled cell (D-178): another post's photos, or a page asked for from
   // outside, starts again from the page the caller names.
   const [page, setPage] = useRecyclingState(clampPage(index ?? 0, count), [firstKey, index]);
-  const [focus, setFocus] = useRecyclingState<FocusInside>(NO_FOCUS, [firstKey]);
+  // The pager buttons show under a pointer and with focus inside the carousel: on the page in view
+  // or on either button.
+  const within = useHoverOrFocusWithin(firstKey);
+  const [pageFocused, setPageFocused] = useRecyclingState(false, [firstKey]);
   const latestPage = useRef(page);
   const width = box?.width ?? null;
 
@@ -208,15 +189,10 @@ export function MediaCarousel({
     }
   };
 
-  /** Focus came to, or left, a part of the carousel. Nothing a list lays out depends on it. */
-  const focusChanged = (part: keyof FocusInside, focused: boolean): void => {
-    setFocus(
-      (before) => (before[part] === focused ? before : { ...before, [part]: focused }),
-      true,
-    );
-  };
+  /** Focus came to, or left, the page in view. Nothing a list lays out depends on it. */
   const onPageFocusChange = (focused: boolean): void => {
-    focusChanged('page', focused);
+    setPageFocused(focused, true);
+    within.onFocusChange(focused);
   };
 
   /** The page in view is `next`: the counter cuts to it and the caller is told, once. */
@@ -225,14 +201,6 @@ export function MediaCarousel({
     latestPage.current = next;
     // The page shown changes nothing a list lays out.
     setPage(next, true);
-    // A pager button at its end is turned off, and a button turned off while it has focus loses
-    // the focus without a word: it is no longer counted.
-    if (next <= 0) {
-      focusChanged('previous', false);
-    }
-    if (next >= count - 1) {
-      focusChanged('next', false);
-    }
     onIndexChange?.(next);
   };
 
@@ -258,9 +226,9 @@ export function MediaCarousel({
   };
 
   /** A pager button's jump: one page, by the platform's animation unless motion is reduced. */
-  const jump = (by: 1 | -1): void => {
+  const jump = (to: number): void => {
     if (width === null) return;
-    const next = clampPage(page + by, count);
+    const next = clampPage(to, count);
     scroller.current?.scrollTo({ x: next * width, y: 0, animated: jumpAnimated });
     if (!jumpAnimated) {
       // Nothing travels, so the page is in view at once.
@@ -278,8 +246,6 @@ export function MediaCarousel({
     );
   };
 
-  const pagerShown =
-    hovered || focus.page || (focus.previous && page > 0) || (focus.next && page < count - 1);
   const pager = many && layout.breakpoint !== 'compact';
   const first = items[0];
 
@@ -288,12 +254,7 @@ export function MediaCarousel({
       style={[ROOT, { backgroundColor: theme.color.well }]}
       testID={testID}
       onLayout={onLayout}
-      onPointerEnter={() => {
-        setHovered(true);
-      }}
-      onPointerLeave={() => {
-        setHovered(false);
-      }}
+      {...within.rootProps}
     >
       {many ? (
         <ScrollView
@@ -302,7 +263,7 @@ export function MediaCarousel({
           // has the focus: a phone draws an outline that has a width whether or not it has focus.
           style={[
             FILL,
-            pagerIsStop && focus.page
+            pagerIsStop && pageFocused
               ? { outlineColor: theme.color.focusRing, outlineWidth: rule.focus }
               : null,
           ]}
@@ -360,40 +321,14 @@ export function MediaCarousel({
         </View>
       ) : null}
       {pager ? (
-        <>
-          <View style={[PAGER, PAGER_PREVIOUS, pagerShown ? SHOWN : HIDDEN]}>
-            <IconButton
-              icon="back"
-              variant="framed"
-              size="sm"
-              label={t('ui.carousel.previous')}
-              disabled={page <= 0}
-              onPress={() => {
-                jump(-1);
-              }}
-              onFocusChange={(focused) => {
-                focusChanged('previous', focused);
-              }}
-              testID={`${testID}-previous`}
-            />
-          </View>
-          <View style={[PAGER, PAGER_NEXT, pagerShown ? SHOWN : HIDDEN]}>
-            <IconButton
-              icon="chevronRight"
-              variant="framed"
-              size="sm"
-              label={t('ui.carousel.next')}
-              disabled={page >= count - 1}
-              onPress={() => {
-                jump(1);
-              }}
-              onFocusChange={(focused) => {
-                focusChanged('next', focused);
-              }}
-              testID={`${testID}-next`}
-            />
-          </View>
-        </>
+        <CarouselPagerButtons
+          index={page}
+          count={count}
+          onMove={jump}
+          visible={within.visible}
+          onFocusChange={within.onFocusChange}
+          testID={testID}
+        />
       ) : null}
     </View>
   );

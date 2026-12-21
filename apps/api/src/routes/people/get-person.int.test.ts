@@ -9,6 +9,7 @@ import {
   insertPerson,
   insertRateCounter,
   insertUser,
+  setUserIssues,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -18,7 +19,7 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadPersonSummaries } from '../../services/civic/loaders.ts';
 import {
@@ -486,5 +487,60 @@ describe('GET /v1/people/:idOrSlug record', () => {
     expect((await detailOf(f.member.slug)).funding).toBeNull();
     await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
     expect((await detailOf(f.member.slug)).record).toBeNull();
+  });
+});
+
+describe('GET /v1/people/:idOrSlug positions', () => {
+  it('PersonDetail carries positions', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    expect((await detailOf(f.member.slug)).positions).toBeNull();
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      lists: { US: 'on' },
+      directions: ['US'],
+    });
+    // Logged out: the person's issues with at least two shown items.
+    const loggedOut = await detailOf(f.member.slug);
+    expect(loggedOut.positions?.map((entry) => [entry.issueId, entry.method])).toEqual([
+      [f.issueId, 'template'],
+    ]);
+    expect(loggedOut.positions?.[0]?.basis).toEqual({ votes: 8, bills: 0, statements: 1 });
+    // Signed in: the viewer's own issues, one with nothing shown left out.
+    const { userId, auth } = await viewerAuth();
+    const second =
+      (
+        await testApp.deps.db.execute<{ id: string }>(
+          sql`select id from issues where id <> ${f.issueId} order by sort limit 1`,
+          'objects',
+        )
+      )[0]?.id ?? '';
+    await setUserIssues(testApp.deps.db, userId, [{ issueId: second }]);
+    expect((await detailOf(f.member.slug, { auth })).positions).toEqual([]);
+    await setUserIssues(testApp.deps.db, userId, [{ issueId: second }, { issueId: f.issueId }]);
+    expect(
+      (await detailOf(f.member.slug, { auth })).positions?.map((entry) => entry.issueId),
+    ).toEqual([f.issueId]);
+    // A person with no record scope has no Record section, and no positions.
+    const { person } = await holder();
+    expect((await detailOf(person.slug)).positions).toBeNull();
+  });
+
+  it('no-store when positions are sent', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    const hidden = await get(f.member.slug);
+    expect(hidden.headers.get('cache-control')).toBe('private, no-cache');
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      lists: { US: 'on' },
+    });
+    const shown = await get(f.member.slug);
+    expect(shown.status).toBe(200);
+    expect(shown.headers.get('cache-control')).toBe('no-store');
+    expect(PersonDetailSchema.parse(await shown.json()).positions).not.toBeNull();
+    // A person whose positions are null keeps the logged-out header.
+    const { person } = await holder();
+    expect((await get(person.slug)).headers.get('cache-control')).toBe('private, no-cache');
   });
 });

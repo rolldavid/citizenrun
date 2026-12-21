@@ -30,3 +30,11 @@ export const SCREEN_ITEMS_MAX = 25; // PIPE-issue-screen
 export const SCREEN_EXCERPT_CHARS = 1500; // PIPE-issue-screen
 /** Label requests stay under this many estimated tokens. */
 export const LABEL_TOKEN_GUARD = 55_000; // PIPE-version-match; under the 60,000 of D-282
+/** The highest monthly `summaries` sub-cap in dollars the pipeline accepts. */
+export const SUMMARY_BUDGET_MAX_USD = 10; // D-943
+/** A position summary sentence longer than this many characters is dropped. */
+export const SUMMARY_SENTENCE_MAX_CHARS = 240; // D-943
+/** A person and an issue make a summary pair from this many shown record items. */
+export const SUMMARY_MIN_ITEMS = 2; // D-943
+/** The position summary instruction block's version; part of every summary's input hash. */
+export const SUMMARY_PROMPT_VERSION = 'summary-v1' as const; // D-943

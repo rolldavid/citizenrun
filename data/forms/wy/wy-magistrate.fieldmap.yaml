@@ -1,0 +1,33 @@
+form_id: wy-magistrate
+sha256: 3755ed917f515c010f6472e84579ccb5235ee704785a0fdd453a6938f2fe37a9
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'DATED the'
+  - 'month'
+  - 'year'
+fields:
+  - {
+      pdf_name: 'I',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. The residence date, county, city or town, circuit and judicial district are left for the magistrate.',
+    }
+  - {
+      pdf_name: 'in the citytown of',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence address; the city or town has its own blank, left for the magistrate.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

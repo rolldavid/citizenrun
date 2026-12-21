@@ -1200,6 +1200,43 @@ export function replaceStateReceipt(
   replaceRow(rows, 'money_receipts', String(stateReceipt(scope, channel).source_key), next);
 }
 
+/** The fixture state's summary report page, the second source of its totals check (D-944). */
+export const FIXTURE_SUMMARY_URL = `https://${FIXTURE_STATE_HOST}/report/summary/1`;
+/** A totals check that agrees with the state person cycle's 1,000,000 cents: 500 cents off. */
+export const TOTALS_AGREE = {
+  second_source_cents: 1_000_500,
+  second_source_url: FIXTURE_SUMMARY_URL,
+  totals_agreement: 'agrees',
+} as const;
+/** A summary 1% above the state person cycle's 1,000,000 cents, stored as the conflict it is. */
+export const TOTALS_CONFLICT = {
+  second_source_cents: 1_010_000,
+  second_source_url: FIXTURE_SUMMARY_URL,
+  totals_agreement: 'conflict',
+} as const;
+/** No summary row in the window. */
+export const TOTALS_NO_SECOND_SOURCE = {
+  second_source_cents: null,
+  second_source_url: null,
+  totals_agreement: 'no_second_source',
+} as const;
+
+/** The state variant whose person cycle carries `check`, the three totals-check fields. */
+export function totalsCheckRows(
+  w: MoneyFixtureWorld,
+  check: Record<string, unknown>,
+  opts: StateVariantOptions = {},
+): Rows {
+  const rows = stateMoneyRows(w, opts);
+  const key = personCycleKey({
+    personKey: opts.personKey ?? w.personB,
+    scope: opts.scope ?? FIXTURE_STATE,
+    cycle: FIXTURE_STATE_CYCLE,
+  });
+  replaceRow(rows, 'money_person_cycles', key, (row) => ({ ...row, ...check }));
+  return rows;
+}
+
 export type StateBreakingVariant = {
   readonly gate: 'money_gate_01' | 'money_gate_02';
   readonly build: (w: MoneyFixtureWorld) => Rows;

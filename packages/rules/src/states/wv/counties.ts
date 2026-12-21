@@ -9,6 +9,7 @@
 // which each county commission records with the State Auditor: no official list of the counties'
 // recorded classes was read, so `countyPay` gives the statute's salary only for a county whose
 // class is in the cited table below, and none yet is (D-317).
+import { writeInRecipient, writeInPlan } from './write-in.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -259,7 +260,7 @@ function independentTrack(office: OfficeRef, general: IsoDate, holidays: StateHo
  * which no legal holiday of § 2-2-1 falls. § 3-6-4a admits no write-in candidate for a party
  * nomination, so the primary has none.
  */
-function writeInTrack(general: IsoDate): TrackOut {
+function writeInTrack(office: OfficeRef, general: IsoDate): TrackOut {
   return {
     track: 'write_in',
     opensOn: null,
@@ -270,7 +271,9 @@ function writeInTrack(general: IsoDate): TrackOut {
     fee: computed({ kind: 'none' } as const, WRITE_IN_NO_FEE),
     signatures: computed({ kind: 'none' } as const, WRITE_IN_NO_FEE),
     alternatives: [],
-    whereToFile: null,
+    whereToFile: (WV_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(office.officeTypeId)
+      ? writeInRecipient(general, 'the clerk of the county commission', WHERE_ANNOUNCEMENT)
+      : null,
     withdrawalDeadline: null,
   };
 }
@@ -287,7 +290,7 @@ function filingTracks(
     return [partyPrimaryTrack(office, year)];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(office, contest.date, holidays), writeInTrack(contest.date)];
+    return [independentTrack(office, contest.date, holidays), writeInTrack(office, contest.date)];
   }
   return [];
 }
@@ -498,6 +501,11 @@ function runPlan(
   filer: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
+  if (
+    filer === 'write_in' &&
+    (WV_COUNTY_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId)
+  )
+    return writeInPlan(on);
   if (
     filer === null ||
     !FILER_TRACKS.has(filer) ||

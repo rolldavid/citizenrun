@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/feed/view-models/home.fixtures';
-import type { HomeOfficesViewModel } from '@/features/feed/view-models/home.types';
+import type { HomeViewModel } from '@/features/feed/view-models/home.types';
 import type { PostUploadViewModel } from '@/features/post';
 import { renderWithProviders, setViewport } from '@/test/render';
 
@@ -30,12 +30,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 type Failed = Extract<NonNullable<PostUploadViewModel>, { status: 'failed' }>;
 
 /** The upload of one Home fixture. */
-function uploadOf(vm: HomeOfficesViewModel): PostUploadViewModel {
+function uploadOf(vm: HomeViewModel): PostUploadViewModel {
   if (vm.status !== 'ready') throw new Error('the fixture is not a ready state');
   return vm.data.upload;
 }
 
-function failedOf(vm: HomeOfficesViewModel): Failed {
+function failedOf(vm: HomeViewModel): Failed {
   const upload = uploadOf(vm);
   if (upload?.status !== 'failed') throw new Error('the fixture is not a failed upload');
   return upload;
@@ -55,7 +55,7 @@ function nameOf(element: Element): string {
 
 describe('UploadRow', () => {
   it('draws nothing with no post on its way', () => {
-    draw(uploadOf(fixtures.homeOfficesMine));
+    draw(uploadOf(fixtures.homeFeed));
     expect(screen.queryByTestId('feed.upload')).toBeNull();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });

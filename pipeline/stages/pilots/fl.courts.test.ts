@@ -281,9 +281,35 @@ describe('Florida courts fragment', () => {
     expect(onCounty(LIBERTY_COUNTY)).toEqual([[county('Liberty'), 'trial-judge', 1, false]]);
     expect(onCounty(MIAMI_DADE_COUNTY)).toEqual([[county('Miami-Dade'), 'trial-judge', 47, false]]);
     expect(courtOffice(LEON_COUNTY, county('Leon')).district_key).toBe('tiger:county:12073');
-    // Judicial salaries are set outside the statutes read, so no pay is given.
-    for (const o of [...courtOffices(STATE), ...courtOffices(LEON_COUNTY)]) {
-      expect(o.pay_annual_cents, o.title).toBeNull();
+    // The annual rate is per judge, even where one office covers multiple seats.
+    for (const [key, title, cents] of [
+      [STATE, JUSTICE, 26_413_600],
+      [STATE, dca('First'), 22_331_800],
+      [STATE, dca('Third'), 22_331_800],
+      [STATE, dca('Fifth'), 22_331_800],
+      [STATE, circuit(2), 20_083_600],
+      [STATE, circuit(4), 20_083_600],
+      [STATE, circuit(11), 20_083_600],
+      [STATE, county('Duval'), 18_975_500],
+      [LEON_COUNTY, county('Leon'), 18_975_500],
+      [LIBERTY_COUNTY, county('Liberty'), 18_975_500],
+      [MIAMI_DADE_COUNTY, county('Miami-Dade'), 18_975_500],
+    ] as const) {
+      const judge = courtOffice(key, title);
+      expect(
+        run.expand.officeRefs.find((ref) => ref.slug === judge.slug)?.pay_annual_cents,
+      ).toBeNull();
+      expect(judge, title).toMatchObject({
+        pay_kind: 'salary',
+        pay_period: 'year',
+        pay_amount_cents: cents,
+        pay_annual_cents: cents,
+        field_meta: {
+          pay_annual_cents: {
+            source_url: 'https://www.flsenate.gov/Session/Bill/2026E/5001E/BillText/er/HTML',
+          },
+        },
+      });
     }
   });
 

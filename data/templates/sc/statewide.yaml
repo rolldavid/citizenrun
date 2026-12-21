@@ -425,7 +425,13 @@ legislature:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection in a primary election as the nominee of any political party for member of the Senate, member of the House of Representatives, and all county and township offices shall file'
       citation: 'S.C. Code § 7-11-210'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 1040000
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a'
+      quote: 'SENATORS @ $10,400'
+      citation: 'S.C. Act 259 of 2026, Part IA, § 91A.I (FY 2026-27 base salary)'
     schedule: 'sc_senate'
     track_set: 'sc_partisan'
     powers: []
@@ -485,7 +491,13 @@ legislature:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection in a primary election as the nominee of any political party for member of the Senate, member of the House of Representatives, and all county and township offices shall file'
       citation: 'S.C. Code § 7-11-210'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 1040000
+      period: 'year'
+      source_url: 'https://www.scstatehouse.gov/sess126_2025-2026/appropriations2026/tap1a'
+      quote: 'REPRESENTATIVES @ $10,400'
+      citation: 'S.C. Act 259 of 2026, Part IA, § 91B.I (FY 2026-27 base salary)'
     schedule: 'sc_state_federal'
     track_set: 'sc_partisan'
     powers: []

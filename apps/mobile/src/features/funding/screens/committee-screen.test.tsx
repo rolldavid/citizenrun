@@ -2,7 +2,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import type { RecordReportFlow, ReportSheetTarget } from '@/features/record';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -96,6 +96,8 @@ const BLOCKS = [
   'committee.totals',
   'committee.transfers',
   'committee.status',
+  'committee.registrant',
+  'committee.links',
   'committee.links-0',
   'committee.changes',
   'committee.report',
@@ -104,7 +106,7 @@ const BLOCKS = [
 describe('CommitteeScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(16);
+    expect(Object.keys(FIXTURES)).toHaveLength(17);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -140,6 +142,7 @@ describe('CommitteeScreenView', () => {
             drawn.map((id) => ids.indexOf(id)),
             name,
           ).toEqual(drawn.map((id) => ids.indexOf(id)).sort((a, b) => a - b));
+          expect(ids.includes('committee.registrant'), name).toBe(committee.registrant !== null);
           expect(ids.includes('committee.topics'), name).toBe(committee.topics.length > 0);
           expect(ids.includes('committee.facts'), name).toBe(committee.facts.length > 0);
           expect(ids.includes('committee.transfers'), name).toBe(committee.transfers.length > 0);
@@ -190,7 +193,7 @@ describe('CommitteeScreenView', () => {
     expect(screen.getByTestId('committee.header')).toBeTruthy();
   });
 
-  it('committee page names no person', { timeout: 30_000 }, () => {
+  it('the committee page names no person', { timeout: 30_000 }, () => {
     setViewport(...COMPACT);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
@@ -211,6 +214,42 @@ describe('CommitteeScreenView', () => {
           /Dana Fixture|Carol Wynn/u,
         );
       }
+    }
+  });
+
+  it('block 8 sits between status and links', () => {
+    const ids = idsIn(draw(fixtures.committeeRegistrant));
+    expect(ids).toContain('committee.status');
+    expect(ids.indexOf('committee.registrant')).toBeGreaterThan(ids.indexOf('committee.status'));
+    expect(ids.indexOf('committee.links')).toBeGreaterThan(ids.indexOf('committee.registrant'));
+    const block = screen.getByTestId('committee.registrant');
+    expect(within(block).getByRole('heading', { name: 'Lobbying registration' })).toBeTruthy();
+    const name = within(block).getByTestId('committee.registrant-name');
+    const codes = within(block).getByTestId('committee.registrant-codes');
+    expect(name.textContent).toBe('Registrant Fixture Advocacy Group LLC');
+    expect(codes.textContent).toBe('Issue codes it reported BUD, HCR, and TAX');
+    expect(block.querySelector('a, svg, img')).toBeNull();
+  });
+
+  it('no block without a registrant', () => {
+    draw(fixtures.committeeReady);
+    expect(screen.queryByTestId('committee.registrant')).toBeNull();
+    expect(screen.queryByText('Lobbying registration')).toBeNull();
+  });
+
+  it('shows an unknown tag when no issue codes were read', () => {
+    const vm = readyOf(fixtures.committeeRegistrant);
+    const { committee } = vm.data;
+    if (committee.registrant === null) throw new Error('missing registrant');
+    for (const issueCodes of [null, []]) {
+      draw(
+        withData(vm, {
+          committee: { ...committee, registrant: { ...committee.registrant, issueCodes } },
+        }),
+      );
+      expect(
+        within(screen.getByTestId('committee.registrant-codes')).getByText('not known yet'),
+      ).toBeTruthy();
     }
   });
 
@@ -254,6 +293,50 @@ describe('CommitteeScreenView', () => {
       within(screen.getByTestId('committee.changes')).getByText('No changes recorded.'),
     ).toBeTruthy();
     expect(screen.queryByTestId('committee.change-0')).toBeNull();
+  });
+
+  it('reported totals stand in blocks on a wide window, each unknown value a whole tag', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.committeeReady);
+    // Five columns have no room for the unknown tag in each: the rows are blocks, as on a phone.
+    const reported = screen.getByTestId('committee.totals-reported');
+    expect(reported.getAttribute('role')).toBe('list');
+    expect(within(reported).queryAllByRole('columnheader')).toHaveLength(0);
+    const periods = readyOf(fixtures.committeeReady).data.committee.reported.length;
+    expect(within(reported).getAllByRole('listitem')).toHaveLength(periods);
+    expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(2);
+    // The tables of four columns stay tables.
+    expect(screen.getByTestId('committee.totals-shown').getAttribute('role')).toBe('table');
+    expect(screen.getByTestId('committee.reach').getAttribute('role')).toBe('table');
+    setViewport(...COMPACT);
+  });
+
+  it('a line this build has no words for leaves one plain note', () => {
+    setViewport(...COMPACT);
+    const ready = readyOf(fixtures.committeeSuperPac);
+    const [first, ...rest] = ready.data.committee.facts;
+    if (first === undefined) {
+      throw new Error('the fixture has no fact');
+    }
+    const newer = { ...first, line: { ...first.line, template: 'money.not_in_this_build' } };
+    const note = 'Some lines need a newer version of the app.';
+    draw(
+      withData(ready, {
+        committee: {
+          ...ready.data.committee,
+          facts: [newer, ...rest],
+        } as typeof ready.data.committee,
+      }),
+    );
+    // The fact is left out, and the note is a caption line in the secondary color: no notice box.
+    expect(screen.getByTestId('committee.facts').textContent).not.toContain('not_in_this_build');
+    const lines = screen.getAllByText(note);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.style.fontSize).toBe('13px');
+    expect(lines[0]?.closest('[role="status"], [role="alert"], [role="note"]')).toBeNull();
+    // A page with nothing left out carries no note.
+    draw(fixtures.committeeSuperPac);
+    expect(screen.queryByText(note)).toBeNull();
   });
 
   it('not shown', () => {

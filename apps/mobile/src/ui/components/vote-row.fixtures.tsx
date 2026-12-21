@@ -8,7 +8,7 @@ const open = (): void => undefined;
 // Every measure, body, party and program here is invented.
 const RECEIPT = {
   label: 'Official record · clerk.example.org',
-  accessibilityLabel: 'Sources for this vote',
+  accessibilityLabel: 'Official record · clerk.example.org',
   onPress: open,
 };
 const PARTIES = { text: 'Fixture Party A 12 yes, 14 no; Fixture Party B 19 yes, 4 no' };
@@ -102,6 +102,16 @@ export const STATES = {
     tally: null,
     resultUnknown: 'not known yet',
     testID: 'gallery.vote-row-result-unknown',
+  },
+  local: {
+    ...LISTED,
+    measure: 'FX 2026-0103 "An ordinance approving a fixture tax abatement"',
+    meta: 'Tuesday, September 15, 2026 · Fixture City Council',
+    motion: 'Motion: Adopt',
+    tally: '7 yes, 0 no. Result: Adopted.',
+    partyTallies: null,
+    markers: ['Approved 7-0.'],
+    testID: 'gallery.vote-row-local',
   },
   // Reached by a deep link. The gallery draws it at rest: focus moves once, where a screen mounts it.
   focused: { ...DIRECTED, focused: true, testID: 'gallery.vote-row-focused' },

@@ -43,6 +43,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
+import { officePayForReader } from '../../lib/day-pay.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { filingStatusFor, officeFilingStatus } from '../offices/filing-status.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
@@ -492,11 +493,12 @@ function toOfficeSummary(
   );
   // An open filing window shortens the target of the registrations family (PIPE-freshness).
   const windowOpen = filingStatus === 'open';
+  const pay = officePayForReader(row);
   const { entries, invalid } = fieldMetaEntries(
     row.fieldMeta,
     [
       ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
-      ['payAmountCents', 'pay_amount_cents', row.payAmountCents],
+      ['payAmountCents', 'pay_amount_cents', pay.payAmountCents],
       ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
@@ -583,12 +585,14 @@ function toOfficeSummary(
     bodySize: row.bodySize,
     seatsUpNext: row.seatsUpNext,
     payAnnualCents: row.payAnnualCents,
-    payKind: row.payKind,
-    payAmountCents: row.payAmountCents,
-    payPeriod: row.payPeriod,
+    payKind: pay.payKind,
+    payAmountCents: pay.payAmountCents,
+    payPeriod: pay.payPeriod,
     payMaxCents: row.payMaxCents,
     payMaxPeriod: row.payMaxPeriod,
     payMaxAnnualCents: row.payMaxAnnualCents,
+    // L-pay-rank as J-score.offices stored it: an "up to" figure stays marked.
+    paySort: { cents: row.paySortCents, basis: row.paySortBasis },
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,
@@ -602,6 +606,8 @@ function toOfficeSummary(
     impactMode: row.impactMode,
     impactIssueId: row.impactIssueId,
     opportunity: rounded(row.opportunityExact),
+    // L-overall: the unrounded Opportunity times both stored factors, rounded for sending.
+    overall: rounded(row.overallExact),
     votesToWin: row.votesToWin,
     votesLow: row.votesLow,
     votesHigh: row.votesHigh,

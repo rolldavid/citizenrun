@@ -52,7 +52,8 @@ type GetOfficeInput = {
 
 /**
  * The handler of E-OFF-01. A logged-out answer is private to the browser (L-cache-headers); one
- * with a known money or record part, or a win line money or record item, is no-store.
+ * with a known money or record part, a win line money or record item, or any listed person's
+ * positions, is no-store.
  */
 export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOfficeInput> {
   return async (c) => {
@@ -69,11 +70,13 @@ export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOffi
     if (detail === null) {
       throw new ApiError('not_found');
     }
-    // A known money or record part or item is never kept by a cache (12c 1.4, PC12C-01).
+    // A known money or record part or item, or positions sent, is never kept by a cache (PC12C-01).
     if (
       detail.winPath.money.status === 'known' ||
       detail.winPath.record.status === 'known' ||
-      winLineNeedsNoStore([detail])
+      winLineNeedsNoStore([detail]) ||
+      detail.officeholders.some((holder) => holder.positions !== null) ||
+      detail.candidates.some((candidacy) => candidacy.positions !== null)
     ) {
       c.header('Cache-Control', NO_STORE);
     } else if (viewer === null) {

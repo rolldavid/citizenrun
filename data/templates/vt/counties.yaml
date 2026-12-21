@@ -1,0 +1,166 @@
+schema_version: 1
+state: 'VT'
+county_pay: 'mixed'
+calendar_pages: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'Sheriffs shall be elected by the voters of their respective districts as established by law.'
+      citation: 'Vt. Const. ch. II, § 50'
+    offices:
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.vermont.gov/statutes/section/24/005/00290'
+            quote: 'It shall consist of the elected sheriff in each county and such deputy sheriffs and supporting staff as may be appointed by the sheriff.'
+            citation: '24 V.S.A. § 290(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.vermont.gov/statutes/section/24/005/00290'
+          quote: 'It shall consist of the elected sheriff in each county and such deputy sheriffs and supporting staff as may be appointed by the sheriff.'
+          citation: '24 V.S.A. § 290(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'Sheriffs shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'Sheriffs shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        schedule: 'vt_county_four_year'
+        track_set: 'vt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
+          quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
+          citation: '17 V.S.A. § 2351'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://legislature.vermont.gov/statutes/section/24/005/00299'
+            quote: 'A sheriff shall preserve the peace using force only as permitted pursuant to 20 V.S.A. chapter 151.'
+            citation: '24 V.S.A. § 299'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'states-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: "{jurisdiction} State's Attorney"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_audit/2026_general_election_audit_jericho.pdf'
+            quote: "STATE'S ATTORNEY Vote for not more than ONE"
+            citation: 'Official return of votes, 2026 general election, Jericho (Chittenden County)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2026_audit/2026_general_election_audit_jericho.pdf'
+          quote: "STATE'S ATTORNEY Vote for not more than ONE"
+          citation: 'Official return of votes, 2026 general election, Jericho (Chittenden County)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'State’s Attorneys shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'State’s Attorneys shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.'
+          citation: 'Vt. Const. ch. II, § 50'
+        schedule: 'vt_county_four_year'
+        track_set: 'vt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
+          quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
+          citation: '17 V.S.A. § 2351'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.vermont.gov/statutes/section/24/005/00361'
+            quote: 'A State’s Attorney shall prosecute for offenses committed within his or her county, and all matters and causes cognizable by the Supreme and Superior Courts on behalf of the State, file informations and prepare bills of indictment'
+            citation: '24 V.S.A. § 361(a)'
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no private practice of law during the term, except the part-time State’s Attorneys of Essex and Grand Isle Counties'
+            source_url: 'https://legislature.vermont.gov/statutes/section/24/005/00362'
+            quote: 'Elected State’s Attorneys shall devote full time to their duties and during their terms shall not engage in the private practice of law nor be a partner or associate of any person practicing law. The State’s Attorneys of Essex and Grand Isle Counties shall not serve on a full-time basis and shall not be subject to this section.'
+            citation: '24 V.S.A. § 362'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'high-bailiff'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} High Bailiff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2024_audit/2024_general_election_official_return_votes_vergennes_district_ADD-3.pdf'
+            quote: 'HIGH BAILIFF Vote for not more than ONE'
+            citation: 'Official return of votes, 2024 general election, Vergennes (Addison County)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/elections_results_data/2024_audit/2024_general_election_official_return_votes_vergennes_district_ADD-3.pdf'
+          quote: 'HIGH BAILIFF Vote for not more than ONE'
+          citation: 'Official return of votes, 2024 general election, Vergennes (Addison County)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+          quote: 'The Governor, Lieutenant-Governor, Treasurer, Secretary of State, Auditor of Accounts, Senators, Town Representatives, Assistant Judges of the County Court, Sheriffs, High Bailiffs, State’s Attorneys, Judges of Probate and Justices of the Peace, shall be elected biennially on the first Tuesday next after the first Monday of November, beginning in A.D. 1914.'
+          citation: 'Vt. Const. ch. II, § 43'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'vt_county_two_year'
+        track_set: 'vt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
+          quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
+          citation: '17 V.S.A. § 2351'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

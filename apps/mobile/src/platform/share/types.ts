@@ -22,9 +22,8 @@ export interface ShareModule {
   readonly nativeSheetSupported: boolean;
   /** Web: navigator.clipboard.writeText exists. Phones: false (the system sheet has Copy). */
   readonly copySupported: boolean;
-  /** Call when the share menu opens (before the user's tap). A link request fetches nothing. With PM-share-image
-   *  an office request downloads (phones) or fetches (web) the office image; before it, an office request prepares
-   *  as a link, with hasImage false. */
+  /** Call when the share menu opens (before the user's tap). A link request fetches nothing. An office request
+   *  downloads (phones) or fetches (web) the office image; a failure leaves hasImage false. */
   prepare(request: ShareRequest): Promise<PreparedShare>;
   /** The link alone. */
   shareLink(prepared: PreparedShare): Promise<ShareOutcome>;
@@ -32,4 +31,12 @@ export interface ShareModule {
   copyLink(prepared: PreparedShare): Promise<ShareOutcome>;
   /** Deletes the cache file or forgets the blob. Safe to call twice. */
   release(prepared: PreparedShare): void;
+
+  // PM-share-image
+  /** Web: true. Phones: false. */
+  readonly downloadSupported: boolean;
+  /** The image with the link: the system sheet on phones; navigator.share({ files, url, title }) on the web. */
+  shareImage(prepared: PreparedShare): Promise<ShareOutcome>;
+  /** Web: downloads the image. Phones: 'unsupported'. */
+  downloadImage(prepared: PreparedShare): Promise<ShareOutcome>;
 }

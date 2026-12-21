@@ -38,6 +38,33 @@ export {
 } from './admin-actions.ts';
 export { markAccountDeleting } from './accounts/index.ts';
 export {
+  attachReportContext,
+  clearBlockedMessageMedia,
+  clearRemovedMessageContent,
+  clearReportContexts,
+  clearSharedUserMessages,
+  insertMessage,
+  markMessageBlocked,
+  markMessageDelivered,
+  readMessageForLegalHold,
+  readReportContext,
+  removeMessage,
+  restoreMessage,
+  selectExportMessages,
+  selectLastPreviews,
+  selectMessagesByIds,
+  selectPurgeableRemovedMessages,
+  selectPushPreview,
+  selectThreadPage,
+} from './message-body.ts';
+export type {
+  MessageMediaJson,
+  MessageRow,
+  ReportContext,
+  StoredMessageStatus,
+} from './message-body.ts';
+export { emitEvent, notifyCounterparts } from './realtime.ts';
+export {
   BLOCKERS_CLEARED_RECENT_DAYS,
   BLOCKERS_PAGE_MAX,
   completeOwnerUpload,
@@ -132,11 +159,17 @@ export {
   ownComment,
   ownPost,
   visibleComment,
+  visibleConversation,
   visiblePost,
   visibleTo,
   visibleUser,
 } from './sql/visibility.ts';
-export type { CommentsTable, PostsTable, UsersTable } from './sql/visibility.ts';
+export type {
+  CommentsTable,
+  ConversationsTable,
+  PostsTable,
+  UsersTable,
+} from './sql/visibility.ts';
 export { lookupDistrictsAtPoint } from './sql/point-lookup.ts';
 // The root's DistrictLevel is the four levels drawn as tile fills; the lookup's five are Level.
 export type {

@@ -289,11 +289,14 @@ function step(
   return { id, when, anchor, offsetDays: 0, ruleCitation: null, formKinds, note: stepNote };
 }
 
-function runPlanFor(filer: TrackKind): RunPlanTemplate {
+function runPlanFor(filer: TrackKind, on: IsoDate): RunPlanTemplate {
   const party = filer === 'party_primary';
+  // P.L. 2025 c.20 § 6 is retroactive to January 1. Keep the formula
+  // visible when a missing party vote suppresses the signature-count step.
+  const formula = party && on >= '2025-01-01';
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
+    validFrom: formula ? '2025-01-01' : SERVED_FROM,
     steps: [
       step('check_eligibility', 'always', null, [], null),
       step('choose_ballot_line', 'partisan', null, [], null),
@@ -304,7 +307,13 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
         ['petition'],
         note(party ? PRIMARY_PETITION_SIGNERS : DIRECT_PETITION_DUE),
       ),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration'], null),
+      step(
+        'prepare_declaration',
+        'always',
+        'closes_on',
+        ['declaration'],
+        formula ? note(PRIMARY_PETITION_SIGNERS) : null,
+      ),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
       step(
         'file_paperwork',
@@ -345,7 +354,7 @@ function runPlan(
   ) {
     return null;
   }
-  return runPlanFor(filer);
+  return runPlanFor(filer, on);
 }
 
 export const njCountiesPart: StateRulesPart = {

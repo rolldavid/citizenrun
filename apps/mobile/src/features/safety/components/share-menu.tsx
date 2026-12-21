@@ -16,6 +16,13 @@ type ShareNotice = NonNullable<ShareMenuViewModel['notice']>;
 /** One row of the menu. Its words never name a platform: what is offered comes from the view-model. */
 function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuItem {
   switch (id) {
+    case 'shareImage':
+      return {
+        id: 'share-image',
+        label: t('common:device.share.shareImage'),
+        icon: 'share',
+        onSelect,
+      };
     case 'shareLink':
       return {
         id: 'share-link',
@@ -28,6 +35,13 @@ function itemOf(id: ShareMenuItemId, t: TFunction, onSelect: () => void): MenuIt
         id: 'copy-link',
         label: t('common:device.share.copyLink'),
         icon: 'link',
+        onSelect,
+      };
+    case 'downloadImage':
+      return {
+        id: 'download-image',
+        label: t('common:device.share.downloadImage'),
+        icon: 'image',
         onSelect,
       };
     default:

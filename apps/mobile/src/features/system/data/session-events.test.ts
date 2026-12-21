@@ -64,7 +64,7 @@ describe('handleUnauthorized', () => {
   });
 
   it('a 401 on a development route ends the session and stays', async () => {
-    trackCurrentPath('/dev/list-spike');
+    trackCurrentPath('/dev/spikes/card');
     await handleUnauthorized();
     expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'unauthorized' }]);
     expect(routerCalls).toEqual([]);

@@ -9,5 +9,4 @@ export type {
   OfficeReadyData,
   OfficeViewModel,
 } from './view-models/office.types';
-export * as officeFixtures from './view-models/office.fixtures';
 export { loadOfficeFundingPointer } from './components/funding-pointer-loader';

@@ -1,0 +1,80 @@
+{
+  "note": "California Elections Data Archive Table 2.1, November 2024. Contest headings matched to the 2026 Census government units. Combine with results-sources.json for the Alameda County unit.",
+  "groups": [
+    {
+      "state": "CA",
+      "source": "ca-ceda-school-results",
+      "year": 2024,
+      "office_text": "Oroville City Elementary",
+      "district_text": "5",
+      "jurisdiction_text": "BUTTE",
+      "key": "CA|census:115798|school-board|5"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-school-results",
+      "year": 2024,
+      "office_text": "Chabot-Las Positas Community College",
+      "district_text": "1",
+      "jurisdiction_text": "ALAMEDA",
+      "key": "CA|census:123673|community-college-board|1"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "CITY COUNCIL",
+      "district_text": "2",
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|city-council|2"
+    },
+    {
+      "state": "CA",
+      "source": "ca-ceda-city-results",
+      "year": 2024,
+      "office_text": "MAYOR",
+      "district_text": null,
+      "jurisdiction_text": "Berkeley, ALAMEDA",
+      "key": "CA|census:123092|mayor|all"
+    }
+  ],
+  "unplaced": [],
+  "units": [
+    {
+      "key": "census:161096",
+      "kind": "county",
+      "name": "Butte County",
+      "county_geoids": [
+        "06007"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:115798",
+      "kind": "school_district",
+      "name": "Oroville City Elementary School District",
+      "county_geoids": [
+        "06007"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:123673",
+      "kind": "school_district",
+      "name": "Chabot-las Positas Community College District",
+      "county_geoids": [
+        "06001"
+      ],
+      "active": true
+    },
+    {
+      "key": "census:123092",
+      "kind": "city",
+      "name": "Berkeley city",
+      "county_geoids": [
+        "06001"
+      ],
+      "active": true
+    }
+  ]
+}

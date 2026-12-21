@@ -1,0 +1,26 @@
+{
+  "state": "VT",
+  "counties": [
+    "50007",
+    "50021",
+    "50025"
+  ],
+  "captured_at": "2026-12-15T18:16:49.299Z",
+  "stage1_finished_at": "2026-12-14T05:06:23.426Z",
+  "stage2_finished_at": "2026-12-04T11:39:25.432Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 10,
+    "districts": 10,
+    "district_fallbacks": 0,
+    "geometry": 10,
+    "listing": 9,
+    "known_refs": 128
+  },
+  "transformations": [
+    "Kept the rows of the counties 50007, 50021 and 50025 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the three counties' capture to the state and 9 units: 194169, 187832, 176652, 114416, 176562, 176546, 176549, 176548, 135936."
+  ]
+}

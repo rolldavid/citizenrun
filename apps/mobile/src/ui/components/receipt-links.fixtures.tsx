@@ -36,6 +36,31 @@ export const STATES = {
     testID: 'gallery.receipt-links-several',
   },
   none: { form: 'list', links: [], onOpen: open, testID: 'gallery.receipt-links-none' },
+  form3l: {
+    form: 'list',
+    links: [
+      {
+        ...REPORT,
+        label:
+          'The Form 3L Fixture for Congress filed for Tuesday, July 1, 2025 to Wednesday, December 31, 2025.',
+      },
+    ],
+    onOpen: open,
+    testID: 'gallery.receipt-links-form3l',
+  },
+  stateReport: {
+    form: 'list',
+    links: [
+      {
+        id: '0',
+        label: 'The report as filed with the Fixture Disclosure Commission.',
+        host: 'disclosure.example.org',
+        url: 'https://disclosure.example.org/search',
+      },
+    ],
+    onOpen: open,
+    testID: 'gallery.receipt-links-state-report',
+  },
 } as const satisfies Readonly<Record<string, ReceiptLinksProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

@@ -70,6 +70,11 @@ import {
   loadRecordsDir,
   loadRecordsFiles,
   loadRubricFilesSync,
+  FINANCE_CALENDARS_FILE,
+  FinanceCalendarRowSchema,
+  FinanceCalendarsFileSchema,
+  financeCalendarProblems,
+  loadFinanceCalendars,
 } from './data-files.ts';
 import type {
   DataFileFinding,
@@ -169,7 +174,9 @@ describe('the register files', () => {
       'AZ',
       'CA',
       'CO',
+      'CT',
       'DC',
+      'DE',
       'FL',
       'GA',
       'HI',
@@ -191,6 +198,7 @@ describe('the register files', () => {
       'NC',
       'ND',
       'NE',
+      'NH',
       'NJ',
       'NM',
       'NV',
@@ -199,15 +207,18 @@ describe('the register files', () => {
       'OK',
       'OR',
       'PA',
+      'RI',
       'SC',
       'SD',
       'TN',
       'TX',
       'UT',
       'VA',
+      'VT',
       'WA',
       'WI',
       'WV',
+      'WY',
     ]);
     expect(Object.keys(parties.aliases)).toContain('independent');
     // A window read from the file stays a calendar date string.
@@ -237,10 +248,10 @@ describe('the register files', () => {
     // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
     // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
     // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
-    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb and the CivicClerk
-    // portals, the meeting platforms that refuse collection (12b 1.8); robots.txt alone forbids
-    // none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(18);
+    // search, behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb, the CivicClerk
+    // portals and Municode Meetings, the meeting platforms that refuse collection (12b 1.8);
+    // robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(19);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -251,6 +262,8 @@ describe('the register files', () => {
       'al-sos-results',
       'ar-results',
       'az-sos-results',
+      'ca-ceda-city-results',
+      'ca-ceda-school-results',
       'ca-county-results',
       'ca-sos-results',
       'clarity-enr',
@@ -275,11 +288,13 @@ describe('the register files', () => {
       'mo-sos-results',
       'mt-results',
       'nc-enrs',
+      'nd-enr-results',
       'nd-results',
       'ne-sos-results',
       'nh-sos-results',
       'nm-sos-results',
       'nv-sos-results',
+      'ny-nyc-boe-results',
       'ny-sboe-results',
       'oh-sos-results',
       'ok-sos-results',
@@ -337,6 +352,32 @@ describe('data/training.yaml', () => {
 });
 
 describe('SourcesFileSchema', () => {
+  it('reuses only identical frozen registry data and fails closed on a bad replacement', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'source-register-'));
+    const path = join(dir, 'sources.yaml');
+    try {
+      const first = sourceYaml({ id: 'first-source' });
+      const second = sourceYaml({ id: 'other-source' });
+      expect(first.length).toBe(second.length);
+      await writeFile(path, first);
+      const [original] = await loadSources(dir);
+      expect(original?.id).toBe('first-source');
+      expect(Object.isFrozen(original)).toBe(true);
+      expect(Object.isFrozen(original?.schedule)).toBe(true);
+      expect((await loadSources(dir))[0]).toBe(original);
+      await writeFile(path, second);
+      expect((await loadSources(dir))[0]?.id).toBe('other-source');
+      await writeFile(path, sourceYaml({ kind: 'incorrect' }));
+      await expect(loadSources(dir)).rejects.toThrow(DataFileError);
+      await writeFile(path, first);
+      expect((await loadSources(dir))[0]?.id).toBe('first-source');
+      await rm(path);
+      await expect(loadSources(dir)).rejects.toMatchObject({ code: 'ENOENT' });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('accepts the fixture entry', () => {
     expect(problemsOf(sourceYaml(), SourcesFileSchema)).toEqual([]);
   });
@@ -645,6 +686,7 @@ describe('sourceHostRules', () => {
     expect([...rules.resultsHosts].sort()).toEqual([
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
+      'api.resultsnd.sos.nd.gov',
       'app.enhancedvoting.com',
       'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
@@ -680,6 +722,7 @@ describe('sourceHostRules', () => {
       'results.vote.wa.gov',
       'results.voteidaho.gov',
       'results.votewa.gov',
+      'resultsnd.sos.nd.gov',
       'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
@@ -693,6 +736,7 @@ describe('sourceHostRules', () => {
       'sos.wyo.gov',
       'sosmt.gov',
       'va2.elstats.civera.com',
+      'vote.nyc',
       'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
@@ -1275,8 +1319,9 @@ describe('the optional fields of a source row', () => {
     }
     // Every county of a county-level list is in the state the row names.
     for (const entry of sources.filter((row) => row.county_geoid !== undefined)) {
-      expect(entry.state, entry.id).toBe('TX');
-      expect(entry.county_geoid?.startsWith('48'), entry.id).toBe(true);
+      const state = PIPELINE_STATES.find((row) => row.code === entry.state);
+      expect(state, entry.id).toBeDefined();
+      expect(entry.county_geoid?.slice(0, 2), entry.id).toBe(state?.fips);
     }
   });
 });
@@ -2351,7 +2396,16 @@ describe('the state, local and lobbying reference files', () => {
   it('the committed state scopes carry 12a keys, false topic lines and their own hosts', () => {
     const { scopes } = loadFundingFiles(repoRoot());
     const states = scopes.filter((scope) => scope.scope !== 'federal');
-    expect(states.map((scope) => scope.scope)).toEqual(['WA', 'TX', 'VA', 'NC']);
+    expect(states.map((scope) => scope.scope)).toEqual([
+      'WA',
+      'TX',
+      'VA',
+      'NC',
+      'CA',
+      'IA',
+      'MA',
+      'MN',
+    ]);
     for (const scope of states) {
       expect(scope.topic_lines_live).toBe(false);
       expect('cycles' in scope).toBe(false);
@@ -3072,5 +3126,99 @@ describe('DATA-funding-topics with state donor keys', () => {
       );
       expect(problems.join('\n'), key).toContain('decisions[0].entity');
     }
+  });
+});
+
+describe('the finance calendars', () => {
+  const calendar = {
+    state: 'WA',
+    source_id: 'wa-pdc',
+    due_dates: ['2026-01-12', '2026-02-10'],
+    source_url: 'https://example.test/fixture-calendar',
+    quote: 'Fixture quote',
+    retrieved_on: '2026-12-20',
+  };
+
+  it('finance calendars parse', async () => {
+    const rows = await loadFinanceCalendars();
+    expect(rows.length).toBeGreaterThan(0);
+    expect(Object.isFrozen(rows)).toBe(true);
+    expect(DATA_FILE_LOADERS['financeCalendars']).toBe(loadFinanceCalendars);
+    const sources = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    const banned = forbiddenHosts([...sources.values()]);
+    for (const row of rows) {
+      const source = sources.get(row.source_id);
+      expect(source && isReadSource(source), row.source_id).toBe(true);
+      expect(source?.state, row.source_id).toBe(row.state);
+      expect(source?.cadence, row.source_id).toBe('daily');
+      expect(coveredBy(row.source_url, banned), row.source_url).toBe(false);
+      for (const date of row.due_dates) {
+        expect(typeof date, row.source_url).toBe('string');
+      }
+    }
+  });
+
+  it('a due date that is not a date fails', () => {
+    expect(FinanceCalendarRowSchema.safeParse(calendar).success).toBe(true);
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-1-5', 'soon', '']) {
+      const result = FinanceCalendarRowSchema.safeParse({ ...calendar, due_dates: [bad] });
+      expect(result.success, bad).toBe(false);
+    }
+    // An unquoted date in the file stays text and is checked as a date.
+    const yaml = `- state: WA\n  source_id: wa-pdc\n  due_dates: [2026-02-31]\n  source_url: https://example.test/fixture-calendar\n  quote: Fixture quote\n  retrieved_on: 2026-12-20\n`;
+    expect(problemsOf(yaml, FinanceCalendarsFileSchema)).not.toEqual([]);
+    expect(
+      problemsOf(yaml.replace('2026-02-31', '2026-02-28'), FinanceCalendarsFileSchema),
+    ).toEqual([]);
+  });
+
+  it('refuses unordered or repeated dates, an unknown key and an empty list', () => {
+    const parse = (row: object) => FinanceCalendarRowSchema.safeParse(row).success;
+    expect(parse({ ...calendar, due_dates: ['2026-02-10', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: ['2026-01-12', '2026-01-12'] })).toBe(false);
+    expect(parse({ ...calendar, due_dates: [] })).toBe(false);
+    expect(parse({ ...calendar, citation: 'x' })).toBe(false);
+    expect(parse({ ...calendar, quote: 'line one\nline two' })).toBe(false);
+  });
+
+  it('refuses a repeated page and two sources for one state', () => {
+    const repeated = FinanceCalendarsFileSchema.safeParse([calendar, calendar]);
+    expect(repeated.error?.issues).toEqual([
+      expect.objectContaining({ path: [1, 'source_url'], message: 'duplicate calendar page' }),
+    ]);
+    const two = FinanceCalendarsFileSchema.safeParse([
+      calendar,
+      { ...calendar, source_id: 'wa-finance', source_url: 'https://example.test/other' },
+    ]);
+    expect(two.error?.issues).toEqual([
+      expect.objectContaining({
+        path: [1, 'source_id'],
+        message: "a state's calendars name one source",
+      }),
+    ]);
+  });
+
+  it('a data folder without the file has no calendar', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-calendars-'));
+    try {
+      await expect(loadFinanceCalendars(dir)).resolves.toEqual([]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a source that is not a read source of the state', async () => {
+    const sources = await loadSources();
+    const rows = [
+      calendar,
+      { ...calendar, source_id: 'zz-missing' },
+      { ...calendar, state: 'TX' },
+      { ...calendar, state: 'MI', source_id: 'mi-sos-finance' },
+    ];
+    expect(financeCalendarProblems(rows, sources)).toEqual([
+      `${FINANCE_CALENDARS_FILE} [1].source_id: not a read source of sources.yaml`,
+      `${FINANCE_CALENDARS_FILE} [2].source_id: a source of another state`,
+      `${FINANCE_CALENDARS_FILE} [3].source_id: not a read source of sources.yaml`,
+    ]);
   });
 });

@@ -765,6 +765,43 @@ export const BPersonDocumentSchema = z
     );
   });
 
+/** The longest sentence of a position summary, in characters (code points; D-943). records_gate_15 holds each stored sentence to it. */
+export const POSITION_SUMMARY_SENTENCE_MAX = 240;
+/** The most sentences a position summary keeps (T-position_summaries). */
+export const POSITION_SUMMARY_SENTENCES_MAX = 4;
+
+/** One sentence of a position summary and the record keys (L-record-keys) of the items it cites. */
+export const PositionSummarySentenceSchema = z.strictObject({
+  // The row bounds the text loosely; records_gate_15 refuses one over POSITION_SUMMARY_SENTENCE_MAX.
+  text: text(2000),
+  cites: z.array(SourceKeySchema).min(1).max(100),
+});
+
+/**
+ * B-position_summaries (T-position_summaries, D-943): a model-written summary of a person's
+ * record on one issue, each sentence citing the person's record items by their record keys. The
+ * loader computes the row's id from its source key.
+ */
+export const BPositionSummarySchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // <person key>|<issue id>
+    person_key: PersonKeySchema,
+    issue_id: IssueIdSchema,
+    input_hash: Sha256Schema, // position_summaries_hash_check
+    tier: z.int().min(1).max(4), // position_summaries_tier_check
+    model: text(100),
+    prompt_version: text(40),
+    generated_at: IsoInstantSchema,
+    sentences: z.array(PositionSummarySentenceSchema).min(1).max(POSITION_SUMMARY_SENTENCES_MAX), // position_summaries_sentences_check
+  })
+  .superRefine((p, ctx) => {
+    check(
+      ctx,
+      p.source_key === `${p.person_key}|${p.issue_id}`,
+      'source_key must be the person key and the issue id',
+    );
+  });
+
 /** The files of a revision 7 records bundle, in load order. */
 export const RECORDS_FILES_R7 = [
   'record_bodies',
@@ -803,8 +840,10 @@ export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels
 export const EXECUTIVE_LABELS_REVISION = 25;
 /** The first revision whose roll calls may carry read_from and source_quote (D-942 O-Q); no file is added. */
 export const ROLL_CALL_SOURCE_REVISION = 27;
-/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
-export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
+/** The files of a revision 29 records bundle, in load order: revision 25's and the position summaries, after every row they cite. */
+export const RECORDS_FILES_R29 = [...RECORDS_FILES_R25, 'position_summaries'] as const;
+/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched, except position_summaries (T-position_summaries). */
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R29)[number];
 /** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */
 export type RecordsBundleFileName = Exclude<
   RecordsLoadFileName,
@@ -835,6 +874,7 @@ export const RECORDS_FILE_PART: { readonly [F in RecordsLoadFileName]: RecordsFi
   committee_seats: 'scope',
   member_attendance: 'body',
   executive_action_labels: 'scope',
+  position_summaries: 'none',
 };
 
 /** The strict row schema of each records file. */
@@ -859,6 +899,7 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsLoadFileName]: z.ZodTy
   committee_seats: BCommitteeSeatSchema,
   member_attendance: BMemberAttendanceSchema,
   executive_action_labels: BExecutiveActionLabelSchema,
+  position_summaries: BPositionSummarySchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;
@@ -873,4 +914,5 @@ export type BRecordBodyMember = z.infer<typeof BRecordBodyMemberSchema>;
 export type BPositionClaim = z.infer<typeof BPositionClaimSchema>;
 export type BPersonQuote = z.infer<typeof BPersonQuoteSchema>;
 export type BPersonDocument = z.infer<typeof BPersonDocumentSchema>;
+export type BPositionSummary = z.infer<typeof BPositionSummarySchema>;
 export type Evidence = z.infer<typeof EvidenceSchema>;

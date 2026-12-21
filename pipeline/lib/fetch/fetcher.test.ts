@@ -17,7 +17,7 @@ import {
 } from './fetcher.ts';
 import type { BrowserPathOpenOptions } from './fetcher.ts';
 import { HostModesFileSchema, readHostModes } from './host-modes.ts';
-import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE } from './hosts.ts';
+import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE, readQueue } from './hosts.ts';
 import type { SourceHostRules } from './hosts.ts';
 import { compileModeRules } from './modes.ts';
 import type { ModeRule, SourceMode } from './modes.ts';
@@ -1851,6 +1851,29 @@ describe('collection modes (D-1005)', () => {
     expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/other']);
   });
 
+  it('a transient stream never renders, queues, or falls back to HTTP when the host requires a browser', async () => {
+    for (const mode of ['browser', 'browser-local'] as const) {
+      const { path, calls } = fakePath();
+      const { fetcher, transport, bucket } = await modeFetcher({
+        rules: [modeRule(mode)],
+        browser: true,
+        path,
+        isCi: true,
+      });
+      const result = await fetcher.stream(
+        { url: PAGE, class: 'adapter', transientStream: true },
+        () => Promise.resolve('done' as const),
+      );
+      expect(result).toEqual({
+        kind: 'disallowed',
+        reason: mode === 'browser' ? 'needs_browser' : 'local_only',
+      });
+      expect(calls.render).toEqual([]);
+      expect(transport.requests).toEqual([]);
+      expect(await readQueue(bucket, HOST)).toEqual([]);
+    }
+  });
+
   it('a stream of a browser URL hands the rendered document to the consumer', async () => {
     const bucket = createMemoryBucket();
     const cacheKey = bucketKeys.rawCache('c'.repeat(64), 'html');
@@ -1877,6 +1900,17 @@ describe('collection modes (D-1005)', () => {
       aborted: false,
     });
     expect(seen).toBe('<p>rendered</p>');
+  });
+
+  it('a manual hold never signals an eligible local citation', async () => {
+    for (const mode of ['manual', 'browser-local'] as const) {
+      const { fetcher } = await modeFetcher({ rules: [modeRule(mode)] });
+      expect(await fetcher.fetch({ url: PAGE, class: 'crawl', checkCitation: true })).toEqual({
+        kind: 'disallowed',
+        reason: 'local_only',
+        ...(mode === 'browser-local' ? { localBrowser: true } : {}),
+      });
+    }
   });
 
   it('a browser-local URL in CI is local_only and queued for collect-local with its purpose', async () => {
@@ -2339,5 +2373,38 @@ describe('the GitHub token (GITHUB_TOKEN) goes to GitHub only', () => {
       keyed.fetcher.fetch({ url: `${RAW}?token=${TOKEN}`, class: 'dataset' }),
     ).rejects.toThrow('never in a URL');
     expect(keyed.transport.requests).toHaveLength(0);
+  });
+});
+
+describe('registered district board rendering', () => {
+  const url = PAGE + '/board-of-education',
+    request: FetchRequest = { url, class: 'crawl', schoolShell: true };
+  it('uses the browser only for the explicit public GET, with no HTTP fallback', async () => {
+    const { path, calls } = fakePath();
+    const { fetcher, transport } = await modeFetcher({ browser: true, path });
+    expect((await fetcher.fetch(request)).kind).toBe('ok');
+    for (const invalid of [
+      { url: PAGE },
+      { class: 'dataset' as const },
+      { headers: {} },
+      { conditional: { etag: 'abc', lastModified: null } },
+      { formPdf: true as const },
+      { method: 'HEAD' as const },
+    ]) {
+      expect((await fetcher.fetch({ ...request, ...invalid })).kind).toBe('disallowed');
+    }
+    expect(calls.render).toEqual([url]);
+    expect(transport.requests).toEqual([]);
+  });
+  it('neither overrides reviewed collection modes nor requests a page when the browser is disabled', async () => {
+    for (const mode of ['http', 'manual', 'browser-local', 'browser', null] as const) {
+      const { fetcher, transport, opened } = await modeFetcher({
+        browser: !!mode,
+        rules: mode ? [modeRule(mode, url)] : [],
+      });
+      expect((await fetcher.fetch(request)).kind).toBe('disallowed');
+      expect(transport.requests).toEqual([]);
+      expect(opened).toEqual([]);
+    }
   });
 });

@@ -1,0 +1,472 @@
+# Delaware: school and education boards (the schools fragment, D-950). The listing's school district
+# units are the 16 reorganized school districts (SCHOOL_LEVEL_DESCRIPTION '03 - ELEMENTARY AND
+# SECONDARY') and the 3 vocational-technical districts ('05 - SPECIAL OR VOCATIONAL EDUCATION').
+# A reorganized district's board is elected on the second Tuesday of May (14 Del. C. § 1072(c)),
+# five members by default (§ 1052(a)) and seven or ten where chapter 10 provides (§§ 1066A, 1068,
+# 1069, 1070); a vocational-technical board is appointed by the Governor (§ 1064(a)). No statewide
+# education office is elected: the State Board of Education, the Secretary of Education and the
+# trustees of the University of Delaware, Delaware State University and Delaware Technical and
+# Community College are appointed or chosen by their boards.
+schema_version: 1
+state: 'DE'
+calendar_pages:
+  - url: https://elections.delaware.gov/school/index.html
+    scope: school_district
+    notes: "The Department of Elections' school board elections page: the filing information, the election schedule and the filed candidates of each district"
+  - url: https://elections.delaware.gov/school/schedule.html
+    scope: school_district
+    notes: "The Department's school board election office schedule: the seats each district elects in each year"
+government_types:
+  - key: school-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels: ['03 - ELEMENTARY AND SECONDARY']
+    elected:
+      value: true
+      source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+      quote: 'School board members shall be elected by the qualified voters of the respective reorganized school districts, except as may otherwise be provided by §§ 1061, 1062 [repealed], 1063 [repealed], 1064, 1065 and 1066 of this title.'
+      citation: '14 Del. C. § 1051(a)'
+    offices:
+      # The general-law board: every reorganized district chapter 10 gives no board of its own.
+      - key: school-board
+        office_type: school-board
+        applies_to:
+          name_pattern: '^(?!(Brandywine|Christina|Colonial|Red Clay Consolidated|Indian River|Cape Henlopen|Milford) School District$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(a) Unless otherwise provided in this chapter, each school board is composed of 5 members.'
+            citation: '14 Del. C. § 1052(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(a) Unless otherwise provided in this chapter, each school board is composed of 5 members.'
+          citation: '14 Del. C. § 1052(a)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(c) Unless otherwise provided in this chapter, 1 school board member is elected each year except where an unexpired term of a former member is also to be filled or the terms of 2 school board members expire the same year.'
+          citation: '14 Del. C. § 1052(c)'
+        term_years:
+          value: 4
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(d) Unless otherwise provided in this chapter, each school board member is elected for a term of 4 years commencing on July 1 following the member’s election, except when such election is to fill an unexpired term.'
+          citation: '14 Del. C. § 1052(d)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(d) Unless otherwise provided in this chapter, each school board member is elected for a term of 4 years commencing on July 1 following the member’s election, except when such election is to fill an unexpired term.'
+          citation: '14 Del. C. § 1052(d)'
+        schedule: de_school_board
+        track_set: de_school_board
+        partisan:
+          value: false
+          source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+          quote: '(1) For the election of school board members, the names of all filed candidates shall be listed alphabetically without political party designation.'
+          citation: '14 Del. C. § 1076(b)(1)'
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
+            citation: '14 Del. C. § 1043'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'A school board member shall receive no compensation for that member’s services.'
+          citation: '14 Del. C. § 1046'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'citizen of the State and inhabitant of the school district, qualified to vote at a school election in it'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) Each member must be a citizen of the State and inhabitant of the school district in which elected or appointed and must be qualified to vote at a school election in that district at the time of such election or appointment.'
+            citation: '14 Del. C. § 1052(b)'
+          - kind: min_age
+            value: '18'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'Every citizen 18 years of age or over and a resident of the reorganized school district shall be eligible to vote at the school election in the reorganized school district in which that citizen resides'
+            citation: '14 Del. C. §§ 1052(b), 1077'
+          - kind: other
+            value: 'criminal background and Child Protection Registry checks requested with the notice of candidacy'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'b. A candidate must request the background checks required under § 209 of this title and provide proof that the background checks have been requested under § 309 of Title 31 with the notice of candidacy under paragraph (a)(1)a. of this section.'
+            citation: '14 Del. C. § 1075(a)(1)b.'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'no paid position subject to the rules and regulations of the board'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) No person shall be elected or serve as a school board member who holds a paid position which is subject to the rules and regulations of such school board.'
+            citation: '14 Del. C. § 1051(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Brandywine, Christina, Colonial and Red Clay Consolidated: seven members, each an inhabitant of
+      # one of seven nominating districts A to G, elected by the voters of the whole school district.
+      - key: new-castle-reorganized-school-board
+        office_type: school-board
+        applies_to:
+          name_pattern: '^(Brandywine|Christina|Colonial|Red Clay Consolidated) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(1) The number of members for each of the school boards of the Brandywine School District, the Christina School District, the Colonial School District and the Red Clay Consolidated School District shall be 7.'
+            citation: '14 Del. C. § 1066A(a)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(1) The number of members for each of the school boards of the Brandywine School District, the Christina School District, the Colonial School District and the Red Clay Consolidated School District shall be 7.'
+          citation: '14 Del. C. § 1066A(a)(1)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(2) The term of office for members of the school boards of the Brandywine School District, the Christina School District, the Colonial School District and the Red Clay Consolidated School District shall be 4 years. All terms shall end on June 30 and the terms shall be staggered so that no more than 2 terms in any school district ends on any June 30.'
+          citation: '14 Del. C. § 1066A(a)(2)'
+        term_years:
+          value: 4
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(2) The term of office for members of the school boards of the Brandywine School District, the Christina School District, the Colonial School District and the Red Clay Consolidated School District shall be 4 years. All terms shall end on June 30 and the terms shall be staggered so that no more than 2 terms in any school district ends on any June 30.'
+          citation: '14 Del. C. § 1066A(a)(2)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(d) Unless otherwise provided in this chapter, each school board member is elected for a term of 4 years commencing on July 1 following the member’s election, except when such election is to fill an unexpired term.'
+          citation: '14 Del. C. § 1052(d)'
+        schedule: de_school_board
+        track_set: de_school_board
+        partisan:
+          value: false
+          source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+          quote: '(1) For the election of school board members, the names of all filed candidates shall be listed alphabetically without political party designation.'
+          citation: '14 Del. C. § 1076(b)(1)'
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
+            citation: '14 Del. C. § 1043'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'A school board member shall receive no compensation for that member’s services.'
+          citation: '14 Del. C. § 1046'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'citizen of the State, inhabitant of the school district and of the nominating district of the seat'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(4) Candidates for the school boards of the Brandywine School District, the Christina School District, the Colonial School District and the Red Clay Consolidated School District shall file for candidacy in accordance with § 1075 of this title, except that a candidate must be an inhabitant of the district for the seat that candidate seeks.'
+            citation: '14 Del. C. § 1066A(a)(4)'
+          - kind: min_age
+            value: '18'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'Every citizen 18 years of age or over and a resident of the reorganized school district shall be eligible to vote at the school election in the reorganized school district in which that citizen resides'
+            citation: '14 Del. C. §§ 1052(b), 1077'
+          - kind: other
+            value: 'criminal background and Child Protection Registry checks requested with the notice of candidacy'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'b. A candidate must request the background checks required under § 209 of this title and provide proof that the background checks have been requested under § 309 of Title 31 with the notice of candidacy under paragraph (a)(1)a. of this section.'
+            citation: '14 Del. C. § 1075(a)(1)b.'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'no paid position subject to the rules and regulations of the board'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) No person shall be elected or serve as a school board member who holds a paid position which is subject to the rules and regulations of such school board.'
+            citation: '14 Del. C. § 1051(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Indian River: ten members, two from each of five representative districts, each elected by the
+      # voters of its district. Chapter 10 names no year for a district's seats, so its offices have no
+      # computed election (D-923).
+      - key: indian-river-school-board
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Indian River School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) The Indian River School District is hereby divided into 5 representative districts as follows:'
+            citation: '14 Del. C. § 1068(b)'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size:
+          value: 10
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(a) Notwithstanding anything contained in this chapter to the contrary, the School Board of Indian River School District shall be composed of 10 members.'
+          citation: '14 Del. C. § 1068(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(f) Each school board member shall be elected for a term of 4 years, commencing on July 1 following the school board member’s election, except when such election is to fill an unexpired term, as provided in this chapter, until a successor has been elected and duly qualified.'
+          citation: '14 Del. C. § 1068(f)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(f) Each school board member shall be elected for a term of 4 years, commencing on July 1 following the school board member’s election, except when such election is to fill an unexpired term, as provided in this chapter, until a successor has been elected and duly qualified.'
+          citation: '14 Del. C. § 1068(f)'
+        schedule: de_school_board
+        track_set: de_school_board
+        partisan:
+          value: false
+          source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+          quote: '(1) For the election of school board members, the names of all filed candidates shall be listed alphabetically without political party designation.'
+          citation: '14 Del. C. § 1076(b)(1)'
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
+            citation: '14 Del. C. § 1043'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'A school board member shall receive no compensation for that member’s services.'
+          citation: '14 Del. C. § 1046'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'inhabitant of the school district and of the representative district of the seat'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'Each member of the Board of Education shall be an inhabitant of the Indian River School District and of the representative district from which that member is elected.'
+            citation: '14 Del. C. § 1068(g)'
+          - kind: min_age
+            value: '18'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'Every citizen 18 years of age or over and a resident of the reorganized school district shall be eligible to vote at the school election in the reorganized school district in which that citizen resides'
+            citation: '14 Del. C. §§ 1052(b), 1077'
+          - kind: other
+            value: 'criminal background and Child Protection Registry checks requested with the notice of candidacy'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'b. A candidate must request the background checks required under § 209 of this title and provide proof that the background checks have been requested under § 309 of Title 31 with the notice of candidacy under paragraph (a)(1)a. of this section.'
+            citation: '14 Del. C. § 1075(a)(1)b.'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'no paid position subject to the rules and regulations of the board'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) No person shall be elected or serve as a school board member who holds a paid position which is subject to the rules and regulations of such school board.'
+            citation: '14 Del. C. § 1051(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Cape Henlopen: seven members, one inhabitant of each of areas A to D and three at large, all
+      # elected by the voters of the whole school district.
+      - key: cape-henlopen-school-board
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Cape Henlopen School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(a) Notwithstanding anything contained in this chapter to the contrary, the School Board of the Cape Henlopen School District shall be composed of 7 members.'
+            citation: '14 Del. C. § 1069(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(a) Notwithstanding anything contained in this chapter to the contrary, the School Board of the Cape Henlopen School District shall be composed of 7 members.'
+          citation: '14 Del. C. § 1069(a)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(9) In all school board elections, board members shall be chosen at the election by qualified electors of the entire school district thereof.'
+          citation: '14 Del. C. § 1069(c)(9)'
+        term_years:
+          value: 4
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'thereafter, each school board member shall be elected to a term of 4 years.'
+          citation: '14 Del. C. § 1069(c)(7)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'said term of such elected school board member to commence on July 1 following the election.'
+          citation: '14 Del. C. § 1069(c)(7)'
+        schedule: de_school_board
+        track_set: de_school_board
+        partisan:
+          value: false
+          source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+          quote: '(1) For the election of school board members, the names of all filed candidates shall be listed alphabetically without political party designation.'
+          citation: '14 Del. C. § 1076(b)(1)'
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
+            citation: '14 Del. C. § 1043'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'A school board member shall receive no compensation for that member’s services.'
+          citation: '14 Del. C. § 1046'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'citizen of the State and inhabitant of the school district, and of the area of the seat for an area seat'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(8) The notice of candidacy filed by each candidate qualified to be a school board member shall provide a declaration of intention as to whether the candidate is to serve at large, if elected, or if the candidate is to serve from the candidate’s legal place of residence whether it be Area A, B, C or D, depending upon board members to be elected in a given year.'
+            citation: '14 Del. C. § 1069(c)(8)'
+          - kind: min_age
+            value: '18'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'Every citizen 18 years of age or over and a resident of the reorganized school district shall be eligible to vote at the school election in the reorganized school district in which that citizen resides'
+            citation: '14 Del. C. §§ 1052(b), 1077'
+          - kind: other
+            value: 'criminal background and Child Protection Registry checks requested with the notice of candidacy'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'b. A candidate must request the background checks required under § 209 of this title and provide proof that the background checks have been requested under § 309 of Title 31 with the notice of candidacy under paragraph (a)(1)a. of this section.'
+            citation: '14 Del. C. § 1075(a)(1)b.'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'no paid position subject to the rules and regulations of the board'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) No person shall be elected or serve as a school board member who holds a paid position which is subject to the rules and regulations of such school board.'
+            citation: '14 Del. C. § 1051(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Milford: seven members, three at large and one inhabitant of each of areas A to D, all elected
+      # by the voters of the whole school district.
+      - key: milford-school-board
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Milford School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'Notwithstanding anything contained in this chapter to the contrary, the School Board of the Milford School District shall be composed of 7 members.'
+            citation: '14 Del. C. § 1070'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'Notwithstanding anything contained in this chapter to the contrary, the School Board of the Milford School District shall be composed of 7 members.'
+          citation: '14 Del. C. § 1070'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(5) In all school board elections board members shall be chosen at the election of qualified electors of the entire school district thereof.'
+          citation: '14 Del. C. § 1070(5)'
+        term_years:
+          value: 4
+          source_url: https://elections.delaware.gov/candidates/filinginfoschool.html
+          quote: 'School Board members elected to full school board terms after December 31, 2021, are four (4) years, per the provisions of HB92.'
+          citation: '14 Del. C. § 1052(d), as amended by HB 92 (Department of Elections, Filing for a School Board Election)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: '(d) Unless otherwise provided in this chapter, each school board member is elected for a term of 4 years commencing on July 1 following the member’s election, except when such election is to fill an unexpired term.'
+          citation: '14 Del. C. § 1052(d)'
+        schedule: de_school_board
+        track_set: de_school_board
+        partisan:
+          value: false
+          source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+          quote: '(1) For the election of school board members, the names of all filed candidates shall be listed alphabetically without political party designation.'
+          citation: '14 Del. C. § 1076(b)(1)'
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'In each reorganized school district there shall be a school board which shall have the authority to administer and to supervise the free public schools of the reorganized school district and which shall have the authority to determine policy and adopt rules and regulations for the general administration and supervision of the free public schools of the reorganized school district.'
+            citation: '14 Del. C. § 1043'
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+          quote: 'A school board member shall receive no compensation for that member’s services.'
+          citation: '14 Del. C. § 1046'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'inhabitant of the school district, and of the area of the seat for an area seat'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: 'Three members shall be elected at large from the reorganized Milford School District and 1 board member shall be elected from each of the 4 areas “A,” “B,” “C” and “D” described in paragraph (1) of this section.'
+            citation: '14 Del. C. § 1070'
+          - kind: min_age
+            value: '18'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'Every citizen 18 years of age or over and a resident of the reorganized school district shall be eligible to vote at the school election in the reorganized school district in which that citizen resides'
+            citation: '14 Del. C. §§ 1052(b), 1077'
+          - kind: other
+            value: 'criminal background and Child Protection Registry checks requested with the notice of candidacy'
+            source_url: https://delcode.delaware.gov/title14/c010/sc04/index.html
+            quote: 'b. A candidate must request the background checks required under § 209 of this title and provide proof that the background checks have been requested under § 309 of Title 31 with the notice of candidacy under paragraph (a)(1)a. of this section.'
+            citation: '14 Del. C. § 1075(a)(1)b.'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'no paid position subject to the rules and regulations of the board'
+            source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+            quote: '(b) No person shall be elected or serve as a school board member who holds a paid position which is subject to the rules and regulations of such school board.'
+            citation: '14 Del. C. § 1051(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # The New Castle County, Polytech and Sussex Technical vocational-technical districts: the Governor
+  # appoints every member, so no office and no placeholder.
+  - key: vocational-technical-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels: ['05 - SPECIAL OR VOCATIONAL EDUCATION']
+    elected:
+      value: false
+      source_url: https://delcode.delaware.gov/title14/c010/sc03/index.html
+      quote: '(a) The members of the school board of any reorganized vocational-technical school district shall be appointed by the Governor from the inhabitants of such district.'
+      citation: '14 Del. C. § 1064(a)'
+    offices: []

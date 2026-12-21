@@ -33,6 +33,7 @@ const flash = vi.hoisted(() => ({
   standIn: false,
   props: [] as unknown[],
   scrollToOffset: vi.fn(),
+  scrollToEnd: vi.fn(),
 }));
 
 // jsdom lays nothing out, so the library draws a header and a footer and no item there. The cases
@@ -52,14 +53,15 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these two methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these three methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
         ({
           scrollToOffset: flash.scrollToOffset,
+          scrollToEnd: flash.scrollToEnd,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // two methods stand in
+        }) as unknown as Handle, // three methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
@@ -142,6 +144,8 @@ const STATE_NAMES = [
   'dotted',
   'withRefresh',
   'spanned',
+  'anchoredBottom',
+  'anchoredBottomMoreFailed',
 ] as const;
 
 const NARROW = [360, 740] as const;
@@ -178,6 +182,7 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   flash.props = [];
   views.props = [];
   flash.scrollToOffset.mockClear();
+  flash.scrollToEnd.mockClear();
   return renderWithProviders(element, options).container;
 }
 
@@ -341,7 +346,7 @@ describe('List', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the ten states', () => {
+  it('the fixtures hold the twelve states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.loading.loadingShape).toBe('card');
     expect('loadingShape' in STATES.loadingRows).toBe(false);
@@ -357,6 +362,20 @@ describe('List', () => {
     expect(typeof STATES.withRefresh.onRefresh).toBe('function');
     expect(STATES.spanned.items).toHaveLength(6);
     expect(STATES.spanned.columns).toBe(2);
+    // A thread: thirty numbered rows, anchored to the bottom, ready and with a failed older page.
+    for (const state of ['anchoredBottom', 'anchoredBottomMoreFailed'] as const) {
+      expect(STATES[state].anchor, state).toBe('bottom');
+      expect(STATES[state].items, state).toHaveLength(30);
+      expect(STATES[state].items.at(-1)?.name, state).toBe('Row 30');
+      expect(new Set(STATES[state].items.map(STATES[state].keyOf)).size, state).toBe(30);
+    }
+    expect(STATES.anchoredBottom.status).toBe('ready');
+    expect(STATES.anchoredBottomMoreFailed.status).toBe('moreFailed');
+    for (const state of STATE_NAMES) {
+      if (state !== 'anchoredBottom' && state !== 'anchoredBottomMoreFailed') {
+        expect('anchor' in STATES[state], state).toBe(false);
+      }
+    }
     for (const state of STATE_NAMES) {
       expect(STATES[state].testID, state).toMatch(TEST_ID);
     }
@@ -693,6 +712,186 @@ describe('List', () => {
     expect(() => handed().onEndReached?.()).not.toThrow();
   });
 
+  it('anchor top is unchanged', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onEndReached = vi.fn();
+    // With no anchor, and with the default named, the list is handed nothing of a thread's.
+    for (const anchor of [undefined, 'top'] as const) {
+      const root = draw(
+        <List<Row>
+          {...STATES.moreFailed}
+          {...(anchor === undefined ? {} : { anchor })}
+          onEndReached={onEndReached}
+        />,
+      );
+      const given = handed<Row>();
+      expect(given.maintainVisibleContentPosition, String(anchor)).toBeUndefined();
+      expect(given.onStartReached, String(anchor)).toBeUndefined();
+      expect(typeof given.onEndReached, String(anchor)).toBe('function');
+      // The paging edge is the end: the notice of a failed page follows the last item.
+      const cells = root.querySelectorAll('[data-cell]');
+      const notice = within(root).getByRole('alert');
+      expect(
+        (cells[cells.length - 1]?.compareDocumentPosition(notice) ?? 0) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        String(anchor),
+      ).toBeTruthy();
+    }
+    // A request for the end is no business of the top: the list still goes to its top on its own.
+    draw(<List<Row> {...STATES.ready} scrollToTopRequest={0} />);
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
+  it('bottom anchor puts the paging edge on top', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const before = (earlier: Element | undefined, later: Element): boolean =>
+      earlier !== undefined &&
+      (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const firstCell = (root: HTMLElement): Element => {
+      const cell = root.querySelector('[data-cell="0"]');
+      if (cell === null) throw new Error('the list drew no item');
+      return cell;
+    };
+    const onRetryMore = vi.fn();
+    const onEndReached = vi.fn();
+    const header = <Text role="caption">Above the first row.</Text>;
+
+    // A failed older page: the notice and its retry stand before the first item, the header
+    // between the notice and the item, and nothing after the last item.
+    const state = STATES.anchoredBottomMoreFailed;
+    const failed = draw(
+      <List<Row>
+        {...state}
+        header={header}
+        onRetryMore={onRetryMore}
+        onEndReached={onEndReached}
+      />,
+    );
+    const notice = within(failed).getByRole('alert');
+    expect(within(notice).getByText(FAILED)).toBeDefined();
+    expect(before(notice, firstCell(failed))).toBe(true);
+    const above = within(failed).getByText('Above the first row.');
+    expect(before(notice, above)).toBe(true);
+    expect(before(above, firstCell(failed))).toBe(true);
+    fireEvent.click(within(notice).getByTestId(`${state.testID}-retry-more`));
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+    const cells = failed.querySelectorAll('[data-cell]');
+    expect(cells).toHaveLength(30);
+    expect(before(cells[cells.length - 1], notice)).toBe(false);
+    expect(handed<Row>().ListFooterComponent).toBeNull();
+
+    // The library keeps the thread at its newest item and reports the top as the edge.
+    const given = handed<Row>();
+    expect(given.maintainVisibleContentPosition).toEqual({
+      startRenderingFromBottom: true,
+      autoscrollToBottomThreshold: 0.2,
+      animateAutoScrollToBottom: true,
+    });
+    expect(given.onEndReached).toBeUndefined();
+    // The top asks for the older page only while the list is ready.
+    given.onStartReached?.();
+    expect(onEndReached).not.toHaveBeenCalled();
+    for (const status of ['loadingMore', 'end'] as const) {
+      draw(<List<Row> {...STATES.anchoredBottom} status={status} onEndReached={onEndReached} />);
+      handed<Row>().onStartReached?.();
+      expect(onEndReached, status).not.toHaveBeenCalled();
+    }
+    draw(<List<Row> {...STATES.anchoredBottom} onEndReached={onEndReached} />);
+    handed<Row>().onStartReached?.();
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+    expect(
+      within(screen.getByTestId(STATES.anchoredBottom.testID)).queryByRole('alert'),
+    ).toBeNull();
+
+    // An older page that is loading: its skeletons stand before the first item too.
+    const loading = draw(<List<Row> {...STATES.anchoredBottom} status="loadingMore" />);
+    const skeletons = within(loading).getAllByRole('progressbar');
+    expect(skeletons).toHaveLength(2);
+    for (const skeleton of skeletons) {
+      expect(before(skeleton, firstCell(loading))).toBe(true);
+    }
+    // And so does what closes a thread that has no older page.
+    const ended = draw(
+      <List<Row> {...STATES.anchoredBottom} status="end" end={<Text role="caption">{END}</Text>} />,
+    );
+    expect(before(within(ended).getByText(END), firstCell(ended))).toBe(true);
+
+    // Under reduced motion the list goes to a new last item at once.
+    draw(<List<Row> {...STATES.anchoredBottom} />, { reducedMotion: true });
+    expect(handed<Row>().maintainVisibleContentPosition?.animateAutoScrollToBottom).toBe(false);
+  });
+
+  it('a list anchored to its bottom stays where it is when its tab is chosen again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    cleanup();
+    renderWithProviders(
+      <ShellLayout {...SHELL_STATES.signedOutHome} active="home" breakpoint="compact">
+        <List<Row> {...STATES.anchoredBottom} />
+      </ShellLayout>,
+    );
+    flash.scrollToOffset.mockClear();
+    emitReselect('home');
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+  });
+
+  it('scrollToEndRequest', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const thread = (
+      request: number | undefined,
+      items: readonly Row[] = rows.slice(0, 20),
+    ): JSX.Element => (
+      <List<Row>
+        {...STATES.anchoredBottom}
+        items={items}
+        {...(request === undefined ? {} : { scrollToEndRequest: request })}
+      />
+    );
+    cleanup();
+    flash.scrollToEnd.mockClear();
+    const view = renderWithProviders(thread(0));
+    // The first value is where the list starts, not a request.
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    view.rerender(thread(0));
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+    // A new value scrolls to the last item once, with the platform's own motion.
+    view.rerender(thread(1));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToEnd).toHaveBeenLastCalledWith({ animated: true });
+    view.rerender(thread(1));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    // What was sent is drawn a moment after the request: the list goes to it when it arrives.
+    view.rerender(thread(1, rows.slice(0, 21)));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    // An item that arrives with no request before it moves nothing.
+    view.rerender(thread(1, rows.slice(0, 22)));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+    // A request that comes with its item is answered once.
+    view.rerender(thread(2, rows.slice(0, 23)));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+    view.rerender(thread(2, rows.slice(0, 24)));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(3);
+
+    // Under reduced motion it jumps.
+    cleanup();
+    flash.scrollToEnd.mockClear();
+    const still = renderWithProviders(thread(0), { reducedMotion: true });
+    still.rerender(thread(1));
+    expect(flash.scrollToEnd).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToEnd).toHaveBeenLastCalledWith({ animated: false });
+
+    // A list that was never asked scrolls nowhere.
+    cleanup();
+    flash.scrollToEnd.mockClear();
+    const plain = renderWithProviders(thread(undefined));
+    plain.rerender(thread(undefined, rows.slice(0, 21)));
+    expect(flash.scrollToEnd).not.toHaveBeenCalled();
+  });
+
   it('remembers and recalls an offset by key', () => {
     rememberOffset('/x#list', 640);
     expect(recallOffset('/x#list')).toBe(640);
@@ -834,12 +1033,15 @@ describe('List', () => {
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 
-  it('reports the keys of the items in view at the threshold of the video module', () => {
+  it('reports half-visible items immediately without changing video activation', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
     const onVisibleChange = vi.fn();
     draw(<List<Row> {...STATES.ready} onVisibleChange={onVisibleChange} />);
-    expect(handed().viewabilityConfig).toEqual({ itemVisiblePercentThreshold: 60 });
+    expect(handed().viewabilityConfig).toEqual({
+      itemVisiblePercentThreshold: 50,
+      minimumViewTime: 0,
+    });
     expect(video.visibleThreshold).toBe(60);
     const rows = STATES.ready.items;
     see(
@@ -857,6 +1059,46 @@ describe('List', () => {
     // A list nobody asked about its items does not watch them.
     drawState('ready');
     expect(handed().onViewableItemsChanged).toBeNull();
+  });
+
+  it('reports a card replaced at a visible index, which the library does not', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onVisibleChange = vi.fn();
+    const rows = STATES.ready.items;
+    const list = (items: readonly Row[]) => (
+      <List<Row> {...STATES.ready} items={items} onVisibleChange={onVisibleChange} />
+    );
+    cleanup();
+    flash.props = [];
+    views.props = [];
+    const view = renderWithProviders(list(rows));
+    see(
+      [rows[0], rows[1]].filter((row) => row !== undefined),
+      rows,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-1', 'office-2']);
+
+    // A hide takes the first card away: indices 0 and 1 now hold the next two cards.
+    const hidden = rows.slice(1);
+    view.rerender(list(hidden));
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2', 'office-3']);
+    // A refresh puts a new card at index 0.
+    const first = hidden[0];
+    if (first === undefined) throw new Error('missing row');
+    const refreshed = [{ ...first, id: 'office-new' }, ...hidden.slice(1)];
+    view.rerender(list(refreshed));
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-new', 'office-3']);
+    // The same cards in a new array change nothing.
+    const calls = onVisibleChange.mock.calls.length;
+    view.rerender(list([...refreshed]));
+    expect(onVisibleChange).toHaveBeenCalledTimes(calls);
+    // The library's own report still wins.
+    see(
+      [refreshed[2], refreshed[3]].filter((row) => row !== undefined),
+      refreshed,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-4', 'office-5']);
   });
 
   it('video viewability is 60%', () => {
@@ -1114,6 +1356,8 @@ describe('List', () => {
         'gallery.list-with-refresh-pull-content',
       ],
       spanned: [],
+      anchoredBottom: [],
+      anchoredBottomMoreFailed: ['gallery.list-anchored-bottom-more-failed-retry-more'],
     };
     for (const state of STATE_NAMES) {
       const root = drawState(state);

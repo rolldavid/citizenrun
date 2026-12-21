@@ -1,0 +1,409 @@
+import { describe, expect, it } from 'vitest';
+import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
+import { harness } from '../../crawlers/discover.fixtures.ts';
+import {
+  noticeName,
+  noticeUrl,
+  parseCoNotice,
+  parseCoNoticeLinks,
+  readCoPage,
+} from '../../sources/state-local-rosters/co-notices.ts';
+import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
+import { coloradoTargets, coloradoNotices, CO_NOTICE_BATCH } from './co-notices.ts';
+import { rosterStateKey } from './state.ts';
+
+const name = 'Example Metropolitan District No. 4';
+const link = { name, id: 'A'.repeat(18) };
+const today = '2026-12-20';
+const at = today + 'T10:00:00.000Z';
+const unit = jurisdiction('census:990104', {
+  kind: 'special_district',
+  state: 'CO',
+  name,
+  census_active: true,
+  parent_key: 'tiger:county:08001',
+});
+const board = office('co-example-board', {
+  jurisdiction_key: unit.source_key,
+  district_key: 'county_approx:' + unit.source_key,
+  title: name + ' Board of Directors',
+  seats: 5,
+  body_size: 5,
+  office_type_id: 'special-district-other',
+});
+const ref = officeRef(board.slug, {
+  jurisdiction_kind: 'special_district',
+  jurisdiction_key: unit.source_key,
+  county_geoid: '08001',
+  district_key: board.district_key,
+  office_type_id: board.office_type_id,
+  template_key: 'metropolitan-district-board',
+  schedule: 'co_district_regular',
+  seats: 5,
+  body_size: 5,
+  template_seats: 5,
+  elected_in_part: true,
+});
+const input = { units: [unit], refs: [ref], offices: [board], blocked: new Set<string>() };
+const index = (rows: string) => '<h1>Find Your District</h1>' + rows;
+const entry = (id: string, title: string) =>
+  '<div class="SDACO-Directory_row"><a href="/transparency-notice?notice=' +
+  id +
+  '">' +
+  title +
+  '</a></div>';
+const match = entry(link.id, link.name);
+const large = index(
+  match +
+    Array.from({ length: 1002 }, (_, i) =>
+      entry(String(i).padStart(18, 'B'), 'Other District ' + String(i)),
+    ).join(''),
+);
+const card = (label: string, body: string) =>
+  '<div class="SDACO-Notice_card"><h2>' + label + '</h2>' + body + '</div>';
+const row = (label: string, v: string) =>
+  '<div class="SDACO-Notice_row"><div class="SDACO-Notice_label">' +
+  label +
+  '</div><div class="SDACO-Notice_value">' +
+  v +
+  '</div></div>';
+const seat = (n: string, i: number) =>
+  '<div class="SDACO-Notice_seat"><h3>' +
+  (i === 0 ? 'Board President' : 'Board Member ' + String(i + 1)) +
+  '</h3>' +
+  row('Name', n) +
+  row('Contact', 'omit@example.test') +
+  row(
+    'Election',
+    i === 1
+      ? 'No, this office will not be on the next regular election ballot'
+      : i === 2
+        ? 'Unknown'
+        : 'Yes, this office will be on the next regular election ballot',
+  ) +
+  '</div>';
+const notice =
+  '<h1 class="SDACO-Notice_title">' +
+  name +
+  '</h1>' +
+  card("District's Physical Location", row('Counties', 'Adams and Weld Counties')) +
+  card('Notice Completed By', row('Dated', '01/14/2026') + row('Name', 'Staff Example')) +
+  card('Date of Next Regular Election', row('Date', '05/04/2027')) +
+  card(
+    'Names of District Board Members',
+    ['Avery Example', 'Drew Sample', 'Jamie Baker', 'Riley Wilson', 'Vacant', '']
+      .map(seat)
+      .join(''),
+  );
+function page(html: string) {
+  const read: typeof readCoPage = (_, id) =>
+    Promise.resolve({ kind: 'ok', html: id === undefined ? large : html });
+  return read;
+}
+
+describe('Colorado transparency notices', () => {
+  it('matches only a unique same-name district and a direct notice', () => {
+    expect(parseCoNoticeLinks(index(match))).toEqual([link]);
+    expect(parseCoNoticeLinks(index(match + entry(link.id, 'Other District')))).toEqual([]);
+    expect(
+      parseCoNoticeLinks(index(match + entry('B'.repeat(18), name.replace('No. ', '#')))),
+    ).toEqual([]);
+    expect(
+      parseCoNoticeLinks(index(match.replace('/transparency', 'https://example.org/transparency'))),
+    ).toEqual([]);
+    expect(() => noticeUrl(link.id + '&next=1')).toThrow();
+    expect(noticeName('District #4.2')).not.toBe(noticeName('District No. 42'));
+    expect(noticeName('District 4 & 5')).not.toBe(noticeName('District 4'));
+  });
+  it('checks a terminal short form against the unique inventory, directory and dated notice', async () => {
+    const short = 'Example Metro. Dist. #4';
+    for (const other of [short, 'Example Metropolitan Dist 4', 'Example Metro District Number 4'])
+      expect(noticeName(other)).toBe(noticeName(name));
+    for (const other of [
+      'The Example Metro District 4',
+      'Example Metro District 04',
+      'Example Metro Districts 4',
+      'Example Metro District 4A',
+      'Example Metro Dist 4.0',
+      'Example Dist 4',
+      'Example Metro District 4 & 5',
+    ])
+      expect(noticeName(other)).not.toBe(noticeName(name));
+    expect(noticeName('Metro Park District')).not.toBe(noticeName('Metropolitan Park District'));
+    expect(noticeName('Example Dist 4 West')).not.toBe(noticeName('Example District 4 West'));
+    expect(parseCoNoticeLinks(index(match + entry('B'.repeat(18), short)))).toEqual([]);
+    expect(
+      coloradoTargets({
+        ...input,
+        units: [unit, { ...unit, name: short, source_key: 'census:990105' }],
+      }).size,
+    ).toBe(0);
+    const { ctx } = harness({}, new Date(at));
+    const read: typeof readCoPage = (_, id) =>
+      Promise.resolve({ kind: 'ok', html: id === undefined ? large.replace(name, short) : notice });
+    const checked = await coloradoNotices(ctx, input, false, read);
+    expect(checked.counts).toMatchObject({ checked: 1, offices: 1, holders: 4 });
+    expect(checked.holdings[0]?.proof.quote).toContain(name);
+    const later = { ...ctx, now: new Date('2026-12-20T15:00:00Z') };
+    expect((await coloradoNotices(later, input, true, page(''))).counts).toMatchObject({
+      checked: 0,
+      prior: 1,
+      holders: 4,
+    });
+    const collision: typeof readCoPage = () =>
+      Promise.resolve({ kind: 'ok', html: large + entry('C'.repeat(18), short) });
+    expect((await coloradoNotices(ctx, input, true, collision)).holdings).toEqual([]);
+    expect(parseCoNotice(notice, { ...link, name: short }, 'Douglas', today).kind).not.toBe('ok');
+    expect(parseCoNotice(notice.replace(name, short + 'A'), link, 'Adams', today).kind).not.toBe(
+      'ok',
+    );
+  });
+  it('refuses ambiguous or occupied boards, incorrect counties and template drift', () => {
+    expect(coloradoTargets(input).size).toBe(1);
+    for (const change of [
+      { blocked: new Set([board.slug]) },
+      { units: [unit, { ...unit, source_key: 'census:990103', name: name.replace('No. ', '') }] },
+      { units: [{ ...unit, census_active: false }] },
+      { refs: [{ ...ref, county_geoid: '08003' }] },
+      { refs: [{ ...ref, template_key: 'other' }] },
+      { refs: [{ ...ref, elected_in_part: undefined }] },
+      { refs: [ref, ref] },
+      { offices: [{ ...board, placeholder: true }] },
+      { offices: [{ ...board, body_size: 7 }] },
+      { offices: [board, board] },
+    ])
+      expect(coloradoTargets({ ...input, ...change }).size).toBe(0);
+  });
+  it('admits five named or explicitly vacant positions, with no contacts or guessed seat data', () => {
+    const result = parseCoNotice(notice, link, 'Adams', today);
+    if (result.kind !== 'ok') throw new Error(result.kind);
+    expect(result.data.vacancies).toBe(1);
+    expect(result.data.members.map((m) => m.up)).toEqual([true, false, null, true]);
+    expect(JSON.stringify(result.data)).not.toMatch(/Staff|omit|example.test/u);
+    expect(parseCoNotice(notice, link, 'Weld', today).kind).toBe('ok');
+    expect(
+      parseCoNotice(
+        notice.replace('Adams and Weld Counties', 'City and County of Denver'),
+        link,
+        'Denver',
+        today,
+      ).kind,
+    ).toBe('ok');
+    expect(parseCoNotice(notice, link, 'Eagle', today).kind).not.toBe('ok');
+    for (const bad of [
+      notice.replace(name, name + 'A'),
+      notice.replace('05/04/2027', '05/05/2027'),
+      notice.replace('01/14/2026', '02/31/2026'),
+      notice.replace('01/14/2026', '12/21/2026'),
+      notice.replace('01/14/2026', '04/30/2025'),
+      notice.replace('Vacant', ''),
+      notice.replace('Vacant', 'No Officer'),
+      notice.replace('Vacant', 'Avery Example'),
+      notice.replace(seat('', 5), seat('Dale Parker', 5)),
+      notice.replace('Board Member 2', 'Board Member 3'),
+      notice.replace('Drew Sample', 'Drew Sample omit@example.test'),
+    ])
+      expect(parseCoNotice(bad, link, 'Adams', today).kind).not.toBe('ok');
+    expect(parseCoNotice(notice, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+  });
+  it('keeps the original role and suffix evidence but only the name as holder, also on a cached read', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const marked = notice
+      .replace('Avery Example', 'Avery Example, President')
+      .replace('Drew Sample', 'Drew Sample Jr. (Vice President)')
+      .replace('Jamie Baker', 'Jamie Baker, II')
+      .replace('Riley Wilson', 'Riley Wilson (Treasurer)');
+    const { holdings } = await coloradoNotices(ctx, input, false, page(marked));
+    expect(holdings.map((h) => h.name)).toEqual([
+      'Avery Example',
+      'Drew Sample Jr.',
+      'Jamie Baker, II',
+      'Riley Wilson',
+    ]);
+    expect(holdings.map((h) => h.suffix)).toEqual([null, 'jr', 'ii', null]);
+    expect(holdings[0]?.proof.quote).toContain('Avery Example, President');
+    expect(holdings[1]?.proof.quote).toContain('Drew Sample Jr. (Vice President)');
+    expect(holdings[2]?.proof.quote).toContain('Jamie Baker, II');
+    expect(holdings[3]?.proof.quote).toContain('Riley Wilson (Treasurer)');
+    const cached = await coloradoNotices(
+      { ...ctx, today: '2026-12-22', now: new Date('2026-12-22T12:00:00Z') },
+      input,
+      true,
+      page(''),
+    );
+    expect(cached.holdings).toEqual(holdings);
+    const first = holdings[0];
+    if (!first) throw new Error('missing holder');
+    const other = 'co-separate-example-board';
+    const distinct = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [first, { ...first, officeKey: other }],
+      seats: new Map([
+        [board.slug, 5],
+        [other, 5],
+      ]),
+      derived: [],
+    });
+    expect(new Set(distinct.officeholders.map((r) => r.person_key)).size).toBe(2);
+  });
+  it('withholds ambiguous, incomplete or conflicting boards even with a recognized role', () => {
+    for (const who of [
+      'Sample, Drew',
+      'Drew Sample, President-elect',
+      'Drew Sample, Former President',
+      'Drew Sample (Acting Chair)',
+      'Drew Sample, Assistant Secretary',
+      'Drew Sample, Secretary, Director',
+      'Drew Sample (Chair) (Treasurer)',
+      'Drew Sample And Alex Baker, Director',
+      'Vacant, Director',
+      'No Officer (President)',
+      'Drew Sample, Director omit@example.test',
+      'Avery Example (Chair)',
+      'Avery Example, Jr.',
+      'Avery Example, III, Treasurer',
+      'Drew Sample, JD',
+      'Drew Sample (Treasurer, exp. 2027)',
+    ]) {
+      expect(
+        parseCoNotice(notice.replace('Drew Sample', who), link, 'Adams', today).kind,
+        who,
+      ).not.toBe('ok');
+    }
+    const marked = notice.replace('Drew Sample', 'Drew Sample, Secretary');
+    expect(parseCoNotice(marked.replace('Vacant', ''), link, 'Adams', today).kind).not.toBe('ok');
+    expect(parseCoNotice(marked, link, 'Eagle', today).kind).not.toBe('ok');
+    expect(parseCoNotice(marked, link, 'Adams', '2027-05-04').kind).not.toBe('ok');
+  });
+  it('passes explicit ballot claims with their citation through the shared roster merge', async () => {
+    const { ctx, bucket } = harness({}, new Date(at));
+    const { counts, holdings } = await coloradoNotices(ctx, input, true, page(notice));
+    expect(counts).toMatchObject({ matched: 1, checked: 1, offices: 1, next: 3, holders: 4 });
+    expect(bucket.keys()).toEqual([]);
+    const { officeholders } = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings,
+      seats: new Map([[board.slug, 5]]),
+      derived: [],
+    });
+    expect(officeholders).toHaveLength(4);
+    expect(officeholders.map((h) => h.seat_up_next)).toEqual([true, false, null, true]);
+    for (const h of officeholders) {
+      expect(h.field_meta.person).toMatchObject({
+        checked_at: at,
+        source_url: noticeUrl(link.id),
+      });
+      expect(h.seat_label).toBeNull();
+      if (h.seat_up_next !== null) expect(h.field_meta.person?.quote).toContain('office will');
+    }
+    const first = holdings[0];
+    if (!first) throw new Error('missing director');
+    expect(
+      withoutContactData({
+        ...first,
+        proof: { ...first.proof, quote: first.name + ' omit@example.test' },
+      }),
+    ).toBeNull();
+  });
+  it('reuses dated reads without refreshing their clock and drops withdrawn notices', async () => {
+    const { ctx, bucket } = harness({}, new Date(at));
+    await coloradoNotices(ctx, input, false, page(notice));
+    expect(bucket.keys()).toEqual([rosterStateKey('CO', 'co_notices')]);
+    const later = (day: string) => ({ ...ctx, today: day, now: new Date(day + 'T10:00:00.000Z') });
+    const cached = await coloradoNotices(later('2026-12-26'), input, false, page(''));
+    expect(cached.counts).toMatchObject({ attempted: 0, prior: 1, holders: 4 });
+    expect(cached.holdings[0]?.proof.checked_at).toBe(at);
+    const due = await coloradoNotices(
+      later('2026-12-27'),
+      input,
+      false,
+      page('<html>Unavailable</html>'),
+    );
+    expect(due.counts).toMatchObject({ attempted: 1, layout: 1, prior: 1, holders: 4 });
+    const stop: typeof readCoPage = () => Promise.resolve({ kind: 'stop' });
+    expect((await coloradoNotices(later('2026-12-28'), input, false, stop)).counts.holders).toBe(4);
+    expect((await coloradoNotices(later('2026-12-30'), input, false, stop)).counts.holders).toBe(0);
+    const gone: typeof readCoPage = (_, id) =>
+      Promise.resolve(id ? { kind: 'missing' } : { kind: 'ok', html: large });
+    expect((await coloradoNotices(later('2026-12-31'), input, false, gone)).counts.missing).toBe(1);
+    expect(
+      (await coloradoNotices(later('2027-01-01'), input, false, page(notice))).counts,
+    ).toMatchObject({ attempted: 0, holders: 0 });
+  });
+  it('resumes a large serial sweep after its budget or batch without repeating negative checks', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const items = Array.from({ length: 1002 }, (_, i) => {
+      const key = 'census:' + String(100000 + i);
+      const title = 'Other District ' + String(i);
+      const slug = 'co-board-' + String(i);
+      const common = { jurisdiction_key: key, district_key: 'county_approx:' + key, slug };
+      return {
+        unit: { ...unit, name: title, source_key: key },
+        ref: { ...ref, ...common },
+        board: { ...board, ...common, source_key: slug, title: title + ' Board of Directors' },
+      };
+    });
+    const many = {
+      ...input,
+      units: items.map((r) => r.unit),
+      refs: items.map((r) => r.ref),
+      offices: items.map((r) => r.board),
+    };
+    const hits = new Set<string>();
+    const read: typeof readCoPage = (_, id) => {
+      if (!id) return Promise.resolve({ kind: 'ok', html: large });
+      expect(hits.has(id)).toBe(false);
+      hits.add(id);
+      return Promise.resolve({ kind: 'missing' });
+    };
+    let tick = 0;
+    const first = await coloradoNotices(ctx, many, false, read, () => tick++ * 21 * 60_000);
+    expect(first.counts).toMatchObject({ attempted: 1, checked: 1, remaining: 1001 });
+    const next = await coloradoNotices(ctx, many, false, read);
+    expect(next.counts).toMatchObject({ attempted: CO_NOTICE_BATCH, checked: 900, remaining: 101 });
+    expect((await coloradoNotices(ctx, many, false, read)).counts).toMatchObject({
+      attempted: 101,
+      remaining: 0,
+    });
+    expect(hits.size).toBe(1002);
+  });
+  it('does not retry unreadable notices or host stops on same-day follow-up passes', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const layout = await coloradoNotices(ctx, input, false, page('<html>Unavailable</html>'));
+    expect(layout.counts.layout).toBe(1);
+    const retry = await coloradoNotices(ctx, input, false, page(notice));
+    expect(retry.counts).toMatchObject({ attempted: 0, cooling: 1, holders: 0 });
+    const stop: typeof readCoPage = () => Promise.resolve({ kind: 'stop' });
+    await coloradoNotices(ctx, input, false, stop);
+    const held = await coloradoNotices(ctx, input, false, () => {
+      throw Error('retried a refused host');
+    });
+    expect(held.counts.stopped).toBe(1);
+    const tomorrow = { ...ctx, today: '2026-12-21', now: new Date('2026-12-21T12:00:00.000Z') };
+    expect((await coloradoNotices(tomorrow, input, false, page(notice))).counts.holders).toBe(4);
+  });
+  it('requests transient streams, with no redirects or ordinary cache entry', async () => {
+    const { ctx } = harness({}, new Date(at));
+    let called = false;
+    const result = await readCoPage(
+      {
+        ...ctx,
+        fetcher: {
+          ...ctx.fetcher,
+          stream(req) {
+            called = true;
+            expect(req.transientStream).toBe(true);
+            expect(req.followRedirect?.('https://example.org')).toBe(false);
+            expect(req.url).toBe(noticeUrl(link.id));
+            return Promise.resolve({ kind: 'challenge' as const, status: 403 });
+          },
+        },
+      },
+      link.id,
+    );
+    expect(called).toBe(true);
+    expect(result.kind).toBe('stop');
+  });
+});

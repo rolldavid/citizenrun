@@ -3,6 +3,7 @@ import {
   insertDonorEntity,
   insertElection,
   insertEntityTopicLink,
+  insertMoneyPersonCycle,
   insertRateCounter,
   insertRecordReport,
   insertUser,
@@ -715,6 +716,11 @@ describe('POST /v1/record-reports on record targets', () => {
       savedCopySha256: 'a'.repeat(64),
     });
     placementKey = `${committee.sourceKey}|${f.issueId}`;
+    // The member's topic lines read the federal money scope, so the topic line target shows.
+    await insertMoneyPersonCycle(testApp.deps.db, {
+      person: { id: f.member.id, sourceKey: f.member.key },
+      scope: 'federal',
+    });
     await testApp.deps.db.execute(
       sql`update money_scopes set topic_lines_live = true where scope = 'federal'`,
     );

@@ -171,6 +171,7 @@ export async function* rawExportRecords(
 ): AsyncGenerator<{ readonly registers: readonly string[]; readonly record: RegisterRecord }> {
   let columns: ReturnType<typeof caGccColumns> | null = null;
   let activity = -1;
+  let yearColumn = -1;
   const none: ReadonlySet<string> = new Set();
   for await (const row of exportCsvRows(body, opts.zipped)) {
     if (row.first) {
@@ -178,7 +179,9 @@ export async function* rawExportRecords(
       if (columns.elected === null) {
         throw new CaGccRawHeaderError('electedofficial');
       }
-      activity = row.record.map(headerKey).indexOf('specialdistrictactivities');
+      const headers = row.record.map(headerKey);
+      activity = headers.indexOf('specialdistrictactivities');
+      yearColumn = headers.indexOf('year');
       continue;
     }
     if (columns === null) continue;
@@ -189,12 +192,24 @@ export async function* rawExportRecords(
       mapped: none,
     });
     if (record === null || !('kind' in record.unit)) continue;
+    if (
+      record.unit.kind === 'school_district' &&
+      row.record[yearColumn]?.trim() !== String(opts.year)
+    ) {
+      throw new CaGccRawHeaderError('matching Year');
+    }
     const activities = activity === -1 ? '' : (row.record[activity] ?? '');
     const registers = registersOf(record.unit.kind, activities);
     if (registers.length === 0) continue;
     yield {
       registers,
-      record: { ...record, paid_cents: record.paid_cents === 0 ? null : record.paid_cents },
+      record: {
+        ...record,
+        annual_observed:
+          row.record[yearColumn]?.trim() === String(opts.year) &&
+          (record.rate !== null || record.paid_cents !== null),
+        paid_cents: record.paid_cents === 0 ? null : record.paid_cents,
+      },
     };
   }
 }

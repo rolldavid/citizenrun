@@ -247,7 +247,8 @@ function petitionTrack(year: number, contestDate: IsoDate): TrackOut {
   const close = nthWeekdayOfMonth(year, 3, TUESDAY, rule.tuesday);
   return {
     track: 'party_primary',
-    opensOn: null,
+    // SDCL 12-6-4 requires filing after December 31. The 12-5-4 statement above is exempt.
+    opensOn: computed(`${String(year)}-01-01`, rule.deadline),
     closesOn: computed(close, rule.deadline),
     closesTime: computed(FIVE_PM, rule.deadline),
     petitionOpens: computed(`${String(year)}-01-01`, CIRCULATION_OPENS),

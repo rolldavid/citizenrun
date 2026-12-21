@@ -14,6 +14,7 @@ export type StorageEntries = {
   'reload.chunkReloaded': true; // visit scope (D-163)
   'reload.upgradeReloaded': true; // visit scope
   'draft:post': DraftText; // user data
+  [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
 };
 
 export type StorageKey = Extract<keyof StorageEntries, string>;

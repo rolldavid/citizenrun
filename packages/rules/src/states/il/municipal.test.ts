@@ -192,6 +192,52 @@ describe('Illinois municipal family', () => {
     expect(papers(other)).toEqual([undefined, 'the local election official', undefined]);
   });
 
+  it('keeps Chicago’s ordinary date and identifies its Board without extending every deadline', () => {
+    const contest: ContestRef = { date: '2027-02-23', kind: 'primary', party: null };
+    const writeIn = (target: OfficeRef, override: Partial<ContestRef> = {}) =>
+      rules
+        .filingTracks({ office: target, contest: { ...contest, ...override } })
+        .find((t) => t.track === 'write_in');
+    const treasurer = { ...CLERK, templateKey: 'chicago-treasurer', partisan: null };
+    for (const target of [MAYOR, CLERK, ALDERPERSON, treasurer]) {
+      expect(writeIn(target)).toMatchObject({
+        closesOn: {
+          value: '2026-12-24',
+          citation: {
+            sourceUrl: expect.stringContaining('K18-9.1.htm'),
+            citation: expect.stringContaining('February 16, 2027 applies only if'),
+            quote: expect.stringContaining('sustained under Section 10-10 after the 61st day'),
+          },
+        },
+        closesTime: null,
+        opensOn: null,
+        signatures: null,
+        fee: null,
+        whereToFile: {
+          value: 'the Board of Election Commissioners of the City of Chicago',
+          citation: {
+            sourceUrl: expect.stringContaining('Calendar-ADOPTED.pdf'),
+            validTo: '2027-02-23',
+          },
+        },
+      });
+    }
+    for (const track of [
+      writeIn(office({ countyGeoid: null })),
+      writeIn(office({ jurisdictionKind: 'township' })),
+      writeIn(office({ partisan: true })),
+      writeIn(office({ templateKey: 'chicago-other' })),
+      writeIn(office({ officeTypeId: 'city-officer' })),
+      writeIn(MAYOR, { date: '2023-02-28' }),
+      writeIn(MAYOR, { date: '2031-02-25' }),
+      writeIn(MAYOR, { party: 'democratic' }),
+    ]) {
+      expect(track?.whereToFile?.value).toBe('the proper election authority');
+      expect(track?.closesOn.citation.citation).toBe('10 ILCS 5/17-16.1');
+    }
+    expect(writeIn(MAYOR, { kind: 'general', date: '2027-04-06' })).toBeUndefined();
+  });
+
   it('the write-in declaration first rolls in 2043', () => {
     // 61 days before Tuesday 24 February 2043 is Thursday 25 December 2042, Christmas Day (10 ILCS
     // 5/1-6(b)); 1-6(a) moves it to Friday 26 December 2042. In 2031 it is Thursday 26 December 2030.

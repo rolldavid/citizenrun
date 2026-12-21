@@ -13,7 +13,12 @@ import { Readable } from 'node:stream';
 import { gunzipSync } from 'node:zlib';
 import { ownWordsFixedBlock } from '@citizenrun/ai';
 import type { IssueLine } from '@citizenrun/ai';
-import { BundleManifestSchema, BundlePointerSchema, STATE_CODES } from '@citizenrun/shared';
+import {
+  BundleManifestSchema,
+  BundlePointerSchema,
+  STATE_CODES,
+  looksPersonal,
+} from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
 import { personQuoteKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
@@ -509,7 +514,7 @@ async function cachedText(ctx: RunContext, textSha256: string): Promise<string |
   return bytes === null ? null : gunzipSync(bytes).toString('utf8');
 }
 
-type QuoteCounts = { grounded: number; undated: number; drops: GroundDrops };
+type QuoteCounts = { grounded: number; undated: number; withheld: number; drops: GroundDrops };
 
 /**
  * The person's live quotes: each page's `W` findings grounded against the page's stored text and
@@ -550,6 +555,10 @@ async function liveQuotesOf(
         }
       }
     }
+    // Screen cached and newly grounded spans together before building replacement links.
+    const before = record.quotes.length;
+    record.quotes = record.quotes.filter(({ quote }) => !looksPersonal(quote));
+    counts.withheld += before - record.quotes.length;
     if (record.pageDate === null) {
       counts.undated += record.quotes.length;
       continue;
@@ -703,7 +712,12 @@ export async function runOwnWords(
     const queued = await enqueueOwnWords(ctx, texts, inputs, pageTiers(records, holders));
 
     const issueIds = new Set(inputs.issues.map((issue) => issue.id));
-    const quoteCounts: QuoteCounts = { grounded: 0, undated: 0, drops: emptyGroundDrops() };
+    const quoteCounts: QuoteCounts = {
+      grounded: 0,
+      undated: 0,
+      withheld: 0,
+      drops: emptyGroundDrops(),
+    };
     const live: LiveQuote[] = [];
     let statementPages = 0;
     for (const person of people) {
@@ -751,6 +765,7 @@ export async function runOwnWords(
             grounded: quotes.grounded,
             ...quoteCounts.drops,
             undated: quotes.undated,
+            withheld_personal: quoteCounts.withheld,
           }),
         },
       ],
@@ -765,6 +780,7 @@ export async function runOwnWords(
       grounded: quotes.grounded,
       current,
       undated: quotes.undated,
+      withheld_personal: quoteCounts.withheld,
       fileRows: { [PERSON_QUOTES_FILE]: rows.length },
     });
     return result;

@@ -13,6 +13,7 @@ function office(templateKey: string, officeTypeId: string): FixtureOffice {
     templateKey,
     officeTypeId,
     jurisdictionKind: 'state',
+    districtKey: null,
     partisan: true,
     schedule: 'ny_primary_general',
     trackSet: 'ny_partisan',

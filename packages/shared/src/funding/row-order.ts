@@ -21,15 +21,27 @@ export const ELECTION_ORDER: readonly ElectionCode[] = [
   'other',
 ];
 
+/** State rows follow the reviewed donor name, compared without case or accents (L-money-row-order). */
+export const DONOR_NAME_COLLATOR = new Intl.Collator('en-US', { sensitivity: 'base' });
+
 function compareText(a: string, b: string): number {
   if (a === b) return 0;
   return a < b ? -1 : 1;
 }
 
-/** Published order: channel, giving committee's FEC id (null last), election (null first), key. */
+/**
+ * Published order: channel; the reviewed donor name when both rows carry one (state rows), else the
+ * giving committee's FEC id (null last); election (null first); key.
+ */
 export function compareRows(a: RowOrderKey, b: RowOrderKey): number {
   const byChannel = channelIndex(a.channel) - channelIndex(b.channel);
   if (byChannel !== 0) return byChannel;
+  const da = a.donorName ?? null;
+  const db = b.donorName ?? null;
+  if (da !== null && db !== null) {
+    const byName = DONOR_NAME_COLLATOR.compare(da, db);
+    if (byName !== 0) return byName;
+  }
   if (a.committeeFecId !== b.committeeFecId) {
     if (a.committeeFecId === null) return 1;
     if (b.committeeFecId === null) return -1;
@@ -88,7 +100,8 @@ export function shortList(group: MoneyGroupName, rows: readonly ShortListRow[]):
       return sorted.filter((r) => atLeast(r, ROW_FLOOR_CENTS));
     case 'bundled':
     case 'state':
-      throw new RangeError(`the ${group} group has no short list yet`);
+      // Every listed row of the group.
+      return sorted;
     default:
       return assertNever(group);
   }

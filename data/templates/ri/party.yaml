@@ -1,0 +1,85 @@
+# Rhode Island: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). The party voters of each political party elect, at the primary, a
+# ward committee in each ward of a city and a town committee in each town (R.I. Gen. Laws §§ 17-12-6,
+# 17-15-7(b)). Candidates declare in the June declaration period (§ 17-12-8(c)); a candidate the
+# committee does not endorse files nomination papers with fifty signatures (§§ 17-14-4.1, 17-14-7(h)).
+# The code fixes no number of members for a ward or town committee (Johnston's town committees
+# excepted, § 17-12-6.1), so the entry carries no count and covers every party jurisdiction (08
+# section 5.6 rule 2). Rhode Island has no county government; the party jurisdictions stand on its
+# five TIGER counties (PIPE-expand step 6). The senatorial and representative district committees
+# (§ 17-12-7) and the state committee (§§ 17-12-1, 17-12-2) are elected by legislative district,
+# which no party committee entry can place, so none of them is written here. The dates are on the
+# Department of State's election calendar guide the statewide fragment lists.
+schema_version: 1
+state: 'RI'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm'
+    quote: 'At the primary elections the members of ward, town, and district committees of the respective political parties shall be elected.'
+    citation: 'R.I. Gen. Laws § 17-15-7(b)'
+  unit: 'ward'
+  seats_rule:
+    value: 'each party elects a ward committee for each ward of a city and a town committee for each town; the code fixes no number of members, except for the town committees of Johnston'
+    source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-12/17-12-6.htm'
+    quote: 'The party voters of each political party in each ward of each of the cities of the state shall, biennially, in every even year, at the primary election held to nominate party candidates, elect a ward committee for each ward; provided, that the ward committees in the city of Providence shall be elected quadrennially, and the party voters of each political party in each of the towns of the state shall, biennially at the primary election, elect a town committee for the town.'
+    citation: 'R.I. Gen. Laws § 17-12-6'
+  # No term is written: members hold office "from the date of their election until the next election
+  # of the committees" (§ 17-12-8(b)), every second year except Providence's ward committees, which
+  # are elected every fourth year (§ 17-12-6); no section states one number of years for every unit.
+  term_years: null
+  # The two parties whose primaries the State Board of Elections' 2024 statewide primary results
+  # hold (contests designated DEM and REP), the same parties whose primaries the statewide fragment
+  # lists.
+  parties: ['democratic', 'republican']
+  offices:
+    # The members of each party's ward committees (cities) and town committees (towns) in the
+    # county, elected at the party's primary; each ward's and town's number is the party's own.
+    - key: 'ward-town-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Ward and Town Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      # No term_start (O-D): members hold office from the date of their election (§ 17-12-8(b)),
+      # a day the local board fixes only after the recount period (§ 17-15-30).
+      term_start: null
+      schedule: 'ri_party_committee'
+      track_set: 'ri_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-12/17-12-6.htm'
+        quote: 'The party voters of each political party in each ward of each of the cities of the state shall, biennially, in every even year, at the primary election held to nominate party candidates, elect a ward committee for each ward'
+        citation: 'R.I. Gen. Laws § 17-12-6'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'a qualified elector of the ward or town'
+          source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-12/17-12-8.htm'
+          quote: 'No member of a ward, town, or district committee shall hold or continue to hold membership on the ward, town, or district committee, unless that member is a qualified elector of the ward, town, or district.'
+          citation: 'R.I. Gen. Laws § 17-12-8(a)'
+        - kind: 'registered_voter'
+          value: 'qualified to vote in the party primary within the ward or town when the declaration is filed'
+          source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-2.htm'
+          quote: 'No person shall be eligible to file a declaration of candidacy, or be eligible to be a candidate or be eligible to be voted for or to be nominated or elected in a party primary unless the person, at the time of filing the declaration, is qualified to vote in a primary within the district for the office which he or she seeks.'
+          citation: 'R.I. Gen. Laws § 17-14-2(a)'
+        - kind: 'party_member'
+          value: 'not a member of another political party within ninety days of filing the declaration of candidacy'
+          source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-14/17-14-1.1.htm'
+          quote: 'Whenever any person seeks elective office, that person shall not have been a member of a political party other than the declared political party within ninety (90) days of the filing of their declaration of candidacy'
+          citation: 'R.I. Gen. Laws § 17-14-1.1'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

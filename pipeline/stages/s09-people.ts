@@ -5,13 +5,20 @@
 import {
   BJurisdictionSchema,
   BOfficeholderSchema,
+  BOfficeSchema,
   BPersonSchema,
   BResultSchema,
   looksPersonal,
   nameKey,
   parseName,
 } from '@citizenrun/shared';
-import type { BOfficeholder, BPerson, FieldMetaRow, PhotoRecord } from '@citizenrun/shared';
+import type {
+  BOfficeholder,
+  BPerson,
+  BResult,
+  FieldMetaRow,
+  PhotoRecord,
+} from '@citizenrun/shared';
 import { z } from 'zod';
 import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -57,8 +64,10 @@ import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts
 import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
 import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
-import { buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
+import { serviceHistory } from './people/history.ts';
+import { PAST_COUNTS, buildHolders, executiveRoleOf, statewideOffices } from './people/holders.ts';
 import type { HoldersOutput } from './people/holders.ts';
+import { readMayorTerm } from './people/nyc-mayor.ts';
 import {
   knownPartyEvidence,
   legislatorPartyEvidence,
@@ -422,6 +431,8 @@ async function resolvePeopleParty(
   state: string,
   built: HoldersOutput,
   parties: PartiesFile,
+  knownHolders: readonly BOfficeholder[],
+  results: readonly BResult[],
 ): Promise<PartyStep> {
   const checks: Check[] = [];
   const datasets: Datasets = {};
@@ -432,7 +443,7 @@ async function resolvePeopleParty(
   const knownCheckedAt = Date.parse(finished) < ctx.now.getTime() ? finished : nowIso;
 
   const holderRows: BOfficeholder[] = [
-    ...((await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? []),
+    ...knownHolders,
     ...((await loadStageRows(ctx, 's02-coops', state, 'officeholders', BOfficeholderSchema)) ?? []),
     ...built.officeholders,
   ];
@@ -447,7 +458,6 @@ async function resolvePeopleParty(
     }
     holdings.set(row.person_key, list);
   }
-  const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
   const filings = await stateFilings(ctx, state);
 
   const bioguides = new Set(
@@ -823,7 +833,25 @@ async function runState(
   }
 
   const parties = await loadParties();
+  // Office refs do not carry placeholder status. Limit the extra read to states
+  // with municipal records, and keep the actual mayor rows for identity checks.
+  const municipalOffices =
+    municipalities.length === 0
+      ? []
+      : ((await loadStageRows(ctx, 's04-expand', state, 'offices', BOfficeSchema)) ?? []).filter(
+          (office) => office.office_type_id === 'mayor',
+        );
+  const knownHolders =
+    (await loadStageRows(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema)) ?? [];
+  const history = await serviceHistory(ctx, state, officeRefs, knownHolders, datasets);
+  const results = (await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema)) ?? [];
+  const nycMayorTerm =
+    state === 'NY' && municipalities.length > 0
+      ? await readMayorTerm(ctx, officeRefs, results, template)
+      : null;
   const merged = buildHolders({
+    nycMayorTerm,
+    ...(history ? { history } : {}),
     state,
     today: ctx.today,
     now: ctx.now,
@@ -834,6 +862,7 @@ async function runState(
     officeRefs,
     executives,
     municipalities,
+    municipalOffices,
     jurisdictions,
     committees,
     wikidata,
@@ -848,7 +877,7 @@ async function runState(
     officeRefs,
     local: await localHeld(ctx, state),
   });
-  const party = await resolvePeopleParty(ctx, state, built, parties);
+  const party = await resolvePeopleParty(ctx, state, built, parties, knownHolders, results);
   Object.assign(datasets, party.datasets);
   const outcomes = await resolvePhotos(
     ctx,
@@ -895,6 +924,29 @@ async function runState(
         passed: true,
         detail: `roster_in_local=${count('roster_in_local')} roster_detailed=${count('roster_detailed')}`,
       },
+      ...(history
+        ? [
+            {
+              name: 'past_holders',
+              passed: true,
+              detail:
+                PAST_COUNTS.map((name) => name + '=' + count(name)).join(' ') +
+                ' district_matches=' +
+                String(history.overlap.size),
+            },
+          ]
+        : []),
+      ...(state === 'NY'
+        ? [
+            {
+              name: 'nyc_mayor_term',
+              passed: true,
+              detail:
+                `verified=${count('municipal_terms_verified')} conflicts=${count('municipal_term_conflicts')} green_book_election_year=${nycMayorTerm?.directoryElectionYear ?? 'unverified'}` +
+                (nycMayorTerm ? ' certified_election_year=2025' : ''),
+            },
+          ]
+        : []),
       { name: 'party', passed: true, detail: party.detail },
       ...party.checks,
     ],

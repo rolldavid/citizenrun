@@ -439,7 +439,7 @@ describe('the donors line', () => {
   }
 
   it('donors is a ledger line', () => {
-    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors', 'minutes']);
+    expect(LEDGER_LINES).toEqual(['pages', 'labels', 'donors', 'minutes', 'summaries']);
   });
 
   it('a donors reservation over the sub-cap is refused with donors_exhausted while pages go on', () => {
@@ -590,6 +590,119 @@ describe('the donors line', () => {
       entries: [{ ...written.entries[0], line: 'entities' }],
     };
     expect(LedgerObjectSchema.safeParse(unknown).success).toBe(false);
+  });
+});
+
+describe('the summaries line', () => {
+  const SUMMARY_ID = `P${'c'.repeat(40)}`;
+
+  function summariesSession(
+    capMicroUsd: number,
+    summaries: { readonly cap: number | null; readonly state: MonthState } | null,
+    state: MonthState = EMPTY,
+  ): LedgerSession {
+    return new LedgerSession({
+      runId: 'fixture-summaries',
+      workflow: 'summary-measure',
+      now: NOW,
+      capMicroUsd,
+      state,
+      labelsCapMicroUsd: 100_000,
+      labelsState: EMPTY,
+      minutesCapMicroUsd: 100_000,
+      minutesState: EMPTY,
+      ...(summaries === null
+        ? {}
+        : { summariesCapMicroUsd: summaries.cap, summariesState: summaries.state }),
+      newId: ids(500),
+    });
+  }
+
+  it('summary-measure is a ledger workflow', () => {
+    expect(LEDGER_WORKFLOWS).toContain('summary-measure');
+    expect(LEDGER_LINES).toContain('summaries');
+  });
+
+  it('a summaries reservation over its cap is refused and pages still reserve', () => {
+    const s = summariesSession(1_000_000, {
+      cap: 3_000,
+      state: { settledMicroUsd: 2_000, reservedMicroUsd: 500 },
+    });
+    expect(s.reserve(SUMMARY_ID, 501, 'summaries')).toEqual({
+      ok: false,
+      reason: 'summaries_exhausted',
+    });
+    expect(s.reserve(SUMMARY_ID, 500, 'summaries').ok).toBe(true);
+    expect(s.reserve('P2', 1, 'summaries')).toEqual({ ok: false, reason: 'summaries_exhausted' });
+    // Pages, labels and minutes go on, and do not count against the summaries sub-cap.
+    expect(s.reserve('a1', 50_000).ok).toBe(true);
+    expect(s.reserve('L1', 500, 'labels').ok).toBe(true);
+    expect(s.reserve('M1', 500, 'minutes').ok).toBe(true);
+  });
+
+  it('an absent or null summaries cap refuses every summaries reservation', () => {
+    for (const s of [
+      summariesSession(10_000, null),
+      summariesSession(10_000, { cap: null, state: EMPTY }),
+    ]) {
+      expect(s.reserve(SUMMARY_ID, 0, 'summaries')).toEqual({
+        ok: false,
+        reason: 'summaries_exhausted',
+      });
+      expect(s.reserve('a1', 10).ok).toBe(true);
+    }
+  });
+
+  it('the pipeline share is checked first and counts the summaries line', () => {
+    const s = summariesSession(1_000, { cap: 10_000, state: EMPTY });
+    expect(s.reserve(SUMMARY_ID, 800, 'summaries').ok).toBe(true);
+    expect(s.reserve('a1', 201)).toEqual({ ok: false, reason: 'share_exhausted' });
+    expect(s.reserve('P2', 201, 'summaries')).toEqual({ ok: false, reason: 'share_exhausted' });
+  });
+
+  it('the three lines add up in the month state', () => {
+    const s = summariesSession(1_000_000, { cap: 100_000, state: EMPTY });
+    const page = s.reserve('a1', 300);
+    const label = s.reserve('L1', 500, 'labels');
+    const summary = s.reserve(SUMMARY_ID, 700, 'summaries');
+    if (!page.ok || !label.ok || !summary.ok) throw new Error('expected ok');
+    s.settle(page.reservationId, { microUsd: 100, usage: USAGE });
+    s.settle(label.reservationId, { microUsd: 200, usage: USAGE });
+    s.settle(summary.reservationId, { microUsd: 400, usage: USAGE }, 'pages');
+    s.reserve('P2', 50, 'summaries');
+    const obj = object(s);
+    const pages = monthState([obj], 'pages');
+    const labels = monthState([obj], 'labels');
+    const summaries = monthState([obj], 'summaries');
+    expect(pages).toEqual({ settledMicroUsd: 100, reservedMicroUsd: 0 });
+    expect(labels).toEqual({ settledMicroUsd: 200, reservedMicroUsd: 0 });
+    expect(summaries).toEqual({ settledMicroUsd: 400, reservedMicroUsd: 50 });
+    expect(monthState([obj])).toEqual({
+      settledMicroUsd: pages.settledMicroUsd + labels.settledMicroUsd + summaries.settledMicroUsd,
+      reservedMicroUsd:
+        pages.reservedMicroUsd + labels.reservedMicroUsd + summaries.reservedMicroUsd,
+    });
+    expect(LedgerObjectSchema.parse(JSON.parse(JSON.stringify(obj)))).toEqual(obj);
+    expect(obj.workflow).toBe('summary-measure');
+  });
+
+  it("the month's summaries state carries into a later run, and a drop frees the line", () => {
+    const first = summariesSession(100_000, { cap: 1_000, state: EMPTY });
+    const a = first.reserve(SUMMARY_ID, 700, 'summaries');
+    const b = first.reserve('P2', 300, 'summaries');
+    if (!a.ok || !b.ok) throw new Error('expected ok');
+    first.drop([b.reservationId]);
+    first.settle(a.reservationId, { microUsd: 600, usage: USAGE });
+    const written = [object(first)];
+    const second = summariesSession(100_000, {
+      cap: 1_000,
+      state: monthState(written, 'summaries'),
+    });
+    expect(second.reserve('P3', 401, 'summaries')).toEqual({
+      ok: false,
+      reason: 'summaries_exhausted',
+    });
+    expect(second.reserve('P3', 400, 'summaries').ok).toBe(true);
   });
 });
 

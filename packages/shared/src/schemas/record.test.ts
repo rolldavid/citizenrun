@@ -128,9 +128,9 @@ describe('record shapes', () => {
   });
 
   it('an unknown template is refused', () => {
-    expect(RenderedLineSchema.safeParse({ template: 'money.bundled', values: {} }).success).toBe(
-      false,
-    );
+    expect(
+      RenderedLineSchema.safeParse({ template: 'money.fixture_unknown', values: {} }).success,
+    ).toBe(false);
     expect(
       RenderedLineSchema.safeParse({
         template: 'record.correction_in_force',
@@ -541,6 +541,74 @@ describe('the record read shapes', () => {
       bodies: [{ ...PERSON_RECORD.bodies[0], stage: 'off' }],
     };
     expect(PersonRecordSchema.safeParse(withListedBody).success).toBe(false);
+  });
+
+  it('an earlier office body parses', () => {
+    const [current] = PERSON_RECORD.bodies;
+    if (current === undefined) {
+      throw new Error('the fixture has a body');
+    }
+    const earlier = {
+      ...current,
+      bodyKey: 'zz-senate',
+      name: 'Fixture State Senate',
+      tier: 'state' as const,
+      scope: 'ZZ',
+      relation: 'prior_office' as const,
+      lines: [
+        line('record.prior_office', {
+          office: 'state senator',
+          fromYear: 2019,
+          toYear: 2024,
+          x: 6,
+          count: 7,
+          phrase: 'expand fixture housing',
+        }),
+      ],
+    };
+    const withEarlier = { ...PERSON_RECORD, bodies: [current, earlier] };
+    expect(PersonRecordSchema.parse(withEarlier)).toEqual(withEarlier);
+    expect(
+      PersonRecordSchema.safeParse({
+        ...PERSON_RECORD,
+        bodies: [{ ...earlier, relation: 'earlier' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a local row with its line parses', () => {
+    const local = {
+      ...VOTE_ROW,
+      bodyKey: 'zz-fixture-council',
+      contest: 'unanimous' as const,
+      localLine: { template: 'record.approved_unanimous' as const, values: { yes: 9, no: 0 } },
+    };
+    expect(RecordVoteRowSchema.parse(local)).toEqual(local);
+  });
+
+  it('a documents-only record with its minutes link parses', () => {
+    const documentsOnly = {
+      ...PERSON_RECORD,
+      coverage: 'documents_only' as const,
+      coverageLine: line('record.documents_only', {}),
+      minutesUrl: 'https://fixture.example.test/minutes',
+      bodies: [],
+      topics: [],
+      footers: [],
+    };
+    expect(PersonRecordSchema.parse(documentsOnly)).toEqual(documentsOnly);
+  });
+
+  it('a minutes link over http is refused', () => {
+    expect(
+      PersonRecordSchema.safeParse({
+        ...PERSON_RECORD,
+        minutesUrl: 'http://fixture.example.test/minutes',
+      }).success,
+    ).toBe(false);
+    expect(
+      PersonRecordSchema.safeParse({ ...PERSON_RECORD, minutesUrl: 'not a link' }).success,
+    ).toBe(false);
   });
 
   it('every vote row option parses and an unknown one is refused', () => {

@@ -2,6 +2,7 @@
 // `data/<st>/municipalities/*.yml` and `data/<st>/municipalities.yml`, read from the same tarball
 // as `loadExecutives`. Only name, party, roles, links, sources and other_names are read; email,
 // offices, address, phone, fax and image are dropped at parse (D-084, D-313).
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
@@ -9,6 +10,7 @@ import { openDatasetFile } from './dataset.ts';
 import {
   MUNICIPALITIES_INDEX_PATH,
   MUNICIPALITIES_PATH,
+  isCurrentRole,
   loadExecutives,
   readTarGz,
 } from './openstates-executive.ts';
@@ -40,6 +42,19 @@ const DateValue = z
   .transform((value) => (typeof value === 'string' ? value : value.toISOString().slice(0, 10)))
   .pipe(z.string().regex(/^\d{4}-\d{2}-\d{2}$/));
 
+// An invalid party history makes affiliation unknown without invalidating the person's roles.
+const PartyDay = DateValue.pipe(z.iso.date());
+const Affiliations = z
+  .array(
+    z.object({
+      name: z.string().max(100).trim().min(1),
+      start_date: PartyDay.optional(),
+      end_date: PartyDay.optional(),
+    }),
+  )
+  .max(20)
+  .catch([]);
+
 const UrlList = z.array(z.object({ url: z.string().max(2000) })).max(100);
 
 const MunicipalityIndexSchema = z
@@ -57,10 +72,7 @@ const MunicipalityFileSchema = z.object({
   name: z.string().min(1).max(200),
   given_name: z.string().max(100).optional(),
   family_name: z.string().max(100).optional(),
-  party: z
-    .array(z.object({ name: z.string().max(100), end_date: DateValue.optional() }))
-    .max(20)
-    .optional(),
+  party: Affiliations.optional(),
   roles: z
     .array(
       z.object({
@@ -90,27 +102,39 @@ const blankToNull = (value: string | undefined): string | null => {
 
 /** Parses `data/<st>/municipalities.yml` into a map from OCD jurisdiction id to place name. */
 export function parseMunicipalityIndex(text: string): ReadonlyMap<string, string> {
+  const out = new Map<string, string>();
+  addPlaces(text, out, new Set());
+  return out;
+}
+function addPlaces(text: string, out: Map<string, string>, conflicts: Set<string>, state?: string) {
   let raw: unknown;
   try {
     raw = parseYaml(text, 'municipalities');
   } catch (error) {
     if (error instanceof DataFileError) {
-      return new Map();
+      return;
     }
     throw error;
   }
   const parsed = MunicipalityIndexSchema.safeParse(raw);
   if (!parsed.success) {
-    return new Map();
+    return;
   }
-  const out = new Map<string, string>();
   for (const row of parsed.data) {
     const name = row.name.replace(/\s+/g, ' ').trim();
-    if (name !== '') {
-      out.set(row.id.trim(), name);
-    }
+    const id = row.id.trim();
+    if (
+      !name ||
+      conflicts.has(id) ||
+      (state && !id.startsWith('ocd-jurisdiction/country:us/state:' + state + '/'))
+    )
+      continue;
+    const prior = out.get(id);
+    if (prior !== undefined && prior !== name) {
+      conflicts.add(id);
+      out.delete(id);
+    } else out.set(id, name);
   }
-  return out;
 }
 
 /** Extracts the place slug from an OCD place jurisdiction id, or null. */
@@ -119,11 +143,28 @@ export function placeSlugOf(jurisdictionId: string): string | null {
   return match?.[1] ?? null;
 }
 
+function partyOn(entries: z.infer<typeof Affiliations>, day: string | undefined): string | null {
+  if (day !== undefined && !PartyDay.safeParse(day).success) return null;
+  const active = new Set<string>();
+  for (const entry of entries) {
+    const startDate = entry.start_date ?? null;
+    const endDate = entry.end_date ?? null;
+    if (startDate && endDate && startDate > endDate) return null;
+    // Standalone callers without a reference date cannot resolve a dated history.
+    if (day === undefined) {
+      if (startDate || endDate) return null;
+    } else if (!isCurrentRole({ startDate, endDate }, day)) continue;
+    active.add(entry.name.replace(/\s+/gu, ' '));
+  }
+  return active.size === 1 ? ([...active][0] ?? null) : null;
+}
+
 /** One municipality person YAML file, read for listed keys only; null when invalid. */
 export function parseMunicipalityPerson(
   text: string,
   state: string,
   placeNames: ReadonlyMap<string, string> = new Map(),
+  day?: string,
 ): MunicipalityPerson | null {
   let raw: unknown;
   try {
@@ -139,14 +180,13 @@ export function parseMunicipalityPerson(
     return null;
   }
   const file = parsed.data;
-  const party = file.party?.find((entry) => entry.end_date === undefined)?.name;
   return {
     id: file.id,
     state: state.toUpperCase(),
     name: file.name.replace(/\s+/g, ' ').trim(),
     givenName: blankToNull(file.given_name),
     familyName: blankToNull(file.family_name),
-    party: blankToNull(party),
+    party: partyOn(file.party ?? [], day),
     roles: (file.roles ?? []).map((role) => {
       const jurisdictionId = role.jurisdiction.trim();
       const placeSlug = placeSlugOf(jurisdictionId);
@@ -180,6 +220,7 @@ const memo = new WeakMap<object, Map<string, Promise<Municipalities>>>();
 async function load(ctx: RunContext): Promise<Municipalities> {
   const executives = await loadExecutives(ctx);
   const placeNames = new Map<string, string>();
+  const conflicts = new Set<string>();
   const rawPeople: { readonly state: string; readonly text: string }[] = [];
   const entries = readTarGz(
     await openDatasetFile(ctx, executives.key),
@@ -187,26 +228,44 @@ async function load(ctx: RunContext): Promise<Municipalities> {
   );
   for await (const entry of entries) {
     const text = Buffer.from(entry.bytes).toString('utf8');
-    if (MUNICIPALITIES_INDEX_PATH.test(entry.path)) {
-      for (const [id, name] of parseMunicipalityIndex(text)) {
-        placeNames.set(id, name);
-      }
+    const indexState = MUNICIPALITIES_INDEX_PATH.exec(entry.path)?.[1];
+    if (indexState) {
+      addPlaces(text, placeNames, conflicts, indexState);
       continue;
     }
     const state = MUNICIPALITIES_PATH.exec(entry.path)?.[1] ?? '';
     rawPeople.push({ state, text });
   }
-  const byId = new Map<string, MunicipalityPerson>();
+  const byId = new Map<string, MunicipalityPerson | null>();
   let invalid = 0;
   for (const item of rawPeople) {
-    const person = parseMunicipalityPerson(item.text, item.state, placeNames);
-    if (person === null || byId.has(person.id)) {
+    const person = parseMunicipalityPerson(item.text, item.state, placeNames, ctx.today);
+    if (person === null) {
       invalid += 1;
-    } else {
-      byId.set(person.id, person);
+      continue;
+    }
+    // One person's service in another state is not a conflicting copy of this state file.
+    const key = person.state + ':' + person.id;
+    const prior = byId.get(key);
+    if (prior === undefined) {
+      byId.set(key, person);
+    } else if (prior) {
+      if (!isDeepStrictEqual({ ...prior, party: null }, { ...person, party: null })) {
+        byId.set(key, null);
+        invalid++;
+      } else if (prior.party !== person.party) byId.set(key, { ...prior, party: null });
     }
   }
-  const people = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const people: MunicipalityPerson[] = [];
+  for (const person of byId.values()) {
+    if (!person) continue;
+    // A disputed index name must not be recovered by the holder's slug fallback.
+    const roles = person.roles.map((r) =>
+      conflicts.has(r.jurisdictionId) ? { ...r, placeSlug: null } : r,
+    );
+    people.push({ ...person, roles });
+  }
+  people.sort((a, b) => (a.id === b.id ? a.state.localeCompare(b.state) : a.id < b.id ? -1 : 1));
   return {
     key: executives.key,
     edition: executives.edition,
@@ -216,18 +275,19 @@ async function load(ctx: RunContext): Promise<Municipalities> {
   };
 }
 
-/** Every municipality holder of `openstates/people` at `loadExecutives`'s commit, once per run id. */
+/** Every municipality holder of `openstates/people` at `loadExecutives`'s commit, once per run id and day. */
 export function loadMunicipalities(ctx: RunContext): Promise<Municipalities> {
   let runs = memo.get(ctx.bucket);
   if (runs === undefined) {
     runs = new Map();
     memo.set(ctx.bucket, runs);
   }
-  let pending = runs.get(ctx.runId);
+  const key = ctx.runId + '|' + ctx.today;
+  let pending = runs.get(key);
   if (pending === undefined) {
     const started = load(ctx);
-    runs.set(ctx.runId, started);
-    started.catch(() => runs.delete(ctx.runId));
+    runs.set(key, started);
+    started.catch(() => runs.delete(key));
     pending = started;
   }
   return pending;

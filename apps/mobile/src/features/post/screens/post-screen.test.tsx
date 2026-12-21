@@ -4,6 +4,7 @@ import { createElement, useImperativeHandle } from 'react';
 import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { loadPostReady } from '@/features/post/components/post-ready-loader';
 import * as fixtures from '@/features/post/view-models/post.fixtures';
 import type { PostData, PostViewModel } from '@/features/post/view-models/post.types';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
@@ -215,7 +216,9 @@ function field(): HTMLTextAreaElement | HTMLInputElement {
 }
 
 beforeAll(async () => {
-  // The composer arrives on demand: it is loaded once here, so every case draws it at once.
+  // What draws a loaded post arrives on demand: loaded first, every case draws the post at once.
+  await loadPostReady();
+  // The composer arrives on demand too: it is loaded once here, so every case draws it at once.
   markNavigationReady();
   draw(fixtures.postPhoto);
   // Loading it can take longer than a query waits by default on a busy machine.

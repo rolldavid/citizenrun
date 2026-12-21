@@ -11,7 +11,13 @@ import {
   writeFixtureBundle,
   zzBundle,
 } from '@citizenrun/db/testing';
-import { LOADER_SCHEMA_REVISION, LoaderInfoSchema, newId } from '@citizenrun/shared';
+import {
+  BUNDLE_LOAD_STATUS_KEY,
+  BundleLoadStatusSchema,
+  LOADER_SCHEMA_REVISION,
+  LoaderInfoSchema,
+  newId,
+} from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -256,6 +262,56 @@ describe('J-bundle.poll', () => {
     expect(await peekQueue('bundle.load')).toHaveLength(1);
   });
 
+  it('distinguishes rejections from serving editions without copying gate details or sample rows', async () => {
+    const activeAt = new Date(NOW.getTime() - 2 * HOUR_MS);
+    await insertDataBundle(getTestDb(), {
+      version: OLDER,
+      createdAt: activeAt,
+      loadedAt: activeAt,
+      status: 'loaded',
+      stats: { counts: { office_powers: { rows: 454268 }, unrelated: { rows: 99 } } },
+    });
+    await insertDataBundle(getTestDb(), {
+      version: NEWER,
+      createdAt: NOW,
+      loadedAt: null,
+      status: 'rejected',
+      stats: {
+        gates: [
+          { name: 'checksums', passed: true },
+          { name: 'shrink:office_powers', passed: false, detail: 'hidden' },
+        ],
+      },
+    });
+    await insertDataBundle(getTestDb(), {
+      version: 'sample-20270116T000000Z-full',
+      createdAt: NOW,
+      loadedAt: NOW,
+      status: 'loaded',
+    });
+    await poll(new FakeClock(NOW));
+    const bytes = await getTestObject('data', BUNDLE_LOAD_STATUS_KEY);
+    if (bytes === null) throw new Error('Missing load status');
+    const decoded = new TextDecoder().decode(bytes);
+    expect(decoded).not.toContain('hidden');
+    expect(BundleLoadStatusSchema.parse(JSON.parse(decoded))).toEqual({
+      checked_at: NOW.toISOString(),
+      loads: [
+        {
+          kind: 'full',
+          latest: NEWER,
+          status: 'rejected',
+          failed_gate: 'shrink:office_powers',
+          active: {
+            version: OLDER,
+            loaded_at: activeAt.toISOString(),
+            rows: { office_powers: 454268 },
+          },
+        },
+      ],
+    });
+  });
+
   it('loader.json is written on every run', async () => {
     const clock = new FakeClock(NOW);
     await poll(clock);
@@ -271,10 +327,10 @@ describe('J-bundle.poll', () => {
     expect(second.updated_at).toBe(clock.now().toISOString());
   });
 
-  it('loader.json holds revision 28', async () => {
+  it('loader.json holds revision 30', async () => {
     await poll(new FakeClock(NOW));
     const info = await loaderInfo();
-    expect(LOADER_SCHEMA_REVISION).toBe(28);
+    expect(LOADER_SCHEMA_REVISION).toBe(30);
     expect(info.schema_revision).toBe(LOADER_SCHEMA_REVISION);
     expect(info.schema_version).toBe(1);
   });

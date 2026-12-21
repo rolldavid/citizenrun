@@ -2,15 +2,19 @@
 // Open States monthly dump the next run would read is new for any pilot state. Read-only: the one
 // request is the located dump's range request; nothing is written.
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
-import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
+import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { recordsStateKey } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DumpNotFound, locateDump } from '../sources/openstates-dump/locate.ts';
 import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
+import { isReaderScope, needsReaderReplay } from './dump-reader.ts';
 import { DumpCursorSchema } from './rows.ts';
 
 export type DumpCheckOptions = {
+  /** A manual retry checks only the listed Open States bodies. */
+  readonly scope?: string;
+  readonly aliases?: ReadonlyMap<string, RecordsAliasesFile>;
   /** `bodies.yaml`'s entries; the repository's when absent. */
   readonly bodies?: readonly RecordsBodyEntry[];
   /** Finds the dump; `locateDump` when absent. */
@@ -18,30 +22,36 @@ export type DumpCheckOptions = {
 };
 
 /** The distinct states of the Open States bodies, in body `sort` order. */
-export function openstatesStates(bodies: readonly RecordsBodyEntry[]): string[] {
+export function openstatesStates(bodies: readonly RecordsBodyEntry[], scope?: string): string[] {
   const out: string[] = [];
   for (const body of [...bodies].sort((a, b) => a.sort - b.sort)) {
     if (body.source !== 'openstates' || body.state === null) continue;
     if (!out.includes(body.state)) out.push(body.state);
   }
-  return out;
+  if (scope === undefined) return out;
+  const requested = scope.split(',');
+  const selected = out.filter((state) => requested.includes(state));
+  if (selected.length !== requested.length)
+    throw new RangeError('Unknown or duplicate Open States scope');
+  return selected;
 }
 
 /**
  * `isNew` when the cursor entry of at least one listed state is missing or differs from the
- * located dump in `dump_month` or `last_modified`. With no dump found this month or last, nothing
- * is new.
+ * located dump in `dump_month` or `last_modified`, or an explicit scope needs a reviewed reader or alias correction.
  */
 export async function runDumpCheck(
   ctx: RunContext,
   opts: DumpCheckOptions = {},
 ): Promise<{ isNew: boolean; states: string[] }> {
-  const states = openstatesStates(opts.bodies ?? loadRecordsFiles(repoRoot()).bodies ?? []);
+  const files = opts.bodies ? undefined : loadRecordsFiles(repoRoot());
+  const states = openstatesStates(opts.bodies ?? files?.bodies ?? [], opts.scope);
   let located: LocatedDump;
   try {
     located = await (opts.locate ?? locateDump)(ctx);
   } catch (error) {
-    if (!(error instanceof DumpNotFound)) throw error;
+    // A requested repair cannot succeed without a source. The weekly poll may find no release.
+    if (!(error instanceof DumpNotFound) || opts.scope !== undefined) throw error;
     ctx.log.warn('records.dump_not_found', {});
     return { isNew: false, states };
   }
@@ -51,7 +61,7 @@ export async function runDumpCheck(
   )) ?? {
     states: {},
   };
-  const isNew = states.some((state) => {
+  const changed = states.some((state) => {
     const entry = cursor.states[state];
     return (
       entry === undefined ||
@@ -59,7 +69,23 @@ export async function runDumpCheck(
       entry.last_modified !== located.lastModified
     );
   });
-  ctx.log.info('records.dump_checked', { isNew, states: states.length });
+  // Only explicit selections comprised entirely of reviewed readers can
+  // reopen the same release. Each shard rechecks its own receipt before I/O.
+  let replay = false;
+  if (!changed && opts.scope !== undefined && states.every(isReaderScope)) {
+    for (const state of states) {
+      const entry = cursor.states[state];
+      if (
+        entry &&
+        (await needsReaderReplay(ctx, state, entry, (opts.aliases ?? files?.aliases)?.get(state)))
+      ) {
+        replay = true;
+        break;
+      }
+    }
+  }
+  const isNew = changed || replay;
+  ctx.log.info('records.dump_checked', { isNew, states: states.length, replay });
   return { isNew, states };
 }
 

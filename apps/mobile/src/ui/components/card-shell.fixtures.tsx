@@ -1,8 +1,11 @@
+import { repostHeaderLine } from '@citizenrun/cards';
 import type { JSX } from 'react';
 
 import type { ColorToken } from '@/ui/tokens';
 
-import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas } from './__fixtures__/fixture-canvas';
+import { FIXTURE_REPOSTS } from './__fixtures__/feed-items';
+import { FIXTURE_ALT_TEXT, FixtureRunAgainstCanvas, fixtureT } from './__fixtures__/fixture-canvas';
+import { FIXTURE_PAGER_LABEL, FixturePager } from './__fixtures__/fixture-pager';
 import { FIXTURE_PHOTO_4X5 } from './__fixtures__/media';
 import { ActionRow } from './action-row';
 import { STATES as ACTION_ROW_STATES } from './action-row.fixtures';
@@ -156,6 +159,48 @@ export const STATES = {
     actions: null,
     meta: POST_META,
     testID: 'gallery.card-shell-media-box-no-link',
+  },
+  // A repost: its one line above the header, and the original under it, unchanged.
+  withRepost: {
+    repost: { text: repostHeaderLine({ reposts: FIXTURE_REPOSTS, repostCount: 3 }, fixtureT()) },
+    header: POST_HEADER,
+    box: { kind: 'media', media: photo('gallery.card-shell-with-repost-photos') },
+    href: POST_PAGE,
+    actions: null,
+    meta: POST_META,
+    testID: 'gallery.card-shell-with-repost',
+  },
+  // The box tells the screen it was opened before it goes to its page.
+  withOnOpen: {
+    header: HEADER,
+    box: BOX,
+    href: OFFICE_PAGE,
+    onOpen: () => undefined,
+    actions: actions('gallery.card-shell-with-on-open-actions'),
+    meta: META,
+    testID: 'gallery.card-shell-with-on-open',
+  },
+  // A header that goes to its author: the avatar and the two lines are one link, beside the menu.
+  withTitleHref: {
+    header: { ...POST_HEADER, titleHref: '/u/dana.okafor', onOpenMenu: () => undefined },
+    box: { kind: 'media', media: photo('gallery.card-shell-with-title-href-photos') },
+    href: POST_PAGE,
+    onOpen: () => undefined,
+    actions: null,
+    meta: POST_META,
+    testID: 'gallery.card-shell-with-title-href',
+  },
+  // A carousel's box: a group named by the position, whose pages own their presses.
+  pagerBox: {
+    header: HEADER,
+    box: {
+      kind: 'pager',
+      pager: <FixturePager href={OFFICE_PAGE} testID="gallery.card-shell-pager-box-pager" />,
+      label: FIXTURE_PAGER_LABEL,
+    },
+    actions: actions('gallery.card-shell-pager-box-actions'),
+    meta: META,
+    testID: 'gallery.card-shell-pager-box',
   },
 } as const satisfies Readonly<Record<string, CardShellProps>>;
 

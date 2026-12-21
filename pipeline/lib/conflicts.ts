@@ -121,10 +121,13 @@ export async function writeConflicts(
 export async function readConflicts(
   ctx: Pick<RunContext, 'bucket'>,
   state: string,
+  present?: ReadonlySet<string>,
 ): Promise<readonly (ConflictRow & { readonly stage: StageId })[]> {
   const out: (ConflictRow & { stage: StageId })[] = [];
   for (const stage of CONFLICT_STAGES) {
-    const found = await ctx.bucket.getStream(bucketKeys.conflictsReport(stage, state));
+    const key = bucketKeys.conflictsReport(stage, state);
+    if (present && !present.has(key)) continue;
+    const found = await ctx.bucket.getStream(key);
     if (found === null) {
       continue;
     }

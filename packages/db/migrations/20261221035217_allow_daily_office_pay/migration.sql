@@ -1,0 +1,1 @@
+ALTER TABLE "offices" DROP CONSTRAINT "offices_pay_period_check", ADD CONSTRAINT "offices_pay_period_check" CHECK ("pay_period" in ('year', 'month', 'meeting', 'day'));

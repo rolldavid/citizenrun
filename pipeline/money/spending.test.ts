@@ -415,6 +415,80 @@ describe('buildSpendingRows', () => {
     expect(build.dropped.noticesBeforeCutoff).toBe(base.dropped.noticesBeforeCutoff + 1);
   });
 
+  it('screens each notice against the destination election cycle before combining its parts', () => {
+    const covered = notice({
+      cycle: 2024,
+      disseminationDate: '2024-12-31',
+      expenditureDate: '2024-12-30',
+    });
+    const newer = notice({ disseminationDate: '2026-10-01' });
+    const report = periodic({});
+    const build = buildSpendingRows(
+      inputs({
+        coverageEnd: () => '2026-09-30',
+        pas2: [report],
+        ie: [covered, newer],
+      }),
+    );
+    expect(build.dropped.noticesBeforeCutoff).toBe(1);
+    expect(build.rows).toHaveLength(1);
+    expect(build.rows[0]).toMatchObject({
+      cycle: 2026,
+      gross_cents: 2_000_000,
+      notice_cents: 1_000_000,
+      notices_from: '2026-10-01',
+      source_files: [newer.fileNumber, report.fileNumber],
+    });
+  });
+
+  it('holds a notice with an inferred election while the destination periodic end is unknown', () => {
+    const report = periodic({ candidateId: 'H6ZZ00002' });
+    const build = buildSpendingRows(
+      inputs({
+        coverageEnd: () => null,
+        pas2: [report],
+        ie: [
+          notice({
+            cycle: 2024,
+            electionCode: null,
+            disseminationDate: '2024-12-31',
+            expenditureDate: '2024-12-30',
+          }),
+        ],
+      }),
+    );
+    expect(build.dropped.noticesCutoffUnknown).toBe(1);
+    expect(build.headersWanted).toContain(report.fileNumber);
+    expect(build.rows).toHaveLength(0);
+  });
+
+  it('keeps a cross-cycle notice only if it clears both filing and election periods', () => {
+    const report = periodic({ cycle: 2024, date: '2024-09-15', electionCode: 'G2024' });
+    const current = periodic({ candidateId: 'H6ZZ00002' });
+    const covered = notice({ electionCode: 'G2024', disseminationDate: '2026-09-30' });
+    const later = notice({
+      electionCode: 'G2024',
+      disseminationDate: null,
+      expenditureDate: '2026-10-01',
+    });
+    const build = buildSpendingRows(
+      inputs({
+        coverageEnd: (n) => (n === report.fileNumber ? '2024-09-30' : '2026-09-30'),
+        pas2: [report, current],
+        ie: [covered, later],
+      }),
+    );
+    expect(build.dropped.noticesBeforeCutoff).toBe(1);
+    expect(build.rows).toHaveLength(1);
+    expect(build.rows[0]).toMatchObject({
+      cycle: 2024,
+      gross_cents: 2_000_000,
+      notice_cents: 1_000_000,
+      notices_from: '2026-10-01',
+      source_files: [report.fileNumber, later.fileNumber],
+    });
+  });
+
   it('a notice of a spender whose latest periodic report has no known end is not used', () => {
     const late = periodic({
       committeeId: DMFI,

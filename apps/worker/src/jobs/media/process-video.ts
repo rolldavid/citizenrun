@@ -23,6 +23,7 @@ import {
   passedWithoutHold,
   recordMediaOutcome,
   refuseExactBlocked,
+  writeDerivatives,
 } from '../../lib/media/post-media.ts';
 import type { MediaFailureReason, MediaHold, PostMediaTarget } from '../../lib/media/post-media.ts';
 import {
@@ -415,29 +416,33 @@ async function processInDir(
   // Step 8: at the keys the route wrote on the row; a retry overwrites the same objects.
   const outputPath = join(dir, OUTPUT);
   const digest = await fileDigest(outputPath);
-  await putObject(
-    ctx.storage.media,
-    media.objectKey,
-    createReadStream(outputPath),
-    {
-      contentType: 'video/mp4',
-      cacheControl: DERIVATIVE_CACHE_CONTROL,
-      contentLength: digest.bytes,
-    },
-    ctx.signal,
-  );
-  for (const [key, photo] of [
-    [media.posterKey, large],
-    [media.thumbKey, small],
-  ] as const) {
+  const posterKey = media.posterKey;
+  const thumbKey = media.thumbKey;
+  await writeDerivatives(ctx, target, async () => {
     await putObject(
       ctx.storage.media,
-      key,
-      photo.bytes,
-      { contentType: 'image/jpeg', cacheControl: DERIVATIVE_CACHE_CONTROL },
+      media.objectKey,
+      createReadStream(outputPath),
+      {
+        contentType: 'video/mp4',
+        cacheControl: DERIVATIVE_CACHE_CONTROL,
+        contentLength: digest.bytes,
+      },
       ctx.signal,
     );
-  }
+    for (const [key, photo] of [
+      [posterKey, large],
+      [thumbKey, small],
+    ] as const) {
+      await putObject(
+        ctx.storage.media,
+        key,
+        photo.bytes,
+        { contentType: 'image/jpeg', cacheControl: DERIVATIVE_CACHE_CONTROL },
+        ctx.signal,
+      );
+    }
+  });
 
   await recordMediaOutcome(
     ctx,

@@ -648,8 +648,13 @@ export async function* readStageRows<T>(
   state: string,
   name: string,
   schema: z.ZodType<T>,
+  snapshot?: StageMeta,
 ): AsyncIterable<T> {
-  const meta = await readStageMeta(bucket, stage, state);
+  // A consumer reading multiple files pins one manifest. A rewrite of a listed file
+  // between validation and consumption must still fail its original digest check.
+  const meta = snapshot ?? (await readStageMeta(bucket, stage, state));
+  if (meta && (meta.stage !== stage || meta.state !== state))
+    throw new StageOutputMismatchError(stage, state, name);
   const entry = meta?.files.find((file) => file.name === name);
   if (entry === undefined) {
     throw new StageOutputMissingError(stage, state, name);
@@ -692,24 +697,31 @@ export async function verifyStageOutput(
   stage: StageId,
   state: string,
 ): Promise<boolean> {
+  return (await verifiedStageMeta(bucket, stage, state)) !== null;
+}
+
+/** The exact manifest whose files all verified, or null for an incomplete output. */
+export async function verifiedStageMeta(
+  bucket: DataBucket,
+  stage: StageId,
+  state: string,
+): Promise<StageMeta | null> {
   const meta = await readStageMeta(bucket, stage, state);
-  if (meta === null) {
-    return false;
-  }
+  if (meta === null || meta.stage !== stage || meta.state !== state) return null;
   for (const file of meta.files) {
     const found = await bucket.getStream(
       bucketKeys.stageOut(stage, state, stageFileObjectName(file.name)),
     );
     if (found === null) {
-      return false;
+      return null;
     }
     const hash = createHash('sha256');
     for await (const chunk of found.body as AsyncIterable<Buffer>) {
       hash.update(chunk);
     }
     if (hash.digest('hex') !== file.sha256) {
-      return false;
+      return null;
     }
   }
-  return true;
+  return meta;
 }

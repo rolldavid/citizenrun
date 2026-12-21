@@ -1,5 +1,5 @@
-import { sessions } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
+import { emitEvent, sessions } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
 import {
   SESSIONS_PER_USER_MAX,
   SESSION_ABSOLUTE_MAX_MS,
@@ -26,7 +26,8 @@ function addMs(at: Date, ms: number): Date {
 
 /**
  * Create (L-session): inserts the row and keeps the user's newest `SESSIONS_PER_USER_MAX` sessions
- * by `last_seen_at`, deleting the rest in the same transaction (D-461).
+ * by `last_seen_at`, deleting the rest in the same transaction and sending `session_ended` for each
+ * (D-461, E-15).
  */
 export async function createSession(
   tx: Tx,
@@ -52,28 +53,43 @@ export async function createSession(
     .where(eq(sessions.userId, input.userId))
     .orderBy(sql`${sessions.lastSeenAt} desc nulls last`, desc(sessions.id))
     .limit(SESSIONS_PER_USER_MAX);
-  await tx
+  const evicted = await tx
     .delete(sessions)
-    .where(and(eq(sessions.userId, input.userId), notInArray(sessions.id, kept)));
+    .where(and(eq(sessions.userId, input.userId), notInArray(sessions.id, kept)))
+    .returning({ id: sessions.id });
+  for (const row of evicted) {
+    await emitEvent(tx, { u: input.userId, t: 'session_ended', s: row.id });
+  }
   return { sessionId, token, expiresAt, authenticatedAt: input.now };
 }
 
-/** Replace and End one (L-session): deletes one session row; true when a row was deleted. */
-export async function deleteSession(tx: Tx | Db, sessionId: string): Promise<boolean> {
+/**
+ * Replace and End one (L-session): deletes one session row and, when it existed, sends
+ * `session_ended` to the row's own user, who may not be the one signing in (E-15). True when a
+ * row was deleted.
+ */
+export async function deleteSession(tx: Tx, sessionId: string): Promise<boolean> {
   const deleted = await tx
     .delete(sessions)
     .where(eq(sessions.id, sessionId))
-    .returning({ id: sessions.id });
+    .returning({ id: sessions.id, userId: sessions.userId });
+  for (const row of deleted) {
+    await emitEvent(tx, { u: row.userId, t: 'session_ended', s: row.id });
+  }
   return deleted.length > 0;
 }
 
-/** End all (L-session): deletes every session of the user; returns how many. */
-export async function deleteAllSessions(tx: Tx | Db, userId: string): Promise<number> {
+/**
+ * End all (L-session): deletes every session of the user and sends one `session_ended` with no
+ * session id (E-16); returns how many sessions ended.
+ */
+export async function deleteAllSessions(tx: Tx, userId: string): Promise<number> {
   // index: sessions_user
   const deleted = await tx
     .delete(sessions)
     .where(eq(sessions.userId, userId))
     .returning({ id: sessions.id });
+  await emitEvent(tx, { u: userId, t: 'session_ended' });
   return deleted.length;
 }
 

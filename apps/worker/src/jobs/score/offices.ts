@@ -48,6 +48,16 @@ function scoreRecord(id: string, scores: OfficeScores): Record<string, unknown> 
     rank_base: scores.rankBase,
     next_election_id: scores.nextElectionId,
     next_filing_deadline: scores.nextFilingDeadline,
+    // D-943 item 4: pay, relevance confidence and the combined rank's office part.
+    pay_sort_cents: scores.paySortCents,
+    pay_sort_basis: scores.paySortBasis,
+    term_pay_cents: scores.termPayCents,
+    effective_hourly_cents: scores.effectiveHourlyCents,
+    pay_factor: scores.payFactor,
+    relevance_basis: scores.relevanceBasis,
+    confidence_factor: scores.confidenceFactor,
+    overall_base: scores.overallBase,
+    retention_only: scores.retentionOnly,
   };
 }
 
@@ -103,20 +113,33 @@ async function writeScores(tx: Tx, records: readonly Record<string, unknown>[]):
           entrenched = v.entrenched, decided_in = v.decided_in, votes_to_win = v.votes_to_win,
           votes_low = v.votes_low, votes_high = v.votes_high, votes_estimated = v.votes_estimated,
           effort = v.effort, rank_base = v.rank_base, next_election_id = v.next_election_id,
-          next_filing_deadline = v.next_filing_deadline, updated_at = now()
+          next_filing_deadline = v.next_filing_deadline, pay_sort_cents = v.pay_sort_cents,
+          pay_sort_basis = v.pay_sort_basis, term_pay_cents = v.term_pay_cents,
+          effective_hourly_cents = v.effective_hourly_cents, pay_factor = v.pay_factor,
+          relevance_basis = v.relevance_basis, confidence_factor = v.confidence_factor,
+          overall_base = v.overall_base, retention_only = v.retention_only, updated_at = now()
         from jsonb_to_recordset(${JSON.stringify(records)}::jsonb) as v(id uuid, scale numeric,
           pivot numeric, term_factor numeric, ease numeric, ease_inputs jsonb, ease_confidence text,
           entrenched boolean, decided_in text, votes_to_win int, votes_low int, votes_high int,
           votes_estimated boolean, effort jsonb, rank_base numeric, next_election_id uuid,
-          next_filing_deadline date)
+          next_filing_deadline date, pay_sort_cents bigint, pay_sort_basis text,
+          term_pay_cents bigint, effective_hourly_cents bigint, pay_factor numeric,
+          relevance_basis text, confidence_factor numeric, overall_base numeric,
+          retention_only boolean)
         where o.id = v.id
           and (o.scale, o.pivot, o.term_factor, o.ease, o.ease_inputs, o.ease_confidence,
                o.entrenched, o.decided_in, o.votes_to_win, o.votes_low, o.votes_high,
-               o.votes_estimated, o.effort, o.rank_base, o.next_election_id, o.next_filing_deadline)
+               o.votes_estimated, o.effort, o.rank_base, o.next_election_id, o.next_filing_deadline,
+               o.pay_sort_cents, o.pay_sort_basis, o.term_pay_cents, o.effective_hourly_cents,
+               o.pay_factor, o.relevance_basis, o.confidence_factor, o.overall_base,
+               o.retention_only)
               is distinct from
               (v.scale, v.pivot, v.term_factor, v.ease, v.ease_inputs, v.ease_confidence,
                v.entrenched, v.decided_in, v.votes_to_win, v.votes_low, v.votes_high,
-               v.votes_estimated, v.effort, v.rank_base, v.next_election_id, v.next_filing_deadline)
+               v.votes_estimated, v.effort, v.rank_base, v.next_election_id, v.next_filing_deadline,
+               v.pay_sort_cents, v.pay_sort_basis, v.term_pay_cents, v.effective_hourly_cents,
+               v.pay_factor, v.relevance_basis, v.confidence_factor, v.overall_base,
+               v.retention_only)
         returning o.id`,
     'objects',
   );

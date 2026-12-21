@@ -148,7 +148,10 @@ async function* schoolFinanceRows(
 }
 
 /** PID6 (six digits) to NCESID (seven characters); rows with an empty NCESID are skipped. */
-export async function readSchoolFinance(xlsx: Readable): Promise<ReadonlyMap<string, string>> {
+export async function readSchoolFinance(
+  xlsx: Readable,
+  opts: { unique?: boolean } = {},
+): Promise<ReadonlyMap<string, string>> {
   const map = new Map<string, string>();
   for await (const { rowNumber, pid6, values } of schoolFinanceRows(xlsx, IDENTIFIER_COLUMNS)) {
     if (cellText(values[NCESID_INDEX]) === '') {
@@ -158,6 +161,7 @@ export async function readSchoolFinance(xlsx: Readable): Promise<ReadonlyMap<str
     if (ncesid === null) {
       throw new SchoolFinanceRowError(rowNumber, 'NCESID');
     }
+    if (opts.unique && map.has(pid6)) throw new SchoolFinanceRowError(rowNumber, 'duplicate PID6');
     map.set(pid6, ncesid);
   }
   return map;

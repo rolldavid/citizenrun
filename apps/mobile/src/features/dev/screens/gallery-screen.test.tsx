@@ -30,11 +30,13 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
+import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
@@ -45,6 +47,7 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
+import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
@@ -75,6 +78,12 @@ import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
+import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
+import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
+import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
+import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
+import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
+import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
@@ -95,6 +104,7 @@ import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures'
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
+import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -116,6 +126,7 @@ import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtur
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
+import * as promptCardFixtures from '@/ui/components/prompt-card.fixtures';
 import * as proseFixtures from '@/ui/components/prose.fixtures';
 import * as pullToRefreshFixtures from '@/ui/components/pull-to-refresh.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
@@ -133,6 +144,7 @@ import * as sharedItemCardFixtures from '@/ui/components/shared-item-card.fixtur
 import * as sheetFixtures from '@/ui/components/sheet.fixtures';
 import * as skeletonFixtures from '@/ui/components/skeleton.fixtures';
 import * as sourceLinkFixtures from '@/ui/components/source-link.fixtures';
+import * as spotlightCarouselFixtures from '@/ui/components/spotlight-carousel.fixtures';
 import * as sourcesSheetFixtures from '@/ui/components/sources-sheet.fixtures';
 import * as statRowFixtures from '@/ui/components/stat-row.fixtures';
 import * as stickyFooterFixtures from '@/ui/components/sticky-footer.fixtures';
@@ -344,7 +356,31 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
+  { id: 'C-DeadlineCard', slug: 'deadline-card', states: Object.keys(deadlineCardFixtures.STATES) },
+  { id: 'C-FilingCard', slug: 'filing-card', states: Object.keys(filingCardFixtures.STATES) },
+  {
+    id: 'C-SpotlightCarousel',
+    slug: 'spotlight-carousel',
+    states: Object.keys(spotlightCarouselFixtures.STATES),
+  },
+  { id: 'C-PromptCard', slug: 'prompt-card', states: Object.keys(promptCardFixtures.STATES) },
   { id: 'C-PostCard', slug: 'post-card', states: Object.keys(postCardFixtures.STATES) },
+  {
+    id: 'C-RepostHeader',
+    slug: 'repost-header',
+    states: Object.keys(repostHeaderFixtures.STATES),
+  },
+  {
+    id: 'C-SuggestedFollows',
+    slug: 'suggested-follows',
+    states: Object.keys(suggestedFollowsFixtures.STATES),
+  },
+  {
+    id: 'C-NewPostsPill',
+    slug: 'new-posts-pill',
+    states: Object.keys(newPostsPillFixtures.STATES),
+  },
+  { id: 'C-FeedEnd', slug: 'feed-end', states: Object.keys(feedEndFixtures.STATES) },
   {
     id: 'C-MediaCarousel',
     slug: 'media-carousel',
@@ -379,6 +415,20 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(notificationRowFixtures.STATES),
   },
   {
+    id: 'C-ConversationRow',
+    slug: 'conversation-row',
+    states: Object.keys(conversationRowFixtures.STATES),
+  },
+  {
+    id: 'C-MessageBubble',
+    slug: 'message-bubble',
+    // The thread stamp lives in the bubble's file: its states follow the bubble's.
+    states: [
+      ...Object.keys(messageBubbleFixtures.STATES),
+      ...Object.keys(messageBubbleFixtures.THREAD_STAMP_STATES),
+    ],
+  },
+  {
     id: 'C-SharedItemCard',
     slug: 'shared-item-card',
     states: Object.keys(sharedItemCardFixtures.STATES),
@@ -404,6 +454,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(petitionTrackerFixtures.STATES),
   },
   { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
+  { id: 'C-GetAppCard', slug: 'get-app-card', states: Object.keys(getAppCardFixtures.STATES) },
+  {
+    id: 'C-DeadlineLedger',
+    slug: 'deadline-ledger',
+    states: Object.keys(deadlineLedgerFixtures.STATES),
+  },
   { id: 'C-Banner', slug: 'banner', states: Object.keys(bannerFixtures.STATES) },
   { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
   { id: 'C-SwipeRow', slug: 'swipe-row', states: Object.keys(swipeRowFixtures.STATES) },
@@ -664,8 +720,9 @@ beforeAll(async () => {
   cleanup();
 });
 
-// A case that draws the whole gallery and presses a control redraws every component; on a hosted
-// runner that takes about five seconds, the default limit.
+// Drawing the whole gallery takes several seconds on a hosted runner, past the default limit. A press
+// on a control redraws every section drawn, so a case about a control, or about a few specimens,
+// draws only the sections it reads.
 describe('GalleryScreen', { timeout: 20_000 }, () => {
   it('draws every component in order', () => {
     draw();
@@ -750,7 +807,15 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
+      'C-DeadlineCard',
+      'C-FilingCard',
+      'C-SpotlightCarousel',
+      'C-PromptCard',
       'C-PostCard',
+      'C-RepostHeader',
+      'C-SuggestedFollows',
+      'C-NewPostsPill',
+      'C-FeedEnd',
       'C-MediaCarousel',
       'C-VideoPlayer',
       'C-MediaGrid',
@@ -764,6 +829,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
+      'C-ConversationRow',
+      'C-MessageBubble',
       'C-SharedItemCard',
       'C-ReportSheet',
       'C-TagPicker',
@@ -774,6 +841,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
+      'C-GetAppCard',
+      'C-DeadlineLedger',
       'C-Banner',
       'C-HeldMedia',
       'C-SwipeRow',
@@ -890,18 +959,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('shows an interaction state forced and a state on the ground it is made for', () => {
-    draw({ initialTheme: 'light' });
+    draw({ only: 'button', initialTheme: 'light' });
     // Hover, press and focus are forced from outside: no pointer is over the specimen.
     expect(fillOf('gallery.button-run')).toBe(written('#D92D3A'));
     expect(fillOf('gallery.button-run-hover')).toBe(written('#C42532'));
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
     expect(screen.getByTestId('gallery.button-run-focus').style.outlineStyle).toBe('solid');
     expect(screen.getByTestId('gallery.button-run').style.outlineStyle).toBe('');
-    // A state with a ground of its own sits on it; every other state sits on the page's ground.
-    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#111433'));
-    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
-    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
-    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
     // A button of a gradient surface stands on the poster ground.
     const grounds: Readonly<Partial<Record<string, string>>> = buttonFixtures.GROUND;
     for (const state of Object.keys(buttonFixtures.STATES)) {
@@ -909,6 +973,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
         written(grounds[state] === 'posterBg' ? color.light.posterBg : '#F6F7FC'),
       );
     }
+    // A state with a ground of its own sits on it; every other state sits on the page's ground.
+    draw({ only: 'text', initialTheme: 'light' });
+    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#111433'));
+    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
+    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
+    draw({ only: 'icon', initialTheme: 'light' });
+    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
   });
 
   it('the right column stands at the start of its cell, where the narrowest window holds it', () => {
@@ -1177,7 +1248,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('the theme control switches the theme', () => {
-    draw({ initialTheme: 'light' });
+    draw({ only: 'text', initialTheme: 'light' });
     expect(ground()).toBe(written('#F6F7FC'));
     // The chosen value is the brand button; the others are surface buttons.
     expect(fillOf('gallery.theme-light')).toBe(written(color.light.brand));
@@ -1196,13 +1267,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens in the theme it is given', () => {
-    draw({ initialTheme: 'dark' });
+    draw({ only: 'text', initialTheme: 'dark' });
     expect(ground()).toBe(written('#0C0F24'));
     expect(fillOf('gallery.theme-dark')).toBe(written(color.dark.brand));
   });
 
   it('the text control scales text', () => {
-    draw();
+    draw({ only: 'text' });
     const specimen = (state: 'body' | 'title'): HTMLElement =>
       within(screen.getByTestId(`gallery.cell-text-${state}`)).getByText(
         textFixtures.STATES[state].children,
@@ -1225,7 +1296,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens at the text scale it is given', () => {
-    draw({ initialTextScale: 1.3 });
+    draw({ only: 'text', initialTextScale: 1.3 });
     expect(
       within(screen.getByTestId('gallery.cell-text-body')).getByText(
         textFixtures.STATES.body.children,
@@ -1260,7 +1331,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('the motion control forces reduced motion', () => {
-    draw();
+    draw({ only: 'button' });
     // The device asks for no reduced motion, so a pressed button is drawn moved.
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
     expect(fillOf('gallery.motion-system')).toBe(written(color.light.brand));
@@ -1277,14 +1348,15 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens with reduced motion when it is given', () => {
-    draw({ initialReducedMotion: true });
+    draw({ only: 'button', initialReducedMotion: true });
     for (const transform of transformsOf('gallery.button-run-pressed')) {
       expect(AT_REST).toContain(transform);
     }
     expect(fillOf('gallery.motion-reduced')).not.toBe('');
   });
 
-  it('the gallery sends nothing', () => {
+  // Three full gallery rerenders under the shared DOM runner can exceed its default timeout.
+  it('the gallery sends nothing', { timeout: 60_000 }, () => {
     const fetched = vi.spyOn(globalThis, 'fetch');
     draw();
     press('gallery.theme-dark');

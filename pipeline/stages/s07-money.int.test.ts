@@ -1,6 +1,7 @@
 // Stage 7's money step against the storage harness: the FEC step with no incumbent rows, then the
-// Texas finance step over the made-up Ethics Commission layout and its fixture zip, and a made-up
-// second state's finance entry whose edition comes from the entry itself.
+// Texas finance step over the made-up Ethics Commission layout and its fixture zip, a made-up
+// second state's finance entry whose edition comes from the entry itself, and Washington's
+// registered entry over its saved reports, a local holder and a second made-up source.
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import {
 import type { PipelineEnv } from '../env.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { readConflicts } from '../lib/conflicts.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import {
@@ -24,12 +26,15 @@ import {
 } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
+import { waFinanceParseContext } from '../filings/adapters/wa-finance/__fixtures__/zz-parse-context.fixtures.ts';
+import { financeAdaptersOf } from '../sources/finance-adapters.ts';
 import type { RegisteredFinanceAdapter } from '../sources/finance-adapters.ts';
 import {
   createTxTecFinance,
   ensureTxTecEdition,
   resolveTxTecOfficeWith,
 } from '../sources/tx-tec.ts';
+import { WA_PDC_DATASET, waPdcPageFile, waPdcPageUrl, waPdcReportUrl } from '../sources/wa-pdc.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
@@ -438,9 +443,11 @@ describe('s07-money with a second finance state', () => {
     expect(balances?.passed).toBe(true);
     expect(JSON.parse(balances?.detail ?? '{}')).toEqual({
       matched: 1,
+      matchedLocal: 0,
       unmatchedOffice: 0,
       unmatchedName: 1,
       ambiguous: 0,
+      conflicts: 0,
     });
     expect(lines.find((line) => line.parsed.event === 'finance.done')?.parsed).toMatchObject({
       adapter: CA_ADAPTER,
@@ -449,5 +456,229 @@ describe('s07-money with a second finance state', () => {
       matched: 1,
       unmatchedName: 1,
     });
+  });
+});
+
+const SHERIFF = 'wa-franklin-county-sheriff';
+const SENATE_35 = 'fixture-senate-35';
+const SHERIFF_HOLDER = 'fixture:holder-franklin-sheriff';
+const SENATOR_HOLDER = 'fixture:holder-senate-35';
+const SECOND_ID = 'zz-wa-second';
+const SECOND_URL = 'https://second.example.test/wa/filers';
+
+/** Washington's saved reports as today's edition of the PDC dataset, one page. */
+async function storeWashingtonEdition(bucket: DataBucket): Promise<void> {
+  const { bytes } = await readSavedSample(
+    join(import.meta.dirname, '..', '__fixtures__', 'wa-pdc', 'reports.json'),
+  );
+  const file = waPdcPageFile(0);
+  const written = await bucket.putBytes(
+    bucketKeys.dataset(WA_PDC_DATASET, TODAY, file),
+    bytes,
+    'application/json',
+  );
+  await bucket.putJson(
+    bucketKeys.dataset(WA_PDC_DATASET, TODAY, EDITION_RECORD_FILE),
+    {
+      dataset: WA_PDC_DATASET,
+      edition: TODAY,
+      downloaded_on: TODAY,
+      source_url: waPdcPageUrl(TODAY, 0),
+      seeded: false,
+      files: [
+        {
+          name: file,
+          url: waPdcPageUrl(TODAY, 0),
+          sha256: written.sha256,
+          bytes: written.bytes,
+          etag: null,
+          last_modified: null,
+        },
+      ],
+    },
+    EditionRecordSchema,
+  );
+}
+
+/** Washington's outputs: its offices and units, a senator of stage 9 and a sheriff of the local bodies stage. */
+async function seedWashington(bucket: DataBucket): Promise<void> {
+  await writeStageOutput(bucket, 's02-known', 'WA', { officeholders: [], offices: [] });
+  await writeStageOutput(bucket, 's04-expand', 'WA', {
+    jurisdictions: waFinanceParseContext.jurisdictions.map((unit) => ({
+      source_key: unit.key,
+      kind: unit.kind,
+      name: unit.name,
+      parent_key: unit.parentKey,
+    })),
+    offices: [
+      ...waFinanceParseContext.offices,
+      {
+        slug: SENATE_35,
+        title: 'State Senator, District 35',
+        jurisdictionKey: 'state:WA',
+        districtKey: 'tiger:sldu:53035',
+        officeTypeId: 'state-senate',
+        seats: 1,
+        placeholder: false,
+      },
+    ].map((office) => ({
+      slug: office.slug,
+      title: office.title,
+      jurisdiction_key: office.jurisdictionKey,
+      district_key: office.districtKey,
+      office_type_id: office.officeTypeId,
+      seats: office.seats,
+      placeholder: office.placeholder,
+    })),
+  });
+  const holderRow = (key: string, office: string, person: string) => ({
+    source_key: key,
+    office_key: office,
+    person_key: person,
+    seat_label: null,
+    seat_up_next: true,
+    until: null,
+  });
+  await writeStageOutput(bucket, 's09-people', 'WA', {
+    officeholders: [holderRow(SENATOR_HOLDER, SENATE_35, 'fixture:person-senator-35')],
+    people: [{ source_key: 'fixture:person-senator-35', first_name: 'Drew', last_name: 'MacEwen' }],
+  });
+  await writeStageOutput(bucket, 's09-local', 'WA', {
+    officeholders: [holderRow(SHERIFF_HOLDER, SHERIFF, 'fixture:person-sheriff')],
+    people: [{ source_key: 'fixture:person-sheriff', first_name: 'Monty', last_name: 'Huber' }],
+  });
+}
+
+/** A made-up second source of Washington balances: the sheriff's amount agrees, the senator's does not. */
+const SECOND_SOURCE: RegisteredFinanceAdapter = {
+  adapter: {
+    id: SECOND_ID,
+    state: 'WA',
+    balances: () =>
+      listed([
+        {
+          filerName: 'Huber, Monty',
+          officeText: 'SHERIFF',
+          endingBalanceCents: 865_650,
+          reportDate: '2026-11-30',
+          sourceUrl: SECOND_URL,
+        },
+        {
+          filerName: 'MacEwen, Drew',
+          officeText: 'SENATE-35',
+          endingBalanceCents: 100,
+          reportDate: '2026-11-30',
+          sourceUrl: SECOND_URL,
+        },
+      ]),
+    registrations: () => listed([]),
+  },
+  resolveOffice: (text) => (text === 'SHERIFF' ? SHERIFF : text === 'SENATE-35' ? SENATE_35 : null),
+  ensureEdition: () =>
+    Promise.resolve({
+      edition: '2027-02-28',
+      objectKey: `datasets/${SECOND_ID}/2027-02-28/filers.json`,
+      sourceUrl: SECOND_URL,
+    }),
+};
+
+describe('s07-money with a newly registered state', () => {
+  it("a new state's balances become facts", async () => {
+    const { bucket } = await getTestBucket('data');
+    await seedOutputs(bucket);
+    await seedWashington(bucket);
+    await storeWashingtonEdition(bucket);
+    const registered = financeAdaptersOf('WA');
+    expect(registered.map((entry) => entry.adapter.id)).toEqual(['wa-pdc']);
+    const fetcher = answering({ kind: 'disallowed', reason: 'blocked_host' });
+    const { ctx, lines } = runOf(bucket, fetcher, 'money-wa');
+    const run = await runStage(await stage(registered), ctx, ['WA'], { dryRun: false });
+    expect(run.exitCode).toBe(0);
+    // Today's edition is stored: nothing is downloaded.
+    expect(fetcher.downloads()).toBe(0);
+    expect((await facts(bucket, 'WA')).map((fact) => [fact.key, fact.field, fact.value])).toEqual([
+      [SHERIFF_HOLDER, 'cash_on_hand_cents', 865_650],
+      [SHERIFF_HOLDER, 'cash_as_of', '2026-11-30'],
+      [SHERIFF_HOLDER, 'cash_source_url', waPdcReportUrl('110404760')],
+      [SENATOR_HOLDER, 'cash_on_hand_cents', 3_230_745],
+      [SENATOR_HOLDER, 'cash_as_of', '2026-11-30'],
+      [SENATOR_HOLDER, 'cash_source_url', waPdcReportUrl('110405924')],
+    ]);
+    const meta = await readStageMeta(bucket, 's07-money', 'WA');
+    expect(meta?.datasets['wa-pdc']?.edition).toBe(TODAY);
+    const counts = JSON.parse(
+      meta?.checks.find((entry) => entry.name === 'finance_balances:WA')?.detail ?? '{}',
+    ) as Record<string, number>;
+    expect(counts).toMatchObject({ matched: 2, matchedLocal: 1, ambiguous: 0, conflicts: 0 });
+    // No conflict, no conflicts file.
+    expect(await bucket.head(bucketKeys.conflictsReport('s07-money', 'WA'))).toBeNull();
+    const text = lines.map((line) => line.raw).join('\n');
+    expect(text).not.toMatch(/Huber|MacEwen|8656|32307/);
+  });
+
+  it('a second source agrees or is listed as a conflict', async () => {
+    const { bucket } = await getTestBucket('data');
+    await seedOutputs(bucket);
+    await seedWashington(bucket);
+    await storeWashingtonEdition(bucket);
+    const { ctx } = runOf(bucket, REFUSED, 'money-wa-two');
+    const run = await runStage(
+      await stage([...financeAdaptersOf('WA'), SECOND_SOURCE]),
+      ctx,
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    const written = await facts(bucket, 'WA');
+    // The sheriff's agreeing amount: two evidences of distinct sources.
+    expect(
+      written
+        .filter((fact) => fact.key === SHERIFF_HOLDER && fact.field === 'cash_on_hand_cents')
+        .map((fact) => [fact.value, fact.evidence.source_url]),
+    ).toEqual([
+      [865_650, waPdcReportUrl('110404760')],
+      [865_650, SECOND_URL],
+    ]);
+    // The senator's: only the authority's amount.
+    expect(
+      written.filter((fact) => fact.key === SENATOR_HOLDER).map((fact) => [fact.field, fact.value]),
+    ).toEqual([
+      ['cash_on_hand_cents', 3_230_745],
+      ['cash_as_of', '2026-11-30'],
+      ['cash_source_url', waPdcReportUrl('110405924')],
+    ]);
+    const meta = await readStageMeta(bucket, 's07-money', 'WA');
+    expect(Object.keys(meta?.datasets ?? {}).sort()).toEqual(['wa-pdc', SECOND_ID]);
+    expect(meta?.checks.find((entry) => entry.name === 'finance_edition:WA')?.detail).toBe(
+      `wa-pdc ${TODAY}, ${SECOND_ID} 2027-02-28`,
+    );
+    const counts = JSON.parse(
+      meta?.checks.find((entry) => entry.name === 'finance_balances:WA')?.detail ?? '{}',
+    ) as Record<string, number>;
+    expect(counts).toMatchObject({ matched: 4, matchedLocal: 2, conflicts: 1 });
+    const conflicts = await readConflicts(ctx, 'WA');
+    expect(conflicts.map((row) => [row.stage, row.row_key, row.chosen.value, row.others])).toEqual([
+      [
+        's07-money',
+        SENATOR_HOLDER,
+        '3230745',
+        [
+          {
+            value: '100',
+            source_url: SECOND_URL,
+            quote: 'MacEwen, Drew | SENATE-35 | period ending 2026-11-30 | ending balance 1.00',
+            checked_at: NOW.toISOString(),
+          },
+        ],
+      ],
+    ]);
+
+    // The next run without the second source settles the conflict: the list is emptied.
+    const next = runOf(bucket, REFUSED, 'money-wa-one');
+    expect(
+      (await runStage(await stage(financeAdaptersOf('WA')), next.ctx, ['WA'], { dryRun: false }))
+        .exitCode,
+    ).toBe(0);
+    expect(await readConflicts(next.ctx, 'WA')).toEqual([]);
   });
 });

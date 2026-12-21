@@ -3,6 +3,7 @@
 // and `personal_data`. A detail holds counts and, on a failure, the first 20 failing keys: never a
 // row's content, a quote or a vote. Counts are recomputed only through the claim builders'
 // `claimCounts` (INV-71).
+import { bodyCheckName } from './body-check-name.ts';
 import { looksPersonal } from '@citizenrun/shared';
 import { RECORDS_FILES_R7, RECORDS_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
 import type { BIssueFamily, BPositionClaim, BRollCall } from '@citizenrun/shared/kinds';
@@ -334,7 +335,7 @@ export function perBodyChecks(
   const out: GateResult[] = [];
   for (const body of bodies) {
     for (const kind of PER_BODY_CHECKS) {
-      const name = `${kind}:${body}`;
+      const name = bodyCheckName(kind, body);
       const found = byName.get(name);
       out.push(
         found === undefined

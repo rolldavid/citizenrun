@@ -4,35 +4,40 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
-import { activityFixtures } from '@/features/activity';
-import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth';
-import { exploreFixtures } from '@/features/explore';
-import { homeFixtures } from '@/features/feed';
+import { activityFixtures } from '@/features/activity/fixtures';
+import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { exploreFixtures } from '@/features/explore/fixtures';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
-} from '@/features/funding';
-import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
-import { officeFixtures } from '@/features/office';
-import { createFixtures, postFixtures } from '@/features/post';
-import { ownProfileFixtures, personFixtures, userProfileFixtures } from '@/features/profile';
+} from '@/features/funding/fixtures';
+import { inboxFixtures, threadFixtures } from '@/features/messages/fixtures';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { officeFixtures } from '@/features/office/fixtures';
+import { createFixtures, postFixtures } from '@/features/post/fixtures';
+import {
+  ownProfileFixtures,
+  personFixtures,
+  userProfileFixtures,
+} from '@/features/profile/fixtures';
 import {
   measureFixtures,
   personRecordFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
-} from '@/features/record';
-import { runPlanFixtures } from '@/features/run';
-import { safetyFixtures } from '@/features/safety';
+} from '@/features/record/fixtures';
+import { runPlanFixtures } from '@/features/run/fixtures';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import {
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
   revealFixtures,
-} from '@/features/onboarding';
+} from '@/features/onboarding/fixtures';
 import {
   settingsAboutFixtures,
   settingsAccountFixtures,
@@ -47,7 +52,7 @@ import {
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
-} from '@/features/settings';
+} from '@/features/settings/fixtures';
 import {
   adultsOnlyFixtures,
   agreementsFixtures,
@@ -57,7 +62,7 @@ import {
   suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import { useNow } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { Text } from '@/ui/components/text';
@@ -132,7 +137,7 @@ describe('FixtureScreen', () => {
   it('shows not found for a pair the default registry does not hold', () => {
     renderWithProviders(<FixtureScreen screen="home" fixture="nope" />);
     expect(notFound()).not.toBeNull();
-    expect(screen.queryByTestId('feed.home')).toBeNull();
+    expect(screen.queryByTestId('feed.screen')).toBeNull();
   });
 
   it('renders a known pair through defineScreen with that fixture', () => {
@@ -254,15 +259,15 @@ describe('FixtureView', () => {
     }
   });
 
-  it('draws a Home fixture of the default registry inside the shell, with Home active', () => {
+  it('draws a Home fixture of the default registry inside the shell, with Home active', async () => {
     setViewport(...EXPANDED);
-    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
-    renderWithProviders(<FixtureView screen="home" fixture="homeOfficesMine" />);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });
 
@@ -279,12 +284,12 @@ describe('FixtureView', () => {
     expect(notFound()).not.toBeNull();
   });
 
-  it('draws the root layout fixture with the one shell it brings', () => {
+  it('draws the root layout fixture with the one shell it brings', async () => {
     setViewport(...EXPANDED);
     renderWithProviders(<FixtureView screen="root-layout" fixture="rootSignedOut" />);
     expect(screen.getAllByTestId('shell.rail')).toHaveLength(1);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(screen.getByTestId('feed.home')).toBeTruthy();
+    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
   });
 });
 
@@ -343,6 +348,16 @@ describe('the registry', () => {
       'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
       'system-suspended': Object.keys(suspendedFixtures).sort(),
       'dev-safety': Object.keys(safetyFixtures).sort(),
+      // One fixtures module for two screens: each lists the states named for it. The wide inbox
+      // with a thread open is drawn with the thread's screen.
+      messages: Object.keys(inboxFixtures)
+        .filter((name) => name.startsWith('inbox') && name !== 'inboxExpanded')
+        .sort(),
+      'messages-requests': Object.keys(inboxFixtures)
+        .filter((name) => name.startsWith('requests'))
+        .sort(),
+      'messages-id': Object.keys(threadFixtures).sort(),
+      'messages-split': ['inboxExpanded'],
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);
@@ -356,6 +371,13 @@ describe('the registry', () => {
     expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: 'home' });
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
     expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
+    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-requests']?.shell).toEqual({
+      mode: 'app',
+      active: 'messages',
+    });
+    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'messages' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();

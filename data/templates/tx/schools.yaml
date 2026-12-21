@@ -12,7 +12,99 @@ government_types:
       source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
       quote: the board of trustees of an independent school district, on its own motion, may order that trustees of the district are to be elected from single-member trustee districts
       citation: Tex. Educ. Code § 11.052(a)
-    offices: []
+    # Only verified unnumbered boards. The local material supports annual
+    # partial elections but conflicts on upcoming seat counts, left unknown.
+    offices:
+      - key: shallowater-isd-trustees
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Shallowater Independent School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://shallowaterisd.net/326929_2
+            quote: consists of seven trustees
+            citation: Shallowater ISD Board elections
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://shallowaterisd.net/326929_2
+          quote: consists of seven trustees
+          citation: Shallowater ISD Board elections
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://shallowaterisd.net/326929_2
+          quote: Board members shall be elected for three-year terms
+          citation: Shallowater ISD Board elections
+        term_limit_terms: null
+        schedule: tx_uniform_may
+        track_set: tx_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://shallowaterisd.net/326929_2
+          quote: with elections conducted annually
+          citation: Shallowater ISD Board elections
+      - key: whitney-isd-trustees
+        office_type: school-board
+        applies_to:
+          name_pattern: '^Whitney Independent School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+            quote: The Board shall consist of seven members.
+            citation: Whitney ISD BBB (LOCAL)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+          quote: The Board shall consist of seven members.
+          citation: Whitney ISD BBB (LOCAL)
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+          quote: Board members shall be elected for three-year terms
+          citation: Whitney ISD BBB (LOCAL)
+        term_limit_terms: null
+        schedule: tx_uniform_may
+        track_set: tx_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://resources.finalsite.net/images/v1688026882/whitneyk12txus/rtdw5jeqoo1luuquwmld/BoardMemberElectionInformation.pdf
+          quote: The election of two Board members
+          citation: Whitney ISD BBB (LOCAL)
   - key: junior-college-district
     kind: school_district
     unit_type_codes: null

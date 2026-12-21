@@ -152,20 +152,46 @@ describe('WI school and education rules', () => {
     ]);
   });
 
-  it('nomination papers circulate from December 1', () => {
-    // 8.10(2)(a): December 1 2025; the first Tuesday in January 2026 is 6 January, at 5 p.m.
+  it('preserves the declaration deadline when nomination papers are conditional', () => {
     const [track] = tracks(SCHOOL_BOARD, spring('2026-04-07'));
-    expect(track?.petitionOpens?.value).toBe('2025-12-01');
-    expect(track?.petitionOpens?.citation.citation).toBe('Wis. Stat. 8.10(2)(a)');
+    expect(track?.petitionOpens).toBeNull();
     expect(track?.closesOn.value).toBe('2026-01-06');
     expect(track?.closesOn.citation.citation).toBe('Wis. Stat. 120.06(6)(b)2.');
+    expect(track?.closesOn.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/120/i/06',
+    );
     expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.closesTime?.citation.quote).toContain('no later than 5 p.m.');
-    expect(track?.petitionDue?.value).toBe('2026-01-06');
+    expect(track?.petitionDue).toBeNull();
     expect(track?.opensOn).toBeNull();
     expect(track?.fee).toBeNull();
     expect(track?.withdrawalDeadline).toBeNull();
     expect(track?.whereToFile?.value).toBe('the school district clerk');
+  });
+
+  it('requires a district and election match for the Cedarburg notice', () => {
+    const office = { ...SCHOOL_BOARD, districtKey: 'tiger:unsd:5502460' };
+    const contest = spring('2027-04-06');
+    const [track] = tracks(office, contest);
+    expect(track?.petitionOpens?.value).toBe('2026-12-01');
+    expect(track?.petitionDue?.value).toBe('2027-01-05');
+    expect(track?.petitionDue?.citation).toEqual(track?.petitionOpens?.citation);
+    expect(track?.petitionDue?.citation.quote).toContain('Nomination papers are required.');
+    expect(track?.petitionDue?.citation.sourceUrl).toContain('cedarburg.k12.wi.us/');
+    expect(track?.signatures).toBeNull();
+    expect(track?.closesOn.citation.citation).toBe('Wis. Stat. 120.06(6)(b)2.');
+    for (const [other] of [
+      tracks({ ...office, districtKey: 'tiger:elsd:5502460' }, contest),
+      tracks({ ...office, jurisdictionKind: 'city' }, contest),
+      tracks({ ...office, templateKey: 'other' }, contest),
+      tracks(SCHOOL_BOARD, contest),
+      tracks(office, spring('2026-04-07')),
+      tracks(office, spring('2027-04-07')),
+      tracks(office, spring('2028-04-04')),
+    ]) {
+      expect(other?.petitionOpens).toBeNull();
+      expect(other?.petitionDue).toBeNull();
+    }
   });
 
   it('signatures are a range', () => {
@@ -195,7 +221,10 @@ describe('WI school and education rules', () => {
     // in January 2030 is 1 January, a holiday, so the last day is Wednesday 2 January.
     const [track] = tracks(SCHOOL_BOARD, spring('2030-04-02'));
     expect(track?.closesOn.value).toBe('2030-01-02');
-    expect(track?.petitionDue?.value).toBe('2030-01-02');
+    expect(track?.petitionDue).toBeNull();
+    const [milwaukee] = tracks(MILWAUKEE_DISTRICT, spring('2030-04-02'));
+    expect(milwaukee?.petitionDue?.value).toBe('2030-01-02');
+    expect(milwaukee?.petitionOpens?.value).toBe('2029-12-01');
     expect(track?.closesOn.citation.quote).toContain('or on the next day if Tuesday is a holiday');
     // The years around it keep the Tuesday: 4 January 2028, 2 January 2029, 7 January 2031.
     for (const [election, closes] of [
@@ -260,6 +289,11 @@ describe('WI school and education rules', () => {
     expect(
       rules.runPlan('school-board', 'nonpartisan', '2026-01-06')?.steps[0]?.note?.ruleCitation,
     ).toBe('Wis. Stat. 120.05(1)(d)');
+    const filing = rules
+      .runPlan('school-board', 'nonpartisan', '2027-01-05')
+      ?.steps.find((s) => s.id === 'file_paperwork');
+    expect(filing?.when).toBe('always');
+    expect(filing?.note?.quote).toContain('If the school district contains territory');
     expect(rules.runPlan('school-board', 'party_primary', '2026-01-06')).toBeNull();
     expect(rules.runPlan('state-house', 'nonpartisan', '2026-01-06')).toBeNull();
   });

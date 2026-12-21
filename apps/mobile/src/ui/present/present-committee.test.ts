@@ -487,12 +487,18 @@ describe('presentCommittee', () => {
     const newerKind = present({
       shownTotals: [
         ...sent.shownTotals,
-        { cycle: 2026, channel: 'state_direct', amountCents: 100_000, rows: 5 },
+        // Every channel of this build has words, so the newer kind is one a later build adds.
+        {
+          cycle: 2026,
+          channel: 'newer_channel' as (typeof sent.shownTotals)[number]['channel'],
+          amountCents: 100_000,
+          rows: 5,
+        },
       ],
     });
     expect(newerKind.totals.shown.rows).toHaveLength(sent.shownTotals.length);
     expect(newerKind.dropped).toBe(1);
-    expect(strings(newerKind).some((text) => text.includes('state_direct'))).toBe(false);
+    expect(strings(newerKind).some((text) => text.includes('newer_channel'))).toBe(false);
   });
 
   it('a status with no sentence here is left out and counted', () => {
@@ -790,5 +796,42 @@ describe('presentBasisSheet', () => {
     expect(props.basis).toBeNull();
     expect(props.underReview).toBeNull();
     expect(props.reviewedOn).toBe('Reviewed Wednesday, March 3, 2027');
+  });
+});
+
+describe('lobbying registration', () => {
+  const registrant = { name: 'Fixture Advocacy Group LLC', issueCodes: ['BUD', 'HCR', 'TAX'] };
+
+  it('the registrant block', () => {
+    expect(present({ registrant }).registrant).toEqual({
+      title: 'Lobbying registration',
+      testID: 'committee.registrant',
+      rows: [
+        {
+          label: 'Registrant',
+          value: { text: 'Fixture Advocacy Group LLC', about: false },
+          testID: 'committee.registrant-name',
+        },
+        {
+          label: 'Issue codes it reported',
+          value: { text: 'BUD, HCR, and TAX', about: false },
+          testID: 'committee.registrant-codes',
+        },
+      ],
+    });
+  });
+
+  it('no registrant, no block', () => {
+    expect(present().registrant).toBeNull();
+  });
+
+  it('codes not read are not known yet', () => {
+    const page = present({ registrant: { ...registrant, issueCodes: null } });
+    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
+  });
+
+  it('an empty code list is not known yet', () => {
+    const page = present({ registrant: { ...registrant, issueCodes: [] } });
+    expect(page.registrant?.rows[1]?.value).toEqual({ text: null, about: false });
   });
 });

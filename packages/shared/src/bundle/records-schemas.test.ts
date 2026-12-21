@@ -10,6 +10,7 @@ import {
   BPersonDocumentSchema,
   BPersonQuoteSchema,
   BPositionClaimSchema,
+  BPositionSummarySchema,
   BRecordBodyMemberSchema,
   BRecordBodySchema,
   BRollCallSchema,
@@ -18,6 +19,7 @@ import {
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
   RECORDS_FILES_R25,
+  RECORDS_FILES_R29,
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
   ROLL_CALL_SOURCE_REVISION,
@@ -1280,7 +1282,63 @@ describe('files and parts', () => {
   });
 
   it('every name has a schema', () => {
-    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R25]);
-    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R25]);
+    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R29]);
+    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R29]);
+  });
+
+  it('RECORDS_FILES_R29 is revision 25 then the unparted position summaries', () => {
+    expect([...RECORDS_FILES_R29]).toEqual([...RECORDS_FILES_R25, 'position_summaries']);
+    expect(RECORDS_FILE_PART.position_summaries).toBe('none');
+  });
+});
+
+describe('BPositionSummarySchema', () => {
+  const row = {
+    source_key: 'fixture-person|rent-housing',
+    person_key: 'fixture-person',
+    issue_id: 'rent-housing',
+    input_hash: 'a'.repeat(64),
+    tier: 1,
+    model: 'fixture-model',
+    prompt_version: 'summary-v1',
+    generated_at: '2026-12-01T05:00:00.000Z',
+    sentences: [{ text: 'A fixture sentence.', cites: ['fixture-cite-key'] }],
+  };
+
+  it('a summary row parses', () => {
+    expect(BPositionSummarySchema.parse(row)).toEqual(row);
+  });
+
+  it('refuses a source key that is not the person and the issue', () => {
+    expect(
+      BPositionSummarySchema.safeParse({ ...row, source_key: 'other|rent-housing' }).success,
+    ).toBe(false);
+  });
+
+  it('refuses a tier outside 1 to 4, a hash that is not SHA-256 and an id', () => {
+    expect(BPositionSummarySchema.safeParse({ ...row, tier: 5 }).success).toBe(false);
+    expect(BPositionSummarySchema.safeParse({ ...row, tier: 0 }).success).toBe(false);
+    expect(BPositionSummarySchema.safeParse({ ...row, input_hash: 'A'.repeat(64) }).success).toBe(
+      false,
+    );
+    expect(BPositionSummarySchema.safeParse({ ...row, id: 'x' }).success).toBe(false);
+  });
+
+  it('refuses no sentence, five sentences, a sentence with no cite and an extra key', () => {
+    const sentence = row.sentences[0];
+    expect(BPositionSummarySchema.safeParse({ ...row, sentences: [] }).success).toBe(false);
+    expect(
+      BPositionSummarySchema.safeParse({ ...row, sentences: Array(5).fill(sentence) }).success,
+    ).toBe(false);
+    expect(
+      BPositionSummarySchema.safeParse({ ...row, sentences: [{ text: 'No cite.', cites: [] }] })
+        .success,
+    ).toBe(false);
+    expect(
+      BPositionSummarySchema.safeParse({
+        ...row,
+        sentences: [{ ...sentence, note: 'extra' }],
+      }).success,
+    ).toBe(false);
   });
 });

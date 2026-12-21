@@ -6,7 +6,7 @@ import { buildOpenApiDocument } from '../openapi.ts';
 // blocked pair sees nothing of each other there. The meta-test reads the document's schemas, so a
 // later list of user content fails here until its row is added (D-236).
 
-type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 | 6 };
+type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 | 6 | 7 };
 
 const PAIRS = 'apps/api/src/routes/users/block-pairs.int.test.ts';
 
@@ -118,6 +118,72 @@ const BLOCK_MATRIX: ReadonlyArray<MatrixRow> = [
     file: PAIRS,
     caseName: 'suggestions: a blocked pair sees nothing',
     milestone: 6,
+  },
+  {
+    route: 'GET /v1/conversations',
+    file: PAIRS,
+    caseName: 'conversation lists hide each from the other',
+    milestone: 7,
+  },
+  {
+    route: 'GET /v1/conversations/{id}',
+    file: PAIRS,
+    caseName: 'conversation reads hide each from the other',
+    milestone: 7,
+  },
+  {
+    route: 'GET /v1/conversations/{id}/messages',
+    file: PAIRS,
+    caseName: 'conversation reads hide each from the other',
+    milestone: 7,
+  },
+  {
+    route: 'GET /v1/conversations/with/{userId}',
+    file: PAIRS,
+    caseName: 'the conversation lookup hides each from the other',
+    milestone: 7,
+  },
+  {
+    route: 'GET /v1/messages/unread-count',
+    file: PAIRS,
+    caseName: 'the unread message count leaves a blocked pair out',
+    milestone: 7,
+  },
+  {
+    route: 'POST /v1/conversations',
+    file: PAIRS,
+    caseName: 'starting a conversation with the other is refused both ways',
+    milestone: 7,
+  },
+  {
+    route: 'POST /v1/posts/{id}/repost',
+    file: PAIRS,
+    caseName: 'reposts between the pair',
+    milestone: 7,
+  },
+  {
+    route: 'reposted by lines in GET /v1/feed',
+    file: PAIRS,
+    caseName: 'reposted by lines never name the other',
+    milestone: 7,
+  },
+  {
+    route: 'socket events',
+    file: PAIRS,
+    caseName: 'events about the other never reach a blocked user',
+    milestone: 7,
+  },
+  {
+    route: 'pending message requests',
+    file: PAIRS,
+    caseName: 'blocking deletes the pending request',
+    milestone: 7,
+  },
+  {
+    route: 'a kept conversation and a snapshot after the unblock',
+    file: PAIRS,
+    caseName: 'after the unblock both see each other again',
+    milestone: 7,
   },
   {
     route: 'notification fan-out',

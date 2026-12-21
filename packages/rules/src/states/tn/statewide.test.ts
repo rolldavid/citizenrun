@@ -47,7 +47,12 @@ runStateRulesSuite({
   rules,
   fixtures: TN_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['marionvotes.com', 'greenecountytngov.com', 'electionsshelbytn.gov'],
+  officialHosts: [
+    'capitol.tn.gov',
+    'marionvotes.com',
+    'greenecountytngov.com',
+    'electionsshelbytn.gov',
+  ],
   partisanOfficeTypes: ['governor', 'state-senate', 'state-house', 'us-house', 'us-senate'],
   partyPrimaryExempt: false,
 });
@@ -118,6 +123,11 @@ describe('TN statewide part', () => {
         'independent',
         '2028-03-14',
       ]);
+      for (const row of [primary, independent]) {
+        expect(row?.petitionDue?.value).toBe('2028-03-14');
+        expect(row?.petitionDue?.citation.citation).toBe('Tenn. Code Ann. § 2-5-101(a)(2)');
+        expect(row?.opensOn).toBeNull();
+      }
       expect(dates(HOUSE, 2027)).toEqual([]);
       expect(() => rules.contests({ office: HOUSE, year: 2021 })).toThrow(RangeError);
     });
@@ -155,6 +165,7 @@ describe('TN statewide part', () => {
         office: usHouse,
         contest: { date: '2026-08-06', kind: 'primary', party: 'democratic' },
       });
+      expect(primary?.petitionDue).toBeNull();
       expect([primary?.closesOn.value, primary?.closesTime?.value]).toEqual([
         '2026-05-15',
         '12:00',

@@ -11,9 +11,18 @@ import type {
   BJurisdiction,
   FieldMetaRow,
 } from '@citizenrun/shared';
+import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts';
+import { manhattanQuota } from './nyc-precincts.ts';
+import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
+import { texasPrecinct, TX_26P, completeTexas, texasCounties } from '../../sources/tx-precincts.ts';
+import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
+import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
+import { oregonQuota } from './or-precincts.ts';
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { GeometryInputMissing } from '../shared/geometry-rows.ts';
+import { alleghenyPrecincts, alleghenyQuota } from './pa-allegheny.ts';
+import { divisionQuota, philadelphiaDivisions } from './pa-divisions.ts';
 import { patternMatches } from './match.ts';
 import { appliesTo, entryOffices } from './offices.ts';
 import type { DraftOffice, EntryTarget, OfficeContext } from './offices.ts';
@@ -168,6 +177,31 @@ export async function partyCommittees(input: {
     input.rollout === true &&
     committee.unit === 'precinct' &&
     selection === 'primary_ballot';
+  if (
+    state === 'TX' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(TX_26P.prefix)) &&
+    (!precinctState ||
+      !completeTexas(vtd.districts) ||
+      vtd.allActualCounties.size !== texasCounties.size ||
+      [...texasCounties].some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified Texas primary precinct map');
+  if (
+    state === 'WA' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(WA_MAP.prefix)) &&
+    (!precinctState ||
+      !completeWashington(vtd.districts) ||
+      vtd.allActualCounties.size !== WA_MAP.counties)
+  )
+    throw Error('Unverified Washington precinct map');
+  if (
+    state === 'NY' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(NYC_ED.prefix)) &&
+    (!precinctState ||
+      !completeCityMap(vtd.districts) ||
+      [...NYC_ED.counties].some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified NYC election district map');
   const counties = input.districts
     .filter((d) => d.source_key.startsWith(COUNTY_PREFIX))
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
@@ -181,6 +215,20 @@ export async function partyCommittees(input: {
       precinctState && vtd.allActualCounties.has(geoid)
         ? countyVtds(state, geoid, vtd.districts)
         : [];
+    if (state === 'OR' && vtds.length && !completeOregonCounty(geoid, vtds))
+      throw Error('Unverified Oregon precinct map');
+    const sussex =
+      state === 'NJ' && geoid === '34037'
+        ? sussexPrecincts(vtds, input.ctx.today, input.ctx.now)
+        : null;
+    const allegheny =
+      state === 'PA' && geoid === '42003'
+        ? alleghenyPrecincts(vtds, input.ctx.today, input.ctx.now)
+        : null;
+    const divisions =
+      state === 'PA' && geoid === '42101'
+        ? philadelphiaDivisions(vtds, input.ctx.today, input.ctx.now)
+        : null;
     const vtdNames = new Map(vtds.map((d) => [d.source_key, d.name]));
     for (const party of committee.parties) {
       const jurisdictionKey = `party:${state}:${geoid}:${party}`;
@@ -272,11 +320,34 @@ export async function partyCommittees(input: {
           meta: selectionMeta,
         });
         for (const precinct of targets) {
-          const name20 = vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
-          const one = entryOffices(input.template, entry, path, precinct, input.ctx, {
-            atLargeOnly: true,
-          });
-          out.drafts.push(...one.drafts.map((d) => precinctDraft(d, name20, seats)));
+          const texasCode = texasPrecinct(precinct.ownDistrictKey)?.code;
+          const localCode = oregonPrecinct(precinct.ownDistrictKey)?.code;
+          const name20 =
+            texasCode ?? localCode ?? vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
+          const quota = cityEd(precinct.ownDistrictKey)
+            ? manhattanQuota(entry, precinct, input.ctx.today)
+            : localCode
+              ? oregonQuota(entry, precinct)
+              : divisions
+                ? divisionQuota(entry, precinct, divisions)
+                : allegheny
+                  ? alleghenyQuota(entry, precinct, allegheny)
+                  : sussex
+                    ? sussexQuota(entry, precinct, sussex)
+                    : null;
+          const one = entryOffices(
+            input.template,
+            quota?.entry ?? entry,
+            path,
+            precinct,
+            input.ctx,
+            {
+              atLargeOnly: true,
+            },
+          );
+          out.drafts.push(
+            ...one.drafts.map((d) => precinctDraft(d, name20, quota?.seats ?? seats)),
+          );
         }
       });
     }

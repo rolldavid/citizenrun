@@ -4,6 +4,7 @@
 // sources kept (D-944). A disagreement stays in the field's proof and becomes a conflict row. Every
 // year a register states is kept apart as the office's pay by year (D-1024); the current pay is the
 // newest year's.
+import { isDeepStrictEqual } from 'node:util';
 import { BOfficePayYearSchema, FieldMetaRowSchema } from '@citizenrun/shared';
 import type { BOffice, BOfficePayYear, FieldMetaRow } from '@citizenrun/shared';
 import { EVIDENCE_RANK, canonicalJson, resolve } from '../../lib/confidence.ts';
@@ -11,9 +12,28 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { nhOffice } from '../../pay/new-hampshire-county.ts';
+import { arkansasOffice } from '../../pay/arkansas-county.ts';
+import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
+import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
+import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
+import { normalizePosition } from '../../pay/units.ts';
+import { registerPayInForce } from '../../pay/county-period.ts';
+import { UT_BUDGET, UT_JUDGES, utahCourtCheck } from '../../pay/utah-salary.ts';
+import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
+import { CO_PREVIOUS_COUNTIES, maximumInForce, payInForce } from '../../pay/appropriations.ts';
+import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
+import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/service-schedule.ts';
+import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
+import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
-import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
-import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
+import type { StatutePayFile } from '../../pay/data-files.ts';
+import {
+  citedParts,
+  PAY_FILES,
+  PayRegisterRowSchema,
+  StatutePayRowSchema,
+} from '../../pay/schema.ts';
 import type { PayRegisterRow, StatuteMark, StatutePart, StatutePayRow } from '../../pay/schema.ts';
 import { loadStageRows } from '../shared/stage-io.ts';
 import { patternMatches } from './match.ts';
@@ -25,23 +45,6 @@ export type PayInputs = {
 
 /** No register row and no statute entry: every office keeps its template and county pay. */
 export const NO_PAY_INPUTS: PayInputs = Object.freeze({ register: [], statute: [] });
-
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of a statute pay entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
-  );
-}
 
 /**
  * The statute rows the join reads: one per entry of the state's statute pay file as the repository
@@ -57,13 +60,19 @@ export function currentStatuteRows(
   state: string,
 ): { readonly rows: readonly StatutePayRow[]; readonly unmarkedParts: number } {
   if (file === null) {
-    return { rows: stored, unmarkedParts: 0 };
+    // A withdrawn multi-rate schedule must not survive solely in a
+    // historical stage. Preserve the legacy behavior for ordinary entries.
+    return { rows: stored.filter((row) => !row.service_schedule), unmarkedParts: 0 };
   }
   const byKey = new Map(stored.map((row) => [row.key, row]));
   let unmarkedParts = 0;
   const rows = file.entries.map((entry) => {
     const before = byKey.get(entry.key);
-    const earlier = before === undefined ? [] : citedParts(before);
+    const changedSchedule =
+      entry.service_schedule &&
+      (before?.state !== state ||
+        !isDeepStrictEqual(before.service_schedule, entry.service_schedule));
+    const earlier = !before || changedSchedule ? [] : citedParts(before);
     const grounded: Partial<Record<StatutePart, StatuteMark>> = {};
     for (const [part, node] of citedParts(entry)) {
       const old = earlier.find(([name]) => name === part)?.[1];
@@ -94,7 +103,7 @@ export async function readPayInputs(
   state: string,
   statuteFile: (state: string) => Promise<StatutePayFile | null> = (code) =>
     loadStatutePayFile(code),
-): Promise<PayInputs> {
+): Promise<PayInputs & { readonly registerPresent: boolean }> {
   const [register, statute, file] = await Promise.all([
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema),
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema),
@@ -107,12 +116,16 @@ export async function readPayInputs(
     statuteRows: current.rows.length,
     unmarkedParts: current.unmarkedParts,
   });
-  return { register: register ?? [], statute: current.rows };
+  return { register: register ?? [], registerPresent: register !== null, statute: current.rows };
 }
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
+  readonly state?: string;
+  readonly census_active?: boolean | null;
+  readonly body_size?: number | null;
   readonly source_key: string;
+  readonly template_key?: string;
   readonly jurisdiction_key: string;
   readonly jurisdiction_kind: string;
   readonly special_district_function: string | null;
@@ -127,7 +140,7 @@ export type DraftOfficeForPay = {
 export type StatedPay = {
   readonly kind: 'salary' | 'stipend' | 'per_meeting' | 'none';
   readonly amount_cents: number;
-  readonly period: 'year' | 'month' | 'meeting';
+  readonly period: 'year' | 'month' | 'meeting' | 'day';
 };
 
 export type PayColumns = Pick<
@@ -154,6 +167,7 @@ export const PAY_COUNTS = [
   'pay_conflict',
   'pay_above_max',
   'pay_max_known',
+  'service_schedule_verified',
   'benefits_known',
   'benefits_partial',
   'full_time_known',
@@ -180,7 +194,7 @@ const NO_CONFLICT_KINDS: ReadonlySet<Evidence['kind']> = new Set(['template_defa
 type Source = 'template' | 'county' | 'statute_file' | 'register';
 type Item<T> = { readonly evidence: Evidence; readonly stated: T; readonly source: Source };
 
-/** The yearly amount of a pay: the amount for `year`, twelve times it for `month`, none per meeting. */
+/** The yearly amount of a pay: the amount for `year`, twelve times it for `month`, none per day or meeting. */
 export function annualCents(amount: number, period: StatedPay['period']): number | null {
   switch (period) {
     case 'year':
@@ -188,18 +202,19 @@ export function annualCents(amount: number, period: StatedPay['period']): number
     case 'month':
       return amount * 12;
     case 'meeting':
+    case 'day':
       return null;
   }
 }
 
 /** How two pays are compared: by kind and yearly amount for `year` and `month`, else as stated. */
 function payKey(pay: StatedPay): unknown {
-  return pay.period === 'meeting'
+  return pay.period === 'meeting' || pay.period === 'day'
     ? { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period }
     : { kind: pay.kind, annual_cents: annualCents(pay.amount_cents, pay.period) };
 }
 
-/** A pay in cents of the period it is compared in: its yearly amount, or the per-meeting amount. */
+/** A pay in cents of the period it is compared in: its yearly amount, or the daily or per-meeting amount. */
 function payText(pay: StatedPay): string {
   return String(annualCents(pay.amount_cents, pay.period) ?? pay.amount_cents);
 }
@@ -274,6 +289,14 @@ export function statuteApplies(
   ) {
     return false;
   }
+  if (appliesTo.template_key_pattern !== undefined) {
+    if (office.template_key === undefined) return false;
+    try {
+      if (!patternMatches(appliesTo.template_key_pattern, office.template_key)) return false;
+    } catch {
+      return false;
+    }
+  }
   if (appliesTo.special_district_functions !== null) {
     const own = office.special_district_function;
     if (
@@ -318,21 +341,46 @@ function matchedRegisterRows(
     (row) =>
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
+      arkansasOffice(row, office) &&
+      nhOffice(row, office) &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
 }
 
 /** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
 function registerRowsFor(
+  today: string,
   rows: readonly PayRegisterRow[],
   office: DraftOfficeForPay,
 ): PayRegisterRow[] {
-  const matched = matchedRegisterRows(rows, office);
+  const matched = matchedRegisterRows(rows, office).filter((row) => registerPayInForce(row, today));
   const newest = new Map<string, number>();
+  const observations: PayRegisterRow[] = [];
   for (const row of matched) {
+    if (row.pay === null && row.benefits === null) {
+      if (row.year <= Number(today.slice(0, 4))) observations.push(row);
+      continue;
+    }
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
   }
-  return matched.filter((row) => newest.get(row.register) === row.year);
+  const current = matched.filter((row) => newest.get(row.register) === row.year);
+  if (!observations.length) return current;
+  // Keep history and benefits intact. The newer group vetoes only the same
+  // register's earlier salary for this exact office definition.
+  return current.map((row) =>
+    row.pay?.kind === 'salary' &&
+    row.pay.period === 'year' &&
+    observations.some(
+      (newer) =>
+        newer.register === row.register &&
+        newer.title_contains === row.title_contains &&
+        normalizePosition(newer.position) === normalizePosition(row.position) &&
+        newer.rows_reported >= row.rows_reported &&
+        newer.year > row.year,
+    )
+      ? { ...row, pay: null }
+      : row,
+  );
 }
 
 /** One year of an office's pay as its source states it: a B-office_pay_years row without its keys. */
@@ -533,6 +581,7 @@ export type OfficePayInput = {
 };
 
 export type OfficePay = {
+  readonly serviceSchedule?: VerifiedSchedule;
   readonly columns: PayColumns;
   /** The office's pay by year from its registers (registerPayYears); the columns stay the current pay. */
   readonly years: readonly OfficePayYear[];
@@ -590,9 +639,12 @@ export function officePay(input: OfficePayInput): OfficePay {
   }
   const statute = inputs.statute.filter(
     (row) =>
-      row.office_types.includes(office.office_type_id) && statuteApplies(row.applies_to, office),
+      row.office_types.includes(office.office_type_id) &&
+      (row.applies_to.jurisdiction_kind !== 'state' ||
+        office.jurisdiction_key === `state:${row.state}`) &&
+      statuteApplies(row.applies_to, office),
   );
-  const register = registerRowsFor(inputs.register, office);
+  const register = registerRowsFor(now.toISOString().slice(0, 10), inputs.register, office);
   const columns: { -readonly [K in keyof PayColumns]: PayColumns[K] } = { ...NO_COLUMNS };
   // The pay columns' proof is kept apart so a dropped pay takes it along, and comes first.
   let payMeta: FieldMetaMap = {};
@@ -618,13 +670,133 @@ export function officePay(input: OfficePayInput): OfficePay {
   ];
   for (const row of statute) {
     if (row.pay !== null) {
+      // A new schedule can reach expansion before its first grounded pay-stage run.
+      if (
+        (row.applies_to.template_key_pattern !== undefined ||
+          row.pay.source_url === CO_PREVIOUS_COUNTIES) &&
+        (row.grounded.pay?.grounded !== true ||
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
+      )
+        continue;
+      // Membership alone cannot displace a specific district or office rate.
+      if (
+        membershipOnly(row.pay.source_url) &&
+        (row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'none' ||
+          row.pay.amount_cents !== 0 ||
+          row.pay.period !== 'year' ||
+          !ordinaryBoardService(
+            row.pay.source_url,
+            row.state,
+            office.title,
+            now.toISOString().slice(0, 10),
+          ) ||
+          payItems.some((item) => item.stated.amount_cents > 0) ||
+          register.some((item) => (item.pay?.amount_cents ?? 0) > 0) ||
+          statute.some((item) => (item.pay?.amount_cents ?? 0) > 0))
+      )
+        continue;
+      let mark = row.grounded.pay;
+      if (row.pay.period === 'day' || row.pay.source_url === WA_ADJUSTMENT) {
+        const checked = serviceCheck(row, office, now.toISOString().slice(0, 10));
+        // A separately reported rate, including zero, needs its own resolution.
+        if (!checked || !mark || payItems.length || register.some((r) => r.pay !== null)) continue;
+        mark = { ...mark, checked_at: checked };
+      }
+      if (row.pay.source_url === UT_BUDGET || row.pay.source_url === UT_JUDGES) {
+        const checked = utahCourtCheck(row, inputs.statute);
+        if (checked === null || !mark) continue;
+        mark = { ...mark, checked_at: checked };
+      }
+      if (row.pay.source_url === KS_JUDICIARY) {
+        const checked = kansasJudicialCheck(row, inputs.statute);
+        if (checked === null || !mark) continue;
+        mark = { ...mark, checked_at: checked };
+      }
+      let proof = row.pay;
+      let cents = row.pay.amount_cents;
+      if (row.pay.source_url === PA_EXECUTIVES) {
+        if (
+          row.state !== 'PA' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          !office.template_key ||
+          row.key !== 'pa-' + office.template_key ||
+          pennsylvaniaSalary(
+            row.pay.quote,
+            '2026-01-01',
+            office.office_type_id,
+            office.template_key,
+          ) !== cents
+        )
+          continue;
+        const current = pennsylvaniaSalary(
+          row.pay.quote,
+          now.toISOString().slice(0, 10),
+          office.office_type_id,
+          office.template_key,
+        );
+        if (current === null) continue;
+        cents = current;
+        proof = {
+          ...row.pay,
+          citation:
+            row.pay.citation +
+            ', annual salary effective January 1, ' +
+            String(now.getUTCFullYear()),
+        };
+      }
+      if (row.pay.source_url === ARIZONA_PAY) {
+        const fromColumn = (day: string) =>
+          arizonaSalary(row.pay?.quote, day, office.office_type_id, row.key);
+        const current = fromColumn(now.toISOString().slice(0, 10));
+        if (
+          row.state !== 'AZ' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          fromColumn('2026-01-01') !== cents ||
+          current === null
+        )
+          continue;
+        cents = current;
+        proof = {
+          ...row.pay,
+          citation: row.pay.citation + ', January 1, ' + String(now.getUTCFullYear()) + ' column',
+        };
+      }
+      if (
+        row.pay.source_url === NE_COURTS &&
+        (row.state !== 'NE' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          row.applies_to.template_key_pattern === undefined ||
+          nebraskaSalary(row.pay.quote, office.office_type_id, row.pay.citation, row.key) !== cents)
+      )
+        continue;
+      if (row.pay.source_url === OHIO_JUDICIAL_CHART) {
+        if (
+          row.state !== 'OH' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          ohioJudicialSalary(row.pay.quote, '2026-01-01', row.key) !== cents
+        )
+          continue;
+        const active = ohioJudicialSalary(row.pay.quote, now.toISOString(), row.key);
+        if (active === null) continue;
+        cents = active;
+        proof = { ...row.pay, citation: row.pay.citation + ', ' + String(now.getUTCFullYear()) };
+      }
       const stated: StatedPay = {
         kind: row.pay.kind,
-        amount_cents: row.pay.amount_cents,
+        amount_cents: cents,
         period: row.pay.period,
       };
       payItems.push({
-        evidence: markEvidence(row.grounded.pay, stated, row.pay, now),
+        evidence: markEvidence(mark, stated, proof, now),
         stated,
         source: 'statute_file',
       });
@@ -671,8 +843,28 @@ export function officePay(input: OfficePayInput): OfficePay {
       columns.pay_amount_cents = resolved.stated.amount_cents;
       columns.pay_period = resolved.stated.period;
       columns.pay_annual_cents = annualCents(resolved.stated.amount_cents, resolved.stated.period);
-      for (const field of PAY_FIELDS) payMeta[field] = resolved.meta;
-      payProof = resolved.meta;
+      // The general resolver cites computed rules only. Keep the schedule's
+      // own office and period citation when it supplied this exact proof.
+      const schedules = resolved.members.filter(
+        (item) =>
+          item.source === 'statute_file' &&
+          item.evidence.kind === 'statute' &&
+          (item.stated.kind === 'salary' ||
+            item.stated.period === 'day' ||
+            membershipOnly(item.evidence.source_url)) &&
+          item.evidence.source_url === resolved.meta.source_url &&
+          item.evidence.quote === resolved.meta.quote,
+      );
+      const citation = schedules.length === 1 ? schedules[0]?.evidence.rule_citation : null;
+      const meta =
+        citation && resolved.meta.rule_citation === undefined
+          ? { ...resolved.meta, rule_citation: citation }
+          : resolved.meta;
+      for (const field of PAY_FIELDS) {
+        if (field === 'pay_annual_cents' && resolved.stated.period === 'day') continue;
+        payMeta[field] = meta;
+      }
+      payProof = meta;
       const sources = new Set(resolved.members.map((item) => item.source));
       if (sources.has('register')) counts['pay_from_register'] = 1;
       if (sources.has('statute_file')) counts['pay_from_statute_file'] = 1;
@@ -688,6 +880,14 @@ export function officePay(input: OfficePayInput): OfficePay {
   // The maximum (D-942 O-C): statute only, never pay.
   const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
     if (row.pay_max === null) return [];
+    if (!maximumInForce(row.pay_max.source_url, now.toISOString().slice(0, 10))) return [];
+    // Like a template-specific rate, a scoped ceiling requires a checked quote.
+    // An unverified ceiling must not suppress actual pay in the comparison below.
+    if (
+      row.applies_to.template_key_pattern !== undefined &&
+      row.grounded.pay_max?.grounded !== true
+    )
+      return [];
     const stated: StatedMax = {
       amount_cents: row.pay_max.amount_cents,
       period: row.pay_max.period,
@@ -706,7 +906,21 @@ export function officePay(input: OfficePayInput): OfficePay {
     columns.pay_max_cents = max.stated.amount_cents;
     columns.pay_max_period = max.stated.period;
     columns.pay_max_annual_cents = maxAnnual(max.stated);
-    for (const field of MAX_FIELDS) meta[field] = max.meta;
+    // A shared limit can cover several kinds of boards. Keep the applicability
+    // citation only if one verified statute supplied the selected proof.
+    const [only] = max.members;
+    const citation =
+      max.members.length === 1 &&
+      only?.evidence.kind === 'statute' &&
+      only.evidence.source_url === max.meta.source_url &&
+      only.evidence.quote === max.meta.quote
+        ? only.evidence.rule_citation
+        : null;
+    const proof =
+      citation && max.meta.rule_citation === undefined
+        ? { ...max.meta, rule_citation: citation }
+        : max.meta;
+    for (const field of MAX_FIELDS) meta[field] = proof;
     counts['pay_max_known'] = 1;
     const row = conflictRow(office.source_key, 'pay_max_cents', max, (stated) =>
       String(stated.amount_cents),
@@ -831,7 +1045,9 @@ export function officePay(input: OfficePayInput): OfficePay {
   const fullTime = resolveComposite(
     'full_time',
     statute.flatMap((row) =>
-      row.full_time === null
+      row.full_time === null ||
+      (row.applies_to.template_key_pattern !== undefined &&
+        row.grounded.full_time?.grounded !== true)
         ? []
         : [
             {
@@ -885,7 +1101,18 @@ export function officePay(input: OfficePayInput): OfficePay {
     if (row !== null) conflicts.push(row);
   }
 
+  // A variable schedule is evidence only. It cannot supply a flat
+  // office value, a cap, a historical register row or a filing input.
+  const schedule =
+    statute[0]?.service_schedule &&
+    input.template.length === 0 &&
+    !input.county &&
+    !register.some((r) => r.pay !== null)
+      ? verifiedServiceSchedule(office, statute, now)
+      : null;
+  if (schedule) counts['service_schedule_verified'] = 1;
   return {
+    ...(schedule ? { serviceSchedule: schedule } : {}),
     columns,
     years: registerPayYears(inputs.register, office),
     meta: { ...payMeta, ...meta },

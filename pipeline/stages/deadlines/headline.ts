@@ -83,7 +83,7 @@ function headlineEvidence(
     source_url: meta === undefined ? track.source_url : meta.source_url,
     quote: meta === undefined ? track.quote : meta.quote,
     rule_citation: meta === undefined ? track.rule_citation : (meta.rule_citation ?? null),
-    checked_at: track.checked_at,
+    checked_at: meta?.checked_at ?? track.checked_at,
   };
 }
 

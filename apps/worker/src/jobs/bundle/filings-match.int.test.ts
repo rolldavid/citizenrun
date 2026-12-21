@@ -7,6 +7,7 @@ import {
   fixtureFilingSource,
   fixtureVersion,
   getTestDb,
+  getTestObject,
   insertBundleChange,
   insertClaim,
   insertDataBundle,
@@ -22,7 +23,12 @@ import {
   resetStorage,
   writeFixtureBundle,
 } from '@citizenrun/db/testing';
-import { civicId, personSlug } from '@citizenrun/shared';
+import {
+  civicId,
+  personSlug,
+  filingMatchReceiptKey,
+  FilingMatchReceiptSchema,
+} from '@citizenrun/shared';
 import type { BFiling, BundleManifest, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -263,6 +269,16 @@ describe('J-filings.match', () => {
     expect(delay).toBeLessThan(NOTICE_DELAY_MS + TIME_TOLERANCE_MS);
     const stats = await statsOf(bundle.id);
     expect(stats.matched_at).not.toBeNull();
+    const bytes = await getTestObject('data', filingMatchReceiptKey(bundle.version));
+    expect(bytes).not.toBeNull();
+    const text = new TextDecoder().decode(bytes ?? new Uint8Array());
+    const receipt = FilingMatchReceiptSchema.parse(JSON.parse(text));
+    expect(receipt.version).toBe(bundle.version);
+    expect(receipt.status).toBe('matched');
+    expect(receipt.outcome).toEqual(stats.match);
+    expect(receipt.inventory.active).toBeGreaterThan(0);
+    expect(text).not.toContain(row.filing_key);
+    expect(text).not.toContain('Newcomer');
     expect(stats.match).toEqual({
       known: 0,
       matched: 0,
@@ -579,6 +595,52 @@ describe('J-filings.match', () => {
     );
     expect(person?.slug).toBe(personSlug('Fixture Exact', `filing:${exact.filing_key}`));
     expect(await peekQueue('score.offices')).toEqual([]);
+  });
+
+  it('counts compatible open rows without attaching a person, reopening a rejection or accepting raw drift', async () => {
+    const target = await seat();
+    const missing = (last: string) =>
+      fixtureFilingRow({
+        raw: { name: 'Fixture ' + last, last_name: last, jurisdiction_text: null },
+      });
+    const ready = missing('Ready');
+    const drift = missing('Drift');
+    const rejected = missing('Rejected');
+    const otherKind = missing('Another');
+    const unrelated = missing('Unknown');
+    await loadAndMatch(
+      (await publish([ready, drift, rejected, otherKind, unrelated])).id,
+      'approved',
+    );
+    await db.execute(
+      sql`update unmatched_filings set resolution='rejected', resolved_at=now() where filing_key=${rejected.filing_key}`,
+    );
+    const place = (row: BFiling) => ({ ...row, office_hint: target.officeSlug });
+    const second = await publish([
+      place(ready),
+      { ...place(drift), raw: { ...drift.raw, status: 'qualified' } },
+      place(rejected),
+      { ...place(otherKind), election_kind: 'special' },
+      unrelated,
+    ]);
+    await loadAndMatch(second.id, 'approved');
+    const bytes = await getTestObject('data', filingMatchReceiptKey(second.version));
+    const receipt = FilingMatchReceiptSchema.parse(
+      JSON.parse(new TextDecoder().decode(bytes ?? new Uint8Array())),
+    );
+    expect(receipt.recheck).toEqual([{ state: 'ZZ', checked: 3, offices: 2, contests: 1 }]);
+    expect(
+      await count(
+        sql`select count(*)::int as n from unmatched_filings where resolution is null and reason='no_jurisdiction'`,
+      ),
+    ).toBe(4);
+    expect(
+      await count(
+        sql`select count(*)::int as n from unmatched_filings where resolution='rejected'`,
+      ),
+    ).toBe(1);
+    expect(await count(sql`select count(*)::int as n from candidacy_filings`)).toBe(0);
+    expect(await notices()).toEqual([]);
   });
 
   it('a held bundle alerts and an approved run skips the hold', async () => {

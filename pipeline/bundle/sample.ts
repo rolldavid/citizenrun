@@ -19,6 +19,7 @@ import {
   BSearchSynonymSchema,
   FILE_FIRST_REVISION,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -32,6 +33,7 @@ import type {
   BFiling,
   BForm,
   BGeometry,
+  BOfficePayYear,
   BPerson,
   BZipCentroid,
   BundleManifest,
@@ -82,7 +84,9 @@ export type SampleSource = {
   readonly fullManifest: BundleManifest;
   readonly geometryManifest: BundleManifest;
   /** Every row of the eleven revision-0 files. */
-  readonly rows: Readonly<{ [F in FullFileName]: readonly AssembledRows[F][number][] }>;
+  readonly rows: Readonly<{ [F in FullFileName]: readonly AssembledRows[F][number][] }> & {
+    readonly office_pay_years?: readonly BOfficePayYear[];
+  };
   /** The geometry rows of each sample state, keyed by state code. */
   readonly geometry: ReadonlyMap<string, readonly BGeometry[]>;
   readonly zipCentroids: readonly BZipCentroid[];
@@ -149,7 +153,8 @@ export class SampleNoFillableForm extends Error {
 /** The line README.md carries when the sample was built with `--allow-link-only-forms` and no fillable form. */
 export const LINK_ONLY_FORMS_LINE = 'Forms: no fillable form; built with --allow-link-only-forms.';
 
-const FILE_SCHEMAS: Readonly<Record<FullFileName, z.ZodType>> = {
+const FILE_SCHEMAS: Readonly<Record<FullFileName | 'office_pay_years', z.ZodType>> = {
+  office_pay_years: BOfficePayYearSchema,
   jurisdictions: BJurisdictionSchema,
   districts: BDistrictSchema,
   district_fallbacks: BDistrictFallbackSchema,
@@ -528,6 +533,7 @@ export function selectSample(
       keptDistricts.has(row.district_key),
     ),
     offices,
+    office_pay_years: (rows.office_pay_years ?? []).filter((row) => officeKeys.has(row.office_key)),
     office_powers: rows.office_powers.filter((row) => officeKeys.has(row.office_key)),
     elections,
     filing_tracks: rows.filing_tracks.filter((row) => electionKeys.has(row.election_key)),
@@ -735,7 +741,7 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
       geometryVersion: geometryManifest.version,
     });
   }
-  const read = async <F extends FullFileName>(name: F) => {
+  const read = async <F extends FullFileName | 'office_pay_years'>(name: F) => {
     const entry = fullManifest.files.find((file) => file.name === name);
     if (entry === undefined) return [];
     const bytes = await bytesChecked(
@@ -750,6 +756,7 @@ async function readSource(ctx: RunContext, states: readonly string[]): Promise<L
     districts: await read('districts'),
     district_fallbacks: await read('district_fallbacks'),
     offices: await read('offices'),
+    office_pay_years: await read('office_pay_years'),
     office_powers: await read('office_powers'),
     elections: await read('elections'),
     filing_tracks: await read('filing_tracks'),
@@ -873,9 +880,13 @@ async function writeSample(
 
   // The files of the source's revision, so the sample declares that revision truly.
   const fullFiles: BundleManifest['files'] = [];
-  for (const name of FULL_FILES.filter(
+  const names: (FullFileName | 'office_pay_years')[] = FULL_FILES.filter(
     (file) => FILE_FIRST_REVISION[file] <= source.fullManifest.schema_revision,
-  )) {
+  );
+  if (source.fullManifest.files.some((file) => file.name === 'office_pay_years')) {
+    names.push('office_pay_years');
+  }
+  for (const name of names) {
     const encoded = encodeFile(
       selection.rows[name] as readonly unknown[],
       FILE_SCHEMAS[name],

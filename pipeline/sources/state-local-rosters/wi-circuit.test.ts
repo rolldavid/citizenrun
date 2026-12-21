@@ -1,0 +1,115 @@
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  WI_CIRCUIT_CLERKS,
+  readWisconsinCircuitTable,
+  readWisconsinCircuitClerks,
+} from './wi-circuit.ts';
+
+const today = '2026-12-18';
+function sample() {
+  const pairs = Array.from({ length: 72 }, (_, i): [string, string] => [
+    ['Adams', 'Kewaunee', 'Monroe'][i] ??
+      'Sample' + String.fromCharCode(65 + Math.floor(i / 26), 65 + (i % 26)),
+    i === 3 ? 'Sample, Deputy' : 'Sample, Taylor',
+  ]);
+  const html =
+    '<h1>Circuit courts</h1><h2>Clerk contact information</h2><table><thead><tr><th>County</th><th>Clerk</th><th>Contact</th></tr></thead><tbody>' +
+    pairs
+      .map(
+        ([county, name]) =>
+          '<tr><td>' + county + '</td><td>' + name + '</td><td>Ignore this field</td></tr>',
+      )
+      .join('') +
+    '</tbody></table>';
+  return { html, digest: createHash('sha256').update(JSON.stringify(pairs)).digest('hex') };
+}
+describe('Wisconsin circuit clerks', () => {
+  it('reads only the reviewed county and clerk cells, withholding conflicts and deputies', () => {
+    const { html, digest } = sample();
+    const read = readWisconsinCircuitTable(html, today, digest);
+    if (read.kind !== 'ok') throw Error('unread fixture');
+    expect(read.counts).toMatchObject({ rows: 69, unread: 3 });
+    expect(read.rows[0]).toMatchObject({
+      unit: { name: 'Adams County' },
+      officeTitle: 'Clerk of Circuit Court',
+      holder: { full: 'Taylor Sample' },
+      quote: 'Adams Sample, Taylor',
+    });
+    expect(read.rows.some((r) => ['Kewaunee County', 'Monroe County'].includes(r.unit.name))).toBe(
+      false,
+    );
+    expect(JSON.stringify(read)).not.toContain('Ignore this field');
+    for (const changed of [
+      html.replace('Circuit courts', 'Elections'),
+      html.replace('Adams', 'Monroe'),
+      html.replace('Sample, Taylor', 'Other, Taylor'),
+    ])
+      expect(readWisconsinCircuitTable(changed, today, digest).kind).toBe('format');
+  });
+  it('permits exactly one non-placeholder circuit seat and rejects stale or substituted evidence', () => {
+    const { html, digest } = sample();
+    const read = readWisconsinCircuitTable(html, today, digest);
+    if (read.kind !== 'ok' || !read.rows[0]) throw Error('unread fixture');
+    const row = directoryHolderOf(read.rows[0]);
+    if (!row) throw Error('missing row');
+    const office = {
+      slug: 'adams-clerk',
+      jurisdictionKey: 'census:055001',
+      officeTypeId: 'county-row-other',
+      seats: 1,
+      label: null,
+    };
+    const record = { title: 'Adams County Clerk of Circuit Court', placeholder: false };
+    const unit = {
+      source_key: office.jurisdictionKey,
+      state: 'WI',
+      kind: 'county' as const,
+      name: 'Adams County',
+      website: null,
+      census_id: '055001',
+      parent_key: null,
+      population: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const input = {
+      rows: [row],
+      offices: [office],
+      records: new Map([[office.slug, record]]),
+      units: [unit],
+      today,
+      checkedAt: today + 'T12:00:00.000Z',
+    };
+    expect(placeDirectoryRows(input).holdings).toHaveLength(1);
+    for (const changed of [
+      { ...input, rows: [{ ...row, source_url: 'https://example.gov/' }] },
+      { ...input, units: [{ ...unit, state: 'IL' }] },
+      { ...input, records: new Map([[office.slug, { ...record, title: 'Adams County Clerk' }]]) },
+      { ...input, records: new Map([[office.slug, { ...record, placeholder: true }]]) },
+      { ...input, offices: [{ ...office, seats: 2 }] },
+      { ...input, today: '2026-12-26' },
+      { ...input, today: '2027-01-04', rows: [{ ...row, read_on: '2027-01-03' }] },
+    ])
+      expect(placeDirectoryRows(changed).holdings).toHaveLength(0);
+  });
+  it('holds an unreviewed roster and stops requesting before the next term', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [WI_CIRCUIT_CLERKS.url]: { body: sample().html, contentType: 'text/html' },
+    });
+    const context = (day: string) =>
+      fixtureContext({ bucket, fetcher, now: new Date(day + 'T12:00:00Z') });
+    expect((await readWisconsinCircuitClerks(context(today))).kind).toBe('format');
+    expect((await readWisconsinCircuitClerks(context('2027-01-04'))).kind).toBe('not_found');
+    expect(fetcher.requests).toHaveLength(1);
+  });
+});

@@ -39,11 +39,16 @@ function withPush(
 }
 
 describe('the notification rows', () => {
-  it('covers every settable type once', () => {
+  it('covers every settable type once, but the three whose switches come later', () => {
+    // D-945: the registration, vote and money switches are added with their Activity rows.
+    const later = ['new_money', 'new_registration', 'new_vote'];
     const covered = NOTIFICATION_ROWS.flatMap((row) => row.types);
     expect(new Set(covered).size).toBe(covered.length);
-    expect([...covered].sort()).toEqual([...SettableNotificationTypeSchema.options].sort());
+    expect([...covered].sort()).toEqual(
+      SettableNotificationTypeSchema.options.filter((type) => !later.includes(type)).sort(),
+    );
     expect(covered).toHaveLength(16);
+    expect(SettableNotificationTypeSchema.options).toHaveLength(19);
   });
 
   it('lists the rows in the order of the settings table', () => {

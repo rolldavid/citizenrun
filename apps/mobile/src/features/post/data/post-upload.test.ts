@@ -14,6 +14,7 @@ import { uploadFake } from '@/test/platform/upload';
 
 import { postUpload } from './post-upload';
 import type { PostUploadJob } from './post-upload';
+import { postUploadState } from './post-upload-state';
 
 const CAPTION = 'A fixture caption that must never reach a log';
 const TICKET_EXPIRES = '2027-03-01T12:05:00.000Z';
@@ -492,6 +493,21 @@ describe('the post upload', () => {
     expect(postUpload.recentPostIds()).toEqual([]);
     expect(releases()).toHaveLength(2);
     expect(postUpload.start(photoJob([100]), client)).toBe(true);
+  });
+
+  it('notifies Home synchronously when the post screen forgets a deleted post', async () => {
+    const job = photoJob([100]);
+    postUpload.start(job, client);
+    await untilPosted();
+    const notify = vi.fn();
+    const unsubscribe = postUpload.subscribe(notify);
+    postUploadState.forgetPost(job.postId);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(postUpload.recentPostIds()).toEqual([]);
+    expect(postUpload.postedSeq()).toBe(1);
+    postUploadState.forgetPost(job.postId);
+    expect(notify).toHaveBeenCalledTimes(1);
+    unsubscribe();
   });
 
   it('forgets a post on request', async () => {

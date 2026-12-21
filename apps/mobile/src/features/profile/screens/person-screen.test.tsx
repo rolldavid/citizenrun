@@ -3,8 +3,9 @@ import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { personSectionFixtures as sections } from '@/features/funding';
+import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
+import { loadPersonPage } from '@/features/profile/components/person-page-loader';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
@@ -152,6 +153,11 @@ function controls(): HTMLElement[] {
     ...screen.queryAllByRole('textbox'),
   ];
 }
+
+// What draws a loaded person arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadPersonPage();
+});
 
 describe('PersonScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */
@@ -570,6 +576,14 @@ describe('Funding on the person page', () => {
     expect(within(entry).getByText(ENTRY_TITLE)).toBeTruthy();
     expect(within(entry).getByText(ENTRY_SUBTITLE)).toBeTruthy();
     expect(nameOf(entry)).toBe(`${ENTRY_TITLE}. ${ENTRY_SUBTITLE}`);
+    // The row's text holds the words of its name, the title apart from the sentence.
+    expect(entry.textContent).toContain(`${ENTRY_TITLE} ${ENTRY_SUBTITLE}`);
+    // The sentence is the same for every person and is never cut: it wraps where the row is narrow.
+    const sentence = within(entry).getByText(ENTRY_SUBTITLE);
+    expect(sentence.style.cssText).not.toContain('line-clamp');
+    expect(sentence.style.whiteSpace).not.toBe('nowrap');
+    expect(sentence.style.textOverflow).not.toBe('ellipsis');
+    expect(sentence.style.fontSize).toBe('13px');
     expect(screen.getAllByRole('link')).toContain(entry);
     expect(entry.getAttribute('href')).toBe('/c/carol-wynn/funding');
     // No section, and no amount anywhere on the page.

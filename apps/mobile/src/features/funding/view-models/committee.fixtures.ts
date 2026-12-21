@@ -2,7 +2,7 @@ import type { CommitteeDetail, IssueId } from '@citizenrun/shared';
 import { entityLinkKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { itemUrl, line } from '@citizenrun/shared/record';
 
-import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import { topicListHref } from './committee.build';
@@ -418,4 +418,43 @@ export const committeeListedLoggedOut: CommitteeViewModel = ready({
   committee: LISTED,
   report: reportFlowStates.reportLoggedOut,
   publicPage: publicPageVisitor,
+});
+
+const INDUSTRY = { fecId: 'C00000005', name: 'Fixture Industry Association PAC' };
+const INDUSTRY_KEY = `fec:${INDUSTRY.fecId}`;
+const INDUSTRY_URL = `/committees/${INDUSTRY.fecId}`;
+
+export const committeeRegistrant = ready({
+  ...READY_DATA,
+  committee: {
+    ...RULE_M_PAC,
+    ...INDUSTRY,
+    key: INDUSTRY_KEY,
+    nameAsFiled: INDUSTRY.name.toUpperCase(),
+    fecKind: {
+      committeeType: 'Q',
+      designation: 'B',
+      organisationType: 'T',
+      isLobbyistRegistrant: true,
+      isMulticandidate: true,
+    },
+    registrant: { name: 'Fixture Advocacy Group LLC', issueCodes: ['BUD', 'HCR', 'TAX'] },
+    reportTarget: { targetType: 'entity_platform', targetKey: INDUSTRY_KEY },
+    itemUrl: INDUSTRY_URL,
+    links: RULE_M_PAC.links.map(() => committeeLink(INDUSTRY)),
+    filers: RULE_M_PAC.filers.map((filer) => ({
+      ...filer,
+      filerAsOf:
+        filer.filerAsOf === null
+          ? null
+          : {
+              ...filer.filerAsOf,
+              values: { ...filer.filerAsOf.values, committee: INDUSTRY.name },
+            },
+    })),
+    changes: RULE_M_PAC.changes.map((change) => ({
+      ...change,
+      subject: { kind: 'committee', key: INDUSTRY_KEY, name: INDUSTRY.name, href: INDUSTRY_URL },
+    })),
+  },
 });

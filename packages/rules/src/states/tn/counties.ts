@@ -204,7 +204,12 @@ function track(fields: TrackFields): TrackOut {
     opensOn: null,
     closesTime: computed('12:00', fields.closesOn.citation),
     petitionOpens: null,
-    petitionDue: null,
+    // § 2-5-101(a)(1) ties original and duplicate petitions to the qualifying
+    // deadline. Keep the county primary call and holiday adjustment intact.
+    petitionDue:
+      fields.closesOn.value >= '2027-01-01'
+        ? computed(fields.closesOn.value, PETITION_WITH_QUALIFYING)
+        : null,
     fee: computed({ kind: 'none' } as const, NO_FEE),
     signatures: computed({ kind: 'fixed', count: 25 } as const, SIGNATURES),
     alternatives: [],

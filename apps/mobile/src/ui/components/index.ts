@@ -99,8 +99,26 @@ export { ProgressRing } from './progress-ring';
 export type { ProgressRingProps } from './progress-ring';
 export { ProgressCard } from './progress-card';
 export type { ProgressCardProps } from './progress-card';
-export * from './office-card';
-export * from './post-card';
+// The two cards share their meta rows and their caption with the cards built on them, by file:
+// only the cards themselves reach `@/ui`.
+export { OfficeCard } from './office-card';
+export type { OfficeCardProps } from './office-card';
+export * from './deadline-card';
+export * from './filing-card';
+export * from './spotlight-carousel';
+export * from './prompt-card';
+export { PostCard } from './post-card';
+export type { PostCardProps } from './post-card';
+export * from './repost-header';
+// The feed's chrome and the right column's modules: each file also exports the cap it draws to
+// for its own test; `@/ui` takes the components alone.
+export { SuggestedFollows } from './suggested-follows';
+export type { SuggestedFollowsProps } from './suggested-follows';
+export * from './new-posts-pill';
+export * from './feed-end';
+export * from './get-app-card';
+export { DeadlineLedger } from './deadline-ledger';
+export type { DeadlineLedgerProps } from './deadline-ledger';
 export * from './media-carousel';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.
@@ -116,13 +134,22 @@ export * from './drop-zone';
 export * from './media-strip';
 export * from './attachment-preview';
 export type { ComposerProps } from './composer';
+// The element C-Composer's `attachment` takes has a file of its own, so `@/ui` exports it as a
+// value while the composer stays out of the static graph (D-164).
+export { ComposerAttachment } from './composer-attachment';
+export type { ComposerAttachmentProps } from './composer-attachment';
 export * from './comment-row';
 // C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
 // stack alone.
 export { AvatarStack } from './avatar-stack';
 export type { AvatarStackProps } from './avatar-stack';
 export * from './notification-row';
-export * from './shared-item-card';
+export * from './conversation-row';
+export * from './message-bubble';
+// C-SharedItemCard's file also exports the long press it shares with C-MessageBubble; `@/ui` takes
+// the card and its thumb alone.
+export { SharedItemCard, SharedItemThumb } from './shared-item-card';
+export type { SharedItemCardProps } from './shared-item-card';
 export * from './report-sheet';
 export * from './tag-picker';
 export * from './map-sheet';

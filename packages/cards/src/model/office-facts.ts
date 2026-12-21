@@ -1,4 +1,10 @@
-import { assertNever, daysUntil, formatDate, formatNumber, isAbout } from '@citizenrun/shared';
+import {
+  assertNever,
+  filingWindowState,
+  formatDate,
+  formatNumber,
+  isAbout,
+} from '@citizenrun/shared';
 import type { OfficeSummary, TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import {
@@ -24,14 +30,14 @@ const CENTS = 100;
 /** What an office pays, per its period; `none` is an unpaid office. */
 export type OfficePay = {
   cents: number;
-  period: 'year' | 'month' | 'meeting' | 'none';
+  period: 'year' | 'month' | 'meeting' | 'day' | 'none';
   /** True when the amount takes the estimate word. */
   about: boolean;
 };
 
 /**
  * The pay of an office, or null when it is not known. A yearly figure wins over an amount per
- * period, and an amount per meeting is never made a yearly one.
+ * period, and a daily or per-meeting amount is never made a yearly one.
  */
 export function officePay(office: OfficeSummary): OfficePay | null {
   const meta = office.fieldMeta;
@@ -74,8 +80,20 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
   }
   const deadline = office.filingDeadline;
   if (deadline !== null) {
-    const days = daysUntil(deadline.date, deadline.timezone, ctx.now);
-    return days >= 0 ? { kind: 'countable', days, date: deadline.date } : { kind: 'closed' };
+    const window = filingWindowState(
+      {
+        opensOn: null,
+        closesOn: deadline.date,
+        closesTime: deadline.time,
+        zone: deadline.timezone,
+      },
+      ctx.now,
+    );
+    if (window.state === 'closed' || window.state === 'unknown') {
+      return { kind: window.state };
+    }
+    const days = window.state === 'open' ? window.daysLeft : window.closesInDays;
+    return { kind: 'countable', days, date: deadline.date };
   }
   return office.filingStatus === 'no_election' ? { kind: 'noElection' } : { kind: 'unknown' };
 }
@@ -131,6 +149,13 @@ function payCaption(pay: OfficePay, office: OfficeSummary, t: TFunction, ctx: Ca
       return week.about
         ? t('cards:run.captionMeetingHours_about', { hours: week.hours, count: week.count })
         : t('cards:run.captionMeetingHours', { hours: week.hours, count: week.count });
+    case 'day':
+      if (week === null) {
+        return t('cards:run.captionDay');
+      }
+      return week.about
+        ? t('cards:run.captionDayHours_about', { hours: week.hours, count: week.count })
+        : t('cards:run.captionDayHours', { hours: week.hours, count: week.count });
     case 'none':
       if (week === null) {
         return t('cards:run.captionUnpaid');

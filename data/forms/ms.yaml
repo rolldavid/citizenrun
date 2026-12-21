@@ -1,16 +1,18 @@
-# Mississippi's official candidate forms (PIPE-forms, D-334): the Secretary of State's qualifying
-# statements of intent and petitions, as its candidate qualifying forms page links them, and its
-# statement of organization for a political committee. The Secretary of State's host answers
-# automated requests to its pages with a challenge (D-917), so every entry is link only until the
-# owner seeds the file. Each title is the form's own heading; a scanned form with no text layer is
-# titled by its published file name.
+# Mississippi Secretary of State, Candidate Qualifying Forms, reviewed 2026-12-20
+# https://www.sos.ms.gov/elections-and-voting/candidate-referenda-information/candidate-qualifying-forms
+# Only the two modeled party primaries use the party declarations. Every election
+# commissioner candidate uses the CD independent statement and petition regardless
+# of declared affiliation. The CO forms are countywide, CD is for county districts.
+# Withhold statewide-executive-other. It combines SO and SDO offices that cannot
+# be distinguished in the public form scope. Keep their original blanks below
+# for other office types. All blank downloads still require the S12 source checks.
 - id: ms-declaration-us-senate-party
   kind: declaration
   title: Qualifying Statement of Intent, Candidate for Party Nomination, United States Senator
   office_types:
     - us-senate
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/FO%20US%20SENATE%20PARTY%20FORM.pdf
   field_map: null
 - id: ms-declaration-us-senate-independent
@@ -28,7 +30,7 @@
   office_types:
     - us-house
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/FO%20US%20REP%20PARTY%20FORM.pdf
   field_map: null
 - id: ms-declaration-us-house-independent
@@ -55,13 +57,12 @@
   title: Qualifying Statement of Intent, Statewide Candidate for Party Nomination
   office_types:
     - governor
-    - statewide-executive-other
     - secretary-of-state
     - state-treasurer
     - insurance-commissioner
     - attorney-general
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/SO%20Party%20Form.pdf
   field_map: null
 - id: ms-declaration-statewide-independent
@@ -69,7 +70,6 @@
   title: Qualifying Statement of Intent, State Wide Independent Candidate
   office_types:
     - governor
-    - statewide-executive-other
     - secretary-of-state
     - state-treasurer
     - insurance-commissioner
@@ -83,7 +83,6 @@
   title: Candidate Petition, Independent Candidate
   office_types:
     - governor
-    - statewide-executive-other
     - secretary-of-state
     - state-treasurer
     - insurance-commissioner
@@ -97,11 +96,10 @@
   title: Qualifying Statement of Intent, State District Candidate of Party Nomination
   office_types:
     - utility-commission
-    - statewide-executive-other
     - state-senate
     - state-house
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/SDO%20Party%20Form.pdf
   field_map: null
 - id: ms-declaration-state-district-independent
@@ -109,7 +107,6 @@
   title: Qualifying Statement of Intent, State District Independent Candidate
   office_types:
     - utility-commission
-    - statewide-executive-other
     - state-senate
     - state-house
   jurisdiction_key: null
@@ -121,7 +118,6 @@
   title: Candidate Petition, Independent Candidate
   office_types:
     - utility-commission
-    - statewide-executive-other
     - state-senate
     - state-house
   jurisdiction_key: null
@@ -182,7 +178,7 @@
     - county-row-other
     - county-assessor
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/CO%20PARTY%20FORM.pdf
   field_map: null
 - id: ms-declaration-county-independent
@@ -212,10 +208,9 @@
   title: Qualifying Statement of Intent, County District Candidate for Party Nomination
   office_types:
     - county-commission
-    - county-row-other
     - water-district-board
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/CD%20PARTY%20FORM.pdf
   field_map: null
 - id: ms-declaration-county-district-independent
@@ -223,9 +218,9 @@
   title: Qualifying Statement of Intent, County District Independent Candidate
   office_types:
     - county-commission
-    - county-row-other
     - county-clerk
     - water-district-board
+  nonpartisan_office_types: [county-clerk]
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://www.sos.ms.gov/sites/default/files/elections/Candidate-Qualifying/CD%20INDEPENDENT%20FORM.pdf
@@ -235,9 +230,9 @@
   title: CD Petition Form
   office_types:
     - county-commission
-    - county-row-other
     - county-clerk
     - water-district-board
+  nonpartisan_office_types: [county-clerk]
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://www.sos.ms.gov/sites/default/files/2026-07/CD%20Petition%20Form.pdf
@@ -293,7 +288,7 @@
   office_types:
     - mayor
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/2025-11/Statement%20of%20Intent%20-%20Party%20Nom%20Mayor_Rev%2001%202020.pdf
   field_map: null
 - id: ms-declaration-mayor-independent
@@ -320,7 +315,7 @@
   office_types:
     - city-council
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/2025-11/Statement%20of%20Intent%20-%20Party%20Nom%20Alderman_Rev%2001%202020.pdf
   field_map: null
 - id: ms-declaration-alderman-independent
@@ -347,7 +342,7 @@
   office_types:
     - city-council
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.sos.ms.gov/sites/default/files/2025-11/Statement%20of%20Intent%20-%20Party%20Nom%20Councilman_Rev%2001%202020.pdf
   field_map: null
 - id: ms-declaration-councilman-independent

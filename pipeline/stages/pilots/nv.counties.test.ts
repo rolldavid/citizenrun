@@ -391,15 +391,29 @@ describe('Nevada counties fragment', () => {
     expect(electionDates(large, WASHOE, 'Washoe County Commissioner, District 3')).toEqual([]);
   });
 
-  it('county pay follows the statute for commissioners only', () => {
-    // 245.043(6), Fiscal Year 2025-2026.
-    const pay = (run: PilotRun, key: string, title: string) =>
-      officeByTitle(run, key, title).pay_annual_cents;
-    expect(pay(large, CLARK, 'Clark County Commissioner, District A')).toBe(12_100_000);
-    expect(pay(large, WASHOE, 'Washoe County Commissioner, District 5')).toBe(11_600_000);
-    expect(pay(small, DOUGLAS, 'Douglas County Board of County Commissioners')).toBe(3_900_000);
-    expect(pay(small, HUMBOLDT, 'Humboldt County Board of County Commissioners')).toBe(3_600_000);
-    expect(pay(small, ESMERALDA, 'Esmeralda County Board of County Commissioners')).toBe(3_000_000);
+  it('limits the NRS 245.043(6) commission rates to FY 2025-2026', async () => {
+    const prior = async (group: string) =>
+      runPilotExpansion({
+        templatePath: join(tmp, 'nv.yaml'),
+        rules: withStubbedIds((await fragmentTemplateForTest(FRAGMENT)).template),
+        units: await loadPilotUnits(join(FIXTURES, group)),
+        today: '2026-06-30',
+        now: new Date('2026-06-30T12:00:00.000Z'),
+      });
+    const priorLarge = await prior('large'),
+      priorSmall = await prior('small');
+    // Subsections 8 and 9 allow withholding the increase and reducing the rate.
+    // The December expansion needs separate evidence for the next fiscal year.
+    for (const [historical, current, key, title, cents] of [
+      [priorLarge, large, CLARK, 'Clark County Commissioner, District A', 12_100_000],
+      [priorLarge, large, WASHOE, 'Washoe County Commissioner, District 5', 11_600_000],
+      [priorSmall, small, DOUGLAS, 'Douglas County Board of County Commissioners', 3_900_000],
+      [priorSmall, small, HUMBOLDT, 'Humboldt County Board of County Commissioners', 3_600_000],
+      [priorSmall, small, ESMERALDA, 'Esmeralda County Board of County Commissioners', 3_000_000],
+    ] as const) {
+      expect(officeByTitle(historical, key, title).pay_annual_cents).toBe(cents);
+      expect(officeByTitle(current, key, title).pay_annual_cents).toBeNull();
+    }
     const officersPay = [CLARK, WASHOE, CARSON_CITY]
       .flatMap((key) => officesOf(large, key))
       .filter((o) => o.office_type_id !== 'county-commission')

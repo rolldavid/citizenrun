@@ -2,7 +2,9 @@ import { comments, moderationFlags, posts, reports } from '@citizenrun/db';
 import {
   insertBlock,
   insertComment,
+  insertConversation,
   insertDeclaration,
+  insertMessage,
   insertPerson,
   insertPost,
   insertPostMedia,
@@ -397,9 +399,9 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(viewer.id)).toHaveLength(0);
   });
 
-  it('message, conversation and candidacy targets are 400 in this milestone', async () => {
+  it('candidacy targets are still 400', async () => {
     const viewer = await member();
-    for (const targetType of ['message', 'conversation', 'candidacy']) {
+    for (const targetType of ['candidacy']) {
       const response = await report(
         { targetType, targetId: newId(), reason: 'spam' },
         { auth: viewer.auth },
@@ -411,6 +413,76 @@ describe('POST /v1/reports', () => {
       expect(body.error.fields).toHaveProperty('targetType');
     }
     expect(await reportRows(viewer.id)).toHaveLength(0);
+  });
+
+  it('message and conversation targets are accepted', async () => {
+    const viewer = await member();
+    const other = await member();
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [viewer.id, other.id],
+    });
+    const message = await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: other.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+    });
+    const byMessage = await created(
+      await report(
+        { targetType: 'message', targetId: message.id, reason: 'harassment' },
+        { auth: viewer.auth },
+      ),
+    );
+    const byConversation = await created(
+      await report(
+        { targetType: 'conversation', targetId: conversation.id, reason: 'spam' },
+        { auth: viewer.auth },
+      ),
+    );
+    const rows = await reportRows(viewer.id);
+    expect(
+      rows
+        .map((row) => ({ id: row.id, type: row.targetType, target: row.targetId }))
+        .sort((x, y) => x.type.localeCompare(y.type)),
+    ).toEqual([
+      { id: byConversation, type: 'conversation', target: message.id },
+      { id: byMessage, type: 'message', target: message.id },
+    ]);
+    for (const row of rows) {
+      expect(row.status).toBe('open');
+      expect(row.context).not.toBeNull();
+    }
+  });
+
+  it('the 21st report in a day still gives 429 for a message target', async () => {
+    const viewer = await member();
+    const other = await member();
+    const conversation = await insertConversation(testApp.deps.db, {
+      users: [viewer.id, other.id],
+    });
+    const message = await insertMessage(testApp.deps.db, {
+      conversationId: conversation.id,
+      senderId: other.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+    });
+    const oldest = new Date(testApp.deps.clock.now().getTime() - 23 * HOUR_MS);
+    await testApp.deps.db.insert(reports).values(
+      Array.from({ length: LIMITS.reportsPerDay }, (_, index) =>
+        makeReport({
+          reporterId: viewer.id,
+          targetId: newId(),
+          createdAt: new Date(oldest.getTime() + index * SECOND_MS),
+        }),
+      ),
+    );
+    for (const body of [
+      { targetType: 'message', targetId: message.id, reason: 'spam' },
+      { targetType: 'conversation', targetId: conversation.id, reason: 'spam' },
+    ]) {
+      const response = await report(body, { auth: viewer.auth });
+      await expectEnvelope(response, 'daily_limit_reached');
+      expect(response.headers.get('retry-after')).not.toBeNull();
+    }
+    expect(await reportRows(viewer.id)).toHaveLength(LIMITS.reportsPerDay);
   });
 
   it('three reports from three users at three addresses hold a live post', async () => {

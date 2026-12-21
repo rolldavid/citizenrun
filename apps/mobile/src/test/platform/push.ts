@@ -1,12 +1,15 @@
 import type { PermissionState } from '@/platform/shared';
 import type { Push, PushChannelId, PushData, PushRegistration } from '@/platform/push/types';
 
-/** Never the token, never a channel name. */
+/** Never the token, never a channel name, never the filter function. */
 export type PushFakeCall =
   | { op: 'initialize'; channelIds: readonly PushChannelId[] }
   | { op: 'requestPermission' }
   | { op: 'register' }
-  | { op: 'getToken' };
+  | { op: 'getToken' }
+  | { op: 'setForegroundFilter' };
+
+type ForegroundFilter = (data: Readonly<Record<string, unknown>>) => boolean;
 
 /** What the foreground handler decides for a push that arrives while the app is open. */
 export type PushForegroundDecision = {
@@ -25,13 +28,7 @@ const DEFAULT_REGISTRATION: PushRegistration = {
   token: FAKE_TOKEN,
   timezone: FAKE_TIMEZONE,
 };
-// No foreground filter exists yet, so every push is shown, never with a badge.
-const SHOW: PushForegroundDecision = {
-  shouldShowBanner: true,
-  shouldShowList: true,
-  shouldPlaySound: true,
-  shouldSetBadge: false,
-};
+const SHOW_ALL: ForegroundFilter = () => true;
 
 const calls: PushFakeCall[] = [];
 const openListeners = new Set<OpenListener>();
@@ -43,6 +40,7 @@ const state: {
   /** undefined: the fixture token while granted, else null. */
   token: string | null | undefined;
   launchData: PushData | null;
+  foregroundFilter: ForegroundFilter;
 } = {
   supported: true,
   permission: 'undetermined',
@@ -50,6 +48,7 @@ const state: {
   registration: DEFAULT_REGISTRATION,
   token: undefined,
   launchData: null,
+  foregroundFilter: SHOW_ALL,
 };
 
 function granted(permission: PermissionState): boolean {
@@ -96,7 +95,27 @@ export const push: Push = {
     state.launchData = null;
     return Promise.resolve(data);
   },
+  setForegroundFilter: (filter) => {
+    calls.push({ op: 'setForegroundFilter' });
+    state.foregroundFilter = filter;
+  },
 };
+
+/** The phone handler's decision (PM-push-open-thread): a filter that throws shows the push; never a badge. */
+function decide(data: Readonly<Record<string, unknown>>): PushForegroundDecision {
+  let show: boolean;
+  try {
+    show = state.foregroundFilter(data);
+  } catch {
+    show = true;
+  }
+  return {
+    shouldShowBanner: show,
+    shouldShowList: show,
+    shouldPlaySound: show,
+    shouldSetBadge: false,
+  };
+}
 
 function scriptRegister(outcome: PushRegistration): void {
   state.registration = outcome;
@@ -133,8 +152,8 @@ export const pushFake = {
       listener(data);
     }
   },
-  /** What the foreground handler decides for this push: shown, never with a badge, until a foreground filter exists. */
-  deliverForeground: (_data: PushData): PushForegroundDecision => ({ ...SHOW }),
+  /** What the foreground handler decides for this push with the filter setForegroundFilter registered. */
+  deliverForeground: (data: PushData): PushForegroundDecision => decide(data),
   reset: (): void => {
     calls.length = 0;
     openListeners.clear();
@@ -144,5 +163,6 @@ export const pushFake = {
     state.registration = DEFAULT_REGISTRATION;
     state.token = undefined;
     state.launchData = null;
+    state.foregroundFilter = SHOW_ALL;
   },
 };

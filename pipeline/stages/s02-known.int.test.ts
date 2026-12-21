@@ -31,6 +31,7 @@ import {
 } from '../sources/openstates-executive.ts';
 import { buildTarGz } from '../__fixtures__/s09/zz-s09.ts';
 import {
+  CONGRESS_PAY_HOUSE,
   CONGRESS_PAY_SENATE,
   CONGRESS_TERM_START,
   HOUSE_ELIGIBILITY,
@@ -105,6 +106,10 @@ async function constitutionPages(): Promise<Record<string, FakeAnswer>> {
   return {
     [HOUSE_TERM.source_url]: await page('constitution-transcript.html'),
     [SENATE_TERM.source_url]: await page('amendments-11-27.html'),
+    [CONGRESS_PAY_HOUSE.source_url]: {
+      body: '<table><tr><td>Members of the House of Representatives</td><td>174,000</td></tr><tr><td>Delegates to the House of Representatives</td><td>174,000</td></tr></table>',
+      contentType: 'text/html; charset=utf-8',
+    },
     [CONGRESS_PAY_SENATE.source_url]: {
       body: '<html><body><p>Fixture salary table: 2026 | $174,000 per annum</p></body></html>',
       contentType: 'text/html; charset=utf-8',
@@ -311,6 +316,12 @@ describe('stage 2 known bodies', () => {
       'us-senate',
     ]);
     const house = offices.find((o) => o.office_type_id === 'us-house');
+    expect(house).toMatchObject({ pay_kind: 'salary', pay_annual_cents: 17_400_000 });
+    expect(house?.field_meta['pay_annual_cents']).toMatchObject({
+      source_url: CONGRESS_PAY_HOUSE.source_url,
+      confidence: 'medium',
+      checked_at: '2026-11-21T23:30:00.000Z',
+    });
     expect(house?.field_meta['term_years']).toMatchObject({
       confidence: 'medium',
       checked_at: '2026-11-21T23:30:00.000Z',

@@ -87,11 +87,17 @@ export const SELECTORS = {
     itemFollow: derived<'follow'>('feed.item', () => 'feed.item-follow'),
     itemBookmark: derived<'bookmark'>('feed.item', () => 'feed.item-bookmark'),
     itemRun: derived<'run'>('feed.item', () => 'feed.item-run'),
-    officeCard: 'feed.office-card',
-    officesNationwide: 'feed.offices-nationwide',
-    officesSetLocation: 'feed.offices-set-location',
-    officesEmpty: 'feed.offices-empty',
-    // The upload row of a post being sent, and its two actions when it fails.
+    itemMedia: 'feed.item-media',
+    itemMenu: 'feed.item-menu',
+    itemHide: 'feed.item-hide',
+    itemWhy: 'feed.item-why',
+    itemLike: 'feed.item-like',
+    canvas: 'feed.canvas-live',
+    why: 'feed.why-sheet',
+    toast: 'feed.toast',
+    rightColumn: 'feed.right-column',
+    asideDeadlines: 'feed.aside-deadlines-live',
+    asidePeople: 'feed.aside-people',
     upload: 'feed.upload',
     uploadRetry: 'feed.upload-retry',
     uploadDiscard: 'feed.upload-discard',
@@ -336,6 +342,33 @@ export const SELECTORS = {
     // Follow on the row of a single new follower.
     followBack: 'activity.follow-back',
   },
+  messages: {
+    // The list of conversations of the inbox, and of Requests.
+    inbox: 'messages.inbox',
+    requestsList: 'messages.requests',
+    requestsTab: 'messages.requests-tab',
+    newMessage: 'messages.new',
+    // Each conversation row.
+    row: 'messages.row',
+    // The recipient picker's field, and each account in it.
+    pickerSearch: 'messages.picker-search',
+    pickerRow: 'messages.picker-row',
+    // The thread: its list of messages, each bubble, and "Seen" under the last one read.
+    thread: 'messages.thread',
+    bubble: 'messages.bubble',
+    seen: 'messages.seen',
+    // The composer's field, its send button and its photo button.
+    composer: 'messages.composer',
+    send: 'messages.send',
+    attach: 'messages.attach',
+    // The line that stands in the composer's place while a reply is awaited.
+    waitError: 'messages.wait-error',
+    // Accept and Decline, in the composer's place in a request.
+    requestAccept: 'messages.request-accept',
+    requestDecline: 'messages.request-decline',
+    // The button that opens the conversation's menu.
+    menu: 'messages.menu',
+  },
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
@@ -509,6 +542,8 @@ export const SELECTORS = {
     // The section, inline on a person's page or on its own screen.
     section: 'funding.section',
     methodLink: 'funding.method-link',
+    scope: 'funding.scope',
+    stateSeeAll: 'funding.state-see-all',
     // The period control, and each of its cells by cycle.
     period: 'funding.period',
     periodCell: derived('funding.period', (cycle: string) => `funding.period-${cycle}`),
@@ -563,6 +598,7 @@ export const SELECTORS = {
     reach: 'committee.reach',
     transfers: 'committee.transfers',
     status: 'committee.status',
+    registrant: 'committee.registrant',
     links: 'committee.links',
     changes: 'committee.changes',
     report: 'committee.report',
@@ -625,6 +661,7 @@ export const SELECTORS = {
     section: 'record.section',
     methodLink: 'record.method-link',
     coverage: 'record.coverage',
+    coverageLink: 'record.coverage-link',
     asOf: 'record.as-of',
     summary: 'record.summary',
     composition: 'record.composition',

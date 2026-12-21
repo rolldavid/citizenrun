@@ -364,7 +364,18 @@ function runPlan(
   ) {
     return null;
   }
-  return selectVersion([COMMITTEE_PLAN], on);
+  const plan = selectVersion([COMMITTEE_PLAN], on);
+  const formula = selectVersion(SIGNATURE_RULES, on);
+  if (!formula) return plan;
+  return {
+    ...plan,
+    validFrom: formula.validFrom,
+    steps: plan.steps.map((s) =>
+      s.id === 'prepare_declaration'
+        ? step('prepare_declaration', 'always', 'closes_on', ['declaration'], formula)
+        : s,
+    ),
+  };
 }
 
 export const njPartyPart: StateRulesPart = {

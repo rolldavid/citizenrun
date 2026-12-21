@@ -81,7 +81,7 @@ const PRIMARY_DAY = cite(
 );
 const GENERAL_DAY = cite(
   '12-2-2',
-  'On the first Tuesday after the first Monday in November of each even - numbered year an election shall be held in the several election precincts in the state, which shall be known as the general election',
+  'On the first Tuesday after the first Monday in November of each even-numbered year an election shall be held in the several election precincts in the state, which shall be known as the general election',
   '2022-01-01',
 );
 
@@ -223,6 +223,14 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 const FIVE_PM = '17:00';
 
+// The filing sections require filing after December 31. Circulation has
+// its own statutory basis even though it starts the same day. SDCL 12-1-17
+// addresses the last day only, so the January 1 opening does not roll.
+const CIRCULATION =
+  'No petition or certificate of nomination covered by this chapter may be circulated prior to the first day of January';
+const PRIMARY_CIRCULATION = cite('12-6-4.1', CIRCULATION, '2022-01-01');
+const INDEPENDENT_CIRCULATION = cite('12-7-1.1', CIRCULATION, '2022-01-01');
+
 function januaryFirst(year: number, citation: Citation): Computed<IsoDate> {
   return computed(`${String(year)}-01-01`, citation);
 }
@@ -233,10 +241,10 @@ function partyTrack(year: number, contestDate: IsoDate): TrackOut {
   const closes = computed(due, rule.deadline);
   return {
     track: 'party_primary',
-    opensOn: null,
+    opensOn: januaryFirst(year, rule.deadline),
     closesOn: closes,
     closesTime: computed(FIVE_PM, rule.deadline),
-    petitionOpens: januaryFirst(year, rule.deadline),
+    petitionOpens: januaryFirst(year, PRIMARY_CIRCULATION),
     petitionDue: closes,
     fee: null,
     // 12-6-7 asks the lesser of one percent of the party's vote for Governor and fifty voters, which
@@ -252,10 +260,10 @@ function independentTrack(year: number): TrackOut {
   const due = computed(nthWeekdayOfMonth(year, 4, TUESDAY, -1), INDEPENDENT_DUE);
   return {
     track: 'independent',
-    opensOn: null,
+    opensOn: januaryFirst(year, INDEPENDENT_DUE),
     closesOn: due,
     closesTime: computed(FIVE_PM, INDEPENDENT_DUE),
-    petitionOpens: januaryFirst(year, INDEPENDENT_DUE),
+    petitionOpens: januaryFirst(year, INDEPENDENT_CIRCULATION),
     petitionDue: due,
     fee: null,
     signatures: computed(

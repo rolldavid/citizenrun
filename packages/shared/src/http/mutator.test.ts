@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../errors.ts';
-import { apiFetch, configureApiClient } from './mutator.ts';
+import {
+  ApiResponseBodyError,
+  apiFetch,
+  apiResponseStatus,
+  configureApiClient,
+} from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 
 type Answer = { status: number; body?: string; headers?: Record<string, string> };
@@ -94,6 +99,7 @@ describe('apiFetch', () => {
     expect(calls[0]?.init.credentials).toBe('omit');
     expect(calls[0]?.init.method).toBe('GET');
     expect(headersOf(calls[0]).get('X-OS-Client')).toBe('ios/1.4.0');
+    expect(headersOf(calls[0]).get('X-OS-Pay-Period')).toBe('day');
     expect(headersOf(calls[0]).get('Accept')).toBe('application/json');
   });
 
@@ -106,6 +112,7 @@ describe('apiFetch', () => {
     expect(calls[0]?.url).toBe('/v1/openapi.json');
     expect(calls[0]?.init.credentials).toBe('same-origin');
     expect(headersOf(calls[0]).get('X-OS-Client')).toBe('web/1.4.0');
+    expect(headersOf(calls[0]).get('X-OS-Pay-Period')).toBe('day');
   });
 
   it('refuses a path that does not start with exactly one /', async () => {
@@ -195,6 +202,20 @@ describe('apiFetch', () => {
     expect(error.fields).toEqual({});
   });
 
+  it('distinguishes accepted writes with unreadable responses from transport errors', async () => {
+    fakeFetch({ status: 200, body: '{' });
+    await expect(apiFetch('/v1/feed/events', { method: 'POST' })).rejects.toBeInstanceOf(
+      ApiResponseBodyError,
+    );
+  });
+
+  it('recognizes a rate limit when the proxy response has no envelope', async () => {
+    fakeFetch({ status: 429, body: 'Busy', headers: { 'Retry-After': '4' } });
+    const error = await rejection(apiFetch('/v1/feed/events', { method: 'POST' }));
+    expect(error.code).toBe('rate_limited');
+    expect(error.retryAfterSeconds).toBe(4);
+  });
+
   it('maps a non-envelope 503 to unavailable', async () => {
     fakeFetch({ status: 503, body: '{ "db": "down", "worker": "unknown" }' });
     const error = await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }));
@@ -203,9 +224,10 @@ describe('apiFetch', () => {
 
   it('keeps the code of an envelope on a 503', async () => {
     fakeFetch({ status: 503, body: envelope('rate_limited') });
-    expect((await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }))).code).toBe(
-      'rate_limited',
-    );
+    const error = await rejection(apiFetch('/v1/openapi.json', { method: 'GET' }));
+    expect(error.code).toBe('rate_limited');
+    expect(error.status).toBe(429);
+    expect(apiResponseStatus(error)).toBe(503);
   });
 
   it('reads Retry-After', async () => {

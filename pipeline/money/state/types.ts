@@ -79,15 +79,40 @@ export type StateWindow = {
   readonly filerIds: readonly string[];
 };
 
+/** `<st>-<agency>`: the state's code in lower case, then the agency's short name. One adapter per scope. */
+export type StateAdapterId = string;
+/** The form of every registry entry's id; its first two letters are its state in lower case. */
+export const STATE_ADAPTER_ID_PATTERN = /^[a-z]{2}-[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** One report's own summary of what it received (the second source, D-944). */
+export type StateSummaryRow = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD, the report's covered period. */
+  readonly periodFrom: string;
+  readonly periodTo: string;
+  /** The summary's total of contributions received in the period, as filed. */
+  readonly contributionsCents: number;
+  /** The summary's own line for contributions not itemised, when it states one. */
+  readonly unitemisedCents: number | null;
+};
+
 export interface StateMoneyAdapter {
-  readonly id: 'wa-pdc' | 'tx-tec' | 'va-elect' | 'nc-sbe-cf' | 'la-ethics';
+  readonly id: StateAdapterId;
   readonly state: StateCode;
   filers(ctx: RunContext): AsyncIterable<StateFiler>;
   contributions(ctx: RunContext, window: StateWindow): AsyncIterable<StateContributionRow>;
   spending?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
+  /** The report summaries of the window's filers, each report's latest amendment only (D-944). */
+  summaries?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSummaryRow>;
 }
 
-export type ContributorCategory = 'organisation' | 'party_caucus' | 'individual' | 'self';
+/**
+ * `unclassified`: every row of a source that files no contributor class. Such rows count in the
+ * total only and are never named; a person cycle holding any stores no shares (D-414 rule 1).
+ */
+export type ContributorCategory =
+  'organisation' | 'party_caucus' | 'individual' | 'self' | 'unclassified';
 
 export type JoinTier =
   'chamber_district_family' | 'chamber_full_name' | 'full_name' | 'name_office_district_unique';

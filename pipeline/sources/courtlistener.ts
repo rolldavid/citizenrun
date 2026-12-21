@@ -745,6 +745,13 @@ function stateName(code: string): string {
   return PIPELINE_STATES.find((state) => state.code === code)?.name ?? code;
 }
 
+// Court-name normalization removes title words. A separately modeled
+// leadership position still needs the corresponding explicit role.
+function leadership(office: JudicialOffice) {
+  if (office.officeTypeId !== 'state-appellate-judge') return null;
+  return /^(?:chief|presiding) (?:justice|judge)\b/.exec(foldText(office.title))?.[0] ?? null;
+}
+
 /**
  * The office a judge holds among the state's `offices`, by court and seat only (never by name):
  * an office of the judge's type whose title names the judge's court and nothing more; else, when
@@ -753,7 +760,7 @@ function stateName(code: string): string {
  * does not name, give no office: the judge is listed, not placed.
  */
 export function matchJudge(
-  judge: Pick<JudgeRecord, 'state' | 'court' | 'officeTypeId' | 'seatLabel'>,
+  judge: Pick<JudgeRecord, 'state' | 'court' | 'officeTypeId' | 'seatLabel' | 'role'>,
   offices: readonly JudicialOffice[],
 ): JudgeMatch {
   const name = stateName(judge.state);
@@ -761,7 +768,28 @@ export function matchJudge(
   const own = offices
     .filter((office) => office.officeTypeId === judge.officeTypeId)
     .map((office) => ({ office, tokens: courtTokens(office.title, name) }));
-  const exact = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  const named = own.filter(({ tokens }) => sameTokens(tokens, wanted));
+  const leaders = named.filter(({ office }) => leadership(office) !== null);
+  if (leaders.length) {
+    const role = foldText(judge.role ?? '');
+    const matching = leaders.filter(({ office }) => leadership(office) === role);
+    if (
+      matching.length === 1 &&
+      matching[0] &&
+      (judge.seatLabel === null || foldText(judge.seatLabel) === role)
+    ) {
+      return { slug: matching[0].office.slug, seatLabel: judge.seatLabel };
+    }
+    // Preserve any ambiguity with a second unnumbered office. A numbered
+    // seat can only match by its own label, never by the court name alone.
+    if (named.length > 1 || matching.length > 0) {
+      return {
+        unmatched: 'court_ambiguous',
+        candidates: named.map(({ office }) => office.slug).sort(),
+      };
+    }
+  }
+  const exact = named.filter(({ office }) => leadership(office) === null);
   if (exact.length === 1 && exact[0] !== undefined) {
     return { slug: exact[0].office.slug, seatLabel: judge.seatLabel };
   }
@@ -771,8 +799,16 @@ export function matchJudge(
       candidates: exact.map(({ office }) => office.slug).sort(),
     };
   }
-  const wider = own.filter(({ tokens }) => wanted.every((word) => tokens.includes(word)));
+  const wider = own.filter(
+    ({ office, tokens }) =>
+      leadership(office) === null && wanted.every((word) => tokens.includes(word)),
+  );
   if (wider.length === 0) {
+    if (leaders.length)
+      return {
+        unmatched: 'seat_unknown',
+        candidates: leaders.map(({ office }) => office.slug).sort(),
+      };
     return { unmatched: 'no_office', candidates: [] };
   }
   const candidates = wider.map(({ office }) => office.slug).sort();
@@ -828,6 +864,10 @@ export function placeJudges(
   };
   const placed: JudgePlacement[] = [];
   const skipped: JudgeSkip[] = [];
+  const leaders = new Set<string>();
+  for (const offices of officesByState.values())
+    for (const office of offices) if (leadership(office)) leaders.add(office.slug);
+  const claims = new Map<string, JudgeEntry[]>();
   for (const entry of entries) {
     const offices = officesByState.get(entry.judge.state);
     if (offices === undefined || offices.length === 0) {
@@ -840,9 +880,32 @@ export function placeJudges(
       skipped.push({ ...entry, reason: match.unmatched, candidates: match.candidates });
       continue;
     }
-    counts['placed'] = (counts['placed'] ?? 0) + 1;
+    if (leaders.has(match.slug)) {
+      const group = claims.get(match.slug) ?? [];
+      group.push(entry);
+      claims.set(match.slug, group);
+      continue;
+    }
     placed.push({ ...entry, officeKey: match.slug, seatLabel: match.seatLabel });
   }
+  for (const [officeKey, group] of claims) {
+    const first = group[0];
+    if (
+      group.length === 1 &&
+      first &&
+      (!first.second ||
+        [first.second.role, first.second.seatLabel].every(
+          (value) => value === null || foldText(value) === foldText(first.judge.role ?? ''),
+        ))
+    )
+      placed.push({ ...first, officeKey, seatLabel: first.judge.seatLabel });
+    else
+      for (const entry of group) {
+        counts['seat_ambiguous'] = (counts['seat_ambiguous'] ?? 0) + 1;
+        skipped.push({ ...entry, reason: 'seat_ambiguous', candidates: [officeKey] });
+      }
+  }
+  counts['placed'] = placed.length;
   return { placed, skipped, counts };
 }
 

@@ -1,5 +1,6 @@
 import type { CommentView, PostView, TagRef } from '@citizenrun/shared';
 
+import type { FeedOriginEvent } from '@/lib/navigation';
 import type { Href, Paged } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
 
@@ -28,6 +29,16 @@ export function tagEntries(tags: readonly TagRef[]): PostData['tags'] {
     if (href !== null) entries.push({ tag, href });
   }
   return entries;
+}
+
+/** The feed event a post action reports when the page was opened from a feed item; null when it reports none. */
+export function postActionEvent(
+  action: 'like' | 'comment',
+  post: PostView,
+): FeedOriginEvent | null {
+  if (action === 'comment') return 'comment';
+  // An unlike reports nothing.
+  return post.viewer.liked ? null : 'like';
 }
 
 /** The post a page shows: a repost's original, else the post itself. */

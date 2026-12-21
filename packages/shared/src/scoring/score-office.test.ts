@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
-import { EaseInputsSchema, type EaseInputKey, type EaseInputRow } from './ease-inputs.ts';
+import {
+  EASE_INPUT_KEYS,
+  EaseInputsSchema,
+  type EaseInputKey,
+  type EaseInputRow,
+} from './ease-inputs.ts';
 import { EASE_WEIGHTS } from './ease-weights.ts';
 import * as fixtures from './score-office.fixtures.ts';
+import { roundHalfAwayFromZero } from '../num/rounding.ts';
+import { impact } from './impact.ts';
+import { opportunity } from './opportunity.ts';
+import { overall } from './overall.ts';
 import { scoreOffice, type OfficeScoringInput } from './score-office.ts';
 import type { ScoringElection } from './target-election.ts';
 import type { ScoringResult } from './votes.ts';
@@ -229,9 +238,10 @@ describe('scoreOffice, the Ease fixtures', () => {
       await eachZone(() => {
         const scores = scoreOffice(expected.input, EASE_WEIGHTS, expected.now);
         const rows = scores.easeInputs;
-        expect(rows?.map((r) => r.key)).toEqual(KEYS);
+        expect(rows?.map((r) => r.key)).toEqual([...EASE_INPUT_KEYS]);
         expected.rows.forEach((cell, i) => {
-          const r = rows?.[i];
+          const key = KEYS[i];
+          const r = key === undefined ? undefined : rows?.find((found) => found.key === key);
           expect(r?.known).toBe(cell !== null);
           if (cell === null) {
             expect(r?.value).toBeNull();
@@ -241,6 +251,15 @@ describe('scoreOffice, the Ease fixtures', () => {
             expectNear(r?.contribution, cell[1]);
           }
         });
+        // No benchmark: cash_advantage is not known, and the turnout row adds nothing (D-943, D-949).
+        expect(rowOf(rows, 'cash_advantage')).toMatchObject({ known: false, contribution: 0 });
+        const turnout = rowOf(rows, 'turnout');
+        expect(turnout.contribution).toBe(0);
+        expect(turnout.known).toBe(scores.votesEstimated === true);
+        if (turnout.known) {
+          expect(turnout.note).toBe('turnout_table');
+          expect(turnout.source_url).toBeNull();
+        }
         const z = 1.2 + (rows ?? []).reduce((sum, r) => sum + r.contribution, 0);
         expectNear(z, expected.z);
         expect(scores.ease).toBe(expected.ease);
@@ -407,6 +426,15 @@ describe('scoreOffice', () => {
           nextElectionId: 'general-2028',
           nextFilingDeadline: null,
           scoredElectionId: null,
+          retentionOnly: false,
+          paySortCents: null,
+          paySortBasis: null,
+          termPayCents: null,
+          effectiveHourlyCents: null,
+          payFactor: 0.6,
+          relevanceBasis: 'default',
+          confidenceFactor: 0.85,
+          overallBase: null,
         });
       }
       // The same input as any other office type is scored for Ease and votes to win.
@@ -604,5 +632,329 @@ describe('scoreOffice', () => {
     const scores = scoreOffice(fixtures.fixtureOfficeE7, flat, fixtures.fixtureNowE7);
     // z = -0.6 × 0.5 = -0.3: 100 / (1 + e^0.3) = 42.56
     expect(scores.ease).toBe(43);
+  });
+});
+
+type VRow = {
+  input: OfficeScoringInput;
+  votes: [number, number | null, number | null, boolean];
+  /** The turnout row: value and note, or null when not known. */
+  turnout: [number, 'turnout_registered' | 'turnout_adults' | 'turnout_table'] | null;
+};
+
+const V_ROWS: Readonly<Record<string, VRow>> = {
+  'V16 a measured rate over registered voters': {
+    input: fixtures.fixtureOfficeV16,
+    votes: [3036, 1518, 4554, true],
+    turnout: [1_840, 'turnout_registered'],
+  },
+  'V17 no registered count falls to the table share': {
+    input: fixtures.fixtureOfficeV17,
+    votes: [2200, 1100, 3300, true],
+    turnout: [1_000, 'turnout_table'],
+  },
+  'V18 a measured rate over adults': {
+    input: fixtures.fixtureOfficeV18,
+    votes: [1716, 858, 2574, true],
+    turnout: [2_600, 'turnout_adults'],
+  },
+  'V19 a measured rate of another class is not used': {
+    input: fixtures.fixtureOfficeV19,
+    votes: [1320, 660, 1980, true],
+    turnout: [2_000, 'turnout_table'],
+  },
+  'V20 a past result wins over a measured rate': {
+    input: fixtures.fixtureOfficeV20,
+    votes: [4523, null, null, false],
+    turnout: null,
+  },
+  'V21 registered voters on approximate geometry': {
+    input: fixtures.fixtureOfficeV21,
+    votes: [880, 440, 1320, true],
+    turnout: [2_000, 'turnout_registered'],
+  },
+};
+
+describe('scoreOffice, votes to win from a measured turnout', () => {
+  for (const [name, row] of Object.entries(V_ROWS)) {
+    it(name, async () => {
+      await eachZone(() => {
+        const scores = scoreOffice(row.input, EASE_WEIGHTS, fixtures.fixtureNowV);
+        expect([
+          scores.votesToWin,
+          scores.votesLow,
+          scores.votesHigh,
+          scores.votesEstimated,
+        ]).toEqual(row.votes);
+        const turnout = rowOf(scores.easeInputs, 'turnout');
+        expect(turnout.contribution).toBe(0);
+        if (row.turnout === null) {
+          expect(turnout.known).toBe(false);
+          return;
+        }
+        expect(turnout).toMatchObject({ known: true, value: row.turnout[0], note: row.turnout[1] });
+        const measured = row.turnout[1] !== 'turnout_table';
+        expect(turnout.source_url).toBe(measured ? 'https://example.test/fixture-turnout' : null);
+        expect(turnout.checked_at).toBe(measured ? '2027-01-04T00:00:00.000Z' : null);
+        expect(rowOf(scores.easeInputs, 'votes_to_win').note).toBe('votes_estimated');
+      });
+    });
+  }
+});
+
+describe('scoreOffice, retention elections', () => {
+  it('row 9: a retention-only office has no target and retention_only', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeRetention9,
+        EASE_WEIGHTS,
+        fixtures.fixtureNowRetention,
+      );
+      expect(scores).toMatchObject({
+        retentionOnly: true,
+        nextElectionId: null,
+        scoredElectionId: null,
+        ease: null,
+        easeConfidence: null,
+        votesToWin: null,
+        rankBase: null,
+        overallBase: null,
+      });
+      expect(scores.easeInputs?.map((r) => r.key)).toEqual([...EASE_INPUT_KEYS]);
+      expect(scores.easeInputs?.every((r) => !r.known)).toBe(true);
+      expect(rowOf(scores.easeInputs, 'votes_to_win').note).toBe('retention_only');
+      expect(EaseInputsSchema.safeParse(scores.easeInputs).success).toBe(true);
+    });
+  });
+
+  it('row 10: a later general is scored', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(
+        fixtures.fixtureOfficeRetention10,
+        EASE_WEIGHTS,
+        fixtures.fixtureNowRetention,
+      );
+      expect(scores).toMatchObject({
+        retentionOnly: false,
+        nextElectionId: 'e13',
+        nextFilingDeadline: '2028-08-01',
+        scoredElectionId: 'e13',
+      });
+      expect(scores.ease).not.toBeNull();
+      // 30,000 adults at the presidential share: 30000 × 55 × 5500 / 10^6 = 9075.
+      expect(scores.votesToWin).toBe(9_075);
+    });
+  });
+});
+
+type RRow = {
+  input: OfficeScoringInput;
+  now: Date;
+  /** The Opportunity row's Impact; null for no Impact. */
+  impact: number | null;
+  ease: number | null;
+  payFactor: number;
+  paySort: [number | null, 'annual' | 'up_to' | null];
+  basis: 'quoted' | 'record_activity' | 'default';
+  overall: number | null;
+  shown: number | null;
+};
+
+const R_ROWS: Readonly<Record<string, RRow>> = {
+  'R1 a high Opportunity, well paid, quoted': {
+    input: fixtures.fixtureOfficeR1,
+    now: fixtures.fixtureNowR1,
+    impact: 72.0,
+    ease: 84,
+    payFactor: 0.9942954106857487,
+    paySort: [17_400_000, 'annual'],
+    basis: 'quoted',
+    overall: 60.134986438274076,
+    shown: 60,
+  },
+  'R2 well paid on the default map': {
+    input: fixtures.fixtureOfficeR2,
+    now: fixtures.fixtureNowR2,
+    impact: 75.73333333333333,
+    ease: 46,
+    payFactor: 0.9455547707284595,
+    paySort: [5_294_100, 'annual'],
+    basis: 'default',
+    overall: 27.999515722872278,
+    shown: 28,
+  },
+  'R3 pay not known on the default map': {
+    input: fixtures.fixtureOfficeR3,
+    now: fixtures.fixtureNowR3,
+    impact: 26.249999999999993,
+    ease: 77,
+    payFactor: 0.6,
+    paySort: [null, null],
+    basis: 'default',
+    overall: 10.308374999999996,
+    shown: 10,
+  },
+  'R4 a stipend, quoted': {
+    input: fixtures.fixtureOfficeR4,
+    now: fixtures.fixtureNowR4,
+    impact: 68.67129629629629,
+    ease: 61,
+    payFactor: 0.8909273078257571,
+    paySort: [1_395_100, 'annual'],
+    basis: 'quoted',
+    overall: 37.32049121184013,
+    shown: 37,
+  },
+  'R5 an unpaid seat, quoted': {
+    input: fixtures.fixtureOfficeR5,
+    now: fixtures.fixtureNowR5,
+    impact: 50.50139045771098,
+    ease: 50,
+    payFactor: 0.5,
+    paySort: [0, 'annual'],
+    basis: 'quoted',
+    overall: 12.625347614427746,
+    shown: 13,
+  },
+  'R6 the reference pay on the default map': {
+    input: fixtures.fixtureOfficeR6,
+    now: fixtures.fixtureNowR6,
+    impact: 100,
+    ease: 7,
+    payFactor: 1,
+    paySort: [25_000_000, 'annual'],
+    basis: 'default',
+    overall: 5.95,
+    shown: 6,
+  },
+  'R7 a stipend, the body voting on the issues': {
+    input: fixtures.fixtureOfficeR7,
+    now: fixtures.fixtureNowR7,
+    impact: 50.03688977758865,
+    ease: 71,
+    payFactor: 0.8638341260065028,
+    paySort: [720_000, 'annual'],
+    basis: 'record_activity',
+    overall: 29.15429995417267,
+    shown: 29,
+  },
+  'R8 no opportunity, no overall': {
+    input: fixtures.fixtureOfficeR8,
+    now: fixtures.fixtureNowR8,
+    impact: null,
+    ease: null,
+    payFactor: 0.9455547707284595,
+    paySort: [5_294_100, 'annual'],
+    basis: 'quoted',
+    overall: null,
+    shown: null,
+  },
+};
+
+const CONFIDENCE = { quoted: 1.0, record_activity: 0.95, default: 0.85 } as const;
+
+describe('scoreOffice, pay, relevance and the combined rank', () => {
+  for (const [name, row] of Object.entries(R_ROWS)) {
+    it(name, async () => {
+      await eachZone(() => {
+        const scores = scoreOffice(row.input, EASE_WEIGHTS, row.now);
+        expect(scores.ease).toBe(row.ease);
+        expect(scores.payFactor).toBeCloseTo(row.payFactor, 12);
+        expect([scores.paySortCents, scores.paySortBasis]).toEqual(row.paySort);
+        expect(scores.relevanceBasis).toBe(row.basis);
+        expect(scores.confidenceFactor).toBe(CONFIDENCE[row.basis]);
+        const opp = opportunity(row.impact, scores.ease);
+        const value = overall(opp, scores.payFactor, scores.confidenceFactor);
+        if (row.overall === null) {
+          expect(value).toBeNull();
+          expect(scores.overallBase).toBeNull();
+          return;
+        }
+        expect(value).toBeCloseTo(row.overall, 12);
+        expect(roundHalfAwayFromZero(value ?? Number.NaN)).toBe(row.shown);
+        expect(scores.overallBase).toBeCloseTo(
+          (scores.rankBase ?? Number.NaN) * scores.payFactor * scores.confidenceFactor,
+          15,
+        );
+      });
+    });
+  }
+
+  it('overall never exceeds 100 × overall_base for any Impact the office can reach', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(fixtures.fixtureOfficeR1, EASE_WEIGHTS, fixtures.fixtureNowR1);
+      const relevance = new Map<string, 1 | 2 | 3>([['public-money', 3]]);
+      const best = impact(
+        [{ issueId: 'public-money', starred: true }],
+        relevance,
+        scores.scale,
+        scores.pivot,
+        scores.termFactor,
+      );
+      const value = overall(
+        opportunity(best, scores.ease),
+        scores.payFactor,
+        scores.confidenceFactor,
+      );
+      expect(value).not.toBeNull();
+      expect(value ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(
+        100 * (scores.overallBase ?? 0),
+      );
+    });
+  });
+
+  it('term and hourly pay are of the annual pay, never of an up-to figure', async () => {
+    await eachZone(() => {
+      const paid = scoreOffice(fixtures.fixtureOfficeR2, EASE_WEIGHTS, fixtures.fixtureNowR2);
+      // $52,941 a year over a 4-year term and at 20 hours a week (L-pay-derived).
+      expect(paid.termPayCents).toBe(21_176_400);
+      expect(paid.effectiveHourlyCents).toBe(5_090);
+      const upTo = scoreOffice(
+        {
+          ...fixtures.fixtureOfficeR2,
+          payAnnualCents: null,
+          payKind: null,
+          payMaxAnnualCents: 180_000,
+        },
+        EASE_WEIGHTS,
+        fixtures.fixtureNowR2,
+      );
+      expect([upTo.paySortCents, upTo.paySortBasis]).toEqual([180_000, 'up_to']);
+      expect(upTo.payFactor).toBeCloseTo(0.8070641348872903, 12);
+      expect(upTo.termPayCents).toBeNull();
+      expect(upTo.effectiveHourlyCents).toBeNull();
+    });
+  });
+
+  it('pay, relevance and the combined rank never move Ease or the Impact factors', async () => {
+    await eachZone(() => {
+      const plain = scoreOffice(fixtures.fixtureOfficeE2, EASE_WEIGHTS, fixtures.fixtureNowE2);
+      const ranked = scoreOffice(fixtures.fixtureOfficeR1, EASE_WEIGHTS, fixtures.fixtureNowR1);
+      expect(ranked.ease).toBe(plain.ease);
+      expect(ranked.easeInputs).toEqual(plain.easeInputs);
+      expect([ranked.scale, ranked.pivot, ranked.termFactor, ranked.rankBase]).toEqual([
+        plain.scale,
+        plain.pivot,
+        plain.termFactor,
+        plain.rankBase,
+      ]);
+    });
+  });
+
+  it('an office with none of the new inputs scores as before, with pay and basis unknown', async () => {
+    await eachZone(() => {
+      const scores = scoreOffice(fixtures.fixtureOfficeE3, EASE_WEIGHTS, fixtures.fixtureNowE3);
+      expect(scores).toMatchObject({
+        retentionOnly: false,
+        paySortCents: null,
+        paySortBasis: null,
+        termPayCents: null,
+        effectiveHourlyCents: null,
+        payFactor: 0.6,
+        relevanceBasis: 'default',
+        confidenceFactor: 0.85,
+      });
+      expect(scores.overallBase).toBeCloseTo((scores.rankBase ?? Number.NaN) * 0.6 * 0.85, 15);
+    });
   });
 });

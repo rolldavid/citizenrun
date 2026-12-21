@@ -1,0 +1,24 @@
+{
+  "state": "DE",
+  "counties": [
+    "10001"
+  ],
+  "captured_at": "2026-12-16T06:17:42.544Z",
+  "stage1_finished_at": "2026-12-14T04:59:52.791Z",
+  "stage2_finished_at": "2026-12-04T11:37:57.835Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 65
+  },
+  "transformations": [
+    "Kept the rows of the counties 10001 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the state's capture to the state jurisdiction, the state district and its geometry, and every stage 2 office ref; no unit of the county is kept."
+  ]
+}

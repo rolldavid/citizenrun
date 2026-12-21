@@ -1,6 +1,6 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { issueFamilies, personLabelledVotes } from '@citizenrun/db/records';
-import type { FamilyRow, RecordBodyRow } from '@citizenrun/db/records';
+import type { FamilyRow, PriorMembershipRow, RecordBodyRow } from '@citizenrun/db/records';
 import type {
   FamilyClaim,
   PersonQuote,
@@ -43,7 +43,12 @@ import type { ShownRow } from './votes.ts';
 // summary and composition of a directed body, own words, the reply and every topic's money line.
 // Writes nothing; a fixed number of statements whatever the number of topics, rows and claims.
 
-type BodyShown = { body: RecordBodyRow; stage: 'listed' | 'directed' };
+/** A body shown for the person; `prior` is the ended membership of an earlier-office body. */
+type BodyShown = {
+  body: RecordBodyRow;
+  stage: 'listed' | 'directed';
+  prior: PriorMembershipRow | null;
+};
 
 type IssueRows = {
   rows: ShownRow[];
@@ -233,19 +238,37 @@ function compositionOf(
   });
 }
 
-/** One family's line for the person in one body, or null when it has nothing to say. */
+/**
+ * The earlier office of a `prior_office_votes` family: the office type's stored name and the UTC
+ * years of the membership's first and last days, not the counted votes' years.
+ */
+function priorOfficeOf(member: PriorMembershipRow): FamilyLinesInput['priorOffice'] {
+  return {
+    officeTitle: member.officeTypeName,
+    fromYear: yearOf(member.firstDay),
+    toYear: yearOf(member.lastDay ?? member.firstDay),
+  };
+}
+
+/**
+ * One family's line for the person in one body, or null when it has nothing to say. `prior` is the
+ * membership of an earlier-office body, null for a current one.
+ */
 function familyClaimOut(
   shown: ShownClaim,
   body: RecordBodyRow,
   relatedRows: number,
+  prior: PriorMembershipRow | null,
 ): FamilyClaim | null {
   const { claim, family, recomputed } = shown;
-  if (claim.kind === 'prior_office_votes') {
-    // Earlier-office lines come later.
-    return null;
-  }
   const { advances, reverses, kSide, mCounted, fastTrack, bodyPassed, years, category } =
     recomputed.counts;
+  const priorOffice =
+    claim.kind === 'prior_office_votes' && prior !== null ? priorOfficeOf(prior) : null;
+  if (claim.kind === 'prior_office_votes' && priorOffice === null) {
+    // A prior-office claim outside an earlier-office body has no office to name.
+    return null;
+  }
   const input: FamilyLinesInput = {
     kind: claim.kind,
     counts: recomputed.counts,
@@ -257,7 +280,7 @@ function familyClaimOut(
       outcome: family.outcomeName,
     },
     bodyName: body.name,
-    priorOffice: null,
+    priorOffice,
   };
   const lines = recomputed.underReview ? [line('record.under_review', {})] : familyLines(input);
   if (lines.length === 0) {
@@ -305,9 +328,9 @@ function coverageLineOf(section: RecordSection): RenderedLine | null {
     case 'no_covered_office':
       return line('record.no_covered_office', {});
     case 'documents_only':
+      return line('record.documents_only', {});
     case 'no_recorded_votes':
-      // Fixed states of bodies and office types that come later.
-      return null;
+      return line('record.no_recorded_votes', {});
   }
 }
 
@@ -370,23 +393,33 @@ export async function buildPersonRecord(
   const recordScope = section.scope.scope;
   const shownBodies: BodyShown[] = section.bodies.flatMap((body) => {
     const stage = bodyStageShown(ctx, body);
-    return stage === 'off' ? [] : [{ body, stage }];
+    return stage === 'off' ? [] : [{ body, stage, prior: null }];
   });
-  const bodyById = new Map(shownBodies.map((shown) => [shown.body.id, shown]));
-  const directedIds = shownBodies
+  // Earlier offices follow the current bodies, each under its own name and never merged.
+  const priorBodies: BodyShown[] = section.priorBodies.flatMap(({ body, member }) => {
+    const stage = bodyStageShown(ctx, body);
+    return stage === 'off' ? [] : [{ body, stage, prior: member }];
+  });
+  const allBodies = [...shownBodies, ...priorBodies];
+  const bodyById = new Map(allBodies.map((shown) => [shown.body.id, shown]));
+  const directedIds = allBodies
     .filter((shown) => shown.stage === 'directed')
     .map((shown) => shown.body.id);
   // Family lines only for a covered member: the bundle keeps an incomplete member's counts out
   // (gate 05), and the API never shows a count the member's coverage does not support.
-  const claimBodyIds = directedIds.filter(
-    (bodyId) => memberCoverageOf(section.members.get(bodyId)) === 'covered',
-  );
+  const claimBodyIds = allBodies
+    .filter(
+      (shown) =>
+        shown.stage === 'directed' &&
+        memberCoverageOf(shown.prior ?? section.members.get(shown.body.id)) === 'covered',
+    )
+    .map((shown) => shown.body.id);
 
   // Steps 2 and 3: the rows, then the claims of the directed bodies.
   const chosen = chooseRows(
     await personLabelledVotes(tx, {
       personId: person.id,
-      bodyIds: shownBodies.map((shown) => shown.body.id),
+      bodyIds: allBodies.map((shown) => shown.body.id),
       issueId: null,
     }),
   );
@@ -449,16 +482,17 @@ export async function buildPersonRecord(
             (bodyById.get(b.claim.bodyId)?.body.sort ?? 0),
       )
       .flatMap((shown) => {
-        const body = bodyById.get(shown.claim.bodyId)?.body;
-        if (body === undefined) {
+        const bodyShown = bodyById.get(shown.claim.bodyId);
+        if (bodyShown === undefined) {
           return [];
         }
+        const { body } = bodyShown;
         const related = new Set(
           (rows?.rows ?? [])
             .filter((row) => row.bodyId === body.id && row.familyId === shown.claim.familyId)
             .map((row) => row.rollCallId),
         ).size;
-        const out = familyClaimOut(shown, body, related);
+        const out = familyClaimOut(shown, body, related, bodyShown.prior);
         return out === null ? [] : [out];
       });
     const largerCount = rows?.largerCount ?? 0;
@@ -487,12 +521,12 @@ export async function buildPersonRecord(
   // Steps 10 to 12: each body, its summary and its composition.
   const held = await heldCountedMeasures(tx, directedIds);
   const bodies: RecordBodyView[] = [];
-  for (const { body, stage } of shownBodies) {
+  for (const { body, stage, prior } of allBodies) {
     if (body.asOf === null) {
       ctx.log.warn('record.as_of_missing', { bodyKey: body.sourceKey });
       continue;
     }
-    const member = section.members.get(body.id);
+    const member = prior ?? section.members.get(body.id);
     const memberCoverage = memberCoverageOf(member);
     const bodyRows = [...chosen.values()].flat().filter((row) => row.bodyId === body.id);
     const yearsSeen = bodyRows.map((row) => yearOf(row.voteDate));
@@ -500,8 +534,9 @@ export async function buildPersonRecord(
     if (memberCoverage === 'incomplete') {
       lines.push(line('record.member_incomplete', {}));
     }
+    // The summary is the current body's only; an earlier office's votes never join it.
     let summary: RenderedLine[] | null = null;
-    if (stage === 'directed' && memberCoverage === 'covered') {
+    if (prior === null && stage === 'directed' && memberCoverage === 'covered') {
       if (body.windowFrom === null) {
         ctx.log.warn('record.window_missing', { bodyKey: body.sourceKey });
       } else {
@@ -540,7 +575,7 @@ export async function buildPersonRecord(
       name: body.name,
       tier: body.tier,
       scope: body.scope,
-      relation: 'current',
+      relation: prior === null ? 'current' : 'prior_office',
       stage,
       memberCoverage,
       asOf: body.asOf,
@@ -558,7 +593,7 @@ export async function buildPersonRecord(
     personId: person.id,
     coverage: section.coverage,
     coverageLine: coverageLineOf(section),
-    minutesUrl: null,
+    minutesUrl: section.minutesUrl,
     bodies,
     topics,
     footers:

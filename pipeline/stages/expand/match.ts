@@ -94,6 +94,22 @@ export function templatePatternErrors(template: StateTemplate): readonly string[
   return bad;
 }
 
+export function texasWaterBlock(unit: ExpandUnit, template: StateTemplate, index: number) {
+  const match = unit.txWater;
+  return (
+    template.state === 'TX' &&
+    unit.kind === 'special_district' &&
+    unit.censusActive === true &&
+    match !== undefined &&
+    match.index === index &&
+    match.unit === unit.key &&
+    match.county === unit.countyGeoid &&
+    match.district === unit.ownDistrictKey &&
+    match.name === unit.name &&
+    template.special_districts[index]?.key === 'municipal-utility-district'
+  );
+}
+
 /**
  * A county, city, township or school district matches the first government type of its kind whose
  * `unit_type_codes` (null: any) and `school_levels` (null: any) hold the unit's; a special district
@@ -111,6 +127,7 @@ export function matchUnit(unit: ExpandUnit, template: StateTemplate): UnitMatch 
       }
       const patterns = block.classifier.name_patterns;
       return (
+        texasWaterBlock(unit, template, i) ||
         patterns.length === 0 ||
         patterns.some((pattern, j) =>
           patternMatches(
@@ -203,7 +220,9 @@ export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitM
         considered.push({ ...base, matched: false, excludedBy: 'function_name', errorPath: null });
         return;
       }
-      const test = blockNameTest(block.classifier.name_patterns, unit.name, path);
+      const test = texasWaterBlock(unit, template, i)
+        ? { matched: true, errorPath: null }
+        : blockNameTest(block.classifier.name_patterns, unit.name, path);
       considered.push({
         ...base,
         matched: test.matched,

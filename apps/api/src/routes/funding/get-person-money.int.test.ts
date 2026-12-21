@@ -1,6 +1,15 @@
-import { insertPerson, insertRecordHold, insertRecordOverride } from '@citizenrun/db/testing';
+import {
+  insertDonorEntity,
+  insertMoneyCategoryBreakdown,
+  insertMoneyReceipt,
+  insertPerson,
+  insertRecordHold,
+  insertRecordOverride,
+} from '@citizenrun/db/testing';
 import { PersonMoneySchema } from '@citizenrun/shared';
 import type { MoneyGroup, MoneyPeriod, PersonMoney } from '@citizenrun/shared';
+import { civicId } from '@citizenrun/shared';
+import { FORM3L_THRESHOLD_CENTS_BY_YEAR } from '@citizenrun/shared/funding';
 import { fundingNoneKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -25,6 +34,12 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
+import {
+  insertM16FundingFixture,
+  stateLink,
+  stateRow,
+} from '../../services/funding/testing/m16-funding-fixture.ts';
+import type { M16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -549,8 +564,11 @@ describe('GET /v1/people/:id/money', () => {
     expect((await get(w.people.rosen.person.id, '?cycle=2024')).status).toBe(200);
   });
 
-  it('a state scope is 404', async () => {
+  it('a scope that is not loaded is 404', async () => {
     await turnFundingOn(testApp);
+    await insertM16FundingFixture(testApp.deps.db);
+    // ZY has no money_scopes row.
+    await expectEnvelope(await get(w.people.gottheimer.person.id, '?scope=ZY'), 'not_found');
     await expectEnvelope(await get(w.people.gottheimer.person.id, '?scope=NJ'), 'not_found');
     expect((await get(w.people.gottheimer.person.id, '?scope=federal')).status).toBe(200);
   });
@@ -617,3 +635,434 @@ describe('GET /v1/people/:id/money', () => {
     expect(testApp.statementCount()).toBe(oneCount);
   });
 });
+
+describe('GET /v1/people/:id/money, state scopes, Form 3L rows and platform totals', () => {
+  let m: M16FundingFixture;
+
+  beforeEach(async () => {
+    m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+  });
+
+  function rowsOf(period: MoneyPeriod) {
+    return period.groups.flatMap((g) => g.rows);
+  }
+
+  it('a person with federal and state rows lists both scopes, federal first, and answers federal by default', async () => {
+    const money = await moneyOf(m.federalAndWa.id);
+    expect(money.scopes).toEqual(['federal', 'WA']);
+    expect(money.scope).toBe('federal');
+    expect(money.stateSummary).toBeNull();
+    expect(money.asFiled).toBe(false);
+    expect(money.stateSiteUrl).toBeNull();
+    const wa = await moneyOf(m.federalAndWa.id, '?scope=WA');
+    expect(wa.scope).toBe('WA');
+    expect(wa.scopes).toEqual(['federal', 'WA']);
+  });
+
+  it('a state legislator with only state rows answers the state scope', async () => {
+    const money = await moneyOf(m.waLegislator.id);
+    expect(money.scopes).toEqual(['WA']);
+    expect(money.scope).toBe('WA');
+    expect(money.coverage).toBe('covered');
+  });
+
+  it('a state scope sends the summary, the rows by reviewed name and the state site', async () => {
+    const money = await moneyOf(m.waLegislator.id);
+    expect(money.stateSummary).toEqual({
+      template: 'money.state_summary',
+      values: {
+        from: '2025-01-01',
+        to: '2026-06-30',
+        name: 'Fixture WA Legislator',
+        totalCents: 1_000_000,
+        agency: m.waAgency,
+        orgBp: 5000,
+        partyBp: 1000,
+        individualsBp: 3000,
+        floorCents: 100_000,
+      },
+    });
+    expect(money.stateSiteUrl).toBe('https://data.wa.gov/');
+    expect(money.asFiled).toBe(false);
+    expect(money.seat).toBeNull();
+    expect(money.notShown).toBeNull();
+    const state = groupOf(periodOf(money), 'state');
+    expect(state?.heading).toBeNull();
+    expect(state?.showAll).toBeNull();
+    expect(state?.rowCount).toBe(3);
+    const rows = state?.rows ?? [];
+    expect(rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders, m.keys.waCouncil]);
+    expect(rows.map((r) => r.line)).toEqual([
+      {
+        template: 'money.state_row',
+        values: { entity: 'acme fixture guild', amountCents: 120_000, count: 1 },
+      },
+      {
+        template: 'money.state_row',
+        values: { entity: 'Fixture Builders Association', amountCents: 250_000, count: 3 },
+      },
+      {
+        template: 'money.state_ie_oppose',
+        values: {
+          entity: 'Fixture Voters Council',
+          amountCents: 500_000,
+          name: 'Fixture WA Legislator',
+          from: '2025-01-01',
+          to: '2026-06-30',
+        },
+      },
+    ]);
+    expect(rows.every((r) => !r.matchedByName)).toBe(true);
+    expect(rows[0]?.recipientCommittee).toEqual({
+      fecId: 'FIXTURE-WA-1',
+      name: 'Fixture WA Campaign',
+    });
+    rows.forEach((row, index) => {
+      const n = [2, 1, 4][index] ?? 0;
+      expect(row.links).toEqual([
+        {
+          label: { template: 'money.link_state_report', values: { agency: m.waAgency } },
+          url: `https://data.wa.gov/fixture-report/${String(n)}`,
+          host: 'data.wa.gov',
+        },
+      ]);
+    });
+  });
+
+  it('Louisiana rows are marked as matched by name and the scope as filed', async () => {
+    const money = await moneyOf(m.laLegislator.id);
+    expect(money.scope).toBe('LA');
+    expect(money.asFiled).toBe(true);
+    const rows = rowsOf(periodOf(money, 2024));
+    expect(rows.map((r) => [r.key, r.matchedByName])).toEqual([[m.keys.laRow, true]]);
+  });
+
+  it('a scope whose state files no party category sends no summary', async () => {
+    const money = await moneyOf(m.laLegislator.id);
+    expect(money.stateSummary).toBeNull();
+    expect(money.asFiled).toBe(true);
+    expect(money.stateSiteUrl).toBe('https://www.ethics.la.gov/');
+    const rows = groupOf(periodOf(money, 2024), 'state')?.rows ?? [];
+    expect(rows[0]?.links).toEqual([
+      {
+        label: { template: 'money.link_state_report', values: { agency: m.laAgency } },
+        url: 'https://www.ethics.la.gov/fixture-report/1',
+        host: 'www.ethics.la.gov',
+      },
+    ]);
+    const events = testApp.logs.map((l) => l.parsed['event']);
+    expect(events).not.toContain('funding.state_agency_unknown');
+    expect(events).not.toContain('funding.row_line_missing');
+  });
+
+  it('a filed party category of zero prints 0%', async () => {
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set type_breakdown = '[{"fec_kind":"party","cents":0}]'::jsonb
+          where person_id = ${m.waLegislator.id}::uuid and scope = 'WA' and cycle = 2026`,
+    );
+    const money = await moneyOf(m.waLegislator.id);
+    expect(money.stateSummary).toMatchObject({
+      template: 'money.state_summary',
+      values: { orgBp: 6000, partyBp: 0, individualsBp: 3000 },
+    });
+  });
+
+  it('a state row under $1,000 is not listed', async () => {
+    const rows = rowsOf(periodOf(await moneyOf(m.waLegislator.id)));
+    expect(rows.map((r) => r.key)).not.toContain(m.keys.waSmall);
+    expect(JSON.stringify(rows)).not.toContain('Fixture Small Donor');
+  });
+
+  it('a state period sends no raised, breakdown, none or not-shown line', async () => {
+    const money = await moneyOf(m.waLegislator.id);
+    for (const period of money.periods) {
+      expect(period).toMatchObject({
+        raised: null,
+        noCommitteeMoney: null,
+        typeBreakdown: null,
+        typeBreakdownRows: [],
+        registrantTotal: null,
+        individualsTotal: null,
+        ieNone: null,
+        platformTotals: [],
+        noneItemUrls: { ie: null, committeeMoney: null },
+        noneReportTargets: { ie: null, committeeMoney: null },
+      });
+      const others = groupOf(period, 'others');
+      expect(others).toEqual({
+        group: 'others',
+        heading: { template: 'money.others_heading', values: { name: 'Fixture WA Legislator' } },
+        rows: [],
+        rowCount: 0,
+        showAll: null,
+      });
+    }
+    expect(money.notShown).toBeNull();
+    expect(periodOf(money, 2025).groups.map((g) => g.group)).toEqual(['others']);
+    expect(periodOf(money).groups.map((g) => g.group)).toEqual(['others', 'state']);
+  });
+
+  it('periods come newest first and the default is the newest the campaign reported', async () => {
+    const money = await moneyOf(m.waLegislator.id);
+    expect(money.periods.map((p) => p.cycle)).toEqual([2026, 2025]);
+    expect(money.defaultCycle).toBe(2026);
+  });
+
+  it('an odd cycle is accepted for a state scope', async () => {
+    const money = await moneyOf(m.waLegislator.id, '?scope=WA&cycle=2025');
+    expect(money.periods.map((p) => p.cycle)).toEqual([2025]);
+  });
+
+  it('an odd cycle without a state scope is 400', async () => {
+    expect(await invalidFields(await get(m.waLegislator.id, '?cycle=2025'))).toEqual(['cycle']);
+    expect(await invalidFields(await get(m.waLegislator.id, '?scope=federal&cycle=2025'))).toEqual([
+      'cycle',
+    ]);
+  });
+
+  it('a loaded scope where the person has no rows reads not covered', async () => {
+    const money = await moneyOf(m.laLegislator.id, '?scope=WA');
+    expect(money).toMatchObject({
+      scope: 'WA',
+      scopes: ['LA'],
+      coverage: 'not_covered',
+      coverageLine: { template: 'money.not_covered', values: {} },
+      periods: [],
+      stateSummary: null,
+      asFiled: false,
+      stateSiteUrl: 'https://data.wa.gov/',
+    });
+  });
+
+  it('a held state row reads under review in place', async () => {
+    await insertRecordHold(testApp.deps.db, {
+      targetKey: m.keys.waBuilders,
+      targetId: civicId('money_receipts', m.keys.waBuilders),
+    });
+    const rows = groupOf(periodOf(await moneyOf(m.waLegislator.id)), 'state')?.rows ?? [];
+    expect(rows.map((r) => r.key)).toEqual([m.keys.waGuild, m.keys.waBuilders, m.keys.waCouncil]);
+    expect(rows[1]).toMatchObject({
+      underReview: true,
+      amountCents: null,
+      count: null,
+      line: { template: 'money.under_review', values: {} },
+      links: [],
+    });
+    expect(rows[0]?.underReview).toBe(false);
+  });
+
+  it('a held state finance link turns its rows under review', async () => {
+    await insertRecordHold(testApp.deps.db, {
+      targetType: 'finance_link',
+      targetKey: m.keys.waLink,
+      targetId: civicId('finance_filer_links', m.keys.waLink),
+      personId: m.waLegislator.id,
+    });
+    const rows = rowsOf(periodOf(await moneyOf(m.waLegislator.id)));
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.underReview && r.line.template === 'money.under_review')).toBe(true);
+  });
+
+  it('a withdrawn state row is gone', async () => {
+    await insertRecordOverride(testApp.deps.db, {
+      targetKey: m.keys.waGuild,
+      targetId: civicId('money_receipts', m.keys.waGuild),
+    });
+    const state = groupOf(periodOf(await moneyOf(m.waLegislator.id)), 'state');
+    expect(state?.rows.map((r) => r.key)).toEqual([m.keys.waBuilders, m.keys.waCouncil]);
+    expect(state?.rowCount).toBe(2);
+  });
+
+  it('Form 3L rows stand in the bundled group with the period and threshold', async () => {
+    const period = periodOf(await moneyOf(m.memberF.id));
+    const names = period.groups.map((g) => g.group);
+    expect(names.at(-1)).toBe('bundled');
+    const bundled = groupOf(period, 'bundled');
+    expect(bundled?.heading).toBeNull();
+    expect(bundled?.rows.map((r) => r.key)).toEqual([m.keys.bundled]);
+    expect(bundled?.rows[0]?.line).toEqual({
+      template: 'money.bundled',
+      values: {
+        recipientCommittee: 'FIXTURE MEMBER F CAMPAIGN',
+        committee: 'FIXTURE BUNDLER PAC',
+        amountCents: 3_000_000,
+        periodFrom: '2025-01-01',
+        periodTo: '2026-06-30',
+        thresholdCents: Math.min(
+          FORM3L_THRESHOLD_CENTS_BY_YEAR[2025] ?? Infinity,
+          FORM3L_THRESHOLD_CENTS_BY_YEAR[2026] ?? Infinity,
+        ),
+      },
+    });
+  });
+
+  it('a Form 3L row links each of its filings', async () => {
+    const row = groupOf(periodOf(await moneyOf(m.memberF.id)), 'bundled')?.rows[0];
+    expect(row?.links.map((l) => [l.url, l.label.template])).toEqual([
+      ['https://docquery.fec.gov/cgi-bin/forms/C99999811/90000101/', 'money.link_form3l'],
+      ['https://docquery.fec.gov/cgi-bin/forms/C99999811/90000102/', 'money.link_form3l'],
+    ]);
+    expect(row?.links[0]?.label.values).toEqual({
+      recipientCommittee: 'FIXTURE MEMBER F CAMPAIGN',
+      periodFrom: '2025-01-01',
+      periodTo: '2025-06-30',
+    });
+  });
+
+  it("no lobbyists' line is sent although seven are stored", async () => {
+    const text = JSON.stringify(await moneyOf(m.memberF.id));
+    expect(text).not.toContain('money.bundled_people');
+    expect(text).not.toContain('4200000');
+  });
+
+  it("a platform entry resting on five or more contributions is one money.platform_total in platformTotals and in no group, and a state period's platformTotals is []", async () => {
+    const money = await moneyOf(m.memberF.id);
+    const period = periodOf(money);
+    expect(period.platformTotals).toEqual([
+      {
+        template: 'money.platform_total',
+        values: { platform: 'Fixture Platform One', amountCents: 1_250_000, cycle: 2026 },
+      },
+      {
+        template: 'money.platform_total',
+        values: { platform: 'FIXTURE PLATFORM TWO', amountCents: 300_000, cycle: 2026 },
+      },
+    ]);
+    const groups = JSON.stringify(period.groups);
+    for (const marker of [
+      'fec:C99999951',
+      'fec:C99999952',
+      'Fixture Platform One',
+      'FIXTURE PLATFORM TWO',
+    ]) {
+      expect(groups).not.toContain(marker);
+    }
+    expect(JSON.stringify(money)).not.toContain('1550000');
+    const wa = await moneyOf(m.waLegislator.id, '?scope=WA');
+    expect(wa.periods.map((p) => p.platformTotals)).toEqual([[], []]);
+  });
+
+  it('a period not covered has no platform totals', async () => {
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending'
+          where person_id = ${m.memberF.id}::uuid and scope = 'federal'`,
+    );
+    expect(periodOf(await moneyOf(m.memberF.id)).platformTotals).toEqual([]);
+  });
+
+  it('a person with no platform entry sends empty platform totals', async () => {
+    for (const person of Object.values(w.people)) {
+      const money = await moneyOf(person.person.id);
+      expect(money.periods.every((p) => p.platformTotals.length === 0)).toBe(true);
+    }
+  });
+
+  it('platform totals add one statement whatever the number of entries', async () => {
+    await moneyOf(m.memberF.id);
+    await moneyOf(m.memberF.id);
+    const two = testApp.statementCount();
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles
+          set platform_totals = '[{"entity_key":"fec:C99999951","amount_cents":1250000,"contribution_count":12}]'::jsonb
+          where person_id = ${m.memberF.id}::uuid and scope = 'federal'`,
+    );
+    const one = await moneyOf(m.memberF.id);
+    expect(periodOf(one).platformTotals).toHaveLength(1);
+    expect(testApp.statementCount()).toBe(two);
+  });
+
+  it('batches state donors and breakdowns across populated and empty covered periods', async () => {
+    const db = testApp.deps.db;
+    const person = m.waLegislator;
+    const account = { state: 'WA', cycle: 2025, filerId: 'FIXTURE-WA-EARLIER' };
+    await stateLink(db, person, { ...account, name: 'Fixture Earlier Campaign' });
+    await insertMoneyCategoryBreakdown(db, {
+      person: { id: person.id, sourceKey: person.key },
+      scope: 'WA',
+      cycle: 2025,
+      withheld: 'few_contributors',
+      baseCents: null,
+      lines: [],
+      smallerCents: null,
+      notClassifiedCents: null,
+    });
+    await moneyOf(person.id);
+    await moneyOf(person.id, '?scope=WA&cycle=2026');
+    const oneCount = testApp.statementCount();
+    const empty = await moneyOf(person.id);
+    expect(testApp.statementCount()).toBe(oneCount);
+    expect(rowsOf(periodOf(empty, 2025))).toEqual([]);
+    expect(periodOf(empty, 2025).sources?.individualsWithheld).toBe('few_contributors');
+    expect(periodOf(empty, 2026).sources).toBeNull();
+
+    const key = await stateRow(db, {
+      ...account,
+      entity: await insertStateDonor(db, 'WA', 'fixture-earlier-donor'),
+      channel: 'state_direct',
+      cents: 150_000,
+      count: 1,
+      url: 'https://data.wa.gov/fixture-report/25',
+    });
+    const both = await moneyOf(person.id);
+    expect(testApp.statementCount()).toBe(oneCount);
+    expect(rowsOf(periodOf(both, 2025)).map((r) => r.key)).toEqual([key]);
+    expect(periodOf(both, 2026)).toEqual(periodOf(empty, 2026));
+  });
+
+  it('twenty state rows load in the same number of statements as one', async () => {
+    const db = testApp.deps.db;
+    // One row: the LA legislator. Twenty: the same LA period with nineteen more donors.
+    await moneyOf(m.laLegislator.id);
+    await moneyOf(m.laLegislator.id);
+    const oneCount = testApp.statementCount();
+    for (let index = 0; index < 19; index += 1) {
+      const slug = `fixture-la-donor-${String(index)}`;
+      const entity = await insertStateDonor(db, 'LA', slug);
+      await insertStateRow(
+        db,
+        entity,
+        `https://www.ethics.la.gov/fixture-report/${String(10 + index)}`,
+      );
+    }
+    const money = await moneyOf(m.laLegislator.id);
+    expect(groupOf(periodOf(money, 2024), 'state')?.rowCount).toBe(20);
+    expect(testApp.statementCount()).toBe(oneCount);
+  });
+});
+
+async function insertStateDonor(db: TestApp['deps']['db'], state: string, slug: string) {
+  return insertDonorEntity(db, {
+    sourceKey: `state:${state}:${slug}`,
+    kind: 'organisation',
+    entityType: 'state_donor',
+    scope: state,
+    fecCommitteeId: null,
+    nameAsFiled: `FIXTURE ${slug.toUpperCase()}`,
+  });
+}
+
+/** A name-matched LA state_direct row of $1,500 through the LA legislator's link. */
+async function insertStateRow(
+  db: TestApp['deps']['db'],
+  entity: { id: string; sourceKey: string },
+  url: string,
+) {
+  await insertMoneyReceipt(db, {
+    entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: null },
+    sourceKey: `LA:2024:FIXTURE-LA-1:${entity.sourceKey}:state_direct`,
+    scope: 'LA',
+    cycle: 2024,
+    channel: 'state_direct',
+    committeeId: null,
+    recipientCommitteeId: null,
+    stateFilerId: 'FIXTURE-LA-1',
+    recipientKind: 'campaign',
+    amountNetCents: 150_000,
+    grossCents: 150_000,
+    builtFrom: 'state_file',
+    sourceFiles: null,
+    sourceUrl: url,
+    matchedByName: true,
+  });
+}

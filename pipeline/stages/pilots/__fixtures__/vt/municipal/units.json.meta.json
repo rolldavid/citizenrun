@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "1c4882127f14d8650e2b565cfbe3cdc9b2258d5bdeb3cf303400a4a92c1b45fd",
+  "contentType": "application/json",
+  "description": "Vermont's city and township units of stage 1 (stage-out/s01-base/VT/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "59303400877496e0cd292d91b4e1385a6321350e",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

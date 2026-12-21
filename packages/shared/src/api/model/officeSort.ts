@@ -6,8 +6,11 @@ export type OfficeSort = (typeof OfficeSort)[keyof typeof OfficeSort];
 
 export const OfficeSort = {
   opportunity: 'opportunity',
+  overall: 'overall',
   impact: 'impact',
   ease: 'ease',
   pay: 'pay',
+  pay_term: 'pay_term',
+  pay_hourly: 'pay_hourly',
   deadline: 'deadline',
 } as const;

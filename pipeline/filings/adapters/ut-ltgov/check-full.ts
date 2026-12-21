@@ -1,8 +1,8 @@
 // Parses one full local copy of the Utah candidate spreadsheet with the live parse context of the
 // pipeline's home and prints counts only: never a name, an office text or any other value of a row.
 // It reads the stage outputs `loadParseContext` reads and the file it is given, and writes nothing.
-// With `--with-known` the congressional and legislative offices of `s02-known`, which
-// `loadParseContext` does not read, are added to the context's offices for the placement counts.
+// `--with-known` adds the congressional and legislative offices of `s02-known` to the context's
+// offices; `loadParseContext` reads them as well since D-1048, so the flag adds none it lacks.
 //
 // pnpm --filter @citizenrun/pipeline exec tsx filings/adapters/ut-ltgov/check-full.ts --in <local copy> --context UT [--with-known]
 import { existsSync, readFileSync, realpathSync } from 'node:fs';

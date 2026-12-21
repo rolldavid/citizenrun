@@ -1,0 +1,54 @@
+form_id: vt-independent-federal
+sha256: 19a597b0df364402d5aedf885e6354c291bd84252254b02fbc293ef00d4ed8f5
+flatten: true
+rows_per_sheet: null
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Office',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought, by its legal title.',
+    }
+  - {
+      pdf_name: 'District',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Name on Ballot',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name exactly as it is to appear on the ballot. The party lines are left blank for an independent.',
+    }
+  - {
+      pdf_name: 'whose residence is in the City or',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'On the petition page this field is the blank after "the name of"; each field there is named for the words that follow it.',
+    }
+  - {
+      pdf_name: 'in the district of',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office blank before "in the district of".',
+    }
+  - {
+      pdf_name: 'to be voted for on Tuesday the',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'The district blank before "to be voted for". Town and county of residence are left for the candidate.',
+    }

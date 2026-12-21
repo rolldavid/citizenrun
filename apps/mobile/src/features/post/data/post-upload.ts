@@ -15,6 +15,7 @@ import type { CreateFailure, PostUploadViewModel } from '../view-models/create.t
 
 import { requestPostTicket, sendCreatePost } from './post-requests';
 import type { PostTagInput } from './post-requests';
+import { postUploadState, setState } from './post-upload-state';
 
 // The upload that outlives Create (SCR-create rules 3, 4 and 9; PM-upload-post-media). Module-level
 // state, alive for the app's lifetime. Nothing of a job is logged: the caption lives only in the job
@@ -44,22 +45,7 @@ const NEXT: Step = { kind: 'next' };
 const STOP: Step = { kind: 'stop' };
 
 let running: Running | null = null;
-let state: PostUploadViewModel = null;
-let recent: readonly string[] = [];
-let posted = 0;
-const listeners = new Set<() => void>();
 let presenceSubscription: (() => void) | null = null;
-
-function emit(): void {
-  for (const listener of [...listeners]) {
-    listener();
-  }
-}
-
-function setState(next: PostUploadViewModel): void {
-  state = next;
-  emit();
-}
 
 function preparedFilesOf(current: Running): readonly PreparedFile[] {
   if (current.files !== null) return current.files;
@@ -252,8 +238,7 @@ function succeed(current: Running): void {
   current.busy = false;
   if (running !== current) return;
   running = null;
-  recent = [current.job.postId, ...recent.filter((id) => id !== current.job.postId)];
-  posted += 1;
+  postUploadState.recordPost(current.job.postId);
   storage.remove('draft:post');
   releaseAll(current);
   setState(null);
@@ -343,10 +328,7 @@ function onPresenceChange(): void {
   if (getSessionPresence() !== 'absent') return;
   // A logout ends the job and forgets the session's posts.
   if (running !== null) discard(running);
-  if (recent.length > 0) {
-    recent = [];
-    emit();
-  }
+  postUploadState.clearRecent();
 }
 
 export const postUpload: {
@@ -377,29 +359,17 @@ export const postUpload: {
     resume(current);
     return true;
   },
-  getState: () => state,
-  subscribe: (listener) => {
-    listeners.add(listener);
-    return () => {
-      listeners.delete(listener);
-    };
-  },
-  recentPostIds: () => recent,
-  postedSeq: () => posted,
-  forgetPost: (postId) => {
-    if (!recent.includes(postId)) return;
-    recent = recent.filter((id) => id !== postId);
-    emit();
-  },
+  getState: postUploadState.getState,
+  subscribe: postUploadState.subscribe,
+  recentPostIds: postUploadState.recentPostIds,
+  postedSeq: postUploadState.postedSeq,
+  forgetPost: postUploadState.forgetPost,
   resetForTests: () => {
     if (running !== null) running.abort.abort();
     running = null;
-    state = null;
-    recent = [];
-    posted = 0;
+    postUploadState.resetForTests();
     presenceSubscription?.();
     presenceSubscription = null;
-    listeners.clear();
   },
 };
 

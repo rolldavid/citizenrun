@@ -1,0 +1,57 @@
+form_id: wy-legislative-minor-provisional
+sha256: 4479bdfaa5b1603a20ac53494bd6b9277c5615d3361284b2bf09a4546ed2fcb8
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'DATED the'
+  - 'day of'
+  - '20'
+fields:
+  - {
+      pdf_name: 'day',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name in the sworn statement. Birth date, residence dates, county and gender are left for the candidate.',
+    }
+  - {
+      pdf_name: 'City State Zip if for the office of state senator or representative in Senate House District',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'The residence on the voter roll: house number, street, city, state and ZIP. The mailing address, telephones, e-mail and website are left for the candidate.',
+    }
+  - {
+      pdf_name: 'party and I hereby request that my name be printed upon the',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'The blank follows the word District: shorten the district name to its number.',
+    }
+  - {
+      pdf_name: 'official ballot at the next general election as a candidate for the office of',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party the candidate is registered with.',
+    }
+  - {
+      pdf_name: 'and hereby',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought.',
+    }
+  - {
+      pdf_name: 'Print or type your name exactly as you wish it to appear',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The ballot name: professional titles and degrees may not appear (W.S. 22-6-111).',
+    }

@@ -1,0 +1,1258 @@
+[
+ {
+  "key": "census:114438",
+  "kind": "special_district",
+  "name": "Barnet Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114439",
+  "kind": "special_district",
+  "name": "Peacham Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114440",
+  "kind": "special_district",
+  "name": "Colchester Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114442",
+  "kind": "special_district",
+  "name": "Williston Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114443",
+  "kind": "special_district",
+  "name": "Lunenburg Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114444",
+  "kind": "special_district",
+  "name": "Lamoille County Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114445",
+  "kind": "special_district",
+  "name": "Chelsea Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114446",
+  "kind": "special_district",
+  "name": "Brandon Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114447",
+  "kind": "special_district",
+  "name": "Cuttingsville Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114448",
+  "kind": "special_district",
+  "name": "Montpelier Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:114449",
+  "kind": "special_district",
+  "name": "Royalton Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135974",
+  "kind": "special_district",
+  "name": "Vergennes-panton Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135976",
+  "kind": "special_district",
+  "name": "Danville Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135977",
+  "kind": "special_district",
+  "name": "Passumpsic Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135978",
+  "kind": "special_district",
+  "name": "Chittenden Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135979",
+  "kind": "special_district",
+  "name": "Burlington Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135980",
+  "kind": "special_district",
+  "name": "Lunenburg Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135981",
+  "kind": "special_district",
+  "name": "Highgate Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135984",
+  "kind": "special_district",
+  "name": "Stowe Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135985",
+  "kind": "special_district",
+  "name": "White River Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135986",
+  "kind": "special_district",
+  "name": "Washington Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135987",
+  "kind": "special_district",
+  "name": "Castleton Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135988",
+  "kind": "special_district",
+  "name": "Poultney-mettawee Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135989",
+  "kind": "special_district",
+  "name": "Marble Valley Regional Transit District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135990",
+  "kind": "special_district",
+  "name": "Berlin Fire Volunteer Department 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135991",
+  "kind": "special_district",
+  "name": "Worcester Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135992",
+  "kind": "special_district",
+  "name": "Westminster Fire District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135993",
+  "kind": "special_district",
+  "name": "Norwich Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135994",
+  "kind": "special_district",
+  "name": "Ludlow Village Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:135995",
+  "kind": "special_district",
+  "name": "Springfield Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140644",
+  "kind": "special_district",
+  "name": "South Hero Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140647",
+  "kind": "special_district",
+  "name": "Southern Windsor/windham Co Solid Waste Mgmt Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:140648",
+  "kind": "special_district",
+  "name": "Cavendish Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158642",
+  "kind": "special_district",
+  "name": "Addison County Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158643",
+  "kind": "special_district",
+  "name": "East Middlebury Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158644",
+  "kind": "special_district",
+  "name": "Tri Town Water District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158645",
+  "kind": "special_district",
+  "name": "Bennington Rural Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158646",
+  "kind": "special_district",
+  "name": "Bennington County Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158647",
+  "kind": "special_district",
+  "name": "East Dorset Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158648",
+  "kind": "special_district",
+  "name": "Bennington Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158649",
+  "kind": "special_district",
+  "name": "Dorset Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158650",
+  "kind": "special_district",
+  "name": "Caledonia County Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158651",
+  "kind": "special_district",
+  "name": "East Hardwick Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158652",
+  "kind": "special_district",
+  "name": "Mcindoe Fire District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158655",
+  "kind": "special_district",
+  "name": "South Burlington Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158656",
+  "kind": "special_district",
+  "name": "Huntington Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158659",
+  "kind": "special_district",
+  "name": "Lake Iroquois Recreation Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158660",
+  "kind": "special_district",
+  "name": "Champlain Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158661",
+  "kind": "special_district",
+  "name": "Jericho-underhill Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158662",
+  "kind": "special_district",
+  "name": "Essex County Natural Resources Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158663",
+  "kind": "special_district",
+  "name": "Bakersfield Fire Disrict 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158664",
+  "kind": "special_district",
+  "name": "Franklin Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158665",
+  "kind": "special_district",
+  "name": "East Fairfield Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158666",
+  "kind": "special_district",
+  "name": "Grand Isle County Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158667",
+  "kind": "special_district",
+  "name": "Grand Isle Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158668",
+  "kind": "special_district",
+  "name": "Lamoille Regional Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158670",
+  "kind": "special_district",
+  "name": "Randolph Fire Disrict 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158674",
+  "kind": "special_district",
+  "name": "Coventry Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158675",
+  "kind": "special_district",
+  "name": "Orleans County Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158676",
+  "kind": "special_district",
+  "name": "Castleton Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158677",
+  "kind": "special_district",
+  "name": "Danby Mount Tabor Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "96 - FIRE PROTECTION AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158678",
+  "kind": "special_district",
+  "name": "Wallingford Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158679",
+  "kind": "special_district",
+  "name": "Rutland Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158680",
+  "kind": "special_district",
+  "name": "Rutland City Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158681",
+  "kind": "special_district",
+  "name": "Rutland Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158683",
+  "kind": "special_district",
+  "name": "Graniteville Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158684",
+  "kind": "special_district",
+  "name": "Winooski Natural Resources Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158685",
+  "kind": "special_district",
+  "name": "East Calais Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158686",
+  "kind": "special_district",
+  "name": "Barre Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158687",
+  "kind": "special_district",
+  "name": "Windham County Natural Resources Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158688",
+  "kind": "special_district",
+  "name": "Brattleboro Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158689",
+  "kind": "special_district",
+  "name": "Cavendish Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:158690",
+  "kind": "special_district",
+  "name": "Ottauquechee Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:183635",
+  "kind": "special_district",
+  "name": "Underhill Jericho Fire Department",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191741",
+  "kind": "special_district",
+  "name": "West Barnet Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:191742",
+  "kind": "special_district",
+  "name": "Hyde Park Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192987",
+  "kind": "special_district",
+  "name": "Morristown Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:192988",
+  "kind": "special_district",
+  "name": "International Water Company",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198555",
+  "kind": "special_district",
+  "name": "Winhall Stratton Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198556",
+  "kind": "special_district",
+  "name": "Coldbrook Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198557",
+  "kind": "special_district",
+  "name": "Rutland Town Fire District 5",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198560",
+  "kind": "special_district",
+  "name": "Rutland Town Mendon Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198561",
+  "kind": "special_district",
+  "name": "Fairfax Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198567",
+  "kind": "special_district",
+  "name": "Burke Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198568",
+  "kind": "special_district",
+  "name": "Lyn Haven Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198570",
+  "kind": "special_district",
+  "name": "Wheelock Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198571",
+  "kind": "special_district",
+  "name": "Fairfield Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198573",
+  "kind": "special_district",
+  "name": "Pownal Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198574",
+  "kind": "special_district",
+  "name": "Pownal Fire District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198575",
+  "kind": "special_district",
+  "name": "Stowe Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198576",
+  "kind": "special_district",
+  "name": "St George Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198577",
+  "kind": "special_district",
+  "name": "South Georgia Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198578",
+  "kind": "special_district",
+  "name": "Craftsbury Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198579",
+  "kind": "special_district",
+  "name": "Westfield Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198580",
+  "kind": "special_district",
+  "name": "Canaan Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198581",
+  "kind": "special_district",
+  "name": "Grand Isle Consolidated Water District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:198583",
+  "kind": "special_district",
+  "name": "Richmond Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202728",
+  "kind": "special_district",
+  "name": "Otter Creek Natural Resource Conservation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "88 - SOIL AND WATER CONSERVATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202729",
+  "kind": "special_district",
+  "name": "Northeast Kingdom Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202730",
+  "kind": "special_district",
+  "name": "Greensboro Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:202731",
+  "kind": "special_district",
+  "name": "Wallingford Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205566",
+  "kind": "special_district",
+  "name": "Winooski Valley Park District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:205567",
+  "kind": "special_district",
+  "name": "Vermont Public Power Supply Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "92 - ELECTRIC POWER UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207296",
+  "kind": "special_district",
+  "name": "Ryegate Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207297",
+  "kind": "special_district",
+  "name": "Winooski Housing Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207298",
+  "kind": "special_district",
+  "name": "Chittenden County Transportation Authority",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207299",
+  "kind": "special_district",
+  "name": "Northwest Vermont Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207300",
+  "kind": "special_district",
+  "name": "Rutland County Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207301",
+  "kind": "special_district",
+  "name": "Central Vermont Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207302",
+  "kind": "special_district",
+  "name": "Windham Solid Waste Management District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:207303",
+  "kind": "special_district",
+  "name": "Greater Upper Valley Solid Waste District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218242",
+  "kind": "special_district",
+  "name": "Alburg Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218243",
+  "kind": "special_district",
+  "name": "South Alburg Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218245",
+  "kind": "special_district",
+  "name": "Castleton Fire District 3",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218246",
+  "kind": "special_district",
+  "name": "Jericho Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218247",
+  "kind": "special_district",
+  "name": "Milton Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218248",
+  "kind": "special_district",
+  "name": "Rutland Fire District 11",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218250",
+  "kind": "special_district",
+  "name": "Sheffield Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218251",
+  "kind": "special_district",
+  "name": "Waterville Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218252",
+  "kind": "special_district",
+  "name": "Westford Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:218257",
+  "kind": "special_district",
+  "name": "Rutland Fire District 4",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220248",
+  "kind": "special_district",
+  "name": "North Branch Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220249",
+  "kind": "special_district",
+  "name": "Algiers Fire District 1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "80 - SEWERAGE",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220254",
+  "kind": "special_district",
+  "name": "Ascutney Fire District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:220684",
+  "kind": "special_district",
+  "name": "Rutland County Recreation District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:237963",
+  "kind": "special_district",
+  "name": "Unified Towns and Gores of Essex County",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238015",
+  "kind": "special_district",
+  "name": "Ferrisburgh Fire District #1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238016",
+  "kind": "special_district",
+  "name": "Lemon Fair Insect Control District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "32 - HEALTH",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238017",
+  "kind": "special_district",
+  "name": "Jericho-underhill Library District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "52 - LIBRARIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238018",
+  "kind": "special_district",
+  "name": "Jericho-underhill Park District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238020",
+  "kind": "special_district",
+  "name": "Sherburne Fire District #1",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238021",
+  "kind": "special_district",
+  "name": "Solid Waste Alliance Communities (swac)",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238022",
+  "kind": "special_district",
+  "name": "Wrightsville Beach Recreation Dist",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "61 - PARKS AND RECREATION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238023",
+  "kind": "special_district",
+  "name": "Mad River Resource Management Alliance",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "81 - SOLID WASTE MANAGEMENT",
+  "POPULATION": null
+ },
+ {
+  "key": "census:238024",
+  "kind": "special_district",
+  "name": "Westminster Fire District #5",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "24 - LOCAL FIRE PROTECTION",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247630",
+  "kind": "special_district",
+  "name": "Adison County Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247631",
+  "kind": "special_district",
+  "name": "Central Vermont Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247633",
+  "kind": "special_district",
+  "name": "Rutland Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247634",
+  "kind": "special_district",
+  "name": "Bennington County Regional Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247635",
+  "kind": "special_district",
+  "name": "Lamoille County Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247636",
+  "kind": "special_district",
+  "name": "Mount Ascutney Regional Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247637",
+  "kind": "special_district",
+  "name": "Two Rivers-ottauquechee Regional Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247638",
+  "kind": "special_district",
+  "name": "Chittenden County Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247639",
+  "kind": "special_district",
+  "name": "Northeastern Vermont Development Association Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:247640",
+  "kind": "special_district",
+  "name": "Windham Regional Comission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:248668",
+  "kind": "special_district",
+  "name": "Northwest Regional Planning Commission",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "POPULATION": null
+ },
+ {
+  "key": "census:248840",
+  "kind": "special_district",
+  "name": "Edward Farrar Utility District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "98 - SEWERAGE AND WATER SUPPLY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:248967",
+  "kind": "special_district",
+  "name": "East Central Vermont Telecommunications District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:250974",
+  "kind": "special_district",
+  "name": "Canaan Fire District 2",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "91 - WATER SUPPLY UTILITY",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251421",
+  "kind": "special_district",
+  "name": "Deerfield Valley Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251422",
+  "kind": "special_district",
+  "name": "Lamoille Fibernet Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251423",
+  "kind": "special_district",
+  "name": "Addison County Commmunications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251424",
+  "kind": "special_district",
+  "name": "Otter Creek Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251425",
+  "kind": "special_district",
+  "name": "Nekcv Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251426",
+  "kind": "special_district",
+  "name": "Southern Vermont Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251427",
+  "kind": "special_district",
+  "name": "Northwest Vermont Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ },
+ {
+  "key": "census:251428",
+  "kind": "special_district",
+  "name": "Chittenden County Communications Union District",
+  "UNIT_TYPE": "4 - SPECIAL DISTRICT",
+  "FUNCTION_NAME": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "POPULATION": null
+ }
+]

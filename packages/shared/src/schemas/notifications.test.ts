@@ -113,10 +113,43 @@ const VIEWS: {
     subjectType: 'person',
     subjectId: FIXTURE_IDS.person,
   },
+  new_registration: {
+    ...COMMON,
+    type: 'new_registration',
+    office: OFFICE,
+    person: personSummaryFixture,
+    candidacyId: OTHER_ID,
+  },
+  new_vote: {
+    ...COMMON,
+    type: 'new_vote',
+    office: OFFICE,
+    person: personSummaryFixture,
+    voteDate: '2027-01-20',
+    rollCallCount: 3,
+    issueIds: ['rent-housing'],
+    vote: {
+      measureNumber: 'H.R. 1',
+      measureTitle: 'A fixture measure',
+      option: 'Yes',
+      itemUrl: 'https://clerk.example.test/votes/2027/1',
+    },
+  },
+  new_money: {
+    ...COMMON,
+    type: 'new_money',
+    office: OFFICE,
+    person: personSummaryFixture,
+    scope: 'federal',
+    cycle: 2026,
+    totalReceiptsCents: 12_345_600,
+    asOf: '2027-01-15',
+    sourceUrl: 'https://filings.example.test/fixture/1',
+  },
 };
 
 describe('NotificationView', () => {
-  it('the stored types are the sixteen, in order', () => {
+  it('the stored types are the nineteen, in order', () => {
     expect(NotificationTypeSchema.options).toEqual([
       'like',
       'comment',
@@ -134,6 +167,9 @@ describe('NotificationView', () => {
       'report_outcome',
       'account_notice',
       'admin_alert',
+      'new_registration',
+      'new_vote',
+      'new_money',
     ]);
   });
 
@@ -144,7 +180,7 @@ describe('NotificationView', () => {
     for (const view of Object.values(VIEWS)) {
       expect(NotificationViewSchema.parse(view), view.type).toEqual(view);
     }
-    expect(NotificationViewSchema.options).toHaveLength(15);
+    expect(NotificationViewSchema.options).toHaveLength(18);
     expect(
       NotificationViewSchema.safeParse({
         ...COMMON,
@@ -164,6 +200,60 @@ describe('NotificationView', () => {
     expect(NotificationViewSchema.safeParse({ ...VIEWS.like, post: undefined }).success).toBe(
       false,
     );
+  });
+
+  it('an unknown type is refused', () => {
+    expect(NotificationViewSchema.safeParse({ ...VIEWS.new_vote, type: 'new_votes' }).success).toBe(
+      false,
+    );
+    expect(NotificationTypeSchema.safeParse('new_votes').success).toBe(false);
+    expect(NotificationTypeSchema.safeParse('money').success).toBe(false);
+  });
+
+  it('a new vote carries its vote, or null when the headline vote was held', () => {
+    const vote = VIEWS.new_vote;
+    expect(NotificationViewSchema.parse({ ...vote, vote: null })).toEqual({ ...vote, vote: null });
+    expect(NotificationViewSchema.parse({ ...vote, issueIds: [] })).toEqual({
+      ...vote,
+      issueIds: [],
+    });
+    expect(NotificationViewSchema.safeParse({ ...vote, rollCallCount: 0 }).success).toBe(false);
+    expect(
+      NotificationViewSchema.safeParse({ ...vote, voteDate: '2027-01-20T10:00' }).success,
+    ).toBe(false);
+    const withoutVote = Object.fromEntries(Object.entries(vote).filter(([key]) => key !== 'vote'));
+    expect(NotificationViewSchema.safeParse(withoutVote).success).toBe(false);
+    expect(
+      NotificationViewSchema.safeParse({ ...vote, vote: { ...vote.vote, option: undefined } })
+        .success,
+    ).toBe(false);
+  });
+
+  it('new money carries null values when it is no longer shown', () => {
+    const money = VIEWS.new_money;
+    const hidden = { ...money, totalReceiptsCents: null, asOf: null, sourceUrl: null };
+    expect(NotificationViewSchema.parse(hidden)).toEqual(hidden);
+    expect(NotificationViewSchema.parse({ ...money, scope: 'WA' })).toEqual({
+      ...money,
+      scope: 'WA',
+    });
+    for (const scope of ['wa', 'state:WA', '']) {
+      expect(NotificationViewSchema.safeParse({ ...money, scope }).success, scope).toBe(false);
+    }
+    expect(NotificationViewSchema.safeParse({ ...money, totalReceiptsCents: 1.5 }).success).toBe(
+      false,
+    );
+    const withoutTotal = Object.fromEntries(
+      Object.entries(money).filter(([key]) => key !== 'totalReceiptsCents'),
+    );
+    expect(NotificationViewSchema.safeParse(withoutTotal).success).toBe(false);
+  });
+
+  it('a new registration names its office, person and candidacy', () => {
+    const withoutPerson = Object.fromEntries(
+      Object.entries(VIEWS.new_registration).filter(([key]) => key !== 'person'),
+    );
+    expect(NotificationViewSchema.safeParse(withoutPerson).success).toBe(false);
   });
 
   it('a reminder carries its stored dates', () => {

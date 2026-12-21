@@ -1,0 +1,19 @@
+{
+  "kind": "derived",
+  "sha256": "95b10a8616b2b5ed2a47bda73fca159eadc1ec0d31b861fd2e74f1f3ebe7ef0c",
+  "contentType": "application/x-ndjson",
+  "description": "Connecticut's 762 stage 1 jurisdictions (stage-out/s01-base/CT/jurisdictions) joined by census_id to the Census listing for UNIT_TYPE, FUNCTION_NAME and POPULATION (null where no listing row), in key order",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "06caade93da91b4883470451e403d167fce5c90f",
+    "paths": [
+      "pipeline/stages/s01-base.ts",
+      "pipeline/stages/pilots/harness.ts"
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+# The New York State Comptroller lists both the prior and new rates.
+# The ten-year city entries here represent the full-time seats in UCT § 2104(d).
+# Leave part-time City Court and variable County, Family and Surrogate rates unresolved.
+schema_version: 1
+state: NY
+entries:
+  - key: supreme-court
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-jd-(?:[1-9]|1[0-3])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 23730000
+      period: year
+      source_url: https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city
+      quote: 'Supreme Court | | Justice | $232,600 | $237,300'
+      citation: 'New York State Comptroller, bulletin UCS-360, new salary on April 1, 2026, Supreme Court justice'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: city-court-a-g
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^city-court-(?:albany|amsterdam|auburn|batavia|beacon|binghamton|buffalo|canandaigua|corning|cortland|dunkirk|elmira|fulton|glens-falls|gloversville)$'
+      special_district_functions: null
+      name_pattern: '^(?:Albany|Amsterdam|Auburn|Batavia|Beacon|Binghamton|Buffalo|Canandaigua|Corning|Cortland|Dunkirk|Elmira|Fulton|Glens Falls|Gloversville) city$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22080000
+      period: year
+      source_url: https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city
+      quote: 'City Court Judge 100% | $216,400 | $220,800'
+      citation: 'New York State Comptroller, bulletin UCS-360, new salary on April 1, 2026, full-time City Court judge outside NYC under Uniform City Court Act § 2104(d)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: city-court-i-o
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^city-court-(?:ithaca|jamestown|kingston|lackawanna|lockport|long-beach|mount-vernon|niagara-falls|north-tonawanda|ogdensburg|olean|oneida|oswego)$'
+      special_district_functions: null
+      name_pattern: '^(?:Ithaca|Jamestown|Kingston|Lackawanna|Lockport|Long Beach|Mount Vernon|Niagara Falls|North Tonawanda|Ogdensburg|Olean|Oneida|Oswego) city$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22080000
+      period: year
+      source_url: https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city
+      quote: 'City Court Judge 100% | $216,400 | $220,800'
+      citation: 'New York State Comptroller, bulletin UCS-360, new salary on April 1, 2026, full-time City Court judge outside NYC under Uniform City Court Act § 2104(d)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: city-court-r-y
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: city
+      template_key_pattern: '^city-court-(?:rochester|rome|schenectady|syracuse|tonawanda|troy|utica|watertown|yonkers)$'
+      special_district_functions: null
+      name_pattern: '^(?:Rochester|Rome|Schenectady|Syracuse|Tonawanda|Troy|Utica|Watertown|Yonkers) city$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22080000
+      period: year
+      source_url: https://www.osc.ny.gov/state-agencies/payroll-bulletins/unified-court-system/ucs-360-april-2026-salary-increase-judges-justices-and-new-york-city
+      quote: 'City Court Judge 100% | $216,400 | $220,800'
+      citation: 'New York State Comptroller, bulletin UCS-360, new salary on April 1, 2026, full-time City Court judge outside NYC under Uniform City Court Act § 2104(d)'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

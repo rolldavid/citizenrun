@@ -142,7 +142,7 @@ describe('Illinois municipal family', () => {
       'village-clerk': ['eligibility', 'pay'],
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
-      'city-treasurer': ['applies_to', 'eligibility', 'pay'],
+      'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
       'city-council': [],
       // The statute pass: the clerk is a township officer (O-K); the township board sets each
       // township officer's pay (60 ILCS 1/65-20(a)).
@@ -175,6 +175,20 @@ describe('Illinois municipal family', () => {
         const before = originalOffices.find((o) => o.key === entry.key);
         expect(before, entry.key).toBeDefined();
         if (before === undefined) continue;
+        if (entry.key === 'city-treasurer') {
+          // The only seat edit restores the remainder of the statute's sentence.
+          const count = before.seats.count;
+          if (!count) throw new Error('missing original city treasurer count');
+          expect(entry.seats).toEqual({
+            ...before.seats,
+            count: {
+              ...count,
+              quote:
+                count.quote +
+                ' (except in the case of a city of 10,000 or fewer inhabitants that, by ordinance, allows for the appointment of a city treasurer by the mayor, subject to the advice and consent of the city council).',
+            },
+          });
+        }
         expect(strip(entry, fields), entry.key).toEqual(strip(before, fields));
         compared += 1;
       }
@@ -335,6 +349,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   mayor: EXECUTIVE,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
+  'township-clerk': [['election-administration', 1]],
   'township-supervisor': TOWNSHIP_BOARD,
   'township-trustees': TOWNSHIP_BOARD,
   'highway-commissioner': HIGHWAY_COMMISSIONER,
@@ -427,6 +442,7 @@ describe('Illinois statute pass, municipal', () => {
       [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
       [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
       [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Clerk', 'township-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
       [DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner', 'highway-commissioner'],
     ];
@@ -456,11 +472,13 @@ describe('Illinois statute pass, municipal', () => {
       ).toEqual(byPower(COUNCIL.map(([power, relevance]) => [power, relevance, false] as const)));
     }
     // An entry the pass gives no powers keeps its type's defaults with no quote (the city clerk);
-    // the township clerk's type has none; a placeholder office has no rows.
+    // a placeholder office has no rows.
     expect(powerRows(DEKALB_CITY, 'DeKalb city Clerk')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);
-    expect(powerRows(DEKALB_TOWNSHIP, 'DeKalb township Clerk')).toEqual([]);
+    expect(entry('township-clerk').powers[0]?.quote).toContain(
+      'each local election official shall certify the public questions',
+    );
     expect(powerRows(CORTLAND_TOWN, 'Cortland town Board of Trustees')).toEqual([]);
   });
 
@@ -500,6 +518,17 @@ describe('Illinois statute pass, municipal', () => {
       ...ALDERPERSON_KEYS,
     ]) {
       expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('uses the 1981 cycle for the three elected township offices of 10 ILCS 5/2A-33', () => {
+    for (const role of ['Supervisor', 'Board of Trustees', 'Clerk']) {
+      const row = office(DEKALB_TOWNSHIP, 'DeKalb township ' + role);
+      const contests = electionsOf(merged, row.slug);
+      expect(contests.map((e) => [e.election_date, e.kind])).toEqual([['2029-04-03', 'general']]);
+      expect(contests[0]?.field_meta['election_date']?.source_url).toBe(
+        ILCS + '001000050K2A-33.htm',
+      );
     }
   });
 

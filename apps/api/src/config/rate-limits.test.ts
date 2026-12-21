@@ -99,6 +99,10 @@ describe('rate-limit policies', () => {
       ],
       web_page: [{ subject: 'ip', action: 'web_page', limit: 240, window: '1m', store: 'memory' }],
       web_seo: [{ subject: 'ip', action: 'web_seo', limit: 120, window: '1m', store: 'memory' }],
+      web_og: [{ subject: 'ip', action: 'web_og', limit: 120, window: '1m', store: 'memory' }],
+      web_og_render: [
+        { subject: 'ip', action: 'web_og_render', limit: 20, window: '1m', store: 'memory' },
+      ],
       civic_read: [
         { subject: 'user', action: 'civic', limit: 600, window: '1m', store: 'db' },
         {
@@ -159,6 +163,15 @@ describe('rate-limit policies', () => {
       'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }],
       'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }],
       'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }],
+      'messages.read': [{ subject: 'user', action: 'msgr', limit: 120, window: '1m', store: 'db' }],
+      'messages.unread': [
+        { subject: 'user', action: 'msgc', limit: 60, window: '1m', store: 'db' },
+      ],
+      'messages.send': [{ subject: 'user', action: 'msg', limit: 60, window: '1m', store: 'db' }],
+      'messages.write': [
+        { subject: 'user', action: 'msgw', limit: 120, window: '1m', store: 'db' },
+      ],
+      'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

@@ -1,0 +1,27 @@
+{
+  "state": "NH",
+  "counties": [
+    "33003",
+    "33007",
+    "33011",
+    "33015"
+  ],
+  "captured_at": "2026-12-16T08:28:36.424Z",
+  "stage1_finished_at": "2026-12-14T05:03:10.602Z",
+  "stage2_finished_at": "2026-12-04T11:38:48.257Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 192
+  },
+  "transformations": [
+    "Kept the rows of the counties 33003, 33007, 33011, 33015 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the 4 county units with their tiger:county districts: the counties family writes only the county government type."
+  ]
+}

@@ -53,6 +53,8 @@ export const NJ_PENSION_BOARD_TRACKS = 'nj_pension_board';
 
 /** The office types whose run plan this part answers. */
 export const NJ_RUN_PLAN_OFFICE_TYPES: readonly string[] = [
+  'us-house',
+  'us-senate',
   'governor',
   'statewide-executive-other',
   'state-senate',
@@ -437,7 +439,7 @@ const SELECTED_BY_GOVERNOR_CANDIDATE: Note = {
 };
 
 /** The generic steps in the generic order, with the registration step after the declaration. */
-function steps(selected: boolean): RunPlanTemplateStep[] {
+function steps(selected: boolean, petition: Note | null): RunPlanTemplateStep[] {
   const step = (
     id: RunPlanTemplateStep['id'],
     when: RunPlanTemplateStep['when'],
@@ -463,7 +465,7 @@ function steps(selected: boolean): RunPlanTemplateStep[] {
       selected ? SELECTED_BY_GOVERNOR_CANDIDATE : null,
     ),
     step('collect_signatures', 'signatures', 'petition_due', ['petition']),
-    step('prepare_declaration', 'always', 'closes_on', ['declaration']),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration'], petition),
     // On or before the first contribution or expenditure, a day the data does not hold: no anchor.
     step('register_committee', 'always', null, ['finance_registration'], REGISTRATION),
     step('pay_filing_fee', 'fee', 'closes_on', []),
@@ -487,10 +489,25 @@ function runPlan(
   if (selected ? track !== null : !RUN_PLAN_TRACKS.includes(track)) {
     return null;
   }
+  // A federal direct nomination follows the same ballot statute. Leave
+  // federal primary plans alone and exclude the state finance step.
+  const federal = officeTypeId === 'us-house' || officeTypeId === 'us-senate';
+  if (federal && (track !== 'independent' || on < SIGNATURES_FROM)) return null;
+  // The form step stays visible when the vote denominator is missing.
+  const direct = track === 'independent' && on >= SIGNATURES_FROM;
   return {
     state: STATE,
-    validFrom: SERVED_FROM,
-    steps: steps(selected),
+    validFrom: direct ? SIGNATURES_FROM : SERVED_FROM,
+    steps: steps(
+      selected,
+      direct
+        ? {
+            quote: INDEPENDENT_SIGNERS.quote,
+            sourceUrl: INDEPENDENT_SIGNERS.sourceUrl,
+            ruleCitation: INDEPENDENT_SIGNERS.citation,
+          }
+        : null,
+    ).filter((s) => !federal || s.id !== 'register_committee'),
     // No section read states a notary's fee, a paid notice or a rule on campaign funds for child care.
     notarizationCents: null,
     requiredAdsCents: null,

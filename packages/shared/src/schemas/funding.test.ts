@@ -5,17 +5,20 @@ import * as funding from './funding.ts';
 import {
   CommitteeDetailSchema,
   CommitteeStateLobbyingSchema,
+  MoneyPeriodSchema,
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
   StateLobbyingLineSchema,
   TopicMoneyListQuerySchema,
   TopicMoneyListSchema,
+  TotalsCheckSchema,
 } from './funding.ts';
 import type {
   CommitteeDetail,
   CommitteeStateLobbying,
   MoneyGroup,
+  MoneyPeriod,
   MoneyRow,
   PersonMoney,
   StateLobbyingLine,
@@ -135,6 +138,7 @@ const PERSON_MONEY: PersonMoney = {
       typeBreakdownRows: [],
       registrantTotal: null,
       individualsTotal: null,
+      platformTotals: [],
       sources: null,
       groups: [
         group('campaign', [row('campaign', 'direct', 'campaign')]),
@@ -146,6 +150,7 @@ const PERSON_MONEY: PersonMoney = {
         group('leadership', [row('leadership', 'direct', 'leadership_pac')]),
         group('jfc', [row('jfc', 'via_jfc', 'jfc')]),
       ],
+      totalsCheck: null,
       ieNone: null,
       noneItemUrls: { ie: null, committeeMoney: null },
       noneReportTargets: { ie: null, committeeMoney: null },
@@ -397,6 +402,273 @@ const TOPIC_LIST: TopicMoneyList = {
   ],
   nextCursor: null,
 };
+
+// A state scope's period, its rows and a federal period's Form 3L row and platform totals.
+
+function period(
+  cycle: number,
+  groups: MoneyGroup[],
+  platformTotals: MoneyPeriod['platformTotals'],
+): MoneyPeriod {
+  return {
+    cycle,
+    soFar: false,
+    heading: null,
+    coverage: 'covered',
+    coverageLine: null,
+    role: 'officeholder',
+    through: null,
+    raised: null,
+    noCommitteeMoney: null,
+    typeBreakdown: null,
+    typeBreakdownRows: [],
+    registrantTotal: null,
+    individualsTotal: null,
+    platformTotals,
+    sources: null,
+    groups,
+    totalsCheck: null,
+    ieNone: null,
+    noneItemUrls: { ie: null, committeeMoney: null },
+    noneReportTargets: { ie: null, committeeMoney: null },
+  };
+}
+
+const STATE_ROW: MoneyRow = {
+  ...row('state', 'state_direct', 'campaign'),
+  key: 'fixture:state:WA:1',
+  reportTarget: { targetType: 'money_row', targetKey: 'fixture:state:WA:1' },
+  recipientCommittee: { fecId: 'FIXTURE-FILER-1', name: 'Fixture Campaign Account' },
+  committee: {
+    key: 'fixture:entity:1',
+    fecId: null,
+    name: 'Fixture Org',
+    nameAsFiled: 'FIXTURE ORG',
+    fecKind: null,
+    designation: null,
+    hasPage: false,
+  },
+  cycle: 2025,
+  line: {
+    template: 'money.state_row',
+    values: { entity: 'Fixture Org', amountCents: 250000, count: 2 },
+  },
+  sideLine: null,
+  filerStatus: 'complete',
+  links: [
+    {
+      label: { template: 'money.link_state_report', values: { agency: 'Fixture Agency' } },
+      url: 'https://cf.example.test/report/1',
+      host: 'cf.example.test',
+    },
+  ],
+  matchedByName: true,
+  itemUrl: '/c/fixture-person/funding#fixture:state:WA:1',
+};
+
+const STATE_MONEY: PersonMoney = {
+  ...PERSON_MONEY,
+  scope: 'WA',
+  scopes: ['federal', 'WA'],
+  defaultCycle: 2025,
+  periods: [period(2025, [group('others', []), group('state', [STATE_ROW])], [])],
+  notShown: null,
+  stateSummary: {
+    template: 'money.state_summary',
+    values: {
+      from: '2025-01-01',
+      to: '2025-12-31',
+      name: 'Fixture Person',
+      totalCents: 9000000,
+      agency: 'Fixture Agency',
+      orgBp: 5000,
+      partyBp: 1000,
+      individualsBp: 4000,
+      floorCents: 100000,
+    },
+  },
+  asFiled: true,
+  stateSiteUrl: 'https://cf.example.test/search',
+};
+
+const BUNDLED_ROW: MoneyRow = {
+  ...row('bundled', 'bundled_3l', 'campaign'),
+  line: {
+    template: 'money.bundled',
+    values: {
+      recipientCommittee: 'FIXTURE FOR CONGRESS',
+      committee: 'Fixture Committee A PAC',
+      amountCents: 2500000,
+      periodFrom: '2026-01-01',
+      periodTo: '2026-06-30',
+      thresholdCents: 2350000,
+    },
+  },
+  sideLine: null,
+  links: [
+    {
+      label: {
+        template: 'money.link_form3l',
+        values: {
+          recipientCommittee: 'FIXTURE FOR CONGRESS',
+          periodFrom: '2026-01-01',
+          periodTo: '2026-06-30',
+        },
+      },
+      url: 'https://docquery.fec.gov/cgi-bin/forms/C00000001/1000001/',
+      host: 'docquery.fec.gov',
+    },
+  ],
+};
+
+function platformTotal(platform: string, amountCents: number) {
+  return {
+    template: 'money.platform_total' as const,
+    values: { platform, amountCents, cycle: 2026 },
+  };
+}
+
+describe('state scopes, Form 3L rows and platform totals', () => {
+  it('an odd cycle with a state scope is accepted', () => {
+    expect(PersonMoneyQuerySchema.parse({ cycle: '2025', scope: 'VA' })).toEqual({
+      cycle: 2025,
+      scope: 'VA',
+    });
+  });
+
+  it('an odd cycle with the federal scope is refused', () => {
+    const result = PersonMoneyQuerySchema.safeParse({ cycle: '2025', scope: 'federal' });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([['cycle']]);
+    expect(PersonMoneyQuerySchema.parse({ cycle: '2026', scope: 'federal' })).toEqual({
+      cycle: 2026,
+      scope: 'federal',
+    });
+    expect(PersonMoneyQuerySchema.safeParse({ cycle: '2025', scope: 'wa' }).success).toBe(false);
+  });
+
+  it('the rows query takes an odd cycle for a state scope', () => {
+    const query = {
+      cycle: '2025',
+      scope: 'WA',
+      channel: 'state_direct',
+      recipientKind: 'campaign',
+    };
+    expect(PersonMoneyRowsQuerySchema.parse(query)).toEqual({
+      cycle: 2025,
+      scope: 'WA',
+      channel: 'state_direct',
+      recipientKind: 'campaign',
+      limit: 25,
+    });
+    const federal = PersonMoneyRowsQuerySchema.safeParse({ ...query, scope: 'federal' });
+    expect(federal.error?.issues.map((issue) => issue.path)).toEqual([['cycle']]);
+  });
+
+  it('a state period parses', () => {
+    expect(PersonMoneySchema.parse(STATE_MONEY)).toEqual(STATE_MONEY);
+    expect(
+      PersonMoneySchema.safeParse({ ...STATE_MONEY, stateSiteUrl: 'http://cf.example.test/search' })
+        .success,
+    ).toBe(false);
+    expect(PersonMoneySchema.safeParse({ ...STATE_MONEY, scopes: [] }).success).toBe(false);
+  });
+
+  it('a bundled group parses', () => {
+    const money = {
+      ...PERSON_MONEY,
+      periods: [period(2026, [group('others', []), group('bundled', [BUNDLED_ROW])], [])],
+    };
+    expect(PersonMoneySchema.parse(money)).toEqual(money);
+  });
+
+  it('a period with platform totals parses', () => {
+    const money = {
+      ...PERSON_MONEY,
+      periods: [
+        period(
+          2026,
+          [group('others', [])],
+          [
+            platformTotal('Fixture Platform One', 1250000),
+            platformTotal('Fixture Platform Two', 800000),
+          ],
+        ),
+      ],
+    };
+    expect(PersonMoneySchema.parse(money)).toEqual(money);
+    expect(PersonMoneySchema.parse(STATE_MONEY).periods[0]?.platformTotals).toEqual([]);
+  });
+
+  it('a state period carries its totals check, the conflict line with both figures', () => {
+    const check = {
+      agreement: 'conflict' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: 1_010_000,
+      secondSourceUrl: 'https://cf.example.test/report/1',
+      line: {
+        template: 'money.totals_conflict' as const,
+        values: {
+          name: 'Fixture Person',
+          agency: 'Fixture State Ethics Agency',
+          rowsCents: 1_000_000,
+          secondSourceCents: 1_010_000,
+          from: '2024-01-01',
+          to: '2025-12-31',
+        },
+      },
+    };
+    expect(TotalsCheckSchema.parse(check)).toEqual(check);
+    const [first] = STATE_MONEY.periods;
+    const withCheck = { ...first, totalsCheck: check };
+    expect(MoneyPeriodSchema.parse(withCheck)).toEqual(withCheck);
+    const noSecond = {
+      agreement: 'no_second_source' as const,
+      rowsCents: 1_000_000,
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      line: null,
+    };
+    expect(TotalsCheckSchema.parse(noSecond)).toEqual(noSecond);
+    expect(TotalsCheckSchema.safeParse({ ...check, agreement: 'adjusted' }).success).toBe(false);
+    expect(
+      TotalsCheckSchema.safeParse({ ...check, secondSourceUrl: 'http://cf.example.test/r' })
+        .success,
+    ).toBe(false);
+    const withoutCheck = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'totalsCheck'),
+    );
+    expect(MoneyPeriodSchema.safeParse(withoutCheck).success).toBe(false);
+  });
+
+  it('a period without platform totals is refused', () => {
+    const [first] = PERSON_MONEY.periods;
+    const withoutTotals = Object.fromEntries(
+      Object.entries(first ?? {}).filter(([key]) => key !== 'platformTotals'),
+    );
+    expect(PersonMoneySchema.safeParse({ ...PERSON_MONEY, periods: [withoutTotals] }).success).toBe(
+      false,
+    );
+  });
+
+  it('a registrant parses and a lobbyist key is refused', () => {
+    for (const registrant of [
+      { name: 'Fixture Registrant', issueCodes: ['DEF', 'FOR'] },
+      { name: 'Fixture Registrant', issueCodes: null },
+    ]) {
+      const committee = { ...COMMITTEE, registrant };
+      expect(CommitteeDetailSchema.parse(committee)).toEqual(committee);
+    }
+    expect(
+      CommitteeDetailSchema.safeParse({ ...COMMITTEE, registrant: { name: '', issueCodes: null } })
+        .success,
+    ).toBe(false);
+    const names = propertyNames(z.toJSONSchema(CommitteeDetailSchema));
+    expect(names.has('registrant')).toBe(true);
+    expect(names.has('lobbyistName')).toBe(false);
+    expect(names.has('lobbyists')).toBe(false);
+  });
+});
 
 describe('topic lists', () => {
   it('a topic list parses', () => {

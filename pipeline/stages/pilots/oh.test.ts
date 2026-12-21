@@ -728,16 +728,17 @@ describe('Ohio statute pass, merged', () => {
   });
 
   it('schools: a local board manages and controls its schools', () => {
-    // R.C. 5705.21(A), 3317.14, 3313.47, 3735.671(A)(1): the type's four defaults, quoted.
+    // R.C. 5705.21(A), 3317.14, 135.142, 3313.47 and 3735.671(A)(1).
     const board = 'Fort Recovery Local School District Board of Education';
     const rows = powers(FORT_RECOVERY_LOCAL_SCHOOLS, board);
     expect(ids(rows)).toEqual([
       ['property-tax-levy', 2, `${ORC}5705.21`],
       ['public-employee-bargaining', 2, `${ORC}3317.14`],
+      ['public-fund-investment', 2, `${ORC}135.142`],
       ['school-governance', 3, `${ORC}3313.47`],
       ['school-tax-abatements', 2, `${ORC}3735.671`],
     ]);
-    expect(rows[2]?.[3]).toBe(
+    expect(rows.find(([id]) => id === 'school-governance')?.[3]).toBe(
       'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.',
     );
     // R.C. 3313.12(B) leaves the amount to the board within a cap: no pay is stored.

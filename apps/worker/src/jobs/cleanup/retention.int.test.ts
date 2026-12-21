@@ -39,6 +39,7 @@ import {
   insertBannedIdentity,
   insertBundleChange,
   insertClientError,
+  insertConversation,
   insertDataBundle,
   insertDataExport,
   ensureMonthPartition,
@@ -48,6 +49,7 @@ import {
   insertFeedSnapshot,
   insertFieldReport,
   insertLegalHold,
+  insertMessage,
   insertModelVersion,
   insertModerationFlag,
   insertNotification,
@@ -98,6 +100,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H5: 'H5 export files after a day',
   H6: 'H6 push tickets are kept 48 hours',
   H7: 'H7 feed snapshots after 24 hours',
+  H8: 'H8 deletes blocked message photos after 24 hours',
   H9: 'H9 unfinished sign-ups are deleted',
   N1: 'N1 expired sessions and sessions past a year',
   N2: 'N2 released handles after their hold',
@@ -125,6 +128,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N25: 'N25 feed log partitions after 180 days',
   N26: 'N26 seen items after 30 days',
   N27: 'N27 old model files',
+  N28: 'N28 clears removed messages after 14 days',
   N29: 'N29 preview images after 30 days',
   N31: 'N31 record reports a year after the decision',
   N32: 'N32 record holds a year after their release',
@@ -248,6 +252,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   person_documents: { none: 'replaced by each records bundle load' },
   executive_actions: { none: 'replaced by each records bundle load' },
   executive_action_labels: { none: 'replaced by each records bundle load' },
+  position_summaries: { none: 'replaced by each records bundle load' },
   person_replies: 'until_account_deleted',
   record_scope_rules: 'permanent',
   // The switches, the removal log and the dispute tables.
@@ -287,6 +292,10 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   user_affinities: 'until_account_deleted',
   suggestions: { none: "replaced nightly by the suggestions build, each user's rows at once" },
   model_versions: { rules: ['N27'] },
+  // The message tables.
+  conversations: 'until_account_deleted',
+  conversation_members: 'until_account_deleted',
+  messages: { rules: ['H8', 'N28'] },
 };
 
 let sequence = 0;
@@ -666,6 +675,91 @@ async function ensureEventPartition(start: Date): Promise<string> {
   return `app_events_${isoDay(start).slice(0, 4)}${isoDay(start).slice(5, 7)}`;
 }
 
+// A photo message of `status` created at `createdAt`, with an upload of purpose `message` as its
+// upload, and objects at the upload's key and at media_key.
+async function insertPhotoMessage(
+  createdAt: Date,
+  status: 'blocked' | 'processing',
+): Promise<{ id: string; mediaKey: string; uploadId: string; uploadKey: string }> {
+  const conversation = await insertConversation(getTestDb());
+  const upload = await insertUpload(getTestDb(), {
+    userId: conversation.userA,
+    purpose: 'message',
+    createdAt,
+    consumedAt: createdAt,
+  });
+  const message = await insertMessage(getTestDb(), {
+    conversationId: conversation.id,
+    senderId: conversation.userA,
+    photo: true,
+    status,
+    uploadId: upload.id,
+    createdAt,
+  });
+  const mediaKey = message.mediaKey ?? '';
+  await putObject(upload.key);
+  await putObject(mediaKey);
+  return { id: message.id, mediaKey, uploadId: upload.id, uploadKey: upload.key };
+}
+
+type StoredMessage = { body: string | null; mediaKey: string | null; hasMedia: boolean };
+
+// The stored content of each message, read raw.
+async function storedMessages(): Promise<Map<string, StoredMessage>> {
+  const rows = await getTestDb().execute<{
+    id: string;
+    body: string | null;
+    media_key: string | null;
+    has_media: boolean;
+  }>(
+    sql`select id::text as id, body, media_key, media is not null as has_media from messages`,
+    'objects',
+  );
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      { body: row.body, mediaKey: row.media_key, hasMedia: row.has_media },
+    ]),
+  );
+}
+
+async function uploadDeletedAt(uploadId: string): Promise<Date | null> {
+  const [row] = await getTestDb()
+    .select({ objectDeletedAt: uploads.objectDeletedAt })
+    .from(uploads)
+    .where(eq(uploads.id, uploadId));
+  return row?.objectDeletedAt ?? null;
+}
+
+// A conversation with one text message removed at `removedAt`, and, when `report` is given, a
+// `message` report on another message of the conversation, open or decided at that instant.
+async function insertRemovedTextMessage(
+  removedAt: Date,
+  report?: { decidedAt: Date | null },
+): Promise<{ id: string; body: string }> {
+  const conversation = await insertConversation(getTestDb());
+  const message = await insertMessage(getTestDb(), {
+    conversationId: conversation.id,
+    senderId: conversation.userA,
+    deletedAt: removedAt,
+  });
+  if (report !== undefined) {
+    const reported = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+    });
+    await insertReport(getTestDb(), {
+      reporterId: conversation.userB,
+      targetType: 'message',
+      targetId: reported.id,
+      ...(report.decidedAt === null
+        ? {}
+        : { status: 'actioned' as const, decidedAt: report.decidedAt }),
+    });
+  }
+  return { id: message.id, body: message.body ?? '' };
+}
+
 async function tableExists(name: string): Promise<boolean> {
   const rows = await getTestDb().execute<{ found: string | null }>(
     sql`select to_regclass(${name})::text as found`,
@@ -806,6 +900,158 @@ describe('J-cleanup.retention', () => {
       fresh: { object: true, status: 'ready' },
     });
     expect(ruleRows()['H5']).toBe(1);
+  });
+
+  it(RULE_CASES.H8, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const old = shift(now, -24 * HOUR_MS - 10 * MINUTE_MS);
+    const gone = await insertPhotoMessage(old, 'blocked');
+    const recent = await insertPhotoMessage(shift(now, -23 * HOUR_MS - 50 * MINUTE_MS), 'blocked');
+    const held = await insertPhotoMessage(old, 'blocked');
+    await insertLegalHold(getTestDb(), { targetType: 'message', targetId: held.id });
+    const processing = await insertPhotoMessage(old, 'processing');
+
+    await runScope('hourly', clock);
+
+    expect(await objectExists(gone.mediaKey)).toBe(false);
+    expect(await objectExists(gone.uploadKey)).toBe(false);
+    const stored = await storedMessages();
+    expect(stored.get(gone.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    expect((await uploadDeletedAt(gone.uploadId))?.getTime()).toBe(now.getTime());
+    for (const kept of [recent, held, processing]) {
+      expect(stored.get(kept.id)?.mediaKey).toBe(kept.mediaKey);
+      expect(await objectExists(kept.mediaKey)).toBe(true);
+      expect(await objectExists(kept.uploadKey)).toBe(true);
+      expect(await uploadDeletedAt(kept.uploadId)).toBeNull();
+    }
+    // The cleared message and its upload's row.
+    expect(ruleRows()['H8']).toBe(2);
+  });
+
+  it(RULE_CASES.N28, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb());
+    const photo = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      body: `Fixture caption ${marker()}`,
+      photo: true,
+      withObjects: true,
+      deletedAt: shift(now, -14 * DAY_MS - HOUR_MS),
+    });
+    const photoKey = photo.mediaKey ?? '';
+    const thumbKey = photoKey.replace(/1080\.jpg$/, '320.jpg');
+    const live = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userB,
+    });
+    const recent = await insertRemovedTextMessage(shift(now, -13 * DAY_MS - 23 * HOUR_MS));
+    const openReport = await insertRemovedTextMessage(shift(now, -15 * DAY_MS), {
+      decidedAt: null,
+    });
+    const decidedRecently = await insertRemovedTextMessage(shift(now, -15 * DAY_MS), {
+      decidedAt: shift(now, -29 * DAY_MS),
+    });
+    const decidedLongAgo = await insertRemovedTextMessage(shift(now, -15 * DAY_MS), {
+      decidedAt: shift(now, -31 * DAY_MS),
+    });
+    expect(await objectExists(photoKey)).toBe(true);
+    expect(await objectExists(thumbKey)).toBe(true);
+
+    await runScope('nightly', clock);
+
+    const stored = await storedMessages();
+    expect(stored.get(photo.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    expect(await objectExists(photoKey)).toBe(false);
+    expect(await objectExists(thumbKey)).toBe(false);
+    expect(stored.get(decidedLongAgo.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    for (const kept of [recent, openReport, decidedRecently]) {
+      expect(stored.get(kept.id)).toEqual({ body: kept.body, mediaKey: null, hasMedia: false });
+    }
+    expect(stored.get(live.id)).toEqual({ body: live.body, mediaKey: null, hasMedia: false });
+    expect(ruleRows()['N28']).toBe(2);
+    // The rows stay: only their content goes.
+    expect(stored.size).toBe(9);
+  });
+
+  it('H8 and N28 run twice safely', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const blocked = await insertPhotoMessage(shift(now, -25 * HOUR_MS), 'blocked');
+    const removed = await insertRemovedTextMessage(shift(now, -15 * DAY_MS));
+
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+    expect(ruleRows()['H8']).toBe(2);
+    expect(ruleRows()['N28']).toBe(1);
+    const afterFirst = await storedMessages();
+    const uploadAfterFirst = await uploadDeletedAt(blocked.uploadId);
+
+    captureLogs().clear();
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+
+    expect(ruleRows()['H8']).toBe(0);
+    expect(ruleRows()['N28']).toBe(0);
+    expect(await storedMessages()).toEqual(afterFirst);
+    expect(await uploadDeletedAt(blocked.uploadId)).toEqual(uploadAfterFirst);
+    expect(afterFirst.get(removed.id)?.body).toBeNull();
+  });
+
+  it('a removed message under an open report keeps its body', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb());
+    const removed = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -16 * DAY_MS)),
+      deletedAt: shift(now, -15 * DAY_MS),
+    });
+    await insertReport(getTestDb(), {
+      reporterId: conversation.userB,
+      targetType: 'message',
+      targetId: removed.id,
+    });
+    expect(removed.body).not.toBeNull();
+
+    await runScope('nightly', clock);
+
+    expect((await storedMessages()).get(removed.id)).toEqual({
+      body: removed.body,
+      mediaKey: null,
+      hasMedia: false,
+    });
+    expect(ruleRows()['N28']).toBe(0);
+  });
+
+  it('a removed body is cleared after 14 days, not before', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb(), { status: 'active' });
+    const cleared = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -15 * DAY_MS)),
+      deletedAt: shift(now, -14 * DAY_MS - HOUR_MS),
+    });
+    const kept = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -15 * DAY_MS + MINUTE_MS)),
+      deletedAt: shift(now, -13 * DAY_MS - 23 * HOUR_MS),
+    });
+    expect(cleared.body).not.toBeNull();
+    expect(kept.body).not.toBeNull();
+
+    await runScope('nightly', clock);
+
+    const stored = await storedMessages();
+    expect(stored.get(cleared.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    expect(stored.get(kept.id)).toEqual({ body: kept.body, mediaKey: null, hasMedia: false });
+    expect(ruleRows()['N28']).toBe(1);
   });
 
   it(RULE_CASES.H9, async () => {
@@ -1910,7 +2156,9 @@ describe('J-cleanup.retention', () => {
       kept: true,
       open: true,
     });
-    expect(ruleRows()['N19']).toBe(1);
+    // The delete, and the context step marking the report kept at 364 days: clearReportContexts
+    // stamps every report decided over 90 days ago that it has not cleared, with a context or not.
+    expect(ruleRows()['N19']).toBe(2);
   });
 
   it('N19 clears context at 91 days and keeps it at 89', async () => {
@@ -1939,7 +2187,11 @@ describe('J-cleanup.retention', () => {
       })
       .from(reports);
     const byId = new Map(rows.map((row) => [row.id, row]));
-    expect(byId.get(cleared.id)).toEqual({ id: cleared.id, context: null, contextClearedAt: now });
+    const clearedRow = byId.get(cleared.id);
+    expect(clearedRow?.context).toBeNull();
+    // The message-body module stamps the database clock, which the FakeClock agrees with to seconds.
+    const clearedAt = clearedRow?.contextClearedAt?.getTime() ?? 0;
+    expect(Math.abs(clearedAt - now.getTime())).toBeLessThan(MINUTE_MS);
     expect(byId.get(kept.id)).toEqual({ id: kept.id, context, contextClearedAt: null });
     expect(byId.get(open.id)).toEqual({ id: open.id, context, contextClearedAt: null });
     expect(ruleRows()['N19']).toBe(1);
@@ -2382,6 +2634,10 @@ describe('J-cleanup.retention', () => {
     // N3 runs before N18, so the original N18 marks has a recent id and outlives a second run.
     await insertRemovedPostWithMedia(shift(now, -31 * DAY_MS));
     await insertRemovedPostWithMedia(shift(now, -DAY_MS));
+    await insertPhotoMessage(shift(now, -2 * DAY_MS), 'blocked');
+    await insertPhotoMessage(now, 'blocked');
+    await insertRemovedTextMessage(shift(now, -15 * DAY_MS));
+    await insertRemovedTextMessage(shift(now, -DAY_MS));
     await insertReport(getTestDb(), { status: 'dismissed', decidedAt: yearsBefore(now, 2) });
     await insertReport(getTestDb(), { status: 'dismissed', decidedAt: now });
     await insertModerationFlag(getTestDb(), {
@@ -2481,6 +2737,7 @@ describe('J-cleanup.retention', () => {
       'H5',
       'H6',
       'H7',
+      'H8',
       'H9',
       'H10',
     ]);
@@ -2513,6 +2770,7 @@ describe('J-cleanup.retention', () => {
       'N25',
       'N26',
       'N27',
+      'N28',
       'N29',
       'N31',
       'N32',

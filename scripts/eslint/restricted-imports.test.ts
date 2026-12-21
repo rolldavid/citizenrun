@@ -274,6 +274,18 @@ const CASES: Case[] = [
     fails: false,
   },
   {
+    row: 'mobile',
+    file: 'apps/mobile/src/lib/x.ts',
+    code: "import { renderCardPng } from '@citizenrun/cards/server';\nexport { renderCardPng };",
+    fails: true,
+  },
+  {
+    row: 'mobile',
+    file: 'apps/mobile/src/ui/x.tsx',
+    code: "import type { PreviewLink } from '@citizenrun/cards/server';\nexport type L = PreviewLink;",
+    fails: true,
+  },
+  {
     row: 'mobile-node',
     file: 'apps/mobile/src/lib/x.ts',
     code: "import 'node:path';",
@@ -397,6 +409,48 @@ const CASES: Case[] = [
     row: 'mobile-ui',
     file: 'apps/mobile/src/features/x/a.ts',
     code: "import '@/features/office';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/use-x.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/index.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import { HelloCard } from '@citizenrun/cards/hello';\nexport { HelloCard };",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/dev/screen-fixtures.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/fixtures.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/x.fixtures.ts',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
     fails: false,
   },
   {
@@ -570,6 +624,49 @@ const CASES: Case[] = [
     row: 'records-db',
     file: 'apps/api/src/services/feed/rank.ts',
     code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  // J-score.offices' one money reader (CTL-109, D-949): its inputs file only.
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/offices-inputs.ts',
+    code: "import { scoreBenchmarkRows } from '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/offices.ts',
+    code: "import { scoreBenchmarkRows } from '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/issues.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/worker/src/jobs/score/offices-inputs.ts',
+    code: "import '@citizenrun/shared/funding';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/bundle/load.ts',
+    code: "import '../sql/score-money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/civic-ranked.ts',
+    code: "import './score-money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './score-money.ts';",
     fails: true,
   },
   {
@@ -783,6 +880,54 @@ const CASES: Case[] = [
     fails: true,
   },
   {
+    row: 'records-db',
+    file: 'apps/api/src/services/people/positions.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/api/src/services/people/get-person.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/people/positions.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: false,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/api/src/services/people/get-person.ts',
+    code: "import '@citizenrun/shared/record';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/positions.ts',
+    code: "import './win-path.ts';",
+    fails: false,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/tiles.ts',
+    code: "import './positions.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/api/src/services/offices/get-office.ts',
+    code: "import '../../../../../packages/db/src/sql/positions.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './positions.ts';",
+    fails: true,
+  },
+  {
     row: 'records-db-schema-folder',
     file: 'packages/db/src/schema/index.ts',
     code: "export * from './money.ts';",
@@ -906,6 +1051,9 @@ describe('restricted imports', () => {
       imports('feature-office'),
     );
     expect(reports(configs, file, "import '@/features/office/view-models/a';")).not.toContain(
+      imports('feature-office'),
+    );
+    expect(reports(configs, file, "import '@/features/explore/fixtures';")).not.toContain(
       imports('feature-office'),
     );
   });

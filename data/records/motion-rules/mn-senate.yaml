@@ -1,4 +1,6 @@
 # DATA-records-motion-rules
+# "Laid on table" sets the measure aside until a motion takes it from the table; it does not
+# decide the measure and is a procedure vote.
 body: mn-senate
 version: '2026.1'
 rules:
@@ -7,7 +9,7 @@ rules:
     kind: amendment
   - id: mn-senate-measure-laid-on-table
     match: { question_pattern: '^laid on table$' }
-    kind: killing
+    kind: procedure
   - id: mn-senate-taken-from-table
     match:
       { question_pattern: '^(taken from table|motion did not prevail to take from the table)$' }

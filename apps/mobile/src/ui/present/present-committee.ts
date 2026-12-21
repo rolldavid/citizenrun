@@ -12,11 +12,12 @@ import type { MethodTableProps } from '@/ui/components/method-table';
 import type { ReceiptLinksProps } from '@/ui/components/receipt-links';
 import type { DisplayValue } from '@/ui/display-value';
 
+import { formatList } from './list';
 import { presentCorrection } from './present-corrections';
 import type { FundingT, PresentCtx, ReportControl } from './present-funding';
 import { presentLine } from './present-line';
 
-/** A committee's page, block by block, as its components take it; the screen adds every testID. */
+/** A committee's page, block by block, as its components take it. */
 export type CommitteePresentation = {
   header: Omit<CommitteeHeaderProps, 'testID'>;
   /** The registration: one fact row each, `caption` the line under the row that has one. */
@@ -49,6 +50,11 @@ export type CommitteePresentation = {
       notShown: string | null;
     }[];
   };
+  registrant: {
+    title: string;
+    rows: readonly { label: string; value: DisplayValue; testID: string }[];
+    testID: string;
+  } | null;
   links: Omit<ReceiptLinksProps, 'testID'>;
   changes: {
     title: string;
@@ -295,6 +301,36 @@ export function presentCommittee(
     };
   });
 
+  let registrant: CommitteePresentation['registrant'] = null;
+  if (detail.registrant !== null) {
+    const { name, issueCodes } = detail.registrant;
+    const codes =
+      issueCodes === null || issueCodes.length === 0
+        ? UNKNOWN
+        : known(
+            formatList(issueCodes, (key, vars) => {
+              const text: unknown = t(key, { ...vars, defaultValue: '' });
+              return typeof text === 'string' ? text : '';
+            }),
+          );
+    registrant = {
+      title: t('funding:ui.committee.registrant'),
+      testID: 'committee.registrant',
+      rows: [
+        {
+          label: t('funding:ui.field.registrantName'),
+          value: known(name),
+          testID: 'committee.registrant-name',
+        },
+        {
+          label: t('funding:ui.field.issueCodes'),
+          value: codes,
+          testID: 'committee.registrant-codes',
+        },
+      ],
+    };
+  }
+
   const links: ReceiptLinksProps['links'][number][] = [];
   detail.links.forEach((link, index) => {
     const label = presentLine(link.label, t);
@@ -329,6 +365,7 @@ export function presentCommittee(
     totals: { title: t('funding:ui.committee.totals'), reported, shown, reach },
     transfers,
     status: { title: t('funding:ui.committee.status'), entries },
+    registrant,
     links: { form: 'list', links, onOpen: bind.onOpenLink },
     changes: {
       title: t('funding:ui.committee.changes'),

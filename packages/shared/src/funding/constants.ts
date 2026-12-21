@@ -11,3 +11,17 @@ export const INDIVIDUAL_LIMIT_CENTS_BY_CYCLE: Readonly<Record<number, number>> =
 export const MULTICANDIDATE_LIMIT_CENTS = 500_000; // L-money-limit: $5,000 per election
 export const MEDIAN_MIN_CAMPAIGNS = 10; // L-money-median
 export const ROW_FLOOR_CENTS = 100_000; // L-money-row-order: rows from $1,000
+// L-money-lines
+/** The Form 3L reporting threshold by calendar year, equal to data/funding/form3l-thresholds.yaml. */
+export const FORM3L_THRESHOLD_CENTS_BY_YEAR: Readonly<Record<number, number>> = {
+  2017: 1_790_000,
+  2018: 1_820_000,
+  2019: 1_870_000,
+  2020: 1_900_000,
+  2021: 1_930_000,
+  2022: 2_020_000,
+  2023: 2_180_000,
+  2024: 2_270_000,
+  2025: 2_330_000,
+  2026: 2_400_000,
+};

@@ -1791,7 +1791,12 @@ government_types:
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.130
+            quote: 'The township clerks shall transmit to the county clerk, to be filed in his office, a list of the names of the township officers so elected, within five days after such election shall have been held.'
+            citation: 'RSMo 65.130, reporting elected township officers to the county clerk'
         pay: null
         pay_range: null
         benefits: null

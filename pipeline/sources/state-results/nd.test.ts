@@ -244,7 +244,7 @@ describe('nd-results fetch', () => {
     expect(ndExportPageUrl('2022-06-14')).toBe(
       'https://results.sos.nd.gov/ResultsExport.aspx?eid=Next2sICxjI.',
     );
-    // The 2026 elections are on another site, not read yet.
+    // The 2026 elections are on another site, read by nd-enr-results.
     expect(ndExportPageUrl('2026-11-03')).toBeNull();
     expect(Object.keys(ND_ELECTIONS)).toEqual([
       '2018-06-12',

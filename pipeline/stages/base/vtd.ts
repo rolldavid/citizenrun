@@ -7,7 +7,7 @@ import type { BDistrict } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import { geomHash } from '../../lib/wkb.ts';
 import type { PlBlock } from '../../sources/pl94171.ts';
-import type { VtdFeature } from '../../sources/tiger-vtd.ts';
+import type { VtdCodeSkips, VtdFeature } from '../../sources/tiger-vtd.ts';
 import { exactDistrictRow } from './districts.ts';
 import { buildGeometryRows } from './geometry.ts';
 import type {
@@ -45,6 +45,9 @@ export type VtdCounters = {
   readonly 'vtd:actual': number;
   readonly 'vtd:pseudo': number;
   readonly 'vtd:counties_all_actual': number;
+  readonly 'vtd:invalid_code_features': number;
+  readonly 'vtd:invalid_code_blocks': number;
+  readonly 'vtd:counties_with_invalid_codes': number;
 };
 
 /** The input of the geometry steps for one voting district: its key and its lookup shape. */
@@ -68,8 +71,8 @@ export function allActualCounties(
 const byteOrder = (a: string, b: string): number => Buffer.compare(Buffer.from(a), Buffer.from(b));
 
 /**
- * The state's voting-district districts (actual only) and their geometry inputs, with the counters
- * `vtd:actual`, `vtd:pseudo` and `vtd:counties_all_actual`. Population and population 18 and over
+ * The state's actual voting districts and their geometry inputs. Track actual and pseudo districts,
+ * fully covered counties and unsupported codes. Population and population 18 and over
  * are the P1 and P3 sums of the blocks `assignment` gives the district; a district no block is
  * assigned to keeps both null. An actual district whose shape did not survive cleaning has no row
  * and is listed in `invalid` (the state's `geometry_valid` check). An assignment naming a voting
@@ -81,6 +84,7 @@ export async function vtdDistricts(
   state: string,
   input: {
     readonly vtds: readonly VtdFeature[];
+    readonly skipped?: VtdCodeSkips;
     /** Block GEOID to voting district GEOID20, from the block assignment file. */
     readonly assignment: ReadonlyMap<string, string>;
     /** The state's 2020 blocks with P1 and P3. */
@@ -106,11 +110,13 @@ export async function vtdDistricts(
     }
   }
   let assigned = 0;
+  let skippedBlocks = 0;
   let unassigned = 0;
   for await (const block of input.blocks) {
     const geoid20 = input.assignment.get(block.geoid);
     if (geoid20 === undefined) {
-      unassigned += 1;
+      if (input.skipped?.blocks.has(block.geoid)) skippedBlocks += 1;
+      else unassigned += 1;
       continue;
     }
     if (!known.has(geoid20)) {
@@ -123,6 +129,11 @@ export async function vtdDistricts(
       sum.p3 += block.p3;
       sum.blocks += 1;
     }
+  }
+  if (skippedBlocks !== (input.skipped?.blocks.size ?? 0)) {
+    throw new VtdJoinError(
+      'a block with an invalid voting district code is missing from the block table',
+    );
   }
   if (assigned !== input.assignment.size) {
     throw new VtdJoinError(
@@ -174,10 +185,15 @@ export async function vtdDistricts(
     );
     geometryInputs.push({ key, lookupWkbHex: vtd.wkb });
   }
+  const complete = allActualCounties(input.vtds);
+  for (const county of input.skipped?.counties ?? []) complete.delete(county);
   const counters: VtdCounters = {
     'vtd:actual': actual.length,
     'vtd:pseudo': pseudo,
-    'vtd:counties_all_actual': allActualCounties(input.vtds).size,
+    'vtd:counties_all_actual': complete.size,
+    'vtd:invalid_code_features': input.skipped?.features ?? 0,
+    'vtd:invalid_code_blocks': skippedBlocks,
+    'vtd:counties_with_invalid_codes': input.skipped?.counties.size ?? 0,
   };
   ctx.log.info('vtd.done', {
     state,

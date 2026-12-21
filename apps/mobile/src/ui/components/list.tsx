@@ -39,6 +39,10 @@ import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
 
+export function isAtTop(offsetY: number): boolean {
+  return offsetY <= 1;
+}
+
 export type ListProps<T> = {
   items: readonly T[];
   renderItem: (item: T, index: number) => ReactElement;
@@ -73,13 +77,14 @@ export type ListProps<T> = {
   /** The list keeps its scroll offset under this key and takes it back when it mounts again. */
   restoreKey?: string;
   onVisibleChange?: (visibleKeys: readonly string[]) => void;
-  /** Not read yet. */
   onAtTopChange?: (atTop: boolean) => void;
-  /** Not read yet. */
   scrollToTopRequest?: number;
-  /** Not read yet. */
+  /**
+   * Default 'top'. 'bottom': a thread of messages. The list opens at its last item and stays there
+   * as items arrive while the reader is at the bottom; its paging edge is its top.
+   */
   anchor?: 'top' | 'bottom';
-  /** Not read yet. */
+  /** Each new value scrolls the list to its last item. */
   scrollToEndRequest?: number;
   /** Not read yet. */
   keyboardItems?: boolean; // DS-shortcuts
@@ -93,7 +98,15 @@ export type ListProps<T> = {
 type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
 
-const VIEWABILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
+// The feed tracker times its own continuous second. FlashList otherwise delays each change.
+const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
+
+/**
+ * A list anchored to its bottom keeps its last item in view when one arrives while the reader is
+ * within this share of a viewport of the bottom.
+ */
+const STAYS_AT_BOTTOM_WITHIN = 0.2;
 
 const LOADING_COUNT = 3;
 const LOADING_MORE_COUNT = 2;
@@ -176,7 +189,7 @@ function useVideoActivation<T>(
     hasVideo
       ? [
           {
-            viewabilityConfig: VIEWABILITY,
+            viewabilityConfig: VIDEO_VISIBILITY,
             onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
               const indices: number[] = [];
               for (const token of viewableItems) {
@@ -388,6 +401,8 @@ function Skeletons({
  * inside a cell, and a next page asked for only while ready. It draws its own loading, more,
  * failed, end and empty states, keeps its scroll offset under `restoreKey`, goes back to its top
  * when its tab is chosen again, and with `videoOf` makes one video cell at a time the active one.
+ * Anchored to its bottom it is a thread: it opens at its last item, stays there as items arrive
+ * while the reader is at the bottom, and pages from its top.
  * Where its screen hands it a top that scrolls away (the bar of Home), it draws that above
  * everything of its own, in every state.
  */
@@ -409,6 +424,10 @@ export function List<T>({
   onRefresh,
   refreshing = false,
   restoreKey,
+  onAtTopChange,
+  scrollToTopRequest,
+  anchor = 'top',
+  scrollToEndRequest,
   onVisibleChange,
   videoOf,
   testID,
@@ -421,6 +440,8 @@ export function List<T>({
   // What the screen draws above its content and lets scroll away: null on most screens.
   const top = useScreenTop();
   const listRef = useRef<FlashListRef<T>>(null);
+  // A thread of messages: the newest item is the last, and older pages arrive before the first.
+  const bottom = anchor === 'bottom';
   // MO-tab-restore: the tab this list belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   // The offset to take back, until the list has been laid out with its items.
@@ -443,9 +464,59 @@ export function List<T>({
           },
         };
 
-  useOnReselect(tab, () => {
+  // What onVisibleChange was last told, and at which indices. FlashList compares viewable indices
+  // only, so a card replaced at a visible index (a refresh, a hide) is reported from the new data.
+  const visible = useRef<{ indices: readonly number[]; keys: readonly string[] }>({
+    indices: [],
+    keys: [],
+  });
+  useEffect(() => {
+    if (onVisibleChange === undefined) return;
+    const { indices, keys } = visible.current;
+    const next = indices.flatMap((index) => {
+      const item = items[index];
+      return item === undefined ? [] : [keyOf(item)];
+    });
+    if (next.length === keys.length && next.every((key, at) => key === keys[at])) return;
+    visible.current = { indices, keys: next };
+    onVisibleChange(next);
+  }, [items, keyOf, onVisibleChange]);
+
+  const wasAtTop = useRef<boolean | null>(null);
+  const lastRequest = useRef(scrollToTopRequest);
+  useEffect(() => {
+    if (lastRequest.current === scrollToTopRequest) return;
+    lastRequest.current = scrollToTopRequest;
+    if (scrollToTopRequest !== undefined)
+      listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
+  }, [scrollToTopRequest, reducedMotion]);
+  // A list anchored to its bottom has its place at its newest item: choosing its tab again does not
+  // take it to its oldest.
+  useOnReselect(bottom ? null : tab, () => {
     listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
   });
+
+  // A request to show the last item. What was just sent is often drawn a moment after the request:
+  // the list goes to its end at once, and once more when the next item arrives.
+  const lastEndRequest = useRef(scrollToEndRequest);
+  const awaitsItem = useRef(false);
+  const itemCount = useRef(items.length);
+  useEffect(() => {
+    const grew = items.length > itemCount.current;
+    itemCount.current = items.length;
+    if (lastEndRequest.current !== scrollToEndRequest) {
+      lastEndRequest.current = scrollToEndRequest;
+      if (scrollToEndRequest !== undefined) {
+        awaitsItem.current = !grew;
+        listRef.current?.scrollToEnd({ animated: !reducedMotion });
+      }
+      return;
+    }
+    if (grew && awaitsItem.current) {
+      awaitsItem.current = false;
+      listRef.current?.scrollToEnd({ animated: !reducedMotion });
+    }
+  }, [scrollToEndRequest, items.length, reducedMotion]);
 
   if (status === 'loading') {
     return (
@@ -464,7 +535,9 @@ export function List<T>({
     );
   }
 
-  const footer = (): ReactElement | null => {
+  // What stands at the list's paging edge: after the last item, or before the first item of a list
+  // anchored to its bottom.
+  const pagingEdge = (): ReactElement | null => {
     switch (status) {
       case 'ready':
         return null;
@@ -513,7 +586,13 @@ export function List<T>({
           })}
       {...(pull === null ? {} : { renderScrollComponent: pull.PullScrollView })}
       ListHeaderComponent={
-        top === null || top === undefined ? (
+        bottom ? (
+          <>
+            {top}
+            {pagingEdge()}
+            {header}
+          </>
+        ) : top === null || top === undefined ? (
           header
         ) : (
           <>
@@ -522,17 +601,39 @@ export function List<T>({
           </>
         )
       }
-      ListFooterComponent={footer()}
+      ListFooterComponent={bottom ? null : pagingEdge()}
       ItemSeparatorComponent={separatorOf(separator)}
-      onEndReached={() => {
-        if (canLoadMore(status)) onEndReached?.();
-      }}
-      viewabilityConfig={VIEWABILITY}
+      {...(bottom
+        ? {
+            // The first frame shows the last item; an older page leaves the items in view where
+            // they are; an item that arrives while the reader is at the bottom stays in view.
+            maintainVisibleContentPosition: {
+              startRenderingFromBottom: true,
+              autoscrollToBottomThreshold: STAYS_AT_BOTTOM_WITHIN,
+              animateAutoScrollToBottom: !reducedMotion,
+            },
+            onStartReached: (): void => {
+              if (canLoadMore(status)) onEndReached?.();
+            },
+          }
+        : {
+            onEndReached: (): void => {
+              if (canLoadMore(status)) onEndReached?.();
+            },
+          })}
+      viewabilityConfig={ITEM_VISIBILITY}
       onViewableItemsChanged={
         onVisibleChange === undefined
           ? null
           : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              onVisibleChange(viewableItems.map((token) => keyOf(token.item)));
+              const keys = viewableItems.map((token) => keyOf(token.item));
+              visible.current = {
+                indices: viewableItems.flatMap((token) =>
+                  token.index === null ? [] : [token.index],
+                ),
+                keys,
+              };
+              onVisibleChange(keys);
             }
       }
       {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
@@ -545,6 +646,11 @@ export function List<T>({
         // offset is not one to keep.
         if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
           shown.current.offset = contentOffset.y;
+          const atTop = isAtTop(contentOffset.y);
+          if (atTop !== wasAtTop.current) {
+            wasAtTop.current = atTop;
+            onAtTopChange?.(atTop);
+          }
           if (restoreKey !== undefined) {
             rememberOffset(restoreKey, contentOffset.y);
           }
@@ -574,6 +680,10 @@ export function List<T>({
       style={ROOT}
       testID={testID}
       onLayout={(event: LayoutChangeEvent) => {
+        if (wasAtTop.current === null) {
+          wasAtTop.current = true;
+          onAtTopChange?.(true);
+        }
         const hidden = event.nativeEvent.layout.height === 0;
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;

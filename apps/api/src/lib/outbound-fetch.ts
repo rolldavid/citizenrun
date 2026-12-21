@@ -33,6 +33,7 @@ const CLIENT_REQUEST_HEADERS: readonly string[] = [
   'x-forwarded-for',
   'x-real-ip',
   'x-os-client',
+  'x-os-pay-period',
   'x-request-id',
 ];
 

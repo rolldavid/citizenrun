@@ -16,10 +16,70 @@ export const OPENSTATES_KEY_VARIABLE = 'OPENSTATES_API_KEY';
 export const OPENSTATES_KEY_HEADER = 'X-API-KEY';
 
 /**
- * Requests to the API in one state's daily run. 200 until the key's activation records the
- * account's limit and sets this under it (OI-openstates-key).
+ * The account's requests a day (OI-openstates-key). A key registered on the API's site is on its
+ * `default` tier, 10 requests a minute and 250 a day (the tiers of the API's own rate limiter,
+ * `api/auth.py` of github.com/openstates/api-v3, read 2026-12-16). When the account page shows
+ * another tier, its two figures replace these two.
  */
-export const OPENSTATES_DAILY_BUDGET = 200;
+export const OPENSTATES_ACCOUNT_DAILY_LIMIT = 250;
+
+/** The account's requests a minute (OI-openstates-key), as OPENSTATES_ACCOUNT_DAILY_LIMIT. */
+export const OPENSTATES_ACCOUNT_MINUTE_LIMIT = 10;
+
+/**
+ * Requests a day the daily states job leaves unused: room for a hand run with the key and for a
+ * request the API refuses with a 429 after counting it.
+ */
+export const OPENSTATES_RESERVED_REQUESTS = 50;
+
+/** The most states one day's daily plan can name: the fifty states and the District of Columbia. */
+export const OPENSTATES_DAILY_STATES_MAX = 51;
+
+/** The state jobs that read the API at once: the daily states matrix's `max-parallel`. */
+export const OPENSTATES_PARALLEL_STATES = 5;
+
+export type DailyBudgetLimits = {
+  /** The account's requests a day. */
+  readonly daily: number;
+  /** The account's requests a minute. */
+  readonly minute: number;
+  /** Requests a day left unused. */
+  readonly reserved: number;
+  /** The most states read on one day. */
+  readonly states: number;
+  /** The state jobs that run at once. */
+  readonly parallel: number;
+};
+
+/**
+ * Requests one state's daily run may send so that the API's limits are never overrun: every state
+ * the plan can name, each spending its whole budget, stays under the day's limit less the reserve,
+ * and the state jobs running at once, each spending its whole budget, stay under the minute's
+ * limit. Never below zero; zero sends nothing.
+ */
+export function dailyStateBudget(limits: DailyBudgetLimits): number {
+  const whole = (value: number): number => (Number.isFinite(value) ? Math.floor(value) : 0);
+  const states = whole(limits.states);
+  const parallel = whole(limits.parallel);
+  if (states < 1 || parallel < 1) {
+    return 0;
+  }
+  const byDay = Math.floor((whole(limits.daily) - Math.max(0, whole(limits.reserved))) / states);
+  const byMinute = Math.floor(whole(limits.minute) / parallel);
+  return Math.max(0, Math.min(byDay, byMinute));
+}
+
+/**
+ * Requests to the API in one state's daily run, calibrated to the account's limits
+ * (OI-openstates-key): 2 on the `default` tier, 40 bills.
+ */
+export const OPENSTATES_DAILY_BUDGET = dailyStateBudget({
+  daily: OPENSTATES_ACCOUNT_DAILY_LIMIT,
+  minute: OPENSTATES_ACCOUNT_MINUTE_LIMIT,
+  reserved: OPENSTATES_RESERVED_REQUESTS,
+  states: OPENSTATES_DAILY_STATES_MAX,
+  parallel: OPENSTATES_PARALLEL_STATES,
+});
 
 /** The API's largest page (`BillPagination.max_per_page`). */
 export const OPENSTATES_PER_PAGE = 20;

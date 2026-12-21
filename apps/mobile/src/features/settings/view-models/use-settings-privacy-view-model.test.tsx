@@ -73,8 +73,14 @@ describe('useSettingsPrivacyViewModel', () => {
   it('offers no AI-screening choice and records no consent', () => {
     const hook = mount();
     const data = dataOf(hook.result.current);
-    // The person and the tag policy's control alone (D-900).
-    expect(Object.keys(data).sort()).toEqual(['errorCode', 'me', 'onSetTagPolicy', 'saving']);
+    // The person, the tag policy's control and the personalization switch (D-900).
+    expect(Object.keys(data).sort()).toEqual([
+      'errorCode',
+      'me',
+      'onSetPersonalize',
+      'onSetTagPolicy',
+      'saving',
+    ]);
     expect(data.me.consents).not.toHaveProperty('aiScreening');
     expect(stub.requests.filter((request) => request.path === '/v1/me/consents')).toEqual([]);
   });
@@ -167,5 +173,85 @@ describe('useSettingsPrivacyViewModel', () => {
       await Promise.resolve();
     });
     expect(patches()).toHaveLength(1);
+  });
+
+  it('turning personalization off sends personalize false', async () => {
+    answerPatch(json(200, fixtureMe({ personalize: false })));
+    const hook = mount();
+    expect(dataOf(hook.result.current).me.personalize).toBe(true);
+
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    expect(dataOf(hook.result.current).saving).toBe('personalize');
+    // Not optimistic: the switch keeps Me's value while the request is in flight.
+    expect(dataOf(hook.result.current).me.personalize).toBe(true);
+
+    // A second call while saving sends nothing, and neither does the other control.
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+      dataOf(hook.result.current).onSetTagPolicy('none');
+    });
+
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).saving).toBeNull();
+    });
+    expect(patches()).toEqual([['PATCH', '/v1/me', { personalize: false }]]);
+    expect(readMeFromCache(queryClient.get())?.personalize).toBe(false);
+    expect(dataOf(hook.result.current)).toMatchObject({
+      me: { personalize: false },
+      errorCode: null,
+    });
+  });
+
+  it('a refused personalization change keeps the old value', async () => {
+    answerPatch(apiError(503, 'unavailable'));
+    const hook = mount();
+
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    expect(dataOf(hook.result.current).saving).toBe('personalize');
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).saving).toBeNull();
+    });
+    expect(patches()).toEqual([['PATCH', '/v1/me', { personalize: false }]]);
+    expect(dataOf(hook.result.current)).toMatchObject({
+      me: { personalize: true },
+      errorCode: 'unavailable',
+    });
+    expect(readMeFromCache(queryClient.get())?.personalize).toBe(true);
+
+    // The next attempt clears the error.
+    answerPatch(json(200, fixtureMe({ personalize: false })));
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    expect(dataOf(hook.result.current).errorCode).toBeNull();
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).me.personalize).toBe(false);
+    });
+  });
+
+  it('personalization: the same value and offline send nothing', async () => {
+    answerPatch(json(200, ME));
+    const hook = mount();
+
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(true);
+    });
+    expect(dataOf(hook.result.current).saving).toBeNull();
+
+    act(() => {
+      queryClientFake.setOnline(false);
+    });
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    expect(dataOf(hook.result.current).saving).toBeNull();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(patches()).toEqual([]);
   });
 });

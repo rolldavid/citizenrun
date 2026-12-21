@@ -153,6 +153,12 @@ describe('CO school and education rules', () => {
     expect(petition?.signatures).toBeNull();
     expect(writeIn?.track).toBe('write_in');
     expect(writeIn?.closesOn.value).toBe('2027-08-30');
+    expect(writeIn?.whereToFile).toMatchObject({
+      value: 'the school district’s designated election official',
+      citation: { citation: 'C.R.S. 1-4-1101(1)' },
+    });
+    expect(writeIn?.closesTime).toBeNull();
+    expect(writeIn?.petitionOpens).toBeNull();
     // A trustee files the same petition (C.R.S. 23-71-110(5)); the section names no officer to
     // file with.
     const [trustee] = tracksFor(COLLEGE_BOARD, election);
@@ -164,6 +170,42 @@ describe('CO school and education rules', () => {
       'C.R.S. 1-1-106(5)',
     ]);
     expect(weekdayOf('2025-08-29')).toBe(FRIDAY);
+  });
+
+  it('withholds the school write-in recipient on other offices, dates and cycles', () => {
+    const contest: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    for (const other of [
+      office(COLLEGE_BOARD),
+      office(DENVER_SEAT),
+      office(SCHOOL_BOARD, { schedule: CO_SCHOOL_DIRECTOR_SEAT }),
+      office(SCHOOL_BOARD, { partisan: null }),
+      office(SCHOOL_BOARD, { jurisdictionKind: 'city' }),
+      office(SCHOOL_BOARD, { templateKey: 'unverified' }),
+    ]) {
+      expect(rules.filingTracks({ office: other, contest })[1]?.whereToFile).toBeNull();
+    }
+    for (const date of ['2025-11-04', '2027-11-09', '2028-11-07']) {
+      expect(tracksFor(SCHOOL_BOARD, { ...contest, date })[1]?.whereToFile).toBeNull();
+    }
+    expect(tracksFor(SCHOOL_BOARD, { ...contest, party: 'republican' })[1]?.whereToFile).toBeNull();
+    expect(tracksFor(SCHOOL_BOARD, { ...contest, kind: 'primary' })).toEqual([]);
+  });
+
+  it('keeps enrollment criteria and affidavit instructions on their own plans', () => {
+    const notes = (type: string, track: 'nonpartisan' | 'write_in') =>
+      rules.runPlan(type, track, '2027-01-01')?.steps.flatMap((s) => (s.note ? [s.note] : []));
+    const petition = notes('school-board', 'nonpartisan');
+    expect(petition?.map((n) => n.ruleCitation)).toEqual([
+      'C.R.S. 1-4-803(1)(a)',
+      'C.R.S. 22-31-107(2)',
+    ]);
+    expect(petition?.[0]?.quote).toContain('at least twenty-five eligible electors');
+    expect(petition?.[0]?.quote).toContain('at least fifty eligible electors');
+    expect(notes('school-board', 'write_in')?.map((n) => n.ruleCitation)).toEqual([
+      'C.R.S. 1-4-1101(1)',
+      'C.R.S. 1-4-1102(2)',
+    ]);
+    expect(notes('community-college-board', 'write_in')).toEqual([]);
   });
 
   it('each Regent seat keeps its six-year cycle', () => {

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable as NativePressable, Text as NativeText, TextInput, View } from 'react-native';
 import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
@@ -30,10 +30,16 @@ export type ComposerProps = {
   /** A send is on its way: nothing more is sent until it ends. */
   busy?: boolean;
   maxLength: number;
+  /** Given, a photo button stands at the start of the row and calls it. */
+  onPickImage?: () => void;
+  /** What is sent with the text, drawn in a row over the field: a C-Composer attachment element. */
+  attachment?: ReactElement | null;
   /** A line over the field that says what is being answered, with a way out of it. */
   replyingTo?: { text: string; onCancel: () => void } | null;
   /** Replaces the whole bar with one sentence: nothing can be written here. */
   closedText?: string | null;
+  /** The ids of the named parts, where a caller's differ from the derived `<testID>-<part>` ids. */
+  partTestIDs?: { field?: string; send?: string; image?: string; closed?: string };
   testID: string;
 };
 
@@ -52,6 +58,8 @@ const REPLYING: ViewStyle = {
   marginBottom: space.x1,
 };
 const REPLYING_WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+// What is sent with the text stands over the field.
+const ATTACHMENT: ViewStyle = { marginBottom: space.x2 };
 // The send button stays at the foot of the row as the field grows.
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-end', gap: space.x2 };
 const FRAME: ViewStyle = {
@@ -87,9 +95,10 @@ const COUNT: ViewStyle = { marginTop: space.x1 };
 type KeyNews = { key: string; shiftKey?: unknown; isComposing?: unknown };
 
 /**
- * C-Composer: the bar a comment is written in, at the foot of a post. A field that starts one
- * line high and grows to five, then scrolls inside; a send button, off until there is something to
- * send. Enter sends where the key press says which modifier keys were down, which only a keyboard's
+ * C-Composer: the bar a comment or a message is written in, at the foot of a post or a thread. A
+ * photo button where the caller takes photos, and what is sent with the text in a row over the
+ * field. A field that starts one line high and grows to five, then scrolls inside; a send button,
+ * off until there is something to send. Enter sends where the key press says which modifier keys were down, which only a keyboard's
  * does, and Shift with Enter makes a line; a phone's return key says nothing of the kind and makes
  * a line, so there the button sends. What is typed is the caller's alone: the bar keeps none of it
  * and writes it nowhere.
@@ -102,8 +111,11 @@ export function Composer({
   canSend,
   busy = false,
   maxLength,
+  onPickImage,
+  attachment = null,
   replyingTo = null,
   closedText = null,
+  partTestIDs,
   testID,
 }: ComposerProps): JSX.Element {
   const theme = useTheme();
@@ -128,7 +140,7 @@ export function Composer({
   if (closedText !== null) {
     return (
       <View style={bar}>
-        <Text role="caption" tone="secondary" testID={`${testID}-closed`}>
+        <Text role="caption" tone="secondary" testID={partTestIDs?.closed ?? `${testID}-closed`}>
           {closedText}
         </Text>
       </View>
@@ -168,7 +180,17 @@ export function Composer({
           />
         </View>
       )}
+      {attachment === null ? null : <View style={ATTACHMENT}>{attachment}</View>}
       <View style={ROW}>
+        {onPickImage === undefined ? null : (
+          <IconButton
+            icon="image"
+            variant="plain"
+            label={t('ui.composer.image')}
+            testID={partTestIDs?.image ?? `${testID}-image`}
+            onPress={onPickImage}
+          />
+        )}
         <NativePressable
           accessible={false}
           focusable={false}
@@ -225,7 +247,7 @@ export function Composer({
                 event.preventDefault();
                 send();
               }}
-              testID={`${testID}-field`}
+              testID={partTestIDs?.field ?? `${testID}-field`}
             />
           </View>
         </NativePressable>
@@ -234,7 +256,7 @@ export function Composer({
           variant="primary"
           label={t('ui.composer.send')}
           disabled={!canSend || busy}
-          testID={`${testID}-send`}
+          testID={partTestIDs?.send ?? `${testID}-send`}
           onPress={send}
         />
       </View>

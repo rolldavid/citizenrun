@@ -12,6 +12,7 @@
 // petition of one percent of the registered voters replaces (s. 99.095). No section moves a
 // qualifying day off a holiday. The Elections Canvassing Commission certifies on the ninth day after
 // a primary and the fourteenth after a general election (s. 102.111(2)).
+import { chapter99Plan } from './chapter99.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import { addDays, daysBefore, novemberElectionDay } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -472,6 +473,16 @@ function runPlan(
   on: IsoDate,
 ): RunPlanTemplate | null {
   if (
+    FEDERAL_TYPES.has(officeTypeId) &&
+    (kind === 'party_primary' || kind === 'independent' || kind === 'write_in')
+  )
+    return chapter99Plan(on, 'federal', kind);
+  if (
+    (FL_STATEWIDE_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) &&
+    kind === 'write_in'
+  )
+    return chapter99Plan(on, 'ordinary', kind);
+  if (
     !(FL_STATEWIDE_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) ||
     on < RULES_FROM ||
     (kind !== 'party_primary' && kind !== 'independent')
@@ -485,7 +496,7 @@ export const flStatewidePart: StateRulesPart = {
   family: 'statewide',
   schedules: [FL_CABINET, FL_SENATE, FL_HOUSE, FL_BIENNIAL],
   trackSets: [FL_STATE, FL_FEDERAL],
-  runPlanOfficeTypes: [...FL_STATEWIDE_RUN_PLAN_TYPES],
+  runPlanOfficeTypes: [...PARTISAN_TYPES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }) => filingTracks(office, c),
   certificationDate: ({ office, contest: c }) => certificationDate(office, c),

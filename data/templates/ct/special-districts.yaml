@@ -1,0 +1,101 @@
+# Connecticut: special districts (the special-districts fragment, D-950). Fire, sewer, lighting,
+# beach and other taxing districts are continued under their own special acts or organized under
+# Conn. Gen. Stat. §§ 7-324 to 7-329, which let a district keep the organization its act gave it
+# (§ 7-324) and let any district enlarge its board (§ 7-327(d)): no general statute fixes the
+# officers of every district of a kind, so no block classifies them and each takes PIPE-expand
+# step 3's placeholder office (R-012). The blocks below are the kinds whose boards are appointed,
+# in D-321's order: the water and sewer district the Metropolitan District's charter governs, then
+# the other kinds by unit count.
+schema_version: 1
+state: CT
+special_districts:
+  # The Metropolitan District (water and sewer), governed by its charter, No. 511 of the special
+  # acts of 1929: its commissioners are appointed by the member towns' legislative bodies, the
+  # Governor and legislative leaders.
+  - key: metropolitan-district
+    enabling_statute:
+      value: '1929 Special Act No. 511 (charter of the Metropolitan District), as amended'
+      source_url: https://prdext3.cga.ct.gov/2014/ACT/SA/2014SA-00021-R00SB-00332-SA.htm
+      quote: 'Section 8 of number 511 of the special acts of 1929, as amended by section 3 of special act 83-31 and section 1 of special act 99-12, is amended to read as follows'
+      citation: 'Special Act 14-21, § 3'
+    elected:
+      value: false
+      source_url: https://prdext3.cga.ct.gov/2014/ACT/SA/2014SA-00021-R00SB-00332-SA.htm
+      quote: 'Thereafter, members shall be appointed by the legislative body of each member municipality, to replace the members whose terms expire and until their successors are appointed and qualify,'
+      citation: 'Special Act 75-73, § 2(a), as amended by Special Act 14-21, § 4'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^hartford county metropolitan district$']
+    offices: []
+  # Housing authorities: the municipality's chief executive officer or governing body appoints the
+  # commissioners. Charter Oak Communities is the Housing Authority of the City of Stamford. The two
+  # tribal housing authorities are not created under chapter 128 and are left out.
+  - key: housing-authority
+    enabling_statute:
+      value: 'Conn. Gen. Stat. chapter 128 (housing authorities)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_128.htm
+      quote: 'In each municipality of the state there is created a public body corporate and politic to be known as the “housing authority” of the municipality;'
+      citation: 'Conn. Gen. Stat. § 8-40'
+    elected:
+      value: false
+      source_url: https://www.cga.ct.gov/current/pub/chap_128.htm
+      quote: 'Upon receiving such notice, the chief executive officer shall appoint five persons who are residents of such municipality as commissioners of the authority,'
+      citation: 'Conn. Gen. Stat. § 8-41(a)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns:
+        - '^(?!(mashantucket pequot indian|mohegan tribal) ).*housing authority'
+        - '^charter oak communities$'
+    offices: []
+  # Transit districts: each member municipality appoints its directors. The Greater Bridgeport
+  # Transit Authority's directors are appointed under the same section.
+  - key: transit-district
+    enabling_statute:
+      value: 'Conn. Gen. Stat. chapter 103a (transit districts)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_103a.htm
+      quote: 'Any town, city or borough may, by itself or in cooperation with one or more other municipalities, form a transit district, in the manner and for the purposes hereinafter provided.'
+      citation: 'Conn. Gen. Stat. § 7-273b(d)'
+    elected:
+      value: false
+      source_url: https://www.cga.ct.gov/current/pub/chap_103a.htm
+      quote: 'The directors shall be appointed by the elected chief executive of a city or borough, the board of selectmen in the case of a municipality in which the legislative body is a town meeting or by the board of selectmen of a town with the approval of the legislative body.'
+      citation: 'Conn. Gen. Stat. § 7-273c'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns:
+        - 'transit district$'
+        - '^greater bridgeport transit authority$'
+    offices: []
+  # The municipal electric energy cooperative: its utility board is appointed by the member
+  # utilities and their municipalities' legislative bodies.
+  - key: municipal-electric-energy-cooperative
+    enabling_statute:
+      value: 'Conn. Gen. Stat. chapter 101a (municipal electric energy cooperatives)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_101a.htm
+      quote: 'Any two or more municipal electric utilities may, by concurrent resolutions, duly adopted by the governing bodies of each of such municipal electric utilities, create and become members of a municipal electric energy cooperative'
+      citation: 'Conn. Gen. Stat. § 7-233c(a)'
+    elected:
+      value: false
+      source_url: https://www.cga.ct.gov/current/pub/chap_101a.htm
+      quote: 'the agreed number of representatives shall be appointed to the cooperative utility board by the governing body of each municipal electric utility and the legislative body of the municipality in which each municipal electric utility operates'
+      citation: 'Conn. Gen. Stat. § 7-233c(a)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['^connecticut municipal electric energy cooperative$']
+    offices: []
+  # The airport authority: its directors are appointed by two mayors and a council of governments.
+  - key: tweed-new-haven-airport-authority
+    enabling_statute:
+      value: 'Conn. Gen. Stat. chapter 267a (Tweed-New Haven Airport Authority Act)'
+      source_url: https://www.cga.ct.gov/current/pub/chap_267a.htm
+      quote: 'There is created a body politic and corporate to be known as the “Tweed-New Haven Airport Authority”.'
+      citation: 'Conn. Gen. Stat. § 15-120i(a)'
+    elected:
+      value: false
+      source_url: https://www.cga.ct.gov/current/pub/chap_267a.htm
+      quote: 'Eight members of the board shall be appointed by the mayor of New Haven and five members shall be appointed by the mayor of East Haven, at least six of whom shall be residents of New Haven or East Haven.'
+      citation: 'Conn. Gen. Stat. § 15-120i(b)'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: ['^tweed new haven airport authority$']
+    offices: []

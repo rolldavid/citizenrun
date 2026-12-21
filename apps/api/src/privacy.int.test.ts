@@ -18,10 +18,13 @@ import {
   insertBlock,
   insertComment,
   insertConsents,
+  insertConversation,
   insertElection,
   insertFeedSnapshot,
   insertFilingTrack,
+  insertFollow,
   insertJurisdiction,
+  insertMessage,
   insertMoneySurfaceFixture,
   insertOffice,
   insertRecordSurfaceFixture,
@@ -48,6 +51,7 @@ import {
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
   LogoutBodySchema,
+  MessageViewSchema,
   ModerateTextPayloadSchema,
   PutPersonReplyBodySchema,
   QueryOfficesBodySchema,
@@ -55,12 +59,17 @@ import {
   RecordReportInputSchema,
   RegisterPushTokenBodySchema,
   ReportInputSchema,
+  RepostPostBodySchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
+  SendMessageBodySchema,
   SetHandleBodySchema,
   SetLocationBodySchema,
+  ShareOfficeBodySchema,
   SignInWithAppleBodySchema,
   SignInWithGoogleBodySchema,
+  StartConversationBodySchema,
+  StartConversationResponseSchema,
   StartEmailSignInBodySchema,
   SuggestPlacesBodySchema,
   UpdateDeclarationBodySchema,
@@ -1942,6 +1951,91 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [] };
     },
   },
+  repostPost: {
+    path: `/v1/posts/${UNKNOWN_ID}/repost`,
+    fields: ['note'],
+    validBody: () => ({ note: 'Fixture note.' }),
+    isValid: (body) => RepostPostBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const original = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${original.id}/repost`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // One's own post beside the marked note: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const own = await insertPost(testApp.deps.db, { authorId: userId, caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${own.id}/repost`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'repost_not_allowed');
+      const rows = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(rows.map((row) => row.id)).toEqual([own.id]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  shareOffice: {
+    path: `/v1/offices/${UNKNOWN_ID}/share`,
+    fields: ['note'],
+    validBody: () => ({ note: 'Fixture note.' }),
+    isValid: (body) => ShareOfficeBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db);
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/offices/${office.id}/share`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A retired office beside the marked note: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const office = await insertOffice(testApp.deps.db, {
+        retiredAt: testApp.deps.clock.now(),
+      });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/offices/${office.id}/share`,
+        { note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      expect(await getTestDb().select().from(posts).where(eq(posts.authorId, userId))).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
   createReport: {
     path: '/v1/reports',
     fields: ['note'],
@@ -1990,6 +2084,126 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       expect(
         await getTestDb().select().from(reports).where(eq(reports.reporterId, userId)),
       ).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  startConversation: {
+    path: '/v1/conversations',
+    fields: ['message.body'],
+    validBody: () => ({ userId: UNKNOWN_ID, message: { id: newId(), body: 'Fixture message.' } }),
+    isValid: (body) => StartConversationBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked body reaches messages, its one store; the push job holds ids only.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const recipient = await unmarkedUserWithId(testApp);
+      await insertFollow(testApp.deps.db, {
+        followerId: recipient.userId,
+        targetType: 'user',
+        targetId: userId,
+      });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/conversations',
+        { userId: recipient.userId, message: { id: newId(), body: markedNote() } },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const started = StartConversationResponseSchema.parse(await response.json());
+      expect(started.message.body).toBe(markedNote());
+      const pushes = (await queuedJobs(testApp.deps.db, 'notify.push')).map((job) => job.data);
+      expect(pushes).toContainEqual({
+        kind: 'message',
+        messageId: started.message.id,
+        recipientId: recipient.userId,
+        sessionIds: null,
+      });
+      return { testApp, response, secrets: [] };
+    },
+    // The id another user sent first: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { auth } = await unmarkedUserWithId(testApp);
+      const recipient = await unmarkedUserWithId(testApp);
+      const first = await unmarkedUserWithId(testApp);
+      const elsewhere = await insertConversation(testApp.deps.db, {
+        users: [first.userId, recipient.userId],
+      });
+      const taken = await insertMessage(testApp.deps.db, {
+        conversationId: elsewhere.id,
+        senderId: first.userId,
+        body: 'Fixture message.',
+      });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/conversations',
+        { userId: recipient.userId, message: { id: taken.id, body: markedNote() } },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'id_conflict');
+      return { testApp, response, secrets: [] };
+    },
+  },
+  sendMessage: {
+    // Validation answers before the conversation is read, so any conversation id serves.
+    path: `/v1/conversations/${UNKNOWN_ID}/messages`,
+    fields: ['body'],
+    validBody: () => ({ id: newId(), body: 'Fixture message.' }),
+    isValid: (body) => SendMessageBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked body reaches messages, its one store; the push job holds ids only.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const other = await unmarkedUserWithId(testApp);
+      const conversation = await insertConversation(testApp.deps.db, {
+        users: [userId, other.userId],
+      });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/conversations/${conversation.id}/messages`,
+        { id: newId(), body: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const sent = MessageViewSchema.parse(await response.json());
+      expect(sent.body).toBe(markedNote());
+      const pushes = (await queuedJobs(testApp.deps.db, 'notify.push')).map((job) => job.data);
+      expect(pushes).toContainEqual({
+        kind: 'message',
+        messageId: sent.id,
+        recipientId: other.userId,
+        sessionIds: null,
+      });
+      return { testApp, response, secrets: [] };
+    },
+    // The id another user sent first: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const other = await unmarkedUserWithId(testApp);
+      const conversation = await insertConversation(testApp.deps.db, {
+        users: [userId, other.userId],
+      });
+      const taken = await insertMessage(testApp.deps.db, {
+        conversationId: conversation.id,
+        senderId: other.userId,
+        body: 'Fixture message.',
+      });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/conversations/${conversation.id}/messages`,
+        { id: taken.id, body: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'id_conflict');
       return { testApp, response, secrets: [] };
     },
   },
@@ -2042,6 +2256,9 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listUserFollowers: 'An opaque cursor the server made.',
   listUserFollowing: 'An opaque cursor the server made.',
   listMyBlocks: 'An opaque cursor the server made.',
+  listConversations: 'Ids and enum values only.',
+  listMessages: 'Ids and enum values only.',
+  markConversationRead: 'An id only.',
   listComments: 'An opaque cursor the server made.',
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',
@@ -2969,6 +3186,73 @@ describe('the API privacy suite', () => {
       sessionId,
       snapshot.id,
     ]);
+  });
+
+  it('message bodies go nowhere but the two members', async () => {
+    const testApp = await createTestApp();
+    const db = getTestDb();
+    const at = testApp.deps.clock.now();
+    // Five seconds into a minute, so no step crosses a rate-limit window.
+    testApp.deps.clock.set(new Date(Math.floor(at.getTime() / 60_000) * 60_000 + 5_000));
+    const now = testApp.deps.clock.now();
+    const sender = await insertUser(db, { email: 'fixture.dm.sender@example.test' });
+    const recipient = await insertUser(db, { email: 'fixture.dm.recipient@example.test' });
+    const stranger = await insertUser(db, { email: 'fixture.dm.stranger@example.test' });
+    await insertFollow(db, { followerId: recipient.id, targetType: 'user', targetId: sender.id });
+    const senderAuth = await signIn(db, sender, 'bearer', { authenticatedAt: now });
+    const recipientAuth = await signIn(db, recipient, 'bearer');
+    const strangerAuth = await signIn(db, stranger, 'bearer');
+    const body = `Fixture message ${marker()}`;
+
+    // Send.
+    const messageId = idAt(now);
+    const started = await testApp.request.post('/v1/conversations', {
+      auth: senderAuth,
+      body: { userId: recipient.id, message: { id: messageId, body } },
+    });
+    expect(started.status).toBe(201);
+    const { conversation } = StartConversationResponseSchema.parse(await started.json());
+    // Read: the two members see it, a third user does not.
+    const thread = `/v1/conversations/${conversation.id}/messages`;
+    for (const auth of [senderAuth, recipientAuth]) {
+      const read = await testApp.request.get(thread, { auth });
+      expect(read.status).toBe(200);
+      expect((await read.text()).includes(marker())).toBe(true);
+    }
+    const outside = await testApp.request.get(thread, { auth: strangerAuth });
+    expect(outside.status).toBe(404);
+    expectNoMarkerIn(await outside.text());
+    // Report.
+    const reported = await testApp.request.post('/v1/reports', {
+      auth: recipientAuth,
+      body: { targetType: 'message', targetId: messageId, reason: 'harassment' },
+    });
+    expect(reported.status).toBe(201);
+    // Export.
+    const exported = await testApp.request.post('/v1/me/export', { auth: senderAuth, body: {} });
+    expect(exported.status).toBe(202);
+
+    // The marker reached its intended stores and no other column.
+    expect((await findTextInTables(db, marker())).sort()).toEqual([
+      'conversations.last_preview',
+      'messages.body',
+      'reports.context',
+    ]);
+    // J-notify.push's payload holds ids only; no screening job was queued for the message.
+    const pushes = await queuedJobs(db, 'notify.push');
+    expect(pushes.map((job) => job.data)).toEqual([
+      { kind: 'message', messageId, recipientId: recipient.id, sessionIds: null },
+    ]);
+    const screens = await queuedJobs(db, 'moderate.text');
+    for (const job of screens) {
+      const data = JSON.stringify(job.data);
+      expect(data.includes(messageId) || data.includes(conversation.id)).toBe(false);
+    }
+    // The export is the worker's: the API queued it by id.
+    const exports = await queuedJobs(db, 'account.export');
+    expect(exports).toHaveLength(1);
+    // No log line and no job payload holds any form of it.
+    await expectNothingLeaked(testApp, [body]);
   });
 
   it('every operation that takes text is listed', async () => {

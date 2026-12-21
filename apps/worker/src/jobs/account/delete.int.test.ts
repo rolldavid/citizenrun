@@ -3,6 +3,7 @@ import { recordReports } from '@citizenrun/db/records';
 import {
   adminActions,
   appEvents,
+  attachReportContext,
   authIdentities,
   bannedIdentities,
   bookmarks,
@@ -25,6 +26,7 @@ import {
   reservedHandles,
   suggestions,
   unmatchedFilings,
+  uploads,
   userDistricts,
   users,
 } from '@citizenrun/db';
@@ -40,6 +42,7 @@ import {
   insertReport,
   insertUser,
   listTestKeys,
+  makeReport,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -60,6 +63,7 @@ import {
   DELETION_DEFER_MAX_DAYS,
   DELETION_DEFER_SECONDS,
   accountDelete,
+  conversationMediaPrefix,
   postMediaPrefixes,
   userMediaPrefixes,
 } from './delete.ts';
@@ -126,6 +130,9 @@ const COVERED: readonly string[] = [
   // Deleted with the user row by their foreign keys.
   'claims',
   'help_offers',
+  'conversations',
+  'conversation_members',
+  'messages',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -207,6 +214,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   person_documents: 'public civic record; no user column',
   executive_actions: 'public civic record; no user column',
   executive_action_labels: 'public civic record; no user column',
+  position_summaries: 'public civic record; no user column',
   entity_topic_links: 'public civic record; no user column',
   issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
@@ -382,6 +390,16 @@ async function rowsHolding(table: string, column: string, userId: string): Promi
   return rows[0]?.count ?? 0;
 }
 
+// The member rows of one user in one conversation.
+async function membershipsOf(userId: string, conversationId: string): Promise<number> {
+  const rows = await getTestDb().execute<{ count: number }>(
+    sql`select count(*)::int as count from conversation_members
+        where user_id = ${userId}::uuid and conversation_id = ${conversationId}::uuid`,
+    'objects',
+  );
+  return rows[0]?.count ?? 0;
+}
+
 // The suggestions that suggest a user to someone; `target_id` has no foreign key.
 async function suggestionsOf(userId: string): Promise<number> {
   return (
@@ -395,6 +413,72 @@ async function suggestionsOf(userId: string): Promise<number> {
 // The push tickets sent to a token; the table has no foreign key to users.
 async function ticketsOf(token: string): Promise<number> {
   return (await getTestDb().select().from(pushTickets).where(eq(pushTickets.token, token))).length;
+}
+
+// The messages that share a user's profile; `shared_id` has no foreign key.
+async function sharedCardsNaming(userId: string): Promise<number> {
+  const rows = await getTestDb().execute<{ count: number }>(
+    sql`select count(*)::int as count from messages
+        where shared_type = 'user' and shared_id = ${userId}::uuid`,
+    'objects',
+  );
+  return rows[0]?.count ?? 0;
+}
+
+// Every object under the `messages/<conversation id>/` prefix of each conversation.
+async function conversationObjectsOf(conversationIds: readonly string[]): Promise<string[]> {
+  const keys: string[] = [];
+  for (const conversationId of conversationIds) {
+    keys.push(...(await listTestKeys('media', conversationMediaPrefix(conversationId))));
+  }
+  return keys.sort();
+}
+
+async function objectDeletedAt(uploadId: string): Promise<Date | null | undefined> {
+  const [row] = await getTestDb()
+    .select({ objectDeletedAt: uploads.objectDeletedAt })
+    .from(uploads)
+    .where(eq(uploads.id, uploadId));
+  return row?.objectDeletedAt;
+}
+
+/**
+ * An open report by the other user on the user's active conversation, written as E-SAFE-01 writes
+ * it: a `conversation` report names the conversation's newest sent message (the user's photo; the
+ * blocked photo after it is never an anchor), a `message` report names the message, and the
+ * context is attached in the same transaction.
+ */
+async function reportActiveConversation(
+  kind: EveryKind,
+  targetType: 'conversation' | 'message',
+  status: 'open' | 'actioned' = 'open',
+): Promise<string> {
+  return getTestDb().transaction(async (tx) => {
+    const [row] = await tx
+      .insert(reports)
+      .values(
+        makeReport({
+          reporterId: kind.other.id,
+          targetType,
+          targetId: kind.social.userPhotoMessageId,
+          reason: 'harassment',
+          note: null,
+          status,
+        }),
+      )
+      .returning({ id: reports.id });
+    if (row === undefined) {
+      throw new Error('The reports insert returned no row.');
+    }
+    await attachReportContext(tx, {
+      reportId: row.id,
+      reporterId: kind.other.id,
+      conversationId: kind.social.activeConversationId,
+      anchorMessageId: kind.social.userPhotoMessageId,
+      kind: targetType,
+    });
+    return row.id;
+  });
 }
 
 beforeEach(async () => {
@@ -433,6 +517,7 @@ describe('J-account.delete', () => {
   it('removes every row', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
+    expect(await sharedCardsNaming(kind.user.id)).toBe(1);
     await markDeleting(kind.user.id);
 
     const result = await runJob(
@@ -451,6 +536,8 @@ describe('J-account.delete', () => {
     for (const { table, column } of foreignKeys) {
       expect(await rowsHolding(table, column, kind.user.id), `${table}.${column}`).toBe(0);
     }
+    // A message that shared the user's profile names the user by `shared_id`, with no foreign key.
+    expect(await sharedCardsNaming(kind.user.id)).toBe(0);
     const events = await getTestDb()
       .select()
       .from(appEvents)
@@ -537,7 +624,10 @@ describe('J-account.delete', () => {
         followsOfUser: 2,
         postTagsOfUser: 1,
         moderationFlags: 4,
+        sharedCardsCleared: 1,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
+        // The user's photo and its thumbnail, and the other user's blocked original.
+        conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,
         handleReserved: 1,
         banned: 0,
         likesCounted: 1,
@@ -687,6 +777,12 @@ describe('J-account.delete', () => {
     );
     expect(kind.social.postObjectKeys.some((key) => key.startsWith('og/post/'))).toBe(true);
     expect(kind.social.postObjectKeys.some((key) => key.startsWith('posts/'))).toBe(true);
+    const conversations = [kind.social.activeConversationId, kind.social.requestConversationId];
+    expect(await conversationObjectsOf(conversations)).toEqual(
+      [...kind.social.userPhotoKeys].sort(),
+    );
+    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).not.toBeNull();
+    expect(await objectDeletedAt(kind.social.otherBlockedUploadId)).toBeNull();
     await markDeleting(kind.user.id);
 
     await runJob(accountDelete, { userId: kind.user.id, skipDeferral: false }, { clock });
@@ -695,6 +791,11 @@ describe('J-account.delete', () => {
       expect(await listTestKeys('media', prefix), prefix).toEqual([]);
     }
     expect(await postObjectsOf(kind.social.postIds)).toEqual([]);
+    // Every photo of both of the user's conversations, and the other user's blocked original that
+    // sits under their own prefix, which no retention rule finds once the messages cascade.
+    expect(await conversationObjectsOf(conversations)).toEqual([]);
+    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).toBeNull();
+    expect(await objectDeletedAt(kind.social.otherBlockedUploadId)).toEqual(clock.now());
     // The other user's objects are theirs.
     expect(await objectsOf(kind.other.id)).toEqual([...kind.objectKeys.other].sort());
   });
@@ -713,7 +814,8 @@ describe('J-account.delete', () => {
       sessions: 1,
       user_consents: 3,
       user_issues: 3,
-      uploads: 1,
+      // The avatar, and the blocked message photo whose row stays with its object gone.
+      uploads: 2,
       data_exports: 1,
     };
     for (const [table, count] of Object.entries(expected)) {
@@ -1448,6 +1550,21 @@ describe('J-account.delete', () => {
       posts: (await getTestDb().select().from(posts)).length,
       handles: (await getTestDb().select().from(reservedHandles)).length,
       objects: await postObjectsOf([...kind.social.postIds, postId]),
+      conversationObjects: await conversationObjectsOf([
+        kind.social.activeConversationId,
+        kind.social.sharedCardConversationId,
+      ]),
+      blockedOriginal: await getTestObject('media', kind.social.otherBlockedOriginalKey),
+      blockedUploadGone: await objectDeletedAt(kind.social.otherBlockedUploadId),
+      messages: await getTestDb().execute(
+        sql`select id, conversation_id, shared_type, shared_id, deleted_at::text from messages
+            order by id`,
+        'objects',
+      ),
+      conversations: await getTestDb().execute(
+        sql`select id, last_message_id from conversations order by id`,
+        'objects',
+      ),
     });
 
     expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
@@ -1458,6 +1575,198 @@ describe('J-account.delete', () => {
     expect(await snapshot()).toEqual(first);
     expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
     expect(lines('account.delete.skipped')).toEqual([expect.objectContaining({ reason: 'gone' })]);
+    // The conversation rows are in the state the first run left.
+    expect(await sharedCardsNaming(kind.user.id)).toBe(0);
+    expect(await objectDeletedAt(kind.social.otherBlockedUploadId)).toEqual(clock.now());
+    expect(await rowsHolding('conversations', 'id', kind.social.sharedCardConversationId)).toBe(1);
+  });
+
+  it('conversations go for both', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const active = kind.social.activeConversationId;
+    const request = kind.social.requestConversationId;
+    const theirMessage = kind.social.otherMessageId;
+    expect(await rowsHolding('conversations', 'id', active)).toBe(1);
+    expect(await rowsHolding('conversations', 'id', request)).toBe(1);
+    expect(await membershipsOf(kind.other.id, active)).toBe(1);
+    expect(await rowsHolding('messages', 'id', theirMessage)).toBe(1);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await rowsHolding('conversations', 'id', active)).toBe(0);
+    expect(await rowsHolding('conversations', 'id', request)).toBe(0);
+    expect(await membershipsOf(kind.other.id, active)).toBe(0);
+    expect(await rowsHolding('messages', 'id', theirMessage)).toBe(0);
+    expect(await rowsHolding('messages', 'conversation_id', active)).toBe(0);
+    expect(await rowsHolding('messages', 'conversation_id', request)).toBe(0);
+  });
+
+  it('a shared profile card reads as removed', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const conversationId = kind.social.sharedCardConversationId;
+    const card = kind.social.sharedCardMessageId;
+    const earlier = kind.social.sharedCardEarlierMessageId;
+    const readMessages = async (): Promise<Record<string, unknown>[]> =>
+      getTestDb().execute(
+        sql`select id, sender_id, body, status, shared_type, shared_id, deleted_at, created_at
+            from messages where conversation_id = ${conversationId}::uuid order by id`,
+        'objects',
+      );
+    const readConversation = async (): Promise<Record<string, unknown> | undefined> =>
+      (
+        await getTestDb().execute(
+          sql`select last_message_id, last_preview, status from conversations
+              where id = ${conversationId}::uuid`,
+          'objects',
+        )
+      )[0];
+    const before = await readMessages();
+    expect(before.map((row) => [row['id'], row['shared_type'], row['shared_id']])).toEqual([
+      [earlier, null, null],
+      [card, 'user', kind.user.id],
+    ]);
+    expect(await readConversation()).toEqual({
+      last_message_id: card,
+      last_preview: null,
+      status: 'active',
+    });
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const after = await readMessages();
+    const [earlierAfter, cardAfter] = after;
+    // The card names no one and reads as removed.
+    expect(cardAfter).toEqual({
+      ...before[1],
+      shared_type: null,
+      shared_id: null,
+      deleted_at: expect.anything(),
+    });
+    // The other message is untouched, and the conversation stays for the two users.
+    expect(earlierAfter).toEqual(before[0]);
+    expect(await readConversation()).toEqual({
+      last_message_id: card,
+      last_preview: null,
+      status: 'active',
+    });
+    expect(await membershipsOf(kind.other.id, conversationId)).toBe(1);
+    expect(await membershipsOf(kind.social.sharedCardThirdUserId, conversationId)).toBe(1);
+  });
+
+  it('an open report on a conversation waits, at most 30 days', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await reportActiveConversation(kind, 'conversation');
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+    const conversations = [kind.social.activeConversationId];
+
+    const sentAt = Date.now();
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+
+    expect(await userCount(kind.user.id)).toBe(1);
+    const queued = await queuedDeletionsOf(kind.user.id);
+    expect(queued.map((job) => job.data)).toEqual([payload]);
+    const delayMs = (queued[0]?.startAfter.getTime() ?? 0) - sentAt;
+    expect(Math.abs(delayMs - DELETION_DEFER_SECONDS * 1000)).toBeLessThan(60_000);
+    expect(lines('account.delete.deferred')).toEqual([
+      expect.objectContaining({ reason: 'open_report' }),
+    ]);
+    // Nothing is deleted while it waits: the conversation, its photos and the shared card.
+    expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(1);
+    expect(await conversationObjectsOf(conversations)).toEqual(
+      [...kind.social.userPhotoKeys].sort(),
+    );
+    expect(await getTestObject('media', kind.social.otherBlockedOriginalKey)).not.toBeNull();
+    expect(await sharedCardsNaming(kind.user.id)).toBe(1);
+
+    // 31 days after the request it proceeds with the report still open.
+    await setRequestedAt(kind.user.id, new Date(clock.now().getTime() - 31 * DAY_MS));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(0);
+    expect(await conversationObjectsOf(conversations)).toEqual([]);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
+
+    // With skipDeferral it proceeds at once.
+    const minor = await scenario(clock);
+    await reportActiveConversation(minor, 'conversation');
+    await markDeleting(minor.user.id);
+    const skipped = await runJob(
+      accountDelete,
+      { userId: minor.user.id, skipDeferral: true },
+      { clock },
+    );
+    expect(skipped.outcome).toBe('completed');
+    expect(await userCount(minor.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(minor.user.id)).toEqual([]);
+  });
+
+  it('an open report on one of their messages waits', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await reportActiveConversation(kind, 'message');
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(1);
+    expect(lines('account.delete.deferred')).toEqual([
+      expect.objectContaining({ reason: 'open_report' }),
+    ]);
+
+    // A report on a message of a conversation the user is not in does not wait.
+    const outside = await scenario(clock);
+    await insertReport(getTestDb(), {
+      reporterId: outside.social.sharedCardThirdUserId,
+      targetType: 'message',
+      targetId: outside.social.sharedCardMessageId,
+    });
+    await markDeleting(outside.user.id);
+    expect(
+      (await runJob(accountDelete, { userId: outside.user.id, skipDeferral: false }, { clock }))
+        .outcome,
+    ).toBe('completed');
+    expect(await userCount(outside.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(outside.user.id)).toEqual([]);
+  });
+
+  it('a decided report does not defer', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await reportActiveConversation(kind, 'conversation', 'actioned');
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
+    expect(await rowsHolding('conversations', 'id', kind.social.activeConversationId)).toBe(0);
   });
 
   it('every table is classified', async () => {

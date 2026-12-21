@@ -19,6 +19,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { countyIntentPlan } from './write-in-plan.ts';
 
 const STATUTES = 'https://legislature.idaho.gov/statutesrules/idstat/';
 /** Ch. 113, L. 2025 (H 278), as the Legislature publishes its status. */
@@ -329,7 +330,9 @@ function runPlan(
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (officeTypeId !== PARTY_OFFICE_TYPE || track !== 'party_primary') {
+  if (officeTypeId !== PARTY_OFFICE_TYPE) return null;
+  if (track === 'write_in') return countyIntentPlan(on, QUALIFICATIONS);
+  if (track !== 'party_primary') {
     return null;
   }
   if (on < PARTY_OFFICE_PLAN.validFrom) {

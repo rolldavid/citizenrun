@@ -1,0 +1,39 @@
+{"key":"census:112807","kind":"city","name":"Warwick city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":83554}
+{"key":"census:112811","kind":"city","name":"Providence city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":194706}
+{"key":"census:112813","kind":"township","name":"Coventry town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":36081}
+{"key":"census:112816","kind":"township","name":"Glocester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10512}
+{"key":"census:134385","kind":"city","name":"Central Falls city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":23034}
+{"key":"census:134386","kind":"city","name":"Woonsocket city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":44508}
+{"key":"census:134387","kind":"township","name":"Warren town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11095}
+{"key":"census:134388","kind":"township","name":"Tiverton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15938}
+{"key":"census:134389","kind":"township","name":"North Providence town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":34791}
+{"key":"census:134390","kind":"township","name":"Richmond town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8142}
+{"key":"census:174832","kind":"city","name":"Newport city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":24482}
+{"key":"census:174833","kind":"city","name":"Pawtucket city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":76996}
+{"key":"census:174834","kind":"township","name":"Barrington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17027}
+{"key":"census:174835","kind":"township","name":"Bristol town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22023}
+{"key":"census:174836","kind":"township","name":"East Greenwich town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14769}
+{"key":"census:174837","kind":"township","name":"West Warwick town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":31326}
+{"key":"census:174838","kind":"township","name":"Middletown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":16610}
+{"key":"census:174839","kind":"township","name":"Burrillville town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":16794}
+{"key":"census:174840","kind":"township","name":"Cumberland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":37509}
+{"key":"census:174841","kind":"township","name":"Johnston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":30363}
+{"key":"census:174842","kind":"township","name":"Lincoln town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":23507}
+{"key":"census:174843","kind":"township","name":"North Smithfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":12899}
+{"key":"census:174844","kind":"township","name":"Hopkinton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8431}
+{"key":"census:174845","kind":"township","name":"South Kingstown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":32094}
+{"key":"census:174846","kind":"township","name":"Westerly town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":23288}
+{"key":"census:174847","kind":"township","name":"New Shoreham town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1413}
+{"key":"census:183880","kind":"township","name":"Foster town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4608}
+{"key":"census:183881","kind":"township","name":"Jamestown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5494}
+{"key":"census:183882","kind":"township","name":"Little Compton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3553}
+{"key":"census:183883","kind":"township","name":"Narragansett town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14407}
+{"key":"census:183884","kind":"township","name":"Scituate town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10741}
+{"key":"census:183885","kind":"township","name":"Smithfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22535}
+{"key":"census:183886","kind":"township","name":"West Greenwich town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6720}
+{"key":"census:187439","kind":"township","name":"North Kingstown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27938}
+{"key":"census:191473","kind":"township","name":"Exeter town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6568}
+{"key":"census:194033","kind":"city","name":"East Providence city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":47961}
+{"key":"census:194034","kind":"township","name":"Charlestown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8052}
+{"key":"census:209434","kind":"city","name":"Cranston city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":84448}
+{"key":"census:209435","kind":"township","name":"Portsmouth town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17391}
