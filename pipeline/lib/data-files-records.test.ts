@@ -178,6 +178,8 @@ describe('the record reference files', () => {
       'us-senate',
       'ut-house',
       'ut-senate',
+      'vt-house',
+      'vt-senate',
       'wa-house',
     ]);
     expect(Object.isFrozen(rules.get('us-senate'))).toBe(true);

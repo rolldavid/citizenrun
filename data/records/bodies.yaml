@@ -1746,7 +1746,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.vermont.gov/house/clerk-of-the-house
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -1764,7 +1764,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.vermont.gov/senate/secretary-of-the-senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
