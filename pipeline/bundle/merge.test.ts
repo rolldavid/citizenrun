@@ -98,6 +98,78 @@ describe('mergeFacts', () => {
     expect(mixed.rows.offices[0]?.field_meta['pay_period']).toBeUndefined();
   });
 
+  it('does not backfill a governing body from another official’s quoted salary', () => {
+    const rows = rowsWith({ offices: [office(SLUG)] });
+    const wrong = {
+      ...fact('pay_annual_cents', 7000000, {
+        kind: 'page',
+        quote: 'The Law Director has an annual salary of $70,000.',
+      }),
+      origin: 's09-local' as const,
+    };
+    expect(mergeFacts(rows, [wrong], ORIGINS, NOW).rows.offices[0]?.pay_annual_cents).toBeNull();
+    // S06 may independently identify the actual Law Director’s office.
+    const direct = { ...wrong, origin: 's06-extract' as const };
+    expect(mergeFacts(rows, [direct], ORIGINS, NOW).rows.offices[0]?.pay_annual_cents).toBe(
+      7000000,
+    );
+  });
+
+  it.each(['s09-local', 's06-extract'] as const)(
+    'rejects cached %s pay ceilings before resolving an independent local rate',
+    (origin) => {
+      const quote = 'Members receive up to $500 per month.';
+      const amount = { ...fact('pay_amount_cents', 50000, { kind: 'page', quote }), origin };
+      const period = {
+        ...amount,
+        field: 'pay_period',
+        value: 'month',
+        evidence: { ...amount.evidence, value: 'month' },
+      };
+      const kind = {
+        ...amount,
+        field: 'pay_kind',
+        value: 'stipend',
+        evidence: { ...amount.evidence, value: 'stipend' },
+      };
+      const limit = [amount, period, kind];
+      const rows = rowsWith({ offices: [office(SLUG)] });
+      const removed = mergeFacts(rows, limit, ORIGINS, NOW);
+      expect(removed.dropped).toEqual({ local_rate_unsupported: 3 });
+      expect(removed.rows.offices[0]).toMatchObject({
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_kind: null,
+        pay_annual_cents: null,
+      });
+      const independent = {
+        ...fact('pay_annual_cents', 450000, {
+          kind: 'page',
+          quote: 'Members earn $4,500 per year.',
+        }),
+        origin,
+      };
+      const current = mergeFacts(rows, [...limit, independent], ORIGINS, NOW);
+      expect(current.rows.offices[0]).toMatchObject({
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_kind: null,
+        pay_annual_cents: 450000,
+      });
+      const priorRows = rowsWith({
+        offices: [
+          office(SLUG, {
+            pay_amount_cents: 9000,
+            field_meta: { pay_amount_cents: proof({ checked_at: ago(400), confidence: 'high' }) },
+          }),
+        ],
+      });
+      const prior = mergeFacts(priorRows, limit, ORIGINS, NOW);
+      const fresh = freshenRows(prior.rows, limit, NOW);
+      expect(fresh.offices[0]?.field_meta['pay_amount_cents']?.confidence).toBe('medium');
+    },
+  );
+
   it.each([
     [MO_BOARD_SERVICE, 'school-board'],
     [MI_BOARD_SERVICE, 'community-college-board'],
