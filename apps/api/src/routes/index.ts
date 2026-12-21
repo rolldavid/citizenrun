@@ -20,6 +20,7 @@ import { registerFormRoutes } from './forms/index.ts';
 import { registerFundingRoutes } from './funding/index.ts';
 import { registerGeoRoutes } from './geo/index.ts';
 import { registerHealthRoutes } from './health/index.ts';
+import { registerHelpRoutes } from './help/index.ts';
 import { registerMapFileRoutes } from './map/files.ts';
 import { registerMapRoutes } from './map/index.ts';
 import { registerMeRoutes } from './me/index.ts';
@@ -78,6 +79,7 @@ export function registerRoutes(
   registerPostRoutes(v1, deps, ctx);
   registerCommentRoutes(v1, deps, ctx);
   registerFeedRoutes(v1, deps, ctx);
+  registerHelpRoutes(v1, deps, ctx);
   registerMessageRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);

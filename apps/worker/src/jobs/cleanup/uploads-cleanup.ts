@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
 // One of the few jobs allowed to delete media. Deleting a missing object succeeds and
@@ -188,6 +189,8 @@ export const uploadsCleanup: JobDefinition<'uploads.cleanup'> = {
         return cleanPost(payload, ctx);
       case 'upload':
         return cleanUpload(payload, ctx);
+      case 'person_photo':
+        throw new PermanentJobError('handler_not_built');
       default:
         return assertNever(payload);
     }

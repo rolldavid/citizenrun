@@ -18,6 +18,7 @@ import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
+import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import {
   PUSH_CREDENTIALS_THROTTLE_SECONDS,
@@ -417,6 +418,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     return;
   }
   const { type } = payload;
+  if (type === 'help_offer') throw new PermanentJobError('handler_not_built');
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }

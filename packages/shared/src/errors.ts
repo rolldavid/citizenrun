@@ -63,6 +63,17 @@ export const ERROR_CODES = {
   account_too_new: { status: 422, message: 'The account is too new for this action.' },
   link_invalid: { status: 422, message: 'The link is not a safe https link.' },
   candidate_tools_off: { status: 403, message: 'Candidate tools are off in this state.' },
+  person_retired: { status: 422, message: 'The person is retired.' },
+  claim_pending: { status: 409, message: 'A claim is already pending.' },
+  claim_limit: { status: 429, message: 'Claim limit reached.' },
+  already_claimed: { status: 409, message: 'The person has an approved claim.' },
+  already_owner: { status: 409, message: 'The user already owns a person.' },
+  not_a_candidate: { status: 422, message: 'The person has no candidacy.' },
+  help_not_available: { status: 422, message: 'The user cannot receive offers.' },
+  claim_email_domain_mismatch: {
+    status: 422,
+    message: "The sender address is not at the website's domain.",
+  },
   email_required: { status: 422, message: 'An email address is required for this setting.' },
   push_not_supported: {
     status: 422,

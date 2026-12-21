@@ -24,7 +24,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
-import { RetryableJobError } from '../types.ts';
+import { PermanentJobError, RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
@@ -1169,6 +1169,10 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return newMoney(payload, ctx);
       case 'repost':
         return repost(payload, ctx, now);
+      case 'help_offer':
+        throw new PermanentJobError('handler_not_built');
+      case 'claim_decided':
+        throw new PermanentJobError('handler_not_built');
       default:
         return assertNever(payload);
     }

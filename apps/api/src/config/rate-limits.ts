@@ -87,6 +87,12 @@ export const RATE_LIMIT_POLICIES = {
   map_static: [{ subject: 'ip', action: 'map', limit: 300, window: '1m', store: 'memory' }], // E-TILE-06
   // E-RUN-01, E-RUN-04, E-RUN-05; the Run-tap limit is counted from declarations
   run_write: [{ subject: 'user', action: 'run', limit: 30, window: '1m', store: 'db' }],
+  // E-PPL-03, E-PPL-04, E-PPL-07
+  people_write: [{ subject: 'user', action: 'pwrite', limit: 30, window: '1m', store: 'db' }],
+  // E-PPL-05; the claim limits are counted from claims
+  claim: [{ subject: 'user', action: 'claim', limit: 5, window: '1h', store: 'db' }],
+  links: [{ subject: 'user', action: 'links', limit: 20, window: '1h', store: 'db' }], // E-PPL-06
+  survey: [{ subject: 'user', action: 'survey', limit: 3, window: '1d', store: 'db' }], // E-RUN-06
   // E-RUN-02, E-RUN-03, E-FORM-01, E-CAL-01
   run_read: [{ subject: 'user', action: 'runread', limit: 300, window: '1m', store: 'db' }],
   // E-CAL-02; the per-token count is checked in the service (D-481)
@@ -136,6 +142,8 @@ export const RATE_LIMIT_POLICIES = {
   'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
   'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06
   'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }], // E-USR-07, E-USR-08
+  // E-HELP-01, E-HELP-02; the daily offer limit is counted from help_offers
+  'help.write': [{ subject: 'user', action: 'help', limit: 20, window: '1m', store: 'db' }],
   'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }], // E-POST-01, E-POST-07, E-POST-09
   'post.delete': [{ subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' }], // E-POST-03, E-POST-06, E-POST-08
   'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }], // E-POST-04, E-POST-05
