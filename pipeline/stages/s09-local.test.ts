@@ -61,6 +61,7 @@ import { StoredDirectoriesSchema, readRosterState } from './local/state.ts';
 import {
   ListedHolderRowSchema,
   ROSTER_REFRESH_DAYS,
+  directoryUnit,
   discoveryCandidates,
   LOCAL_REQUEST_BUDGET,
   listingEdition,
@@ -1996,6 +1997,22 @@ describe('stage 9 beside stage 9b (B4)', () => {
       officeholders: [...out.officeholders],
     });
     expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+
+  it('prefers the unique city unit when a city directory row collides with a same-name township', () => {
+    const units = [
+      { source_key: 'census:991001', kind: 'city' as const, name: 'Ithaca city' },
+      { source_key: 'census:991002', kind: 'township' as const, name: 'Ithaca town' },
+    ];
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, units)).toBe('census:991001');
+    // Still refuses ambiguity when two cities share the same name or when kind is town.
+    expect(directoryUnit({ unit_name: 'Ithaca', unit_kind: 'town' }, units)).toBeNull();
+    expect(
+      directoryUnit({ unit_name: 'Ithaca', unit_kind: 'city' }, [
+        ...units,
+        { source_key: 'census:991003', kind: 'city' as const, name: 'Ithaca city' },
+      ]),
+    ).toBeNull();
   });
 });
 

@@ -1360,7 +1360,14 @@ export function directoryUnit(
   if (key === '') return null;
   const kinds = unitKinds(row.unit_kind);
   const found = units.filter((unit) => kinds.includes(unit.kind) && placeKey(unit.name) === key);
-  return found.length === 1 ? (found[0]?.source_key ?? null) : null;
+  if (found.length === 1) return found[0]?.source_key ?? null;
+  // When a directory explicitly names a city (e.g., NY cities that share a name with a
+  // neighboring Census township/town), prefer the unique `city` unit over a `township`.
+  if (row.unit_kind === 'city') {
+    const cities = found.filter((unit) => unit.kind === 'city');
+    if (cities.length === 1) return cities[0]?.source_key ?? null;
+  }
+  return null;
 }
 
 /** A body's name or a member's title: the words of a governing body. */
