@@ -4,6 +4,7 @@ import {
   gaCurrent,
   gaSheriff,
 } from '../../sources/state-local-rosters/ga-sheriffs.ts';
+import { GA_TAX, gaTaxFact, gaTaxPeriod } from '../../sources/state-local-rosters/ga-tax.ts';
 import { GA_CLERKS, gaClerk, gaClerkParty } from '../../sources/state-local-rosters/ga-clerks.ts';
 import {
   caCountySources,
@@ -29,6 +30,13 @@ import type { DirectoryHolder } from './state.ts';
 // holder but does not establish individual term dates. Rebuild each observation from
 // its source-specific quote before joining on county name, GEOID and office.
 const rules = [
+  {
+    key: GA_TAX.key,
+    template: 'tax-commissioner',
+    type: 'county-treasurer',
+    period: gaTaxPeriod,
+    fact: gaTaxFact,
+  },
   {
     key: GA_SHERIFFS.key,
     template: 'sheriff',

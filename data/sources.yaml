@@ -30013,6 +30013,40 @@
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
 
+- id: ga-dor-tax-commissioners
+  kind: crawl_host
+  name: 'County Tag Offices'
+  publisher: 'Georgia Department of Revenue'
+  url: https://dor.georgia.gov/county-tag-offices
+  terms_url: https://georgia.gov/privacysecurity
+  terms_read_on: 2026-12-21
+  basis: 'Public county office facts. The linked privacy and security statement describes visitor data. No restriction on reading public office facts found.'
+  licence_spdx: null
+  attribution: 'Georgia Department of Revenue'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: GA
+  notes: 'The 2025 county directory names all 159 tax commissioners. Require current confirmation by county and name in ga-coag-officers. Last-Modified dates the page only. No term or party is reported. Review when the edition changes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-coag-officers
+  kind: crawl_host
+  name: 'Who''s Who in Your County'
+  publisher: 'Constitutional Officers Association of Georgia'
+  url: https://coagonline.org/resources
+  terms_url: https://coagonline.org/privacy-statement
+  terms_read_on: 2026-12-21
+  basis: 'Public office names only. The privacy statement covers the member and staff database. No membership information, private data or contacts are requested or retained.'
+  licence_spdx: null
+  attribution: 'Constitutional Officers Association of Georgia'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: GA
+  notes: 'Use the public Georgia Tax Commissioners section only to check the Department of Revenue list. The association register alone supplies no officeholders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ga-superior-clerks
   kind: crawl_host
   name: 'Find My Clerk'

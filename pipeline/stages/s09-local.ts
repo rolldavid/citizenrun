@@ -246,6 +246,7 @@ import {
   readGaSheriffs,
   gaCurrent,
 } from '../sources/state-local-rosters/ga-sheriffs.ts';
+import { GA_TAX, gaTaxPeriod, readGaTax } from '../sources/state-local-rosters/ga-tax.ts';
 import { GA_CLERKS, readGaClerks } from '../sources/state-local-rosters/ga-clerks.ts';
 import { singleCountySeats, singleCountySource, singleCountyParty } from './local/single-county.ts';
 import {
@@ -1623,6 +1624,10 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
+      (row.directory === GA_TAX.key &&
+        (status !== 'ok' ||
+          original !== undefined ||
+          Date.parse(row.quote.split(' … ')[0] ?? '') > Date.parse(checkedAt))) ||
       ((isSiteKey(row.directory) ||
         isMunicipalMayor(row.directory) ||
         isMta(row.directory) ||
@@ -3269,6 +3274,9 @@ async function runRosters(
             (s) => caCountyPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
           )) ||
         (state === 'GA' &&
+          gaTaxPeriod(ctx.today) &&
+          stored?.payload.outcomes[GA_TAX.key] === undefined) ||
+        (state === 'GA' &&
           gaCurrent(ctx.today) &&
           (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
             stored.payload.outcomes[GA_CLERKS.key] === undefined)) ||
@@ -4097,6 +4105,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],
     [GA_CLERKS.key, readGaClerks],
+    [GA_TAX.key, readGaTax],
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
   ID: [[TWIN_FALLS.key, readTwinFalls]],
