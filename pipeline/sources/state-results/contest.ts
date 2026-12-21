@@ -24,16 +24,21 @@ import type {
 } from '../../stages/contests/resolve.ts';
 import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
+import { resolveOffice as resolveAl } from './contest-maps/al.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
+import { resolveOffice as resolveCa } from './contest-maps/ca.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveDe } from './contest-maps/de.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
+import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
+import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolvePaTownship } from './pa-township.ts';
@@ -77,17 +82,22 @@ const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
   AK: resolveAk,
+  AL: resolveAl,
   AR: resolveAr,
+  CA: resolveCa,
   CO: resolveCo,
+  DE: resolveDe,
   ID: resolveId,
   KS: resolveKs,
   LA: resolveLa,
   MD: resolveMd,
   NC: resolveNc,
   ND: resolveNd,
+  NM: resolveNm,
   SC: resolveSc,
   VA: resolveVa,
   WA: resolveWa,
+  WY: resolveWy,
 };
 
 /** The AllowedFilingRow a state's contest map reads, built from a tally: office_text = contestName, district_text = districtText, jurisdiction_text = jurisdictionText, party = filingParty(partyText), name = the tally's first non-write-in candidate, status = 'filed' (any valid value; the maps never read it), election_date = the date, source_url = the export's URL, filed_on and name parts null. Only the office, district and jurisdiction fields are read by the maps. */

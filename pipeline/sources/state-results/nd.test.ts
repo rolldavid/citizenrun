@@ -447,6 +447,41 @@ const ndContext: ParseContext = {
       'tiger:state:38',
     ),
     office(
+      'nd-fixture-auditor',
+      'State Auditor of North Dakota',
+      'statewide-executive-other',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-treasurer',
+      'State Treasurer of North Dakota',
+      'state-treasurer',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-insurance',
+      'Insurance Commissioner of North Dakota',
+      'insurance-commissioner',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-spi',
+      'Superintendent of Public Instruction',
+      'state-education-board',
+      'state:ND',
+      'tiger:state:38',
+    ),
+    office(
+      'nd-fixture-district-judge-ne-1',
+      'District Judge, Northeast Judicial District, Judgeship No. 1',
+      'trial-judge',
+      'state:ND',
+      'county_union:ND:judicial-northeast',
+    ),
+    office(
       'nd-fixture-senate-10',
       'Fixture State Senate District 10',
       'state-senate',
@@ -525,6 +560,20 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
   { rule: 'governor', name: 'Governor and Lt. Governor', area: '', slug: 'nd-fixture-governor' },
   { rule: 'secretary-of-state', name: 'Secretary of State', area: '', slug: 'nd-fixture-sos' },
   { rule: 'attorney-general', name: 'Attorney General', area: '', slug: 'nd-fixture-ag' },
+  { rule: 'state-auditor', name: 'State Auditor', area: '', slug: 'nd-fixture-auditor' },
+  { rule: 'state-treasurer', name: 'State Treasurer', area: '', slug: 'nd-fixture-treasurer' },
+  {
+    rule: 'insurance-commissioner',
+    name: 'Insurance Commissioner',
+    area: '',
+    slug: 'nd-fixture-insurance',
+  },
+  {
+    rule: 'superintendent-of-public-instruction',
+    name: 'Superintendent of Public Instruction',
+    area: '',
+    slug: 'nd-fixture-spi',
+  },
   {
     rule: 'agriculture-commissioner',
     name: 'Agriculture Commissioner',
@@ -543,6 +592,12 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
     name: 'Justice of the Supreme Court',
     area: '',
     slug: 'nd-fixture-justice',
+  },
+  {
+    rule: 'district-court-judge',
+    name: 'Judge of the District Court No. 1',
+    area: 'Northeast',
+    slug: 'nd-fixture-district-judge-ne-1',
   },
   {
     rule: 'state-senate',
@@ -709,8 +764,34 @@ describe('nd-results contest map', () => {
   it('a contest no rule places gets null', () => {
     expect(ndContestText('State Senator Unexpired 2-Year Term')).toBe('state senator');
     expect(
-      resolveOffice(rowOf('Judge of the District Court No. 1', 'Northeast'), ndContext),
+      resolveOffice(rowOf('Supervisor, Soil Conservation District', 'Mouse River District'), ndContext),
     ).toBeNull();
     expect(resolveOffice(rowOf('County Sheriff', 'Billings'), ndContext)).toBeNull();
+  });
+
+  it('places unexpired district court judgeships and refuses missing areas', () => {
+    const extended: ParseContext = {
+      ...ndContext,
+      offices: [
+        ...ndContext.offices,
+        office(
+          'nd-district-judge-northeast-central-2',
+          'District Judge, Northeast Central Judicial District, Judgeship No. 2',
+          'trial-judge',
+          'state:ND',
+          'county_union:ND:judicial-northeast-central',
+        ),
+      ],
+    };
+    expect(
+      resolveOffice(
+        rowOf('Judge of the District Court No. 2 Unexpired 4-Year Term', 'Northeast Central'),
+        extended,
+      ),
+    ).toBe('nd-district-judge-northeast-central-2');
+    expect(resolveOffice(rowOf('Judge of the District Court No. 1', ''), extended)).toBeNull();
+    expect(
+      resolveOffice(rowOf('Judge of the District Court No. 9', 'Northeast'), extended),
+    ).toBeNull();
   });
 });

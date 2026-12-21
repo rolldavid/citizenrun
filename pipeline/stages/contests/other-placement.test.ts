@@ -37,6 +37,7 @@ describe('Delaware and Vermont inventory mapping', () => {
       ['Sussex County Council District 1', 'DE|census:193140|county-commission|1'],
       ['Wilm City Council District 8', 'DE|census:161529|city-council|8'],
       ['New Castle County Executive', 'DE|census:101811|county-executive|all'],
+      ['Kent County Register of Wills', 'DE|census:124143|county-row-other|all'],
       ['City of Wilmington Mayor', 'DE|census:161529|mayor|all'],
     ] as const)
       expect(de(title)).toMatchObject({ key });

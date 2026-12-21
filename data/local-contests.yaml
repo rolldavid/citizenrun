@@ -2815,6 +2815,17 @@
   match_title: true
 - state: DE
   source: de-sos-results
+  office_pattern: '^(?:Kent County|KC) Register of Wills$'
+  office_type_id: county-row-other
+  unit_kind: county
+  unit_from: jurisdiction_name
+  unit_key: 'census:124143'
+  strip_words: [county]
+  district_from: none
+  title: 'Register of Wills'
+  match_title: true
+- state: DE
+  source: de-sos-results
   office_pattern: '^(?:Sussex County|SC) Clerk of the Peace$'
   office_type_id: county-row-other
   unit_kind: county
