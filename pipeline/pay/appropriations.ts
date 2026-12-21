@@ -1,4 +1,5 @@
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { isWestVirginiaCourt, westVirginiaSalary } from './west-virginia-salary.ts';
 import { vermontPayInForce } from './vermont-salary.ts';
 import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
@@ -461,6 +462,12 @@ export function cachedPayInForce(
     (officeType !== 'school-board' || annual !== 550_000)
   )
     return false;
+  if (meta?.source_url && isWestVirginiaCourt(meta.source_url)) {
+    return (
+      annual !== null &&
+      annual === westVirginiaSalary(meta.source_url, meta.quote, today, officeType)?.amount
+    );
+  }
   if (meta?.source_url === MS_JUDICIAL)
     return (
       annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
@@ -497,6 +504,7 @@ export function payForRules(
   return source &&
     (DAILY_MEMBER_RATES.has(source) ||
       SCHEDULES.has(source) ||
+      isWestVirginiaCourt(source) ||
       OHIO_COUNTY_PAY.has(source) ||
       floridaFiscalPay(source))
     ? null

@@ -58,7 +58,7 @@ statewide:
       amount_cents: 14960000
       period: year
       source_url: https://code.wvlegislature.gov/51-1-10a/
-      quote: beginning July 1, 2022, the annual salary of a justice of the Supreme Court of Appeals shall be $149,600
+      quote: 'beginning July 1, 2022, the annual salary of a justice of the Supreme Court of Appeals shall be $149,600: And provided further, That beginning July 1, 2027, the annual salary of a justice of the Supreme Court of Appeals shall be $154,600: And provided further, That beginning July 1, 2028, the annual salary of a justice of the Supreme Court of Appeals shall be $159,600.'
       citation: W. Va. Code § 51-1-10a
     pay_range: null
     benefits: null
@@ -152,7 +152,7 @@ statewide:
       amount_cents: 14250000
       period: year
       source_url: https://code.wvlegislature.gov/51-11-11/
-      quote: The annual salary of a Judge of the Intermediate Court of Appeals is $142,500
+      quote: 'The annual salary of a Judge of the Intermediate Court of Appeals is $142,500: Provided, That beginning July 1, 2027, the annual salary of a Judge of the Intermediate Court of Appeals shall be $147,500: Provided, however, That beginning July 1, 2028, the annual salary of a Judge of the Intermediate Court of Appeals shall be $152,500.'
       citation: W. Va. Code § 51-11-11(a)
     pay_range: null
     benefits: null
@@ -240,7 +240,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -334,7 +334,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -428,7 +428,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -527,7 +527,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -621,7 +621,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -720,7 +720,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -814,7 +814,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -908,7 +908,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1002,7 +1002,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1096,7 +1096,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1190,7 +1190,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1289,7 +1289,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1388,7 +1388,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1482,7 +1482,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1576,7 +1576,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1670,7 +1670,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1764,7 +1764,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1863,7 +1863,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -1962,7 +1962,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2056,7 +2056,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2150,7 +2150,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2244,7 +2244,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2338,7 +2338,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2432,7 +2432,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2526,7 +2526,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2620,7 +2620,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2714,7 +2714,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2808,7 +2808,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2902,7 +2902,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -2996,7 +2996,7 @@ statewide:
       amount_cents: 13860000
       period: year
       source_url: https://code.wvlegislature.gov/51-2-13/
-      quote: beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600
+      quote: 'beginning July 1, 2022, the annual salary of a circuit court judge shall be $138,600: And provided further, That beginning July 1, 2027, the annual salary of a circuit judge shall be $143,600: And provided further, That beginning July 1, 2028, the annual salary of a circuit judge shall be $148,600.'
       citation: W. Va. Code § 51-2-13
     pay_range: null
     benefits: null
@@ -3080,7 +3080,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3159,7 +3159,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3238,7 +3238,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3317,7 +3317,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3396,7 +3396,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3475,7 +3475,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3554,7 +3554,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3633,7 +3633,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3712,7 +3712,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3791,7 +3791,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3870,7 +3870,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -3949,7 +3949,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4028,7 +4028,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4107,7 +4107,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4186,7 +4186,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4265,7 +4265,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4344,7 +4344,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4423,7 +4423,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4502,7 +4502,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4581,7 +4581,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4660,7 +4660,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4739,7 +4739,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4818,7 +4818,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4897,7 +4897,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -4976,7 +4976,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -5055,7 +5055,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -5134,7 +5134,7 @@ statewide:
       amount_cents: 10395000
       period: year
       source_url: https://code.wvlegislature.gov/51-2A-6/
-      quote: beginning July 1, 2020, the annual salary of a family court judge shall be $103,950
+      quote: 'beginning July 1, 2020, the annual salary of a family court judge shall be $103,950: And provided further, That beginning July 1, 2027, the annual salary of a family court judge shall be $113,950: And provided further, That beginning July 1, 2028, the annual salary of a family court judge shall be $118,950.'
       citation: W. Va. Code § 51-2A-6(a)
     pay_range: null
     benefits: null
@@ -5682,7 +5682,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -5773,7 +5773,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -5864,7 +5864,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -5955,7 +5955,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6046,7 +6046,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6137,7 +6137,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6228,7 +6228,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6319,7 +6319,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6410,7 +6410,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6501,7 +6501,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6592,7 +6592,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6683,7 +6683,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6774,7 +6774,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6865,7 +6865,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -6956,7 +6956,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7047,7 +7047,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7138,7 +7138,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7229,7 +7229,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7320,7 +7320,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7411,7 +7411,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7502,7 +7502,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7593,7 +7593,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7684,7 +7684,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7775,7 +7775,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7866,7 +7866,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -7957,7 +7957,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8048,7 +8048,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8139,7 +8139,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8230,7 +8230,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8321,7 +8321,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8412,7 +8412,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8503,7 +8503,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8594,7 +8594,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8685,7 +8685,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8776,7 +8776,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8867,7 +8867,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -8958,7 +8958,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9049,7 +9049,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9140,7 +9140,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9231,7 +9231,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9322,7 +9322,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9413,7 +9413,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9504,7 +9504,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9595,7 +9595,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9686,7 +9686,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9777,7 +9777,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9868,7 +9868,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -9959,7 +9959,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10050,7 +10050,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10141,7 +10141,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10232,7 +10232,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10323,7 +10323,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10414,7 +10414,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10505,7 +10505,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null
@@ -10596,7 +10596,7 @@ government_types:
           amount_cents: 6325000
           period: year
           source_url: https://code.wvlegislature.gov/50-1-3/
-          quote: beginning July 1, 2022, the annual salary of a magistrate shall be $63,250
+          quote: 'beginning July 1, 2022, the annual salary of a magistrate shall be $63,250. Beginning July 1, 2027, the annual salary of a magistrate shall be $70,000.'
           citation: W. Va. Code § 50-1-3
         pay_range: null
         benefits: null

@@ -6,6 +6,7 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
@@ -203,6 +204,31 @@ function entryPayEvidence(
       pay.amount_cents !== 550_000)
   )
     return null;
+  if (isWestVirginiaCourt(pay.source_url)) {
+    const rate = westVirginiaSalary(
+      pay.source_url,
+      pay.quote,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+    );
+    if (
+      ctx.state !== 'WV' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      !rate ||
+      rate.base !== pay.amount_cents ||
+      (rate.effective !== null && ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation = rate.effective ? pay.citation + ', effective ' + rate.effective : pay.citation;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
   if (pay.source_url === MS_JUDICIAL) {
     const base = mississippiSalary(pay.quote, '2026-07-01', entry.office_type);
     const rate = mississippiSalary(pay.quote, ctx.today, entry.office_type, entry.key);
