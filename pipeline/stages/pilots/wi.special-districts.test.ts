@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { wiSpecialDistrictsPart } from '@citizenrun/rules/states/wi/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -281,6 +283,144 @@ describe('Wisconsin special districts', () => {
         officesOf(run, key).flatMap((o) => electionsOf(run, o.slug)),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from subchapter IV of chapter 33 of the Wisconsin
+// Statutes as the Legislative Reference Bureau publishes each section.
+const MERGED = join(repoRoot(), 'data', 'templates', 'wi');
+const STAT = 'https://docs.legis.wisconsin.gov/document/statutes/';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, quote: string];
+
+/** The lake district commissioners' powers, in the fragment's order. */
+const LAKE_POWERS: readonly PowerRow[] = [
+  [
+    'soil-water-conservation',
+    3,
+    `${STAT}33.29`,
+    'Adopting and carrying out lake protection and rehabilitation plans and obtaining any necessary permits therefor;',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${STAT}33.32`,
+    'Special assessments for the purpose of carrying out district protection and rehabilitation projects, or for other lake management or sanitary service activities undertaken by the district, may be levied by the commissioners as an exercise of the district’s police powers in the following manner:',
+  ],
+];
+
+describe('Wisconsin statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wiRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 240_000);
+
+  function commissionersEntry() {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .filter((o) => o.key === 'lake-district-commissioners');
+    const [entry] = found;
+    if (entry === undefined || found.length !== 1) {
+      throw new Error(`expected one lake district entry, got ${String(found.length)}`);
+    }
+    return entry;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office for ${jurisdictionKey}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerRows(jurisdictionKey: string): PowerRow[] {
+    const slug = onlyOffice(jurisdictionKey).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '', p.quote ?? '']);
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('Wis. Stat. 33.29(1)(d)');
+    expect(merged.template.template.special_districts.map((b) => b.key)).toContain('lake-district');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // 33.29 (1) (d): the board adopts and carries out the lake protection and rehabilitation
+    // plans, the district's conservation program (relevance 3). 33.32 (1): the commissioners levy
+    // special assessments, but only for work the annual or a special meeting approved, and the
+    // annual meeting itself votes the district's tax (33.30 (4) (a)): relevance 2.
+    const entry = commissionersEntry();
+    expect(
+      entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]),
+    ).toEqual(LAKE_POWERS);
+    expect(entry.powers.map((p) => p.citation)).toEqual([
+      'Wis. Stat. 33.29(1)(d)',
+      'Wis. Stat. 33.32(1)',
+    ]);
+    // Each lake district's board carries the same rows, quote and page included (the stage writes
+    // them in power id order).
+    const byPower = [...LAKE_POWERS].sort((a, b) => a[0].localeCompare(b[0]));
+    for (const key of [LAKE_WINDSOR, DUNKIRK_DAM]) {
+      expect(onlyOffice(key).office_type_id, key).toBe('special-district-other');
+      expect(powerRows(key), key).toEqual(byPower);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    // `special-district-other` has no national default, so the placeholder of a town sanitary
+    // district and of an unclassified district takes no power row, and the lake district rows are
+    // only the statute's.
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect(defaults.has('special-district-other')).toBe(false);
+    for (const key of [LEDGEVIEW_SANITARY, WRIGHTSTOWN_SANITARY, WINDSOR_WATER_UTILITY]) {
+      expect(onlyOffice(key).placeholder, key).toBe(true);
+      expect(powerRows(key), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Subchapter IV fixes no day on which an elected commissioner takes office: the election is at
+    // an annual meeting each district schedules (33.30 (1)), so no rule is written.
+    expect(commissionersEntry().term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 33.28 (5): expenses plus such compensation as the annual meeting establishes, with no amount
+    // and no cap in the statute. The entry is local with no range, and no pay column of a lake
+    // district board or of a placeholder is set.
+    const entry = commissionersEntry();
+    expect([entry.pay, entry.pay_range]).toEqual([{ local: true }, null]);
+    for (const key of [
+      LAKE_WINDSOR,
+      DUNKIRK_DAM,
+      LEDGEVIEW_SANITARY,
+      WRIGHTSTOWN_SANITARY,
+      WINDSOR_WATER_UTILITY,
+    ]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null]);
     }
   });
 });
