@@ -13770,6 +13770,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: id-twin-falls-committee
+  kind: crawl_host
+  name: Precinct Committeemen
+  publisher: Twin Falls County
+  url: https://twinfallscounty.org/election/committeemen/
+  terms_url: https://twinfallscounty.org/terms-of-use/
+  terms_read_on: 2026-12-20
+  basis: 'County terms allow review and retrieval of public government information. Use only public office, name, party, precinct and dated source evidence.'
+  licence_spdx: null
+  attribution: Twin Falls County
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: ID
+  notes: 'Weekly check of the committee listing and linked October 9 Republican register. Read only the reviewed document in memory. All 44 precinct labels match the May county contest labels. The October roster establishes service. Withhold after 90 days or any changed document. Do not use the separate precinct captains file.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: id-county-notices
   kind: crawl_host
   name: 'Idaho county election calendars and notices'

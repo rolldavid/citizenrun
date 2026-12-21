@@ -283,6 +283,15 @@ import {
   multnomahPeriod,
   readMultnomah,
 } from '../sources/state-local-rosters/or-multnomah.ts';
+import {
+  TWIN_FALLS,
+  readTwinFalls,
+  twinFallsTitle,
+  twinFallsDistrict,
+  twinFallsUnit,
+  twinFallsPeriod,
+  twinFallsOffice,
+} from '../sources/state-local-rosters/id-twin-falls.ts';
 import { multnomahSeats } from './local/or-multnomah.ts';
 import { alleghenySeats } from './local/pa-allegheny.ts';
 import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
@@ -1289,6 +1298,7 @@ const exactTitles = new Map<
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
+  [TWIN_FALLS.key, twinFallsTitle],
   [CLALLAM_PCOS.key, clallamTitle],
   [CLARK_PCOS.key, clarkTitle],
   [CLARK_DEMOCRATIC_PCOS.key, clarkTitle],
@@ -1300,6 +1310,7 @@ const exactTitles = new Map<
 // Numbered rosters have an independent VTD key as well as a printed name.
 // Uniqueness is per party since the precincts are shared across parties.
 const numberedPrecincts = new Map([
+  [TWIN_FALLS.key, { fips: '16083', district: twinFallsDistrict, unit: twinFallsUnit }],
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
   [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
   [CLARK_DEMOCRATIC_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
@@ -1562,6 +1573,13 @@ export function placeDirectoryRows(input: {
     const numbered = numberedPrecincts.get(row.directory);
     const precinctCounty = numbered?.fips ?? (sangamon ? '17167' : committee?.fips);
     const districtKey = numbered?.district(row);
+    if (
+      row.directory === TWIN_FALLS.key &&
+      (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     if (numbered && (!districtKey || districtCounts.get(row.unit_name + '|' + districtKey) !== 1)) {
       bump('directory_out_of_scope');
       continue;
@@ -1795,6 +1813,8 @@ export function placeDirectoryRows(input: {
                 ? unitOffices.filter(
                     (o) =>
                       o.officeTypeId === 'party-precinct-committee' &&
+                      (row.directory !== TWIN_FALLS.key ||
+                        input.records?.get(o.slug)?.partisan === true) &&
                       (!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
                       input.records
                         ?.get(o.slug)
@@ -1821,6 +1841,13 @@ export function placeDirectoryRows(input: {
       });
       continue;
     }
+    if (
+      row.directory === TWIN_FALLS.key &&
+      twinFallsOffice(input.refs, districtKey) !== placement.slug
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
     bump('placed');
     const proof = medium(
       row.source_url,
@@ -1841,7 +1868,11 @@ export function placeDirectoryRows(input: {
         : null;
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
     let rosterParty =
-      nyc || divisions?.has(row) || allegheny?.has(row) || multnomah?.has(row)
+      nyc ||
+      row.directory === TWIN_FALLS.key ||
+      divisions?.has(row) ||
+      allegheny?.has(row) ||
+      multnomah?.has(row)
         ? row.roster_party
         : null;
     // The Louisiana register states a separate affiliation on the holder's row.
@@ -1909,6 +1940,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     row.directory === NYC_COUNCIL.key ||
     row.directory === PHILADELPHIA_COMMITTEE.key ||
     row.directory === ALLEGHENY_COMMITTEE.key ||
+    row.directory === TWIN_FALLS.key ||
     row.directory === MULTNOMAH_PCP.key
       ? row.party
       : (singleCountyParty(row) ?? officialPartyLabel(row));
@@ -2885,6 +2917,9 @@ async function runRosters(
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'ID' &&
+          twinFallsPeriod(ctx.today) &&
+          stored?.payload.outcomes[TWIN_FALLS.key] === undefined) ||
         (state === 'OR' &&
           multnomahPeriod(ctx.today) &&
           stored?.payload.outcomes[MULTNOMAH_PCP.key] === undefined) ||
@@ -3513,6 +3548,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_CLERKS.key, readGaClerks],
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
+  ID: [[TWIN_FALLS.key, readTwinFalls]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),
   MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
