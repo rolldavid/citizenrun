@@ -18,7 +18,7 @@ import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { TemplateChecksFile } from './checked.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
-import { calendarSource } from './calendar-source.ts';
+import { calendarSource, isCurrentAct } from './calendar-source.ts';
 
 export const RULE_CHECKS_FILE = 'calendar_rule_checks';
 const digest = z.string().regex(/^[0-9a-f]{64}$/u);
@@ -69,7 +69,7 @@ function identity(state: string, val: Proof): string | null {
     .digest('hex');
 }
 
-function currentUrl(raw: string, year: number): URL | null {
+function currentUrl(state: string, raw: string, year: number): URL | null {
   let url: URL;
   try {
     url = new URL(raw);
@@ -84,6 +84,7 @@ function currentUrl(raw: string, year: number): URL | null {
     /(?:^|[./_-])(?:archive[ds]?|historical|snapshot|wayback)(?:[./_-]|$)/iu.test(raw)
   )
     return null;
+  if (isCurrentAct(state, raw)) return url;
   // Re-reading a dated past edition cannot establish that the law remains in force.
   for (const match of (url.pathname + url.search).matchAll(
     /(?:^|[/=_\-.])((?:19|20)\d{2})(?=[/_.&-]|$)/gu,
@@ -110,7 +111,7 @@ export async function previousRules(
     let probe = probes.get(path);
     if (!probe) {
       const target = calendarSource(state, val.source_url);
-      const url = currentUrl(target, year);
+      const url = currentUrl(state, target, year);
       if (
         !url ||
         !origins.has(url.origin) ||
@@ -289,7 +290,7 @@ export async function preserveRuleChecks(
         !previous.text_sha256 ||
         (changed.get(node.source_url) ?? '') >= previous.checked_at ||
         !currentCheck(previous.checked_at, ctx.now) ||
-        !currentUrl(node.source_url, ctx.now.getUTCFullYear()) ||
+        !currentUrl(state, node.source_url, ctx.now.getUTCFullYear()) ||
         !(
           (previous.reason === 'grounded' && !previous.carried_uses) ||
           (previous.reason === 'carried' && previous.carried_uses)

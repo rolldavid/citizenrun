@@ -259,6 +259,44 @@ it('dates an exact Senate PDF check only when in the template group and shows th
   expect(await previousRules(ctx, 'NY', templates)).toEqual(probes);
 });
 
+it('accepts only the reviewed Pennsylvania Election Code and still requires exact text', async () => {
+  const code = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM';
+  const bucket = createMemoryBucket();
+  const fetcher = fakeFetcher(bucket, { [code]: { body: sentence, contentType: 'text/plain' } });
+  const ctx = fixtureContext({ bucket, fetcher, now });
+  const pages = [{ ...template, node: { ...template.node, source_url: code } }];
+  const rejected = [
+    code.replace('0320', '0321'),
+    code.replace('1937', '2022'),
+    code.replace('US/HTM', 'US/PDF'),
+    code.replace('/WU01/', '/archive/WU01/'),
+    code + '?version=original',
+    code + '#section',
+    code.replace('https:', 'http:'),
+  ];
+  const records = [code, ...rejected].map((url) => row({ ...p, source_url: url }));
+  records.push(row({ ...p, source_url: code, quote: sentence.replace('10.50', '1050') }));
+  for (const state of ['ZZ', 'PA']) {
+    await table(ctx, 's04-expand', 'elections', records, state);
+    await table(ctx, 's05-deadlines', 'filing_tracks', [], state);
+  }
+  expect(await previousRules(ctx, 'ZZ', pages)).toEqual([]);
+  expect(await previousRules(ctx, 'PA', [template])).toEqual([]);
+  const probes = await previousRules(ctx, 'PA', pages);
+  expect(probes.map((probe) => probe.node.source_url)).toEqual([code, code]);
+  const marks = await groundCited(ctx, probes, {
+    state: 'PA',
+    previous: null,
+    rulePaths: new Set(probes.map((probe) => probe.path)),
+  });
+  expect(fetcher.requests.map((request) => request.url)).toEqual([code]);
+  expect(
+    ruleReceipts('PA', probes, marks, now)
+      .map((r) => r.reason)
+      .sort(),
+  ).toEqual(['grounded', 'not_found']);
+});
+
 describe('Illinois statute continuation lines', () => {
   const url = 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm';
   const page =
