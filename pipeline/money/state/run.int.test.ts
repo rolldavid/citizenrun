@@ -867,7 +867,7 @@ describe('the state run: spending lines', () => {
     expect(lines.map((l) => [l.source_key, l.basis, l.amount_cents, l.count])).toEqual([
       ['ZZ:2024:ZZ-F-200:spend:advertising', 'filed_code', 50_000, 1],
       ['ZZ:2026:ZZ-F-100:spend:advertising', 'filed_code', 200_000, 2],
-      ['ZZ:2026:ZZ-F-100:spend:materials', 'filed_code', 0, 1],
+      ['ZZ:2026:ZZ-F-100:spend:materials', 'filed_code', 0, 2],
       ['ZZ:2026:ZZ-F-100:spend:not_categorised', 'none', 34_000, 2],
       ['ZZ:2026:ZZ-F-100:spend:travel', 'filed_code', 15_000, 1],
       ['ZZ:2026:ZZ-F-400:spend:travel', 'filed_code', 3_000, 1],
@@ -904,7 +904,7 @@ describe('the state run: spending lines', () => {
       read: true,
       lines_by_basis: { filed_code: 5, purpose_map: 0, none: 1 },
       filers_by_agreement: { agrees: 2, conflict: 0, no_second_source: 1 },
-      negative_purpose: 1,
+      filers_withheld: { negative_group: 0 },
     });
     // No purpose text and no individual payee leaves the run, in its files or its log.
     const written = JSON.stringify([lines, payees, report]);

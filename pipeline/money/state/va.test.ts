@@ -1504,11 +1504,11 @@ describe('the va-elect expenditures', () => {
       ]),
     ).toEqual([
       [AVERY, 'not_categorised', 'none', 475_000, 7],
-      [BLAKE, 'not_categorised', 'none', 0, 1],
+      // BLAKE's one readable row is a -7,500 correction: the filer gets no line (D-1060 item 1).
       [CASEY, 'not_categorised', 'none', 40_000, 1],
     ]);
     expect(none.report.rows.unknown_code).toBe(0);
-    expect(none.report.negative_purpose).toBe(1);
+    expect(none.report.filers_withheld).toEqual({ negative_group: 1 });
     const mapped = vaSpending(window, rows, YARD_SIGNS);
     const avery = mapped.lines.filter((line) => line.state_filer_id === AVERY);
     expect(avery.map((line) => [line.purpose, line.basis, line.amount_cents, line.count])).toEqual([
@@ -1587,8 +1587,9 @@ describe('the va-elect expenditures', () => {
     expect(out.report.filers_by_agreement).toEqual({
       agrees: 0,
       conflict: 0,
-      no_second_source: 3,
+      no_second_source: 2,
     });
+    expect(out.report.filers_withheld).toEqual({ negative_group: 1 });
   });
 
   it("each month's Schedule D is read once per run however many windows ask for it", async () => {

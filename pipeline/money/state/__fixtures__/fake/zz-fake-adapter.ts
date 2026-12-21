@@ -79,8 +79,9 @@ export type FakeAdapterData = {
    */
   summaries?: StateSummaryRow[] | null;
   /**
-   * The itemised expenditures, coded, uncoded, under an unknown code and negative; absent or null:
-   * the adapter has no `expenditures`. Every payee is named `Fixture`.
+   * The itemised expenditures, coded, uncoded, under an unknown code and negative (a correction
+   * that brings its purpose group to zero, never below it); absent or null: the adapter has no
+   * `expenditures`. Every payee is named `Fixture`.
    */
   expenditures?: StateExpenditureRow[] | null;
   /**

@@ -103,7 +103,7 @@ describe('the state spending lines', () => {
     const andrew = out.lines.filter((l) => l.state_filer_id === 'ZZ-F-100');
     expect(andrew.map((l) => [l.purpose, l.basis, l.amount_cents, l.count, l.through])).toEqual([
       ['advertising', 'filed_code', 200_000, 2, '2025-09-10'],
-      ['materials', 'filed_code', 0, 1, '2025-10-07'],
+      ['materials', 'filed_code', 0, 2, '2025-10-07'],
       ['not_categorised', 'none', 34_000, 2, '2025-10-06'],
       ['travel', 'filed_code', 15_000, 1, '2025-09-11'],
     ]);
@@ -120,23 +120,23 @@ describe('the state spending lines', () => {
     expect(StateSpendingReportSchema.parse(out.report)).toEqual(out.report);
     expect(out.report).toEqual({
       read: true,
-      // Both windows read all nine fixture rows; each window keeps its own filers' rows.
+      // Both windows read all ten fixture rows; each window keeps its own filers' rows.
       rows: {
-        read: 18,
-        kept: 8,
-        outside_window: 10,
+        read: 20,
+        kept: 9,
+        outside_window: 11,
         unreadable: 0,
         unknown_code: 1,
         repeated_window: 0,
       },
       lines_by_basis: { filed_code: 5, purpose_map: 0, none: 1 },
       filers_by_agreement: { agrees: 2, conflict: 0, no_second_source: 1 },
-      negative_purpose: 1,
+      filers_withheld: { negative_group: 0 },
       payees: {
-        organisation_rows: 5,
+        organisation_rows: 6,
         individual_rows: 3,
         written: 4,
-        negative: 1,
+        negative: 0,
         withheld_lines: 0,
       },
       totals_rows: { read: 10, kept: 4 },
@@ -196,18 +196,44 @@ describe('the state spending lines', () => {
     expect(out.queue).toEqual([]);
   });
 
-  it('a negative purpose sum is written as 0 and counted', () => {
+  it('a correction that brings a purpose group to zero is written as filed', () => {
     const out = buildStateSpendingLines(input(zzReads()));
     expect(out.lines.find((l) => l.purpose === 'materials')).toMatchObject({
       amount_cents: 0,
-      count: 1,
+      count: 2,
     });
-    expect(out.report.negative_purpose).toBe(1);
+    expect(out.report.filers_withheld.negative_group).toBe(0);
     expect(out.payees.find((p) => p.purpose === 'materials')).toMatchObject({
       payee_name: 'Fixture Print Shop',
       amount_cents: 0,
-      count: 1,
+      count: 2,
     });
+  });
+
+  it('a negative uncoded correction withholds its filer period and is counted (D-1060 item 1)', () => {
+    const rows = [
+      row({ reportId: 'R-1', amountCents: 10_000, purposeCode: 'ADV' }),
+      row({ reportId: 'R-1', amountCents: 2_000, purposeText: 'FIXTURE CARDS' }),
+      // The uncoded correction takes the not_categorised group below zero.
+      row({ reportId: 'R-2', amountCents: -5_000, purposeText: 'FIXTURE CORRECTION' }),
+      row({ filerId: 'ZZ-F-400', reportId: 'R-3', amountCents: 3_000, purposeCode: 'TRV' }),
+    ];
+    const totals = [
+      { filerId: 'ZZ-F-100', reportId: 'R-2', periodTo: '2026-03-31', totalCents: 7_000 },
+    ];
+    const out = buildStateSpendingLines(
+      input([{ window: window(2026, ['ZZ-F-100', 'ZZ-F-400']), rows, totals }]),
+    );
+    // No line of the filer: neither a clamped not_categorised line nor its advertising line,
+    // whose total would otherwise be overstated against its reports' figure.
+    expect(out.lines.map((l) => [l.source_key, l.amount_cents, l.filer_itemised_cents])).toEqual([
+      ['ZZ:2026:ZZ-F-400:spend:travel', 3_000, 3_000],
+    ]);
+    expect(out.payees).toEqual([]);
+    expect(out.queue).toEqual([]);
+    expect(out.report.filers_withheld).toEqual({ negative_group: 1 });
+    expect(out.report.filers_by_agreement).toEqual({ agrees: 0, conflict: 0, no_second_source: 1 });
+    expect(out.report.lines_by_basis).toEqual({ filed_code: 1, purpose_map: 0, none: 0 });
   });
 
   it('no payee or description is in any output', () => {

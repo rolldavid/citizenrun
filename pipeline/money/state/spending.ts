@@ -170,7 +170,11 @@ export const StateSpendingReportSchema = z.strictObject({
   }),
   lines_by_basis: z.strictObject({ filed_code: Count, purpose_map: Count, none: Count }),
   filers_by_agreement: z.strictObject({ agrees: Count, conflict: Count, no_second_source: Count }),
-  negative_purpose: Count,
+  /**
+   * Filer periods given no line, by reason (D-1060 item 1): `negative_group`, a purpose group that
+   * nets below zero, until a rule nets corrections into the payments they correct.
+   */
+  filers_withheld: z.strictObject({ negative_group: Count }),
   payees: z.strictObject({
     organisation_rows: Count,
     individual_rows: Count,
@@ -251,7 +255,7 @@ function emptyReport(read: boolean): StateSpendingReport {
     },
     lines_by_basis: { filed_code: 0, purpose_map: 0, none: 0 },
     filers_by_agreement: { agrees: 0, conflict: 0, no_second_source: 0 },
-    negative_purpose: 0,
+    filers_withheld: { negative_group: 0 },
     payees: {
       organisation_rows: 0,
       individual_rows: 0,
@@ -312,9 +316,10 @@ function secondSourceOf(
 
 /**
  * Builds a state's spending lines and organisation payees per linked filer and window (the
- * windows hold only linked filers): one line per purpose with rows, its amount summed as filed
- * (a group below zero written as 0 and counted), the filer's itemised total over its lines beside
- * its reports' own expenditure totals, and their agreement by the spending rule. A filer with an
+ * windows hold only linked filers): one line per purpose with rows, its amount summed as filed,
+ * the filer's itemised total over its lines beside its reports' own expenditure totals, and their
+ * agreement by the spending rule. A filer with a purpose group summing below zero gets no line and
+ * is counted under `negative_group` (D-1060 item 1); nothing is clamped. A filer with an
  * unreadable row stores no second source, so a dropped row never makes a false conflict. A filer
  * read in two windows of one cycle is built from the first only.
  */
@@ -371,6 +376,10 @@ export function buildStateSpendingLines(input: StateSpendingInput): StateSpendin
       const entry = byFiler.get(filerId);
       if (entry === undefined || entry.kept.length === 0) continue;
       const filerLines = buildFilerLines(input, window.cycle, filerId, entry.kept, urlOf, report);
+      if (filerLines === null) {
+        report.filers_withheld.negative_group += 1;
+        continue;
+      }
       const itemised = filerLines.reduce((sum, line) => sum + line.line.amount_cents, 0);
       const second = entry.unreadable > 0 ? null : secondSourceOf(filerId, window, totals);
       if (second !== null) report.totals_rows.kept += second.reportIds.length;
@@ -434,6 +443,10 @@ function lineBasis(items: readonly Kept[]): SpendingBasis {
   return items[0]?.basis ?? 'none';
 }
 
+/**
+ * A filer period's lines, one per purpose; null when any purpose group sums below zero, so the
+ * filer's itemised total is never overstated by a clamped group (D-1060 item 1).
+ */
 function buildFilerLines(
   input: StateSpendingInput,
   cycle: number,
@@ -441,12 +454,17 @@ function buildFilerLines(
   kept: readonly Kept[],
   urlOf: (latest: Latest & { readonly filerId: string }) => string,
   report: StateSpendingReport,
-): FilerLine[] {
+): FilerLine[] | null {
   const groups = new Map<SpendingPurpose, Kept[]>();
   for (const item of kept) {
     const group = groups.get(item.purpose) ?? [];
     group.push(item);
     groups.set(item.purpose, group);
+  }
+  for (const items of groups.values()) {
+    if (items.reduce((sum, { row }) => sum + row.amountCents, 0) < 0) {
+      return null;
+    }
   }
   const out: FilerLine[] = [];
   for (const [purpose, items] of groups) {
@@ -481,8 +499,6 @@ function buildFilerLines(
       }
       organisations.set(payee.key, group);
     }
-    if (sum < 0) report.negative_purpose += 1;
-    const amount = Math.max(sum, 0);
     let individualPayeesCents: number | null = null;
     if (individuals.size >= INDIVIDUAL_PAYEES_MIN) {
       if (individualCents < 0) report.payees.negative += 1;
@@ -508,7 +524,7 @@ function buildFilerLines(
       });
     }
     // A line's payees never add up to more than the line (a refund to an individual can lower it).
-    if (linePayees.reduce((total, payee) => total + payee.amount_cents, 0) > amount) {
+    if (linePayees.reduce((total, payee) => total + payee.amount_cents, 0) > sum) {
       report.payees.withheld_lines += 1;
       linePayees = [];
     }
@@ -522,7 +538,7 @@ function buildFilerLines(
         state_filer_id: filerId,
         purpose,
         basis: lineBasis(items),
-        amount_cents: amount,
+        amount_cents: sum,
         count: items.length,
         built_from: 'state_file',
         through: latest?.date ?? null,

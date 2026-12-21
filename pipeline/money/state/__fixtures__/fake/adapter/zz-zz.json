@@ -277,6 +277,17 @@
     },
     {
       "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-12",
+      "amountCents": 4000,
+      "purposeCode": "PRT",
+      "purposeText": "FIXTURE PRINTED CARDS",
+      "payeeName": "Fixture Print Shop",
+      "payeeEntityCode": "BUS",
+      "payeeZip": "00000"
+    },
+    {
+      "filerId": "ZZ-F-100",
       "reportId": "R100-3",
       "date": "2025-10-07",
       "amountCents": -4000,
