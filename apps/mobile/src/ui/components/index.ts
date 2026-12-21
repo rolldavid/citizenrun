@@ -66,6 +66,7 @@ export * from './sources-sheet';
 export * from './prose';
 export * from './photo-credit';
 export * from './stat-row';
+export * from './filing-timeline';
 export * from './big-number';
 export * from './deal-line';
 export * from './meter';
