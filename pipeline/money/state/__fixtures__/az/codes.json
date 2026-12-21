@@ -1,0 +1,121 @@
+{
+  "header": [
+    "TransactionDate",
+    "FilerName",
+    "CommitteeName",
+    "Amount",
+    "TransactionName",
+    "TransactionType",
+    "Occupation",
+    "Employer",
+    "City",
+    "State",
+    "ZipCode"
+  ],
+  "exports": {
+    "2018-1": {
+      "officeTypeId": "1",
+      "rows": 120661,
+      "bytes": 36711440
+    },
+    "2018-2": {
+      "officeTypeId": "2",
+      "rows": 72944,
+      "bytes": 22138620
+    },
+    "2020-1": {
+      "officeTypeId": "1",
+      "rows": 15788,
+      "bytes": 4105186
+    },
+    "2020-2": {
+      "officeTypeId": "2",
+      "rows": 101592,
+      "bytes": 32673252
+    },
+    "2022-1": {
+      "officeTypeId": "1",
+      "rows": 621706,
+      "bytes": 192521406
+    },
+    "2022-2": {
+      "officeTypeId": "2",
+      "rows": 167796,
+      "bytes": 53155106
+    },
+    "2024-1": {
+      "officeTypeId": "1",
+      "rows": 88577,
+      "bytes": 27037940
+    },
+    "2024-2": {
+      "officeTypeId": "2",
+      "rows": 148100,
+      "bytes": 47090040
+    },
+    "2026-1": {
+      "officeTypeId": "1",
+      "rows": 399649,
+      "bytes": 122563636
+    },
+    "2026-2": {
+      "officeTypeId": "2",
+      "rows": 79679,
+      "bytes": 25593372
+    }
+  },
+  "transactionTypes": {
+    "CCEC $5 Qualifying Contribution": 120776,
+    "Candidate Committee In-Kind Contrib": 20,
+    "Candidate/Family In-Kind Cont.": 607,
+    "Contribution from Candidate or Family": 4050,
+    "Contribution from Individuals": 1598682,
+    "Contributions from Candidate Committees": 417,
+    "Contributions from Corps and LLCs": 951,
+    "Contributions from Labor Organizations": 62,
+    "Contributions from PACs": 26602,
+    "Contributions from Parties": 199,
+    "Contributions from Partnerships": 108,
+    "Corp and LLC In-Kind Contribution": 21,
+    "In-Kind Cont. Candidate or Family": 896,
+    "In-Kind Cont. from Individual": 1462,
+    "In-State Contributions $100 or Less": 48019,
+    "Individual In-Kind Contribution": 482,
+    "Non-Contribution In-Kind Income": 115,
+    "Non-Contribution Income": 607,
+    "Other Income": 97,
+    "PAC In-Kind Contribution": 366,
+    "Partnership In-Kind Contribution": 1,
+    "Party In-Kind Contribution": 4,
+    "Payment on Candidate Committees loan": 3,
+    "Payment on Candidate/Family Loan": 626,
+    "Payment on Corps and LLCs loan": 2,
+    "Payment on Individual Loan": 40,
+    "Receive CCEC Funding": 395,
+    "Receive Interest/Dividends": 902,
+    "Receive Loan from Candidate or Family Member": 1429,
+    "Receive Loan from Individual": 102,
+    "Receive Loans from Candidate Committees": 11,
+    "Receive Loans from Corps and LLCs": 3,
+    "Receive Shared Expense Payment from Committee": 227,
+    "Refund CCEC $5 Qualifying Contribution": 1221,
+    "Refund CCEC Funding": 67,
+    "Refund Candidate or Family Contribution": 168,
+    "Refund Candidate/Family In-Kind Contribution": 3,
+    "Refund Contribution Less than $50": 248,
+    "Refund Contribution from Individual": 5964,
+    "Refund Contributions from Candidate Committees": 4,
+    "Refund Contributions from Corps and LLCs": 18,
+    "Refund Contributions from PACs": 49,
+    "Refund Contributions from Parties": 5,
+    "Refund Contributions from Partnerships": 1,
+    "Refund Individual In-Kind Contribution": 4,
+    "Refund Non-Contribution In-Kind Income": 5,
+    "Refund Non-Contribution Income": 15,
+    "Refund Other Income": 8,
+    "Submit $5 Qualifying Contributions to SOS": 193,
+    "Transfer In Primary to General": 1,
+    "Transfer Out Remaining Debt": 4,
+    "Transfer in Surplus from Prev Committee": 230
+  }
+}
