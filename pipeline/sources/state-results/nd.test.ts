@@ -386,6 +386,7 @@ const ndContext: ParseContext = {
     { key: 'state:ND', kind: 'state', name: 'North Dakota', parentKey: null },
     { key: FIXTURE_COUNTY, kind: 'county', name: 'Adams County', parentKey: null },
     { key: 'census:fixture-gladstone', kind: 'city', name: 'Gladstone city', parentKey: null },
+    { key: 'census:fixture-harmony', kind: 'township', name: 'Harmony township', parentKey: null },
     {
       key: 'census:fixture-mouse-river',
       kind: 'special_district',
@@ -428,6 +429,13 @@ const ndContext: ParseContext = {
       'tiger:cd:3800',
     ),
     office('nd-fixture-governor', 'Fixture Governor', 'governor', 'state:ND', 'tiger:state:38'),
+    office(
+      'nd-fixture-lt-governor',
+      'Lieutenant Governor of North Dakota',
+      'statewide-executive-other',
+      'state:ND',
+      'tiger:state:38',
+    ),
     office(
       'nd-fixture-sos',
       'Fixture Secretary of State',
@@ -569,6 +577,34 @@ const ndContext: ParseContext = {
       'tiger:place:3800000',
     ),
     office(
+      'nd-fixture-twp-sup',
+      'Harmony township Board of Supervisors',
+      'township-board',
+      'census:fixture-harmony',
+      'tiger:cousub:3800000000',
+    ),
+    office(
+      'nd-fixture-twp-clerk',
+      'Harmony township Clerk',
+      'township-officer',
+      'census:fixture-harmony',
+      'tiger:cousub:3800000000',
+    ),
+    office(
+      'nd-fixture-twp-treas',
+      'Harmony township Treasurer',
+      'township-officer',
+      'census:fixture-harmony',
+      'tiger:cousub:3800000000',
+    ),
+    office(
+      'nd-fixture-twp-assessor',
+      'Harmony township Assessor',
+      'township-officer',
+      'census:fixture-harmony',
+      'tiger:cousub:3800000000',
+    ),
+    office(
       'nd-fixture-swcd',
       'Mouse River Soil Conservation District Supervisor',
       'soil-water-conservation-board',
@@ -610,6 +646,12 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
   { rule: 'us-senate', name: 'United States Senator', area: '', slug: 'nd-fixture-us-senate' },
   { rule: 'us-house', name: 'Representative in Congress', area: '', slug: 'nd-fixture-us-house' },
   { rule: 'governor', name: 'Governor and Lt. Governor', area: '', slug: 'nd-fixture-governor' },
+  {
+    rule: 'lieutenant-governor',
+    name: 'Lieutenant Governor',
+    area: '',
+    slug: 'nd-fixture-lt-governor',
+  },
   { rule: 'secretary-of-state', name: 'Secretary of State', area: '', slug: 'nd-fixture-sos' },
   { rule: 'attorney-general', name: 'Attorney General', area: '', slug: 'nd-fixture-ag' },
   { rule: 'state-auditor', name: 'State Auditor', area: '', slug: 'nd-fixture-auditor' },
@@ -710,6 +752,30 @@ const CASES: readonly { rule: string; name: string; area: string; slug: string }
     slug: 'nd-fixture-commission-1',
   },
   { rule: 'city-council', name: 'Council Member', area: 'Gladstone', slug: 'nd-fixture-council' },
+  {
+    rule: 'township-supervisor',
+    name: 'Township Supervisor',
+    area: 'Harmony',
+    slug: 'nd-fixture-twp-sup',
+  },
+  {
+    rule: 'township-clerk',
+    name: 'Township Clerk',
+    area: 'Harmony Township',
+    slug: 'nd-fixture-twp-clerk',
+  },
+  {
+    rule: 'township-treasurer',
+    name: 'Township Treasurer',
+    area: 'Harmony',
+    slug: 'nd-fixture-twp-treas',
+  },
+  {
+    rule: 'township-assessor',
+    name: 'Township Assessor',
+    area: 'Harmony',
+    slug: 'nd-fixture-twp-assessor',
+  },
   {
     rule: 'soil-conservation-supervisor',
     name: 'Supervisor, Soil Conservation District',
@@ -867,5 +933,37 @@ describe('nd-results contest map', () => {
     expect(
       resolveOffice(rowOf('Judge of the District Court No. 9', 'Northeast'), extended),
     ).toBeNull();
+  });
+
+  it('places term-length variants, combined county separators, and local district spellings', () => {
+    expect(ndContestText('Council Member 2-Year Term')).toBe('council member');
+    expect(ndContestText('County Commissioner (4-Year Term)')).toBe('county commissioner');
+    expect(resolveOffice(rowOf('Council Member', 'City of Gladstone'), ndContext)).toBe(
+      'nd-fixture-council',
+    );
+    expect(
+      resolveOffice(rowOf('City Council Member Ward 1', 'Gladstone - Ward 1'), ndContext),
+    ).toBe('nd-fixture-council');
+    expect(resolveOffice(rowOf('County Commissioner District 1', 'Adams'), ndContext)).toBe(
+      'nd-fixture-commission-1',
+    );
+    expect(resolveOffice(rowOf('County Auditor-Treasurer', 'Adams'), ndContext)).toBe(
+      'nd-fixture-aud-treas',
+    );
+    expect(
+      resolveOffice(rowOf('District Court Judge No. 1', 'Northeast Judicial District'), ndContext),
+    ).toBe('nd-fixture-district-judge-ne-1');
+    expect(resolveOffice(rowOf('Park Board Member', 'Bismarck Park'), ndContext)).toBe(
+      'nd-fixture-park',
+    );
+    expect(resolveOffice(rowOf('School Board - Rural', 'Fargo PSD #1'), ndContext)).toBe(
+      'nd-fixture-school',
+    );
+    expect(
+      resolveOffice(
+        rowOf('Soil & Water Conservation District Supervisor', 'Mouse River SCD'),
+        ndContext,
+      ),
+    ).toBe('nd-fixture-swcd');
   });
 });

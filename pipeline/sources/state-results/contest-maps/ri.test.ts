@@ -149,5 +149,185 @@ describe('Rhode Island General Assembly placement', () => {
     ).toBeNull();
     expect(resolveOffice(row('Senator in Congress'), swParse)).toBe('ri-us-senate-1');
     expect(resolveOffice(row('Governor', '2022-11-08'), swParse)).toBe('ri-governor');
+    // Post-2021 General Assembly contests (e.g. special elections) resolve; pre-2022 stay null.
+    expect(resolveOffice(row('Representative in General Assembly District 1'), swParse)).toBe(
+      house.slug,
+    );
+    expect(
+      resolveOffice(row('Senator in General Assembly District 1', '2020-11-03'), swParse),
+    ).toBeNull();
+  });
+
+  it('places municipal councils in both word orders, town officers, school boards, and guards town mismatches', () => {
+    const localParse: ParseContext = {
+      ...parse,
+      jurisdictions: [
+        { key: 'census:440001', kind: 'city', name: 'Warwick city', parentKey: null },
+        { key: 'census:440002', kind: 'city', name: 'Woonsocket city', parentKey: null },
+        { key: 'census:440003', kind: 'township', name: 'Cumberland town', parentKey: null },
+        { key: 'census:440004', kind: 'township', name: 'New Shoreham town', parentKey: null },
+        { key: 'census:440005', kind: 'township', name: 'Tiverton town', parentKey: null },
+        { key: 'census:440006', kind: 'township', name: 'West Warwick town', parentKey: null },
+        {
+          key: 'census:440101',
+          kind: 'school_district',
+          name: 'Providence School District',
+          parentKey: null,
+        },
+        {
+          key: 'census:440102',
+          kind: 'school_district',
+          name: 'Newport School District',
+          parentKey: null,
+        },
+      ],
+      offices: [
+        ...parse.offices,
+        {
+          slug: 'ri-warwick-mayor',
+          title: 'Mayor, Warwick city',
+          jurisdictionKey: 'census:440001',
+          districtKey: 'tiger:place:4474300',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-warwick-ward-8',
+          title: 'City Council member, Warwick city, Ward 8',
+          jurisdictionKey: 'census:440001',
+          districtKey: 'parent_fallback:census:440001:ward-8',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-woonsocket-council',
+          title: 'City Council member, Woonsocket city',
+          jurisdictionKey: 'census:440002',
+          districtKey: 'tiger:place:4480780',
+          officeTypeId: 'city-council',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-cumberland-council-2',
+          title: 'Town Council member, Cumberland town, District 2',
+          jurisdictionKey: 'census:440003',
+          districtKey: 'parent_fallback:census:440003:district-2',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-cumberland-fire-2',
+          title: 'Fire Committee member, Cumberland town, District 2',
+          jurisdictionKey: 'census:440003',
+          districtKey: 'parent_fallback:census:440003:district-2',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-new-shoreham-first-warden',
+          title: 'First Warden, New Shoreham town',
+          jurisdictionKey: 'census:440004',
+          districtKey: 'tiger:cousub:4400950400',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-tiverton-probate',
+          title: 'Judge of probate, Tiverton town',
+          jurisdictionKey: 'census:440005',
+          districtKey: 'tiger:cousub:4400570880',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-providence-school-3',
+          title: 'Providence School Board member, Region 3',
+          jurisdictionKey: 'census:440101',
+          districtKey: 'parent_fallback:census:440101:region-3',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-newport-school',
+          title: 'Newport School Committee',
+          jurisdictionKey: 'census:440102',
+          districtKey: 'tiger:unsd:4400720',
+          officeTypeId: 'school-board',
+          seats: 7,
+          placeholder: false,
+        },
+        {
+          slug: 'ri-west-warwick-placeholder',
+          title: 'Town Council member, West Warwick town, Ward 2',
+          jurisdictionKey: 'census:440006',
+          districtKey: 'parent_fallback:census:440006:ward-2',
+          officeTypeId: 'township-board',
+          seats: 1,
+          placeholder: true,
+        },
+      ],
+    };
+    const row = (office: string, jurisdiction: string | null = null) => ({
+      name: 'Fixture Candidate',
+      first_name: null,
+      middle_name: null,
+      last_name: null,
+      suffix: null,
+      office_text: office,
+      district_text: null,
+      jurisdiction_text: jurisdiction,
+      party: null,
+      filed_on: null,
+      status: 'filed' as const,
+      election_date: '2024-11-05',
+      source_url: 'https://example.test/ri',
+    });
+    expect(resolveOffice(row('Council Ward 8 Warwick', 'Warwick'), localParse)).toBe(
+      'ri-warwick-ward-8',
+    );
+    expect(resolveOffice(row('Non-Partisan Mayor City of Warwick', 'Warwick'), localParse)).toBe(
+      'ri-warwick-mayor',
+    );
+    expect(resolveOffice(row('City Council CITY OF WOONSOCKET', 'Woonsocket'), localParse)).toBe(
+      'ri-woonsocket-council',
+    );
+    expect(resolveOffice(row('Town Council District 2 Cumberland', 'Cumberland'), localParse)).toBe(
+      'ri-cumberland-council-2',
+    );
+    expect(
+      resolveOffice(row('Fire Committee Town of Cumberland District 2', 'Cumberland'), localParse),
+    ).toBe('ri-cumberland-fire-2');
+    expect(
+      resolveOffice(row('First Warden Town of New Shoreham', 'New Shoreham'), localParse),
+    ).toBe('ri-new-shoreham-first-warden');
+    expect(resolveOffice(row('Probate Judge Tiverton', 'Tiverton'), localParse)).toBe(
+      'ri-tiverton-probate',
+    );
+    expect(
+      resolveOffice(row('Non-Partisan School Board Region 3 Providence', 'Providence'), localParse),
+    ).toBe('ri-providence-school-3');
+    expect(
+      resolveOffice(row('Non-Partisan School Committee City of Newport', 'Newport'), localParse),
+    ).toBe('ri-newport-school');
+    // Title names Warwick while precincts are West Warwick: must stay null.
+    expect(
+      resolveOffice(row('Town Council Ward 2 Warwick', 'West Warwick'), localParse),
+    ).toBeNull();
+    // Placeholder office and party committees must stay null.
+    expect(
+      resolveOffice(row('Town Council Ward 2 West Warwick', 'West Warwick'), localParse),
+    ).toBeNull();
+    expect(resolveOffice(row('Ward Committee Ward 8 Warwick', 'Warwick'), localParse)).toBeNull();
+    expect(
+      resolveOffice(row('Representative District Committee District 1', 'Providence'), localParse),
+    ).toBeNull();
   });
 });

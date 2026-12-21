@@ -5,9 +5,8 @@
 import { novemberElectionDay } from '@citizenrun/rules';
 import { assertNever } from '@citizenrun/shared';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
-import { resolveOffice as resolveLa } from '../../filings/adapters/la-sos/contest-map.ts';
-import { resolveLaElection } from '../../filings/adapters/la-sos/elections.ts';
 import { resolveOffice as resolveNc } from '../../filings/adapters/nc-sbe/contest-map.ts';
+import { resolveLaElection } from '../../filings/adapters/la-sos/elections.ts';
 import { resolveOffice as resolveVa } from '../../filings/adapters/va-elections/contest-map.ts';
 import { resolveOffice as resolveWa } from '../../filings/adapters/wa-sos/contest-map.ts';
 import { filingParty } from '../../filings/status-map.ts';
@@ -32,6 +31,7 @@ import { resolveOffice as resolveDe } from './contest-maps/de.ts';
 import { resolveOffice as resolveIa } from './contest-maps/ia.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
 import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import { resolveOffice as resolveLa } from './contest-maps/la.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveNcBoardPrimary } from './contest-maps/nc.ts';
@@ -40,6 +40,7 @@ import { resolveOffice as resolveNm } from './contest-maps/nm.ts';
 import { resolveOffice as resolveOk } from './contest-maps/ok.ts';
 import { resolveOffice as resolveSc } from './contest-maps/sc.ts';
 import { resolveOffice as resolveTx } from './contest-maps/tx.ts';
+import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
@@ -102,6 +103,7 @@ const CONTEST_MAPS: Readonly<
   SC: resolveSc,
   TX: resolveTx,
   VA: resolveVa,
+  VT: resolveVt,
   WA: resolveWa,
   WY: resolveWy,
 };
