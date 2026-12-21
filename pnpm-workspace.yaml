@@ -52,5 +52,9 @@ overrides:
   'expo-atlas>expo-server': ^58.1.0
   # GHSA-2756-j7rr-9464: exceljs pins an unzipper line with a zip path bypass.
   'unzipper@<0.12.4': ^0.12.5
+  # GHSA-wp8c-jm64-5g84: cheerio and its parse5 adapters ask for the 7 line, which mispairs low surrogates.
+  'parse5@>=7.0.0 <8.1.1': ^8.1.1
+  # GHSA-rwwr-mcmf-whxp: xcode's simple-plist asks for the 3 line. The 5 line keeps parse and build; it is ESM and loads through require.
+  'plist@<5.0.1': ^5.0.1
 
 engineStrict: true
