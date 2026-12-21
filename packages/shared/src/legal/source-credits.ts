@@ -122,5 +122,6 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'NYS Joint Commission on Public Ethics', url: 'https://data.ny.gov/' },
   { name: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
   { name: 'California Secretary of State', url: 'https://campaignfinance.cdn.sos.ca.gov/' },
+  { name: 'Lane County GIS, election precincts (provided as is, official county publications take precedence)', url: 'https://lcgispubags.lanecountyor.gov/' },
   { name: 'Multnomah County Elections', url: 'https://services5.arcgis.com/' },
 ] as const;

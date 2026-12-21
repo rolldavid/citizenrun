@@ -128,4 +128,5 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
