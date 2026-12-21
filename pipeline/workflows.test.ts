@@ -2755,7 +2755,11 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(steps.slice(setup.length).map((step) => step['name'])).toEqual([
       'Contest inventory from the year',
       'Results from the year',
+      'Include newly stored California contest headings',
     ]);
+    const revisit = historyStep('Include newly stored California contest headings');
+    expect(revisit['if']).toBe("matrix.state == 'CA'");
+    expect(revisit.run).toBe('pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"');
     const inventory = historyStep('Contest inventory from the year');
     // The national run has no contest inventory (contests refuses US).
     expect(inventory['if']).toBe("matrix.state != 'US'");
@@ -2784,6 +2788,9 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
       const steps = [
         ...(state === 'US' ? [] : [historyStep('Contest inventory from the year')]),
         historyStep('Results from the year'),
+        ...(state === 'CA'
+          ? [historyStep('Include newly stored California contest headings')]
+          : []),
       ];
       for (const step of steps) {
         execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run ?? ''], {
@@ -2804,6 +2811,7 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     expect(run('CA', '2022')).toEqual([
       'run pipeline contests --state CA --from 2022',
       'run pipeline results --state CA --part all --from 2022',
+      'run pipeline contests --state CA --from 2022',
     ]);
     expect(run('US', '2018')).toEqual(['run pipeline results --state US --part all --from 2018']);
   });
