@@ -317,7 +317,10 @@ function partyPrimaryTrack(contest: ContestRef, holidays: StateHolidays): TrackO
     ),
     opensOn,
     closesTime: computed(NOON, period),
-    fee: computed({ kind: 'percent_of_annual_pay', percent: PROBATE_TERM_YEARS }, fee),
+    fee: computed(
+      { kind: 'percent_of_annual_pay', percent: PROBATE_TERM_YEARS, minimumCents: 10_000 },
+      fee,
+    ),
     whereToFile: computed(COUNTY_BOARD, PRIMARY_WHERE),
   };
 }

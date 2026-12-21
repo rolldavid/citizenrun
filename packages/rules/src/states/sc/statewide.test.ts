@@ -121,10 +121,18 @@ describe('SC statewide part', () => {
         '12:00',
       ]);
       // One percent of the salary for a two-year term.
-      expect(track.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
+      expect(track.fee?.value).toEqual({
+        kind: 'percent_of_annual_pay',
+        percent: 2,
+        minimumCents: 10_000,
+      });
       expect(track.whereToFile?.citation.citation).toBe('S.C. Code § 7-11-15(A)(2)');
       const governor = only(rules.filingTracks({ office: office(GOVERNOR), contest: primary }));
-      expect(governor.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 4 });
+      expect(governor.fee?.value).toEqual({
+        kind: 'percent_of_annual_pay',
+        percent: 4,
+        minimumCents: 10_000,
+      });
       expect(governor.whereToFile?.value).toBe('The State Election Commission');
     });
   });
@@ -161,6 +169,11 @@ describe('SC statewide part', () => {
       );
       expect([in2028.opensOn?.value, in2028.closesOn.value]).toEqual(['2028-03-16', '2028-03-27']);
       expect(in2028.closesOn.citation.validFrom).toBe('2027-01-01');
+      expect(in2028.fee?.citation).toMatchObject({
+        citation: 'S.C. Code § 7-11-15(B)',
+        validFrom: '2027-01-01',
+      });
+      expect(in2028.fee?.value).toMatchObject({ minimumCents: 10_000 });
       // In 2030, 16 March is a Saturday: filing opens on Monday 18 March; 25 March is a Monday.
       const in2030 = only(
         rules.filingTracks({

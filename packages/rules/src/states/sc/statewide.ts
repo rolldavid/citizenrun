@@ -320,13 +320,18 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
 
 function fee(office: OfficeRef, citation: Citation): Computed<FeeRule> | null {
   // One percent of the salary for the whole term: the term's years in percent of a year's pay.
-  if (office.termYears === null) {
+  if (
+    office.termYears === null ||
+    !Number.isSafeInteger(office.termYears) ||
+    office.termYears <= 0
+  ) {
     return null;
   }
   return {
     value: {
       kind: 'percent_of_annual_pay',
       percent: FEE_PERCENT_PER_TERM_YEAR * office.termYears,
+      minimumCents: 10_000,
     },
     citation,
   };

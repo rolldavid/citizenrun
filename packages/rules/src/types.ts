@@ -71,7 +71,11 @@ export type ContestOut = ContestRef & {
 
 export type FeeRule =
   | { readonly kind: 'fixed'; readonly cents: number }
-  | { readonly kind: 'percent_of_annual_pay'; readonly percent: number }
+  | {
+      readonly kind: 'percent_of_annual_pay';
+      readonly percent: number;
+      readonly minimumCents?: number;
+    }
   | { readonly kind: 'none' };
 
 export type SignatureRule =
