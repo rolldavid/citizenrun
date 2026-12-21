@@ -54,6 +54,11 @@ government_types:
           quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
           citation: 'Hartford Charter ch. III, § 4(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -61,7 +66,22 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'The Mayor may reduce or disapprove any item or items of expenditure in any proposed appropriation.'
+            citation: 'Hartford Charter ch. X, § 4(D)(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'Simultaneously with the submission of the budget, the Mayor shall also introduce an appropriation Ordinance and an Ordinance making a levy in mills upon all the ratable estate within the City for the ensuing fiscal year.'
+            citation: 'Hartford Charter ch. X, § 3(f)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Except as hereinafter provided, when an employee organization has been designated, in accordance with the provisions of sections 7-467 to 7-477, inclusive, as the exclusive representative of employees in an appropriate unit, the chief executive officer, whether elected or appointed, or his designated representative or representatives, shall represent the municipal employer in collective bargaining with such employee organization.'
+            citation: 'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Hartford Charter ch. V, § 1'
         pay:
           local: true
         pay_range: null
@@ -108,6 +128,11 @@ government_types:
           quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
           citation: 'Hartford Charter ch. III, § 4(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -115,7 +140,37 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'To adopt a City plan within six (6) months following receipt of the report of the planning and zoning commission.'
+            citation: 'Hartford Charter ch. IV, § 2(l)'
+          - power: rent-tenant-rules
+            relevance: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_098.htm
+            quote: 'Any town, city or borough may, and any town, city or borough with a population of twenty-five thousand or more, as determined by the most recent decennial census, shall, through its legislative body, adopt an ordinance that creates a fair rent commission.'
+            citation: "Conn. Gen. Stat. § 7-148b(b); the Council holds the City's legislative power, Hartford Charter ch. IV, § 1"
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
+            quote: 'Any municipality may, by affirmative vote of its legislative body or, pursuant to subdivision (2) of this subsection, by its board of selectmen, enter into a written agreement, for a period of not more than thirty years, with any party (A) owning or proposing to acquire an interest in real property in such municipality, (B) owning personal property in such municipality, (C) owning or proposing to acquire an interest in air space in such municipality, or (D) who is the lessee of, or who proposes to be the lessee of, air space in such municipality in such a manner that the air space leased or proposed to be leased shall be assessed to the lessee pursuant to section 12-64, fixing the assessment of the personal property, real property or air space which is the subject of the agreement, and all improvements on such real property or in such air space and to be constructed on such real property or in such air space, subject to the provisions of subsection (b) of this section.'
+            citation: "Conn. Gen. Stat. § 12-65b(a)(1); the Council holds the City's legislative power, Hartford Charter ch. IV, § 1"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'To (1) adopt the capital and operating budget of the City, as provided in this Charter; (2) approve multi-year contracts, agreements, settlements and transactions in accordance with Law; and (3) engage in legislative oversight and review of the operations of government, including financial matters.'
+            citation: 'Hartford Charter ch. IV, § 2(c)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'The Council may, however, decrease the amount of the tax levy for the ensuing fiscal year as proposed by the Mayor in proportion to such decrease in the total of expenditures proposed by the Mayor as it may have determined.'
+            citation: 'Hartford Charter ch. X, § 4(C)(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'To approve labor agreements and employment contracts, but excepting employment arrangements for the non-classified appointees of the Mayor;'
+            citation: 'Hartford Charter ch. IV, § 2(h)'
         pay:
           local: true
         pay_range: null
@@ -162,6 +217,11 @@ government_types:
           quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
           citation: 'Hartford Charter ch. III, § 4(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -169,7 +229,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'In that capacity, the City Treasurer shall have authority to invest and reinvest the assets of all such funds in cash, securities and other investment instruments and/or vehicles which are legal for the investment of trust funds under the General Statutes, consistent with the fiduciary and other standards set forth in the Connecticut Uniform Prudent Investors Act'
+            citation: 'Hartford Charter ch. VI, § 2(b)(2)'
+          - power: pension-investment
+            relevance: 2
+            source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+            quote: 'The City Treasurer shall have the specifically delineated responsibilities pertaining to the care, custody and investment of the assets held in all of the various pension, retirement and savings funds that are maintained on behalf of current and/or former city employees and their beneficiaries'
+            citation: 'Hartford Charter ch. VI, § 2(d)'
         pay:
           local: true
         pay_range: null
@@ -216,6 +286,11 @@ government_types:
           quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
           citation: 'Hartford Charter ch. III, § 4(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.hartfordct.gov/files/assets/public/v/1/town-clerk/town-clerk-documents/hartford-charter.07.elector-approval-of-charter.8-november-2022.annotated-with-footnotes-003.pdf
+          quote: 'Commencing on January 1, 2004 and quadrennially thereafter, all Elected Officials shall hold their respective offices for a term of four (4) years'
+          citation: 'Hartford Charter ch. III, § 4(a)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -274,6 +349,11 @@ government_types:
           quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
           citation: 'Waterbury Charter § 2B-2(b)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(b)(1)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -281,7 +361,22 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: "The Mayor may also approve or disapprove of any part of any Ordinance, Resolution or other vote, order or bylaw and the part disapproved shall be void unless passed over the Mayor's veto, as aforesaid;"
+            citation: 'Waterbury Charter §§ 3B-6(d), 9B-4(c)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'Simultaneously with the submission of the budget, the Mayor shall also introduce Resolutions which shall set forth the appropriations and tax levy in mills upon all the ratable estate within the City for the ensuing fiscal year.'
+            citation: 'Waterbury Charter § 9B-3(c)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Except as hereinafter provided, when an employee organization has been designated, in accordance with the provisions of sections 7-467 to 7-477, inclusive, as the exclusive representative of employees in an appropriate unit, the chief executive officer, whether elected or appointed, or his designated representative or representatives, shall represent the municipal employer in collective bargaining with such employee organization.'
+            citation: 'Conn. Gen. Stat. § 7-474(a); the Mayor is the chief executive officer, Waterbury Charter § 1B-2'
         pay:
           local: true
         pay_range: null
@@ -328,6 +423,11 @@ government_types:
           quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
           citation: 'Waterbury Charter § 2B-2(b)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2015, and quadrennially thereafter, the following elected officials shall hold their respective offices for a term of four (4) years: Mayor; and Town Clerk.'
+          citation: 'Waterbury Charter § 2B-2(b)(1)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -335,7 +435,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_145.htm
+            quote: 'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.'
+            citation: 'Conn. Gen. Stat. § 9-135b(a)'
         pay:
           local: true
         pay_range: null
@@ -374,6 +479,11 @@ government_types:
           quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
           citation: 'Waterbury Charter § 2B-2(b)(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -420,6 +530,11 @@ government_types:
           quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
           citation: 'Waterbury Charter § 2B-2(b)(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -471,6 +586,11 @@ government_types:
           quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
           citation: 'Waterbury Charter § 2B-2(b)(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+          quote: 'Commencing on December 1, 2005, and biennially thereafter, the following elected officials shall hold their respective offices for a term of two (2) years: City Clerk; City Sheriff; and Fifteen (15) members of the Board of Aldermen.'
+          citation: 'Waterbury Charter § 2B-2(b)(2)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -478,7 +598,37 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'provided, in case of disapproval, the Commission shall communicate its reasons to the Board of Aldermen, which shall have the power to overrule such disapproval by a recorded vote of not less than eleven (11) members of said Board'
+            citation: 'Waterbury Charter § 6C-4(f)'
+          - power: rent-tenant-rules
+            relevance: 1
+            source_url: https://www.cga.ct.gov/current/pub/chap_098.htm
+            quote: 'Any town, city or borough may, and any town, city or borough with a population of twenty-five thousand or more, as determined by the most recent decennial census, shall, through its legislative body, adopt an ordinance that creates a fair rent commission.'
+            citation: "Conn. Gen. Stat. § 7-148b(b); the Board of Aldermen holds the City's legislative power, Waterbury Charter § 3A-1(a)"
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
+            quote: 'Any municipality may, by affirmative vote of its legislative body or, pursuant to subdivision (2) of this subsection, by its board of selectmen, enter into a written agreement, for a period of not more than thirty years, with any party (A) owning or proposing to acquire an interest in real property in such municipality, (B) owning personal property in such municipality, (C) owning or proposing to acquire an interest in air space in such municipality, or (D) who is the lessee of, or who proposes to be the lessee of, air space in such municipality in such a manner that the air space leased or proposed to be leased shall be assessed to the lessee pursuant to section 12-64, fixing the assessment of the personal property, real property or air space which is the subject of the agreement, and all improvements on such real property or in such air space and to be constructed on such real property or in such air space, subject to the provisions of subsection (b) of this section.'
+            citation: "Conn. Gen. Stat. § 12-65b(a)(1); the Board of Aldermen holds the City's legislative power, Waterbury Charter § 3A-1(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'to adopt, by Resolution as set forth in Chapter 9 of this Charter, the capital and operating budget of the City, as provided in this Charter, including the power to lay taxes (including the regulation of the assessment and collection of taxes and enforcement of liens) and make appropriations to meet the expenses of the City;'
+            citation: 'Waterbury Charter § 3A-2(c)(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: "The Board of Aldermen shall not increase the Mayor's estimates of receipts. It may, however, decrease the amount of the tax levy for the ensuing fiscal year as proposed by the Mayor in proportion to such decrease in the total of expenditures proposed by the Mayor as it may have determined."
+            citation: 'Waterbury Charter § 9B-4(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://waterburyct.org/filestorage/103431/106697/106738/2025_Charter.pdf
+            quote: 'to approve or reject collective bargaining agreements and arbitration awards in a manner set forth by the General Statutes;'
+            citation: 'Waterbury Charter § 3A-2(f)(1)'
         pay:
           local: true
         pay_range: null
@@ -532,7 +682,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
           quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
           citation: 'Conn. Gen. Stat. § 9-190'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_143.htm
+            quote: 'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.'
+            citation: 'Conn. Gen. Stat. § 9-35(a)'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.'
+            citation: 'Conn. Gen. Stat. § 9-229(a)'
         pay:
           local: true
         pay_range: null
@@ -581,7 +741,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
           quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
           citation: 'Conn. Gen. Stat. § 9-190'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_143.htm
+            quote: 'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.'
+            citation: 'Conn. Gen. Stat. § 9-35(a)'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.'
+            citation: 'Conn. Gen. Stat. § 9-229(a)'
         pay:
           local: true
         pay_range: null
@@ -668,7 +838,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_147.htm
+            quote: 'The board of selectmen in each town, unless otherwise provided by law, shall provide or may authorize the registrars to provide a suitable room or rooms and voting tabulator booths for holding all elections.'
+            citation: 'Conn. Gen. Stat. § 9-240'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Except as hereinafter provided, when an employee organization has been designated, in accordance with the provisions of sections 7-467 to 7-477, inclusive, as the exclusive representative of employees in an appropriate unit, the chief executive officer, whether elected or appointed, or his designated representative or representatives, shall represent the municipal employer in collective bargaining with such employee organization.'
+            citation: 'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a'
         pay:
           local: true
         pay_range: null
@@ -716,7 +896,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_147.htm
+            quote: 'The board of selectmen in each town, unless otherwise provided by law, shall provide or may authorize the registrars to provide a suitable room or rooms and voting tabulator booths for holding all elections.'
+            citation: 'Conn. Gen. Stat. § 9-240'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Where the legislative body is the town meeting, approval of the agreement by a majority of the selectmen shall make the agreement valid and binding upon the town and the board of finance shall appropriate or provide whatever funds are necessary to comply with such collective bargaining agreement.'
+            citation: 'Conn. Gen. Stat. § 7-474(b)'
         pay:
           local: true
         pay_range: null
@@ -752,6 +942,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the Tuesday after the first Monday in November in the odd-numbered years, the term of the town clerk shall be two years from the first Monday of January next succeeding his election, unless otherwise provided by charter or special act.'
+          citation: 'Conn. Gen. Stat. § 9-187a(3)'
         schedule: ct_muni_november
         track_set: ct_muni_partisan
         partisan:
@@ -759,7 +954,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_145.htm
+            quote: 'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.'
+            citation: 'Conn. Gen. Stat. § 9-135b(a)'
         pay:
           local: true
         pay_range: null
@@ -805,7 +1005,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_112.htm
+            quote: 'The treasurer of any municipality, as defined in section 7-359, upon approval by the budget-making authority, as defined in said section, of any metropolitan district, of any regional school district, of any district as defined in section 7-324, and of any other municipal corporation or authority authorized to issue bonds, notes or other obligations under the provisions of the general statutes or any special act may invest the proceeds received from the sale of bonds, notes or other obligations, or other funds, including the general fund, as hereinafter provided:'
+            citation: 'Conn. Gen. Stat. § 7-400(a)'
         pay:
           local: true
         pay_range: null
@@ -895,7 +1100,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
+            quote: 'The board shall determine all appeals for which the board conducts an appeal hearing and send written notification of the final determination of such appeals to each such person within one week after such determination has been made.'
+            citation: 'Conn. Gen. Stat. § 12-111(a)(3)'
         pay:
           local: true
         pay_range: null
@@ -936,6 +1146,11 @@ government_types:
           quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
           citation: 'Conn. Gen. Stat. § 9-187(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -943,7 +1158,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_147.htm
+            quote: 'The board of selectmen in each town, unless otherwise provided by law, shall provide or may authorize the registrars to provide a suitable room or rooms and voting tabulator booths for holding all elections.'
+            citation: 'Conn. Gen. Stat. § 9-240'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Except as hereinafter provided, when an employee organization has been designated, in accordance with the provisions of sections 7-467 to 7-477, inclusive, as the exclusive representative of employees in an appropriate unit, the chief executive officer, whether elected or appointed, or his designated representative or representatives, shall represent the municipal employer in collective bargaining with such employee organization.'
+            citation: 'Conn. Gen. Stat. § 7-474(a); the first selectman is the chief executive officer, § 7-12a'
         pay:
           local: true
         pay_range: null
@@ -984,6 +1209,11 @@ government_types:
           quote: 'The terms of office of elective municipal officers, when not otherwise prescribed by law, shall be for two years from the date on which such terms begin'
           citation: 'Conn. Gen. Stat. § 9-187(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -991,7 +1221,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_147.htm
+            quote: 'The board of selectmen in each town, unless otherwise provided by law, shall provide or may authorize the registrars to provide a suitable room or rooms and voting tabulator booths for holding all elections.'
+            citation: 'Conn. Gen. Stat. § 9-240'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_113.htm
+            quote: 'Where the legislative body is the town meeting, approval of the agreement by a majority of the selectmen shall make the agreement valid and binding upon the town and the board of finance shall appropriate or provide whatever funds are necessary to comply with such collective bargaining agreement.'
+            citation: 'Conn. Gen. Stat. § 7-474(b)'
         pay:
           local: true
         pay_range: null
@@ -1027,6 +1267,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -1034,7 +1279,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_145.htm
+            quote: 'Immediately after the deadline for certification of all candidates whose names are to appear on the ballot, and in sufficient time to begin issuing absentee ballots on the day prescribed by law, the municipal clerk shall prepare the absentee ballots and have them printed.'
+            citation: 'Conn. Gen. Stat. § 9-135b(a)'
         pay:
           local: true
         pay_range: null
@@ -1073,6 +1323,11 @@ government_types:
           quote: 'Each town, unless otherwise provided by law, shall, at its regular municipal election elect a town clerk for a term of not less than two years and not more than six years, a town treasurer for the term of two years and a collector of town taxes for a term of not less than two years and not more than six.'
           citation: 'Conn. Gen. Stat. § 9-189(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -1080,7 +1335,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_112.htm
+            quote: 'The treasurer of any municipality, as defined in section 7-359, upon approval by the budget-making authority, as defined in said section, of any metropolitan district, of any regional school district, of any district as defined in section 7-324, and of any other municipal corporation or authority authorized to issue bonds, notes or other obligations under the provisions of the general statutes or any special act may invest the proceeds received from the sale of bonds, notes or other obligations, or other funds, including the general fund, as hereinafter provided:'
+            citation: 'Conn. Gen. Stat. § 7-400(a)'
         pay:
           local: true
         pay_range: null
@@ -1115,6 +1375,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -1163,6 +1428,11 @@ government_types:
           quote: 'Unless otherwise provided by law, each town shall elect a board of assessment appeals consisting of three members and shall elect such officers at regular municipal elections for terms of four years.'
           citation: 'Conn. Gen. Stat. § 9-199(a)'
         term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+          quote: 'in each municipality which holds its municipal election on the first Monday of May in the odd-numbered years, in the absence of such special act or charter provision, or action of the legislative body, such terms shall begin on the first day of July following the municipal election at which such official is elected'
+          citation: 'Conn. Gen. Stat. § 9-187a(1)'
         schedule: ct_muni_may
         track_set: ct_muni_partisan
         partisan:
@@ -1170,7 +1440,12 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
           quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
           citation: 'Conn. Gen. Stat. § 9-390(a)'
-        powers: []
+        powers:
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_203.htm
+            quote: 'The board shall determine all appeals for which the board conducts an appeal hearing and send written notification of the final determination of such appeals to each such person within one week after such determination has been made.'
+            citation: 'Conn. Gen. Stat. § 12-111(a)(3)'
         pay:
           local: true
         pay_range: null
@@ -1215,7 +1490,17 @@ government_types:
           source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
           quote: 'The candidate having the highest number of votes and the candidate having the next highest number of votes for the office of registrar of voters, who does not belong to the same political party as the candidate having the highest number, shall be declared elected registrars of voters for the municipality'
           citation: 'Conn. Gen. Stat. § 9-190'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://www.cga.ct.gov/current/pub/chap_143.htm
+            quote: 'The registrars, on the Tuesday of the fifth week before each regular election, shall be in session for the purpose of completing a correct list of all electors who will be entitled to vote at such election.'
+            citation: 'Conn. Gen. Stat. § 9-35(a)'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://www.cga.ct.gov/current/pub/chap_146.htm
+            quote: 'The registrars of voters in the several towns and, in towns where there are different registrars for different voting districts, the registrars of voters in such districts shall appoint the moderators of regular and special state and municipal elections in their respective towns or districts.'
+            citation: 'Conn. Gen. Stat. § 9-229(a)'
         pay:
           local: true
         pay_range: null
