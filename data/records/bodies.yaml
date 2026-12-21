@@ -1560,7 +1560,13 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  official_hosts:
+    [
+      webserver.rilegislature.gov,
+      status.rilegislature.gov,
+      www.rilegislature.gov,
+      votes.rilegislature.gov,
+    ]
   sort: 2930
 - key: ri-senate
   name: Rhode Island Senate
@@ -1578,7 +1584,13 @@
   stage_target: listed
   window_from: 2017-01-03
   minutes_url: null
-  official_hosts: [webserver.rilegislature.gov, status.rilegislature.gov, www.rilegislature.gov]
+  official_hosts:
+    [
+      webserver.rilegislature.gov,
+      status.rilegislature.gov,
+      www.rilegislature.gov,
+      votes.rilegislature.gov,
+    ]
   sort: 2940
 - key: sc-house
   name: South Carolina House of Representatives
