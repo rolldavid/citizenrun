@@ -29869,6 +29869,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: mn-27005-townships
+  kind: crawl_host
+  name: 'Township and City Information, Officials'
+  publisher: 'Becker County, Minnesota'
+  url: 'https://www.beckercountymn.gov/dept/auditor_treasurer/twp_city_info.aspx?Entity=00&Info=OFF'
+  terms_url: https://www.beckercountymn.gov/privacy_policy_and_disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The county requires lawful use. No restriction on automated reading or reuse of public office facts found.'
+  licence_spdx: null
+  attribution: 'Becker County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read only township, title, name and current term range in memory. Hold combined roles, cities, incomplete or nonstandard board groups and ambiguous terms. Exclude contacts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mn-27097-townships
   kind: crawl_host
   name: 'Morrison County 2026 township officers'
