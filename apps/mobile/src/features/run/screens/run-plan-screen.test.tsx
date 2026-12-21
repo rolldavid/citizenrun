@@ -517,6 +517,51 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
   });
 
+  it('opens the Michigan write-in original on request without offering the ordinary affidavit', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const { election, track } = data.plan;
+    if (!election || !track) throw Error('Missing filing route fixture');
+    const declaration = {
+      ...data.declaration,
+      ballotLine: 'write_in' as const,
+      office: {
+        ...office,
+        state: 'MI',
+        partisan: true,
+        officeTypeId: 'township-officer',
+        jurisdiction: { ...office.jurisdiction, state: 'MI', kind: 'township' as const },
+      },
+    };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    const writeIn = {
+      ...track,
+      track: 'write_in' as const,
+      ruleCitation: 'MCL 168.737a(1)',
+      sourceUrl: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-737a',
+    };
+    const plan = {
+      ...data.plan,
+      state: 'MI',
+      ballotLine: 'write_in' as const,
+      ballotLineOptions: [{ line: 'write_in' as const, electionId: election.id, available: true }],
+      track: writeIn,
+      election: { ...election, kind: 'general' as const, party: null, tracks: [writeIn] },
+    };
+    draw(
+      planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
+    );
+    expect(screen.getByText(english('run:forms.miWriteIn'))).toBeTruthy();
+    expect(screen.queryByTestId('run.mi-affidavit')).toBeNull();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.mi-write-in'));
+    expect(onOpenSource).toHaveBeenCalledWith(
+      'https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/Dec-Int-Write-In_94360_7.pdf',
+    );
+    expect(onOpenForm).not.toHaveBeenCalled();
+  });
+
   it('opens the New York independent sample on request and holds village petitions', () => {
     const data = planOf(fixtures.runPlanOpen);
     const { office } = data.declaration;

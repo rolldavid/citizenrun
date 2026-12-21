@@ -121,6 +121,10 @@ export const run = {
     sheets_one: 'Print {{count, number}} sheet',
     sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
+    miAffidavit: 'Michigan affidavit of identity and receipt of filing (PDF)',
+    miWriteIn: 'Michigan write-in candidate declaration of intent (PDF)',
+    miSource:
+      'Michigan Department of State. Confirm filing requirements with your election office.',
     nyIndependent: 'New York sample independent nominating petition (PDF)',
     nySource: 'New York State Board of Elections. Sign by hand.',
     mnAffidavit: 'Minnesota affidavit of candidacy (PDF)',

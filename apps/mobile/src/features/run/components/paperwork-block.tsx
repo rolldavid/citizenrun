@@ -17,6 +17,13 @@ import type { PresentCtx } from './present-run-plan';
 import { ROWS } from './run-plan-parts';
 import type { BlockProps } from './run-plan-parts';
 
+const labels = {
+  'mn-affidavit': ['run:forms.mnAffidavit', 'run:forms.mnSource'],
+  'ny-independent': ['run:forms.nyIndependent', 'run:forms.nySource'],
+  'mi-affidavit': ['run:forms.miAffidavit', 'run:forms.miSource'],
+  'mi-write-in': ['run:forms.miWriteIn', 'run:forms.miSource'],
+} as const;
+
 type FormRowProps = {
   entry: RunFormEntry;
   t: TFunction;
@@ -139,14 +146,8 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
         {source && showSource ? (
           <ListRow
             form="floating"
-            title={
-              source.id === 'ny-independent'
-                ? t('run:forms.nyIndependent')
-                : t('run:forms.mnAffidavit')
-            }
-            subtitle={
-              source.id === 'ny-independent' ? t('run:forms.nySource') : t('run:forms.mnSource')
-            }
+            title={t(labels[source.id][0])}
+            subtitle={t(labels[source.id][1])}
             trailing={{ kind: 'chevron' }}
             onPress={() => {
               data.onOpenSource(source.url);

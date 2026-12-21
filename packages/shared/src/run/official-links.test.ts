@@ -180,3 +180,134 @@ it('withholds the independent sample for village routes, conflicting evidence an
     officialFilingLink({ ...run, ballotLine: 'write_in' }, { ...nyPlan, ballotLine: 'write_in' }),
   ).toBeNull();
 });
+
+function miRun(kind: JurisdictionKind, officeTypeId: string, partisan = true): DeclarationView {
+  const run = declaration(kind, officeTypeId);
+  return {
+    ...run,
+    ballotLine: partisan ? 'party:democratic' : null,
+    office: {
+      ...run.office,
+      partisan,
+      state: 'MI',
+      jurisdiction: { ...run.office.jurisdiction, state: 'MI' },
+    },
+  };
+}
+
+function miPlan(
+  law: string,
+  line: RunPlan['ballotLine'] = 'party:democratic',
+  party: string | null = 'democratic',
+): RunPlan {
+  const t: RunPlan['track'] = {
+    ...track,
+    track:
+      line === null
+        ? 'nonpartisan'
+        : line === 'write_in'
+          ? 'write_in'
+          : line === 'independent'
+            ? 'independent'
+            : 'party_primary',
+    ruleCitation: 'MCL ' + law,
+    sourceUrl:
+      'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-' +
+      law.replace(/\(.*$/u, '').replace('.', '-'),
+  };
+  return {
+    ...plan,
+    state: 'MI',
+    track: t,
+    election: { ...election, kind: party === null ? 'general' : 'primary', party, tracks: [t] },
+    ballotLine: line,
+    ballotLineOptions: [{ line, electionId: election.id, available: true }],
+  };
+}
+
+it.each([
+  ['township', 'township-board', '168.349(1)'],
+  ['township', 'township-officer', '168.349(1)'],
+  ['county', 'county-clerk', '168.193(1)'],
+  ['county', 'county-commission', '46.411'],
+  ['state', 'state-senate', '168.163(1)'],
+  ['state', 'us-house', '168.133'],
+] as const)(
+  'keeps Michigan primary and independent affidavits separate from write-ins for %s %s',
+  (kind, type, section) => {
+    const run = miRun(kind, type);
+    for (const route of [
+      miPlan(section),
+      miPlan(section, 'party:republican', 'republican'),
+      miPlan('168.590c(2)', 'independent', null),
+    ]) {
+      expect(officialFilingLink({ ...run, ballotLine: route.ballotLine }, route)).toEqual({
+        id: 'mi-affidavit',
+        url: 'https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/ED104_Aff_ID_Fil_Rec_Vendor_83725_7.pdf',
+        confirmTownCalendar: false,
+      });
+    }
+    for (const party of [null, 'democratic', 'republican']) {
+      expect(
+        officialFilingLink(
+          { ...run, ballotLine: 'write_in' },
+          miPlan('168.737a(1)', 'write_in', party),
+        ),
+      ).toEqual({
+        id: 'mi-write-in',
+        url: 'https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/Dec-Int-Write-In_94360_7.pdf',
+        confirmTownCalendar: false,
+      });
+    }
+  },
+);
+
+it('confines Michigan nonpartisan affidavits to supported village and education routes', () => {
+  const village = miRun('city', 'city-council', false);
+  const school = miRun('school_district', 'school-board', false);
+  const municipal = miPlan('168.381(4)', null, null);
+  expect(officialFilingLink(village, municipal)?.id).toBe('mi-affidavit');
+  expect(officialFilingLink(school, miPlan('168.303(1)', null, null))?.id).toBe('mi-affidavit');
+  expect(officialFilingLink(school, municipal)).toBeNull();
+  expect(
+    officialFilingLink({ ...village, office: { ...village.office, partisan: null } }, municipal),
+  ).toBeNull();
+});
+
+it('holds other Michigan nomination methods, conflicting parties, citations, scopes and duplicate tracks', () => {
+  const run = miRun('township', 'township-board');
+  const route = miPlan('168.349(1)');
+  if (!route.track || !route.election) throw Error('Missing track');
+  for (const other of [
+    miRun('party', 'party-precinct-committee'),
+    miRun('state', 'state-appellate-judge'),
+    miRun('state', 'governor'),
+    miRun('county', 'township-board'),
+    { ...run, office: { ...run.office, retiredAt: route.generatedAt } },
+  ]) {
+    expect(officialFilingLink(other, route)).toBeNull();
+    expect(
+      officialFilingLink(
+        { ...other, ballotLine: 'write_in' },
+        miPlan('168.737a(1)', 'write_in', null),
+      ),
+    ).toBeNull();
+  }
+  const bad = { ...route.track, sourceUrl: 'https://example.org/' };
+  for (const other of [
+    miPlan('168.193(1)'),
+    miPlan('168.349(1)', 'party:democratic', 'republican'),
+    miPlan('168.349(1)', 'party:democratic', null),
+    miPlan('168.737a(1)'),
+    miPlan('168.349(1)', 'write_in'),
+    miPlan('168.590c(2)', 'independent'),
+    { ...route, track: bad, election: { ...route.election, tracks: [bad] } },
+    {
+      ...route,
+      election: { ...route.election, tracks: [route.track, { ...route.track, id: 'another' }] },
+    },
+    { ...route, ballotLineOptions: [] },
+  ]) {
+    expect(officialFilingLink({ ...run, ballotLine: other.ballotLine }, other)).toBeNull();
+  }
+});
