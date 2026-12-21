@@ -244,10 +244,6 @@ jobs:
       - if: github.event_name == 'workflow_dispatch' && inputs.refresh_templates
         run: pnpm run pipeline templates --state "$STATES"
       - run: pnpm run pipeline known --state "$STATES"
-        # Read the public openstates/people repository as the people job does.
-        # Scope the existing read-only token to this step and GitHub hosts.
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   people:
     needs: known
