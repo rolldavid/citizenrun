@@ -62,7 +62,37 @@ statewide:
       source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
       quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
       citation: 'R.I. Gen. Laws § 17-15-1'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C10.aspx'
+        quote: 'The governor shall fill any vacancy of any judge of the Rhode Island Superior Court, Family Court, District, Workers’ Compensation Court, Administrative Adjudication Court, or any other state court which the general assembly may from time to time establish by nominating on the basis of merit, a person from a list submitted by the aforesaid judicial nominating commission, and by and with the advice and consent of the senate, shall appoint said person to the court where the vacancy occurs.'
+        citation: 'R.I. Const. art. X, § 4'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE42/42-14.5/42-14.5-1.htm'
+        quote: 'There is hereby established, within the department of business regulation, an office of the health insurance commissioner. The health insurance commissioner shall be appointed by the governor, with the advice and consent of the senate.'
+        citation: 'R.I. Gen. Laws § 42-14.5-1'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE42/42-16.1/42-16.1-1.htm'
+        quote: 'The head of the department shall be the director of labor and training who shall be appointed by the governor, with the advice and consent of the senate, and shall serve at the pleasure of the governor and until the appointment and qualification of a successor.'
+        citation: 'R.I. Gen. Laws § 42-16.1-1'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-97/16-97-1.htm'
+        quote: 'The board of education shall consist of seventeen (17) public members appointed by the governor with the advice and consent of the senate, eight (8) of whom shall be designated to serve on the council on elementary and secondary education and eight (8) of whom shall be designated to serve on the council on postsecondary education.'
+        citation: 'R.I. Gen. Laws § 16-97-1(b)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C09.aspx'
+        quote: 'If the governor approve it the governor shall sign it, and thereupon it shall become operative, but if the governor does not approve it the governor shall return it, accompanied by the governor’s objections in writing to the house in which it originated, which shall enter the governor’s objections in full upon its journal and proceed to reconsider it.'
+        citation: 'R.I. Const. art. IX, § 14'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE39/39-1/39-1-4.htm'
+        quote: 'The public utilities commission shall consist of three (3) electors selected with regard to their qualifications and experience in law and government, energy matters, economics and finance, engineering and accounting, and appointed by the governor with the advice and consent of the senate.'
+        citation: 'R.I. Gen. Laws § 39-1-4(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -182,7 +212,12 @@ statewide:
       source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
       quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
       citation: 'R.I. Gen. Laws § 17-15-1'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-6/17-6-1.htm'
+        quote: 'The secretary of state shall maintain a central register of all persons registered to vote in the several cities and towns and shall add, amend, delete, and cancel any names appearing on the register as certified to the secretary by the several local boards and by the state board.'
+        citation: 'R.I. Gen. Laws § 17-6-1(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -242,7 +277,17 @@ statewide:
       source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
       quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
       citation: 'R.I. Gen. Laws § 17-15-1'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE42/42-9/42-9-4.htm'
+        quote: 'The attorney general shall draw and present all informations and indictments, or other legal or equitable process, against any offenders, as by law required, and diligently, by a due course of law or equity, prosecute them to final judgment and execution.'
+        citation: 'R.I. Gen. Laws § 42-9-4(a)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-14/28-14-22.htm'
+        quote: 'It shall be the duty of the attorney general to prosecute actions, both civil and criminal, for those violations of this chapter that come to his or her knowledge and to independently enforce the provisions of this chapter.'
+        citation: 'R.I. Gen. Laws § 28-14-22'
     pay: null
     pay_range: null
     benefits: null
@@ -302,7 +347,17 @@ statewide:
       source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-1.htm'
       quote: 'A primary election for the nomination of candidates for each political party shall be held in each voting district in the manner provided in this chapter on the eighth Tuesday preceding biennial state elections.'
       citation: 'R.I. Gen. Laws § 17-15-1'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE36/36-8/36-8-15.htm'
+        quote: 'All money immediately required for the payment of retirement allowances or other benefits shall be deemed to be held in a trust under the laws of the state of Rhode Island with respect to which the general treasurer is designated the trustee in accordance with § 36-8-20(b). The trustee shall only invest these funds in accordance with the written objectives and guidelines established by the state investment commission pursuant to the provisions of chapter 10 of title 35 and other applicable law.'
+        citation: 'R.I. Gen. Laws § 36-8-15(a)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE42/42-10/42-10-23.htm'
+        quote: 'The general treasurer shall designate the banks or trust companies in which all monies of the state, including pension funds, shall be deposited, and may change the banks and trust companies previously designated.'
+        citation: 'R.I. Gen. Laws § 42-10-23(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -497,9 +552,29 @@ legislature:
     pay: null
     schedule: 'ri_legislature'
     track_set: 'ri_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C06.aspx'
+        quote: 'The legislative power, under this Constitution, shall be vested in two houses, the one to be called the senate, the other the house of representatives; and both together the general assembly.'
+        citation: 'R.I. Const. art. VI, § 2'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C06.aspx'
+        quote: 'The legislative power, under this Constitution, shall be vested in two houses, the one to be called the senate, the other the house of representatives; and both together the general assembly.'
+        citation: 'R.I. Const. art. VI, § 2'
     eligibility: []
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office under the government of the United States or of another state or country while a member'
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+        quote: 'No person holding any office under the government of the United States, or of any other state or country, shall act as a general officer or as a member of the general assembly, unless at the time of taking such engagement that person shall have resigned the office under such government'
+        citation: 'R.I. Const. art. III, § 6'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to a state office, board, commission or other state or quasi-public entity exercising executive power, nor hold such an office or membership while a member'
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+        quote: 'No senator or representative shall, during the time for which he or she was elected, be appointed to any state office, board, commission or other state or quasi-public entity exercising executive power under the laws of this state, and no person holding any executive office or serving as a member of any board, commission or other state or quasi-public entity exercising executive power under the laws of this state shall be a member of the senate or the house of representatives during his or her continuance in such office.'
+        citation: 'R.I. Const. art. III, § 6'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -533,9 +608,29 @@ legislature:
     pay: null
     schedule: 'ri_legislature'
     track_set: 'ri_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C06.aspx'
+        quote: 'The legislative power, under this Constitution, shall be vested in two houses, the one to be called the senate, the other the house of representatives; and both together the general assembly.'
+        citation: 'R.I. Const. art. VI, § 2'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C06.aspx'
+        quote: 'The legislative power, under this Constitution, shall be vested in two houses, the one to be called the senate, the other the house of representatives; and both together the general assembly.'
+        citation: 'R.I. Const. art. VI, § 2'
     eligibility: []
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office under the government of the United States or of another state or country while a member'
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+        quote: 'No person holding any office under the government of the United States, or of any other state or country, shall act as a general officer or as a member of the general assembly, unless at the time of taking such engagement that person shall have resigned the office under such government'
+        citation: 'R.I. Const. art. III, § 6'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to a state office, board, commission or other state or quasi-public entity exercising executive power, nor hold such an office or membership while a member'
+        source_url: 'https://rilegislature.gov/riconstitution/Constitution/C03.aspx'
+        quote: 'No senator or representative shall, during the time for which he or she was elected, be appointed to any state office, board, commission or other state or quasi-public entity exercising executive power under the laws of this state, and no person holding any executive office or serving as a member of any board, commission or other state or quasi-public entity exercising executive power under the laws of this state shall be a member of the senate or the house of representatives during his or her continuance in such office.'
+        citation: 'R.I. Const. art. III, § 6'
 federal:
   us_house:
     partisan:
