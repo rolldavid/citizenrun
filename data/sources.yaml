@@ -6314,6 +6314,40 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ri-hr-schedule-500-2026
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, July 1, 2026'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ri-hr-schedule-500-2027
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, January 1, 2027'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ri-boe-results
   kind: adapter
   name: Rhode Island election results

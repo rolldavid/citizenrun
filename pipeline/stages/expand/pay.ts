@@ -12,6 +12,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { riIssues, riRate } from '../../pay/rhode-island.ts';
 import { nhOffice } from '../../pay/new-hampshire-county.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
@@ -678,6 +679,25 @@ export function officePay(input: OfficePayInput): OfficePay {
           !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
       )
         continue;
+      if (
+        riIssues.has(row.pay.source_url) &&
+        (row.state !== 'RI' ||
+          office.jurisdiction_key !== 'state:RI' ||
+          !office.template_key ||
+          row.grounded.pay?.grounded !== true ||
+          !payInForce(row.pay.source_url, now.toISOString().slice(0, 10)) ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          row.pay.amount_cents !==
+            riRate(
+              row.pay.source_url,
+              row.pay.quote,
+              office.office_type_id,
+              office.template_key,
+              false,
+            ))
+      )
+        continue;
       // Membership alone cannot displace a specific district or office rate.
       if (
         membershipOnly(row.pay.source_url) &&
@@ -881,6 +901,24 @@ export function officePay(input: OfficePayInput): OfficePay {
   const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
     if (row.pay_max === null) return [];
     if (!maximumInForce(row.pay_max.source_url, now.toISOString().slice(0, 10))) return [];
+    if (
+      riIssues.has(row.pay_max.source_url) &&
+      (row.state !== 'RI' ||
+        office.jurisdiction_key !== 'state:RI' ||
+        !office.template_key ||
+        row.grounded.pay_max?.grounded !== true ||
+        row.pay_max.period !== 'year' ||
+        row.pay_max.annual_cap_cents !== row.pay_max.amount_cents ||
+        row.pay_max.amount_cents !==
+          riRate(
+            row.pay_max.source_url,
+            row.pay_max.quote,
+            office.office_type_id,
+            office.template_key,
+            true,
+          ))
+    )
+      return [];
     // Like a template-specific rate, a scoped ceiling requires a checked quote.
     // An unverified ceiling must not suppress actual pay in the comparison below.
     if (

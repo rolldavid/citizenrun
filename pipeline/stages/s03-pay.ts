@@ -31,6 +31,7 @@ import {
   NE_DISTRICT_ROLES,
   requiresDistrictRoles,
 } from '../pay/nebraska-salary.ts';
+import { riIssues, RI_TITLE, RI_LIMIT } from '../pay/rhode-island.ts';
 import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
@@ -526,6 +527,12 @@ export async function groundStatutes(
         (!isQuoteGrounded(PA_COLUMNS, keys) || !isQuoteGrounded(PA_ISSUE, keys))
       )
         return false;
+      const ri = riIssues.get(url);
+      if (ri) {
+        for (const fragment of [RI_TITLE, RI_LIMIT, '* Effective ' + ri.effective, quote]) {
+          if (!keys.tight.includes(tightKey(fragment))) return false;
+        }
+      }
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
       // Do not let a punctuation-insensitive match change a monetary
       // amount or convert a discretionary ceiling to an entitlement.
