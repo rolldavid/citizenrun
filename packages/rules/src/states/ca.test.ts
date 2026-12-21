@@ -804,3 +804,124 @@ describe('California appellate retention through the composed module', () => {
     });
   });
 });
+
+describe('California statutory filing fees and district withdrawals', () => {
+  it('applies Elections Code § 8104 to county offices, superior court judges, and county central committees', async () => {
+    await eachZone(() => {
+      const assessor = office({
+        templateKey: 'county-assessor',
+        officeTypeId: 'county-assessor',
+        jurisdictionKind: 'county',
+        schedule: 'ca_county_primary',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+        payAnnualCents: 20_000_000,
+      });
+      const assessorTracks = caRules.filingTracks({ office: assessor, contest: PRIMARY_2026 });
+      const assessorMain = track(assessorTracks, 'nonpartisan');
+      expect(assessorMain.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(assessorMain.fee?.citation).toMatchObject({
+        citation: 'Cal. Elections Code § 8104(b)',
+        sourceUrl:
+          'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=8104',
+        validFrom: '1995-01-01',
+      });
+
+      const superior = office({
+        templateKey: 'superior-court-alameda',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'county',
+        schedule: 'ca_judicial',
+        trackSet: 'ca_superior_court',
+        termYears: 6,
+      });
+      const superiorMain = track(
+        caRules.filingTracks({ office: superior, contest: PRIMARY_2026 }),
+        'nonpartisan',
+      );
+      expect(superiorMain.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(superiorMain.fee?.citation.citation).toBe('Cal. Elections Code § 8104(b)');
+
+      const committee = office({
+        templateKey: 'county-central-committee',
+        officeTypeId: 'party-committee',
+        jurisdictionKind: 'party',
+        schedule: 'ca_presidential_primary_committee',
+        trackSet: 'ca_party_committee',
+        termYears: null,
+      });
+      const committeeTrack = track(
+        caRules.filingTracks({
+          office: committee,
+          contest: { date: '2028-03-07', kind: 'primary', party: 'democratic' },
+        }),
+        'party_primary',
+      );
+      expect(committeeTrack.fee?.value).toEqual({ kind: 'none' });
+      expect(committeeTrack.fee?.citation.citation).toBe('Cal. Elections Code § 8104(a)');
+    });
+  });
+
+  it('applies Elections Code § 8103(a) to Supreme Court and Court of Appeal retention filings', async () => {
+    await eachZone(() => {
+      const retention2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
+      const supreme = office({
+        templateKey: 'supreme-court',
+        officeTypeId: 'state-appellate-judge',
+        jurisdictionKind: 'state',
+        schedule: 'ca_statewide_general',
+        trackSet: 'ca_judicial',
+        termYears: 12,
+      });
+      const supremeTrack = track(
+        caRules.filingTracks({ office: supreme, contest: retention2026 }),
+        'nonpartisan',
+      );
+      expect(supremeTrack.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 2 });
+      expect(supremeTrack.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(1)');
+
+      const appeal = office({
+        ...supreme,
+        templateKey: 'court-of-appeal-district-1',
+      });
+      const appealTrack = track(
+        caRules.filingTracks({ office: appeal, contest: retention2026 }),
+        'nonpartisan',
+      );
+      expect(appealTrack.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      expect(appealTrack.fee?.citation.citation).toBe('Cal. Elections Code § 8103(a)(2)');
+    });
+  });
+
+  it('records write-in fee exemption (§ 8604) and UDEL withdrawal deadline (§ 10510(a))', async () => {
+    await eachZone(() => {
+      const stateWriteIn = track(
+        caRules.filingTracks({ office: office({}), contest: PRIMARY_2026 }),
+        'write_in',
+      );
+      expect(stateWriteIn.fee?.value).toEqual({ kind: 'none' });
+      expect(stateWriteIn.fee?.citation).toMatchObject({
+        citation: 'Cal. Elections Code § 8604',
+        sourceUrl:
+          'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=8604',
+      });
+
+      const school = office({
+        templateKey: 'school-board-member',
+        officeTypeId: 'school-board',
+        jurisdictionKind: 'school_district',
+        schedule: 'ca_udel_odd',
+        trackSet: 'ca_local_nonpartisan',
+        termYears: 4,
+      });
+      const udelTracks = caRules.filingTracks({
+        office: school,
+        contest: { date: '2027-11-02', kind: 'general', party: null },
+      });
+      const udelMain = track(udelTracks, 'nonpartisan');
+      expect(udelMain.withdrawalDeadline?.value).toBe('2027-08-06');
+      expect(udelMain.withdrawalDeadline?.citation.citation).toBe('Cal. Elections Code § 10510(a)');
+      expect(track(udelTracks, 'write_in').fee?.value).toEqual({ kind: 'none' });
+    });
+  });
+});

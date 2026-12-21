@@ -187,6 +187,11 @@ describe('Illinois municipal family', () => {
       'the Board of Election Commissioners of the City of Chicago',
       '2026-10-26',
     ]);
+    const mayorTrack = rules
+      .filingTracks({ office: MAYOR, contest })
+      .find((t) => t.track === 'nonpartisan');
+    expect(mayorTrack?.petitionOpens?.value).toBe('2026-07-28');
+    expect(mayorTrack?.petitionOpens?.citation.citation).toBe('10 ILCS 5/10-4');
     // Another nonpartisan municipality files with its local election official, with no count.
     const other = office({ templateKey: 'nonpartisan-municipal-office' });
     expect(papers(other)).toEqual([undefined, 'the local election official', undefined]);

@@ -30,6 +30,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   StateRules,
   TrackOut,
 } from '../../types.ts';
@@ -780,24 +781,97 @@ function track(kind: TrackOut['track'], dates: Dates, whereToFile: Computed<stri
   };
 }
 
+// Statutory primary signature ranges (10 ILCS 5/7-10(a), (c)) and Article 10 circulation
+// window (10 ILCS 5/10-4), applied from 2023/2024 (the 2022 general election cycle had its
+// own one-time circulation and filing provisions under 10 ILCS 5/2A-1.1b).
+const STATEWIDE_PRIMARY_SIGNATURES = cite(
+  '10 ILCS 5/7-10(a)',
+  ilcsUrl(ELECTION_CODE, '7-10'),
+  '(a) If for a State office, or for delegate or alternate delegate to be elected from the State at large to a National nominating convention, by not less than 5,000 nor more than 10,000 primary electors of his party.',
+  '2022-01-07',
+);
+const STATE_SENATE_SIGNATURES = cite(
+  '10 ILCS 5/7-10(c)',
+  ilcsUrl(ELECTION_CODE, '7-10'),
+  "all petitions for nomination for the office of State Senator shall be signed by at least 1,000 but not more than 3,000 of the qualified primary electors of the candidate's party in his legislative district.",
+  '2022-01-07',
+);
+const STATE_HOUSE_SIGNATURES = cite(
+  '10 ILCS 5/7-10(c)',
+  ilcsUrl(ELECTION_CODE, '7-10'),
+  'Except as otherwise provided in this Code, all petitions for nomination for the office of Representative in the General Assembly shall be signed by at least 500 but not more than 1,500 of the qualified primary electors of the candidate\'s party in his or her representative district.',
+  '2022-01-07',
+);
+const ARTICLE_10_CIRCULATION = code(
+  '10-4',
+  'Except as otherwise provided in this Code, no petition sheet shall be circulated more than 90 days preceding the last day provided in Section 10-6 for the filing of such petition.',
+  '2022-01-07',
+);
+const STATEWIDE_PRIMARY_TYPES: ReadonlySet<string> = new Set([
+  'us-senate',
+  'governor',
+  'attorney-general',
+  'secretary-of-state',
+  'state-treasurer',
+  'statewide-executive-other',
+]);
+
+function primarySignatures(office: OfficeRef): Computed<SignatureRule> | null {
+  if (office.jurisdictionKind !== 'state') return null;
+  if (STATEWIDE_PRIMARY_TYPES.has(office.officeTypeId)) {
+    return computed({ kind: 'range', min: 5000, max: 10000 }, STATEWIDE_PRIMARY_SIGNATURES);
+  }
+  if (office.officeTypeId === 'state-senate') {
+    return computed({ kind: 'range', min: 1000, max: 3000 }, STATE_SENATE_SIGNATURES);
+  }
+  if (office.officeTypeId === 'state-house') {
+    return computed({ kind: 'range', min: 500, max: 1500 }, STATE_HOUSE_SIGNATURES);
+  }
+  return null;
+}
+
+function withPetitionWindow(
+  base: TrackOut,
+  circulation: Citation,
+  apply: boolean,
+  signatures: Computed<SignatureRule> | null = null,
+): TrackOut {
+  if (!apply) return base;
+  return {
+    ...base,
+    petitionOpens: computed(daysBefore(base.closesOn.value, 90), circulation),
+    petitionDue: base.closesOn,
+    signatures: base.signatures ?? signatures,
+  };
+}
+
 function establishedPartyTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   const onStateBoard = stateBoardFiler(office);
+  const regularPost2022 = yearOf(contest.date) >= 2024;
   if (contest.kind === 'primary') {
     const windows = onStateBoard ? STATE_PRIMARY_WINDOWS : COUNTY_PRIMARY_WINDOWS;
     const where = onStateBoard
       ? computed('the State Board of Elections', FILE_WITH_STATE_BOARD)
       : computed('the county clerk', FILE_WITH_COUNTY_CLERK);
-    return [
+    const primary = withPetitionWindow(
       track('party_primary', windowDates(windows, contest.date), where),
-      writeInTrack(contest),
-    ];
+      PRECINCT_CIRCULATION,
+      regularPost2022,
+      primarySignatures(office),
+    );
+    return [primary, writeInTrack(contest)];
   }
   if (contest.kind === 'general') {
     const windows = onStateBoard ? STATE_GENERAL_WINDOWS : COUNTY_GENERAL_WINDOWS;
     const where = onStateBoard
       ? computed('the State Board of Elections', PAPERS_WITH_STATE_BOARD)
       : computed('the county clerk', PAPERS_WITH_COUNTY_CLERK);
-    return [track('independent', windowDates(windows, contest.date), where), writeInTrack(contest)];
+    const independent = withPetitionWindow(
+      track('independent', windowDates(windows, contest.date), where),
+      ARTICLE_10_CIRCULATION,
+      regularPost2022,
+    );
+    return [independent, writeInTrack(contest)];
   }
   return [];
 }
@@ -857,22 +931,31 @@ function precinctCommitteeTracks(office: OfficeRef, contest: ContestRef): readon
 }
 
 function consolidatedPartisanTracks(contest: ContestRef): readonly TrackOut[] {
+  const regularPost2022 = yearOf(contest.date) >= 2023;
   if (contest.kind === 'primary') {
     return [
-      track(
-        'party_primary',
-        windowDates(MUNICIPAL_PRIMARY_WINDOWS, contest.date),
-        computed('the local election official', FILE_WITH_LOCAL_OFFICIAL),
+      withPetitionWindow(
+        track(
+          'party_primary',
+          windowDates(MUNICIPAL_PRIMARY_WINDOWS, contest.date),
+          computed('the local election official', FILE_WITH_LOCAL_OFFICIAL),
+        ),
+        PRECINCT_CIRCULATION,
+        regularPost2022,
       ),
       writeInTrack(contest),
     ];
   }
   if (contest.kind === 'general') {
     return [
-      track(
-        'independent',
-        windowDates(LOCAL_WINDOWS, contest.date),
-        computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
+      withPetitionWindow(
+        track(
+          'independent',
+          windowDates(LOCAL_WINDOWS, contest.date),
+          computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
+        ),
+        ARTICLE_10_CIRCULATION,
+        regularPost2022,
       ),
       writeInTrack(contest),
     ];
@@ -889,12 +972,16 @@ function consolidatedNonpartisanTracks(
   }
   const school = office.jurisdictionKind === 'school_district';
   return [
-    track(
-      'nonpartisan',
-      windowDates(school ? SCHOOL_WINDOWS : LOCAL_WINDOWS, contest.date),
-      school
-        ? computed('the county clerk', PAPERS_SCHOOL)
-        : computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
+    withPetitionWindow(
+      track(
+        'nonpartisan',
+        windowDates(school ? SCHOOL_WINDOWS : LOCAL_WINDOWS, contest.date),
+        school
+          ? computed('the county clerk', PAPERS_SCHOOL)
+          : computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
+      ),
+      ARTICLE_10_CIRCULATION,
+      yearOf(contest.date) >= 2023,
     ),
     writeInTrack(contest),
   ];

@@ -6,6 +6,7 @@ import { OHIO_COUNTY_CENSUS } from './county-census.ts';
 const ORC = 'https://codes.ohio.gov/ohio-revised-code/section-';
 const COUNTY = new Map([
   ['county-commissioner', 'county-commission'],
+  ['county-auditor', 'county-clerk'],
   ['sheriff', 'sheriff'],
   ['prosecuting-attorney', 'district-attorney'],
   ['county-treasurer', 'county-treasurer'],
@@ -13,6 +14,17 @@ const COUNTY = new Map([
   ['county-coroner', 'county-row-other'],
   ['county-engineer', 'county-row-other'],
   ['county-recorder', 'county-row-other'],
+]);
+const STATEWIDE_SINGLE = new Map([
+  ['us-senate', 'us-senate'],
+  ['secretary-of-state', 'secretary-of-state'],
+  ['attorney-general', 'attorney-general'],
+  ['treasurer-of-state', 'state-treasurer'],
+  ['auditor-of-state', 'statewide-executive-other'],
+]);
+const SUPREME_COURT_KEYS = new Set([
+  'chief-justice-of-the-supreme-court',
+  'justice-of-the-supreme-court',
 ]);
 
 type Scope = 'county' | 'district' | 'statewide';
@@ -25,9 +37,9 @@ function scope(office: OfficeRef): Scope | null {
       return null;
     return COUNTY.get(office.templateKey) === office.officeTypeId ? 'county' : null;
   }
-  if (office.jurisdictionKind !== 'state' || office.templateKey !== office.officeTypeId)
-    return null;
-  if (office.officeTypeId === 'us-senate') return 'statewide';
+  if (office.jurisdictionKind !== 'state') return null;
+  if (STATEWIDE_SINGLE.get(office.templateKey) === office.officeTypeId) return 'statewide';
+  if (office.templateKey !== office.officeTypeId) return null;
   return ['state-senate', 'state-house', 'us-house'].includes(office.officeTypeId)
     ? 'district'
     : null;
@@ -35,23 +47,32 @@ function scope(office: OfficeRef): Scope | null {
 
 // R.C. 3513.10(A) expressly covers declarations of intent. R.C. 3513.261
 // requires both fees at the time of filing the independent nominating petition.
+const FEE_VALID_FROM = '2025-09-30';
 const FEES = {
   county: [50, 30],
   district: [50, 35],
   statewide: [100, 50],
+  judicial_local: [50, 30],
 } as const;
-function fee(kind: Scope, track: TrackOut['track']): NonNullable<TrackOut['fee']> {
+type FeeKind = keyof typeof FEES;
+const FEE_LABELS: Readonly<Record<FeeKind, string>> = {
+  county: 'county office',
+  district: 'district office',
+  statewide: 'statewide office',
+  judicial_local: 'judicial office (appeals, common pleas, county, or municipal court)',
+};
+function fee(kind: FeeKind, track: TrackOut['track']): NonNullable<TrackOut['fee']> {
   const [base, additional] = FEES[kind];
   const basis =
     track === 'independent' ? '3513.261' : track === 'party_primary' ? '3513.05' : '3513.10(A)';
   return {
     value: { kind: 'fixed', cents: (base + additional) * 100 },
     citation: {
-      citation: `R.C. 3513.10(A), (B)(1), (F)(2)${kind === 'statewide' ? ', (G)' : ''}, ${kind} office ($${String(base)} + $${String(additional)}), filing under R.C. ${basis}`,
+      citation: `R.C. 3513.10(A), (B)(1), (F)(2)${kind === 'statewide' ? ', (G)' : ''}, ${FEE_LABELS[kind]} ($${String(base)} + $${String(additional)}), filing under R.C. ${basis}`,
       sourceUrl: ORC + '3513.10',
       quote:
         'At the same time the fee required under division (A) of this section is paid, each candidate shall pay an additional fee as follows:',
-      validFrom: '2025-09-30',
+      validFrom: FEE_VALID_FROM,
       validTo: null,
     },
   };
@@ -133,6 +154,47 @@ export function regularFilings(
     return {
       ...out,
       fee: out.fee ?? fee(kind, track),
+      whereToFile: out.whereToFile ?? destination,
+    };
+  });
+}
+
+/** R.C. 3513.10 filing fee ($50 + $30 = $80) for appeals, common pleas, county, and municipal court judges. */
+export function localJudicialFee(
+  track: TrackOut['track'],
+  due: string,
+): NonNullable<TrackOut['fee']> | null {
+  if (due < FEE_VALID_FROM) return null;
+  if (track !== 'party_primary' && track !== 'independent' && track !== 'write_in') return null;
+  return fee('judicial_local', track);
+}
+
+/** R.C. 3513.10 fees (and Secretary of State filing authority for Supreme Court) on statutory judicial tracks. */
+export function judicialFilings(
+  office: OfficeRef,
+  tracks: readonly TrackOut[],
+  contestDate: string,
+): readonly TrackOut[] {
+  if (office.state !== 'OH') return tracks;
+  const supreme =
+    office.jurisdictionKind === 'state' &&
+    office.officeTypeId === 'state-appellate-judge' &&
+    SUPREME_COURT_KEYS.has(office.templateKey);
+  const commonPleas = office.jurisdictionKind === 'county' && office.officeTypeId === 'trial-judge';
+  if (!supreme && !commonPleas) return tracks;
+  return tracks.map((out) => {
+    const track = out.track;
+    if (track !== 'party_primary' && track !== 'independent' && track !== 'write_in') return out;
+    const due = out.closesOn.value;
+    const computedFee = due >= FEE_VALID_FROM ? fee(supreme ? 'statewide' : 'judicial_local', track) : null;
+    const candidateWhere = supreme ? STATEWIDE[track] : null;
+    const destination =
+      candidateWhere !== null && contestDate >= candidateWhere.citation.validFrom
+        ? candidateWhere
+        : null;
+    return {
+      ...out,
+      fee: out.fee ?? computedFee,
       whereToFile: out.whereToFile ?? destination,
     };
   });

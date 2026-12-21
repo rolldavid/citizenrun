@@ -229,6 +229,12 @@ const CITY_SIGNATURES = cite(
   '(b) All nominations for mayor, city clerk, and city treasurer in the city shall be by petition. Each petition for nomination of a candidate must be signed by at least 12,500 legal voters of the city.',
   '2021-06-17',
 );
+const ARTICLE_10_CIRCULATION = cite(
+  '10 ILCS 5/10-4',
+  ilcsUrl(ELECTION_CODE, '10-4'),
+  'Except as otherwise provided in this Code, no petition sheet shall be circulated more than 90 days preceding the last day provided in Section 10-6 for the filing of such petition.',
+  '2022-01-07',
+);
 const WRITE_IN = cite(
   '10 ILCS 5/17-16.1',
   ilcsUrl(ELECTION_CODE, '17-16.1'),
@@ -329,19 +335,18 @@ function nonpartisanPrimaryTracks(
   }
   const window = selectVersion(NONPARTISAN_WINDOWS, contest.date);
   const papers = signatures(office);
+  const closesOn = computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation);
   const nonpartisan: TrackOut = {
-    ...emptyTrack(
-      'nonpartisan',
-      computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation),
-    ),
+    ...emptyTrack('nonpartisan', closesOn),
     opensOn: computed(
       businessDay(daysBefore(contest.date, window.from), holidays),
       window.citation,
     ),
-    petitionDue:
-      papers === null
-        ? null
-        : computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation),
+    petitionOpens:
+      papers !== null && yearOf(contest.date) >= 2023
+        ? computed(daysBefore(closesOn.value, 90), ARTICLE_10_CIRCULATION)
+        : null,
+    petitionDue: papers === null ? null : closesOn,
     signatures: papers,
     whereToFile: isChicago(office)
       ? computed('the Board of Election Commissioners of the City of Chicago', PAPERS_WITH_BOARD)

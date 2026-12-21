@@ -69,6 +69,12 @@ const WITH_BOARD_SECRETARY = cite(
   'All petitions for the nomination of members of a board of trustees shall be filed with the secretary of the board within the time provided for by the general election law.',
   '2022-01-01',
 );
+const ARTICLE_10_CIRCULATION = cite(
+  '10 ILCS 5/10-4',
+  `${ILCS}001000050K10-4.htm`,
+  'Except as otherwise provided in this Code, no petition sheet shall be circulated more than 90 days preceding the last day provided in Section 10-6 for the filing of such petition.',
+  '2022-01-07',
+);
 
 const WRITE_IN_ELECTION = cite(
   '10 ILCS 5/17-16.1',
@@ -125,13 +131,23 @@ function collegeTracks(contest: ContestRef, holidays: StateHolidays): readonly T
     return [];
   }
   const window = selectVersion(COLLEGE_WINDOWS, contest.date);
+  const closesOn = computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation);
+  const nonpartisanBase = track(
+    'nonpartisan',
+    computed(businessDay(daysBefore(contest.date, window.from), holidays), window.citation),
+    closesOn,
+    computed('the secretary of the board of trustees', WITH_BOARD_SECRETARY),
+  );
+  const nonpartisan: TrackOut =
+    yearOf(contest.date) >= 2023
+      ? {
+          ...nonpartisanBase,
+          petitionOpens: computed(daysBefore(closesOn.value, 90), ARTICLE_10_CIRCULATION),
+          petitionDue: closesOn,
+        }
+      : nonpartisanBase;
   return [
-    track(
-      'nonpartisan',
-      computed(businessDay(daysBefore(contest.date, window.from), holidays), window.citation),
-      computed(businessDay(daysBefore(contest.date, window.to), holidays), window.citation),
-      computed('the secretary of the board of trustees', WITH_BOARD_SECRETARY),
-    ),
+    nonpartisan,
     track(
       'write_in',
       null,
