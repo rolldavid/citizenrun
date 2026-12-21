@@ -18,6 +18,10 @@ import {
   CA_CALACCESS_ZIP,
   CA_COVER_MEMBER,
   CA_DATASET_ID,
+  CA_EXPENSE_COLUMNS,
+  CA_EXPENSE_MEMBER,
+  CA_PAYEE_ENTITY_CLASSES,
+  CA_PURPOSE_CLASSES,
   CA_RECEIPTS_MEMBER,
   CA_SUMMARY_MEMBER,
   CaCalaccessError,
@@ -48,6 +52,7 @@ import {
 } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { totalsCheckFields } from './scope.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
@@ -110,6 +115,9 @@ function encodeTsv(table: Table): Buffer {
 const COVERS = tsvTable(tableBytes('CVR_CAMPAIGN_DISCLOSURE_CD.TSV'));
 const RECEIPTS = tsvTable(tableBytes('RCPT_CD.TSV'));
 const SUMMARIES = tsvTable(tableBytes('SMRY_CD.TSV'));
+const EXPENSES = tsvTable(tableBytes('EXPN_CD.TSV'));
+/** Form 460 line 6 and Schedule E's summary lines of the fixture filings. */
+const PAYMENTS = tsvTable(tableBytes('SMRY_CD-payments.TSV'));
 
 /** The period the capture cut to: the last complete two-year period before its own. */
 function capturePeriod(): { from: string; to: string; cycle: number } {
@@ -244,10 +252,17 @@ function recordedOrder(): string[] {
 
 /** The test archive: the three tables in the export's order, with one other member before them. */
 function testZip(
-  opts: { covers?: Table; receipts?: Table; summaries?: Table; reversed?: boolean } = {},
+  opts: {
+    covers?: Table;
+    receipts?: Table;
+    summaries?: Table;
+    expenses?: Table;
+    reversed?: boolean;
+  } = {},
 ): Buffer {
   const bytes = new Map<string, Buffer>([
     [CA_COVER_MEMBER, encodeTsv(opts.covers ?? COVERS)],
+    [CA_EXPENSE_MEMBER, encodeTsv(opts.expenses ?? EXPENSES)],
     [CA_RECEIPTS_MEMBER, encodeTsv(opts.receipts ?? RECEIPTS)],
     [CA_SUMMARY_MEMBER, encodeTsv(opts.summaries ?? SUMMARIES)],
   ]);
@@ -1261,7 +1276,11 @@ describe('the ca-calaccess entry and the saved files', () => {
       expect(SidecarSchema.safeParse(raw).success).toBe(true);
       const { meta } = await readSavedSample(fixtureFile(name));
       expect(meta.url).toBe(CA_CALACCESS_ZIP);
-      if (name === 'CVR_CAMPAIGN_DISCLOSURE_CD.TSV' || name === 'RCPT_CD.TSV') {
+      if (
+        name === 'CVR_CAMPAIGN_DISCLOSURE_CD.TSV' ||
+        name === 'RCPT_CD.TSV' ||
+        name === 'EXPN_CD.TSV'
+      ) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);
         expect(meta.transformations?.some((entry) => entry.startsWith('redacted: '))).toBe(true);
@@ -1330,5 +1349,237 @@ describe('the ca-calaccess contributor classifier', () => {
     });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
+
+describe('the ca-calaccess expenditures', () => {
+  /** The summary table with the fixture filings' payments lines. */
+  const WITH_PAYMENTS: Table = {
+    header: SUMMARIES.header,
+    rows: [...SUMMARIES.rows, ...PAYMENTS.rows],
+  };
+  const SPEND_LATEST = latestAmends([COVERS, EXPENSES, PAYMENTS]);
+
+  /** The Schedule E rows the adapter keeps: no memo, the filing's latest amendment, in the period. */
+  function keptExpense(row: Row): boolean {
+    const date = parseCaDate(row['EXPN_DATE'] ?? '');
+    return (
+      row['FORM_TYPE'] === 'E' &&
+      (row['MEMO_CODE'] ?? '') === '' &&
+      amendOf(row) === SPEND_LATEST.get(row['FILING_ID'] ?? '') &&
+      date !== null &&
+      date >= PERIOD.from &&
+      date <= PERIOD.to
+    );
+  }
+
+  const SPEND_FILERS = [
+    ...new Set(EXPENSES.rows.map((row) => filerOfFiling(row['FILING_ID'] ?? ''))),
+  ].sort();
+
+  async function spend(
+    opts: { expenses?: Table; summaries?: Table; contributions?: boolean } = {},
+  ) {
+    const fetcher = fakeFetcher(
+      testZip({
+        summaries: opts.summaries ?? WITH_PAYMENTS,
+        ...(opts.expenses === undefined ? {} : { expenses: opts.expenses }),
+      }),
+    );
+    const adapter = makeCaCalaccessAdapter(RECORDED);
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    await collect(adapter.filers(ctx));
+    const w = window(SPEND_FILERS);
+    if (opts.contributions !== false) await collect(adapter.contributions(ctx, w));
+    const before = fetcher.urls.length;
+    const rows = await collect(adapter.expenditures(ctx, w));
+    const totals = await collect(adapter.expenditureTotals(ctx, w));
+    return { adapter, fetcher, bucket, rows, totals, before, report: adapter.report() };
+  }
+
+  function lines(read: Pick<Awaited<ReturnType<typeof spend>>, 'rows' | 'totals'>) {
+    return buildStateSpendingLines({
+      scope: 'CA',
+      profile: caCalaccessProfile,
+      stateSiteUrl: testScope.state_site_url,
+      reads: [{ window: window(SPEND_FILERS), rows: read.rows, totals: read.totals }],
+      purposeMap: NO_PURPOSE_MAP,
+      now: NOW.toISOString(),
+    });
+  }
+
+  /** A kept Schedule E row of the fixture with the given cells. */
+  function expenseLike(cells: Readonly<Record<string, string>>): Row {
+    const template = EXPENSES.rows.find(keptExpense);
+    if (template === undefined) throw new Error('no kept Schedule E row');
+    return { ...template, ...cells };
+  }
+
+  it("the expenditure read selects no payee city or state, and no agent's, treasurer's or candidate's column", () => {
+    for (const column of ['PAYEE_CITY', 'PAYEE_ST', 'AGENT_NAML', 'TRES_NAML', 'CAND_NAML']) {
+      expect(CA_EXPENSE_COLUMNS).not.toContain(column);
+    }
+    for (const column of CA_EXPENSE_COLUMNS) {
+      expect(EXPENSES.header).toContain(column);
+    }
+  });
+
+  it("each filing's Schedule E payments at its latest amendment are read in the contributions stream; other schedules and earlier amendments are counted", async () => {
+    const expected = EXPENSES.rows.filter(keptExpense);
+    expect(expected.length).toBeGreaterThan(0);
+    const read = await spend();
+    expect(read.fetcher.urls.length).toBe(read.before);
+    expect(read.fetcher.fetchCalls).toBe(0);
+    expect(read.bucket.keys()).toEqual([]);
+    expect(
+      read.rows.map((row) => [row.reportId, row.date, row.amountCents, row.purposeCode]),
+    ).toEqual(
+      expected.map((row) => [
+        row['FILING_ID'] ?? '',
+        parseCaDate(row['EXPN_DATE'] ?? ''),
+        centsOf(row),
+        (row['EXPN_CODE'] ?? '') === '' ? null : row['EXPN_CODE'],
+      ]),
+    );
+    const reasons = new Map(read.report.rowsDropped.map((entry) => [entry.reason, entry.count]));
+    expect(reasons.get('expense_schedule_other')).toBe(
+      EXPENSES.rows.filter(
+        (row) =>
+          row['FORM_TYPE'] !== 'E' && amendOf(row) === SPEND_LATEST.get(row['FILING_ID'] ?? ''),
+      ).length,
+    );
+    expect(reasons.get('expense_superseded')).toBe(
+      EXPENSES.rows.filter((row) => amendOf(row) < (SPEND_LATEST.get(row['FILING_ID'] ?? '') ?? 0))
+        .length,
+    );
+    const alone = await spend({ contributions: false });
+    expect(alone.fetcher.urls).toEqual([CA_CALACCESS_ZIP, CA_CALACCESS_ZIP]);
+    expect(alone.rows).toEqual(read.rows);
+    expect(alone.totals).toEqual(read.totals);
+  });
+
+  it('Form 460 codes map to purposes by code only, and a code Schedule E does not list is not_categorised and counted', async () => {
+    expect(CA_PURPOSE_CLASSES['CTB']).toBe('contributions');
+    expect(CA_PURPOSE_CLASSES['TSF']).toBe('transfers');
+    expect(CA_PURPOSE_CLASSES['CNS']).toBe('not_categorised');
+    expect(Object.hasOwn(CA_PURPOSE_CLASSES, 'MON')).toBe(false);
+    const read = await spend();
+    const built = lines(read);
+    const filed = new Set(
+      read.rows
+        .map((row) => CA_PURPOSE_CLASSES[row.purposeCode ?? ''])
+        .filter((purpose) => purpose !== undefined && purpose !== 'not_categorised'),
+    );
+    expect(
+      new Set(
+        built.lines.filter((line) => line.basis === 'filed_code').map((line) => line.purpose),
+      ),
+    ).toEqual(filed);
+    const unknown = lines({
+      rows: [{ ...(read.rows[0] ?? expect.fail('no row')), purposeCode: 'MON' }],
+      totals: [],
+    });
+    expect(unknown.lines.map((line) => [line.purpose, line.basis])).toEqual([
+      ['not_categorised', 'none'],
+    ]);
+    expect(unknown.report.rows.unknown_code).toBe(1);
+  });
+
+  it("an organisation payee is named by its filed entity code; an individual, or an organisation's code with a first name, never", async () => {
+    expect(CA_PAYEE_ENTITY_CLASSES['OTH']).toBe('organisation');
+    expect(CA_PAYEE_ENTITY_CLASSES['IND']).toBe('individual');
+    const read = await spend({
+      expenses: {
+        header: EXPENSES.header,
+        rows: [
+          ...EXPENSES.rows,
+          expenseLike({ ENTITY_CD: 'OTH', PAYEE_NAMF: 'Fixture', PAYEE_NAML: 'Person' }),
+        ],
+      },
+    });
+    const built = lines(read);
+    expect(built.payees.length).toBeGreaterThan(0);
+    for (const payee of built.payees) {
+      expect(payee.payee_name.startsWith('Fixture Organisation')).toBe(true);
+      expect(['COM', 'OTH', 'PTY', 'RCP', 'SCC']).toContain(payee.payee_entity);
+    }
+    expect(JSON.stringify(built)).not.toContain('Person');
+    expect(JSON.stringify(built)).not.toContain('Testville');
+  });
+
+  it('Form 460 line 6 is the second source: the fixture lines agree, and a line below the itemised sum conflicts', async () => {
+    const read = await spend();
+    expect(read.totals.map((total) => total.reportId).sort()).toEqual(
+      [...new Set(EXPENSES.rows.filter(keptExpense).map((row) => row['FILING_ID'] ?? ''))].sort(),
+    );
+    for (const total of read.totals) {
+      const line = PAYMENTS.rows.find(
+        (row) =>
+          row['FILING_ID'] === total.reportId &&
+          row['FORM_TYPE'] === 'F460' &&
+          row['LINE_ITEM'] === '6' &&
+          amendOf(row) === SPEND_LATEST.get(total.reportId),
+      );
+      expect(total.totalCents).toBe(centsOf(line ?? {}, 'AMOUNT_A'));
+    }
+    const built = lines(read);
+    expect(new Set(built.lines.map((line) => line.totals_agreement))).toEqual(new Set(['agrees']));
+    const low: Table = {
+      header: WITH_PAYMENTS.header,
+      rows: WITH_PAYMENTS.rows.map((row) =>
+        row['FORM_TYPE'] === 'F460' && row['LINE_ITEM'] === '6' ? { ...row, AMOUNT_A: '1' } : row,
+      ),
+    };
+    const conflicted = lines(await spend({ summaries: low }));
+    expect(new Set(conflicted.lines.map((line) => line.totals_agreement))).toEqual(
+      new Set(['conflict']),
+    );
+    expect(conflicted.queue.map((item) => item.filerId)).toEqual(SPEND_FILERS);
+  });
+
+  it('a filing whose rows were read and that has no payments line offers no second source', async () => {
+    const read = await spend({ summaries: SUMMARIES });
+    expect(read.totals.length).toBeGreaterThan(0);
+    expect(read.totals.every((total) => Number.isNaN(total.totalCents))).toBe(true);
+    for (const line of lines(read).lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
+  });
+
+  it("a payment filed without a date is dated by its statement's period end; a memo entry is dropped; an unreadable amount is yielded unreadable", async () => {
+    const template = expenseLike({});
+    const filing = coverOf(template['FILING_ID'] ?? '');
+    const thru = parseCaDate(filing?.['THRU_DATE'] ?? '');
+    const read = await spend({
+      expenses: {
+        header: EXPENSES.header,
+        rows: [
+          expenseLike({ EXPN_DATE: '', AMOUNT: '10' }),
+          expenseLike({ MEMO_CODE: 'X', AMOUNT: '20' }),
+          expenseLike({ AMOUNT: 'N/A' }),
+        ],
+      },
+    });
+    expect(
+      read.rows.map((row) => [row.date, Number.isNaN(row.amountCents) ? null : row.amountCents]),
+    ).toEqual([
+      [thru, 1_000],
+      [parseCaDate(template['EXPN_DATE'] ?? ''), null],
+    ]);
+    expect(read.report.rowsDropped).toContainEqual({ reason: 'expense_memo', count: 1 });
+    const built = lines(read);
+    expect(built.report.rows.unreadable).toBe(1);
+    for (const line of built.lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
+  });
+
+  it('an expenditure column missing from the header fails with CaFieldsChanged', async () => {
+    const header = EXPENSES.header.filter((column) => column !== 'EXPN_CODE');
+    await expect(spend({ expenses: { header, rows: EXPENSES.rows } })).rejects.toMatchObject({
+      name: 'CaFieldsChanged',
+      column: 'EXPN_CODE',
+    });
   });
 });

@@ -1,0 +1,21 @@
+FILING_ID	AMEND_ID	LINE_ITEM	REC_TYPE	FORM_TYPE	TRAN_ID	ENTITY_CD	PAYEE_NAML	PAYEE_NAMF	PAYEE_NAMT	PAYEE_NAMS	PAYEE_CITY	PAYEE_ST	PAYEE_ZIP4	EXPN_DATE	AMOUNT	CUM_YTD	CUM_OTH	EXPN_CHKNO	EXPN_CODE	EXPN_DSCR	AGENT_NAML	AGENT_NAMF	AGENT_NAMT	AGENT_NAMS	CMTE_ID	TRES_NAML	TRES_NAMF	TRES_NAMT	TRES_NAMS	TRES_CITY	TRES_ST	TRES_ZIP4	CAND_NAML	CAND_NAMF	CAND_NAMT	CAND_NAMS	OFFICE_CD	OFFIC_DSCR	JURIS_CD	JURIS_DSCR	DIST_NO	OFF_S_H_CD	BAL_NAME	BAL_NUM	BAL_JURIS	SUP_OPP_CD	MEMO_CODE	MEMO_REFNO	BAKREF_TID	G_FROM_E_F	XREF_SCHNM	XREF_MATCH
+2829240	0	10	EXPN	E	FIXTURE-5-1	OTH	Fixture Organisation 1				Testville	ZZ	00000	4/23/2023 12:00:00 AM	131.63	769.62			OFC																																	
+2829240	0	11	EXPN	E	FIXTURE-5-2	OTH	Fixture Organisation 1				Testville	ZZ	00000	4/30/2023 12:00:00 AM	52.16	769.62			OFC																																	
+2829240	1	10	EXPN	E	FIXTURE-5-3	OTH	Fixture Organisation 1				Testville	ZZ	00000	4/23/2023 12:00:00 AM	131.63	769.62			OFC																																	
+2829240	1	11	EXPN	E	FIXTURE-5-4	OTH	Fixture Organisation 1				Testville	ZZ	00000	4/30/2023 12:00:00 AM	52.16	769.62			OFC																																	
+2850360	1	11	EXPN	E	FIXTURE-5-5	OTH	Fixture Organisation 2				Testville	ZZ	00000	7/17/2023 12:00:00 AM	3000	32458.83			FND																																	
+2850360	1	15	EXPN	E	FIXTURE-5-6	OTH	Fixture Organisation 3				Testville	ZZ	00000	8/22/2023 12:00:00 AM	400	46465			CTB						741666																											
+2850360	1	17	EXPN	E	FIXTURE-5-7	OTH	Fixture Organisation 4				Testville		00000	7/19/2023 12:00:00 AM	1725.53	9004.04				Fixture																																
+2850360	1	20	EXPN	E	FIXTURE-5-8	OTH	Fixture Organisation 5				Testville	ZZ	00000	8/16/2023 12:00:00 AM	250	250			OFC																																	
+2850360	1	21	EXPN	E	FIXTURE-5-9	OTH	Fixture Organisation 6				Testville	ZZ	00000	7/18/2023 12:00:00 AM	2033.05	13895.66			PRO																																	
+2850360	1	25	EXPN	E	FIXTURE-5-10	COM	Fixture Organisation 7				Testville	ZZ	00000	8/1/2023 12:00:00 AM	2000	2100			CTB						950169																											
+2850360	1	29	EXPN	E	FIXTURE-5-11	IND	Person	Fixture			Testville	ZZ	00000	8/29/2023 12:00:00 AM	2396.94	3037.30			OFC	Fixture																																
+2850360	1	33	EXPN	E	FIXTURE-5-12	IND	Person	Fixture			Testville	ZZ	00000	9/6/2023 12:00:00 AM	336.40	3037.30			TRS	Fixture																																
+2850360	1	1	EXPN	D	FIXTURE-5-13		Fixture Organisation 3				Testville	ZZ	00000	8/22/2023 12:00:00 AM	400	46365			MON																											S						
+2850360	1	48	EXPN	G	FIXTURE-5-14	OTH	Fixture Organisation 8				Testville	ZZ	00000	9/13/2023 12:00:00 AM	1707.69	3899.29			FND	Fixture																														E		
+2935827	0	9	EXPN	E	FIXTURE-5-15	OTH	Fixture Organisation 9				Testville	ZZ	00000	3/19/2024 12:00:00 AM	1476.03	1976.02				Fixture																																
+2935827	0	11	EXPN	E	FIXTURE-5-16	OTH	Fixture Organisation 2				Testville	ZZ	00000	2/18/2024 12:00:00 AM	126	25630.60			FND																																	
+2935827	0	21	EXPN	E	FIXTURE-5-17	OTH	Fixture Organisation 2				Testville	ZZ	00000	6/4/2024 12:00:00 AM	293.81	25630.60			OFC	Fixture																																
+2935827	0	22	EXPN	E	FIXTURE-5-18	OTH	Fixture Organisation 10				Testville	ZZ	00000	3/12/2024 12:00:00 AM	1000	1000			CVC																																	
+2935827	0	23	EXPN	E	FIXTURE-5-19	OTH	Fixture Organisation 3				Testville	ZZ	00000	4/10/2024 12:00:00 AM	68000	113500			CTB						741666																											
+2935827	0	36	EXPN	E	FIXTURE-5-20	OTH	Fixture Organisation 6				Testville	ZZ	00000	3/2/2024 12:00:00 AM	3023.07	19210.24			PRO																																	

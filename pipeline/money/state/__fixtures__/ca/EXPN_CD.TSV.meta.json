@@ -1,0 +1,13 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-21T08:22:02.419Z",
+  "sha256": "8fe25a01a413074120f4859b47cdf7cbbaa142b364a215de00ff39cedb57e3e3",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "21cb770ce3426bf15c558bbc27b8fc785ba988df6d831f75d52f12e2b1174c53",
+  "transformations": [
+    "cut to the header and 20 rows of the 3 Form 460 filings of the fixture covers: both amendments of one, each entity, code, schedule and dated flag first",
+    "redacted: replaced by fixture values: PAYEE_NAML, PAYEE_NAMF, PAYEE_CITY, PAYEE_ST, PAYEE_ZIP4, EXPN_DSCR and every other city, state and ZIP code",
+    "redacted: emptied: PAYEE_NAMT, PAYEE_NAMS, the agent, treasurer and candidate names, EXPN_CHKNO, BAL_NAME, OFFIC_DSCR, JURIS_DSCR",
+    "TRAN_ID, MEMO_REFNO and BAKREF_TID replaced by FIXTURE-<n>; entity codes, expenditure codes, memo codes, dates and amounts are as filed"
+  ]
+}

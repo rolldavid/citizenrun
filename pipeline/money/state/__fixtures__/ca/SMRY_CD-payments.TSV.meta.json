@@ -1,0 +1,10 @@
+{
+  "url": "https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip",
+  "fetchedAt": "2026-12-21T08:22:02.419Z",
+  "sha256": "867abc93e57aabc6c83087dff3eb7017aa30e2d4ac662122c6ccd1dcab53bd58",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "056990d748679ec0cd34ddb1a4c80082f647d9f8ad023249ba3257e6ad0c61b4",
+  "transformations": [
+    "cut to the 25 summary lines F460 6 and Schedule E 1 to 4 (every amendment) of the 3 Form 460 filings of the fixture covers"
+  ]
+}
