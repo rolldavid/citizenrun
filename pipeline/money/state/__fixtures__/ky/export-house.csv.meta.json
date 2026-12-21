@@ -1,0 +1,13 @@
+{
+  "url": "https://secure.kentucky.gov/kref/publicsearch/ExportContributors?ElectionDate=11%2F03%2F2026%2000%3A00%3A00&ElectionType=GENERAL&OfficeSought=STATE%20REPRESENTATIVE&ContributionSearchType=Candidate",
+  "fetchedAt": "2026-12-21T10:52:27.111Z",
+  "sha256": "3e1aa3a8d832818e3541b2f2feb1ce24e250ac0aec6cacae9d15922e23b96183",
+  "contentType": "text/csv",
+  "originalSha256": "aa2e773eb1f1a51fa41cdb308e3594ddff477f9cfb0d78372639e7ab02fe63bc",
+  "transformations": [
+    "cut to 13 rows of the 2026-11-03 general export for STATE REPRESENTATIVE: one candidate's types and modes and an organisation's spellings",
+    "redacted: individuals' and candidates' own names, occupations and employers, and every spouse's, replaced by fixture values",
+    "redacted: every address, city, state, ZIP code, other text and in-kind description replaced by fixture values",
+    "candidates, offices, districts, elections, types, modes, dates, amounts and statements as filed; lines end in LF"
+  ]
+}

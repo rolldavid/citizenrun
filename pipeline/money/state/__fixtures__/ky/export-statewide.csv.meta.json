@@ -1,0 +1,13 @@
+{
+  "url": "https://secure.kentucky.gov/kref/publicsearch/ExportContributors?ElectionDate=11%2F07%2F2023%2000%3A00%3A00&ElectionType=GENERAL&OfficeSought=ATTORNEY%20GENERAL&ContributionSearchType=Candidate",
+  "fetchedAt": "2026-12-21T10:52:27.111Z",
+  "sha256": "062e2a8f6d4ab704d7cc1f1132603deee42ddf0412e0dc5ff1ea99fa40cb77d5",
+  "contentType": "text/csv",
+  "originalSha256": "cb3f86e83ef0d6fcb4ea30110da6b5b1cc0b6146479220d76f1a0147da7f903e",
+  "transformations": [
+    "cut to 12 rows of the 2023-11-07 general export for ATTORNEY GENERAL: one candidate's types and modes and an organisation's spellings",
+    "redacted: individuals' and candidates' own names, occupations and employers, and every spouse's, replaced by fixture values",
+    "redacted: every address, city, state, ZIP code, other text and in-kind description replaced by fixture values",
+    "candidates, offices, districts, elections, types, modes, dates, amounts and statements as filed; lines end in LF"
+  ]
+}
