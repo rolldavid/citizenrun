@@ -1,6 +1,6 @@
 {
   "kind": "derived",
-  "sha256": "03d33f1fb8fc9cfd0bfe34a476c692f57f7c8ad2da78f63af54066343fcde1f1",
+  "sha256": "f14f449d7d9460fe443dd79934b3affffc63397def80b73ed17ab866acc16b46",
   "contentType": "application/json",
   "description": "AZ's local contest groups in MEDSL's precinct returns of 2024, by year, as data/local-contests.yaml places them or leaves them unplaced",
   "inputs": [
@@ -10,7 +10,7 @@
     }
   ],
   "tool": {
-    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "commit": "75fa9bf0393f527a6bd188258ebcec4466b228f3",
     "paths": [
       "pipeline/sources/medsl.ts",
       "pipeline/sources/medsl-local.ts",
