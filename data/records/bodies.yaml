@@ -1476,7 +1476,13 @@
   stage_target: listed
   window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov, olis.leg.state.or.us]
+  official_hosts:
+    [
+      olis.oregonlegislature.gov,
+      www.oregonlegislature.gov,
+      olis.leg.state.or.us,
+      api.oregonlegislature.gov,
+    ]
   sort: 2850
 - key: or-senate
   name: Oregon State Senate
@@ -1494,7 +1500,13 @@
   stage_target: listed
   window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov, olis.leg.state.or.us]
+  official_hosts:
+    [
+      olis.oregonlegislature.gov,
+      www.oregonlegislature.gov,
+      olis.leg.state.or.us,
+      api.oregonlegislature.gov,
+    ]
   sort: 2860
 - key: pa-house
   name: Pennsylvania House of Representatives
