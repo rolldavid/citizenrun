@@ -5,8 +5,11 @@
 // the latest amendment of each report period, and reads the Schedule A rows of a window's reports:
 // organisations by name, individuals only as in-memory totals per filer, class and category, the
 // name and ZIP code hashed and the employer and occupation (where the recorded header names them)
-// classified inside the row reader, then dropped (12b invariant 6; D-946). Every file is streamed
-// through the fetcher and parsed in memory; nothing is stored (INV-75, INV-86).
+// classified inside the row reader, then dropped (12b invariant 6; D-946). It reads the Schedule D
+// expenditures of the same reports (PIPE-money-state step 4b): the item or service paid for goes to
+// the run's purpose lookup only, a payee is named only when the schedule flags it as no individual,
+// and an individual payee's name and ZIP code go to the run's in-memory count only. Every file is
+// streamed through the fetcher and parsed in memory; nothing is stored (INV-75, INV-86).
 import { Transform } from 'node:stream';
 import type { Readable } from 'node:stream';
 import { parse } from 'csv-parse';
@@ -31,6 +34,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -44,8 +48,10 @@ const MONTH = /^(\d{4})_(\d{2})$/u;
 const REPORT_ID = /^[0-9]{1,12}$/u;
 const COMMITTEE_CODE = /^[A-Za-z0-9._:-]{1,64}$/u;
 
+export type VaMonthFile = 'Report.csv' | 'ScheduleA.csv' | 'ScheduleD.csv';
+
 /** One file of a monthly folder. */
-export function vaFileUrl(month: string, file: 'Report.csv' | 'ScheduleA.csv'): string {
+export function vaFileUrl(month: string, file: VaMonthFile): string {
   if (!MONTH.test(month)) {
     throw new RangeError('a month folder is YYYY_MM');
   }
@@ -94,6 +100,26 @@ export const VA_COUNT_COLUMNS = { first: 'FirstName', zip: 'ZipCode' } as const;
 export const VA_TEXT_COLUMNS = {
   employer: 'NameOfEmployer',
   occupation: 'OccupationOrTypeOfBusiness',
+} as const;
+
+/** The columns of `ScheduleD.csv` (expenditures) a read needs: the same names as Schedule A's. */
+export const VA_SCHEDULE_D_COLUMNS = [
+  'ReportId',
+  'LastOrCompanyName',
+  'TransactionDate',
+  'Amount',
+] as const;
+/**
+ * The columns of `ScheduleD.csv` read where its header holds them: the payee's individual flag (its
+ * entity code), an individual's given name and ZIP code (the in-memory count only) and the item or
+ * service paid for (the purpose lookup only). Without the flag every payee counts as an individual;
+ * without the item every row is uncoded and unmapped.
+ */
+export const VA_SCHEDULE_D_OPTIONAL = {
+  entity: 'IsIndividual',
+  first: 'FirstName',
+  zip: 'ZipCode',
+  item: 'ItemOrService',
 } as const;
 
 /** Which optional columns of a `ScheduleA.csv` header a read may take. */
@@ -568,7 +594,68 @@ export const vaElectProfile: StateAdapterProfile = {
   nameFormat: 'first_last',
   stateNameTokens: ['VIRGINIA', 'VA'],
   datasets: [VA_DATASET_ID],
+  // Schedule D files no expenditure code: every row's purpose comes from its item or service
+  // through the reviewed map, so no code is listed. Its individual flag is the payee's entity code.
+  payeeEntityClasses: { True: 'individual', False: 'organisation' },
 };
+
+/** A Schedule D row's report, as the adapter knows it. */
+export type VaExpenditureReport = { readonly filerId: string; readonly endDate: string };
+
+/**
+ * One `ScheduleD.csv` row as an expenditure of `report`, read by VA_SCHEDULE_D_COLUMNS and the
+ * optional columns of VA_SCHEDULE_D_OPTIONAL in `present` only; no address column is read. A row
+ * flagged as no individual whose given name is filled is an individual's (its flag is not kept). An
+ * empty date takes the report's end date (`date_from_report`); an amount or date that does not
+ * parse yields the row with an empty date and no amount, so the run withholds the filer's second
+ * source rather than drop it silently (`expenditure_row_invalid`).
+ */
+export function parseVaExpenditureRow(
+  row: Readonly<Record<string, string>>,
+  reportId: string,
+  report: VaExpenditureReport,
+  present: ReadonlySet<string>,
+): { row: StateExpenditureRow; note: 'date_from_report' | 'expenditure_row_invalid' | null } {
+  const optional = (column: string): string | null => {
+    if (!present.has(column)) return null;
+    const value = cell(row, column);
+    return value === '' ? null : value;
+  };
+  const last = optional('LastOrCompanyName');
+  const first = optional(VA_SCHEDULE_D_OPTIONAL.first);
+  let entity = optional(VA_SCHEDULE_D_OPTIONAL.entity);
+  if (entity === 'False' && first !== null) {
+    entity = null;
+  }
+  const payeeName =
+    entity === 'False'
+      ? last
+      : [first, last].filter((part): part is string => part !== null).join(' ') || null;
+  const base = {
+    filerId: report.filerId,
+    reportId,
+    purposeCode: null,
+    purposeText: optional(VA_SCHEDULE_D_OPTIONAL.item),
+    payeeName,
+    payeeEntityCode: entity,
+    payeeZip: entity === 'False' ? null : optional(VA_SCHEDULE_D_OPTIONAL.zip),
+  };
+  let amountCents: number;
+  let date: string | null;
+  try {
+    amountCents = parseCents(cleanAmount(cell(row, 'Amount')));
+    date = parseSourceDate(cell(row, 'TransactionDate'));
+  } catch (error) {
+    if (error instanceof AmountFormatError || error instanceof RowInvalid) {
+      return { row: { ...base, date: '', amountCents: 0 }, note: 'expenditure_row_invalid' };
+    }
+    throw error;
+  }
+  if (date === null) {
+    return { row: { ...base, date: report.endDate, amountCents }, note: 'date_from_report' };
+  }
+  return { row: { ...base, date, amountCents }, note: null };
+}
 
 // ---------------------------------------------------------------------------------------------
 // Reading a monthly file
@@ -669,6 +756,8 @@ export function makeVaElectAdapter(
   let latestMonth: string | null = null;
   let reports: Map<string, KnownReport> | null = null;
   let recorded: Promise<void> | null = null;
+  // Each month's Schedule D rows of the listed filers' kept reports, read once per run.
+  const expenditureMonths = new Map<string, readonly StateExpenditureRow[]>();
 
   const bump = (reason: string, by = 1): void => {
     dropped[reason] = (dropped[reason] ?? 0) + by;
@@ -696,7 +785,7 @@ export function makeVaElectAdapter(
   const streamMonth = async (
     ctx: RunContext,
     month: string,
-    file: 'Report.csv' | 'ScheduleA.csv',
+    file: VaMonthFile,
     columns: readonly string[],
     onRow: (row: CsvRow) => void,
     onHeader: (header: readonly string[]) => void = () => undefined,
@@ -800,6 +889,45 @@ export function makeVaElectAdapter(
       await readFilers(ctx);
     }
     return reports ?? new Map<string, KnownReport>();
+  };
+
+  /**
+   * One month's Schedule D rows of the listed filers' kept reports, read once per run however many
+   * windows ask for it; a superseded original's rows are counted and dropped.
+   */
+  const expenditureMonth = async (
+    ctx: RunContext,
+    month: string,
+    known: ReadonlyMap<string, KnownReport>,
+  ): Promise<readonly StateExpenditureRow[]> => {
+    const cached = expenditureMonths.get(month);
+    if (cached !== undefined) return cached;
+    const out: StateExpenditureRow[] = [];
+    let present: ReadonlySet<string> = new Set();
+    await streamMonth(
+      ctx,
+      month,
+      'ScheduleD.csv',
+      VA_SCHEDULE_D_COLUMNS,
+      (row) => {
+        const reportId = cell(row, 'ReportId');
+        const report = known.get(reportId);
+        if (report === undefined) return;
+        if (report.superseded) {
+          bump('superseded_original');
+          duplicatesRemoved += 1;
+          return;
+        }
+        const parsed = parseVaExpenditureRow(row, reportId, report, present);
+        if (parsed.note !== null) bump(parsed.note);
+        out.push(parsed.row);
+      },
+      (header) => {
+        present = new Set(header);
+      },
+    );
+    expenditureMonths.set(month, out);
+    return out;
   };
 
   return {
@@ -935,6 +1063,36 @@ export function makeVaElectAdapter(
       }
       yield* named;
       yield* sums.rows();
+    },
+
+    async *expenditures(ctx, window: StateWindow) {
+      if (window.rule !== 'election_cycle_by_chamber') {
+        throw new VaWindowRuleUnsupported(window.rule);
+      }
+      today = ctx.today;
+      const known = await ensureReports(ctx);
+      const wanted = new Set(window.filerIds);
+      const inWindow = new Set<string>();
+      for (const [reportId, report] of known) {
+        if (
+          wanted.has(report.filerId) &&
+          !report.superseded &&
+          report.endDate >= window.from &&
+          report.endDate <= window.to
+        ) {
+          inWindow.add(reportId);
+        }
+      }
+      if (inWindow.size === 0) {
+        return;
+      }
+      const tail = plusMonths(window.to, VA_SCHEDULE_A_TAIL_MONTHS);
+      const last = tail < ctx.today ? tail : ctx.today;
+      for (const month of monthsBetween(window.from, last)) {
+        for (const row of await expenditureMonth(ctx, month, known)) {
+          if (inWindow.has(row.reportId)) yield row;
+        }
+      }
     },
 
     report() {
