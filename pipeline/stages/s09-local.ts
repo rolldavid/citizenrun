@@ -436,6 +436,14 @@ import {
   inWisconsinCircuitScope,
 } from '../sources/state-local-rosters/wi-circuit.ts';
 import {
+  WI_COUNTY_OFFICERS,
+  readWisconsinCountyOfficers,
+  wiCountyOfficeType,
+  wiCountyPeriod,
+  wiCountyTitle,
+  wiCountyScope,
+} from '../sources/state-local-rosters/wi-county.ts';
+import {
   wiTownBooks,
   wiTownBook,
   wiTownPeriod,
@@ -1376,6 +1384,7 @@ const exactTitles = new Map<
   [TN_SHERIFFS.key, tennesseeOfficeTitle],
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
+  [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
   [TWIN_FALLS.key, twinFallsTitle],
@@ -1771,6 +1780,22 @@ export function placeDirectoryRows(input: {
     if (
       row.directory === WI_CIRCUIT_CLERKS.key &&
       (unit?.state !== 'WI' || unit.kind !== 'county' || !inWisconsinCircuitScope(row, input.today))
+    ) {
+      bump('directory_out_of_scope');
+      continue;
+    }
+    if (
+      row.directory === WI_COUNTY_OFFICERS.key &&
+      (unit?.state !== 'WI' ||
+        unit.kind !== 'county' ||
+        checkedAt.slice(0, 10) !== row.read_on ||
+        (status !== 'ok' && status !== 'fetch_error' && status !== 'deferred') ||
+        !wiCountyScope(row, input.today) ||
+        unitOffices.find(
+          (o) =>
+            input.records?.get(o.slug)?.title ===
+            wiCountyTitle(row.unit_name, row.office_title ?? ''),
+        )?.officeTypeId !== wiCountyOfficeType(row.office_title))
     ) {
       bump('directory_out_of_scope');
       continue;
@@ -3171,6 +3196,9 @@ async function runRosters(
           wiTownPeriod(ctx.today) &&
           wiTownBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'WI' &&
+          wiCountyPeriod(ctx.today) &&
+          stored?.payload.outcomes[WI_COUNTY_OFFICERS.key] === undefined) ||
+        (state === 'WI' &&
           inWisconsinCircuitPeriod(ctx.today) &&
           stored?.payload.outcomes[WI_CIRCUIT_CLERKS.key] === undefined) ||
         (state === 'MN' &&
@@ -4079,6 +4107,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
     [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
+    [WI_COUNTY_OFFICERS.key, readWisconsinCountyOfficers],
     ...wiTownBooks.map((s): DirectoryReader => [s.key, (ctx) => readWiTownBoards(ctx, s)]),
   ],
 };

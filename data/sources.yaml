@@ -29683,6 +29683,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: wi-county-constitutional-officers
+  kind: crawl_host
+  name: Wisconsin County Constitutional Officers Association member directory
+  publisher: Wisconsin County Constitutional Officers Association
+  url: https://www.wiconstitutionalofficers.org/all-counties/
+  terms_url: https://www.wiconstitutionalofficers.org/
+  terms_read_on: 2026-12-21
+  basis: 'Public statewide member contacts. No separate terms linked. Use only the office, county and public officer name. Do not retain contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Constitutional Officers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'The membership index returned 200 with every county. Require a complete name and exact position also listed in the Legislative Reference Bureau 2025–2026 Blue Book, county officers tables, PDF pages 17–21 at https://legis.wisconsin.gov/lrb/media/ew3pg5v4/2025210-officials-and-employees.pdf. Stop for review before July 2027. Treasurer names require an additional direct match to the treasurers association.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-county-treasurers
+  kind: crawl_host
+  name: Current Treasurers
+  publisher: Wisconsin County Treasurers Association
+  url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_read_on: 2026-12-21
+  basis: 'Public county treasurer names only. No separate terms linked. Use to check the independent county officers list, with no collection of contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Treasurers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'Current Treasurers returned 200 with one card per county. Used only as corroboration within the 2024 election cycle.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wi-courts-circuit-clerks
   kind: crawl_host
   name: 'Circuit court clerk contact information'
