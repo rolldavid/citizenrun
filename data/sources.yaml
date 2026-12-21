@@ -15152,6 +15152,25 @@
   mode_checked_on: 2026-12-10
   owner_item: in-gateway-compensation
 
+- id: ar-aac-elected-salaries
+  kind: dataset
+  name: '2026 County Government Salary Survey'
+  publisher: 'Association of Arkansas Counties'
+  url: https://www.arcounties.org/site/assets/files/6767/2026salarysurvey.pdf
+  terms_url: https://www.arcounties.org/publication-library/
+  terms_read_on: 2026-12-20
+  basis: 'The public publication library and PDF state no restriction on reuse of facts. Arkansas Act 615 of 2007 § 2, amending Ark. Code § 14-20-107(d), recognizes the association as an official agency of the counties. Attribute the reported rates and link the PDF.'
+  licence_spdx: null
+  attribution: 'Association of Arkansas Counties, 2026 County Government Salary Survey'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: AR
+  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read only single whole annual position rates for 2026. Exclude combined, split or repeated positions and all justices of the peace, whose per diem is per calendar day under § 14-14-1205(a)(2). No staff or personal data in register rows.'
+  cadence: monthly
+  fetch_class: adapter
+  fields: [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ia-isac-elected-salaries
   kind: dataset
   name: 'ISAC Salary Survey, All Elected Officials, FY2027'

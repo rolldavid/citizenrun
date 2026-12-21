@@ -11,6 +11,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
@@ -332,6 +333,7 @@ function matchedRegisterRows(
     (row) =>
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
+      arkansasOffice(row, office) &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
 }

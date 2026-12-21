@@ -25,7 +25,8 @@ import {
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
-import { IA_ISAC_REGISTER, IA_ISAC_FY27, IA_ISAC_URL } from '../pay/county-period.ts';
+import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
+import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
@@ -211,11 +212,12 @@ async function registerRows(
     register: id,
     checkedAt: ctx.now.toISOString(),
   });
-  if (id === IA_ISAC_REGISTER) {
+  if (countySurveys.has(id)) {
     if (grouped.rows.length !== matched.length || matched.length === 0)
-      throw new Error('Incomplete Iowa salary join');
+      throw new Error('Incomplete county salary join');
+    const proof = id === IA_ISAC_REGISTER ? iowaProof : arkansasProof;
     return {
-      rows: grouped.rows.map((row) => iowaProof(row, units)),
+      rows: grouped.rows.map((row) => proof(row, units)),
       counts: { ...counts, ...grouped.counts },
     };
   }
@@ -581,26 +583,28 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       const previous = previousRegister.filter((row) => row.register === id);
       let survey: RegisterEdition | null = null;
       try {
-        // One monthly form export, only on an Iowa run with --fetch. The last
-        // successful stage is the cache. Never refresh its original timestamps.
-        if (id === IA_ISAC_REGISTER) {
+        // One monthly survey request, only on the relevant state's run with --fetch.
+        // The last successful stage is the cache. Never refresh its timestamps.
+        const issue = countySurveys.get(id);
+        if (issue) {
           const checked = previous[0]?.checked_at;
           const current =
             checked !== undefined &&
             checked <= ctx.now.toISOString() &&
             previous.every(
-              (r) => r.year === 2026 && r.source_url === IA_ISAC_URL && r.checked_at === checked,
+              (r) =>
+                r.year === issue.year && r.source_url === issue.url && r.checked_at === checked,
             );
           if (current)
             datasets[id] = {
-              edition: 'FY2027',
+              edition: issue.edition,
               downloaded_on: checked.slice(0, 10),
-              source_url: IA_ISAC_URL,
+              source_url: issue.url,
             };
           if (
             !fetchRequested.has(ctx) ||
-            ctx.today < IA_ISAC_FY27.from ||
-            ctx.today > IA_ISAC_FY27.through ||
+            ctx.today < issue.from ||
+            ctx.today > issue.through ||
             (current && ctx.now.getTime() - Date.parse(checked) < 30 * 86_400_000)
           ) {
             appendAll(registerOut, previous);
@@ -608,7 +612,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
             continue;
           }
           survey = await entry.register.fetch(ctx);
-          if (!survey) throw new Error('Missing Iowa salary survey');
+          if (!survey) throw new Error('Missing county salary survey');
         }
         const result = await registerRows(ctx, state, entry, units, previous, deps, socrata);
         if (survey) datasets[id] = survey;
@@ -687,7 +691,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       fetchRequested.add(ctx);
       for (const entry of await readableRegisters()) {
         const id = entry.register.id;
-        if (id === IA_ISAC_REGISTER) continue;
+        if (countySurveys.has(id)) continue;
         try {
           const edition = await entry.register.fetch(ctx);
           out[id] = edition;

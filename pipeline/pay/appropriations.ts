@@ -1,3 +1,4 @@
+import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
   IA_ISAC_URL,
@@ -74,6 +75,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // Iowa Code 331.907(2). The public survey switches fiscal years at the same URL.
   [IA_ISAC_URL, IA_ISAC_FY27],
+  [AR_URL, AR_YEAR],
   // Idaho Const. art. III, sec. 23. Recheck before the second year of
   // the two-year compensation period, which can carry a different rate.
   [
