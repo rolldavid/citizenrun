@@ -238,7 +238,7 @@ import {
 } from '../sources/state-local-rosters/tx-courts.ts';
 import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
-import { iowaSeats } from './local/iowa.ts';
+import { iowaSeats, iowaCountyConflicts } from './local/iowa.ts';
 import { njMayorSeats } from './local/nj-mayors.ts';
 import {
   SUSSEX_COMMITTEE,
@@ -1482,6 +1482,7 @@ const interrupted = new Set(['failed', 'fetch_error', 'deferred', 'refused']);
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
 export function placeDirectoryRows(input: {
+  readonly iowaBlocked?: ReadonlySet<string>;
   readonly refs?: readonly OfficeRefRow[];
   readonly outcomes?: Readonly<Record<string, string>>;
   readonly retainedChecks?: Readonly<Record<string, string>>;
@@ -1649,6 +1650,9 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
+      (iowa?.has(row) === true &&
+        row.unit_kind === 'county' &&
+        (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
       (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
         (status !== 'ok' ||
@@ -1911,6 +1915,7 @@ export function placeDirectoryRows(input: {
     }
     const titleFor = exactTitles.get(row.directory);
     const exact =
+      (iowa?.has(row) === true && row.unit_kind === 'county') ||
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
       singleCounty?.has(row) === true ||
@@ -3602,6 +3607,16 @@ async function runRosters(
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
     const placed = placeDirectoryRows({
+      ...(state === 'IA'
+        ? {
+            iowaBlocked: iowaCountyConflicts(
+              officeholders,
+              input.vacancies,
+              holdings,
+              duplicateKeys,
+            ),
+          }
+        : {}),
       refs: input.refs,
       records: titles,
       rows: directories.read.payload.rows,
