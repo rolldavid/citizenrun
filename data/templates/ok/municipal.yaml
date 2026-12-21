@@ -48,7 +48,17 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
         pay:
           local: true
         pay_range: null
@@ -89,7 +99,37 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -130,7 +170,17 @@ government_types:
           source_url: https://www.tulsacouncil.org/about
           quote: 'Note: on November 8, 2011, voters amended the Charter to make the election of City officers non-partisan.'
           citation: Tulsa City Council, City Council History
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
+            quote: "As with resolutions adopted by the City Council, Tulsa's Mayor must either approve an ordinance before it has any effect, or the Mayor may veto it."
+            citation: 'Tulsa City Council, City of Tulsa Government Guide'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
         pay:
           local: true
         pay_range: null
@@ -175,7 +225,37 @@ government_types:
           source_url: https://www.tulsacouncil.org/about
           quote: 'Note: on November 8, 2011, voters amended the Charter to make the election of City officers non-partisan.'
           citation: Tulsa City Council, City Council History
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -254,7 +334,17 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
         pay:
           local: true
         pay_range: null
@@ -291,7 +381,37 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -328,7 +448,37 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -357,7 +507,37 @@ government_types:
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: '"Corporate authorities" means the proper officials, singly or collectively, within any municipality whose duty or duties it is to establish the wages, salaries, rates of pay, hours, working conditions and other terms and conditions of employment of fire fighters or police officers, whether they be the mayor, city manager, town manager, town administrator, city council, town council, director of personnel, personnel board or commission, or by whatever other name the same may be designated, or any combination thereof.'
+            citation: '11 O.S. § 51-102(2)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -405,7 +585,37 @@ government_types:
           source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
           quote: Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election
           citation: 11 O.S. § 16-105.1
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'Raise revenue, establish rates for services and taxes, make appropriations, regulate salaries and wages and all other fiscal affairs of the town, subject to limitations as may now or hereafter be imposed by the Oklahoma Constitution and law;'
+            citation: '11 O.S. § 12-106(3)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
@@ -555,7 +765,37 @@ government_types:
           source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
           quote: Officials elected at town meetings shall be nominated and elected at large by the registered voters present from nominations taken from the floor.
           citation: 11 O.S. § 16-306(C)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, a municipal governing body may regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: '11 O.S. § 43-101'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipality which adopts building standards shall adopt and enforce codes adopted by the Oklahoma Uniform Building Code Commission. C. Nothing in this act shall prevent or take away from any city, town or county the authority to enact and enforce rules containing higher standards and requirements than the codes adopted by the Oklahoma Uniform Building Code Commission'
+            citation: '11 O.S. § 14-107(B), (C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body may enact and enforce such ordinances, rules and regulations as it deems necessary for the protection of the public health, not inconsistent with state law; and may establish and regulate hospitals, and provide for their operation and support.'
+            citation: '11 O.S. § 22-120(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'A municipal governing body which receives money from the state under the motor fuel tax or under the motor vehicle license and registration tax act may expend such money out of the street and alley fund or the street and alley account of the general fund of the municipality for construction, maintenance, repair, improvement, or lighting of streets and alleys.'
+            citation: '11 O.S. § 36-114'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'Raise revenue, establish rates for services and taxes, make appropriations, regulate salaries and wages and all other fiscal affairs of the town, subject to limitations as may now or hereafter be imposed by the Oklahoma Constitution and law;'
+            citation: '11 O.S. § 12-106(3)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: 'The municipal governing body shall fix the water charges to be paid by the consumer and provide by ordinance for appropriate penalties for the violation thereof as the governing body may deem proper for the regulation and protection of the waterworks.'
+            citation: '11 O.S. § 37-109'
         pay:
           local: true
         pay_range: null
