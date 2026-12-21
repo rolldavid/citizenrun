@@ -915,7 +915,17 @@ legislature:
       citation: 'Colorado Legislative Council Staff, table 1, Members of Colorado State Senate, New 2027 Annual Salary'
     schedule: 'co_legislature'
     track_set: 'co_major_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -987,7 +997,17 @@ legislature:
       citation: 'Colorado Legislative Council Staff, table 1, Members of Colorado House of Representatives, New 2027 Annual Salary'
     schedule: 'co_legislature'
     track_set: 'co_major_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The legislative power of the state shall be vested in the general assembly consisting of a senate and house of representatives, both to be elected by the people'
+        citation: 'Colo. Const. art. V, § 1(1)'
     eligibility:
       - kind: 'min_age'
         value: '25'

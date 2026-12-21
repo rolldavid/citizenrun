@@ -911,7 +911,17 @@ legislature:
       citation: 'Miss. Code Ann. 5-1-41'
     schedule: 'ms_legislature'
     track_set: 'ms_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The legislative power of this state shall be vested in a Legislature which shall consist of a Senate and a House of Representatives.'
+        citation: 'Miss. Const. art. 4, § 33'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The legislative power of this state shall be vested in a Legislature which shall consist of a Senate and a House of Representatives.'
+        citation: 'Miss. Const. art. 4, § 33'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -962,7 +972,17 @@ legislature:
       citation: 'Miss. Code Ann. 5-1-41'
     schedule: 'ms_legislature'
     track_set: 'ms_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The legislative power of this state shall be vested in a Legislature which shall consist of a Senate and a House of Representatives.'
+        citation: 'Miss. Const. art. 4, § 33'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The legislative power of this state shall be vested in a Legislature which shall consist of a Senate and a House of Representatives.'
+        citation: 'Miss. Const. art. 4, § 33'
     eligibility:
       - kind: 'min_age'
         value: '21'

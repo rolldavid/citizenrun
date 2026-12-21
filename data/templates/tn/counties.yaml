@@ -459,7 +459,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
+            citation: 'Tenn. Code Ann. 5-8-301(c)(2); county trustee invests idle county funds under § 5-8-301'
         pay:
           local: true
         pay_range: null
@@ -1235,7 +1240,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
+            citation: 'Tenn. Code Ann. 5-8-301(c)(2); county trustee invests idle county funds under § 5-8-301'
         pay:
           local: true
         pay_range: null

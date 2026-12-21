@@ -692,7 +692,17 @@ legislature:
       citation: 'Massachusetts Comptroller, CTHRU 2026. Same Annual Rate for all 40 Senate records, checked Dec 21 for periods ending Nov 28 or later. Excludes leadership pay and earnings. Recheck in January under Mass. Const. amend. CXVIII.'
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
     eligibility:
       - kind: 'residency'
         value: 'an inhabitant of Massachusetts for the five years before the election, and of the district when elected'
@@ -753,7 +763,17 @@ legislature:
     pay: null
     schedule: 'ma_state_election'
     track_set: 'ma_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The department of legislation shall be formed by two branches, a Senate and House of Representatives: each of which shall have a negative on the other.'
+        citation: 'Mass. Const. pt. 2, ch. I, § I, art. I'
     eligibility:
       - kind: 'residency'
         value: 'an inhabitant of the district for the year before the election'

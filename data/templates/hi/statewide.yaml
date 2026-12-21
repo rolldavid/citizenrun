@@ -816,7 +816,17 @@ legislature:
       citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual member salary for calendar year 2027'
     schedule: 'hi_primary_general'
     track_set: 'hi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a resident of Hawaii for at least three years'
