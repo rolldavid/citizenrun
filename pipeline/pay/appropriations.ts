@@ -1,6 +1,7 @@
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
+  FL_EDR_FY27,
   IA_ISAC_URL,
   IA_ISAC_FY27,
   countyCacheInForce,
@@ -229,7 +230,8 @@ export function followsPaySchedule(current: string, next: string): boolean {
 // A transition can be the first single rate applicable across a chamber.
 // It needs proof even when there was no uniform amount to put in pay before it.
 export function hasSalarySeries(source: string): boolean {
-  return SCHEDULES.get(source)?.series !== undefined;
+  // The Florida report is shared with counties, so it cannot have one URL-wide period.
+  return source === FL_EDR_FY27 || SCHEDULES.get(source)?.series !== undefined;
 }
 
 /** A daily recheck of a salary schedule cannot extend the period it covers. */
@@ -238,6 +240,7 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
       if (today < '2027-01-01') return false;

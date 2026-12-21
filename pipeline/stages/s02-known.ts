@@ -310,10 +310,10 @@ function payColumns(
   chamber: ChamberEntry,
 ): { columns: PayColumns; fieldMeta: FieldMetaMap } {
   const next = chamber.next_pay;
-  const useNext = next !== undefined && payInForce(next.source_url, today);
+  const useNext = next !== undefined && payInForce(next.source_url, today, chamber.office_type);
   const pay = useNext ? next : chamber.pay;
   const path = base + (useNext ? '.next_pay' : '.pay');
-  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today)) {
+  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today, chamber.office_type)) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   // A new term needs independent proof. An unpaid chamber also requires an

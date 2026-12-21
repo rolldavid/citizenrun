@@ -19,12 +19,17 @@ const VA_ACT = 'https://budget.lis.virginia.gov/get/budget/5311/HB30/';
 const NV_CODE = 'https://www.leg.state.nv.us/NRS/NRS-245.html';
 const FL_REPORT = 'https://edr.state.fl.us/Content/local-government/reports/finsal';
 
+export const FL_EDR_FY27 = FL_REPORT + '26.pdf';
+
 function fiscalStart(today: string, month: string): number {
   return Number(today.slice(0, 4)) - (today.slice(5, 7) < month ? 1 : 0);
 }
 
 function floridaYear(today: string, type: string): number {
-  return fiscalStart(today, type === 'school-superintendent' ? '07' : '10');
+  // EDR reports the Legislature's state fiscal year alongside local salaries.
+  const july =
+    type === 'school-superintendent' || type === 'state-senate' || type === 'state-house';
+  return fiscalStart(today, july ? '07' : '10');
 }
 
 export function countyPayOn(
