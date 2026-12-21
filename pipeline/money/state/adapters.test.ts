@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadFundingFiles, loadSources } from '../../lib/data-files.ts';
+import { isReadSource, loadFundingFiles, loadSources } from '../../lib/data-files.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
@@ -57,17 +57,24 @@ const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA'];
 
 // The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
 // none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
-const STATES_AWAITING_ADAPTER: readonly string[] = [
-  'AK',
-  'CT',
-  'GA',
-  'ID',
-  'MD',
-  'MT',
-  'OR',
-  'TN',
-  'WV',
-];
+const STATES_AWAITING_ADAPTER: readonly string[] = [];
+
+/**
+ * The campaign finance entries of states that have no adapter, each recorded `adapter: none` with
+ * its reason, so that no run reads them: a challenge (AK), the pages the pipeline's browser cannot
+ * use (D-1059: CT, GA, ID; MD, OR, WV), a search with no list (MT) and a table with no file (TN).
+ */
+const NOT_READ_ENTRIES: Readonly<Record<string, { state: string; reason: string }>> = {
+  'ak-apoc-cf': { state: 'AK', reason: 'blocked' },
+  'ct-seec-cf': { state: 'CT', reason: 'not_reachable' },
+  'ga-ethics-cf': { state: 'GA', reason: 'not_reachable' },
+  'id-sos-cf': { state: 'ID', reason: 'not_reachable' },
+  'md-sbe-cf': { state: 'MD', reason: 'not_reachable' },
+  'mt-copp-cf': { state: 'MT', reason: 'no_list' },
+  'or-sos-cf': { state: 'OR', reason: 'not_reachable' },
+  'tn-ref-cf': { state: 'TN', reason: 'rendered_table' },
+  'wv-sos-cf': { state: 'WV', reason: 'not_reachable' },
+};
 
 const PILOTS = ['WA', 'TX', 'VA', 'NC', 'LA'] as const;
 /** The later state adapters, in ascending order of state code. */
@@ -276,6 +283,29 @@ describe('the state funding registry', () => {
     expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([...REGISTERED]);
     const later = STATE_ADAPTERS.slice(PILOTS.length).map((entry) => entry.state);
     expect(later).toEqual([...later].sort());
+  });
+
+  it('a state with no adapter whose campaign finance source was not usable has its entry recorded adapter none with the reason, and no scope entry', async () => {
+    const sources = await loadSources();
+    const scopes = scopeEntries();
+    for (const [id, expected] of Object.entries(NOT_READ_ENTRIES)) {
+      const entry = sources.find((source) => source.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.state, id).toBe(expected.state);
+      expect(entry?.kind, id).toBe('adapter');
+      expect(entry?.adapter, id).toBe('none');
+      expect(entry?.reason, id).toBe(expected.reason);
+      expect(isReadSource(entry ?? { forbidden: false }), id).toBe(false);
+      expect(entry?.cadence, id).toBeUndefined();
+      expect(entry?.schedule, id).toBeUndefined();
+      expect(
+        entry?.notes?.startsWith(expected.reason === 'blocked' ? 'refused on ' : 'No adapter'),
+        id,
+      ).toBe(true);
+      expect(stateAdapterFor(expected.state), id).toBeNull();
+      expect(scopes.has(expected.state), id).toBe(false);
+      expect(NO_ADAPTER, id).toContain(expected.state);
+    }
   });
 
   it('a state whose source was refused has no adapter', () => {
