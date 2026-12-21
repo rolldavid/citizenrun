@@ -164,7 +164,7 @@ export const userFollowersEmpty = ready(
   readyData({ followList: openList('followers', []) }),
 ) satisfies UserProfileViewModel;
 
-// Another viewer's view: accounts and a claimed person only (R-112).
+// Another viewer's view: accounts and a claimed person only.
 export const userFollowing = ready(
   readyData({
     followList: openList(
@@ -181,7 +181,7 @@ export const userFollowing = ready(
   }),
 ) satisfies UserProfileViewModel;
 
-// The owner's view: accounts, an unclaimed person and two offices (R-112).
+// The owner's view: accounts, an unclaimed person and two offices.
 export const userFollowingOwner = ready(
   readyData({
     ...OWN,

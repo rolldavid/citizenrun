@@ -99,7 +99,7 @@ export function ownProfileOf(me: Me, counts: UserProfile['counts']): UserProfile
   };
 }
 
-/** Eight invented accounts that follow someone; test_cruz owns the person Cruz Fixture (R-158). */
+/** Eight invented accounts that follow someone; test_cruz owns the person Cruz Fixture. */
 export const FOLLOWER_USERS: readonly UserSummary[] = [
   fixtureUser({ id: FIXTURE_AMES_ID, viewer: { following: true } }),
   fixtureUser({
