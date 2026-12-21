@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=office%2Cjurisdiction_type%2Ccount%28id%29+AS+row_count&%24where=type%3D%27Candidate%27+AND+election_year+%3E%3D+2018&%24group=office%2Cjurisdiction_type&%24order=office%2Cjurisdiction_type&%24limit=1000",
+  "fetchedAt": "2026-12-21T19:29:41.740Z",
+  "sha256": "a9988f659d815e9bf990ce60ac399b65e2a9564427afa5e84fecdfea5618ada6",
+  "contentType": "application/json;charset=utf-8"
+}
