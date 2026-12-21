@@ -31,7 +31,16 @@ type PayPeriod = { from: string; through: string | null; series?: string };
 export const KY_CLERKS_FY27 =
   'https://www.kycourts.gov/Courts/County-Information/Documents/Circuit%20Clerk%20salaries%20-%20FY%202027.pdf';
 
+export const CO_PREVIOUS_COUNTIES =
+  'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf';
+export const CO_COUNTIES =
+  'https://content.leg.colorado.gov/sites/default/files/r26-872-salaries-for-elected-county-offices-for-terms-beginning-in-2026-and-2027-accessible%20(1).pdf';
+
 const SCHEDULES = new Map<string, PayPeriod>([
+  // Colorado Table 1 covers new county terms, not sitting officials' payroll.
+  // SB 26-092 changed county assignments on August 12, 2026.
+  [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
+  [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).

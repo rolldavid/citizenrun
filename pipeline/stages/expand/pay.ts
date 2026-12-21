@@ -16,7 +16,7 @@ import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
-import { payInForce } from '../../pay/appropriations.ts';
+import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
@@ -642,7 +642,8 @@ export function officePay(input: OfficePayInput): OfficePay {
     if (row.pay !== null) {
       // A new schedule can reach expansion before its first grounded pay-stage run.
       if (
-        row.applies_to.template_key_pattern !== undefined &&
+        (row.applies_to.template_key_pattern !== undefined ||
+          row.pay.source_url === CO_PREVIOUS_COUNTIES) &&
         (row.grounded.pay?.grounded !== true ||
           !payInForce(row.pay.source_url, now.toISOString().slice(0, 10), office.office_type_id))
       )

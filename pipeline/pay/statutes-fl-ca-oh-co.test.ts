@@ -6,7 +6,12 @@ import { officePay, statuteApplies } from '../stages/expand/pay.ts';
 import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
 import { StatutePayRowSchema } from './schema.ts';
 import { ohioJudicialSalary } from './ohio-judicial.ts';
-import { cachedPayInForce, payForRules } from './appropriations.ts';
+import {
+  CO_COUNTIES,
+  CO_PREVIOUS_COUNTIES,
+  cachedPayInForce,
+  payForRules,
+} from './appropriations.ts';
 import { loadStatutePayFiles } from './data-files.ts';
 import type { StatutePayEntry, StatutePayFile } from './data-files.ts';
 
@@ -170,8 +175,8 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
   ],
   ['iii-b', 98_146, 127_506, ['Alamosa', 'Gilpin', 'Logan']],
   ['iii-c', 89_967, 116_880, ['Las Animas', 'Rio Grande', 'Otero']],
-  ['iv-a', 90_330, 121_046, ['Custer', 'Prowers']],
-  ['iv-b', 83_382, 111_735, ['Kit Carson', 'Lake', 'Washington']],
+  ['iv-a', 90_330, 121_046, ['Custer', 'Lake', 'Prowers']],
+  ['iv-b', 83_382, 111_735, ['Kit Carson', 'Washington']],
   ['iv-c', 76_433, 102_424, ['Huerfano', 'Yuma']],
   [
     'v-a',
@@ -190,8 +195,8 @@ const COLORADO: readonly [string, number, number, readonly string[]][] = [
     ],
   ],
   ['v-b', 73_483, 82_375, ['Crowley']],
-  ['v-c', 67_360, 75_511, ['Bent', 'Dolores']],
-  ['v-d', 61_236, 68_646, ['Cheyenne']],
+  ['v-c', 67_360, 75_511, ['Bent', 'Cheyenne']],
+  ['v-d', 61_236, 68_646, ['Dolores']],
   ['vi-c', 61_054, 71_512, ['Jackson', 'Sedgwick']],
   ['vi-d', 55_504, 65_011, ['Kiowa']],
 ];
@@ -421,22 +426,66 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
         amount_cents: sheriff * 100,
         period: 'year',
       });
+      expect(shared.pay?.source_url).toBe(CO_COUNTIES);
+      expect(sheriffs.pay?.source_url).toBe(CO_COUNTIES);
       expect(shared.pay_max).toBeNull();
       expect(sheriffs.pay_max).toBeNull();
       for (const name of counties) {
-        const unit = office({ unit_name: `${name} County` });
+        const unit = office({ template_key: 'county-commission', unit_name: `${name} County` });
         expect(statuteApplies(shared.applies_to, unit)).toBe(true);
-        expect(statuteApplies(sheriffs.applies_to, unit)).toBe(true);
+        expect(statuteApplies(sheriffs.applies_to, { ...unit, template_key: 'sheriff' })).toBe(
+          true,
+        );
+        expect(statuteApplies(sheriffs.applies_to, unit)).toBe(false);
       }
     },
   );
+
+  it('checks the effective term and the exact template on reused Colorado schedules', () => {
+    const item = entry('CO', 'co-county-officers-iv-a');
+    const draft = office({
+      template_key: 'county-assessor',
+      unit_name: 'Lake County',
+      office_type_id: 'county-assessor',
+    });
+    const row = StatutePayRowSchema.parse({
+      ...item,
+      state: 'CO',
+      grounded: {
+        pay: { grounded: true, checked_at: '2026-12-20T00:00:00.000Z', reason: 'grounded' },
+      },
+    });
+    const rate = (day: string, rule = row, candidate = draft) =>
+      officePay({
+        office: candidate,
+        template: [],
+        county: null,
+        inputs: { register: [], statute: [rule] },
+        now: new Date(day),
+      }).columns.pay_annual_cents;
+    expect(rate('2026-08-11')).toBeNull();
+    expect(rate('2026-08-12')).toBe(9_033_000);
+    expect(rate('2027-12-31')).toBe(9_033_000);
+    expect(rate('2028-01-01')).toBeNull();
+    expect(rate('2026-12-20', { ...row, grounded: {} })).toBeNull();
+    expect(rate('2026-12-20', row, { ...draft, template_key: 'county-coroner' })).toBeNull();
+    if (!row.pay) throw new Error('Missing rate');
+    const legacy = {
+      ...row,
+      pay: { ...row.pay, source_url: CO_PREVIOUS_COUNTIES },
+      applies_to: { ...row.applies_to },
+    };
+    delete legacy.applies_to.template_key_pattern;
+    expect(rate('2026-12-20', legacy)).toBeNull();
+    expect(cachedPayInForce(legacy.pay, '2026-12-20', legacy.pay.amount_cents)).toBe(false);
+  });
 
   it('every Colorado county takes exactly one category, and home rule governments none', () => {
     const shared = file('CO').entries.filter((e) => e.key.startsWith('co-county-officers-'));
     const named = COLORADO.flatMap(([, , , counties]) => counties);
     expect(named).toHaveLength(60);
     for (const name of named) {
-      const unit = office({ unit_name: `${name} County` });
+      const unit = office({ template_key: 'county-commission', unit_name: `${name} County` });
       expect(shared.filter((e) => statuteApplies(e.applies_to, unit))).toHaveLength(1);
     }
     for (const name of [
@@ -446,7 +495,7 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
       'Broomfield County',
       'Adams City',
     ]) {
-      const unit = office({ unit_name: name });
+      const unit = office({ template_key: 'county-commission', unit_name: name });
       expect(file('CO').entries.filter((e) => statuteApplies(e.applies_to, unit))).toEqual([]);
     }
     // A city in a listed county is not the county.
@@ -454,7 +503,11 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
       shared.some((e) =>
         statuteApplies(
           e.applies_to,
-          office({ jurisdiction_kind: 'city', unit_name: 'Mesa County' }),
+          office({
+            template_key: 'county-commission',
+            jurisdiction_kind: 'city',
+            unit_name: 'Mesa County',
+          }),
         ),
       ),
     ).toBe(false);
