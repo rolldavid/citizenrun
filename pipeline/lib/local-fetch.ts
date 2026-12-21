@@ -17,7 +17,7 @@ import type { BrowserSession } from './fetch/browser.ts';
 import type { BrowserPath } from './fetch/types.ts';
 import { HostRegistry, readQueue, removeFromQueue } from './fetch/hosts.ts';
 import type { QueueEntry } from './fetch/hosts.ts';
-import type { QueuedPages } from '../collect/queue-pages.ts';
+import { queuedDocument, type QueuedPages } from '../collect/queue-pages.ts';
 import type { RunContext } from './runner.ts';
 
 /** The purpose of a queued URL whose body only has to reach the raw cache. */
@@ -238,6 +238,7 @@ export async function runLocalFetch(
     let hostFetched = 0;
     let hostLeft = 0;
     let stopped = false;
+    const documents = new Map<string, Step>();
     for (const entry of queue) {
       if (opts.state !== null && entry.state !== opts.state) {
         continue;
@@ -251,11 +252,20 @@ export async function runLocalFetch(
         hostLeft += 1;
         continue;
       }
-      const step = await finishQueued(ctx, entry, host, pages, refuses);
+      const document = scope?.accepts(host, entry) ? queuedDocument(entry) : entry.url;
+      if (document !== entry.url && refuses(entry.url)) {
+        hostLeft++;
+        continue;
+      }
+      const id = JSON.stringify([document, entry.state, entry.class, entry.purpose]);
+      const previous = documents.get(id);
+      const step =
+        previous ?? (await finishQueued(ctx, { ...entry, url: document }, host, pages, refuses));
+      if (pages !== null && scope) documents.set(id, step);
       switch (step) {
         case 'fetched':
           await removeFromQueue(ctx.bucket, host, [entry.url]);
-          hostFetched += 1;
+          if (!previous) hostFetched += 1;
           break;
         case 'stopped':
           // The host refused this machine too: it stops for this run and keeps its queue.

@@ -2,6 +2,7 @@
 // reader. Use the direct response only for this reviewed collection of laws.
 // A new jurisdiction needs its own origin, path and document identity checks.
 import { createHash } from 'node:crypto';
+import { load } from 'cheerio';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -10,7 +11,7 @@ import type { BrowserManifestRow } from '../lib/fetch/types.ts';
 import { UNTRUSTED_PAGE_MAX_BYTES } from '../lib/fetch/untrusted.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 
-const chapter = /^https:\/\/www\.leg\.state\.nv\.us\/NRS\/NRS-([0-9]{3}[A-Z]?)\.html$/u;
+import { nevadaLegal } from './nevada-legal.ts';
 function key(url: string) {
   return bucketKeys.citationPage(createHash('sha256').update(url).digest('hex'));
 }
@@ -20,7 +21,8 @@ export async function indexCitationPages(bucket: DataBucket, rows: readonly Brow
   // cookies, or form data to this lookup. The original manifest is unchanged.
   const last = new Map<string, BrowserManifestRow>();
   for (const row of rows)
-    if (row.via === 'browser_local' && chapter.test(row.url)) last.set(row.url, row);
+    if (row.via === 'browser_local' && nevadaLegal(row.url)?.document === row.url)
+      last.set(row.url, row);
   for (const [url, row] of last) {
     const previous = await bucket.readIndexFile(key(url), BrowserManifestRowSchema);
     if (previous && Date.parse(previous.fetched_at) > Date.parse(row.fetched_at)) continue;
@@ -42,13 +44,13 @@ export async function citationText(
   url: string,
   lastRead: string | null,
 ) {
-  const id = state === 'NV' ? chapter.exec(url)?.[1] : null;
-  if (!id) return null;
-  const row = await ctx.bucket.readIndexFile(key(url), BrowserManifestRowSchema);
+  const target = state === 'NV' ? nevadaLegal(url) : null;
+  if (!target) return null;
+  const row = await ctx.bucket.readIndexFile(key(target.document), BrowserManifestRowSchema);
   if (
     !row ||
-    row.url !== url ||
-    row.final_url !== url ||
+    row.url !== target.document ||
+    row.final_url !== target.document ||
     row.via !== 'browser_local' ||
     row.capture !== null ||
     row.status !== 200 ||
@@ -79,7 +81,30 @@ export async function citationText(
   const html = new TextDecoder('utf-8').decode(bytes);
   if (html.includes('\uFFFD')) return null;
   const text = extractHtmlText(html);
-  const section = id.replace(/^0+(?=\d)/u, '');
-  if (!new RegExp('\\bCHAPTER\\s+' + section + '\\b', 'iu').test(text.slice(0, 4096))) return null;
+  if (!target.identifies(text.slice(0, 8192).replace(/\s+/gu, ' ').trim())) return null;
+  if (target.section) {
+    // A link to a numbered section must resolve on the captured chapter.
+    // A table of contents link alone is insufficient.
+    const $ = load(html, { sourceCodeLocationInfo: true });
+    const anchors = $('a[name],a[id]').toArray();
+    let start: number | null = null;
+    let end = html.length;
+    for (const a of anchors) {
+      const id = $(a).attr('name') ?? $(a).attr('id');
+      if (!id || !/^NRS[0-9]{1,3}[A-Z]?Sec[0-9]{3,6}$/u.test(id)) continue;
+      const at = a.sourceCodeLocation?.startOffset;
+      if (at == null) return null;
+      if (id === target.section) {
+        if (
+          start !== null ||
+          $(a).closest('[hidden],[aria-hidden=true],template,nav,aside,header,footer').length
+        )
+          return null;
+        start = at;
+      } else if (start !== null && end === html.length) end = at;
+    }
+    if (start === null) return null;
+    return { text: extractHtmlText(html.slice(start, end)), savedAt: row.fetched_at };
+  }
   return { text, savedAt: row.fetched_at };
 }

@@ -966,6 +966,90 @@ describe('the cloud handoff from the public legal queue', () => {
     if (!row?.key) throw new Error('missing collected page');
     return { row, ctx: { ...ran.ctx, now: new Date(Date.parse(START) + 86400000) }, html };
   }
+  it('reads several approved sections with one visit and keeps other links off the network', async () => {
+    const chapter = site.url + 'NRS/NRS-318.html';
+    const addresses = [
+      'NRS318Sec095',
+      'NRS318Sec100',
+      'NRS318Sec101',
+      'NRS318Sec102',
+      'NRS318Sec297',
+      'NRS999Sec095',
+      'other',
+      'NRS318Sec099?key=X',
+    ].map((key) => chapter + '#' + key);
+    const html = [
+      '<html><body><h1>CHAPTER 318 - DISTRICTS</h1>',
+      '<a href="#NRS318Sec101">See section 101</a>',
+      '<p><a name="NRS318Sec095"></a>First set of duties.</p>',
+      '<p><a id="NRS318Sec100"></a>Second set of duties.</p>',
+      '<p hidden><a name="NRS318Sec102"></a>Former amount.</p>',
+      '<p><a name="NRS318Sec297"></a>Duplicate.</p>',
+      '<p><a name="NRS318Sec297"></a>Duplicate.</p>',
+      '</body></html>',
+    ].join('');
+    const window = new QueueWindow({ kind: 'document', status: 200, body: html }, () => html);
+    const ran = await run(window, {
+      items: [],
+      dir: null,
+      sources: [site],
+      source: site.id,
+      prepare: async (bucket) => {
+        for (const link of [...addresses, chapter])
+          await queueForLocalFetch(bucket, host, {
+            url: link,
+            class: 'crawl',
+            state: 'NV',
+            purpose: 'cache',
+            queued_at: START,
+          });
+      },
+    });
+    expect(ran.queue).toEqual({ fetched: 1, left: 0 });
+    expect(window.navigations).toEqual([chapter]);
+    expect((await readQueue(ran.ctx.bucket, host)).map((e) => e.url)).toEqual(addresses.slice(5));
+    const ctx = { ...ran.ctx, now: new Date(Date.parse(START) + 86400000) };
+    const results = await Promise.all(addresses.map((link) => citationText(ctx, 'NV', link, null)));
+    expect(results[0]?.text).toContain('First set of duties.');
+    expect(results[0]?.text).not.toContain('Second set');
+    expect(results[1]?.text).toContain('Second set of duties.');
+    expect(results.slice(2).every((row) => !row)).toBe(true);
+  });
+
+  it.each([
+    ['Const/NvConst.html', 'THE CONSTITUTION OF THE STATE OF NEVADA', true],
+    ['Const/NvConst.html', 'View the following contents of the Nevada Legislature', false],
+    ['CityCharters/CtyHCC.html', '[Rev. 4/15/2026] HENDERSON CITY CHARTER Chapter 1', true],
+    ['CityCharters/CtyLasVegasCC.html', 'NORTH LAS VEGAS CITY CHARTER Chapter 1', false],
+    ['CityCharters/CtyCCCC.html', 'CARSON CITY CHARTER Chapter 5', true],
+    ['CityCharters/CtyBCC.html', 'CITY CHARTERS PREFACE BOULDER CITY CHARTER Ch. 8', true],
+    ['CityCharters/CtyBCC.html', 'CITY CHARTERS PREFACE', false],
+    ['CityCharters/CtyFakeCC.html', 'FAKE CITY CHARTER Chapter 1', false],
+    ['CityCharters/CtyHCC.html#profile', 'HENDERSON CITY CHARTER Chapter 1', false],
+  ] as const)('checks %s against its own document heading %s', async (path, title, ok) => {
+    const source = site.url + path;
+    const html = '<html><body><h1>' + title + '</h1><p>' + quote + '</p></body></html>';
+    const window = new QueueWindow({ kind: 'document', status: 200, body: html }, () => html);
+    const ran = await run(window, {
+      items: [],
+      dir: null,
+      sources: [site],
+      source: site.id,
+      prepare: (bucket) =>
+        queueForLocalFetch(bucket, host, {
+          url: source,
+          class: 'crawl',
+          state: 'NV',
+          purpose: 'cache',
+          queued_at: START,
+        }),
+    });
+    const ctx = { ...ran.ctx, now: new Date(Date.parse(START) + 86400000) };
+    const result = await citationText(ctx, 'NV', source, null);
+    expect(!!result).toBe(ok);
+    expect(await citationText(ctx, 'UT', source, null)).toBeNull();
+  });
+
   it('uses one hash-checked capture in the template and salary reader with the original date', async () => {
     const { ctx, row } = await fixture();
     const page = await citationText(ctx, 'NV', url, null);
