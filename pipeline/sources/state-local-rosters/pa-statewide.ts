@@ -129,7 +129,6 @@ export function paRosterEvidence(quote: string, day: string) {
     !/^\d{5}$/.test(id.slice(0, -1)) ||
     !id.endsWith(kind === township ? '5' : '3') ||
     !/^[A-Z .'-]+$/.test(county) ||
-    blank.test(name) ||
     !/^20\d\d$/.test(end) ||
     ![2, 4, ...(role.seats === 3 ? [6] : [])].includes(remaining) ||
     !IsoDateSchema.safeParse(asOf).success ||
@@ -142,7 +141,12 @@ export function paRosterEvidence(quote: string, day: string) {
   )
     return null;
   const person = officialName(name);
-  if (!person.holder?.first || !person.holder.last || person.role?.startsWith('Acting'))
+  if (
+    !person.holder?.first ||
+    !person.holder.last ||
+    blank.test(person.holder.full) ||
+    (person.role !== null && /^acting\b/iu.test(person.role))
+  )
     return null;
   const row = directoryRow({
     directory: PA_DCED_OFFICIALS.key,

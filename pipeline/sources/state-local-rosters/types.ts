@@ -151,7 +151,15 @@ export function words(value: string): string {
 }
 
 const NAME_WORD =
-  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|dos|la|le|van|von|st|ter|ten|y|bin|ibn|al|mac)|\(?["“][\p{L}'’.-]+["”]\)?|\([\p{L}'’.-]+\))$/u;
+  /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|la|le|van|von|st|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['][\p{L}'’.-]+[']\)?|\([\p{L}'’.-]+\))$/u;
+
+/** Comma in a directory name is allowed only for an unambiguous generational suffix. */
+export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {
+  return (
+    name.includes(',') &&
+    (!/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/u.test(name) || holder.suffix === null)
+  );
+}
 
 /**
  * A person's name as written, split by the shared name parser (first-last order: a comma in a

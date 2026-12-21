@@ -149,6 +149,10 @@ it('binds the current elected officials grid and discards sibling contacts and u
   expect(
     mtaRows(html.replace('Trustee', 'Trustee and Deputy Supervisor'), township, today),
   ).toHaveLength(3);
+  expect(mtaRows(html.replace('Avery Test', 'Avery Test, Jr.'), township, today)).toHaveLength(5);
+  expect(mtaRows(html.replace('Avery Test', 'Avery Test, III'), township, today)).toHaveLength(5);
+  expect(mtaRows(html.replace('Avery Test', 'Test, Avery'), township, today)).toBeNull();
+  expect(mtaRows(html.replace('Avery Test', 'Avery Test, Chair'), township, today)).toBeNull();
   expect(mtaRows(html, township, '2028-11-07')).toBeNull();
 });
 it('keeps the printed duties in evidence but places only the matching primary office', () => {

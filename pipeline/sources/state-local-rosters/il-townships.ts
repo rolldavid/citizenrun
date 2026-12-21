@@ -7,6 +7,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
@@ -77,7 +78,7 @@ export function illinoisTownOfficer(
     !holder ||
     holder.full !== name ||
     unsafe.test(name) ||
-    name.includes(',')
+    hasUnsafeComma(name, holder)
   )
     return null;
   if (clerk && (!holder.first || !holder.last || name !== holder.first + ' ' + holder.last))

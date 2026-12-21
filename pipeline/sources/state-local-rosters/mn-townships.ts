@@ -7,6 +7,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  hasUnsafeComma,
   holderName,
   readFailure,
   rowCarriesContact,
@@ -181,7 +182,8 @@ const unsafe =
 export function townshipOfficer(entry: Entry, s: Source, day: string) {
   const { town, title, name, years } = entry;
   const holder = holderName(name);
-  if (!holder || holder.full !== name || unsafe.test(name) || name.includes(',')) return null;
+  if (!holder || holder.full !== name || unsafe.test(name) || hasUnsafeComma(name, holder))
+    return null;
   const becker = s.county === 'Becker';
   if (becker && (!town.endsWith(' Twp') || !townshipYear(day) || day < '2026-12-20')) return null;
   const unit = town.replace(becker ? / Twp$/ : / Township$/, '');

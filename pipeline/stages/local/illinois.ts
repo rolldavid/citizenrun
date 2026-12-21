@@ -19,6 +19,24 @@ import {
 function byteOrder(a: string, b: string) {
   return a < b ? -1 : a > b ? 1 : 0;
 }
+function ilCountyKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’.-]/gu, ' ')
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\s+/gu, '');
+}
+function ilUnitKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\bmt\b/gu, 'mount')
+    .replace(/\bpublic library dist\b/gu, 'public library district');
+}
 type Input = {
   units: readonly BJurisdiction[];
   refs: readonly OfficeRefRow[];
@@ -44,7 +62,7 @@ export function illinoisTargets(input: Input) {
       unit.name.endsWith(' County') &&
       r.district_key === 'tiger:county:' + county
     ) {
-      const key = unit.name.slice(0, -7).toLowerCase();
+      const key = ilCountyKey(unit.name.slice(0, -7));
       counties.set(key, counties.has(key) && counties.get(key) !== county ? null : county);
       continue;
     }
@@ -80,7 +98,7 @@ export function illinoisTargets(input: Input) {
           unit.parent_key !== 'tiger:county:' + county)
       )
         continue;
-      const key = county + '|' + unit.name.toLowerCase() + ' president';
+      const key = county + '|' + ilUnitKey(unit.name + ' president');
       targets.set(key, targets.has(key) ? null : r.slug);
       continue;
     }
@@ -146,29 +164,31 @@ export function illinoisTargets(input: Input) {
       o.term_years === 4
     )
       villagePresidents.add(r.slug);
-    const key = county + '|' + o.title.toLowerCase();
+    const key = county + '|' + ilUnitKey(o.title);
     targets.set(key, targets.has(key) ? null : r.slug);
   }
   return (r: IllinoisOfficer) => {
     if (!validOfficer(r)) return null;
-    const county = counties.get(r.county.toLowerCase());
+    const county = counties.get(ilCountyKey(r.county));
     const unit =
-      r.kind === 'Public Library District' &&
-      r.unit.toLowerCase().endsWith(' public library district')
+      r.kind === 'Public Library District' && / public library dist(?:rict|\.)?$/iu.test(r.unit)
         ? r.unit
         : r.unit + ' ' + r.kind;
+    const canonical = illinoisTitle(r.kind, r.title);
     const office = county
-      ? (targets.get(county + '|' + (unit + ' ' + illinoisTitle(r.kind, r.title)).toLowerCase()) ??
-        null)
+      ? (targets.get(county + '|' + ilUnitKey(unit + ' ' + canonical)) ?? null)
       : null;
     if (
       office &&
       r.kind === 'Township' &&
-      (r.role === 'CEO') !== (r.title === 'Supervisor') &&
+      (r.role === 'CEO') !== (canonical === 'Supervisor') &&
       !regularTownOffices.has(office)
     )
       return null;
-    return office && r.kind === 'Village' && r.title === 'Mayor' && !villagePresidents.has(office)
+    return office &&
+      r.kind === 'Village' &&
+      (r.title === 'Mayor' || r.title === 'Village Mayor') &&
+      !villagePresidents.has(office)
       ? null
       : office;
   };
@@ -273,8 +293,12 @@ export async function checkIllinois(
   // restructured report must not silently replace the prior batch.
   if (
     !rows ||
-    rows.filter((r) => r.kind === 'Township' && r.role === 'CEO' && r.title === 'Supervisor')
-      .length < 700
+    rows.filter(
+      (r) =>
+        r.kind === 'Township' &&
+        r.role === 'CEO' &&
+        illinoisTitle(r.kind, r.title) === 'Supervisor',
+    ).length < 700
   )
     return null;
   const prior = new Map(previous?.leads.map((l) => [l.office, l]));

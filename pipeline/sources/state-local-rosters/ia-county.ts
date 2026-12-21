@@ -29,7 +29,11 @@ function extension(s: CountySource, role: string) {
   if (s.kind === 'university') return s.fips !== '19155' && role === 'Extension Council';
   return (
     s.fips !== '19155' &&
-    ['', ' Co.', ' County'].some((label) => role === s.county + label + ' Agricultural Extension')
+    ['', ' Co.', ' County'].some((label) =>
+      [' Agricultural Extension', ' Agricultural Extension Council', ' Extension Council'].some(
+        (suffix) => role === s.county + label + suffix,
+      ),
+    )
   );
 }
 
@@ -40,7 +44,16 @@ function soil(s: CountySource, role: string) {
   return (
     s.kind === 'county' &&
     s.fips !== '19155' &&
-    ['', ' Co.', ' County'].some((label) => role === s.county + label + ' Soil and Water')
+    ['', ' Co.', ' County'].some((label) =>
+      [
+        ' Soil and Water',
+        ' Soil & Water',
+        ' Soil and Water Conservation',
+        ' Soil & Water Conservation',
+        ' Soil and Water Conservation District',
+        ' Soil & Water Conservation District',
+      ].some((suffix) => role === s.county + label + suffix),
+    )
   );
 }
 
