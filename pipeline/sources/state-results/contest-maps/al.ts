@@ -88,7 +88,7 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (parse.state !== 'AL' || row.district_text !== null) {
     return null;
   }
-  const text = normaliseOfficeText(row.office_text);
+  const text = normaliseOfficeText(row.office_text).replace(/\s*\((?:rep|dem)\)$/u, '');
 
   if (text === 'united states senator') {
     const seats = parse.offices.filter(
@@ -250,7 +250,7 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   }
 
   const supt =
-    /^(?:(?<countyA>[a-z][a-z .'-]*?) county superintendent of education|superintendent of education,? (?<countyB>[a-z][a-z .'-]*?) county)$/u.exec(
+    /^(?:(?<countyA>[a-z][a-z .'-]*?) county superintendent of education|superintendent(?: of education)?,? (?<countyB>[a-z][a-z .'-]*?) county(?: board of education)?)$/u.exec(
       text,
     );
   const suptCounty = supt?.groups?.['countyA'] ?? supt?.groups?.['countyB'];
