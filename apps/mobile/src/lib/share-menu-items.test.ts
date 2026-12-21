@@ -95,7 +95,7 @@ describe('shareMenuExtraIds', () => {
   const item = { type: 'office', office: null } as const;
   const none: ShareMenuExtras = { onRepost: null, onShareToFollowers: null, sendInMessage: null };
 
-  it("extra ids follow 06b's order", () => {
+  it('extra ids follow the order repost, office share, message', () => {
     expect(
       shareMenuExtraIds({ onRepost: noop, onShareToFollowers: noop, sendInMessage: item }),
     ).toEqual(['repost', 'shareToFollowers', 'sendInMessage']);
