@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import { arSchoolsPart } from '@citizenrun/rules/states/ar/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -194,5 +196,137 @@ describe('AR school and education boards', () => {
         'the county clerk of the county in which the school district is domiciled for administrative purposes',
       ],
     ]);
+  });
+});
+
+// D-942: the statute pass on the merged folder with the registered module, over the same saved
+// units. Every expected row is written by hand from the Secretary of State's 2025 compilation of
+// the election laws and the Constitution, which reprints art. 14, § 3 and §§ 6-14-111, 7-10-102.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ar');
+const COMPILATION =
+  'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string, quote: string];
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+/** The board approves the proposed budget and proposes the tax rate the voters approve. */
+const BOARD_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    2,
+    COMPILATION,
+    'If a majority of the qualified voters in the school district voting in the school election approve the rate of tax proposed by the Board of Directors, then the tax at the rate approved shall be collected as provided by law.',
+  ],
+  [
+    'school-governance',
+    3,
+    COMPILATION,
+    'The Board of Directors of each school district shall prepare, approve and make public not less than sixty (60) days in advance of the annual school election a proposed budget of expenditures deemed necessary to provide for the foregoing purposes',
+  ],
+];
+
+/** The school and education office types no Arkansas voter elects. */
+const NOT_ELECTED: readonly string[] = [
+  'community-college-board',
+  'school-superintendent',
+  'state-education-board',
+  'university-regent',
+];
+
+describe('Arkansas statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function boardEntry() {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'school_district')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === 'board-of-directors');
+    expect(found).toHaveLength(1);
+    const [entry] = found;
+    if (entry === undefined) {
+      throw new Error('no board-of-directors entry');
+    }
+    return entry;
+  }
+
+  function mergedPowers(title: string): PowerRow[] {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '', p.quote ?? '']),
+    );
+  }
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(MERGED);
+    expect(text).toContain('Ark. Const. art. 14, § 3(c)(1)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    expect(
+      byPower(
+        boardEntry().powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]),
+      ),
+    ).toEqual(BOARD_POWERS);
+    // Every district's board office is the `placeholder: true` entry's office (D-772: no source
+    // gives a board's size), which PIPE-expand step 2 makes with no powers, so the quoted rows stay
+    // on the entry until a district's board has a sourced entry of its own; no type default is
+    // carried in their place.
+    for (const title of [
+      'Scranton School District Board of Directors',
+      'Paris School District Board of Directors',
+    ]) {
+      expect(mergedPowers(title), title).toEqual([]);
+    }
+  });
+
+  it('the election and ballot facts are quoted where their page holds them', () => {
+    const type = merged.template.template.government_types.find(
+      (t) => t.kind === 'school_district',
+    );
+    expect([type?.elected.value, type?.elected.source_url, type?.elected.citation]).toEqual([
+      true,
+      COMPILATION,
+      'Ark. Code § 6-14-111(a)(2)',
+    ]);
+    const partisan = boardEntry().partisan;
+    expect([partisan?.value, partisan?.source_url, partisan?.citation]).toEqual([
+      false,
+      COMPILATION,
+      'Ark. Code § 7-10-102(a)',
+    ]);
+  });
+
+  it('no term start is written for a board seat', () => {
+    // § 6-13-617(b)(1): a director assumes the duties when the county clerk commissions the
+    // director on receiving the oath's certification, a day no calendar rule states.
+    expect(boardEntry().term_start).toBeNull();
+  });
+
+  it('no superintendent, regent or other school office of this family is elected', () => {
+    const types = new Set(
+      templateOfficeEntries(merged.template.template).map(({ entry }) => entry.office_type),
+    );
+    expect(NOT_ELECTED.filter((type) => types.has(type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => NOT_ELECTED.includes(o.office_type_id)).length).toBe(
+      0,
+    );
   });
 });
