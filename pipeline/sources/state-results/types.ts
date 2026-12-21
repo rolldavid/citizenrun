@@ -83,6 +83,7 @@ export type ResultsSourceId =
   | 'sc-results'
   | 'tn-sos-results'
   | 'tx-sos-results'
+  | 'tx-tlc-results'
   | 'vt-sos-results'
   | 'wy-sos-results'
   | 'enhanced-voting'

@@ -261,7 +261,7 @@ export type DirectorySource = {
   /** The page or file each read starts from. */
   readonly url: string;
   readonly hosts: readonly string[];
-  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx';
+  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
   readonly cadence: 'weekly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];

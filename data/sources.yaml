@@ -6869,6 +6869,45 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: tx-tlc-results
+  kind: dataset
+  name: Texas Legislative Council comprehensive VTD election returns
+  publisher: Texas Legislative Council
+  url: https://data.capitol.texas.gov/dataset/comprehensive-election-datasets-compressed-format
+  terms_url: https://data.capitol.texas.gov/dataset/comprehensive-election-datasets-compressed-format
+  terms_read_on: 2026-12-21
+  basis: 'The Capitol Data Portal identifies the Comprehensive Election Datasets (Compressed Format) package as Creative Commons Attribution (CC BY). Credit Texas Legislative Council.'
+  licence_spdx: CC-BY-4.0
+  attribution: Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [data.capitol.texas.gov]
+  results_host: true
+  state: TX
+  robots_decisions:
+    - {
+        url: 'https://data.capitol.texas.gov/dataset/comprehensive-election-datasets-compressed-format',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://data.capitol.texas.gov/api/',
+        decision: disallowed,
+        rule: 'Disallow: /api/',
+        checked_on: 2026-12-21,
+      }
+  fetch_class: adapter
+  fields: [County, FIPS, VTD, cntyvtd, vtdkeyvalue, Office, Name, Party, Incumbent, Votes]
+  notes: 'Robots of data.capitol.texas.gov checked 2026-12-21: Allow / with Crawl-Delay 10, Disallow /api/. The reader fetches only the allowed dataset HTML page and direct /dataset/.../resource/.../download/*.zip archives, never /api/. Each VTD archive holds 2012-vintage *_Election_Returns.csv files with statewide, legislative, judicial and county precinct totals.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Finalized VTD election return archives published after each election cycle',
+      every_days: 365,
+    }
+
 - id: fec-cfsded
   kind: dataset
   name: Combined Federal/State Disclosure and Election Directory
@@ -31054,6 +31093,45 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ny-its-locality-websites
+  kind: dataset
+  name: New York State Locality Hierarchy with Websites
+  publisher: NYS Office of Information Technology Services
+  url: https://data.ny.gov/resource/55k6-h6qq.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-21
+  basis: 'Published on Open NY by NYS Office of Information Technology Services under the OPEN NY Terms of Use; contains only public municipality hierarchy codes and official websites.'
+  licence_spdx: null
+  attribution: NYS Office of Information Technology Services
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/55k6-h6qq.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: api
+  fields:
+    [
+      swis_code,
+      type,
+      county,
+      city_name,
+      town_name,
+      village_name,
+      municipality,
+      website,
+      gnis_id,
+      county_fips,
+    ]
+  notes: 'Socrata SoQL naming only the public locality columns in fields; robots.txt of data.ny.gov allows /resource/ with Crawl-delay 1. Seeds official county, city, town and village websites for NY governing-body discovery after strict official-host validation; zero personal data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: in-aim-municipal
   kind: crawl_host
   name: Indiana Municipal Directory
@@ -31224,6 +31302,33 @@
   ci_status: unknown
   state: WA
   notes: "Each county's elections office with the link to its own page; the page names no officeholder."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-pdc-officials
+  kind: dataset
+  name: Washington PDC Financial Affairs Disclosures (sitting local elected officials)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/ehbc-shxw.json
+  terms_url: https://data.wa.gov/d/ehbc-shxw
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain dataset published by the Washington State Public Disclosure Commission on data.wa.gov (same dataset as wa-pdc-f1). Only sitting local elected officeholders from the offices column are read.'
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/ehbc-shxw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  fetch_class: api
+  fields: [id, person_id, name, receipt_date, period_start, period_end, url, offices]
+  notes: 'Socrata SoQL over active annual F-1 filings with offices != []. Never requests candidacies, financial json, certification contact fields or history; drops address/city/state/postcode inside offices at parse; restricts to an explicit local elected office allowlist, latest filing per person_id, non-expired dates and conflict-free single seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

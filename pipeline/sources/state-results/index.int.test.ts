@@ -418,6 +418,7 @@ describe('runStateResults', () => {
       'sc-results',
       'tn-sos-results',
       'tx-sos-results',
+      'tx-tlc-results',
       'va-results',
       'vt-sos-results',
       'wa-results',

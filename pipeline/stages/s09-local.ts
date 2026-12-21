@@ -325,6 +325,14 @@ import {
 import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
 import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
 import {
+  NY_LOCALITY_WEBSITES,
+  readNewYorkLocalityWebsites,
+} from '../sources/state-local-rosters/ny-websites.ts';
+import {
+  WA_PDC_OFFICIALS,
+  readWaPdcOfficials,
+} from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import {
   ohioCommitteeSources,
   ohioCommitteeSource,
   ohioCommitteeTitle,
@@ -4521,6 +4529,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
+    [NY_LOCALITY_WEBSITES.key, (ctx) => readNewYorkLocalityWebsites(ctx)],
     [NYC_COUNCIL.key, readNycCouncil],
   ],
   NJ: [
@@ -4609,6 +4618,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
+    [WA_PDC_OFFICIALS.key, (ctx) => readWaPdcOfficials(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
     [CLALLAM_PCOS.key, readClallam],
     [CLARK_PCOS.key, readClark],
