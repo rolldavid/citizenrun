@@ -74,9 +74,7 @@ export function directorySchedule(
     // failed terms check, or host deferral never qualifies. An earlier ca-roster
     // reader could record `ok` with zero rows when both section PDFs failed.
     const emptyRecoveredOk =
-      key === 'ca-roster' &&
-      status === 'ok' &&
-      !payload.rows.some((row) => row.directory === key);
+      key === 'ca-roster' && status === 'ok' && !payload.rows.some((row) => row.directory === key);
     if (
       check &&
       checked <= now.toISOString() &&

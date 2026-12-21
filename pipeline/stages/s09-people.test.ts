@@ -37,7 +37,11 @@ function makePerson(
     photo: null,
     website: null,
     roster_only: false,
-    origin: { created_by: 'bundle', key, datasets: [key.startsWith('wikidata:') ? 'wikidata' : 'crawl'] },
+    origin: {
+      created_by: 'bundle',
+      key,
+      datasets: [key.startsWith('wikidata:') ? 'wikidata' : 'crawl'],
+    },
   });
 }
 
@@ -66,7 +70,11 @@ function builtOf(people: BPerson[], officeholders: BOfficeholder[]): HoldersOutp
     officeholders,
     committees: [],
     committeeMemberships: [],
-    candidates: people.map((p) => ({ personKey: p.source_key, bioguide: null, wikipediaTitles: [] })),
+    candidates: people.map((p) => ({
+      personKey: p.source_key,
+      bioguide: null,
+      wikipediaTitles: [],
+    })),
     counts: {},
     conflicts: [],
     partyEvidence: new Map(),
@@ -78,7 +86,12 @@ describe('applyLocalRosters appellate and capacity reconciliation', () => {
     const supreme = 'zz-supreme-court-justice';
     const appeals = 'zz-court-of-appeals-judge';
     const unheld = 'zz-other-appellate-court';
-    const rosterOther = makePerson(`roster:${supreme}:bill former`, 'Bill Former', 'Bill', 'Former');
+    const rosterOther = makePerson(
+      `roster:${supreme}:bill former`,
+      'Bill Former',
+      'Bill',
+      'Former',
+    );
     const wdJustice = makePerson('wikidata:Q90001', 'Avery Quill', 'Avery', 'Quill');
     const wdUnheld = makePerson('wikidata:Q90002', 'Blake Marrow', 'Blake', 'Marrow');
     const out = applyLocalRosters({

@@ -698,9 +698,7 @@ export function applyLocalRosters(input: {
     if (readings.some((k) => held.names.has(k))) return true;
     const ref = refBySlug.get(row.office_key);
     return (
-      held.people.size > 0 &&
-      ref !== undefined &&
-      JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
+      held.people.size > 0 && ref !== undefined && JUDICIAL_OFFICE_TYPES.has(ref.office_type_id)
     );
   };
   const remainingRosterByOffice = new Map<string, number>();
