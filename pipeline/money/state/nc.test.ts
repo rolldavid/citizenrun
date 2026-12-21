@@ -1,7 +1,8 @@
 // The North Carolina adapter (`nc-sbe-cf`, PIPE-money-state-nc) on the fixtures under
 // __fixtures__/nc: the export parser, superseded originals, the committee lookup and its cache, the
-// clearance before any request, the form steps, the join and the receipt links. No case starts a
-// browser or fetches: a fake form session serves the fixture exports and lookup pages.
+// clearance before any request, the form steps, the join and the receipt links, for the two chambers
+// and the Council of State. No case starts a browser or fetches: a fake form session serves the
+// fixture exports and lookup pages.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
@@ -17,10 +18,12 @@ import {
   NC_COLUMNS,
   NC_COMMITTEE_CACHE_KEY,
   NC_COMMITTEE_REFRESH_DAYS,
+  NC_EXPORT_OFFICES,
   NC_EXPORT_URL,
   NC_OFFICE_CHECKBOX,
   NC_OFFICE_TEXT,
   NC_SEARCH_PAGE,
+  NC_STATEWIDE_OFFICES,
   NcCommitteeCacheSchema,
   NcFieldsChanged,
   NcSourceNotCleared,
@@ -31,18 +34,21 @@ import {
   makeNcSbeCfAdapter,
   ncFilerPageUrl,
   ncLookupUrl,
+  ncOfficeText,
   ncReportId,
   ncSbeCfEntry,
   ncSbeCfProfile,
   parseCommitteeLookup,
   parseNcExport,
   parseSourceDate,
+  ncStatewideCheckbox,
 } from '../../sources/states/nc-sbe-cf.ts';
-import type { NcRow } from '../../sources/states/nc-sbe-cf.ts';
+import type { NcExportOffice, NcRow, NcStatewideOffice } from '../../sources/states/nc-sbe-cf.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
+import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
@@ -91,6 +97,28 @@ function fixtureBytes(name: string): Uint8Array {
 function fixtureText(name: string): string {
   return readFileSync(fixtureFile(FIXTURE_DIR, name), 'utf8');
 }
+
+/** A Council of State office's saved sample: the captured cut, else the made-up one; null for none. */
+function statewideFixture(office: NcStatewideOffice): string | null {
+  const name = `export-${office.text.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}.csv`;
+  return [name, `zz-${name}`].find((found) => existsSync(join(FIXTURE_DIR, found))) ?? null;
+}
+
+/** The fixture an office's export answers with; null for an office with none (an empty export). */
+function exportFixture(office: NcExportOffice): string | null {
+  return typeof office === 'string' ? `zz-export-${office}.csv` : statewideFixture(office);
+}
+
+/** The export fixtures, in export order: the House, the Senate, then the Council of State's. */
+const EXPORT_FIXTURES: readonly string[] = NC_EXPORT_OFFICES.flatMap((office) => {
+  const name = exportFixture(office);
+  return name === null ? [] : [name];
+});
+
+/** The Council of State offices with a fixture export. */
+const STATEWIDE_WITH_FIXTURE = NC_STATEWIDE_OFFICES.filter(
+  (office) => statewideFixture(office) !== null,
+);
 
 type LookupEntry = { OrgName: string; SBoEID: string; CandName: string; OrgGroupID: number };
 
@@ -144,6 +172,11 @@ function rawRows(name: string): Record<string, string>[] {
   });
 }
 
+/** Every row of every export fixture. */
+function allRawRows(): Record<string, string>[] {
+  return EXPORT_FIXTURES.flatMap((name) => rawRows(name));
+}
+
 const TYPE = NC_COLUMNS.type[0];
 const NAME = NC_COLUMNS.name[0];
 const COMMITTEE = NC_COLUMNS.committeeId[0];
@@ -172,6 +205,8 @@ function fakeSession(
     exportError?: FormExportError;
     lookupError?: FormExportError;
     events?: string[];
+    /** An export's bytes by the office text searched, in place of the fixture's. */
+    exportBytes?: (office: string) => Uint8Array | undefined;
   } = {},
 ): { session: FormSession; calls: SessionCalls } {
   const calls: SessionCalls = { exports: [], lookups: [], events: opts.events ?? [], closed: 0 };
@@ -190,17 +225,27 @@ function fakeSession(
       }
       start('/CFTxnLkup/Results');
       start('/CFTxnLkup/Export');
-      const office = o.steps.find(
-        (step) =>
-          step.kind === 'check' &&
-          (step.selector === NC_OFFICE_CHECKBOX.house ||
-            step.selector === NC_OFFICE_CHECKBOX.senate),
+      const office = NC_EXPORT_OFFICES.find((candidate) =>
+        o.steps.some(
+          (step) =>
+            step.kind === 'check' &&
+            step.selector ===
+              (typeof candidate === 'string'
+                ? NC_OFFICE_CHECKBOX[candidate]
+                : ncStatewideCheckbox(candidate)),
+        ),
       );
-      const name =
-        office?.selector === NC_OFFICE_CHECKBOX.senate
-          ? 'zz-export-senate.csv'
-          : 'zz-export-house.csv';
-      return Promise.resolve({ bytes: fixtureBytes(name), finalUrl: NC_EXPORT_URL });
+      if (office === undefined) {
+        return Promise.reject(new Error('no office is checked'));
+      }
+      const own = opts.exportBytes?.(ncOfficeText(office));
+      if (own !== undefined) {
+        return Promise.resolve({ bytes: own, finalUrl: NC_EXPORT_URL });
+      }
+      const name = exportFixture(office);
+      // An office with no fixture answers an export of the header alone.
+      const bytes = name === null ? headerOnly() : fixtureBytes(name);
+      return Promise.resolve({ bytes, finalUrl: NC_EXPORT_URL });
     },
     readDocument(o) {
       const name = new URL(o.url).searchParams.get('name') ?? '';
@@ -222,6 +267,12 @@ function fakeSession(
     },
   };
   return { session, calls };
+}
+
+/** The house export's header line alone: an export with no rows. */
+function headerOnly(): Uint8Array {
+  const [head] = fixtureText('zz-export-house.csv').split(/\r?\n/u);
+  return new TextEncoder().encode(`${head ?? ''}\r\n`);
 }
 
 type Robots = Awaited<ReturnType<PipelineFetcher['robotsFor']>>;
@@ -320,6 +371,7 @@ function harness(
     lookupError?: FormExportError;
     bucket?: MemoryBucket;
     events?: string[];
+    exportBytes?: (office: string) => Uint8Array | undefined;
   } = {},
 ): Harness {
   const fetcher = fakeFetcher(opts.robots);
@@ -330,6 +382,7 @@ function harness(
     ...(opts.exportError === undefined ? {} : { exportError: opts.exportError }),
     ...(opts.lookupError === undefined ? {} : { lookupError: opts.lookupError }),
     ...(opts.events === undefined ? {} : { events: opts.events }),
+    ...(opts.exportBytes === undefined ? {} : { exportBytes: opts.exportBytes }),
   });
   const state = { opened: 0 };
   const adapter = makeNcSbeCfAdapter({
@@ -376,9 +429,9 @@ function stringsOf(value: unknown): string[] {
   return [];
 }
 
-/** All fixture rows of both exports, parsed and with superseded originals dropped. */
+/** All fixture rows of every export, parsed and with superseded originals dropped. */
 function keptRows(): NcRow[] {
-  return ['zz-export-house.csv', 'zz-export-senate.csv'].flatMap(
+  return EXPORT_FIXTURES.flatMap(
     (name) => dropSupersededOriginals(parseNcExport(fixtureBytes(name)).rows).kept,
   );
 }
@@ -436,7 +489,7 @@ describe('the nc-sbe-cf parser', () => {
   });
 
   it('loans, refunds and interest are not contributions and are dropped by type', () => {
-    const raw = [...rawRows('zz-export-house.csv'), ...rawRows('zz-export-senate.csv')];
+    const raw = allRawRows();
     const notContribution = ['Outstanding Loan', 'Loan', 'Forgiven Loan', 'Refund', 'Interest'];
     const expected: Record<string, number> = {};
     for (const row of raw) {
@@ -450,7 +503,7 @@ describe('the nc-sbe-cf parser', () => {
     );
     const dropped: Record<string, number> = {};
     const rows: NcRow[] = [];
-    for (const name of ['zz-export-house.csv', 'zz-export-senate.csv']) {
+    for (const name of EXPORT_FIXTURES) {
       const parsed = parseNcExport(fixtureBytes(name));
       rows.push(...parsed.rows);
       for (const [reason, count] of Object.entries(parsed.dropped)) {
@@ -565,7 +618,7 @@ describe('the nc-sbe-cf form steps and exports', () => {
     ).toBe(true);
   });
 
-  it('two exports are made per window, house then senate, and contributions for the same window make no new export', async () => {
+  it('one export is made per window and office, house, senate, then each Council of State office, and contributions for the same window make no new export', async () => {
     const h = harness();
     const filers = await collect(h.adapter.filers(h.ctx));
     // The filer list reads every two-year period since 2018, oldest first, in one session.
@@ -573,13 +626,15 @@ describe('the nc-sbe-cf form steps and exports', () => {
       from: `${String(cycle - 1)}-01-01`,
       to: `${String(cycle)}-12-31`,
     }));
+    expect(NC_EXPORT_OFFICES).toHaveLength(12);
     expect(h.calls.exports).toEqual(
-      periods.flatMap((period) => [
-        formStepsFor(period, 'house', TODAY),
-        formStepsFor(period, 'senate', TODAY),
-      ]),
+      periods.flatMap((period) =>
+        NC_EXPORT_OFFICES.map((office) => formStepsFor(period, office, TODAY)),
+      ),
     );
-    expect(h.calls.exports.at(-1)).toEqual(formStepsFor(WINDOW, 'senate', TODAY));
+    expect(h.calls.exports.at(-1)).toEqual(
+      formStepsFor(WINDOW, NC_EXPORT_OFFICES.at(-1) ?? 'senate', TODAY),
+    );
     expect(h.calls.closed).toBe(1);
     const exported = h.calls.exports.length;
     const rows = await collect(
@@ -597,7 +652,7 @@ describe('the nc-sbe-cf form steps and exports', () => {
     );
     expect(h.calls.exports).toHaveLength(exported);
     expect(h.opened).toBe(1);
-    // A window no filer list exported needs its own two exports.
+    // A window no filer list exported needs its own exports, one per office.
     await collect(
       h.adapter.contributions(h.ctx, {
         ...windowOf(filers.map((f) => f.filerId)),
@@ -606,7 +661,7 @@ describe('the nc-sbe-cf form steps and exports', () => {
         to: '2016-12-31',
       }),
     );
-    expect(h.calls.exports).toHaveLength(exported + 2);
+    expect(h.calls.exports).toHaveLength(exported + NC_EXPORT_OFFICES.length);
     expect(h.calls.exports[exported]).toEqual(
       formStepsFor({ from: '2015-01-01', to: '2016-12-31' }, 'house', TODAY),
     );
@@ -617,21 +672,30 @@ describe('the nc-sbe-cf form steps and exports', () => {
     expect(report.requests).toBeGreaterThan(0);
   });
 
-  it('each committee is one filer of the chamber of its export, with no district or election year', async () => {
+  it('each committee is one filer of the office of its export, with no district or election year', async () => {
     const h = harness();
     const filers = await collect(h.adapter.filers(h.ctx));
-    const houseIds = new Set(rawRows('zz-export-house.csv').map((row) => row[COMMITTEE] ?? ''));
-    const senateIds = new Set(rawRows('zz-export-senate.csv').map((row) => row[COMMITTEE] ?? ''));
-    expect(filers.map((f) => f.filerId)).toEqual([...new Set([...houseIds, ...senateIds])].sort());
+    const officeOf = new Map<string, string>();
+    for (const office of NC_EXPORT_OFFICES) {
+      const name = exportFixture(office);
+      for (const row of name === null ? [] : rawRows(name)) {
+        officeOf.set(row[COMMITTEE] ?? '', ncOfficeText(office));
+      }
+    }
+    expect(filers.map((f) => f.filerId)).toEqual([...officeOf.keys()].sort());
     for (const filer of filers) {
-      expect(filer.officeText).toBe(
-        houseIds.has(filer.filerId) ? NC_OFFICE_TEXT.house : NC_OFFICE_TEXT.senate,
-      );
+      expect(filer.officeText).toBe(officeOf.get(filer.filerId));
+      expect(filer.district).toBeNull();
+      expect(filer.electionYear).toBeNull();
+    }
+    const houseIds = new Set(rawRows('zz-export-house.csv').map((row) => row[COMMITTEE] ?? ''));
+    for (const filer of filers.filter((f) => ncSbeCfProfile.chamberOf(f.officeText) !== null)) {
       expect(ncSbeCfProfile.chamberOf(filer.officeText)).toBe(
         houseIds.has(filer.filerId) ? 'house' : 'senate',
       );
-      expect(filer.district).toBeNull();
-      expect(filer.electionYear).toBeNull();
+      expect(filer.officeText).toBe(
+        houseIds.has(filer.filerId) ? NC_OFFICE_TEXT.house : NC_OFFICE_TEXT.senate,
+      );
     }
     expect(ncSbeCfProfile.chamberOf(' n.c. senate ')).toBe('senate');
     expect(ncSbeCfProfile.chamberOf('Council Member')).toBeNull();
@@ -644,10 +708,7 @@ describe('the nc-sbe-cf committee lookup', () => {
     const filers = await collect(h.adapter.filers(h.ctx));
     const lookups = lookupFixtures();
     const names = new Map(
-      [...rawRows('zz-export-house.csv'), ...rawRows('zz-export-senate.csv')].map((row) => [
-        row[COMMITTEE] ?? '',
-        row[COMMITTEE_NAME] ?? '',
-      ]),
+      allRawRows().map((row) => [row[COMMITTEE] ?? '', row[COMMITTEE_NAME] ?? '']),
     );
     expect(h.calls.lookups.sort()).toEqual([...names.values()].sort());
     let missing = 0;
@@ -714,9 +775,10 @@ describe('the nc-sbe-cf committee lookup', () => {
     expect(looked.has(stale.OrgName)).toBe(true);
     expect(looked.has(nearlyStale.OrgName)).toBe(false);
     expect(looked.has(fresh.OrgName)).toBe(false);
-    // The committee with no lookup fixture is not in the cache and is looked up.
-    const uncached = filers.filter((f) => !lookups.some((l) => l.SBoEID === f.filerId));
-    expect(uncached.length).toBeGreaterThan(0);
+    // Every committee not in the cache is looked up, the one with no lookup fixture among them.
+    const cached = new Set([stale.SBoEID, nearlyStale.SBoEID, fresh.SBoEID]);
+    const uncached = filers.filter((f) => !cached.has(f.filerId));
+    expect(uncached.some((f) => !lookups.some((l) => l.SBoEID === f.filerId))).toBe(true);
     expect(h.calls.lookups).toHaveLength(1 + uncached.length);
     const firstLookup = events.indexOf('lookup');
     expect(events.indexOf(`get:${NC_COMMITTEE_CACHE_KEY}`)).toBeLessThan(firstLookup);
@@ -785,7 +847,7 @@ describe('the nc-sbe-cf contributions', () => {
       expect(total?.date ?? '9999').not.toBe(row.date);
     }
     // Organisation rows are yielded one by one, with their names as filed.
-    const raw = [...rawRows('zz-export-house.csv'), ...rawRows('zz-export-senate.csv')];
+    const raw = allRawRows();
     const named = rows.filter((row) => row.organisationName !== null);
     expect(named.length).toBeGreaterThan(0);
     for (const row of named) {
@@ -878,7 +940,7 @@ describe('the nc-sbe-cf join and receipts', () => {
     expect(withGroup).toBeGreaterThan(0);
     expect(withoutGroup).toBeGreaterThan(0);
     // The receipt's total is the filed sum of the spelling's rows for that filer.
-    const raw = [...rawRows('zz-export-house.csv'), ...rawRows('zz-export-senate.csv')];
+    const raw = allRawRows();
     for (const receipt of direct) {
       const spelling = [...donors.entries()].find(([, key]) => key === receipt.entity_key)?.[0];
       const own = rows.filter(
@@ -1210,8 +1272,7 @@ describe('the nc-sbe-cf clearance and refusals', () => {
       terms_read_on: '2026-12-01',
       robots_checked_on: '2026-12-01',
     });
-    const spellings = rawRows('zz-export-house.csv')
-      .concat(rawRows('zz-export-senate.csv'))
+    const spellings = allRawRows()
       .filter((row) => ORG_TYPES.has(row[TYPE] ?? ''))
       .map((row) => row[NAME] ?? '');
     expect(spellings.length).toBeGreaterThan(0);
@@ -1246,7 +1307,7 @@ describe('the nc-sbe-cf entry and fixtures', () => {
     expect(ncSbeCfEntry.state).toBe(testScope.scope);
     expect(ncSbeCfEntry.profile).toBe(ncSbeCfProfile);
     expect(ncSbeCfProfile.datasets).toEqual(['nc-sbe-cf']);
-    expect(ncSbeCfProfile.tiers).toEqual(['chamber_full_name']);
+    expect(ncSbeCfProfile.tiers).toEqual(['chamber_full_name', 'office_full_name']);
     expect(ncSbeCfProfile.duplicateRule).toBe('superseded_original');
     expect(ncSbeCfEntry.create(unclassifiedStateClassifier())).not.toBe(
       ncSbeCfEntry.create(unclassifiedStateClassifier()),
@@ -1287,7 +1348,7 @@ describe('the nc-sbe-cf entry and fixtures', () => {
       expect(meta.originalSha256 === undefined).toBe(meta.transformations === undefined);
       const transformations = meta.transformations ?? [];
       const redacted = transformations.filter((entry) => entry.startsWith('redacted: '));
-      if (/^export-(house|senate)\.csv$/u.test(name)) {
+      if (/^export-[a-z0-9-]+\.csv$/u.test(name)) {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/u);
         expect(meta.originalSha256).not.toBe(meta.sha256);
         expect(transformations.some((entry) => entry.startsWith('cut to '))).toBe(true);
@@ -1296,6 +1357,206 @@ describe('the nc-sbe-cf entry and fixtures', () => {
         expect(redacted).toEqual([]);
       }
     }
+  });
+});
+
+describe('the nc-sbe-cf Council of State', () => {
+  function statewidePerson(n: number, fullName: string, officeTypeId: string): StatePerson {
+    const tokens = fullName.split(/\s+/u);
+    return {
+      personKey: `wikidata:Q${String(900_000 + n)}`,
+      role: 'officeholder',
+      name: fullName,
+      firstName: tokens[0] ?? null,
+      lastName: tokens.at(-1) ?? null,
+      officeKey: `nc-${officeTypeId}-fixture`,
+      chamber: null,
+      officeTypeId,
+      district: null,
+      raceKey: null,
+      electionKey: null,
+      electionYear: null,
+    };
+  }
+
+  const statewideOfficeOf = (text: string | null): string | null =>
+    ncSbeCfProfile.statewideOfficeOf?.(text) ?? null;
+
+  /** The filer list, and the filer of the one Council of State office given, with its name. */
+  async function statewideFiler(officeTypeId: string): Promise<{
+    filers: StateFiler[];
+    filer: StateFiler;
+    first: string;
+    last: string;
+  }> {
+    const h = harness();
+    const filers = await collect(h.adapter.filers(h.ctx));
+    const filer = filers.find((f) => statewideOfficeOf(f.officeText) === officeTypeId);
+    const parts = filer?.candidateName.split(/\s+/u) ?? [];
+    const first = parts[0];
+    const last = parts.at(-1);
+    if (filer === undefined || first === undefined || last === undefined || parts.length < 2) {
+      throw new Error(`no fixture filer of ${officeTypeId} with a given and a family name`);
+    }
+    return { filers, filer, first, last };
+  }
+
+  it("a Council of State office's form steps check its own box, by its id as the page writes it, and are otherwise the chamber's", () => {
+    expect(NC_STATEWIDE_OFFICES.map((office) => office.text)).toEqual([
+      'Governor',
+      'Lieutenant Governor',
+      'Secretary of State',
+      'State Auditor',
+      'State Treasurer',
+      'Superintendent of Public Instruction',
+      'Attorney General',
+      'Commissioner of Agriculture',
+      'Commissioner of Labor',
+      'Commissioner of Insurance',
+    ]);
+    const house = formStepsFor(WINDOW, 'house', TODAY);
+    for (const office of NC_STATEWIDE_OFFICES) {
+      const steps = formStepsFor(WINDOW, office, TODAY);
+      expect(steps[3]).toEqual({ kind: 'check', selector: `[id="chkOffice_${office.code}"]` });
+      expect(steps.filter((_, i) => i !== 3)).toEqual(house.filter((_, i) => i !== 3));
+    }
+    const governor = NC_STATEWIDE_OFFICES.find((office) => office.officeTypeId === 'governor');
+    expect(governor === undefined ? null : ncStatewideCheckbox(governor)).toBe(
+      '[id="chkOffice_GOV "]',
+    );
+  });
+
+  it('a statewide filer is resolved to its office type and a legislative one is not', async () => {
+    expect(STATEWIDE_WITH_FIXTURE.length).toBeGreaterThan(0);
+    const h = harness();
+    const filers = await collect(h.adapter.filers(h.ctx));
+    const statewideIds = new Set(
+      STATEWIDE_WITH_FIXTURE.flatMap((office) =>
+        rawRows(statewideFixture(office) ?? '').map((row) => row[COMMITTEE] ?? ''),
+      ),
+    );
+    expect(statewideIds.size).toBeGreaterThan(0);
+    for (const filer of filers) {
+      const office = NC_STATEWIDE_OFFICES.find((found) => found.text === filer.officeText);
+      expect(office !== undefined).toBe(statewideIds.has(filer.filerId));
+      expect(statewideOfficeOf(filer.officeText)).toBe(office?.officeTypeId ?? null);
+      expect(ncSbeCfProfile.chamberOf(filer.officeText) === null).toBe(office !== undefined);
+    }
+    for (const office of NC_STATEWIDE_OFFICES) {
+      expect(STATE_SCOPE_STATEWIDE_TYPES).toContain(office.officeTypeId);
+      expect(statewideOfficeOf(` ${office.text.toLowerCase()} `)).toBe(office.officeTypeId);
+      expect(ncSbeCfProfile.chamberOf(office.text)).toBeNull();
+    }
+    for (const text of [
+      NC_OFFICE_TEXT.house,
+      NC_OFFICE_TEXT.senate,
+      'Supreme Court Associate Justice',
+      'Council Member',
+      null,
+    ]) {
+      expect(statewideOfficeOf(text)).toBeNull();
+    }
+  });
+
+  it("a statewide person is linked only through office_full_name, to its own office's filer and not another office's of the same name", async () => {
+    const { filers, filer, first, last } = await statewideFiler('governor');
+    const sameName = filers.filter(
+      (f) => f.filerId !== filer.filerId && f.candidateName === filer.candidateName,
+    );
+    expect(sameName.map((f) => statewideOfficeOf(f.officeText))).toEqual(['attorney-general']);
+    const governor = statewidePerson(1, `${first} ${last}`, 'governor');
+    const { proposals, noFiler } = proposeLinks({
+      persons: [governor],
+      filers,
+      profile: ncSbeCfProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(noFiler).toEqual([]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: governor.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'office_full_name',
+          outcome: 'proposed',
+        }),
+      ),
+    );
+    // A legislator of the same name is matched to neither office's filer.
+    const legislator = person(3, `${first} ${last}`, 'house');
+    const asLegislator = proposeLinks({
+      persons: [legislator],
+      filers,
+      profile: ncSbeCfProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(asLegislator.proposals).toEqual([]);
+    expect(asLegislator.noFiler).toEqual([legislator.personKey]);
+    // A statewide person named as a House member's candidate is never matched through a chamber tier.
+    const houseLookup = [...lookupFixtures().values()].find((l) =>
+      rawRows('zz-export-house.csv').some((row) => row[COMMITTEE] === l.SBoEID),
+    );
+    const houseParts = houseLookup?.CandName.split(' ') ?? [];
+    const named = statewidePerson(
+      2,
+      `${houseParts[0] ?? ''} ${houseParts.at(-1) ?? ''}`,
+      'governor',
+    );
+    const asStatewide = proposeLinks({
+      persons: [named],
+      filers,
+      profile: ncSbeCfProfile,
+      rule: 'two_year_dated',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(asStatewide.proposals).toEqual([]);
+    expect(asStatewide.noFiler).toEqual([named.personKey]);
+  });
+
+  it("a statewide filer's contributions are read from its office's export", async () => {
+    const h = harness();
+    const filers = await collect(h.adapter.filers(h.ctx));
+    const governor = filers.find((f) => statewideOfficeOf(f.officeText) === 'governor');
+    if (governor === undefined) throw new Error('no governor filer');
+    const rows = await collect(h.adapter.contributions(h.ctx, windowOf([governor.filerId])));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.filerId === governor.filerId)).toBe(true);
+    const own = keptRows().filter(
+      (row) => row.filerId === governor.filerId && row.date >= WINDOW.from && row.date <= WINDOW.to,
+    );
+    expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
+      own.reduce((sum, row) => sum + row.amountCents, 0),
+    );
+  });
+
+  it("a committee in a chamber's and a Council of State office's exports is one filer of the office with more rows, counted committee_two_offices", async () => {
+    const { filer } = await statewideFiler('governor');
+    const governorFixture = statewideFixture(
+      NC_STATEWIDE_OFFICES.find((office) => office.officeTypeId === 'governor') ??
+        NC_STATEWIDE_OFFICES[0] ?? { code: '', text: '', officeTypeId: '' },
+    );
+    if (governorFixture === null) throw new Error('no governor fixture');
+    const [, firstRow] = fixtureText(governorFixture)
+      .replace(/^\uFEFF/u, '')
+      .split(/\r?\n/u);
+    const house = `${fixtureText('zz-export-house.csv').replace(/\r?\n?$/u, '')}\n${firstRow ?? ''}\n`;
+    const h = harness({
+      exportBytes: (office) =>
+        office === NC_OFFICE_TEXT.house ? new TextEncoder().encode(house) : undefined,
+    });
+    const filers = await collect(h.adapter.filers(h.ctx));
+    expect(filers.find((f) => f.filerId === filer.filerId)?.officeText).toBe('Governor');
+    const dropped = Object.fromEntries(
+      h.adapter.report().rowsDropped.map((r) => [r.reason, r.count]),
+    );
+    expect(dropped['committee_two_offices']).toBe(1);
+    expect(dropped['committee_two_chambers']).toBeUndefined();
   });
 });
 
