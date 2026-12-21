@@ -12,26 +12,15 @@
     "apps/mobile/src/platform/map/",
     "apps/mobile/src/features/record/",
     "apps/mobile/src/features/post/components/post-ready.tsx",
-    "apps/mobile/src/features/profile/components/person-page.tsx"
+    "apps/mobile/src/features/profile/components/person-page.tsx",
+    "apps/mobile/src/features/office/components/office-page.tsx"
   ],
   "settled": {
-    "(tabs)/index": {
-      "bytes": 1081000,
-      "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +3090 bytes from the focus, larger text and crop fixes after merging main (1080382 bytes)"
-    },
-    "office/[slug]/index": {
-      "bytes": 1037000,
-      "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-20: +1514 bytes from the shared chunks regrouped when the person and post pages load on demand (1036435 bytes)"
-    },
     "u/[handle]": {
-      "bytes": 1012000,
+      "bytes": 975000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes); re-measured 2026-12-20 at 974322 bytes, with the person, post and office pages loading on demand: lowered from 1012000"
     }
   },
   "baseline": {
