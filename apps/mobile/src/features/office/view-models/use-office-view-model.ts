@@ -2,7 +2,7 @@ import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
 import { useCallback, useMemo, useState } from 'react';
 
-import { useRepostFlow } from '@/features/post';
+import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
 import {
