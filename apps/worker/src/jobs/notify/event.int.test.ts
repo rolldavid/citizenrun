@@ -1187,6 +1187,122 @@ describe('J-notify.event repost', () => {
   });
 });
 
+// TEST-notify-rules' repost half of `social actions` and the rules under the table for it: one
+// grouped row per original and day, a batched push and no email.
+describe('TEST-notify-rules reposts', () => {
+  /** A's live post, and B, C and D, who may repost it. */
+  async function original(authorOverrides: Parameters<typeof insertUser>[1] = {}) {
+    const db = getTestDb();
+    const a = await insertUser(db, { handle: 'fixture_rules_a', ...authorOverrides });
+    const b = await insertUser(db, { handle: 'fixture_rules_b' });
+    const c = await insertUser(db, { handle: 'fixture_rules_c' });
+    const post = await insertPost(db, { authorId: a.id, caption: 'Fixture caption by A.' });
+    return { a, b, c, post };
+  }
+
+  it('social actions', async () => {
+    const db = getTestDb();
+    const { a, b, c, post } = await original();
+    const byB = await insertRepost(db, { original: post, authorId: b.id });
+    await run({ event: 'repost', repostId: byB.id });
+    expect(await rows(a.id)).toEqual([
+      {
+        userId: a.id,
+        type: 'repost',
+        actorId: b.id,
+        target: { type: 'post', id: post.id, repost_id: byB.id },
+        groupKey: `repost:${post.id}`,
+        dedupeKey: `repost:${post.id}:${b.id}:${TODAY}`,
+        pinned: false,
+      },
+    ]);
+    // C's repost the same day joins the same group.
+    const byC = await insertRepost(db, { original: post, authorId: c.id });
+    await run({ event: 'repost', repostId: byC.id });
+    const found = await rows(a.id);
+    expect(found).toHaveLength(2);
+    expect(found.map((row) => row.groupKey)).toEqual([`repost:${post.id}`, `repost:${post.id}`]);
+    // The push is batched: one group job per user and type under `<A>:repost` (900 seconds).
+    const pushes = await pushJobs();
+    expect(pushes.length).toBeGreaterThanOrEqual(1);
+    for (const job of pushes) {
+      expect(job).toEqual({
+        data: { kind: 'group', userId: a.id, type: 'repost', sessionIds: null },
+        singletonKey: `${a.id}:repost`,
+      });
+    }
+    // No email.
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it('the repost push setting turns the push off', async () => {
+    const db = getTestDb();
+    const { a, b, post } = await original({
+      notificationSettings: { repost: { push: false, email: null } },
+    });
+    const repost = await insertRepost(db, { original: post, authorId: b.id });
+    await run({ event: 'repost', repostId: repost.id });
+    // The row is written; no push is queued and no email.
+    expect((await rows(a.id)).map((row) => row.type)).toEqual(['repost']);
+    expect(await pushJobs()).toEqual([]);
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it('a reposter the recipient blocked writes no row', async () => {
+    const db = getTestDb();
+    const { a, b, c, post } = await original();
+    await insertBlock(db, { blockerId: a.id, blockedId: b.id });
+    const blocked = await insertRepost(db, { original: post, authorId: b.id });
+    await run({ event: 'repost', repostId: blocked.id });
+    expect(await rows(a.id)).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+    // Positive control: C, whom A did not block, writes one.
+    const byC = await insertRepost(db, { original: post, authorId: c.id });
+    await run({ event: 'repost', repostId: byC.id });
+    expect((await rows(a.id)).map((row) => row.actorId)).toEqual([c.id]);
+  });
+
+  it('a repost, an undo and a repost again on one day give one row', async () => {
+    const db = getTestDb();
+    const { a, b, post } = await original();
+    const first = await insertRepost(db, { original: post, authorId: b.id });
+    await run({ event: 'repost', repostId: first.id });
+    // The undo removes the repost; the row it gave stays.
+    await db.execute(sql`delete from posts where id = ${first.id}::uuid`);
+    const again = await insertRepost(db, { original: post, authorId: b.id });
+    expect(again.id).not.toBe(first.id);
+    await run({ event: 'repost', repostId: again.id });
+    const found = await rows(a.id);
+    expect(found).toHaveLength(1);
+    expect(found[0]?.dedupeKey).toBe(`repost:${post.id}:${b.id}:${TODAY}`);
+  });
+
+  it('the stored repost row holds the type and ids only', async () => {
+    const db = getTestDb();
+    const { a, b, post } = await original();
+    const repost = await insertRepost(db, {
+      original: post,
+      authorId: b.id,
+      caption: 'Fixture repost note.',
+    });
+    await run({ event: 'repost', repostId: repost.id });
+    const found = await rows(a.id);
+    expect(found.map((row) => row.type)).toEqual(['repost']);
+    const [row] = found;
+    expect(Object.keys(row?.target ?? {}).sort()).toEqual(['id', 'repost_id', 'type']);
+    expect(row?.target).toEqual({ type: 'post', id: post.id, repost_id: repost.id });
+    const text = JSON.stringify(found);
+    for (const forbidden of [
+      'fixture_rules_a',
+      'fixture_rules_b',
+      'Fixture caption',
+      'Fixture repost note',
+    ]) {
+      expect(text).not.toContain(forbidden);
+    }
+  });
+});
+
 describe('J-notify.event comment_live', () => {
   it("a top-level comment notifies the post's author with comment", async () => {
     const db = getTestDb();

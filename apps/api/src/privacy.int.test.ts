@@ -3188,6 +3188,73 @@ describe('the API privacy suite', () => {
     ]);
   });
 
+  it('message bodies go nowhere but the two members', async () => {
+    const testApp = await createTestApp();
+    const db = getTestDb();
+    const at = testApp.deps.clock.now();
+    // Five seconds into a minute, so no step crosses a rate-limit window.
+    testApp.deps.clock.set(new Date(Math.floor(at.getTime() / 60_000) * 60_000 + 5_000));
+    const now = testApp.deps.clock.now();
+    const sender = await insertUser(db, { email: 'fixture.dm.sender@example.test' });
+    const recipient = await insertUser(db, { email: 'fixture.dm.recipient@example.test' });
+    const stranger = await insertUser(db, { email: 'fixture.dm.stranger@example.test' });
+    await insertFollow(db, { followerId: recipient.id, targetType: 'user', targetId: sender.id });
+    const senderAuth = await signIn(db, sender, 'bearer', { authenticatedAt: now });
+    const recipientAuth = await signIn(db, recipient, 'bearer');
+    const strangerAuth = await signIn(db, stranger, 'bearer');
+    const body = `Fixture message ${marker()}`;
+
+    // Send.
+    const messageId = idAt(now);
+    const started = await testApp.request.post('/v1/conversations', {
+      auth: senderAuth,
+      body: { userId: recipient.id, message: { id: messageId, body } },
+    });
+    expect(started.status).toBe(201);
+    const { conversation } = StartConversationResponseSchema.parse(await started.json());
+    // Read: the two members see it, a third user does not.
+    const thread = `/v1/conversations/${conversation.id}/messages`;
+    for (const auth of [senderAuth, recipientAuth]) {
+      const read = await testApp.request.get(thread, { auth });
+      expect(read.status).toBe(200);
+      expect((await read.text()).includes(marker())).toBe(true);
+    }
+    const outside = await testApp.request.get(thread, { auth: strangerAuth });
+    expect(outside.status).toBe(404);
+    expectNoMarkerIn(await outside.text());
+    // Report.
+    const reported = await testApp.request.post('/v1/reports', {
+      auth: recipientAuth,
+      body: { targetType: 'message', targetId: messageId, reason: 'harassment' },
+    });
+    expect(reported.status).toBe(201);
+    // Export.
+    const exported = await testApp.request.post('/v1/me/export', { auth: senderAuth, body: {} });
+    expect(exported.status).toBe(202);
+
+    // The marker reached its intended stores and no other column.
+    expect((await findTextInTables(db, marker())).sort()).toEqual([
+      'conversations.last_preview',
+      'messages.body',
+      'reports.context',
+    ]);
+    // J-notify.push's payload holds ids only; no screening job was queued for the message.
+    const pushes = await queuedJobs(db, 'notify.push');
+    expect(pushes.map((job) => job.data)).toEqual([
+      { kind: 'message', messageId, recipientId: recipient.id, sessionIds: null },
+    ]);
+    const screens = await queuedJobs(db, 'moderate.text');
+    for (const job of screens) {
+      const data = JSON.stringify(job.data);
+      expect(data.includes(messageId) || data.includes(conversation.id)).toBe(false);
+    }
+    // The export is the worker's: the API queued it by id.
+    const exports = await queuedJobs(db, 'account.export');
+    expect(exports).toHaveLength(1);
+    // No log line and no job payload holds any form of it.
+    await expectNothingLeaked(testApp, [body]);
+  });
+
   it('every operation that takes text is listed', async () => {
     const { document, operations } = await committedOperations();
     const unlisted: string[] = [];
