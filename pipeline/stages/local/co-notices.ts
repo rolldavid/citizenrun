@@ -191,6 +191,8 @@ const saved = z
   .strictObject({
     version: z.literal(1),
     entries: z.array(entry).max(5000),
+    stopped: z.boolean().optional(),
+    unread: z.array(NoticeLink.shape.id).max(5000).optional(),
   })
   .refine(
     (r) =>
@@ -199,7 +201,8 @@ const saved = z
   );
 
 const DAY = 86400000;
-export const CO_NOTICE_BATCH = 320;
+export const CO_NOTICE_BATCH = 900;
+const BUDGET_MS = 42 * 60_000;
 const CHECKPOINT = 20;
 function matches(target: Target, row: Entry, day: string) {
   return (
@@ -248,14 +251,15 @@ export function coNoticeHoldings(target: Target, row: Entry, day: string): Roste
   return out;
 }
 
-// About 1,900 explicit five-seat matches. At most 320 notices per pass gives
-// a weekly rotation with headroom. Each notice keeps its own checked_at.
-// Interrupted runs can reuse all completed checkpoints, including negative reads.
+// Two bounded serial passes can cover the 1,744 matched districts.
+// Keep the weekly per-notice cadence and each notice's own checked_at.
+// Interrupted runs reuse completed checkpoints, including negative reads.
 export async function coloradoNotices(
   ctx: RunContext,
   input: Input,
   dryRun: boolean,
   read: typeof readCoPage = readCoPage,
+  clock: () => number = Date.now,
 ) {
   const targets = coloradoTargets(input);
   const counts = {
@@ -263,6 +267,8 @@ export async function coloradoNotices(
     directory: 0,
     matched: 0,
     attempted: 0,
+    cooling: 0,
+    remaining: 0,
     checked: 0,
     missing: 0,
     identity: 0,
@@ -281,6 +287,8 @@ export async function coloradoNotices(
   if (!targets.size) return { counts, holdings };
   const previous = await readRosterState(ctx, state, source, saved);
   const old = new Map<string, Entry>();
+  const unread = new Set<string>();
+  let stopped = false;
   const now = ctx.now.toISOString();
   if (
     previous &&
@@ -288,6 +296,10 @@ export async function coloradoNotices(
     previous.state === state &&
     previous.read_at <= now
   ) {
+    if (previous.read_on === ctx.today) {
+      stopped = previous.payload.stopped === true;
+      for (const id of previous.payload.unread ?? []) unread.add(id);
+    }
     for (const r of previous.payload.entries) {
       const target = targets.get(noticeName(r.link.name));
       if (target && matches(target, r, ctx.today) && r.checked <= previous.read_at)
@@ -306,19 +318,27 @@ export async function coloradoNotices(
           read_at: now,
           payload: {
             version: 1 as const,
+            stopped,
+            unread: [...unread].sort(),
             entries: [...active.values()].sort((a, b) => a.office.localeCompare(b.office)),
           },
         },
         saved,
       );
   };
-  const page = await read(ctx);
+  // A second pass the same day may continue a bounded batch, but must
+  // not immediately retry a host refusal or a failed layout.
+  const page = stopped ? { kind: 'stop' as const } : await read(ctx);
   const links = page.kind === 'ok' ? parseCoNoticeLinks(page.html) : [];
   counts.directory = links.length;
   // An empty login shell or truncated index cannot validate any new notice.
   if (links.length < 1000 || links.length > 5000) {
     counts.stopped++;
     for (const [k, r] of old) active.set(k, r);
+    if (!stopped) {
+      stopped = true;
+      await save();
+    }
   } else {
     const queue: { target: Target; link: NoticeLink; last: string }[] = [];
     for (const link of links) {
@@ -328,6 +348,10 @@ export async function coloradoNotices(
       const cached = old.get(link.id);
       const prior = cached && matches(target, cached, ctx.today) ? cached : undefined;
       if (prior) active.set(link.id, prior);
+      if (unread.has(link.id)) {
+        counts.cooling++;
+        continue;
+      }
       if (!prior || Date.parse(ctx.today) - Date.parse(prior.checked.slice(0, 10)) >= 7 * DAY)
         queue.push({ target, link, last: prior?.checked ?? '' });
     }
@@ -337,13 +361,14 @@ export async function coloradoNotices(
         (a.last || '9999').localeCompare(b.last || '9999') ||
         a.target.office.localeCompare(b.target.office),
     );
-    const started = Date.now();
+    const started = clock();
     let layoutFailures = 0;
     for (const { link, target } of queue.slice(0, CO_NOTICE_BATCH)) {
-      if (Date.now() - started >= 32 * 60_000) break;
+      if (clock() - started >= BUDGET_MS) break;
       counts.attempted++;
       const body = await read(ctx, link.id);
       if (body.kind === 'stop') {
+        stopped = true;
         counts.stopped++;
         break;
       }
@@ -353,7 +378,9 @@ export async function coloradoNotices(
       // A redesigned site or challenge returning HTTP 200 must not wipe
       // prior dated evidence. Stop after three consecutive unreadable pages.
       if (result.kind === 'layout') {
+        unread.add(link.id);
         if (++layoutFailures >= 3) {
+          stopped = true;
           counts.stopped++;
           break;
         }
@@ -370,6 +397,7 @@ export async function coloradoNotices(
       });
       if (counts.checked % CHECKPOINT === 0) await save();
     }
+    counts.remaining = queue.length - counts.attempted;
     // Entries for dropped, changed, competing or now-ineligible links leave
     // the active set, including when a fully refreshed list requires no reads.
     await save();

@@ -9,7 +9,7 @@ import {
   readCoPage,
 } from '../../sources/state-local-rosters/co-notices.ts';
 import { mergeRosterHolders, withoutContactData } from '../s09-local.ts';
-import { coloradoTargets, coloradoNotices } from './co-notices.ts';
+import { coloradoTargets, coloradoNotices, CO_NOTICE_BATCH } from './co-notices.ts';
 import { rosterStateKey } from './state.ts';
 
 const name = 'Example Metropolitan District No. 4';
@@ -218,6 +218,58 @@ describe('Colorado transparency notices', () => {
     expect(
       (await coloradoNotices(later('2027-01-01'), input, false, page(notice))).counts,
     ).toMatchObject({ attempted: 0, holders: 0 });
+  });
+  it('resumes a large serial sweep after its budget or batch without repeating negative checks', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const items = Array.from({ length: 1002 }, (_, i) => {
+      const key = 'census:' + String(100000 + i);
+      const title = 'Other District ' + String(i);
+      const slug = 'co-board-' + String(i);
+      const common = { jurisdiction_key: key, district_key: 'county_approx:' + key, slug };
+      return {
+        unit: { ...unit, name: title, source_key: key },
+        ref: { ...ref, ...common },
+        board: { ...board, ...common, source_key: slug, title: title + ' Board of Directors' },
+      };
+    });
+    const many = {
+      ...input,
+      units: items.map((r) => r.unit),
+      refs: items.map((r) => r.ref),
+      offices: items.map((r) => r.board),
+    };
+    const hits = new Set<string>();
+    const read: typeof readCoPage = (_, id) => {
+      if (!id) return Promise.resolve({ kind: 'ok', html: large });
+      expect(hits.has(id)).toBe(false);
+      hits.add(id);
+      return Promise.resolve({ kind: 'missing' });
+    };
+    let tick = 0;
+    const first = await coloradoNotices(ctx, many, false, read, () => tick++ * 21 * 60_000);
+    expect(first.counts).toMatchObject({ attempted: 1, checked: 1, remaining: 1001 });
+    const next = await coloradoNotices(ctx, many, false, read);
+    expect(next.counts).toMatchObject({ attempted: CO_NOTICE_BATCH, checked: 900, remaining: 101 });
+    expect((await coloradoNotices(ctx, many, false, read)).counts).toMatchObject({
+      attempted: 101,
+      remaining: 0,
+    });
+    expect(hits.size).toBe(1002);
+  });
+  it('does not retry unreadable notices or host stops on same-day follow-up passes', async () => {
+    const { ctx } = harness({}, new Date(at));
+    const layout = await coloradoNotices(ctx, input, false, page('<html>Unavailable</html>'));
+    expect(layout.counts.layout).toBe(1);
+    const retry = await coloradoNotices(ctx, input, false, page(notice));
+    expect(retry.counts).toMatchObject({ attempted: 0, cooling: 1, holders: 0 });
+    const stop: typeof readCoPage = () => Promise.resolve({ kind: 'stop' });
+    await coloradoNotices(ctx, input, false, stop);
+    const held = await coloradoNotices(ctx, input, false, () => {
+      throw Error('retried a refused host');
+    });
+    expect(held.counts.stopped).toBe(1);
+    const tomorrow = { ...ctx, today: '2026-12-21', now: new Date('2026-12-21T12:00:00.000Z') };
+    expect((await coloradoNotices(tomorrow, input, false, page(notice))).counts.holders).toBe(4);
   });
   it('requests transient streams, with no redirects or ordinary cache entry', async () => {
     const { ctx } = harness({}, new Date(at));
