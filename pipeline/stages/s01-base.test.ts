@@ -92,6 +92,7 @@ import {
 } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
 import type { FixtureLayer } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { TX_26P } from '../sources/tx-precincts.ts';
 import { BAF_ROOT, VTD_ROOT } from '../sources/tiger-vtd.ts';
 import type { VtdShape } from './base/vtd-compare.ts';
 
@@ -1780,6 +1781,28 @@ describe('stage 1: voting districts', () => {
     expect(layer?.districts).toEqual([]);
     expect(layer?.counters['vtd:invalid_code_features']).toBe(1);
     expect(compared).toEqual([]);
+  });
+
+  it('checks the pinned Texas archive before seat rollout and never substitutes TIGER', async () => {
+    const { ctx, fetcher } = scriptedRun((url) =>
+      url === TX_26P.shape
+        ? { kind: 'body', contentType: 'application/zip', body: Buffer.from('changed') }
+        : undefined,
+    );
+    const input = {
+      rollout: new Set<string>(),
+      stateFips: '48',
+      mask: MASK,
+      blocksKey: BLOCKS_KEY,
+      plFileUrl: PL_URL,
+    };
+    await expect(votingDistrictLayer(ctx, 'TX', { ...input, stateFips: '47' })).rejects.toThrow(
+      'Inconsistent Texas map state',
+    );
+    await expect(votingDistrictLayer(ctx, 'TX', input)).rejects.toThrow(
+      'Texas precinct archive changed',
+    );
+    expect(fetcher.requests.map((r) => r.url)).toEqual([TX_26P.shape]);
   });
 
   it('a state outside the rollout does not', async () => {
