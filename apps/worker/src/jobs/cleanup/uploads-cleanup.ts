@@ -5,7 +5,6 @@ import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
-import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 
 // One of the few jobs allowed to delete media. Deleting a missing object succeeds and
@@ -52,6 +51,50 @@ async function cleanAvatar(
       .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
   }
   ctx.log.info('uploads.cleanup.done', { scope: 'avatar', objects });
+}
+
+// Scope `person_photo`: one upload's objects under `people/<person id>/<upload id>/` and its
+// original, unless the person's current or pending photo lies under that prefix, or an active legal
+// hold covers the uploader's content.
+async function cleanPersonPhoto(
+  payload: { scope: 'person_photo'; personId: string; uploadId: string },
+  ctx: JobContext,
+): Promise<void> {
+  const { personId, uploadId } = payload;
+  const prefix = `people/${personId}/${uploadId}/`;
+  // index: people_pkey, uploads_pkey, legal_holds_target
+  const [state] = await ctx.db.execute<{ in_use: boolean; held: boolean }>(
+    sql`select
+          exists (select 1 from people p
+                  where p.id = ${personId}::uuid
+                    and (starts_with(p.photo_key, ${prefix})
+                         or starts_with(p.photo_pending_key, ${prefix}))) as in_use,
+          exists (select 1 from uploads u join legal_holds h
+                    on h.status = 'active' and h.target_type = 'user' and h.target_id = u.user_id
+                  where u.id = ${uploadId}::uuid) as held`,
+    'objects',
+  );
+  if (state?.in_use === true) {
+    ctx.log.info('uploads.cleanup.in_use', { scope: 'person_photo' });
+    return;
+  }
+  if (state?.held === true) {
+    ctx.log.info('uploads.cleanup.held', { scope: 'person_photo' });
+    return;
+  }
+  let objects = await deletePrefix(ctx.storage.media, prefix, { signal: ctx.signal });
+  const [upload] = await ctx.db
+    .select({ key: uploads.key, objectDeletedAt: uploads.objectDeletedAt })
+    .from(uploads)
+    .where(eq(uploads.id, uploadId));
+  if (upload !== undefined && upload.objectDeletedAt === null) {
+    objects += await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+    await ctx.db
+      .update(uploads)
+      .set({ objectDeletedAt: ctx.now() })
+      .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
+  }
+  ctx.log.info('uploads.cleanup.done', { scope: 'person_photo', objects });
 }
 
 // Scope `post`: the post's prefix and the named originals, once the post is gone or failed, or
@@ -190,7 +233,7 @@ export const uploadsCleanup: JobDefinition<'uploads.cleanup'> = {
       case 'upload':
         return cleanUpload(payload, ctx);
       case 'person_photo':
-        throw new PermanentJobError('handler_not_built');
+        return cleanPersonPhoto(payload, ctx);
       default:
         return assertNever(payload);
     }

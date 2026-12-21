@@ -18,7 +18,10 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
+import { personPhotoKey } from '../../lib/media/person-photo.ts';
 import { avatarUpload, setAvatarColumns } from '../../lib/media/testing/avatar-upload.ts';
+import { personPhotoUpload, personRow } from '../../lib/media/testing/person-photo-upload.ts';
+import type { PersonPhotoFixture } from '../../lib/media/testing/person-photo-upload.ts';
 import { FakeAi } from '../../testing/fakes/ai.ts';
 import type { FakeScreenOutcome } from '../../testing/fakes/ai.ts';
 import { FakeClassifier } from '../../testing/fakes/classifier.ts';
@@ -78,6 +81,24 @@ async function heldPhoto(
 }
 
 const MID_FLAG = { label: 'nsfl', blurred: false } as const;
+
+/** A pending owner's person photo, its 320 output written, held by `flag`. */
+async function heldPersonPhoto(
+  clock: FakeClock,
+  flag: { source?: string; label: string; blurred: boolean },
+): Promise<PersonPhotoFixture> {
+  const fixture = await personPhotoUpload(clock, await solidJpeg(1200, 900));
+  await putTestObject('media', fixture.key, await solidJpeg(320, 240), 'image/jpeg');
+  await insertModerationFlag(getTestDb(), {
+    targetType: 'person',
+    targetId: fixture.person.id,
+    field: 'photo',
+    source: flag.source ?? 'image',
+    label: flag.label,
+    blurred: flag.blurred,
+  });
+  return fixture;
+}
 
 function look(held: { mediaId: string }, overrides: RunJobOverrides = {}): Promise<RunJobResult> {
   return runJob(moderatePhoto, { target: 'post_media', mediaId: held.mediaId }, overrides);
@@ -369,20 +390,78 @@ describe('J-moderate.photo', () => {
     expect((await flagsOn(older.user.id)).map((flag) => flag.resolvedAt)).toEqual([null]);
   });
 
-  it('person photos wait for their milestone', async () => {
-    const ai = new FakeAi({ defaultOutcome: 'allow' });
-    const result = await runJob(
-      moderatePhoto,
-      { target: 'person_photo', personId: newId(), uploadId: newId() },
-      { ai },
+  it('allow on a person photo promotes it with the pass outcome; the ai_spend row has no target', async () => {
+    const clock = new FakeClock();
+    const fixture = await heldPersonPhoto(clock, MID_FLAG);
+    const previous = personPhotoKey(fixture.person.id, newId());
+    await getTestDb().execute(
+      sql`update people set photo_key = ${previous} where id = ${fixture.person.id}::uuid`,
     );
-    expect(result.outcome).toBe('completed');
-    expect(events('moderate.photo_unsupported')).toEqual([
-      expect.objectContaining({ level: 'warn', target: 'person_photo' }),
+    const ai = new FakeAi({ defaultOutcome: 'allow' });
+
+    expect((await runJob(moderatePhoto, fixture.payload, { clock, ai })).outcome).toBe('completed');
+
+    expect(ai.screenRequests).toHaveLength(1);
+    const person = await personRow(fixture.person.id);
+    expect(person).toMatchObject({
+      photoKey: fixture.key,
+      photoPendingKey: null,
+      photoWidth: 320,
+      photoHeight: 240,
+      photoCredit: null,
+    });
+    expect(person.overrides).toMatchObject({
+      photo_key: { value: fixture.key, role: 'owner', by: fixture.uploader.id },
+      photo_credit: { value: null, suppressed: true, role: 'owner' },
+    });
+    expect((await peekQueue('uploads.cleanup')).map((job) => job.data)).toEqual([
+      {
+        scope: 'person_photo',
+        personId: fixture.person.id,
+        uploadId: previous.split('/')[2],
+      },
     ]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    const [spend] = await getTestDb().select().from(aiSpend);
+    expect(spend).toMatchObject({ kind: 'photo_screen', targetType: null, targetId: null });
+    expect(
+      (await flagsOn(fixture.person.id)).map((flag) => [flag.source, flag.verdict, flag.field]),
+    ).toEqual([
+      ['image', 'hold', 'photo'],
+      ['ai', 'allow', 'photo'],
+    ]);
+    expect((await flagsOn(fixture.person.id))[0]?.resolvedAt).not.toBeNull();
+  });
+
+  it('an admin_only person photo is refused by the guard and the AI fake is never called', async () => {
+    const clock = new FakeClock();
+    const ai = new FakeAi({ defaultOutcome: 'allow' });
+    for (const flag of [
+      { label: 'nsfw', blurred: true },
+      { source: 'hash', label: 'blocklist_near', blurred: true },
+    ]) {
+      const fixture = await heldPersonPhoto(clock, flag);
+      const result = await runJob(moderatePhoto, fixture.payload, { clock, ai });
+      expect(result.outcome).toBe('permanent');
+      expect((await personRow(fixture.person.id)).photoPendingKey).toBe(fixture.key);
+    }
     expect(ai.screenRequests).toEqual([]);
     expect(await getTestDb().select().from(aiSpend)).toEqual([]);
-    expect(await getTestDb().select().from(moderationFlags)).toEqual([]);
+  });
+
+  it('a superseded person photo is left alone', async () => {
+    const clock = new FakeClock();
+    const fixture = await heldPersonPhoto(clock, MID_FLAG);
+    const newer = personPhotoKey(fixture.person.id, newId());
+    await getTestDb().execute(
+      sql`update people set photo_pending_key = ${newer} where id = ${fixture.person.id}::uuid`,
+    );
+    const ai = new FakeAi({ defaultOutcome: 'allow' });
+
+    expect((await runJob(moderatePhoto, fixture.payload, { clock, ai })).outcome).toBe('completed');
+
+    expect(ai.screenRequests).toEqual([]);
+    expect((await personRow(fixture.person.id)).photoPendingKey).toBe(newer);
   });
 
   it('a bucket error settles the reservation at 0 and is retried', async () => {
