@@ -90,6 +90,7 @@ const NEW_PROJECT_ID = '11111111-2222-4333-8444-555555555555';
 const WORKSPACE_TOKEN = 'fixture-railway-workspace-token';
 const RESEND_KEY = 're_fixture_staging_resend';
 const ADMIN_ADDRESS = 'admin-one@example.test';
+const CLAIMS_ADDRESS = 'claims@example.test';
 const MAIL_HOST = 'mail.example.test';
 const PROJECT_TOKEN = 'fixture-project-token-1234';
 const DETERMINISTIC = Buffer.alloc(32, 0xab);
@@ -1509,6 +1510,51 @@ describe('seal, owner values and database', { timeout: 30_000 }, () => {
     expect(result.output).not.toContain(ADMIN_ADDRESS);
   });
 
+  it('sets the claims address on the api and the admin service', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values'], {
+      inputs: { CLAIMS_EMAIL: CLAIMS_ADDRESS },
+    });
+    expect(result.code).toBe(0);
+    const sets = variableSets(result.calls, 'CLAIMS_EMAIL');
+    expect(sets.map(joined)).toEqual([
+      'railway variable set CLAIMS_EMAIL --stdin --service api --environment staging --skip-deploys',
+      'railway variable set CLAIMS_EMAIL --stdin --service admin --environment staging --skip-deploys',
+    ]);
+    for (const call of sets) {
+      expect(call.stdin).toBe(CLAIMS_ADDRESS);
+    }
+    // The value travels on standard input only: no argument of any call and no output line holds it.
+    for (const call of result.calls) {
+      expect(call.args.join(' ')).not.toContain(CLAIMS_ADDRESS);
+    }
+    expect(result.output).not.toContain(CLAIMS_ADDRESS);
+    expect(result.output).not.toContain('CLAIMS_EMAIL (OI-admin-emails): not set by this version');
+  });
+
+  it('skips a missing claims address by its id', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('owner-values skip CLAIMS_EMAIL (OI-admin-emails)');
+    expect(variableSets(result.calls, 'CLAIMS_EMAIL')).toEqual([]);
+    const report = await runCase(['--env', 'staging', '--only', 'report']);
+    expect(report.lines).toContain('report absent CLAIMS_EMAIL (OI-admin-emails)');
+  });
+
+  it('a malformed claims address fails naming its owner input', () => {
+    const value = 'fixture-no-at-sign';
+    let message = '';
+    try {
+      parseInputsFile(`CLAIMS_EMAIL=${value}`);
+    } catch (error) {
+      message = error instanceof Error ? error.message : '';
+    }
+    expect(message).toBe('inputs file: CLAIMS_EMAIL is not an email address (OI-admin-emails)');
+    expect(message).not.toContain(value);
+    expect(parseInputsFile('CLAIMS_EMAIL=claims@example.test')).toEqual({
+      CLAIMS_EMAIL: CLAIMS_ADDRESS,
+    });
+  });
+
   it('an equal value is skipped and a sealed one is replaced only with --rotate', async () => {
     const lists = {
       api: {
@@ -2254,6 +2300,14 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         variable: 'ADMIN_EMAILS',
         services: ['api', 'worker', 'admin'],
         source: 'ADMIN_EMAILS',
+        from: 'value',
+        sealed: false,
+        ownerInputs: ['OI-admin-emails'],
+      },
+      {
+        variable: 'CLAIMS_EMAIL',
+        services: ['api', 'admin'],
+        source: 'CLAIMS_EMAIL',
         from: 'value',
         sealed: false,
         ownerInputs: ['OI-admin-emails'],

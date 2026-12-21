@@ -135,6 +135,7 @@ export default defineRailway((ctx) => {
       RESEND_API_KEY: preserve(), // sealed; the API's mailers (D-428, D-557)
       EMAIL_FROM: preserve(), // OPS-dns-email
       ADMIN_EMAILS: preserve(), // D-557
+      CLAIMS_EMAIL: preserve(), // D-798
       CLIENT_IP_HEADER: 'x-real-ip', // D-240, D-848
       APPLE_TEAM_ID: preserve(),
       APPLE_KEY_ID: preserve(),
@@ -242,6 +243,7 @@ export default defineRailway((ctx) => {
       RESEND_API_KEY: preserve(), // sealed; the sign-in code email (D-557)
       EMAIL_FROM: preserve(), // OPS-dns-email
       ADMIN_EMAILS: preserve(), // D-557
+      CLAIMS_EMAIL: preserve(), // D-798
       CLIENT_IP_HEADER: 'x-real-ip', // D-240, D-848
       APP_SECRET_PREVIOUS: preserve(), // sealed; absent until the first APP_SECRET rotation
     },

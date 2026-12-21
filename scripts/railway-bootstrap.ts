@@ -192,7 +192,7 @@ export const INPUT_KEYS = {
   ADMIN_EMAILS: { ownerInput: 'OI-admin-emails', setByThisVersion: true },
   RESEND_API_KEY: { ownerInput: 'OI-resend', setByThisVersion: true },
   BACKUP_PUBLIC_KEY_FILE: { ownerInput: 'OI-backup-key', setByThisVersion: true },
-  CLAIMS_EMAIL: { ownerInput: 'OI-admin-emails', setByThisVersion: false },
+  CLAIMS_EMAIL: { ownerInput: 'OI-admin-emails', setByThisVersion: true },
   APPLE_TEAM_ID: { ownerInput: 'OI-apple-developer', setByThisVersion: true },
   APPLE_KEY_ID: { ownerInput: 'OI-apple-identifiers', setByThisVersion: true },
   APPLE_PRIVATE_KEY_FILE: { ownerInput: 'OI-apple-identifiers', setByThisVersion: true },
@@ -245,11 +245,13 @@ const REVIEW_PAIR_MESSAGE = 'REVIEW_SIGNIN_EMAILS and REVIEW_SIGNIN_CODE must be
 const APPLE_SET_MESSAGE =
   'APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY_FILE must be given together (OI-apple-identifiers)';
 const WEB_CLIENT_MESSAGE = 'EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID must be one of GOOGLE_CLIENT_IDS';
+const CLAIMS_EMAIL_MESSAGE = 'CLAIMS_EMAIL is not an email address (OI-admin-emails)';
 /** Messages that name keys only, printed as they are. */
 const CROSS_KEY_MESSAGES: ReadonlySet<string> = new Set([
   REVIEW_PAIR_MESSAGE,
   APPLE_SET_MESSAGE,
   WEB_CLIENT_MESSAGE,
+  CLAIMS_EMAIL_MESSAGE,
 ]);
 const APPLE_KEYS = ['APPLE_TEAM_ID', 'APPLE_KEY_ID', 'APPLE_PRIVATE_KEY_FILE'] as const;
 // One OAuth client id: no comma and no white space.
@@ -271,7 +273,7 @@ export const InputsFileSchema = z
       .optional(),
     RESEND_API_KEY: z.string().min(1).max(512).regex(/^\S+$/).optional(),
     BACKUP_PUBLIC_KEY_FILE: oneLine.optional(),
-    CLAIMS_EMAIL: z.string().refine(isAddress).optional(),
+    CLAIMS_EMAIL: z.string().refine(isAddress, { message: CLAIMS_EMAIL_MESSAGE }).optional(),
     APPLE_TEAM_ID: oneLine.optional(),
     APPLE_KEY_ID: oneLine.optional(),
     APPLE_PRIVATE_KEY_FILE: oneLine.optional(),
@@ -540,6 +542,15 @@ export const OWNER_VALUE_TARGETS = [
     variable: 'ADMIN_EMAILS',
     services: ['api', 'worker', 'admin'],
     source: 'ADMIN_EMAILS',
+    from: 'value',
+    sealed: false,
+    ownerInputs: ['OI-admin-emails'],
+  },
+  {
+    // D-798; the admin claim screen shows it (D-801).
+    variable: 'CLAIMS_EMAIL',
+    services: ['api', 'admin'],
+    source: 'CLAIMS_EMAIL',
     from: 'value',
     sealed: false,
     ownerInputs: ['OI-admin-emails'],
