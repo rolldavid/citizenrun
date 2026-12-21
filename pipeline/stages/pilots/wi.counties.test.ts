@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import {
   WI_COUNTY_BOARD,
   WI_COUNTY_COMPTROLLER,
@@ -23,10 +24,11 @@ import {
 } from '@citizenrun/rules/states/wi/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -473,5 +475,236 @@ describe('Wisconsin counties fragment', () => {
     expect(offices).toHaveLength(9 + 8 + 7 + 5);
     const all = [MILWAUKEE, VILAS, SHAWANO, MENOMINEE, STATE].flatMap((key) => officesOf(run, key));
     expect(all.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
+  });
+});
+
+describe('Wisconsin statute pass, county', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wi');
+  const STAT = 'https://docs.legis.wisconsin.gov/document/statutes/';
+  type PowerRow = [string, number];
+
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    // The merged folder with the registered module over the family's saved county units.
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wiRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers.filter((p) => p.office_key === only.slug);
+  }
+
+  const summary = (key: string): PowerRow[] =>
+    mergedEntry(key).powers.map((p): PowerRow => [p.power, p.relevance]);
+
+  // The board's: highways (83.03 (1)), the yearly jail inspection (59.54 (15)), the levy
+  // (59.51 (2)), employees' wages (59.22 (2) (d)), the investment it may delegate (59.62 (1)),
+  // the county health department (251.02 (1)) and zoning outside cities and villages (59.69 (4)).
+  const BOARD: PowerRow[] = [
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['public-fund-investment', 2],
+    ['public-health-programs', 2],
+    ['zoning-land-use', 2],
+  ];
+  // Milwaukee's board: 251.02 (1) is for counties under 750,000, the county has no land outside
+  // a city or village for 59.69 (4), and 59.22 (2) is subject to 59.794 (3).
+  const MILWAUKEE_BOARD: PowerRow[] = [
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['property-tax-levy', 2],
+    ['public-fund-investment', 2],
+  ];
+
+  it('the merged folder carries this fragment', () => {
+    expect(summary('board-of-supervisors')).toEqual(BOARD);
+    expect(summary('board-of-supervisors-milwaukee')).toEqual(MILWAUKEE_BOARD);
+    // 59.17 (5): the executive submits the budget and may veto its changes.
+    expect(summary('county-executive')).toEqual([
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 2],
+    ]);
+    expect(summary('sheriff')).toEqual([['jail-and-patrol', 3]]);
+    expect(summary('county-clerk')).toEqual([
+      ['election-administration', 2],
+      ['poll-worker-appointments', 2],
+    ]);
+    expect(summary('county-treasurer')).toEqual([['public-fund-investment', 2]]);
+    expect(summary('district-attorney')).toEqual([['charging-decisions', 3]]);
+    expect(mergedEntry('district-attorney-shawano-menominee').powers).toEqual(
+      mergedEntry('district-attorney').powers,
+    );
+    for (const key of [
+      'comptroller',
+      'clerk-of-circuit-court',
+      'coroner-ashland-to-kewaunee',
+      'coroner-lafayette-to-wood',
+      'register-of-deeds',
+      'surveyor',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    const cases: [unit: string, title: string, key: string][] = [
+      [MILWAUKEE, 'Milwaukee County Executive', 'county-executive'],
+      [VILAS, 'Vilas County Sheriff', 'sheriff'],
+      [VILAS, 'Vilas County Clerk', 'county-clerk'],
+      [VILAS, 'Vilas County Treasurer', 'county-treasurer'],
+      [MILWAUKEE, 'Milwaukee County District Attorney', 'district-attorney'],
+      [
+        STATE,
+        'District Attorney, Shawano and Menominee Counties',
+        'district-attorney-shawano-menominee',
+      ],
+    ];
+    for (const [unit, title, key] of cases) {
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual(mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]));
+      for (const row of rows) {
+        expect(row.source_url?.startsWith(STAT), `${title} ${row.power_id}`).toBe(true);
+      }
+    }
+    expect(powersOf(VILAS, 'Vilas County Sheriff').map((r) => r.quote)).toEqual([
+      'Take the charge and custody of the jail maintained by the county and the persons in the jail, and keep the persons in the jail personally or by a deputy or jailer.',
+    ]);
+    expect(mergedEntry('sheriff').powers[0]?.citation).toBe('Wis. Stat. 59.27(1)');
+    // The executive's two rows rest on one passage of 59.17 (5).
+    const executive = mergedEntry('county-executive').powers;
+    expect(new Set(executive.map((p) => p.citation))).toEqual(new Set(['Wis. Stat. 59.17(5)']));
+    // The boards are placeholders (no statute gives a county's number of supervisors): their
+    // offices take no power row until each county's count is read (PIPE-expand step 2).
+    expect(powersOf(VILAS, 'Vilas County Board of Supervisors')).toEqual([]);
+    expect(powersOf(MILWAUKEE, 'Milwaukee County Board of Supervisors')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's list replaces its type's nine defaults; the sections read grant no building
+    // code, abatement or local wage power, and the six carried are written at 2.
+    const commission = defaults.get('county-commission');
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+    ]) {
+      expect(commission?.has(dropped), dropped).toBe(true);
+      expect(
+        summary('board-of-supervisors').map(([id]) => id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    expect(commission?.get('zoning-land-use')).toBe(3);
+    expect(commission?.get('public-health-programs')).toBe(3);
+    // The clerk runs the county's part of the elections at 2 (the municipal clerks and the
+    // elections commission share them); the commission's statewide rules (5.05 (1)) are not carried.
+    const clerk = powersOf(VILAS, 'Vilas County Clerk');
+    const clerkDefaults = defaults.get('county-clerk');
+    expect(clerkDefaults?.get('election-administration')).toBe(3);
+    expect(clerkDefaults?.has('election-rules-enforcement')).toBe(true);
+    expect(clerk.map((r) => [r.power_id, r.relevance])).toEqual([
+      ['election-administration', 2],
+      ['poll-worker-appointments', 2],
+    ]);
+    // Carried at the default's relevance, now with the statute's quote.
+    const sheriff = powersOf(VILAS, 'Vilas County Sheriff');
+    expect(defaults.get('sheriff')?.get('jail-and-patrol')).toBe(3);
+    expect(sheriff.map((r) => [r.power_id, r.relevance, r.quote === null])).toEqual([
+      ['jail-and-patrol', 3, false],
+    ]);
+    const treasurer = powersOf(VILAS, 'Vilas County Treasurer');
+    expect(defaults.get('county-treasurer')?.get('public-fund-investment')).toBe(2);
+    expect(treasurer.map((r) => [r.power_id, r.relevance, r.quote === null])).toEqual([
+      ['public-fund-investment', 2, false],
+    ]);
+    // The row offices: no national default and no power of the list in their sections.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [unit, title] of [
+      [MILWAUKEE, 'Milwaukee County Comptroller'],
+      [VILAS, 'Vilas County Register of Deeds'],
+      [VILAS, 'Vilas County Surveyor'],
+      [VILAS, 'Vilas County Clerk of Circuit Court'],
+      [SHAWANO, 'Shawano County Coroner'],
+    ] as const) {
+      expect(powersOf(unit, title), title).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const january = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    // 59.20 (2) (a), (b), (bm) and 978.01 (1): the first Monday of January after the election.
+    for (const [key, citation] of [
+      ['sheriff', 'Wis. Stat. 59.20(2)(b)'],
+      ['coroner-ashland-to-kewaunee', 'Wis. Stat. 59.20(2)(b)'],
+      ['coroner-lafayette-to-wood', 'Wis. Stat. 59.20(2)(b)'],
+      ['clerk-of-circuit-court', 'Wis. Stat. 59.20(2)(bm)'],
+      ['county-clerk', 'Wis. Stat. 59.20(2)(a)'],
+      ['county-treasurer', 'Wis. Stat. 59.20(2)(a)'],
+      ['register-of-deeds', 'Wis. Stat. 59.20(2)(a)'],
+      ['surveyor', 'Wis. Stat. 59.20(2)(a)'],
+      ['district-attorney', 'Wis. Stat. 978.01(1)'],
+      ['district-attorney-shawano-menominee', 'Wis. Stat. 978.01(1)'],
+    ] as const) {
+      expect(mergedEntry(key).term_start?.value, key).toEqual(january);
+      expect(mergedEntry(key).term_start?.citation, key).toBe(citation);
+    }
+    expect(mergedEntry('sheriff').term_start).toEqual({
+      value: january,
+      source_url: `${STAT}59.20`,
+      quote:
+        'The regular term of office of each sheriff and coroner shall commence on the first Monday in January next succeeding his or her election and shall continue 4 years and until his or her successor qualifies.',
+      citation: 'Wis. Stat. 59.20(2)(b)',
+    });
+    const date = (key: string, year: number) => {
+      const rule = mergedEntry(key).term_start?.value;
+      return rule === undefined ? null : termStartDate(rule, year);
+    };
+    expect(date('sheriff', 2026)).toBe('2027-01-04');
+    expect(date('district-attorney', 2028)).toBe('2029-01-01');
+    // 59.10 (3) (d): supervisors take office on the 3rd Tuesday in April of the election year;
+    // 59.10 (2) (b): Milwaukee's on the 3rd Monday in April after their election.
+    expect(mergedEntry('board-of-supervisors').term_start?.citation).toBe('Wis. Stat. 59.10(3)(d)');
+    expect(date('board-of-supervisors', 2026)).toBe('2026-04-21');
+    expect(mergedEntry('board-of-supervisors-milwaukee').term_start?.citation).toBe(
+      'Wis. Stat. 59.10(2)(b)',
+    );
+    expect(date('board-of-supervisors-milwaukee', 2026)).toBe('2026-04-20');
+    // 59.20 (2) (am): the comptroller on the 3rd Tuesday in April after the spring election.
+    expect(date('comptroller', 2028)).toBe('2028-04-18');
+    // One entry holds Milwaukee's executive (59.17 (1) (a): the first Monday in May) and the
+    // others (59.17 (1) (b): the 3rd Tuesday in April), so it carries no single rule.
+    expect(mergedEntry('county-executive').term_start).toBeNull();
   });
 });
