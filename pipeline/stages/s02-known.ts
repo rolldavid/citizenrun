@@ -609,6 +609,7 @@ export function holderDates(
   source: HolderDateSource | null,
   rule: HolderDateRule | null,
   now: Date,
+  reviewed?: { readonly since: Evidence; readonly termEnd: readonly Evidence[] },
 ): HolderDates {
   const datasetOf = (value: string, quote: string): Evidence => ({
     kind: 'dataset',
@@ -621,6 +622,7 @@ export function holderDates(
   const fieldMeta: FieldMetaMap = {};
   const sinceEvidence =
     source === null || source.since === null ? [] : [datasetOf(source.since, source.sinceQuote)];
+  if (reviewed) sinceEvidence.push(reviewed.since);
   const since = resolve('since', sinceEvidence, now, { keepSources: true });
   if (since.meta !== null) {
     fieldMeta['since'] = since.meta;
@@ -631,6 +633,7 @@ export function holderDates(
       ? []
       : [datasetOf(source.termEnd, source.termEndQuote)]),
     ...(computed === null ? [] : [computed]),
+    ...(reviewed?.termEnd ?? []),
   ];
   const termEnd = resolve('term_end', termEndEvidence, now, { keepSources: true });
   const termEndValue = typeof termEnd.value === 'string' ? termEnd.value : null;
