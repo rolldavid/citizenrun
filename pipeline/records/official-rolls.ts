@@ -148,7 +148,7 @@ export async function officialRolls<T extends Input>(
       votes: await get(vaFileUrl('20261', 'VOTE.CSV')),
       history: await get(vaFileUrl('20261', 'HISTORY.CSV')),
     };
-    receipts.push(...virginiaRolls(calls, profiles, files));
+    for (const receipt of virginiaRolls(calls, profiles, files)) receipts.push(receipt);
   } else if (state === 'MA' && profiles.size) {
     // At most nine serial reads. Stop after a reconciled passage.
     for (const call of calls.slice(0, 3)) {
