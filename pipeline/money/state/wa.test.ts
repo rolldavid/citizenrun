@@ -1,5 +1,6 @@
 // The Washington adapter (`wa-pdc`, PIPE-money-state-wa) on the saved PDC responses under
-// __fixtures__/wa: the parsers, the queries it sends, the join, the receipt links and the registry.
+// __fixtures__/wa: the parsers, the queries it sends, the join, the receipt links, the local
+// campaigns and the registry.
 // No case fetches: a fake fetcher serves the saved files by URL.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -48,11 +49,20 @@ import {
   sumSelect,
   WA_FILER_OFFICE_GROUPS,
   WA_FILER_OFFICES,
+  WA_LOCAL_FILER_OFFICE_GROUPS,
+  WA_LOCAL_JURISDICTION_TYPES,
+  WA_LOCAL_OFFICES,
+  WA_POSITION_COLUMN,
+  localFilerGroup,
+  localFilerSelect,
   waFilerWhere,
+  waJurisdictionName,
+  waLocalFilerWhere,
   waPdcC6DocumentUrl,
   waPdcEntry,
   waPdcProfile,
   waPdcReportUrl,
+  waPositionSeat,
 } from '../../sources/states/wa-pdc.ts';
 import type { RecordedFields } from '../../sources/states/wa-pdc.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -66,6 +76,8 @@ import { STATE_SCOPE_STATEWIDE_TYPES } from './inputs.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, givenNameRule, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
+import { jurisdictionKeyOf, loadLocalOfficeTypes, seatLabelKey } from './local.ts';
+import type { JurisdictionName } from './local.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { windowsFor } from './scope.ts';
@@ -202,6 +214,9 @@ const SELECT_IE =
 const SELECT_EXPENDITURES =
   'id,origin,report_number,committee_id,amount,itemized_or_non_itemized,expenditure_date,code,description,recipient_name,recipient_zip';
 const SELECT_SUMMARY = 'id,committee_id,election_year,filing_type,expenditures_amount,updated_at';
+/** The local filer query when the recorded fields name the position, and when they do not. */
+const SELECT_LOCAL_FILERS = localFilerSelect(WA_POSITION_COLUMN).join(',');
+const SELECT_LOCAL_FILERS_NO_POSITION = localFilerSelect(null).join(',');
 
 function select(url: URL): string | null {
   return url.searchParams.get('$select');
@@ -254,6 +269,7 @@ function metadataRoute(
 function dataRoute(files: {
   filers?: string;
   statewideFilers?: string;
+  localFilers?: string;
   org?: string;
   sums?: string;
   ie?: string;
@@ -269,6 +285,8 @@ function dataRoute(files: {
     [SELECT_IE]: files.ie ?? fixtureText('ie.json'),
     [SELECT_EXPENDITURES]: files.expenditures ?? fixtureText('expenditures.json'),
     [SELECT_SUMMARY]: files.summary ?? fixtureText('summary.json'),
+    [SELECT_LOCAL_FILERS]: files.localFilers ?? '[]',
+    [SELECT_LOCAL_FILERS_NO_POSITION]: files.localFilers ?? '[]',
   };
   return (url) => {
     if (select(url) === SELECT_FILERS && url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) {
@@ -617,8 +635,15 @@ describe('the wa-pdc queries', () => {
     const data = fetcher.urls
       .map((url) => new URL(url))
       .filter((url) => url.pathname.startsWith('/resource/'));
-    expect(data.length).toBe(5);
-    const allowed = new Set([SELECT_FILERS, SELECT_ORG, SELECT_SUMS, SELECT_IE]);
+    // Two state filer groups, the local filer groups, the named rows, the sums and the spending.
+    expect(data.length).toBe(5 + WA_LOCAL_FILER_OFFICE_GROUPS.length);
+    const allowed = new Set([
+      SELECT_FILERS,
+      SELECT_LOCAL_FILERS,
+      SELECT_ORG,
+      SELECT_SUMS,
+      SELECT_IE,
+    ]);
     for (const url of data) {
       const list = select(url) ?? '';
       expect(allowed.has(list), list).toBe(true);
@@ -640,7 +665,9 @@ describe('the wa-pdc queries', () => {
     );
     const base = (url: URL): string => `${url.origin}${url.pathname}`;
     expect(data.filter((url) => select(url) === SELECT_IE).map(base)).toEqual([WA_PDC_IE]);
-    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(4);
+    expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(
+      4 + WA_LOCAL_FILER_OFFICE_GROUPS.length,
+    );
   });
 
   it('the employer and occupation columns are requested only when the recorded fields name them', async () => {
@@ -755,6 +782,7 @@ describe('the wa-pdc queries, continued', () => {
       committee_id: String(1_000_000 + i),
     }));
     const pages: Route = (url) => {
+      if (select(url) === SELECT_LOCAL_FILERS) return { body: '[]' };
       if (select(url) !== SELECT_FILERS) return null;
       if (url.searchParams.get('$where') === STATEWIDE_FILER_WHERE) return { body: '[]' };
       return { body: JSON.stringify(url.searchParams.get('$offset') === '0' ? full : rows) };
@@ -1333,6 +1361,392 @@ describe('the wa-pdc statewide campaigns', () => {
   });
 });
 
+// ---------------------------------------------------------------------------------------------
+// Local campaigns
+
+/**
+ * Fixture B-jurisdictions named as Washington's own: the saved campaigns' city and school district,
+ * a county, and the school district and city that share the city's and the school district's name.
+ */
+const CENTRALIA_CITY: JurisdictionName = { source_key: 'census:fixture-1', name: 'Centralia city' };
+const MEDICAL_LAKE_SD: JurisdictionName = {
+  source_key: 'census:fixture-2',
+  name: 'Medical Lake School District',
+};
+const KING_COUNTY: JurisdictionName = { source_key: 'census:fixture-3', name: 'King County' };
+const CENTRALIA_SD: JurisdictionName = {
+  source_key: 'census:fixture-4',
+  name: 'Centralia School District',
+};
+const MEDICAL_LAKE_CITY: JurisdictionName = {
+  source_key: 'census:fixture-5',
+  name: 'Medical Lake city',
+};
+const OWN_NAMES: readonly JurisdictionName[] = [CENTRALIA_CITY, MEDICAL_LAKE_SD, KING_COUNTY];
+const SHARED_NAMES: readonly JurisdictionName[] = [...OWN_NAMES, CENTRALIA_SD, MEDICAL_LAKE_CITY];
+
+function localFilers(): StateFiler[] {
+  return parseFilerRows(fixtureRows('local-filers.json')).filers;
+}
+
+function localFiler(office: string): StateFiler {
+  const found = localFilers().find((filer) => filer.officeText === office);
+  if (found === undefined) {
+    throw new Error(`local-filers.json holds no ${office} campaign`);
+  }
+  return found;
+}
+
+/** A holder of a local office, named as the redacted filers are. */
+function localPerson(extra: Partial<StatePerson> & Pick<StatePerson, 'officeTypeId'>): StatePerson {
+  return person({
+    personKey: 'roster:fixture-wa-local',
+    firstName: 'Fixture',
+    lastName: 'Person',
+    chamber: null,
+    jurisdictionKey: CENTRALIA_CITY.source_key,
+    localDistrict: null,
+    ...extra,
+  });
+}
+
+function proposeLocal(
+  persons: StatePerson[],
+  jurisdictions: readonly JurisdictionName[],
+  filers: StateFiler[] = localFilers(),
+) {
+  return proposeLinks({
+    persons,
+    filers,
+    profile: waPdcProfile,
+    rule: 'latest_campaign',
+    pairs: NO_PAIRS,
+    today: TODAY,
+    jurisdictions,
+  });
+}
+
+describe('the wa-pdc local campaigns', () => {
+  it("every local office the adapter lists is a Local or Judicial office of the capture's local-offices.json and names a local office type, and chamberOf and statewideOfficeOf stay null for it", () => {
+    const rows = fixtureRows('local-offices.json');
+    const localTypes = loadLocalOfficeTypes(repoRoot());
+    const captured = new Map(rows.map((row) => [str(row, 'office'), row['jurisdiction_type']]));
+    for (const [office, type] of Object.entries(WA_LOCAL_OFFICES)) {
+      expect(WA_LOCAL_JURISDICTION_TYPES, office).toContain(captured.get(office));
+      if (type !== null) {
+        expect(localTypes.has(type), office).toBe(true);
+        expect(waPdcProfile.localOfficeOf?.(` ${office.toLowerCase()} `, 'KING CO')).toEqual({
+          officeTypeId: type,
+          jurisdictionName: 'KING COUNTY',
+          district: null,
+        });
+      } else {
+        expect(waPdcProfile.localOfficeOf?.(office, 'KING CO') ?? null, office).toBeNull();
+      }
+      expect(waPdcProfile.chamberOf(office), office).toBeNull();
+      expect(waPdcProfile.statewideOfficeOf?.(office) ?? null, office).toBeNull();
+    }
+    // Every Local or Judicial office of the capture that is no state office is listed.
+    const stateOffices = new Set<string>(WA_FILER_OFFICES);
+    for (const row of rows) {
+      const office = str(row, 'office');
+      if (WA_LOCAL_JURISDICTION_TYPES.includes(String(row['jurisdiction_type']))) {
+        expect(stateOffices.has(office) || Object.hasOwn(WA_LOCAL_OFFICES, office), office).toBe(
+          true,
+        );
+      }
+    }
+    // A state office or a filer with no jurisdiction names no local office.
+    expect(waPdcProfile.localOfficeOf?.('STATE SENATOR', 'KING CO') ?? null).toBeNull();
+    expect(waPdcProfile.localOfficeOf?.('MAYOR', null) ?? null).toBeNull();
+    expect(waPdcProfile.localOfficeOf?.(null, 'KING CO') ?? null).toBeNull();
+    expect(WA_LOCAL_FILER_OFFICE_GROUPS.flat().sort()).toEqual(
+      Object.keys(WA_LOCAL_OFFICES).sort(),
+    );
+  });
+
+  it('the local filer query asks for every local office with the local jurisdiction types, groups by the jurisdiction, and by the position only when the recorded fields name it', async () => {
+    const run = async (recordedFields: () => Promise<RecordedFields>) => {
+      const fetcher = fakeFetcher([
+        metadataRoute(),
+        dataRoute({ localFilers: fixtureText('local-filers.json') }),
+      ]);
+      const adapter = createWaPdcAdapter({ recordedFields });
+      const filers = await collect(adapter.filers(context(fetcher)));
+      const local = fetcher.urls
+        .map((url) => new URL(url))
+        .filter((url) => (url.searchParams.get('$select') ?? '').includes('jurisdiction'));
+      return { filers, local };
+    };
+    const withPosition = await run(RECORDED);
+    expect(withPosition.local.map((url) => url.searchParams.get('$where'))).toEqual(
+      WA_LOCAL_FILER_OFFICE_GROUPS.map((offices) => waLocalFilerWhere(offices)),
+    );
+    for (const url of withPosition.local) {
+      expect(url.searchParams.get('$select')).toBe(SELECT_LOCAL_FILERS);
+      expect(url.searchParams.get('$group')).toBe(localFilerGroup(WA_POSITION_COLUMN).join(','));
+      expect(url.searchParams.get('$where')).toContain("jurisdiction_type in('Local','Judicial')");
+    }
+    // The saved local campaigns were captured through the adapter's own local condition.
+    const sidecar = JSON.parse(fixtureText('local-filers.json.meta.json')) as { url: string };
+    expect(
+      new URL(sidecar.url).searchParams
+        .get('$where')
+        ?.startsWith(waLocalFilerWhere(Object.keys(WA_LOCAL_OFFICES))),
+    ).toBe(true);
+    const council = withPosition.filers.find((filer) => filer.officeText === 'CITY COUNCIL MEMBER');
+    expect(council?.jurisdictionText).toBe('CITY OF CENTRALIA');
+    expect(council?.district).toBe('POSITION 2');
+
+    // The register as committed lists no position: the column is neither grouped nor read.
+    const withoutPosition = await run(async () => {
+      const recorded = await RECORDED();
+      return {
+        ...recorded,
+        'wa-pdc-contributions': (recorded['wa-pdc-contributions'] ?? []).filter(
+          (column) => column !== WA_POSITION_COLUMN,
+        ),
+      };
+    });
+    for (const url of withoutPosition.local) {
+      expect(url.searchParams.get('$select')).toBe(SELECT_LOCAL_FILERS_NO_POSITION);
+      expect(url.searchParams.get('$select')).not.toContain(WA_POSITION_COLUMN);
+    }
+    expect(withoutPosition.local).toHaveLength(WA_LOCAL_FILER_OFFICE_GROUPS.length);
+  });
+
+  it('a local filer resolves to its jurisdiction and office type', () => {
+    const council = localFiler('CITY COUNCIL MEMBER');
+    const school = localFiler('SCHOOL DIRECTOR');
+    for (const [filer, type, jurisdiction, seat] of [
+      [council, 'city-council', CENTRALIA_CITY, '2'],
+      [school, 'school-board', MEDICAL_LAKE_SD, '3'],
+    ] as const) {
+      expect(filer.electionYear).toBe(2023);
+      expect(filer.candidateName).toBe('Fixture Person');
+      const local = waPdcProfile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null);
+      expect(local?.officeTypeId).toBe(type);
+      expect(jurisdictionKeyOf(local?.jurisdictionName ?? null, OWN_NAMES)).toBe(
+        jurisdiction.source_key,
+      );
+      expect(seatLabelKey(filer.district)).toBe(seat);
+      expect(waPdcProfile.chamberOf(filer.officeText)).toBeNull();
+    }
+  });
+
+  it('a council filer links to the holder of its jurisdiction, office and seat, and to no other', () => {
+    const holder = localPerson({ officeTypeId: 'city-council', localDistrict: 'position-2' });
+    const linked = proposeLocal([holder], OWN_NAMES);
+    expect(linked.proposals).toEqual([
+      expect.objectContaining({
+        personKey: holder.personKey,
+        filerId: localFiler('CITY COUNCIL MEMBER').filerId,
+        cycle: 2023,
+        tier: 'jurisdiction_office_full_name',
+        outcome: 'proposed',
+      }),
+    ]);
+    // A holder whose seat is not known is still tried on the office and the jurisdiction.
+    expect(proposeLocal([{ ...holder, localDistrict: null }], OWN_NAMES).proposals).toHaveLength(1);
+    // Another seat, another office type, another jurisdiction: no filer.
+    for (const other of [
+      { ...holder, localDistrict: 'position-3' },
+      { ...holder, officeTypeId: 'mayor' },
+      { ...holder, jurisdictionKey: KING_COUNTY.source_key },
+    ]) {
+      const result = proposeLocal([other], OWN_NAMES);
+      expect(result.proposals).toEqual([]);
+      expect(result.noFiler).toEqual([holder.personKey]);
+    }
+    // The given-name rule holds for a local person.
+    expect(proposeLocal([{ ...holder, firstName: 'Other' }], OWN_NAMES).proposals).toEqual([]);
+    // The school director's campaign goes to the holder of the school board.
+    const director = localPerson({
+      personKey: 'roster:fixture-wa-school',
+      officeTypeId: 'school-board',
+      jurisdictionKey: MEDICAL_LAKE_SD.source_key,
+      localDistrict: 'position-3',
+    });
+    expect(proposeLocal([director], OWN_NAMES).proposals.map((p) => p.filerId)).toEqual([
+      localFiler('SCHOOL DIRECTOR').filerId,
+    ]);
+  });
+
+  it('a filer whose jurisdiction name matches two jurisdictions is not linked', () => {
+    // "CITY OF CENTRALIA" and "MEDICAL LAKE SD 326" each read as both a city and a school district.
+    for (const filer of localFilers()) {
+      const local = waPdcProfile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null);
+      expect(jurisdictionKeyOf(local?.jurisdictionName ?? null, SHARED_NAMES)).toBeNull();
+    }
+    const holders = [
+      localPerson({ officeTypeId: 'city-council', localDistrict: 'position-2' }),
+      localPerson({
+        personKey: 'roster:fixture-wa-school',
+        officeTypeId: 'school-board',
+        jurisdictionKey: MEDICAL_LAKE_SD.source_key,
+      }),
+    ];
+    const result = proposeLocal(holders, SHARED_NAMES);
+    expect(result.proposals).toEqual([]);
+    expect(result.noFiler).toEqual(holders.map((holder) => holder.personKey));
+  });
+
+  it('a local person is linked only through jurisdiction_office_full_name or full_name', () => {
+    expect(waPdcProfile.tiers).not.toContain('full_name');
+    const filers = [...localFilers(), ...parseFilerRows(allFilerRows()).filers];
+    const holder = localPerson({ officeTypeId: 'city-council' });
+    const tiers = proposeLocal([holder], OWN_NAMES, filers).proposals.map((p) => p.tier);
+    expect(tiers).toEqual(['jurisdiction_office_full_name']);
+    // A legislator or a statewide person of the same name never takes a local campaign.
+    const legislator = { ...holder, jurisdictionKey: null, chamber: 'house' as const, district: 2 };
+    const statewide = { ...holder, jurisdictionKey: null, officeTypeId: 'governor' };
+    for (const other of [legislator, statewide]) {
+      const result = proposeLocal([other], OWN_NAMES, localFilers());
+      expect(result.proposals).toEqual([]);
+    }
+    // A local person with no jurisdiction of its own resolved is no local person, and no other tier
+    // names a local campaign.
+    expect(
+      proposeLocal([{ ...holder, jurisdictionKey: null }], OWN_NAMES, localFilers()).proposals,
+    ).toEqual([]);
+  });
+
+  it('a mini-reporting campaign has no filer', async () => {
+    const mini = fixtureRows('local-mini.json');
+    expect(mini.length).toBeGreaterThan(0);
+    for (const row of mini) {
+      expect(row['reporting_option']).toBe('mini');
+      expect(row['filer_type']).toBe('CA');
+      expect(Object.hasOwn(WA_LOCAL_OFFICES, str(row, 'office'))).toBe(true);
+    }
+    const miniIds = committeesOf(mini);
+    // The adapter's own local filer query for those campaigns answered no group.
+    const sidecar = JSON.parse(fixtureText('local-mini-filers.json.meta.json')) as { url: string };
+    const where = new URL(sidecar.url).searchParams.get('$where') ?? '';
+    expect(where.startsWith(waLocalFilerWhere(Object.keys(WA_LOCAL_OFFICES)))).toBe(true);
+    expect(where.endsWith(`committee_id in(${miniIds.map((id) => `'${id}'`).join(',')})`)).toBe(
+      true,
+    );
+    expect(fixtureRows('local-mini-filers.json')).toEqual([]);
+    // Served those answers, the adapter lists the full-reporting campaigns and no mini one.
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({
+        localFilers: JSON.stringify([
+          ...fixtureRows('local-filers.json'),
+          ...fixtureRows('local-mini-filers.json'),
+        ]),
+      }),
+    ]);
+    const filers = await collect(
+      createWaPdcAdapter({ recordedFields: RECORDED }).filers(context(fetcher)),
+    );
+    const listed = new Set(filers.map((filer) => filer.filerId));
+    expect(miniIds.filter((id) => listed.has(id))).toEqual([]);
+    expect(committeesOf(fixtureRows('local-filers.json')).every((id) => listed.has(id))).toBe(true);
+  });
+
+  it('a local campaign whose office no type covers, or whose jurisdiction is not filed, is not listed and is counted', async () => {
+    const [council, school] = fixtureRows('local-filers.json');
+    const rows = [
+      { ...council, office: 'COUNTY CHARTER REVIEW COMMISSIONER' },
+      { ...school, jurisdiction: null },
+      { ...school, committee_id: '99999991' },
+    ];
+    const parsed = parseFilerRows(rows);
+    expect(parsed.uncovered).toBe(2);
+    expect(parsed.filers.map((filer) => filer.filerId)).toEqual(['99999991']);
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({ localFilers: JSON.stringify(rows) }),
+    ]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+    const filers = await collect(adapter.filers(context(fetcher)));
+    expect(filers.map((filer) => filer.filerId)).toContain('99999991');
+    expect(adapter.report().rowsDropped).toContainEqual({
+      reason: 'local_office_uncovered',
+      count: 2,
+    });
+  });
+
+  it("PDC's jurisdiction spellings read as Washington's B-jurisdiction names", () => {
+    const cases: readonly (readonly [string, string])[] = [
+      ['CITY OF AUBURN *', 'CITY OF AUBURN'],
+      ['TOWN OF TEKOA', 'TOWN OF TEKOA'],
+      ['KING CO', 'KING COUNTY'],
+      ['BELLEVUE SD 405', 'BELLEVUE SCHOOL DISTRICT'],
+      ['BREMERTON SD 100-C', 'BREMERTON SCHOOL DISTRICT'],
+      ['OAK HARBOR SD NO 201', 'OAK HARBOR SCHOOL DISTRICT'],
+      ['SEATTLE SCHOOL DIST 001', 'SEATTLE SCHOOL DISTRICT'],
+      ['LAKE WA SD 414', 'LAKE WASHINGTON SCHOOL DISTRICT'],
+      ['MT VERNON SD 320', 'MOUNT VERNON SCHOOL DISTRICT'],
+      ['BENTON FIRE PROT DIST 04', 'BENTON FIRE PROTECTION DISTRICT 4'],
+      ['JEFFERSON HOSP DIST 2', 'JEFFERSON PUBLIC HOSPITAL DISTRICT 2'],
+      ['KING CO HOSP DIST 1 VALLEY', 'KING COUNTY PUBLIC HOSPITAL DISTRICT 1'],
+      ['METROPOLITAN PARK DIST TACOMA', 'TACOMA METROPOLITAN PARK DISTRICT'],
+      ['ALDERWOOD WATER & WASTEWATER DIST', 'ALDERWOOD WATER AND WASTEWATER DISTRICT'],
+      ['KING CO SUPERIOR COURT', 'KING COUNTY'],
+      ['EVERETT MUNICIPAL COURT', 'EVERETT'],
+      ['PORT OF ANACORTES', 'PORT OF ANACORTES'],
+    ];
+    for (const [filed, name] of cases) {
+      expect(waJurisdictionName(filed), filed).toBe(name);
+    }
+    expect(waJurisdictionName(null)).toBeNull();
+    expect(waJurisdictionName(' * ')).toBeNull();
+    // Each resolves against the B-jurisdiction spelled as Washington's are.
+    const named: JurisdictionName[] = [
+      { source_key: 'census:fixture-11', name: 'Benton County Fire Protection District 4' },
+      { source_key: 'census:fixture-12', name: 'King County Public Hospital District 1' },
+      { source_key: 'census:fixture-13', name: 'Tacoma Metropolitan Park District' },
+      { source_key: 'census:fixture-14', name: 'Port of Anacortes' },
+      { source_key: 'census:fixture-15', name: 'Lake Washington School District' },
+    ];
+    for (const [filed, key] of [
+      ['BENTON FIRE PROT DIST 04', 'census:fixture-11'],
+      ['KING CO HOSP DIST 1 VALLEY', 'census:fixture-12'],
+      ['METROPOLITAN PARK DIST TACOMA', 'census:fixture-13'],
+      ['PORT OF ANACORTES', 'census:fixture-14'],
+      ['LAKE WA SD 414', 'census:fixture-15'],
+    ] as const) {
+      expect(jurisdictionKeyOf(waJurisdictionName(filed), named), filed).toBe(key);
+    }
+  });
+
+  it('a position names one seat or none', () => {
+    const cases: readonly (readonly [string | null, string | null])[] = [
+      ['CITY COUNCIL MEMBER, POSITION 1', 'POSITION 1'],
+      ['City Council Member At-Large Position 2', 'POSITION 2'],
+      ['School Director Position 3', 'POSITION 3'],
+      ['At-Large Position B', 'POSITION B'],
+      ['City Council Member District 1', 'DISTRICT 1'],
+      ['City Council Member District 1, Position 1', null],
+      ['City Council Member Ward 2, Position 1', null],
+      ['City Council Member At-Large Position', null],
+      ['City Council Member At-Large 2-Year', null],
+      [null, null],
+    ];
+    for (const [position, seat] of cases) {
+      expect(waPositionSeat(position), String(position)).toBe(seat);
+    }
+    expect(seatLabelKey(waPositionSeat('CITY COUNCIL MEMBER, POSITION 03'))).toBe('3');
+  });
+
+  it('the spending query reads the local campaigns too', async () => {
+    const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
+    await collect(adapter.spending(context(fetcher), window(['22884'])));
+    const spending = fetcher.urls
+      .map((url) => new URL(url))
+      .find((url) => select(url) === SELECT_IE);
+    expect(spending?.searchParams.get('$where')).toContain("'Local'");
+    const ieTypes = new Set(
+      fixtureRows('ie-offices.json').map((row) => row['candidate_office_type']),
+    );
+    expect(ieTypes.has('Local')).toBe(true);
+  });
+});
+
 describe('the wa-pdc registry entry', () => {
   it("wa-pdc is the first entry of STATE_ADAPTERS and stateAdapterFor('WA') returns it", () => {
     expect(STATE_ADAPTERS[0]).toBe(waPdcEntry);
@@ -1370,13 +1784,14 @@ describe('the wa-pdc registry entry', () => {
     expect(names.filter((name) => name.startsWith('zz-'))).toEqual([]);
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
-    expect(sidecars).toHaveLength(18);
-    expect(files).toHaveLength(18);
+    expect(sidecars).toHaveLength(22);
+    expect(files).toHaveLength(22);
     const redactedCopies = new Set([
       'contributions-full.json',
       'ie-full.json',
       'expenditures.json',
       'expenditures-full.json',
+      'local-filers.json',
     ]);
     const allowed = new Set([
       'url',
