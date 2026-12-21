@@ -184,6 +184,19 @@ describe('VA rules module', () => {
       expect(holiday?.name).toBe('Election Day');
       expect(holiday?.citation.citation).toBe('Va. Code § 2.2-3300');
       expect(holiday?.citation.quote).toContain('Election Day');
+      const section = 'https://law.lis.virginia.gov/vacode/title2.2/chapter33/section2.2-3300/';
+      expect(holiday?.citation.sourceUrl).toBe(section);
+      const election = vaRules
+        .contests({
+          office: office({ officeTypeId: 'state-house', jurisdictionKind: 'state' }),
+          year: 2027,
+        })
+        .find((c) => c.kind === 'general');
+      expect(election?.date).toBe('2027-11-02');
+      expect(election?.dateCitation).toMatchObject({
+        sourceUrl: section,
+        citation: 'Va. Code § 2.2-3300',
+      });
     });
   });
 
