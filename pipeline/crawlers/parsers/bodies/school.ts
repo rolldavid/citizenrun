@@ -8,7 +8,7 @@ import type { BodyMember } from './members.ts';
 import { termFromText, WRITTEN_DATE, writtenDate } from './terms.ts';
 
 const heading =
-  /^(?:(?:current|20\d\d) )?(?:school board(?: of directors)?|board of (?:education|school directors|trustees|directors)|boe|board members|(?:school board|board of education|boe) members):?$/i;
+  /^(?:(?:current|20\d\d) )?(?:school board(?: of directors)?|board of (?:education|school directors|trustees|directors)|governing board|school committee|boe|board members|(?:school board|board of education|board of trustees|governing board|school committee|boe) members):?$/i;
 const status =
   /\b(?:foundation|parent teacher|pta|pto|athletic\w*|booster\w*|alumni|student|committee\w*|campaign|appointed|advisory|histor\w*|minutes|archiv\w*|emeritus|election results?|officers?[- ]elect|elect|former|previous|past|proposed|retiring|nominees?|candidate\w*|resign\w*|retired|vacan\w*|open seat|interim|deceased|unfilled|honorary|student (?:board |school board )?(?:members?|representative)|ex[- ]?officio|non[- ]?voting|division [0-9]|trustee area|electoral area|region \w+|ward \w+|precinct \w+|zone \w+|seat \w+|district [0-9]\s*[:–-])\b/i;
 const rejected =

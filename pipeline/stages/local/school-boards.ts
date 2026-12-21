@@ -1,37 +1,42 @@
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { stateByCode } from '../../lib/states.ts';
 import type { BodyMemberRow } from './bodies.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 
-// Exact unnumbered, district-wide templates. Do not conflate, for example,
-// "District 123 Board of Education" with a position numbered 123. A ward or
-// position named by a roster never uses this route.
-const boards = new Map<string, readonly [string, string, number, string]>([
-  ['IL', ['17', 'board-of-education', 7, 'Board of Education']],
-  ['OH', ['39', 'board-of-education', 5, 'Board of Education']],
-  ['MO', ['29', 'board-of-education', 7, 'Board of Education']],
-  ['IA', ['19', 'school-board', 5, 'Board of Directors']],
-  ['PA', ['42', 'school-directors', 9, 'Board of School Directors']],
-]);
+// Exact unnumbered, district-wide templates across all 50 states. Do not conflate,
+// for example, "District 123 Board of Education" with a position numbered 123. A
+// ward, trustee area, officer post or numbered position never uses this route.
+const OFFICER_OR_SEAT_TEMPLATE =
+  /(?:president|chair|vice|clerk|secretary|treasurer|trustee-area|ward|zone|subdistrict|district-\d|seat-\d|position-\d)/i;
+const BOARD_SUFFIX =
+  /^(?:(?:Regional )?School Board|Board of (?:Education|School Directors|Directors|Trustees|School Trustees)|Governing Board(?: Member)?|School Committee|Director)$/u;
+
 export function schoolBoardOffice(
   state: string,
   ref: OfficeRefRow,
   row: BOffice | undefined,
   unit: BJurisdiction | undefined,
 ) {
-  const rule = boards.get(state);
+  let fips: string;
+  try {
+    fips = stateByCode(state).fips;
+  } catch {
+    return false;
+  }
   if (
-    !rule ||
     ref.party !== null ||
     ref.stagger_group !== null ||
     ref.office_type_id !== 'school-board' ||
     ref.jurisdiction_kind !== 'school_district' ||
     ref.origin !== 's04-expand' ||
-    ref.template_key !== rule[1] ||
-    ref.body_size !== rule[2] ||
-    ref.seats !== rule[2] ||
-    ref.template_seats !== rule[2] ||
+    ref.template_key === null ||
+    OFFICER_OR_SEAT_TEMPLATE.test(ref.template_key) ||
+    ref.seats < 3 ||
+    ref.seats > 15 ||
+    ref.body_size !== ref.seats ||
+    ref.template_seats !== ref.seats ||
     !/^tiger:(?:elsd|scsd|unsd):\d{7}$/.test(ref.district_key) ||
-    ref.district_key.slice(-7, -5) !== rule[0] ||
+    ref.district_key.slice(-7, -5) !== fips ||
     !unit?.census_active ||
     unit.source_key !== ref.jurisdiction_key ||
     unit.state !== state ||
@@ -45,7 +50,8 @@ export function schoolBoardOffice(
     row.district_key !== ref.district_key ||
     row.seats !== ref.seats ||
     row.body_size !== ref.body_size ||
-    row.title !== unit.name + ' ' + rule[3]
+    !row.title.startsWith(unit.name + ' ') ||
+    !BOARD_SUFFIX.test(row.title.slice(unit.name.length + 1))
   )
     return false;
   return true;
