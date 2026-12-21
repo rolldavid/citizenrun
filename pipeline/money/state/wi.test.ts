@@ -400,19 +400,27 @@ describe('the wi-ethics parsers', () => {
     ]);
   });
 
-  it("a non-individual's name that reads as an address is withheld and never classified", async () => {
+  it("a non-individual's name that reads as an address, a person's name or a related-payer pair is withheld and never classified, while an organisation word keeps it", async () => {
     const template = rowWhere(
       (row) => kept(row) && categoryOf(row) === 'organisation',
       "organisation's contribution",
     );
-    const classifier = recordingClassifier();
-    const { rows } = await run({
-      answers: withRows([{ ...template, [NAME]: '123 Fixture St' }]),
+    const classifier = recordingClassifier({ 'Acme, Inc.': 'Z9000' });
+    const { rows, report } = await run({
+      answers: withRows([
+        { ...template, [NAME]: '123 Fixture St' },
+        { ...template, [NAME]: 'Smith, Jane' },
+        { ...template, [NAME]: 'Smith, Jane -> Acme PAC' },
+        { ...template, [NAME]: 'Acme, Inc.' },
+      ]),
       deps: { classifier },
     });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.organisationName).toBeNull();
-    expect(classifier.texts).toEqual([]);
+    expect(rows).toHaveLength(4);
+    expect(rows.map((row) => row.organisationName)).toEqual([null, null, null, 'Acme, Inc.']);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Acme, Inc.', connectedOrg: null },
+    ]);
+    expect(report.rowsDropped).toContainEqual({ reason: 'entity_unnamed', count: 3 });
   });
 
   it("the downloads' amounts, dates, ballot events and reports are read exactly", () => {
@@ -618,10 +626,80 @@ describe('the wi-ethics downloads and the source', () => {
     ).rejects.toBeInstanceOf(WiEthicsError);
   });
 
-  it('the adapter writes nothing to the bucket and never calls fetch()', async () => {
+  it('the cap check counts skipped CSV error lines and fails closed when committees reach the cap', async () => {
+    const cut = wiMonthRanges(TODAY).find(
+      (range) => wiTransactionsUrl(range.from, range.to) === CUT_URL,
+    );
+    if (cut === undefined) throw new Error('the cut is not a month');
+    const first = { from: cut.from, to: `${cut.from.slice(0, 8)}16` };
+    const second = { from: `${cut.from.slice(0, 8)}17`, to: cut.to };
+    // Nine valid records plus one unclosed-quote CSV error reach a cap of ten (above committees).
+    const cap = 10;
+    const withCsvError = Buffer.concat([
+      headerOnly(),
+      Buffer.from(`${'x\n'.repeat(cap - 1)}"unclosed\n`),
+    ]);
+    const split = await run({
+      answers: {
+        [CUT_URL]: withCsvError,
+        [wiTransactionsUrl(first.from, first.to)]: TRANSACTIONS_BYTES,
+      },
+      deps: { rowCap: cap },
+    });
+    expect(split.fetcher.urls).toContain(wiTransactionsUrl(first.from, first.to));
+    expect(split.fetcher.urls).toContain(wiTransactionsUrl(second.from, second.to));
+
+    await expect(
+      run({
+        deps: { rowCap: COMMITTEES.rows.length },
+      }),
+    ).rejects.toBeInstanceOf(WiExportFailed);
+  });
+
+  it('closed prior cycles are cached in the bucket without personal data so a later run skips them', async () => {
+    const bucket = createMemoryBucket();
+    const firstFetcher = fakeFetcher();
+    const firstAdapter = makeWiEthicsAdapter({
+      sources: () => Promise.resolve([sourceEntry(null)]),
+    });
+    const firstCtx = context(firstFetcher, bucket);
+    const firstFilers = await collect(firstAdapter.filers(firstCtx));
+    const firstRows = await collect(firstAdapter.contributions(firstCtx, window()));
+
+    // Cached objects hold only closed cycles and zero personal data or raw CSV files.
+    const keys = bucket.keys();
+    expect(keys.length).toBe(4);
+    expect(keys.every((key) => key.startsWith(`datasets/${WI_DATASET_ID}/`))).toBe(true);
+    for (const key of keys) {
+      const text = Buffer.from((await bucket.getBytes(key)) ?? new Uint8Array()).toString('utf8');
+      expect(looksPersonal(text)).toBe(false);
+      expect(text).not.toContain('Fixture Person');
+    }
+
+    // Second run against the same bucket reads registrations and only the live cycle's months.
+    const secondFetcher = fakeFetcher();
+    const secondAdapter = makeWiEthicsAdapter({
+      sources: () => Promise.resolve([sourceEntry(null)]),
+    });
+    const secondCtx = context(secondFetcher, bucket);
+    const secondFilers = await collect(secondAdapter.filers(secondCtx));
+    const secondRows = await collect(secondAdapter.contributions(secondCtx, window()));
+
+    expect(secondFilers).toEqual(firstFilers);
+    expect(secondRows).toEqual(firstRows);
+    const liveMonths = wiMonthRanges(TODAY).filter((range) => range.from >= '2025-01-01');
+    expect(secondFetcher.urls).toEqual([
+      WI_COMMITTEES_URL,
+      ...liveMonths.map((range) => wiTransactionsUrl(range.from, range.to)),
+    ]);
+  });
+
+  it('the adapter never stores raw CSV bytes in the bucket and never calls fetch()', async () => {
     const { fetcher, bucket } = await run();
     expect(fetcher.refused()).toBe(0);
-    expect(bucket.keys()).toEqual([]);
+    expect(bucket.keys().every((key) => !key.startsWith('raw/') && !key.endsWith('.csv'))).toBe(
+      true,
+    );
   });
 });
 

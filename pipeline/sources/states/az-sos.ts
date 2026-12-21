@@ -21,7 +21,9 @@
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -60,6 +62,8 @@ export const AZ_SEARCH_PAGE = 'https://seethemoney.az.gov/Reporting/AdvancedSear
 export const AZ_EXPORT_URL = 'https://seethemoney.az.gov/Reporting/ExportReport/';
 /** The income export of every office measured 27 to 47 MB a cycle on 2026-12-21. */
 export const AZ_MAX_BYTES = 200_000_000;
+/** Default daily request budget per run to stay within the host's 2,000-a-day cap. */
+export const AZ_DAILY_REQUEST_CAP = 2_000;
 
 /** The page's election cycles (its CycleId values) as read on 2026-12-21, by the cycle's last year. */
 export const AZ_CYCLES: Readonly<Record<number, string>> = {
@@ -355,16 +359,56 @@ function oneSpace(text: string): string {
   return text.replace(/\s+/gu, ' ').trim();
 }
 
-/** The two-year cycles the run reads: from the floor's to the run's own, each with its page value. */
-export function azCyclesThrough(today: string): { cycle: number; cycleId: string }[] {
+const CYCLE_OPTION = /<option\b[^>]*\bvalue=(?:"([^"]+)"|'([^']+)')/giu;
+const CYCLE_VALUE = /^\d+~[^~]+~\d{1,2}\/\d{1,2}\/(\d{4})\b/u;
+
+/** Parses CycleId option values from the Advanced Search page HTML, keyed by ending year. */
+export function parseAzCyclesHtml(html: string): Record<number, string> {
+  const found: Record<number, string> = {};
+  for (const match of html.matchAll(CYCLE_OPTION)) {
+    const value = (match[1] ?? match[2] ?? '').trim();
+    const parsed = CYCLE_VALUE.exec(value);
+    if (parsed === null) continue;
+    const cycle = Number(parsed[1]);
+    if (Number.isInteger(cycle) && cycle >= 2000 && cycle % 2 === 0) {
+      found[cycle] = value;
+    }
+  }
+  return found;
+}
+
+/** Two-year cycles from the floor through `today` that `knownCycles` does not yet hold. */
+export function azMissingCycles(
+  today: string,
+  knownCycles: Readonly<Record<number, string>> = AZ_CYCLES,
+): number[] {
+  const last = cycleOfDate(today);
+  const missing: number[] = [];
+  for (let cycle = cycleOfYear(STATE_MONEY_FIRST_YEAR); cycle <= last; cycle += 2) {
+    if (knownCycles[cycle] === undefined) {
+      missing.push(cycle);
+    }
+  }
+  return missing;
+}
+
+/** True once a two-year cycle is past its following-year first-quarter filing window. */
+export function azCycleClosed(cycle: number, today: string): boolean {
+  return today >= `${String(cycle + 1)}-04-01`;
+}
+
+/** The two-year cycles the run reads: from the floor's to the run's own, for every known cycle. */
+export function azCyclesThrough(
+  today: string,
+  knownCycles: Readonly<Record<number, string>> = AZ_CYCLES,
+): { cycle: number; cycleId: string }[] {
   const last = cycleOfDate(today);
   const out: { cycle: number; cycleId: string }[] = [];
   for (let cycle = cycleOfYear(STATE_MONEY_FIRST_YEAR); cycle <= last; cycle += 2) {
-    const cycleId = AZ_CYCLES[cycle];
-    if (cycleId === undefined) {
-      throw new AzSosError('cycle_unknown', String(cycle));
+    const cycleId = knownCycles[cycle];
+    if (cycleId !== undefined) {
+      out.push({ cycle, cycleId });
     }
-    out.push({ cycle, cycleId });
   }
   return out;
 }
@@ -621,13 +665,22 @@ export function parseAzRow(
     return { kind: 'named', ...base, organisationName: null, industryKey: null };
   }
   const filed = optional(record, cols.at('TransactionName'));
-  const organisationName = filed === null || looksPersonal(filed) ? null : oneSpace(filed);
+  const organisationName = filed === null || !azOrganisationNamed(filed) ? null : oneSpace(filed);
   return {
     kind: 'named',
     ...base,
     organisationName,
     industryKey: organisationProposal(reader.classifier, organisationName, amountCents),
   };
+}
+
+/**
+ * Whether a non-individual's filed name may be named and classified: never an address, a phone
+ * number or an email, nor a person's `LAST, FIRST` shape without an organisation word.
+ */
+export function azOrganisationNamed(filedName: string): boolean {
+  const collapsed = oneSpace(filedName);
+  return collapsed !== '' && !looksPersonal(collapsed) && !looksLikePersonName(collapsed);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -722,7 +775,86 @@ export type AzAdapterDeps = {
   readonly sources?: () => Promise<readonly SourceEntry[]>;
   /** The run's classifier pass; one that classifies nothing when absent. */
   readonly classifier?: StateClassifier;
+  /** Per-run request cap; defaults to AZ_DAILY_REQUEST_CAP. */
+  readonly maxRequests?: number;
 };
+
+const AZ_CYCLE_CACHE_EDITION = 'cycle-cache-v1';
+
+const AzCachedRowSchema = z.strictObject({
+  filerId: z.string(),
+  reportId: z.string(),
+  date: z.string(),
+  amountCents: z.int(),
+  contributorClass: z.string(),
+  organisationName: z.string().nullable(),
+  industryKey: z.string().nullable(),
+  contributorsCapped: z.int().nullable(),
+});
+
+const AzCachedFilerSeenSchema = z.strictObject({
+  filerId: z.string(),
+  names: z.record(z.string(), z.int().min(1)),
+  offices: z.record(z.string(), z.int().min(1)),
+});
+
+const AzCycleCacheSchema = z.strictObject({
+  version: z.literal(1),
+  cycle: z.int(),
+  recordedFields: z.array(z.string()).nullable(),
+  byCycle: z.record(
+    z.string(),
+    z.strictObject({
+      named: z.array(AzCachedRowSchema),
+      individuals: z.array(AzCachedRowSchema),
+    }),
+  ),
+  seen: z.array(AzCachedFilerSeenSchema),
+  rowsRead: z.int().min(0),
+  dropped: z.record(z.string(), z.int().min(0)),
+  categoryCents: z.strictObject({
+    rule: z.int(),
+    model: z.int(),
+    none: z.int(),
+  }),
+});
+
+function azCycleCacheKey(cycle: number): string {
+  return bucketKeys.dataset(AZ_DATASET_ID, AZ_CYCLE_CACHE_EDITION, `cycle-${String(cycle)}.json`);
+}
+
+function sameRecordedFields(a: readonly string[] | null, b: readonly string[] | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.length === b.length && a.every((value, i) => value === b[i]);
+}
+
+function addCachedTally(
+  tally: CategoryCentsTally,
+  cents: { readonly rule: number; readonly model: number; readonly none: number },
+): void {
+  if (cents.rule !== 0) tally.add({ code: null, method: 'rule' }, cents.rule);
+  if (cents.model !== 0) tally.add({ code: null, method: 'model' }, cents.model);
+  if (cents.none !== 0) tally.add(NO_CATEGORY, cents.none);
+}
+
+function mergeFilerSeen(
+  target: Map<string, FilerSeen>,
+  filerId: string,
+  names: Readonly<Record<string, number>>,
+  offices: Readonly<Record<string, number>>,
+): void {
+  const existing = target.get(filerId) ?? {
+    names: new Map<string, number>(),
+    offices: new Map<string, number>(),
+  };
+  for (const [name, count] of Object.entries(names)) {
+    existing.names.set(name, (existing.names.get(name) ?? 0) + count);
+  }
+  for (const [office, count] of Object.entries(offices)) {
+    existing.offices.set(office, (existing.offices.get(office) ?? 0) + count);
+  }
+  target.set(filerId, existing);
+}
 
 type AzSosAdapter = StateMoneyAdapter & { report(): AdapterReport };
 
@@ -745,6 +877,7 @@ type Index = {
 export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
   const loadRegister = deps.sources ?? (() => loadSources());
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
+  const maxRequests = deps.maxRequests ?? AZ_DAILY_REQUEST_CAP;
   const tally = new CategoryCentsTally();
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
@@ -769,6 +902,9 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
     url: string,
     consume: (body: Readable) => Promise<void>,
   ): Promise<void> => {
+    if (requests >= maxRequests) {
+      throw new AzSourceRefused(AZ_DATASET_ID, 'daily_cap');
+    }
     requests += 1;
     const result = await ctx.fetcher.stream(
       { url, class: 'dataset', state: AZ_STATE, maxBytes: AZ_MAX_BYTES },
@@ -791,20 +927,85 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
     }
   };
 
-  /** One pass over every cycle's exports: the filers, and per cycle the rows of the covered offices. */
+  /** Discovers newer CycleId options from the Advanced Search page when `today` is past AZ_CYCLES. */
+  const resolveCycles = async (ctx: RunContext): Promise<{ cycle: number; cycleId: string }[]> => {
+    const missing = azMissingCycles(ctx.today);
+    if (missing.length === 0) {
+      return azCyclesThrough(ctx.today);
+    }
+    let html = '';
+    await stream(ctx, AZ_SEARCH_PAGE, async (body) => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of body as AsyncIterable<Buffer>) {
+        chunks.push(chunk);
+      }
+      html = Buffer.concat(chunks).toString('utf8');
+    });
+    const merged: Record<number, string> = { ...AZ_CYCLES, ...parseAzCyclesHtml(html) };
+    const stillMissing = azMissingCycles(ctx.today, merged);
+    if (stillMissing.length > 0) {
+      ctx.log.warn('az_sos.cycle_unavailable', {
+        dataset: AZ_DATASET_ID,
+        cycles: stillMissing,
+      });
+    }
+    return azCyclesThrough(ctx.today, merged);
+  };
+
+  /** One pass over every cycle's exports, reusing personal-data-free caches for closed cycles. */
   const indexed = (ctx: RunContext): Promise<Index> => {
     index ??= (async () => {
       const entry = await clearance();
       today = ctx.today;
       const recorded = entry.fields ?? null;
+      const recordedKey = recorded === null ? null : [...recorded].sort(byteOrder);
       const seen = new Map<string, FilerSeen>();
       const named = new Map<number, StateContributionRow[]>();
-      const sums = new Map<number, IndividualSums>();
-      const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
+      const individualsByCycle = new Map<number, StateContributionRow[]>();
       const offices = azCoveredOffices();
-      for (const { cycle, cycleId } of azCyclesThrough(ctx.today)) {
+      const resolvedCycles = await resolveCycles(ctx);
+      for (const { cycle, cycleId } of resolvedCycles) {
+        const closed = azCycleClosed(cycle, ctx.today);
+        if (closed) {
+          const cached = await ctx.bucket.readIndexFile(azCycleCacheKey(cycle), AzCycleCacheSchema);
+          if (
+            cached !== null &&
+            cached.cycle === cycle &&
+            sameRecordedFields(cached.recordedFields, recordedKey)
+          ) {
+            for (const [cycleKey, rows] of Object.entries(cached.byCycle)) {
+              const rowCycle = Number(cycleKey);
+              const namedList = named.get(rowCycle) ?? [];
+              namedList.push(...rows.named);
+              named.set(rowCycle, namedList);
+              const indList = individualsByCycle.get(rowCycle) ?? [];
+              indList.push(...rows.individuals);
+              individualsByCycle.set(rowCycle, indList);
+            }
+            for (const filer of cached.seen) {
+              mergeFilerSeen(seen, filer.filerId, filer.names, filer.offices);
+            }
+            rowsRead += cached.rowsRead;
+            for (const [reason, count] of Object.entries(cached.dropped)) {
+              bump(dropped, reason, count);
+            }
+            addCachedTally(tally, cached.categoryCents);
+            ctx.log.info('az_sos.cycle_cached', {
+              dataset: AZ_DATASET_ID,
+              cycle,
+              rows_read: cached.rowsRead,
+            });
+            continue;
+          }
+        }
         const started = performance.now();
         const reportFilers: ReportFilers = new Map();
+        const cycleSeen = new Map<string, FilerSeen>();
+        const cycleNamed = new Map<number, StateContributionRow[]>();
+        const cycleTally = new CategoryCentsTally();
+        const cycleSums = new Map<number, IndividualSums>();
+        const cycleDropped: Record<string, number> = {};
+        const cycleCounts: CsvCounts = { malformed: 0, csvErrors: 0 };
         await stream(
           ctx,
           azExportUrl({ category: 'Reports', cycle, cycleId, today: ctx.today, officeId: '' }),
@@ -812,7 +1013,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
             let cols: Columns | null = null;
             const missing = await readAzCsv(
               body,
-              counts,
+              cycleCounts,
               (header) => {
                 cols = columnsOf(header, AZ_REPORT_COLUMNS);
                 return cols.missing;
@@ -848,7 +1049,7 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
               let reader: AzReader | null = null;
               const missing = await readAzCsv(
                 body,
-                counts,
+                cycleCounts,
                 (header) => {
                   cols = columnsOf(header, AZ_INCOME_COLUMNS);
                   const present = new Set(header);
@@ -870,15 +1071,15 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
                   rows += 1;
                   const outcome = parseAzRow(record, cols, reader);
                   if (outcome.kind === 'drop') {
-                    bump(dropped, outcome.reason);
+                    bump(cycleDropped, outcome.reason);
                     return;
                   }
                   const filer = filerIdOf(reportFilers, outcome.committee);
                   if ('reason' in filer) {
-                    bump(dropped, filer.reason);
+                    bump(cycleDropped, filer.reason);
                     return;
                   }
-                  const filerSeen = seen.get(filer.id) ?? {
+                  const filerSeen = cycleSeen.get(filer.id) ?? {
                     names: new Map<string, number>(),
                     offices: new Map<string, number>(),
                   };
@@ -890,14 +1091,14 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
                   }
                   const officeKey = `${String(cycle)}\u0000${office.label}`;
                   filerSeen.offices.set(officeKey, (filerSeen.offices.get(officeKey) ?? 0) + 1);
-                  seen.set(filer.id, filerSeen);
+                  cycleSeen.set(filer.id, filerSeen);
                   const rowCycle = cycleOfDate(outcome.date);
                   const reportId = outcome.date.slice(0, 4);
                   if (outcome.kind === 'named') {
                     if (outcome.organisationName === null) {
-                      bump(dropped, 'entity_unnamed');
+                      bump(cycleDropped, 'entity_unnamed');
                     }
-                    const list = named.get(rowCycle) ?? [];
+                    const list = cycleNamed.get(rowCycle) ?? [];
                     list.push({
                       filerId: filer.id,
                       reportId,
@@ -908,13 +1109,13 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
                       industryKey: outcome.industryKey,
                       contributorsCapped: null,
                     });
-                    named.set(rowCycle, list);
+                    cycleNamed.set(rowCycle, list);
                     return;
                   }
-                  let sum = sums.get(rowCycle);
+                  let sum = cycleSums.get(rowCycle);
                   if (sum === undefined) {
-                    sum = new IndividualSums(tally, byteOrder);
-                    sums.set(rowCycle, sum);
+                    sum = new IndividualSums(cycleTally, byteOrder);
+                    cycleSums.set(rowCycle, sum);
                   }
                   sum.add({
                     filerId: filer.id,
@@ -935,7 +1136,60 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
             },
           );
         }
+        bump(cycleDropped, 'malformed_line', cycleCounts.malformed);
+        bump(cycleDropped, 'csv_error', cycleCounts.csvErrors);
+        const byCyclePayload: Record<
+          string,
+          { named: StateContributionRow[]; individuals: StateContributionRow[] }
+        > = {};
+        for (const rowCycle of new Set([...cycleNamed.keys(), ...cycleSums.keys()])) {
+          const cycleNamedRows = cycleNamed.get(rowCycle) ?? [];
+          const cycleIndRows = cycleSums.get(rowCycle)?.rows() ?? [];
+          byCyclePayload[String(rowCycle)] = {
+            named: cycleNamedRows,
+            individuals: cycleIndRows,
+          };
+          const namedList = named.get(rowCycle) ?? [];
+          namedList.push(...cycleNamedRows);
+          named.set(rowCycle, namedList);
+          const indList = individualsByCycle.get(rowCycle) ?? [];
+          indList.push(...cycleIndRows);
+          individualsByCycle.set(rowCycle, indList);
+        }
+        const seenPayload = [...cycleSeen.entries()]
+          .sort(([a], [b]) => idOrder(a, b))
+          .map(([filerId, f]) => ({
+            filerId,
+            names: Object.fromEntries(f.names),
+            offices: Object.fromEntries(f.offices),
+          }));
+        for (const filer of seenPayload) {
+          mergeFilerSeen(seen, filer.filerId, filer.names, filer.offices);
+        }
+        const cycleCategoryCents = cycleTally.snapshot();
         rowsRead += rows;
+        for (const [reason, count] of Object.entries(cycleDropped)) {
+          bump(dropped, reason, count);
+        }
+        addCachedTally(tally, cycleCategoryCents);
+        if (closed) {
+          await ctx.bucket.putJson(
+            azCycleCacheKey(cycle),
+            {
+              version: 1,
+              cycle,
+              recordedFields: recordedKey,
+              byCycle: byCyclePayload,
+              seen: seenPayload,
+              rowsRead: rows,
+              dropped: Object.fromEntries(
+                Object.entries(cycleDropped).filter(([, count]) => count > 0),
+              ),
+              categoryCents: cycleCategoryCents,
+            },
+            AzCycleCacheSchema,
+          );
+        }
         ctx.log.info('az_sos.pass', {
           dataset: AZ_DATASET_ID,
           cycle,
@@ -944,13 +1198,11 @@ export function makeAzSosAdapter(deps: AzAdapterDeps = {}): AzSosAdapter {
           seconds: Math.round((performance.now() - started) / 1000),
         });
       }
-      bump(dropped, 'malformed_line', counts.malformed);
-      bump(dropped, 'csv_error', counts.csvErrors);
       const cycles = new Map<number, CycleRows>();
-      for (const cycle of new Set([...named.keys(), ...sums.keys()])) {
+      for (const cycle of new Set([...named.keys(), ...individualsByCycle.keys()])) {
         cycles.set(cycle, {
           named: named.get(cycle) ?? [],
-          individuals: sums.get(cycle)?.rows() ?? [],
+          individuals: individualsByCycle.get(cycle) ?? [],
         });
       }
       const filers = azFilersOf(seen);

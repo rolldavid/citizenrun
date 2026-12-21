@@ -401,19 +401,26 @@ describe('the az-sos parsers', () => {
     ]);
   });
 
-  it("an organisation's name that reads as an address is withheld and never classified", async () => {
+  it("an organisation's name that reads as an address or a person's name is withheld and never classified, while an organisation word keeps it", async () => {
     const { office, row } = incomeWhere(
       (r) => kept(r) && categoryOf(r) === 'organisation',
       "organisation's contribution",
     );
-    const classifier = recordingClassifier();
+    const classifier = recordingClassifier({ 'Smith, LLC': 'Z9000' });
     const fetcher = fakeFetcher({
-      income: only(office, [{ ...row, TransactionName: '123 Fixture St' }]),
+      income: only(office, [
+        { ...row, TransactionName: '123 Fixture St' },
+        { ...row, TransactionName: 'Smith, Jane' },
+        { ...row, TransactionName: 'Smith, LLC' },
+      ]),
     });
-    const { rows } = await run({ fetcher, deps: { classifier } });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.organisationName).toBeNull();
-    expect(classifier.texts).toEqual([]);
+    const { rows, report } = await run({ fetcher, deps: { classifier } });
+    expect(rows).toHaveLength(3);
+    expect(rows.map((item) => item.organisationName)).toEqual([null, null, 'Smith, LLC']);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Smith, LLC', connectedOrg: null },
+    ]);
+    expect(report.rowsDropped).toContainEqual({ reason: 'entity_unnamed', count: 2 });
   });
 
   it("the export's amounts and dates are read exactly", () => {
@@ -534,8 +541,129 @@ describe('the az-sos exports and the source', () => {
     expect(last.searchParams.get('ExportOptions')).toBe('CSV');
   });
 
-  it("a cycle the page's list did not hold when read fails the run, asking for nothing", () => {
-    expect(() => azCyclesThrough('2027-01-04')).toThrow(AzSosError);
+  it('starting in 2027, missing cycles are discovered from the search page and never throw cycle_unknown', async () => {
+    expect(azCyclesThrough('2027-01-04').map((c) => c.cycle)).toEqual(CYCLES_SINCE_2018);
+
+    // Search page lists the 2028 cycle: adapter discovers and reads it.
+    const cycle2028 = '45~1/1/2027 12:00:00 AM~12/31/2028 11:59:59 PM';
+    const searchHtml = Buffer.from(
+      `<select id="CycleId"><option value="${cycle2028}">2028</option></select>`,
+    );
+    const base2028 = fakeFetcher();
+    const urls2028: string[] = [];
+    const fetcher2028: FakeFetcher = {
+      ...base2028,
+      urls: urls2028,
+      async stream(req, consume) {
+        if (req.url === AZ_SEARCH_PAGE) {
+          urls2028.push(req.url);
+          await consume(Readable.from([searchHtml]), {
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: searchHtml.length,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: searchHtml.length,
+            aborted: false,
+          };
+        }
+        urls2028.push(req.url);
+        return base2028.stream(req, consume);
+      },
+    };
+    const adapter2028 = makeAzSosAdapter({ sources: () => Promise.resolve([sourceEntry(null)]) });
+    const ctx2028 = context(
+      fetcher2028,
+      createMemoryBucket(),
+      new Date('2027-01-04T12:00:00.000Z'),
+    );
+    await collect(adapter2028.filers(ctx2028));
+    expect(urls2028[0]).toBe(AZ_SEARCH_PAGE);
+    expect(urls2028.some((u) => u.includes(encodeURIComponent(cycle2028)))).toBe(true);
+
+    // Search page does not yet list 2028: adapter still succeeds with 2018-2026.
+    const baseEmpty = fakeFetcher();
+    const urlsEmpty: string[] = [];
+    const fetcherEmpty: FakeFetcher = {
+      ...baseEmpty,
+      urls: urlsEmpty,
+      async stream(req, consume) {
+        if (req.url === AZ_SEARCH_PAGE) {
+          urlsEmpty.push(req.url);
+          const html = Buffer.from('<select id="CycleId"></select>');
+          await consume(Readable.from([html]), {
+            status: 200,
+            contentType: 'text/html',
+            etag: null,
+            lastModified: null,
+            contentRange: null,
+            contentLength: html.length,
+          });
+          return {
+            kind: 'streamed',
+            finalUrl: req.url,
+            status: 200,
+            bytes: html.length,
+            aborted: false,
+          };
+        }
+        urlsEmpty.push(req.url);
+        return baseEmpty.stream(req, consume);
+      },
+    };
+    const adapterEmpty = makeAzSosAdapter({ sources: () => Promise.resolve([sourceEntry(null)]) });
+    const ctxEmpty = context(
+      fetcherEmpty,
+      createMemoryBucket(),
+      new Date('2027-01-04T12:00:00.000Z'),
+    );
+    const filersEmpty = await collect(adapterEmpty.filers(ctxEmpty));
+    expect(filersEmpty.length).toBeGreaterThan(0);
+    expect(urlsEmpty[0]).toBe(AZ_SEARCH_PAGE);
+  });
+
+  it('closed prior cycles are cached without personal data and the adapter respects the daily request cap', async () => {
+    const bucket = createMemoryBucket();
+    const firstFetcher = fakeFetcher();
+    const firstAdapter = makeAzSosAdapter({ sources: () => Promise.resolve([sourceEntry(null)]) });
+    const firstCtx = context(firstFetcher, bucket);
+    const firstFilers = await collect(firstAdapter.filers(firstCtx));
+    const firstRows = await collect(firstAdapter.contributions(firstCtx, window()));
+
+    expect(bucket.keys().length).toBe(4);
+    for (const key of bucket.keys()) {
+      const text = Buffer.from((await bucket.getBytes(key)) ?? new Uint8Array()).toString('utf8');
+      expect(looksPersonal(text)).toBe(false);
+      expect(text).not.toContain('Fixture Person');
+    }
+
+    const secondFetcher = fakeFetcher();
+    const secondAdapter = makeAzSosAdapter({ sources: () => Promise.resolve([sourceEntry(null)]) });
+    const secondCtx = context(secondFetcher, bucket);
+    const secondFilers = await collect(secondAdapter.filers(secondCtx));
+    const secondRows = await collect(secondAdapter.contributions(secondCtx, window()));
+
+    expect(secondFilers).toEqual(firstFilers);
+    expect(secondRows).toEqual(firstRows);
+    expect(secondFetcher.urls.length).toBe(azCoveredOffices().length + 1);
+
+    // Request budget stops cleanly with AzSourceRefused('daily_cap') before exceeding the cap.
+    const capFetcher = fakeFetcher();
+    const capped = makeAzSosAdapter({
+      sources: () => Promise.resolve([sourceEntry(null)]),
+      maxRequests: 5,
+    });
+    await expect(collect(capped.filers(context(capFetcher)))).rejects.toMatchObject({
+      name: 'AzSourceRefused',
+      reason: 'daily_cap',
+    });
+    expect(capFetcher.urls.length).toBe(5);
   });
 
   it('a selected column missing from the header fails with AzFieldsChanged', async () => {
@@ -575,10 +703,12 @@ describe('the az-sos exports and the source', () => {
     ).rejects.toBeInstanceOf(AzSosError);
   });
 
-  it('the adapter writes nothing to the bucket and never calls fetch()', async () => {
+  it('the adapter never stores raw CSV bytes in the bucket and never calls fetch()', async () => {
     const { fetcher, bucket } = await run();
     expect(fetcher.refused()).toBe(0);
-    expect(bucket.keys()).toEqual([]);
+    expect(bucket.keys().every((key) => !key.startsWith('raw/') && !key.endsWith('.csv'))).toBe(
+      true,
+    );
   });
 });
 

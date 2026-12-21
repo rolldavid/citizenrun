@@ -292,6 +292,26 @@ function rowWhere(predicate: (row: Row) => boolean, what: string): Row {
 
 // ---------------------------------------------------------------------------------------------
 
+function expectedFilerCents(rows: readonly Row[], filerId: string): number {
+  const positives = new Map<string, number>();
+  for (const r of rows) {
+    if (!kept(r) || wyFilerId(r['Recipient Name'] ?? '') !== filerId || isDeleted(r)) continue;
+    const key = `${(r['Contribution Type'] ?? '').toUpperCase()}|${parseWyDate(r['Date'] ?? '') ?? ''}|${String(centsOf(r))}`;
+    positives.set(key, (positives.get(key) ?? 0) + 1);
+  }
+  for (const r of rows) {
+    if (!kept(r) || wyFilerId(r['Recipient Name'] ?? '') !== filerId || !isDeleted(r)) continue;
+    const key = `${(r['Contribution Type'] ?? '').toUpperCase()}|${parseWyDate(r['Date'] ?? '') ?? ''}|${String(centsOf(r))}`;
+    const remaining = positives.get(key) ?? 0;
+    if (remaining > 0) positives.set(key, remaining - 1);
+  }
+  let total = 0;
+  for (const [key, count] of positives) {
+    total += Number(key.split('|')[2] ?? '0') * count;
+  }
+  return total;
+}
+
 describe('the wy-sos parsers', () => {
   it('addresses, phones and emails are dropped at parse', async () => {
     const { rows, filers, report } = await run();
@@ -314,11 +334,10 @@ describe('the wy-sos parsers', () => {
         industryKey: null,
         contributorsCapped: null,
       });
-      const expected = EXPORT.rows
-        .filter((r) => kept(r) && wyFilerId(r['Recipient Name'] ?? '') === row.filerId)
-        .reduce((sum, r) => sum + (isDeleted(r) ? -centsOf(r) : centsOf(r)), 0);
-      expect(row.amountCents).toBe(expected);
+      expect(row.amountCents).toBe(expectedFilerCents(EXPORT.rows, row.filerId));
     }
+    // Neil Jeske's positive contributions ($1,400) survive his unmatched $8,357.05 AMEND - DELETE.
+    expect(rows.find((row) => row.filerId === wyFilerId('NEIL JESKE'))?.amountCents).toBe(140_000);
   });
 
   it("every contribution type in the capture's codes file is a contribution's or a dropped receipt's, and the one class is unclassified", () => {
@@ -335,7 +354,7 @@ describe('the wy-sos parsers', () => {
     for (const column of WY_EXPORT_COLUMNS) expect(header).toContain(column);
   });
 
-  it("a report's superseded amendment adds no row: a row an amendment deleted takes its item off the total", async () => {
+  it("a report's superseded amendment adds no row: a matched delete cancels its original and an unmatched delete is dropped rather than subtracted", async () => {
     expect(wySosProfile.duplicateRule).toBe('superseded_original');
     const template = rowWhere((row) => kept(row) && !isDeleted(row), 'filed contribution');
     const filed = { ...template, 'Filing Status': 'FILED', Amount: '100' };
@@ -346,7 +365,20 @@ describe('the wy-sos parsers', () => {
     expect(amended.report.duplicatesRemoved).toBe(1);
     const gone = await run({ answers: { [FIXTURE_CYCLE]: exportOf([filed, deleted]) } });
     expect(gone.rows).toEqual([]);
-    expect(gone.report.rowsDropped).toEqual([{ reason: 'net_not_positive', count: 1 }]);
+    expect(gone.report.duplicatesRemoved).toBe(1);
+    // An unmatched AMEND-DELETE does not subtract from unrelated positive contributions.
+    const orphanDelete = {
+      ...template,
+      'Filing Status': 'AMEND-DELETE',
+      Date: '4/1/2026',
+      Amount: '500',
+    };
+    const withOrphan = await run({
+      answers: { [FIXTURE_CYCLE]: exportOf([filed, orphanDelete]) },
+    });
+    expect(withOrphan.rows.map((row) => row.amountCents)).toEqual([10_000]);
+    expect(withOrphan.report.duplicatesRemoved).toBe(0);
+    expect(withOrphan.report.rowsDropped).toContainEqual({ reason: 'unmatched_delete', count: 1 });
   });
 
   it('loans, unknown types, returns and unreadable rows are dropped by reason, and other recipients add no row', async () => {
@@ -372,12 +404,19 @@ describe('the wy-sos parsers', () => {
     ]);
   });
 
-  it("the export's amounts, dates and names are read exactly", () => {
+  it("the export's amounts, dates and hardened name-keyed filer ids are read exactly", () => {
     expect(cleanAmount('1.06')).toBe('1.06');
     expect(cleanAmount('$1,250.00')).toBe('1250.00');
     expect(parseWyDate('12/31/2024')).toBe('2024-12-31');
     expect(parseWyDate('02/30/2024')).toBeNull();
-    expect(wyFilerId('  Fixture   For Wyoming ')).toBe('FIXTURE FOR WYOMING');
+    expect(wyFilerId('  Fixture   For Wyoming ')).toBe('FIXTURE-FOR-WYOMING');
+    expect(wyFilerId("O'Neil,  José.")).toBe(wyFilerId('ONEIL JOSE'));
+    expect(wyFilerId('123 Fixture St')).toBe('');
+    const longA = wyFilerId(`${'Committee For State Senate District '.repeat(3)}A`);
+    const longB = wyFilerId(`${'Committee For State Senate District '.repeat(3)}B`);
+    expect(longA).toMatch(/^[A-Za-z0-9._:-]{1,64}$/);
+    expect(longB).toMatch(/^[A-Za-z0-9._:-]{1,64}$/);
+    expect(longA).not.toBe(longB);
     expect(wyCyclesThrough(TODAY)).toEqual(CYCLES_SINCE_2018);
     expect(wyCyclesThrough('2027-03-01')).toEqual([...CYCLES_SINCE_2018, 2028]);
   });
