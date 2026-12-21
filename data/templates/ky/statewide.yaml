@@ -54,7 +54,32 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
       quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
       citation: 'KRS 118.125(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53154'
+        quote: '(b) Two (2) voting members appointed by the Governor as provided in subsection (5) of this section; (c) Six (6) voting members appointed by the Governor as provided in subsection (4) of this section;'
+        citation: 'KRS 117.015(2)(b), (c)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+        quote: '(c) Six (6) trustees, appointed by the Governor of the Commonwealth, subject to Senate confirmation in accordance with KRS 11.160 for each appointment or reappointment.'
+        citation: 'KRS 61.645(1)(c)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58164'
+        quote: 'There is hereby established a Kentucky Board of Education, which shall consist of eleven (11) voting members appointed by the Governor and confirmed by the Senate of the General Assembly,'
+        citation: 'KRS 156.029(1)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=96'
+        quote: 'Every bill which shall have passed the two Houses shall be presented to the Governor. If he approve, he shall sign it; but if not, he shall return it, with his objections, to the House in which it originated, which shall enter the objections in full upon its journal, and proceed to reconsider it.'
+        citation: 'Ky. Const. § 88'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57092'
+        quote: 'The Public Service Commission shall consist of five (5) members appointed by the Governor as follows:'
+        citation: 'KRS 278.038(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -157,6 +182,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
       quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
       citation: 'Ky. Const. § 93'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'The officers named in this section shall enter upon the discharge of their duties the first Monday in January after their election, and shall hold their offices until their successors are elected and qualified.'
+      citation: 'Ky. Const. § 91'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -164,7 +200,12 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
       quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
       citation: 'KRS 118.125(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=51426'
+        quote: 'the Attorney General may intervene, participate in, or direct any investigation or criminal action, or portions thereof, within the Commonwealth of Kentucky necessary to enforce the laws of the Commonwealth.'
+        citation: 'KRS 15.200(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -221,6 +262,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
       quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
       citation: 'Ky. Const. § 93'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'The officers named in this section shall enter upon the discharge of their duties the first Monday in January after their election, and shall hold their offices until their successors are elected and qualified.'
+      citation: 'Ky. Const. § 91'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -228,7 +280,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
       quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
       citation: 'KRS 118.125(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53154'
+        quote: 'There shall be a State Board of Elections that is an independent agency of state government, which shall administer the election laws of the state and supervise registration and purgation of voters within the state. The board: (a) May promulgate administrative regulations necessary to properly carry out its duties; (b) Shall promulgate administrative regulations establishing a procedure for elections officials to follow when an election has been suspended or delayed as described in KRS 39A.100; and (c) Shall be prohibited from accepting any private monetary funds for election administration unless accepted as a part of a valid contract for goods and services. (2) The State Board of Elections shall consist of the following: (a) The Secretary of State, who shall be: 1. A nonvoting member, except in cases of casting a determinative vote, if a vote taken by the board would otherwise result in a tie; 2. The chief election official for the Commonwealth; and 3. The chair of the board who shall preside at the meetings of the board;'
+        citation: 'KRS 117.015(1), (2)(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53154'
+        quote: 'There shall be a State Board of Elections that is an independent agency of state government, which shall administer the election laws of the state and supervise registration and purgation of voters within the state. The board: (a) May promulgate administrative regulations necessary to properly carry out its duties; (b) Shall promulgate administrative regulations establishing a procedure for elections officials to follow when an election has been suspended or delayed as described in KRS 39A.100; and (c) Shall be prohibited from accepting any private monetary funds for election administration unless accepted as a part of a valid contract for goods and services. (2) The State Board of Elections shall consist of the following: (a) The Secretary of State, who shall be: 1. A nonvoting member, except in cases of casting a determinative vote, if a vote taken by the board would otherwise result in a tie; 2. The chief election official for the Commonwealth; and 3. The chair of the board who shall preside at the meetings of the board;'
+        citation: 'KRS 117.015(1), (2)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -280,6 +342,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
       quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
       citation: 'Ky. Const. § 93'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'The officers named in this section shall enter upon the discharge of their duties the first Monday in January after their election, and shall hold their offices until their successors are elected and qualified.'
+      citation: 'Ky. Const. § 91'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -287,7 +360,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
       quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
       citation: 'KRS 118.125(1)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+        quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer;'
+        citation: 'KRS 161.250(1)(b)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=51389'
+        quote: 'There shall be a State Investment Commission composed of: (a) The State Treasurer who shall be chairman;'
+        citation: 'KRS 42.500(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -339,6 +422,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
       quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
       citation: 'Ky. Const. § 93'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'The officers named in this section shall enter upon the discharge of their duties the first Monday in January after their election, and shall hold their offices until their successors are elected and qualified.'
+      citation: 'Ky. Const. § 91'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -398,6 +492,17 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
       quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
       citation: 'Ky. Const. § 93'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'The officers named in this section shall enter upon the discharge of their duties the first Monday in January after their election, and shall hold their offices until their successors are elected and qualified.'
+      citation: 'Ky. Const. § 91'
     schedule: 'ky_statewide'
     track_set: 'ky_partisan'
     partisan:
@@ -452,7 +557,12 @@ statewide:
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56402'
+        quote: 'The board shall be the trustee of funds created by KRS 16.510, 61.515, and 61.701 pertaining to the accounts for the Kentucky Employees Retirement System or State Police Retirement System, notwithstanding the provisions of any other statute to the contrary, and shall have exclusive power to invest and reinvest such assets in accordance with federal law.'
+        citation: 'KRS 61.650(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -470,14 +580,14 @@ statewide:
       count:
         value: 3
         source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
-        quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, … (b) Six (6) trustees appointed by the Governor'
+        quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, of which: 1. Two (2) shall have a majority of his or her service credit earned in the County Employees Retirement System in a nonhazardous position; and 2. One (1) shall have a majority of his or her service credit earned in the County Employees Retirement System in a hazardous position; (b) Six (6) trustees appointed by the Governor'
         citation: 'KRS 78.782(1)'
       district_count: null
       label_pattern: null
     body_size:
       value: 9
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
-      quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, … (b) Six (6) trustees appointed by the Governor'
+      quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, of which: 1. Two (2) shall have a majority of his or her service credit earned in the County Employees Retirement System in a nonhazardous position; and 2. One (1) shall have a majority of his or her service credit earned in the County Employees Retirement System in a hazardous position; (b) Six (6) trustees appointed by the Governor'
       citation: 'KRS 78.782(1)'
     stagger: []
     term_years: null
@@ -489,7 +599,12 @@ statewide:
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56403'
+        quote: 'The board shall be the trustee of funds pertaining to the County Employees Retirement System created by KRS 78.510 to 78.852, and KRS 61.701, and shall have full and exclusive power to invest and reinvest such assets in accordance with federal law.'
+        citation: 'KRS 78.790(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -507,14 +622,14 @@ statewide:
       count:
         value: 7
         source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
-        quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, … 4. Seven (7) other trustees elected as provided in KRS 161.260.'
+        quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, subject to Senate confirmation in accordance with KRS 11.160 for each appointment or reappointment. These two (2) trustees shall have investment experience. For purposes of this subparagraph, a trustee with "investment experience" means an individual who does not have a conflict of interest, as provided by KRS 161.460, and who has at least ten (10) years of experience in one (1) of the following areas of expertise: a. A portfolio manager acting in a fiduciary capacity; b. A professional securities analyst or investment consultant; c. A current or retired employee or principal of a trust institution, investment or finance organization, or endowment fund acting in an investment-related capacity; d. A chartered financial analyst in good standing as determined by the CFA Institute; or e. A university professor, teaching investment-related studies; and 4. Seven (7) other trustees elected as provided in KRS 161.260.'
         citation: 'KRS 161.250(1)(b)'
       district_count: null
       label_pattern: null
     body_size:
       value: 11
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
-      quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, … 4. Seven (7) other trustees elected as provided in KRS 161.260.'
+      quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, subject to Senate confirmation in accordance with KRS 11.160 for each appointment or reappointment. These two (2) trustees shall have investment experience. For purposes of this subparagraph, a trustee with "investment experience" means an individual who does not have a conflict of interest, as provided by KRS 161.460, and who has at least ten (10) years of experience in one (1) of the following areas of expertise: a. A portfolio manager acting in a fiduciary capacity; b. A professional securities analyst or investment consultant; c. A current or retired employee or principal of a trust institution, investment or finance organization, or endowment fund acting in an investment-related capacity; d. A chartered financial analyst in good standing as determined by the CFA Institute; or e. A university professor, teaching investment-related studies; and 4. Seven (7) other trustees elected as provided in KRS 161.260.'
       citation: 'KRS 161.250(1)(b)'
     stagger: []
     term_years: null
@@ -523,10 +638,24 @@ statewide:
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
       quote: 'Elective trustees shall not serve more than three (3) consecutive four (4) year terms.'
       citation: 'KRS 161.250(1)(c)1.'
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3899'
+      quote: 'An election shall be held on or before June 1 of each year to elect trustees. The trustees to be elected each year shall depend upon the respective terms of the trustees elected under Acts 1938 (1st Ex. Sess.), Ch. 1, paragraph 7 and Acts 1940, Ch. 192, paragraph 7a, and KRS 161.250. Each trustee shall assume office on July 1 following his election and shall serve for a term of four (4) years.'
+      citation: 'KRS 161.260'
     schedule: 'ky_pension_board'
     track_set: 'ky_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56404'
+        quote: 'The board of trustees shall be the trustee of the funds of the retirement system and shall have full power and responsibility for the purchase, sale, exchange, transfer, or other disposition of the investments and moneys of the retirement system.'
+        citation: 'KRS 161.430(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -554,6 +683,15 @@ legislature:
       quote: 'Members of the House of Representatives and Senators shall be elected at the general election in even-numbered years for terms of four years for Senators and two years for members of the House of Representatives.'
       citation: 'Ky. Const. § 30'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=34'
+      quote: 'The term of office of Representatives and Senators shall begin upon the first day of January of the year succeeding their election.'
+      citation: 'Ky. Const. § 30'
     partisan:
       value: true
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
@@ -579,7 +717,37 @@ legislature:
         source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
         quote: 'No person shall be a Senator who, at the time of his election, is not a citizen of Kentucky, has not attained the age of thirty years, and has not resided in this State six years next preceding his election, and the last year thereof in the district for which he may be chosen.'
         citation: 'Ky. Const. § 32'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not a collector of taxes or public money, or the assistant or deputy of one, without a quietus obtained six months before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=49'
+        quote: 'No person who may have been a collector of taxes or public moneys for the Commonwealth, or for any county, city, town or district, or the assistant or deputy of such collector, shall be eligible to the General Assembly, unless he shall have obtained a quietus six months before the election for the amount of such collection, and for all public moneys for which he may have been responsible.'
+        citation: 'Ky. Const. § 45'
+      - kind: 'other'
+        value: 'not convicted of giving or promising money or anything of value to procure the election or to influence a vote at it'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=171'
+        quote: 'Every person shall be disqualified from holding any office of trust or profit for the term for which he shall have been elected who shall be convicted of having given, or consented to the giving, offer or promise of any money or other thing of value, to procure his election, or to influence the vote of any voter at such election;'
+        citation: 'Ky. Const. § 150'
+      - kind: 'other'
+        value: 'not convicted of a felony, or of a high misdemeanor the law prescribes, unless pardoned by the Governor'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=171'
+        quote: 'All persons shall be excluded from office who have been, or shall hereafter be, convicted of a felony, or of such high misdemeanor as may be prescribed by law, but such disability may be removed by pardon of the Governor.'
+        citation: 'Ky. Const. § 150'
+      - kind: 'other'
+        value: 'has not given, accepted or knowingly carried a challenge to fight in single combat with a deadly weapon'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=275'
+        quote: 'Any person who shall, after the adoption of this Constitution, either directly or indirectly, give, accept or knowingly carry a challenge to any person or persons to fight in single combat, with a citizen of this State, with a deadly weapon, either in or out of the State, shall be deprived of the right to hold any office of honor or profit in this Commonwealth;'
+        citation: 'Ky. Const. § 239'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time be an officer or employee of a county, city, town or other municipality'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=191'
+        quote: 'No person shall, at the same time, be a State officer or a deputy officer or member of the General Assembly, and an officer of any county, city, town, or other municipality, or an employee thereof;'
+        citation: 'Ky. Const. § 165'
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold an office of trust or profit under the United States or a foreign power'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=273'
+        quote: 'No member of Congress, or person holding or exercising an office of trust or profit under the United States, or any of them, or under any foreign power, shall be eligible to hold or exercise any office of trust or profit under this Constitution, or the laws made in pursuance thereof.'
+        citation: 'Ky. Const. § 237'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -594,6 +762,15 @@ legislature:
       quote: 'Members of the House of Representatives and Senators shall be elected at the general election in even-numbered years for terms of four years for Senators and two years for members of the House of Representatives.'
       citation: 'Ky. Const. § 30'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=34'
+      quote: 'The term of office of Representatives and Senators shall begin upon the first day of January of the year succeeding their election.'
+      citation: 'Ky. Const. § 30'
     partisan:
       value: true
       source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
@@ -619,7 +796,37 @@ legislature:
         source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
         quote: 'No person shall be a Representative who, at the time of his election, is not a citizen of Kentucky, has not attained the age of twenty-four years, and who has not resided in this State two years next preceding his election, and the last year thereof in the county, town or city for which he may be chosen.'
         citation: 'Ky. Const. § 32'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not a collector of taxes or public money, or the assistant or deputy of one, without a quietus obtained six months before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=49'
+        quote: 'No person who may have been a collector of taxes or public moneys for the Commonwealth, or for any county, city, town or district, or the assistant or deputy of such collector, shall be eligible to the General Assembly, unless he shall have obtained a quietus six months before the election for the amount of such collection, and for all public moneys for which he may have been responsible.'
+        citation: 'Ky. Const. § 45'
+      - kind: 'other'
+        value: 'not convicted of giving or promising money or anything of value to procure the election or to influence a vote at it'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=171'
+        quote: 'Every person shall be disqualified from holding any office of trust or profit for the term for which he shall have been elected who shall be convicted of having given, or consented to the giving, offer or promise of any money or other thing of value, to procure his election, or to influence the vote of any voter at such election;'
+        citation: 'Ky. Const. § 150'
+      - kind: 'other'
+        value: 'not convicted of a felony, or of a high misdemeanor the law prescribes, unless pardoned by the Governor'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=171'
+        quote: 'All persons shall be excluded from office who have been, or shall hereafter be, convicted of a felony, or of such high misdemeanor as may be prescribed by law, but such disability may be removed by pardon of the Governor.'
+        citation: 'Ky. Const. § 150'
+      - kind: 'other'
+        value: 'has not given, accepted or knowingly carried a challenge to fight in single combat with a deadly weapon'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=275'
+        quote: 'Any person who shall, after the adoption of this Constitution, either directly or indirectly, give, accept or knowingly carry a challenge to any person or persons to fight in single combat, with a citizen of this State, with a deadly weapon, either in or out of the State, shall be deprived of the right to hold any office of honor or profit in this Commonwealth;'
+        citation: 'Ky. Const. § 239'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time be an officer or employee of a county, city, town or other municipality'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=191'
+        quote: 'No person shall, at the same time, be a State officer or a deputy officer or member of the General Assembly, and an officer of any county, city, town, or other municipality, or an employee thereof;'
+        citation: 'Ky. Const. § 165'
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold an office of trust or profit under the United States or a foreign power'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=273'
+        quote: 'No member of Congress, or person holding or exercising an office of trust or profit under the United States, or any of them, or under any foreign power, shall be eligible to hold or exercise any office of trust or profit under this Constitution, or the laws made in pursuance thereof.'
+        citation: 'Ky. Const. § 237'
 federal:
   us_house:
     partisan:
