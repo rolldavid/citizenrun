@@ -3,6 +3,7 @@
 // (PIPE-contest-inventory steps 2 to 4), and the office is the one stage 4 made for that inventory
 // row or the template office of the same unit, type and seat label. Every other LOCAL row is
 // reported, never mapped by judgement. The aggregation is stage 7's own; only the lookup differs.
+import type { ContestTally } from './s07-results-aggregate.ts';
 import { resolveInventoryContest } from './contests/resolve.ts';
 import type { InventoryOfficeRef, PlaceableGroup, UnitIndexEntry } from './contests/resolve.ts';
 import type { LocalContestRule } from './contests/rules.ts';
@@ -30,7 +31,22 @@ function collapse(value: string | null): string | null {
 
 /** The contest a LOCAL row belongs to, as the inventory stage groups it (source `medsl`). */
 export function localGroup(row: MedslLocalRow): PlaceableGroup {
+  const trustee =
+    row.statePo === 'IN' &&
+    row.office.includes('TOWNSHIP TRUSTEE') &&
+    row.stage === 'GEN' &&
+    row.year === 2022 &&
+    row.jurisdictionFips === row.countyFips &&
+    row.countyName === row.jurisdictionName;
   return {
+    ...(trustee
+      ? {
+          electionDate: row.date,
+          kind: 'general' as const,
+          special: row.special,
+          magnitude: row.magnitude,
+        }
+      : {}),
     source: 'medsl',
     officeText: row.office,
     districtText: collapse(row.district),
@@ -61,6 +77,9 @@ export function localOfficeLookup(ctx: LocalMapContext): (row: MedslLocalRow) =>
       group.districtText ?? '',
       group.jurisdictionText ?? '',
       group.countyFips ?? '',
+      ...(group.electionDate
+        ? [group.electionDate, group.kind, group.special, group.magnitude]
+        : []),
     ].join('\u0000');
     let found = seen.get(key);
     if (found === undefined) {
@@ -69,6 +88,28 @@ export function localOfficeLookup(ctx: LocalMapContext): (row: MedslLocalRow) =>
     }
     return found;
   };
+}
+
+/**
+ * A failed placement of a trustee row must not turn the remaining precincts
+ * into an apparent win. The title can omit its county, so a conflict for a
+ * bare title conservatively holds every identical title in this file.
+ * Some named, unopposed candidates also have zero returns in every precinct.
+ */
+export class IndianaTrusteeReturns {
+  private readonly incomplete = new Set<string>();
+
+  reject(row: MedslLocalRow): void {
+    if (row.office.includes('TOWNSHIP TRUSTEE')) this.incomplete.add(row.office);
+  }
+
+  hold(office: string, tally: ContestTally): string | null {
+    if (!office.includes('TOWNSHIP TRUSTEE')) return null;
+    if (this.incomplete.has(office)) return 'incomplete_trustee';
+    if (tally.candidates.size === 0 || ![...tally.candidates.values()].some((c) => c.votes > 0))
+      return 'no_trustee_votes';
+    return null;
+  }
 }
 
 /** The inventory resolver's view of the state's offices: their references with their titles. */

@@ -24,7 +24,8 @@ export type UnitIndexEntry = {
 export type PlaceableGroup = Pick<
   ContestGroup,
   'source' | 'officeText' | 'districtText' | 'jurisdictionText' | 'countyFips'
->;
+> &
+  Partial<Pick<ContestGroup, 'electionDate' | 'kind' | 'special' | 'magnitude'>>;
 
 /**
  * What the slug lookup reads of an office: its stage output reference (office_refs), and the title
@@ -239,6 +240,39 @@ function findUnit(
   match: RegExpExecArray,
   units: readonly UnitIndexEntry[],
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
+  // In the 2022 Indiana file the reporting jurisdiction is a county. Even
+  // a township whose name is unique statewide must be inside that county.
+  if (rule.state === 'IN' && group.source === 'medsl' && rule.unit_kind === 'township') {
+    const code = group.countyFips;
+    const county = group.jurisdictionText;
+    const printed = match.groups?.['county_name'];
+    const township = match.groups?.['unit'];
+    if (
+      rule.office_type_id !== 'township-officer' ||
+      rule.title !== 'Trustee' ||
+      group.electionDate !== '2022-11-08' ||
+      group.kind !== 'general' ||
+      group.special !== false ||
+      group.magnitude !== 1 ||
+      group.districtText !== null ||
+      !code ||
+      !/^18[0-9]{3}$/.test(code) ||
+      !county ||
+      !township ||
+      (printed !== undefined && printed !== county)
+    )
+      return 'unit_not_found';
+    const local = units.filter(
+      (u) => u.active && u.countyGeoids.length === 1 && u.countyGeoids[0] === code,
+    );
+    const counties = local.filter((u) => u.kind === 'county');
+    const hits = local.filter(
+      (u) => u.kind === 'township' && u.name.toUpperCase() === township + ' TOWNSHIP',
+    );
+    if (counties.length > 1 || hits.length > 1) return 'unit_ambiguous';
+    if (counties[0]?.name.toUpperCase() !== county + ' COUNTY') return 'unit_not_found';
+    return hits[0] ?? 'unit_not_found';
+  }
   if (group.source === 'ca-ceda-city-results') {
     if (
       rule.unit_kind !== 'city' ||
@@ -495,5 +529,21 @@ export function resolveInventoryContest<G extends PlaceableGroup>(
     text: placed.rule.title,
     required: placed.rule.match_title === true,
   });
+  if (
+    placed.rule.state === 'IN' &&
+    group.source === 'medsl' &&
+    placed.rule.unit_kind === 'township'
+  ) {
+    const ref = ctx.offices.find((o) => o.slug === officeSlug);
+    const title = group.officeText.split(',')[0];
+    if (
+      !ref ||
+      ref.title?.toUpperCase() !== title ||
+      ref.identity !== [placed.unitKey, 'township-trustee', ref.district_key].join('|') ||
+      !ref.district_key.startsWith('tiger:cousub:' + (group.countyFips ?? '')) ||
+      !/^tiger:cousub:18[0-9]{8}$/.test(ref.district_key)
+    )
+      return { reason: 'no_office' };
+  }
   return officeSlug === null ? { reason: 'no_office' } : { officeSlug, key: placed.key };
 }

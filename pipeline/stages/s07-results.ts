@@ -124,7 +124,7 @@ import type {
   Unmapped,
 } from './s07-results-map.ts';
 import { computeOverlap } from './s07-results-overlap.ts';
-import { inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
+import { IndianaTrusteeReturns, inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
 import type { LocalMapContext, LocalOffice, LocalUnmapped } from './s07-results-local.ts';
 import { ContestsInputMissing, DEFAULT_S03_CONTESTS_DEPS } from './s03-contests.ts';
 import type { HistoryStageModule } from './s03-contests.ts';
@@ -743,6 +743,10 @@ async function readLocalRows(
   x: Parameters<typeof readYear>[1],
   read: YearRead,
 ): Promise<void> {
+  const trustees =
+    x.state === 'IN' && source.datasetId === 'medsl-precinct-2022'
+      ? new IndianaTrusteeReturns()
+      : null;
   try {
     for await (const item of readMedslLocalRows(source.lines(), x.state)) {
       if (source.datasetId === MEDSL_LOCAL_2018.datasetId) {
@@ -765,12 +769,22 @@ async function readLocalRows(
       }
       const found = x.local(item);
       if ('unmapped' in found) {
+        trustees?.reject(item);
         bump(read.counts, found.unmapped === 'no_office' ? 'local_no_office' : 'local_unplaced');
         addUnmapped(read.unmapped, item, found.unmapped, 1);
         continue;
       }
       const kind = contestKind(medsl, found.slug, item.date, x.retention);
       accumulate(read, item, kind, found.slug, source, x);
+    }
+    if (trustees !== null) {
+      for (const [key, acc] of read.contests) {
+        if (acc.origin.dataverse !== MEDSL_LOCAL_DATAVERSE) continue;
+        const reason = trustees.hold(acc.origin.office, acc.tally);
+        if (reason === null) continue;
+        bump(read.counts, 'skipped:' + reason);
+        read.contests.delete(key);
+      }
     }
   } catch (error) {
     if (!(error instanceof MedslHeaderError) || source.datasetId === MEDSL_LOCAL_2018.datasetId) {

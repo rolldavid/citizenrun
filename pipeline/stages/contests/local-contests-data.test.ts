@@ -67,6 +67,14 @@ const ResultsGroupSchema = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   source: z.string(),
   year: z.int(),
+  election_date: z.iso.date().optional(),
+  kind: z.literal('general').optional(),
+  special: z.boolean().optional(),
+  magnitude: z.int().positive().optional(),
+  county_fips: z
+    .string()
+    .regex(/^\d{5}$/)
+    .optional(),
   office_text: z.string(),
   district_text: z.string().nullable(),
   jurisdiction_text: z.string().nullable(),
@@ -133,10 +141,25 @@ function group(row: {
   office_text: string;
   district_text: string | null;
   jurisdiction_text: string | null;
-  county_fips?: string | null;
+  county_fips?: string | null | undefined;
+  election_date?: string | undefined;
+  kind?: string | undefined;
+  special?: boolean | undefined;
+  magnitude?: number | undefined;
 }): PlaceableGroup {
   return {
     source: row.source,
+    ...(row.election_date !== undefined &&
+    row.kind === 'general' &&
+    row.special !== undefined &&
+    row.magnitude !== undefined
+      ? {
+          electionDate: row.election_date,
+          kind: row.kind,
+          special: row.special,
+          magnitude: row.magnitude,
+        }
+      : {}),
     officeText: row.office_text,
     districtText: row.district_text,
     jurisdictionText: row.jurisdiction_text,
@@ -154,7 +177,7 @@ const STATE_FILES = readdirSync(FIXTURES)
 const STATES: readonly StateFixture[] = STATE_FILES.map((name) =>
   StateFixtureSchema.parse(readFixture(name)),
 );
-const RESULT_FILES = ['results-sources.json', 'ca-ceda.json'];
+const RESULT_FILES = ['results-sources.json', 'ca-ceda.json', 'in-trustee.json'];
 const samples = RESULT_FILES.map((name) => ResultsFixtureSchema.parse(readFixture(name)));
 const RESULTS = {
   groups: samples.flatMap((sample) => sample.groups),
