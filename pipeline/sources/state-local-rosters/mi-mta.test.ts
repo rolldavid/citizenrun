@@ -120,7 +120,7 @@ function model(seats = 2) {
     checkedAt,
   };
 }
-it('binds the current elected officials grid and discards sibling contacts and ancillary titles', () => {
+it('binds the current elected officials grid and discards sibling contacts and unreviewed titles', () => {
   const html = profile();
   const rows = mtaRows(html, township, today);
   expect(rows).toHaveLength(5);
@@ -151,6 +151,91 @@ it('binds the current elected officials grid and discards sibling contacts and a
   ).toHaveLength(3);
   expect(mtaRows(html, township, '2028-11-07')).toBeNull();
 });
+it('keeps the printed duties in evidence but places only the matching primary office', () => {
+  const f = model();
+  const titles = [
+    'Supervisor / Assessor',
+    'Clerk / Office Manager',
+    'Treasurer, Planning Commission',
+    'Trustee / Pl. Comm. Mbr.',
+    'Trustee & Deputy Clerk',
+  ];
+  let i = 0;
+  const html = profile().replace(
+    /(Supervisor|Clerk|Treasurer|Trustee)<\/b>/g,
+    () => String(titles[i++]) + '</b>',
+  );
+  const rows = (mtaRows(html, township, today) ?? [])
+    .map(directoryHolderOf)
+    .filter((r) => r !== null);
+  expect(rows.map((r) => r.office_title)).toEqual(titles);
+  const placed = placeDirectoryRows({ ...f, rows });
+  expect(placed.holdings.map((h) => h.officeKey).sort()).toEqual([
+    'mi-fixture-clerk',
+    'mi-fixture-supervisor',
+    'mi-fixture-treasurer',
+    'mi-fixture-trustee',
+    'mi-fixture-trustee',
+  ]);
+  expect(placed.holdings.map((h) => h.proof.quote?.split(' … ').at(-1)).sort()).toEqual(
+    [...titles].sort(),
+  );
+  expect(placed.holdings.every((h) => !h.since && !h.termEnd && !h.seatLabel)).toBe(true);
+  expect(
+    placeDirectoryRows({
+      ...f,
+      rows: rows.map((r) => ({ ...r, office_title: r.office_title?.split(' ')[0] ?? null })),
+    }).holdings,
+  ).toHaveLength(0);
+  expect(placeDirectoryRows({ ...f, rows: rows.slice(0, 4) }).holdings).toHaveLength(0);
+});
+it('holds unreviewed, reversed, temporary or ambiguous offices and respects board size', () => {
+  for (const bad of [
+    'Trustee / Former',
+    'Trustee / Deputy Clerk (vacant)',
+    'Trustee / Treasurer',
+    'Trustee & Deputy Clerk, acting',
+    'Trustee / Unknown',
+    'Trustee / Pl. Comm. Mbr. (elect)',
+  ]) {
+    expect(mtaRows(profile().replace('Trustee', bad), township, today)).toHaveLength(3);
+  }
+  for (const bad of [
+    'Assessor / Supervisor',
+    'Deputy Supervisor',
+    'Trustee / Fire Chief',
+    'Supervisor / Assessor (acting)',
+  ]) {
+    expect(mtaRows(profile().replace('Supervisor', bad), township, today)).toBeNull();
+  }
+  const dual = profile()
+    .replace('Supervisor', 'Supervisor / Zoning Admin.')
+    .replace('Treasurer', 'Treasurer / Fire Chief');
+  expect(mtaRows(dual, township, today)).toHaveLength(5);
+  expect(mtaRows(dual.replace('Clerk', 'Clerk / Assessor'), township, today)).toHaveLength(5);
+  expect(mtaRows(dual.replace('Avery Test', 'Vacant Position'), township, today)).toBeNull();
+  const from = (label: string) => mtaRows(profile(4).replace('Trustee', label), township, today);
+  expect(from('Deputy Clerk / Trustee')).toBeNull();
+  for (const label of [
+    'Trustee / Pl. Comm. Bd. Rep.',
+    'Trustee / Pl. Comm. Mbr. (Board Rep.)',
+    'Trustee / Zoning Admin',
+    'Trustee / Deputy Supervisor',
+    'Trustee / Zoning Admin.',
+    'Trustee / Planning Commission',
+    'Trustee / Deputy Treasurer',
+    'Trustee / Fire Chief',
+    'Trustee / Assessor',
+    'Trustee & Planning Commission',
+    'Trustee & Deputy Treasurer',
+    'Trustee / Deputy Clerk',
+  ]) {
+    const rows = (from(label) ?? []).map(directoryHolderOf).filter((r) => r !== null);
+    expect(placeDirectoryRows({ ...model(4), rows }).holdings).toHaveLength(7);
+    expect(placeDirectoryRows({ ...model(2), rows }).holdings).toHaveLength(3);
+  }
+});
+
 it('needs an active unambiguous township and independently consistent county, FIPS and role capacities', () => {
   const f = model();
   expect(mtaTargets(f)).toMatchObject([township]);

@@ -13,6 +13,9 @@ import type {
   BRollCall,
 } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
+import { voteBatches } from './vote-batches.ts';
+import { emptyRouting, issueRoute } from './vote-routing.ts';
+import type { VoteRouting } from './vote-routing.ts';
 import type { BodyEvidence } from './vote-feedback.ts';
 
 export const signalSource = {
@@ -87,7 +90,7 @@ type Member = {
   first: string;
   body: string;
   seen: Set<string>;
-  evidence: BodyEvidence;
+  evidence: BodyEvidence & { routing: VoteRouting };
 };
 const key = (a: string, b: string) => JSON.stringify([a, b]);
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -95,8 +98,15 @@ const begin = (p: Pair) => (p.starts.size === 1 ? [...p.starts][0] : undefined);
 type Cycle = z.infer<typeof BMoneyPersonCycleSchema>;
 type Roll = Pick<
   BRollCall,
-  'source_key' | 'body_key' | 'measure_key' | 'version_key' | 'vote_date' | 'not_counted_reason'
->;
+  | 'source_key'
+  | 'body_key'
+  | 'measure_key'
+  | 'version_key'
+  | 'vote_date'
+  | 'not_counted_reason'
+  | 'kind'
+> &
+  Partial<Pick<BRollCall, 'motion_text' | 'session'>>;
 type Campaign = Pick<
   Cycle,
   | 'office_key'
@@ -122,9 +132,17 @@ export function holderSignals(day: string) {
   const byPerson = new Map<string, Pair[]>();
   const members = new Map<string, Member>();
   const labels = new Map<string, boolean>();
+  const batch = voteBatches();
   const calls = new Map<
     string,
-    { body: string; date: string; version: boolean; issue: boolean | undefined; counted: boolean }
+    {
+      body: string;
+      date: string;
+      version: boolean;
+      issue: boolean | undefined;
+      route: keyof VoteRouting;
+      record: (() => void) | undefined;
+    }
   >();
   const dates = new Map<string, string[]>();
   const people = new Set<string>();
@@ -219,6 +237,7 @@ export function holderSignals(day: string) {
         publicCalls: 0,
         linked: 0,
         choices: 0,
+        routing: emptyRouting(),
         missingVersion: 0,
         missingTopic: 0,
         needsReview: 0,
@@ -250,12 +269,14 @@ export function holderSignals(day: string) {
     if (r.vote_date > day) return;
     if (calls.has(r.source_key)) throw Error('Duplicate roll call');
     const issue = r.version_key ? labels.get(key(r.measure_key, r.version_key)) : undefined;
+    const route = issueRoute(r, issue);
     calls.set(r.source_key, {
       body: r.body_key,
       date: r.vote_date,
       version: r.version_key !== null,
       issue,
-      counted: r.not_counted_reason === null,
+      route,
+      record: batch.register(r, route),
     });
     const body = dates.get(r.body_key) ?? [];
     body.push(r.vote_date);
@@ -272,12 +293,18 @@ export function holderSignals(day: string) {
     if (v.option !== 'yes' && v.option !== 'no') return;
     m.pair.hits |= flag('yesNo');
     m.evidence.choices++;
+    const route =
+      (r.route === 'needAudit' || r.route === 'reviewed') && !begin(m.pair)
+        ? 'needService'
+        : r.route;
+    m.evidence.routing[route]++;
+    if (route === r.route) r.record?.();
     if (!r.version) m.evidence.missingVersion++;
     else if (r.issue === undefined) m.evidence.missingTopic++;
-    else if (!r.issue || !r.counted || !begin(m.pair)) m.evidence.needsReview++;
+    else if (route !== 'reviewed') m.evidence.needsReview++;
     else m.evidence.reviewed++;
     if (r.issue !== undefined) m.pair.hits |= flag('issueLinked');
-    if (r.issue && r.counted && begin(m.pair)) m.pair.hits |= flag('reviewedIssue');
+    if (route === 'reviewed') m.pair.hits |= flag('reviewedIssue');
   }
   function position(
     c: Pick<
@@ -391,6 +418,7 @@ export function holderSignals(day: string) {
     executive,
     quote,
     money,
+    batches: batch.rows,
     rows,
   };
 }

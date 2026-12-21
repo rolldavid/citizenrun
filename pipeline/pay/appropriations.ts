@@ -1,6 +1,8 @@
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { vermontPayInForce } from './vermont-salary.ts';
+import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
+import { PA_EXECUTIVES, pennsylvaniaSalary } from './pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
   FL_EDR_FY27,
@@ -9,8 +11,10 @@ import {
   countyCacheInForce,
   floridaFiscalPay,
 } from './county-period.ts';
+import { UT_BUDGET, UT_JUDGES } from './utah-salary.ts';
 import { KS_BRIEF, KS_JUDICIARY } from './kansas-salary.ts';
 import { MS_JUDICIAL, mississippiSalary } from './mississippi-salary.ts';
+import { NE_COURTS, nebraskaSalary } from './nebraska-salary.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from './ohio-judicial.ts';
 
 export const HI_SALARY_REPORT =
@@ -53,6 +57,45 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   [CO_PREVIOUS_COUNTIES, { from: '2026-01-01', through: '2026-08-11' }],
   [CO_COUNTIES, { from: '2026-08-12', through: '2027-12-31' }],
+  // Wyoming LSO Table 2 reports current salaries as of the October memo.
+  // Recheck before FY 2028. The higher proposed row is not an effective schedule.
+  [
+    'https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4',
+    { from: '2026-10-02', through: '2027-06-30' },
+  ],
+  // Montana's salary survey specifies a new-pay column and a biennial
+  // period independent of the survey year and the individual office term.
+  [
+    'https://archive.legmt.gov/content/Committees/Interim/2023-2024/Senate-Select-Committee-on-Judicial-Oversight-Reform/Meetings/240927-September-2024/Elected_Officials_Salary_Table%20_07-2024.pdf',
+    { from: '2025-07-01', through: '2027-06-30' },
+  ],
+  // NRS 3.030 and 2A.080 set different first-Monday increases. Limit
+  // these bases to the reviewed period, before each adjustment.
+  ['https://www.leg.state.nv.us/NRS/NRS-003.html', { from: '2026-01-01', through: '2027-01-03' }],
+  ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
+  // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
+  [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
+  // Idaho Code § 59-502. Recheck all three connected rates for FY 2028.
+  [
+    'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
+    { from: '2025-07-01', through: '2027-06-30' },
+  ],
+  // Open SD reports current rates. Start at observation and recheck at the fiscal boundary.
+  ['https://open.sd.gov/executive_salaries.aspx', { from: '2026-12-21', through: '2027-06-30' }],
+  // Oklahoma Board on Legislative Compensation, order of November 2025,
+  // paragraph (a). The fifteenth day after the next general election is
+  // November 18, 2026. Recheck for the corresponding 2028 transition.
+  [
+    'https://www.okhouse.gov/posts/news-20251210_1',
+    { from: '2026-11-18', through: '2028-11-21', series: 'ok-legislature' },
+  ],
+  // SDCL 2-4-2 (https://sdlegislature.gov/api/Statutes/2-4-2.html). The board
+  // resets the regular session salary every January 1. Require a grounded
+  // vote in each chamber even when this is the first reported year.
+  [
+    'https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf',
+    { from: '2027-01-01', through: '2027-12-31', series: 'sd-legislature' },
+  ],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).
@@ -62,6 +105,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
+  [PA_EXECUTIVES, { from: '2026-01-01', through: '2027-12-31', series: 'pa-executives' }],
   [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
   // Georgia HB 974 § 53. The January district attorney adjustment uses
   // the same page as the judicial rates. Require the office below.
@@ -150,6 +194,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // K.S.A. 75-3101a and 75-3120n reset on January 1. The December
   // briefing book reports current dollars, including for its 2027 edition.
+  [UT_BUDGET, { from: '2026-07-01', through: '2027-06-30' }],
+  [UT_JUDGES, { from: '2026-07-01', through: '2027-06-30' }],
   [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
   [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
   // The July LCC minutes identify the current base. Withhold the 2027
@@ -354,10 +400,15 @@ export function payInForce(
   today: string,
   officeType?: string,
 ): boolean {
+  // West Virginia county boards may vote a lower meeting rate. Older
+  // templates and cached offices treated the conditional limit as pay.
+  // Only the independently verified pay_max evidence can use this rule.
+  if (source === 'https://code.wvlegislature.gov/18-5-4/') return false;
   // Older Kentucky templates assigned the optional meeting-day allowance to
   // every meeting. Never restore that amount from cached S03 or S04 outputs.
   // The statute-specific ceiling uses a separate pay_max proof.
   if (source === 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406') return false;
+  if (source === WA_ADJUSTMENT) return servicePeriod(today);
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
   if (daily) {
@@ -415,8 +466,18 @@ export function cachedPayInForce(
       annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
     );
   if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
+  if (meta?.source_url === PA_EXECUTIVES) {
+    return annual !== null && annual === pennsylvaniaSalary(meta.quote, today, officeType);
+  }
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
+  }
+  if (meta?.source_url === NE_COURTS) {
+    return (
+      annual !== null &&
+      payInForce(NE_COURTS, today, officeType) &&
+      annual === nebraskaSalary(meta.quote, officeType, meta.rule_citation)
+    );
   }
   if (meta?.source_url === OHIO_JUDICIAL_CHART) {
     return annual !== null && annual === ohioJudicialSalary(meta.quote, today);

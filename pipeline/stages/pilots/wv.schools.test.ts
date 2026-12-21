@@ -320,17 +320,9 @@ describe('West Virginia statute pass, school', () => {
   });
 
   it('school and district pay and ceilings', () => {
-    // 18-5-4(e): $260 per meeting attended, for at most 40 meetings a fiscal year. The template has
-    // no maximum field (the statutory maximum is a statute pay file entry), so no office here has one.
-    expect(entries.get('board-of-education')?.pay).toEqual({
-      kind: 'per_meeting',
-      amount_cents: 26000,
-      period: 'meeting',
-      source_url: `${CODE}18-5-4/`,
-      quote:
-        'Board members shall receive compensation at the rate of $260 per meeting attended, unless the Board votes to approve a lower rate, but they may not receive pay for more than 40 meetings in any one fiscal year.',
-      citation: 'W. Va. Code § 18-5-4(e)',
-    });
+    // § 18-5-4(e) allows a lower rate. This fixture omits the statute
+    // pay stage, so neither local pay nor a checked limit can be stated.
+    expect(entries.get('board-of-education')?.pay).toEqual({ local: true });
     for (const title of [KANAWHA_TITLE, WIRT_TITLE]) {
       const office = mergedOffice(title);
       expect(
@@ -342,7 +334,7 @@ describe('West Virginia statute pass, school', () => {
           office.pay_max_period,
         ],
         title,
-      ).toEqual(['per_meeting', 26000, 'meeting', null, null]);
+      ).toEqual([null, null, null, null, null]);
     }
   });
 

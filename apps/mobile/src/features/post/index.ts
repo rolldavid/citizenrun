@@ -6,7 +6,6 @@ export type { CreateFailure, PostUploadViewModel } from './view-models/create.ty
 export { CreateScreen, CreateScreenView } from './screens/create-screen';
 export { CreateDialog } from './screens/create-dialog';
 export { PostScreen, PostScreenView } from './screens/post-screen';
-export { loadPostReady } from './components/post-ready-loader';
 export { useRepostFlow } from './view-models/use-repost-flow';
 export type { RepostFlowOptions } from './view-models/use-repost-flow';
 export type { RepostFlow, RepostTarget } from './view-models/repost-flow.types';

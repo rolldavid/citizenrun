@@ -184,13 +184,21 @@ export function ruleReceipts(
   probes: readonly Probe[],
   marks: Readonly<Record<string, GroundedMark>>,
   now: Date,
+  browserRules?: ReadonlyMap<GroundItem, GroundedMark>,
 ): RuleCheck[] {
-  return probes.map(({ path, elections, tracks, fields }) => {
+  return probes.map((probe) => {
+    const { path, elections, tracks, fields } = probe;
     const mark = marks[path];
+    // A local browser captured the original document at its own time.
+    // Require the exact probe and mark just checked against that document
+    // in this run. Keep the capture time through the deadline reader.
+    const age = mark?.checked_at ? now.getTime() - Date.parse(mark.checked_at) : NaN;
+    const directBrowser =
+      state === 'NV' && browserRules?.get(probe) === mark && age >= 0 && age < 7 * 86400000;
     const ok =
       mark?.grounded === true &&
       mark.reason === 'grounded' &&
-      mark.checked_at === now.toISOString() &&
+      (mark.checked_at === now.toISOString() || directBrowser) &&
       mark.text_sha256 !== null;
     return RuleCheckSchema.parse({
       id: path,

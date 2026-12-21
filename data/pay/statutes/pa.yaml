@@ -128,3 +128,111 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  # Act 1995-51 payroll schedule. The pay reader switches to the second
+  # annual column on January 1, 2027 and rejects other editions.
+  - key: pa-governor
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 25387000
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Governor $253,870 4.2% $264,533'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule prepared November 10, 2026, Governor'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: pa-lieutenant-governor
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^lieutenant-governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21324800
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Lieutenant Governor $213,248 4.2% $222,204'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule prepared November 10, 2026, Lieutenant Governor'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: pa-state-treasurer
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'State Treasurer $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule prepared November 10, 2026, State Treasurer'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: pa-auditor-general
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^auditor-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Auditor General $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule prepared November 10, 2026, Auditor General'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: pa-attorney-general
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21121900
+      period: year
+      source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+      quote: 'Attorney General $211,219 4.2% $220,090'
+      citation: 'Pennsylvania Office of the Budget, Act 1995-51 salary schedule prepared November 10, 2026, Attorney General'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

@@ -24,11 +24,19 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import {
+  NE_BASE,
+  NE_COURTS,
+  NE_DISTRICT_ROLES,
+  requiresDistrictRoles,
+} from '../pay/nebraska-salary.ts';
+import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
 import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
+import { citationText } from '../collect/citation-pages.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
@@ -36,11 +44,13 @@ import { schoolRegisterEvidence, schoolRegisterQuote } from '../pay/school-regis
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
+  citedParts,
   PayRegisterRowSchema,
   StatutePageRowSchema,
   StatutePayRowSchema,
 } from '../pay/schema.ts';
 import type {
+  CitedPart,
   PayRegisterRow,
   StatuteMark,
   StatutePageRow,
@@ -283,23 +293,6 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
   return textSha256(text) === sha ? text : null;
 }
 
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of an entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
-  );
-}
-
 function priorMark(rows: readonly StatutePayRow[]) {
   const previousRows = new Map(rows.map((row) => [row.key, row]));
   /** The earlier mark of a part when the earlier entry cited the same page and quote. */
@@ -404,6 +397,7 @@ export async function groundStatutes(
       class: 'crawl',
       method: 'GET',
       state,
+      ...(state === 'NV' ? { checkCitation: true as const } : {}),
       ...validators,
     });
     bump(counts, 'statute_pages');
@@ -437,13 +431,15 @@ export async function groundStatutes(
       }
     } else {
       const saved =
-        (result.kind === 'disallowed' && result.reason === 'local_only') ||
-        ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
-          result.kind === 'error' &&
-          result.reason === 'network' &&
-          result.status === null)
-          ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
-          : null;
+        result.kind === 'disallowed' && result.reason === 'local_only' && result.localBrowser
+          ? await citationText(ctx, state, url, before?.checked_at ?? null)
+          : (result.kind === 'disallowed' && result.reason === 'local_only') ||
+              ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
+                result.kind === 'error' &&
+                result.reason === 'network' &&
+                result.status === null)
+            ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
+            : null;
       if (saved === null) {
         readable = false;
         if (before !== null) pages.push(before);
@@ -492,6 +488,17 @@ export async function groundStatutes(
           return false;
         keys = textKeys(source);
       }
+      if (
+        url === NE_COURTS &&
+        (!isQuoteGrounded(NE_BASE, keys) ||
+          (requiresDistrictRoles(quote) && !isQuoteGrounded(NE_DISTRICT_ROLES, keys)))
+      )
+        return false;
+      if (
+        url === PA_EXECUTIVES &&
+        (!isQuoteGrounded(PA_COLUMNS, keys) || !isQuoteGrounded(PA_ISSUE, keys))
+      )
+        return false;
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
       return isQuoteGrounded(quote, keys);
     };

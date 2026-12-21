@@ -35,6 +35,34 @@ const reject =
   /\b(?:interim|acting|former|elect|deputy|assistant|vacan\w*|pending|tbd|appointed|appointment|resigned|open|trustee|supervisor|clerk|treasurer|office|contact|email|address|township|phone|fax|manager|deceased|retired|unknown|none|unfilled|term|candidate|street|road|box|board|county)\b/i;
 const daily = 'Information on elected officials is updated on a daily basis.';
 
+// Some entries name a separate duty after the board office. Match the complete
+// wording and the card's slot. The secondary duty is not another placement.
+const additionalDuties = new Map<string, MtaRole>([
+  ['Supervisor / Assessor', 'Supervisor'],
+  ['Supervisor / Zoning Admin.', 'Supervisor'],
+  ['Clerk / Office Manager', 'Clerk'],
+  ['Clerk / Assessor', 'Clerk'],
+  ['Treasurer, Planning Commission', 'Treasurer'],
+  ['Treasurer / Fire Chief', 'Treasurer'],
+  ['Trustee & Deputy Clerk', 'Trustee'],
+  ['Trustee & Deputy Treasurer', 'Trustee'],
+  ['Trustee / Pl. Comm. Mbr.', 'Trustee'],
+  ['Trustee / Pl. Comm. Bd. Rep.', 'Trustee'],
+  ['Trustee / Pl. Comm. Mbr. (Board Rep.)', 'Trustee'],
+  ['Trustee & Planning Commission', 'Trustee'],
+  ['Trustee / Planning Commission', 'Trustee'],
+  ['Trustee / Zoning Admin.', 'Trustee'],
+  ['Trustee / Zoning Admin', 'Trustee'],
+  ['Trustee / Deputy Supervisor', 'Trustee'],
+  ['Trustee / Deputy Clerk', 'Trustee'],
+  ['Trustee / Deputy Treasurer', 'Trustee'],
+  ['Trustee / Fire Chief', 'Trustee'],
+  ['Trustee / Assessor', 'Trustee'],
+]);
+export function mtaPrimary(label: string) {
+  return mtaRoles.find((r) => r === label) ?? additionalDuties.get(label);
+}
+
 export function mtaFact(target: MtaTarget, heading: string, name: string, title: string) {
   const holder = holderName(name);
   if (
@@ -42,7 +70,7 @@ export function mtaFact(target: MtaTarget, heading: string, name: string, title:
     holder.full !== name ||
     name.includes(',') ||
     reject.test(name) ||
-    !mtaRoles.some((t) => t === title)
+    !mtaPrimary(title)
   )
     return null;
   const expected = (target.town + ', ' + target.county + ', Michigan').toLowerCase();
@@ -92,23 +120,22 @@ export function mtaRows(html: string, target: MtaTarget, day: string): Directory
       return null;
     const name = words(a.data),
       role = words(b.data);
-    if (role !== title) {
-      // Some trustees also have an administrative title. It is not an
-      // unambiguous label for an individual trustee in the office pool.
+    if (mtaPrimary(role) !== title) {
+      // An unreviewed trustee suffix withholds the entire trustee group.
       if (i >= 3 && role.startsWith('Trustee ')) {
         trustees = false;
         continue;
       }
       return null;
     }
-    const fact = mtaFact(target, heading, name, title);
+    const fact = mtaFact(target, heading, name, role);
     const key = fact && nameKey(fact.holder.first, fact.holder.last);
     if (!fact || !key || seen.has(key)) return null;
     seen.add(key);
     const row = directoryRow({
       directory,
       unit: { kind: 'township', state: 'MI', name: target.town, county: target.county },
-      officeTitle: title,
+      officeTitle: role,
       holder: fact.holder,
       quote: fact.quote,
       sourceUrl: mtaProfile(target.fips),

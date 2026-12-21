@@ -31,6 +31,8 @@ import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { calendarClaims, type CalendarClaims } from '../templates/calendar-evidence.ts';
+import { payClaim, type PayClaim } from '../pay/evidence.ts';
+import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
@@ -53,11 +55,24 @@ const linkProof = z
     source_url: z.string().nullish(),
     checked_at: z.string().nullish(),
     derived: z.unknown().optional(),
+    confidence: z.string().optional(),
+    quote: z.string().nullish(),
+    rule_citation: z.string().nullish(),
+    second_source_url: z.unknown().optional(),
+    conflict: z.unknown().optional(),
   })
   .nullish();
 const officeSchema = z.object({
+  title: z.string().optional(),
   field_meta: z
-    .object({ body_page_url: linkProof, contact_url: linkProof, pay_kind: linkProof })
+    .object({
+      body_page_url: linkProof,
+      contact_url: linkProof,
+      pay_kind: linkProof,
+      pay_period: linkProof,
+      pay_amount_cents: linkProof,
+      pay_annual_cents: linkProof,
+    })
     .nullish(),
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
@@ -217,6 +232,7 @@ export async function scanOffices(
   }
   const proofs = new Set<string>();
   const evidence = new Map<string, Evidence>();
+  const payClaims = new Map<string, Map<string, PayClaim>>();
   const rosterProofs = new Map<string, Map<string, { digest: string; checked: string }>>();
   for await (const o of rows('offices', officeSchema)) {
     if (!o.placeholder) {
@@ -242,6 +258,13 @@ export async function scanOffices(
     }
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
       throw new Error('Unresolved office');
+    const claim = payClaim(o, day);
+    const state = places.get(o.jurisdiction_key)?.state;
+    if (claim && state) {
+      const found = payClaims.get(state) ?? new Map<string, PayClaim>();
+      found.set(o.slug, claim);
+      payClaims.set(state, found);
+    }
     offices.set(o.slug, {
       unit: o.jurisdiction_key,
       type: o.office_type_id,
@@ -482,6 +505,7 @@ export async function scanOffices(
     asOf: today,
     fullDigest: pin.sha256,
     claims,
+    payClaims,
     publishedAt: pin.manifest.created_at,
     capacity,
     states,
@@ -572,6 +596,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     fullDigest,
     capacity: seats,
     claims,
+    payClaims,
     publishedAt,
   } = await scanOffices(bucket, version, day, assignments);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
@@ -598,6 +623,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     recovering = 0;
   const disputes: string[] = [];
   const staleCalendars: string[] = [];
+  const stalePay: string[] = [];
+  const payVerified = { register: 0, statute: 0, template: 0 };
   const verifiedDates = { upcoming: 0, track: 0, filingDestination: 0, cutoffTime: 0 };
   const withoutWikidata: string[] = [];
   const incomplete: string[] = [];
@@ -645,6 +672,21 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
             staleCalendars.push(code);
           }
           claims.delete(code);
+        }
+        const rates = payClaims.get(code);
+        if (rates) {
+          try {
+            const accepted = await payFeedback(bucket, code, ctx.now, publishedAt, offices, rates);
+            for (const [office, check] of accepted) {
+              const row = offices.get(office);
+              if (!row) continue;
+              (row.evidence ??= {}).pay = check;
+              payVerified[check.from]++;
+            }
+          } catch {
+            stalePay.push(code);
+          }
+          payClaims.delete(code);
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
@@ -719,6 +761,20 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '### Office-level collection',
     '',
     refreshLine(refresh),
+    'Verified published compensation on ' +
+      String(payVerified.register) +
+      ' offices from current-year registers, ' +
+      String(payVerified.statute) +
+      ' from statutory schedules and ' +
+      String(payVerified.template) +
+      ' from cited templates. Each match uses the original check date. Ceilings and historical values do not count.',
+    ...(stalePay.length
+      ? [
+          'Compensation evidence could not be verified for ' +
+            stalePay.join(', ') +
+            '. Keep outstanding checks due.',
+        ]
+      : []),
     'Exact rule checks on every applicable path for an office. Future elections ' +
       String(verifiedDates.upcoming) +
       ', filing routes ' +

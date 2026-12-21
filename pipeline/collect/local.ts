@@ -18,6 +18,8 @@ import {
   crawlRegistriesDir,
 } from '../crawl/registry-schema.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
+import { indexCitationPages } from './citation-pages.ts';
+import { pendingPages, queuedSite } from './queue-pages.ts';
 import { sourceHostRules } from '../lib/data-files.ts';
 import type { OwnerSaveItem } from '../lib/data-files-owner-saves.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -75,7 +77,7 @@ export type CollectLocalOptions = {
   readonly state: string | null;
   /** `--item`: that owner item only. */
   readonly item: string | null;
-  /** `--source`: that source's owner item only. */
+  /** `--source`: that source's owner item or queued browser-local site only. */
   readonly source: string | null;
   /** OWNER_SAVES_DIR: the owner's folder, outside the repository. */
   readonly dir: string | null;
@@ -212,7 +214,11 @@ export function collectLocalTargets(input: {
   readonly item: string | null;
   readonly source: string | null;
   readonly state: string | null;
-}): { readonly targets: readonly LocalTarget[]; readonly queue: boolean } {
+}): {
+  readonly targets: readonly LocalTarget[];
+  readonly queue: boolean;
+  readonly site?: { readonly host: string; readonly state: string | null };
+} {
   const byId = new Map(input.items.map((item) => [item.id, item]));
   const inState = (item: OwnerSaveItem) => input.state === null || item.state === input.state;
   if (input.item !== null) {
@@ -230,6 +236,12 @@ export function collectLocalTargets(input: {
     }
     const item = source.owner_item === undefined ? undefined : byId.get(source.owner_item);
     if (item === undefined) {
+      const host = queuedSite(
+        source,
+        sourceHostRules(input.sources).modeRules ?? NO_MODE_RULES,
+        input.hostModes,
+      );
+      if (host) return { targets: [], queue: true, site: { host, state: source.state ?? null } };
       throw new CollectLocalUsageError(`source ${source.id} names no owner item`);
     }
     return { targets: inState(item) ? [{ item, source }] : [], queue: false };
@@ -777,7 +789,14 @@ export async function runCollectLocal(
       }
     }
     if (selected.queue) {
+      const pending = await pendingPages(
+        ctx.bucket,
+        sourceHostRules(opts.sources).modeRules ?? NO_MODE_RULES,
+        hostModes,
+        selected.site,
+      );
       const done = await runLocalFetch(ctx, {
+        pending,
         state: opts.state,
         snapshots: opts.snapshots,
         browser: opts.browser,
@@ -790,6 +809,7 @@ export async function runCollectLocal(
   } finally {
     await window.close();
     await manifest.flush();
+    await indexCitationPages(ctx.bucket, manifest.rows());
   }
   const wrote = outcomes.some((outcome) => outcome.result === 'saved' && outcome.file !== null);
   if (wrote && dir !== null) {

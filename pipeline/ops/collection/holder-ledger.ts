@@ -5,6 +5,7 @@ import { IsoDateSchema, RefIdSchema, SlugSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { DataBucket } from '../../lib/bucket.ts';
 import type { Observation } from './feedback.ts';
+import { batchSummary, checkBatches, voteBatchPath, VoteBatchesSchema } from './vote-batches.ts';
 import { readHolderInputs } from './holder-inputs.ts';
 import { flag, signals, signalSource } from './holder-signals.ts';
 import type { HolderSignals, Signal } from './holder-signals.ts';
@@ -316,11 +317,31 @@ export async function publishAssignments(
   const input = await readHolderInputs(bucket, version, fullDigest, data);
   const prior = await bucket.getJson(holderKey, HolderLedgerSchema);
   if (prior && prior.day > day) throw Error('Assignment history is newer');
+  // The pinned report is independent of money. On the first run after an upgrade
+  // the day may already have an assignment ledger, but no matching vote work yet.
+  const report =
+    input.pins.records &&
+    !input.unavailable.has('voteLinked') &&
+    !input.unavailable.has('issueLinked')
+      ? VoteBatchesSchema.parse({
+          schema: 1,
+          day,
+          full: version,
+          records: input.pins.records,
+          packets: data.batches(),
+        })
+      : null;
+  if (report) checkBatches(report, input.rows);
+  async function publishVotes() {
+    await input.verify();
+    if (!report) return '';
+    await bucket.putJson(voteBatchPath(report), report, VoteBatchesSchema);
+    return '\n' + batchSummary(report);
+  }
   // A retry against the same day and identical inputs must preserve the original
   // comparison. Never publish movement against the previous attempt itself.
   if (prior && prior.day === day && JSON.stringify(input.pins) === JSON.stringify(prior.pins)) {
-    await input.verify();
-    return assignmentSummary(prior);
+    return assignmentSummary(prior) + (await publishVotes());
   }
   const book = assignmentLedger(day, inventory, input, prior);
   const key =
@@ -332,7 +353,7 @@ export async function publishAssignments(
       .join('_') +
     '.json';
   await bucket.putJson(key, book, HolderLedgerSchema);
-  await input.verify();
+  const review = await publishVotes();
   await bucket.putJson(holderKey, book, HolderLedgerSchema);
-  return assignmentSummary(book);
+  return assignmentSummary(book) + review;
 }

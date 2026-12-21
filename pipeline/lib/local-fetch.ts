@@ -17,6 +17,7 @@ import type { BrowserSession } from './fetch/browser.ts';
 import type { BrowserPath } from './fetch/types.ts';
 import { HostRegistry, readQueue, removeFromQueue } from './fetch/hosts.ts';
 import type { QueueEntry } from './fetch/hosts.ts';
+import { queuedDocument, type QueuedPages } from '../collect/queue-pages.ts';
 import type { RunContext } from './runner.ts';
 
 /** The purpose of a queued URL whose body only has to reach the raw cache. */
@@ -209,6 +210,7 @@ export async function runLocalFetch(
   ctx: RunContext,
   opts: {
     state: string | null;
+    pending?: QueuedPages | undefined;
     /** The entries of data/snapshot-sources.yaml; those marked `blocked: true` are taken here. */
     snapshots: readonly SnapshotSource[];
     browser: () => Promise<BrowserSession>;
@@ -222,7 +224,9 @@ export async function runLocalFetch(
   const refuses = opts.refuses ?? (() => false);
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
-  const hosts = registry.blockedHosts();
+  const blocked = new Set(registry.blockedHosts());
+  const scope = pages === null ? undefined : opts.pending;
+  const hosts = scope?.only ? scope.hosts : [...new Set([...blocked, ...(scope?.hosts ?? [])])];
   if (hosts.length === 0) {
     ctx.log.info('local_fetch.none');
   }
@@ -234,19 +238,34 @@ export async function runLocalFetch(
     let hostFetched = 0;
     let hostLeft = 0;
     let stopped = false;
+    const documents = new Map<string, Step>();
     for (const entry of queue) {
       if (opts.state !== null && entry.state !== opts.state) {
         continue;
       }
+      if (
+        (scope?.only || !blocked.has(host)) &&
+        (!isPageUrl(entry.url) || !scope?.accepts(host, entry))
+      )
+        continue;
       if (stopped) {
         hostLeft += 1;
         continue;
       }
-      const step = await finishQueued(ctx, entry, host, pages, refuses);
+      const document = scope?.accepts(host, entry) ? queuedDocument(entry) : entry.url;
+      if (document !== entry.url && refuses(entry.url)) {
+        hostLeft++;
+        continue;
+      }
+      const id = JSON.stringify([document, entry.state, entry.class, entry.purpose]);
+      const previous = documents.get(id);
+      const step =
+        previous ?? (await finishQueued(ctx, { ...entry, url: document }, host, pages, refuses));
+      if (pages !== null && scope) documents.set(id, step);
       switch (step) {
         case 'fetched':
           await removeFromQueue(ctx.bucket, host, [entry.url]);
-          hostFetched += 1;
+          if (!previous) hostFetched += 1;
           break;
         case 'stopped':
           // The host refused this machine too: it stops for this run and keeps its queue.
@@ -266,7 +285,7 @@ export async function runLocalFetch(
 
   // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver),
   // except one whose page collect-local refuses (ruling R2): it is never loaded.
-  const blocked = opts.snapshots.filter((entry) => {
+  const blockedSnapshots = (scope?.only ? [] : opts.snapshots).filter((entry) => {
     if (entry.blocked !== true) {
       return false;
     }
@@ -281,8 +300,8 @@ export async function runLocalFetch(
     }
     return true;
   });
-  if (blocked.length > 0) {
-    const outcomes = await runSnapshots(ctx, blocked, {
+  if (blockedSnapshots.length > 0) {
+    const outcomes = await runSnapshots(ctx, blockedSnapshots, {
       includeBlocked: true,
       states: opts.state === null ? 'all' : [opts.state],
       browser: opts.browser,

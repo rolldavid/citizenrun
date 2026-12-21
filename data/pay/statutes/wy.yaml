@@ -1,0 +1,115 @@
+# The October 2026 LSO memorandum separates the current and proposed rates.
+# The Current salary row covers exactly 5 + 27 + 24 + 1 judges and 2 district
+# attorneys. Do not use the estimates for county and prosecuting attorneys.
+schema_version: 1
+state: WY
+entries:
+  - key: supreme-court-justice-current
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18725000
+      period: year
+      source_url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Supreme Court justice, $187,250. Excludes proposed changes and benefits.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-court-current
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-court-[1-9]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17120000
+      period: year
+      source_url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a District Court judge, $171,200. Excludes proposed changes and benefits.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: circuit-court-current
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-court-[1-9]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15370000
+      period: year
+      source_url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Circuit Court judge, $153,700. Excludes proposed changes and benefits.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: chancery-court-judge-current
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^chancery-court-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17120000
+      period: year
+      source_url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a Chancery Court judge, $171,200. Excludes proposed changes and benefits.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: district-attorney-current
+    office_types: ['district-attorney']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^district-attorney$'
+      special_district_functions: null
+      name_pattern: '^(?:Laramie|Natrona) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14500000
+      period: year
+      source_url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf#page=4
+      quote: 'Supreme Court Justices District Court Judge Circuit Court Judge Chancery Court Judge District Attorneys Current salary $187,250 $171,200 $153,700 $171,200 $145,000 Count 5 27 24 1 2'
+      citation: 'Wyoming Legislative Service Office, October 2, 2026, Table 2, p. 4. Current annual salary for a district attorney, $145,000. Excludes proposed changes and benefits.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://wyoleg.gov/statutes/compress/title09.pdf#page=97
+      quote: 'Each district attorney shall devote full time to the performance of his duties and shall not engage in any private practice except to complete business pending at the time of his election if not in conflict with the duties of his office.'
+      citation: 'W.S. 9-1-802(c)'
+    hours_per_week: null
+    note: null

@@ -61,10 +61,12 @@ export function validOfficer(r: IllinoisOfficer) {
   const name = holderName(full);
   return (
     r.code.endsWith('/' + record.number) &&
-    (r.role === 'CEO'
-      ? illinoisTitle(r.kind, r.title) === record.title
-      : (r.kind !== 'Public Library District' && r.title === 'Clerk') ||
-        (r.kind === 'City' && r.title === 'Treasurer')) &&
+    (r.kind === 'Township'
+      ? r.title === 'Supervisor' || r.title === 'Clerk'
+      : r.role === 'CEO'
+        ? illinoisTitle(r.kind, r.title) === record.title
+        : (r.kind !== 'Public Library District' && r.title === 'Clerk') ||
+          (r.kind === 'City' && r.title === 'Treasurer')) &&
     !looksPersonal(officerText(r)) &&
     name?.full === full &&
     name.first === r.first &&
@@ -147,6 +149,22 @@ export function illinoisOfficials(csv: string) {
         )
       )
         continue;
+      // The registration column identifies the fiscal report line to
+      // verify. The separately printed title identifies the elected office.
+      // If the same officer is repeated on both lines, preserve the
+      // original Supervisor/CEO or Clerk/CFO receipt and its check time.
+      if (r.kind === 'Township') {
+        const other = role === 'CEO' ? 'CFO' : 'CEO';
+        const primary = r.title === 'Supervisor' ? 'CEO' : 'CFO';
+        const otherTitle = get(other + 'Title').toLowerCase();
+        if (role !== primary && otherTitle === r.title.toLowerCase()) continue;
+        if (
+          otherTitle === (r.title === 'Supervisor' ? 'clerk' : 'supervisor') &&
+          get(other + 'FName').toLowerCase() === r.first.toLowerCase() &&
+          get(other + 'LName').toLowerCase() === r.last.toLowerCase()
+        )
+          continue;
+      }
       found.push(r);
     }
   }

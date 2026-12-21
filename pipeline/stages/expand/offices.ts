@@ -452,6 +452,7 @@ export function entryOffices(
     const joined = officePay({
       office: {
         source_key: identity,
+        body_size: ref.body_size,
         template_key: entry.key,
         jurisdiction_key: target.jurisdictionKey,
         jurisdiction_kind: target.jurisdictionKind,

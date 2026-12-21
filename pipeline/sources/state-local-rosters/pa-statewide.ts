@@ -3,6 +3,7 @@
 import { IsoDateSchema, nameKey } from '@citizenrun/shared';
 import type { PostBack } from '../../lib/fetch/browser.ts';
 import { readBiffWorkbook, type BiffCell } from '../state-results/al.ts';
+import { paCouncil } from './pa-borough-council.ts';
 import { PA_DCED_OFFICIALS, PA_REPORT_PAGE, officialName } from './pa.ts';
 import {
   countsOf,
@@ -53,13 +54,13 @@ function roleOf(kind: string, code: string) {
   if (!town && kind !== borough) return null;
   if (code === '01' && !town) return { role: 'Mayor', title: 'Mayor / Executive', seats: 1 };
   if (code === '20') return { role: 'Tax Collector', title: 'Tax Collector', seats: 1 };
-  // Second Class Township Code §§602, 901. The chair is a board
-  // member. Ignore all borough council and commission slots (wards unknown).
-  if (town && /^0[2-9]$|^1\d$/.test(code))
+  // Include the whole governing block so an extra or contradictory
+  // entry invalidates the group. Councils also require county receipts.
+  if (/^0[2-9]$|^1\d$/.test(code))
     return {
-      role: 'Board of Supervisors',
-      title: code === '02' ? 'President / Chairperson' : 'Supervisor',
-      seats: 3,
+      role: town ? 'Board of Supervisors' : 'Council',
+      title: code === '02' ? 'President / Chairperson' : town ? 'Supervisor' : 'Council Member',
+      seats: town ? 3 : 7,
     };
   if (code === '23' || code === '24' || code === '25')
     return {
@@ -118,6 +119,7 @@ export function paRosterEvidence(quote: string, day: string) {
   const year = cycle(day),
     remaining = Number(end) - year;
   const current = asOf >= firstMonday(year);
+  const council = role?.role === 'Council' ? paCouncil(county, id, base, day) : null;
   if (
     !role ||
     role.title !== title ||
@@ -132,7 +134,9 @@ export function paRosterEvidence(quote: string, day: string) {
     ![2, 4, ...(role.seats === 3 ? [6] : [])].includes(remaining) ||
     !IsoDateSchema.safeParse(asOf).success ||
     day < String(year) + '-01-08' ||
-    (!current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
+    (role.role === 'Council'
+      ? !council || asOf < firstMonday(Number(end) - 4)
+      : !current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
     asOf > day ||
     !/^[A-Za-z .'-]{0,42}$/.test(party)
   )
@@ -153,7 +157,7 @@ export function paRosterEvidence(quote: string, day: string) {
     sourceUrl: PA_REPORT_PAGE,
     quote,
   });
-  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, current };
+  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, current, council };
 }
 
 // Single-person uses (including the affiliation reader) always require
@@ -182,12 +186,21 @@ export function completePaGroup(group: readonly Evidence[]) {
   const names = new Set(
     group.map((e) => nameKey(e.row.holder?.first ?? null, e.row.holder?.last ?? null)),
   );
-  if (
-    names.has(null) ||
-    names.size !== group.length ||
-    new Set(group.map((e) => e.row.termEnd)).size !== group.length
-  )
-    return false;
+  if (names.has(null) || names.size !== group.length) return false;
+  if (first.role === 'Council') {
+    const receipt = first.council;
+    return (
+      !!receipt &&
+      group.every((e) => e.council?.unit === receipt.unit) &&
+      group
+        .map((e) => e.code)
+        .sort()
+        .join(',') === '02,03,04,05,06,07,08' &&
+      group.filter((e) => e.row.termEnd === '2028').length === receipt.first &&
+      group.filter((e) => e.row.termEnd === '2030').length === receipt.second
+    );
+  }
+  if (new Set(group.map((e) => e.row.termEnd)).size !== group.length) return false;
   if (group.length === 1) return true;
   return (
     group

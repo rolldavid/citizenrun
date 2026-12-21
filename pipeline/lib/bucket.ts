@@ -317,6 +317,7 @@ export const bucketKeys = Object.freeze({
   rawCache: (sha256: string, extension: string) => `cache/raw/${sha(sha256)}.${ext(extension)}`,
   textCache: (textSha256: string) => `cache/text/${sha(textSha256)}.txt.gz`,
   hosts: () => 'pipeline-state/hosts.json',
+  fetchQueuePrefix: () => 'pipeline-state/fetch-queue/',
   fetchQueue: (h: string) => `pipeline-state/fetch-queue/${host(h)}.json`,
   pages: (st: string) => `pipeline-state/pages/${state(st)}.ndjson.gz`,
   bodyFailures: (st: string) => `pipeline-state/body-failures/${state(st)}.json`,
@@ -442,6 +443,7 @@ export const bucketKeys = Object.freeze({
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.meta.json`,
   ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
   /** Each host's collection mode and strikes (PIPE-host-registry, D-1005). */
+  citationPage: (urlSha: string) => `pipeline-state/browser/citations/${sha(urlSha)}.json`,
   browserHostModes: () => 'pipeline-state/browser/host-modes.json',
   /** One day's browser probe report. */
   browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,

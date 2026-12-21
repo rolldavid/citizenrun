@@ -7,6 +7,7 @@ import { conservationSeats } from '../../stages/local/ky-conservation.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
+import { KY_COURTS } from './ky-courts.ts';
 import { kySources } from './ky.ts';
 import {
   conservationIndex,
@@ -235,7 +236,11 @@ describe('Kentucky conservation district supervisors', () => {
       },
     };
     const ctx = fixtureContext({ bucket, fetcher, now: new Date(checked) });
-    const reads = await LOCAL_ROSTERS.directories(ctx, 'KY', new Set(kySources.map((s) => s.key)));
+    const reads = await LOCAL_ROSTERS.directories(
+      ctx,
+      'KY',
+      new Set([...kySources.map((s) => s.key), KY_COURTS.key]),
+    );
     expect(reads).toHaveLength(1);
     expect(reads[0]).toMatchObject({ kind: 'refused', directory: conservationDay(day) });
     expect(requests).toHaveLength(1);

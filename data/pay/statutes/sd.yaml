@@ -44,3 +44,233 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Ambulance districts set their own board size (SDCL 34-11A-12), so their units take the placeholder office, which carries no pay; the maximum applies once their offices exist.'
+
+  - key: governor-base
+    office_types: ['governor']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^governor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14852292
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Governor * | $148,522.92'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1. The asterisk denotes housing, excluded from the cash rate.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: attorney-general-base
+    office_types: ['attorney-general']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^attorney-general$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 14281050
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Attorney General | $142,810.50'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: secretary-of-state-base
+    office_types: ['secretary-of-state']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^secretary-of-state$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12910069
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Secretary of State | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: state-auditor-base
+    office_types: ['statewide-executive-other']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-auditor$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12910069
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'State Auditor | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: state-treasurer-base
+    office_types: ['state-treasurer']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^state-treasurer$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12910069
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'State Treasurer | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: commissioner-of-school-and-public-lands-base
+    office_types: ['oil-gas-land-commission']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^commissioner-of-school-and-public-lands$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 12910069
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Commissioner, School and Public Lands | $129,100.69'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: public-utilities-commissioner-base
+    office_types: ['utility-commission']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^public-utilities-commissioner$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 13725936
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Commissioner, Public Utilities Commission (3) | $137,259.36'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 49-1-7.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+
+  - key: supreme-court-district-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-district-[1-5]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 19942196
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Supreme Court Justice (5) | $199,421.96'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null
+
+  - key: circuit-court-base
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^circuit-court-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18626585
+      period: year
+      source_url: https://open.sd.gov/executive_salaries.aspx
+      quote: 'Circuit Court Judges | $186,265.85'
+      citation: 'Open SD, Executive Salaries Required by SDCL 4-7-10.1, December 21, 2026. Annual rate under SDCL 3-8-2.1.'
+    pay_max: null
+    benefits: null
+    full_time:
+      value: true
+      source_url: https://sdlegislature.gov/api/Statutes/3-8-1.html
+      quote: 'The Governor, justices of the Supreme Court, judges of the circuit courts, attorney general, secretary of state, state treasurer, state auditor, and commissioner of school and public lands shall devote full time to the duties of their respective offices'
+      citation: 'SDCL 3-8-1'
+    hours_per_week: null
+    note: null

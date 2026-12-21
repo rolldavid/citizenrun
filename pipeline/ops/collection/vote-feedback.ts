@@ -3,6 +3,7 @@
 // look complete even when the raw record has thousands of unmatched lines.
 import { BodyKeySchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
+import { VoteRoutingSchema, addRouting, emptyRouting } from './vote-routing.ts';
 
 const count = z.int().nonnegative();
 const upstream = z
@@ -25,12 +26,20 @@ export const BodyEvidenceSchema = z
     missingTopic: count,
     needsReview: count,
     reviewed: count,
+    // Earlier assignment ledgers only carry the raw evidence split.
+    routing: VoteRoutingSchema.optional(),
   })
   .refine(
     (r) =>
       (r.window === 'aligned') === (r.source !== null) &&
       r.linked <= r.publicCalls &&
       r.choices <= r.linked &&
+      (!r.routing ||
+        (r.routing.reviewed === r.reviewed &&
+          r.routing.needVersion <= r.missingVersion &&
+          r.routing.needTopic <= r.missingTopic &&
+          r.routing.needAudit + r.routing.needService <= r.needsReview &&
+          Object.values(r.routing).reduce((a, b) => a + b, 0) === r.choices)) &&
       r.choices === r.missingVersion + r.missingTopic + r.needsReview + r.reviewed,
   );
 export type BodyEvidence = z.infer<typeof BodyEvidenceSchema>;
@@ -40,6 +49,8 @@ type Task =
   | 'recover-source-list'
   | 'resolve-member-lines'
   | 'review-publication'
+  | 'review-motion-rule'
+  | 'recover-earlier-text'
   | 'verify-bill-version'
   | 'match-topic'
   | 'review-topic'
@@ -58,9 +69,13 @@ export function voteWork(row: BodyEvidence): Task[] {
     if (row.source.expected > row.source.linked) tasks.push('resolve-member-lines');
     if (row.source.linked > row.linked) tasks.push('review-publication');
   }
-  if (row.missingVersion) tasks.push('verify-bill-version');
-  if (row.missingTopic) tasks.push('match-topic');
-  if (row.needsReview) tasks.push('review-topic');
+  if (row.routing?.unknownMotion) tasks.push('review-motion-rule');
+  if (row.routing?.changedText) tasks.push('recover-earlier-text');
+  if (row.routing?.needService && !tasks.includes('check-service-dates'))
+    tasks.push('check-service-dates');
+  if (row.routing?.needVersion ?? row.missingVersion) tasks.push('verify-bill-version');
+  if (row.routing?.needTopic ?? row.missingTopic) tasks.push('match-topic');
+  if (row.routing?.needAudit ?? row.needsReview) tasks.push('review-topic');
   if (!tasks.length) tasks.push('check-independent-count');
   return tasks;
 }
@@ -84,6 +99,8 @@ export function voteGroups(rows: readonly RecordRow[]) {
     missingTopic: 0,
     needsReview: 0,
     reviewed: 0,
+    routing: emptyRouting(),
+    unrouted: 0,
     linked95: 0,
     tasks: {} as Partial<Record<Task, number>>,
   });
@@ -107,6 +124,8 @@ export function voteGroups(rows: readonly RecordRow[]) {
       g.missingTopic += r.missingTopic;
       g.needsReview += r.needsReview;
       g.reviewed += r.reviewed;
+      if (r.routing) addRouting(g.routing, r.routing);
+      else g.unrouted += r.choices;
     }
   return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, g]) => g);
 }
@@ -126,6 +145,9 @@ export function voteSummary(rows: readonly RecordRow[]): string[] {
       | 'reviewed',
   ) => groups.reduce((n, g) => n + g[field], 0);
   const number = (n: number) => n.toLocaleString('en-US');
+  const route = emptyRouting();
+  for (const group of groups) addRouting(route, group.routing);
+  const unrouted = groups.reduce((sum, g) => sum + g.unrouted, 0);
   const lines = [
     '',
     '### Vote history by matching service window',
@@ -150,6 +172,29 @@ export function voteSummary(rows: readonly RecordRow[]): string[] {
       ' without a counted, audited issue and ' +
       number(total('reviewed')) +
       ' with one. These counts do not establish a policy position.',
+    '',
+    'Next steps for individual yes or no votes',
+    '',
+    '| Motion checks | Other motions | Excluded decisions | Earlier text | Missing version | Topic matching | Service date | Topic review | Reviewed | Older data without detail |',
+    '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| ' +
+      [
+        route.unknownMotion,
+        route.otherMotion,
+        route.excludedDecision,
+        route.changedText,
+        route.needVersion,
+        route.needTopic,
+        route.needService,
+        route.needAudit,
+        route.reviewed,
+        unrouted,
+      ]
+        .map(number)
+        .join(' | ') +
+      ' |',
+    '',
+    'Other motions and excluded decisions stay in the history. No position is inferred from them. A tag needs independent review before it can support a claim.',
     '',
     '| State | Chamber | Office type | Comparable | Unlinked entries | Review publication | At least 95% linked upstream |',
     '|---|---|---|---:|---:|---:|---:|',
