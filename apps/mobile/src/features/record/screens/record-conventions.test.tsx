@@ -15,7 +15,7 @@ import type { RegisteredFixture } from '@/conventions/testing/render-registry';
 import { textNodes } from '@/conventions/testing/ui-probe';
 import type { CommitteeViewModel } from '@/features/funding';
 import type { HowWeCountViewModel } from '@/features/method';
-import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
+import { loadPersonFunding, loadPersonPage, loadPersonRecord } from '@/features/profile';
 import type { PersonViewModel } from '@/features/profile';
 import { getI18n } from '@/lib/i18n';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -267,6 +267,8 @@ beforeAll(async () => {
   await loadGestureParts();
   await loadPersonFunding();
   await loadPersonRecord();
+  // What draws a loaded person loads on demand as well.
+  await loadPersonPage();
 });
 
 afterEach(() => {
