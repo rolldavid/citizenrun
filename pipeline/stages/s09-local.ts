@@ -119,6 +119,12 @@ import {
   ohCourtPeriod,
   readOhCourts,
 } from '../sources/state-local-rosters/oh-courts.ts';
+import {
+  AK_COUNCILS,
+  akCouncilPeriod,
+  readAkCouncils,
+} from '../sources/state-local-rosters/ak-councils.ts';
+import { akCouncilSeats } from './local/ak-councils.ts';
 import { IN_AIM, aimPeriod, readInAim } from '../sources/state-local-rosters/in-aim.ts';
 import { aimSeats } from './local/in-aim.ts';
 import { KY_COURTS, readKyCourts } from '../sources/state-local-rosters/ky-courts.ts';
@@ -1573,6 +1579,7 @@ export function placeDirectoryRows(input: {
       vtBook(row.directory) ||
       row.directory === VT_JP ||
       row.directory === PA_PLEAS.key ||
+      row.directory === AK_COUNCILS.key ||
       row.directory === IN_AIM.key ||
       row.directory === KY_COURTS.key ||
       row.directory === OH_COURTS.key ||
@@ -3253,6 +3260,9 @@ async function runRosters(
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
+        (state === 'AK' &&
+          akCouncilPeriod(ctx.today) &&
+          stored?.payload.outcomes[AK_COUNCILS.key] === undefined) ||
         (state === 'IN' &&
           aimPeriod(ctx.today) &&
           stored?.payload.outcomes[IN_AIM.key] === undefined) ||
@@ -3698,6 +3708,26 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  if (state === 'AK' && directories.read) {
+    const found = akCouncilSeats({
+      units,
+      read: directories.read,
+      now: ctx.now,
+      refs: input.refs,
+      records: titles,
+      blocked: new Set([
+        ...duplicateKeys,
+        ...input.vacancies.map((v) => v.office_key),
+        ...officeholders
+          .filter((h) => h.until === null || h.until >= ctx.today)
+          .map((h) => h.office_key),
+        ...holdings.map((h) => h.officeKey),
+      ]),
+    });
+    counts['ak_councils_supplemental'] = found.length;
+    appendAll(holdings, found);
+  }
+
   if (state === 'IN' && directories.read) {
     const found = aimSeats({
       units,
@@ -3998,6 +4028,7 @@ type DirectoryReader = readonly [
 
 /** The directory readers of each state. */
 const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
+  AK: [[AK_COUNCILS.key, readAkCouncils]],
   CA: [
     [CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)],
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),

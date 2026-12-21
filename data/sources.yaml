@@ -33496,6 +33496,24 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ak-dcra-city-councils
+  kind: crawl_host
+  name: Alaska elected officials, city councils
+  publisher: Alaska Division of Community and Regional Affairs
+  url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/0
+  terms_url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/info/iteminfo
+  terms_read_on: 2026-12-21
+  basis: 'The public mapping service provides municipal information for research. The item disclaimer makes no endorsement or recommendation. Credit the league and state division and quote only the public office facts.'
+  licence_spdx: null
+  attribution: Alaska Municipal League and Alaska Division of Community and Regional Affairs
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: AK
+  hosts: [maps.commerce.alaska.gov]
+  notes: 'The division attributes this directory to the Alaska Municipal League. Read the public layer in memory without geometry or contacts. Only complete at-large general-law councils from the December 9, 2026 update qualify. Require the current city, seat count, title and staggered years. No assembly, mayoral, school or historic assignments. Require review within 90 days of that update.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ak-apoc
   kind: crawl_host
   name: 'Alaska Public Offices Commission filer resources and forms'
