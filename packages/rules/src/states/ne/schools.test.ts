@@ -241,6 +241,22 @@ describe('NE school and education rules', () => {
     ]);
     expect(out[0]?.closesOn.citation.quote).toContain('between January 5 and February 15');
     expect(out[1]?.closesOn.citation.quote).toContain('between January 5 and March 1');
+    expect(out.slice(0, 2).map((t) => t.withdrawalDeadline?.value)).toEqual([
+      '2026-03-02',
+      '2026-03-02',
+    ]);
+    expect(out[0]?.withdrawalDeadline?.citation.citation).toBe('Neb. Rev. Stat. 32-622(1)');
+    const esu = office({
+      templateKey: 'esu-board',
+      schedule: NE_SCHOOL_ESU,
+      trackSet: NE_SCHOOL_GENERAL_FILING,
+    });
+    const esuTracks = tracks(esu, GENERAL_2026);
+    expect(esuTracks.slice(0, 2).map((t) => t.withdrawalDeadline?.value)).toEqual([
+      '2026-08-03',
+      '2026-08-03',
+    ]);
+    expect(esuTracks[0]?.withdrawalDeadline?.citation.citation).toBe('Neb. Rev. Stat. 32-622(2)');
   });
 
   it('a filing is due by 5 p.m.', () => {

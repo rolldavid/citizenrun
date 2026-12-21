@@ -183,12 +183,14 @@ describe('PA school and education rules', () => {
     expect(weekdayOf('2027-03-10')).toBe(WEDNESDAY);
     expect(weekdayOf('2027-08-01')).toBe(SUNDAY);
     expect(weekdayOf('2027-08-02')).toBe(MONDAY);
-    expect([papers?.track, papers?.opensOn?.value, papers?.closesOn.value]).toEqual([
-      'independent',
-      '2027-03-10',
-      '2027-08-02',
-    ]);
+    expect([
+      papers?.track,
+      papers?.opensOn?.value,
+      papers?.closesOn.value,
+      papers?.withdrawalDeadline?.value,
+    ]).toEqual(['independent', '2027-03-10', '2027-08-02', '2027-08-09']);
     expect(papers?.closesOn.citation.citation).toBe('1 Pa.C.S. § 1908');
+    expect(papers?.withdrawalDeadline?.citation.citation).toBe('25 P.S. § 2938(b)');
     expect(papers?.fee?.value).toEqual({ kind: 'fixed', cents: 500 });
     expect(papers?.signatures).toBeNull();
     // A year whose August 1 is a business day keeps it, cited to the calendar's rule.
@@ -196,6 +198,7 @@ describe('PA school and education rules', () => {
     expect(weekdayOf('2029-08-01')).toBe(WEDNESDAY);
     expect(kept?.closesOn.value).toBe('2029-08-01');
     expect(kept?.closesOn.citation.citation).toContain('25 P.S. §§ 2872.2, 2911');
+    expect(kept?.withdrawalDeadline?.value).toBe('2029-08-08');
   });
 
   it('certification is not known', () => {

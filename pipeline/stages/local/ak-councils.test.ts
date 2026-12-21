@@ -235,4 +235,35 @@ describe('Alaska city council directory', () => {
     }
     expect(akCouncilRows({ features: features() }, '2027-03-09')).toBeNull();
   });
+  it('retains comma-suffix members and dotted/apostrophe cities while failing closed on collisions', () => {
+    const suffixed = features("St. Mary's", 7).map((f, i) =>
+      i === 0 ? { attributes: { ...f.attributes, OfficialName: 'Alex Example, Jr.' } } : f,
+    );
+    const parsed = akCouncilRows({ features: suffixed }, day);
+    expect(parsed).toHaveLength(7);
+    expect(parsed?.[0]?.holder).toMatchObject({ full: 'Alex Example, Jr.', suffix: 'jr' });
+    for (const bad of ['Example, Alex', 'Alex Example, Esq.']) {
+      const invalid = suffixed.map((f, i) =>
+        i === 0 ? { attributes: { ...f.attributes, OfficialName: bad } } : f,
+      );
+      expect(akCouncilRows({ features: invalid }, day)).toEqual([]);
+    }
+    const base = fixture(7);
+    const saintUnit = { ...base.unit, name: 'Saint Marys city' };
+    const saintBoard = { ...base.board, title: 'Saint Marys city City Council' };
+    const rows = (parsed ?? []).map(directoryHolderOf).filter((r) => r !== null);
+    const saintInput = {
+      ...base,
+      units: [saintUnit],
+      records: new Map([[saintBoard.slug, saintBoard]]),
+      read: { ...base.read, payload: { ...base.read.payload, rows } },
+    };
+    expect(akCouncilSeats(saintInput)).toHaveLength(7);
+    expect(
+      akCouncilSeats({
+        ...saintInput,
+        units: [saintUnit, { ...saintUnit, source_key: 'census:990125', name: "St. Mary's city" }],
+      }),
+    ).toEqual([]);
+  });
 });

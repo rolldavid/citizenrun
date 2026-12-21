@@ -107,7 +107,7 @@ export function msHeld(county: string, title: string) {
   return county === 'HARRISON COUNTY' || held.get(title)?.has(county) === true;
 }
 export function msName(value: string) {
-  if (value.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/u.test(value)) return null;
+  if (value.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(value)) return null;
 
   if (
     /\b(?:vacancy|vacant|office|county|city|court|interim|acting|appointed|unknown|pending|deceased|former|retired|none|unfilled|tbd|resigned|elect|district|collector|sheriff|assessor|clerk|deputy|supervisor)\b/iu.test(

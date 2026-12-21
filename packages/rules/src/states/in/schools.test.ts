@@ -137,7 +137,8 @@ describe('IN school and education rules', () => {
     // no fee is read.
     expect(track?.signatures).toBeNull();
     expect(track?.fee).toBeNull();
-    expect(track?.petitionDue).toBeNull();
+    expect(track?.petitionOpens?.value).toBe('2026-05-19');
+    expect(track?.petitionDue?.value).toBe('2026-06-18');
     expect(track?.alternatives).toEqual([]);
   });
 

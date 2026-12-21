@@ -186,6 +186,90 @@ describe('Indiana municipal directory', () => {
       expect(parse([{ ...town, ...patch }])).toEqual([]);
     expect(parse([town, { ...town, ClerkTreas: 'New Example' }])).toEqual([]);
     expect(parse([town, { ...city, CityClerk: 'Jamie Sample' }])).toHaveLength(1);
+    const variants = parse([
+      { ...town, Name: "O'Neal", County: 'St. Joseph', ClerkTreas: 'Riley Test, JR.' },
+      {
+        ...city,
+        Name: 'Mt. Vernon',
+        County: 'Dekalb',
+        Mayor: 'Morgan Sample, V',
+        CityClerk: 'null',
+      },
+    ]);
+    expect(variants?.map((r) => [r.unit.name, r.holder?.full, r.holder?.suffix])).toEqual([
+      ["O'Neal", 'Riley Test, JR.', 'jr'],
+      ['Mt. Vernon', 'Morgan Sample, V', 'v'],
+    ]);
+  });
+  it('normalizes St./Mt./case/punctuation unit keys while failing closed on collisions', () => {
+    const stCounty = jurisdiction('census:909090', {
+      name: 'Saint Joseph County',
+      kind: 'county',
+      state: 'IN',
+      census_active: true,
+    });
+    const stCountyRef = officeRef('in-st-joseph', {
+      jurisdiction_kind: 'county',
+      jurisdiction_key: stCounty.source_key,
+      county_geoid: '18141',
+      district_key: 'tiger:county:18141',
+    });
+    const stTown = jurisdiction('census:909091', {
+      name: 'Saint John town',
+      kind: 'city',
+      state: 'IN',
+      census_active: true,
+    });
+    const stOffice = office('in-st-john-clerk', {
+      jurisdiction_key: stTown.source_key,
+      district_key: 'tiger:place:1866888',
+      office_type_id: 'city-officer',
+      partisan: true,
+      title: 'Saint John town Clerk-Treasurer',
+    });
+    const stRef = officeRef(stOffice.slug, {
+      template_key: 'town-clerk-treasurer',
+      office_type_id: stOffice.office_type_id,
+      jurisdiction_key: stTown.source_key,
+      jurisdiction_kind: 'city',
+      county_geoid: '18141',
+      district_key: stOffice.district_key,
+      partisan: true,
+      schedule: 'in_muni_town',
+      track_set: 'in_muni_town_partisan',
+      template_seats: 1,
+    });
+    const rows =
+      parse([{ ...town, Name: 'St. John', County: 'St. Joseph', ClerkTreas: 'Jamie Sample, Jr.' }])
+        ?.map(directoryHolderOf)
+        .filter((r) => r !== null) ?? [];
+    const payload = StoredDirectoriesSchema.parse({
+      rows,
+      outcomes: { [key]: 'ok' },
+      attempted_at: { [key]: at },
+    });
+    const input = {
+      read: { state: 'IN', source: 'directories' as const, read_on: day, read_at: at, payload },
+      now,
+      units: [stCounty, stTown],
+      records: new Map([[stOffice.slug, stOffice]]),
+      refs: [stCountyRef, stRef],
+      blocked: new Set<string>(),
+    };
+    expect(aimSeats(input)).toHaveLength(1);
+    const collideUnit = { ...stTown, source_key: 'census:909092', name: 'St. John town' };
+    const collideRef = {
+      ...stRef,
+      slug: 'in-st-john-collide',
+      jurisdiction_key: collideUnit.source_key,
+    };
+    expect(
+      aimSeats({
+        ...input,
+        units: [stCounty, stTown, collideUnit],
+        refs: [stCountyRef, stRef, collideRef],
+      }),
+    ).toEqual([]);
   });
   it('supplements exact one-seat roles once without inferring dates or party', () => {
     const input = fixture(),

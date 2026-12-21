@@ -1041,7 +1041,17 @@ legislature:
       citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a general assembly consisting of a senate and house of representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a general assembly consisting of a senate and house of representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'
@@ -1115,7 +1125,17 @@ legislature:
       citation: 'R.C. 101.27(A)(1), (B); Legislative Service Commission, A Guidebook for Ohio Legislators (2025), salaries for 2026'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a general assembly consisting of a senate and house of representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.1'
+        quote: 'The legislative power of the state shall be vested in a general assembly consisting of a senate and house of representatives'
+        citation: 'Ohio Const. art. II, sec. 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio'

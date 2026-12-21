@@ -8,7 +8,17 @@ import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder } from './state.ts';
 
 type Target = { slug: string; unit: string };
-const countyKey = (fips: string, title: string) => fips + '|' + title.toLowerCase();
+const countyKey = (fips: string, title: string) =>
+  fips +
+  '|' +
+  title
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 
 // A name can recur in several counties. Bind only the published county's
 // own subdivision and the one exact active township template for that title.

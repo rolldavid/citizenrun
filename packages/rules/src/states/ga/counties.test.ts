@@ -410,6 +410,15 @@ describe('Georgia counties family rules', () => {
       ['write_in', '2028-01-01', '2028-03-17', null],
     ]);
     expect(tracks[0]?.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 3 });
+    expect(tracks[0]?.alternatives).toMatchObject([
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: {
+          value: { kind: 'percent_of_registered', percent: 1 },
+          citation: { citation: 'O.C.G.A. § 21-2-132(h)(1)' },
+        },
+      },
+    ]);
     expect(
       rules.filingTracks({
         office: clec,

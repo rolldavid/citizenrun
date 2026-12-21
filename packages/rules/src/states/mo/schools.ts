@@ -106,6 +106,14 @@ const WRITE_IN = cite(
   'Write-in votes shall be counted only for candidates for election to office who have filed a declaration of intent to be a write-in candidate for election to office with the proper election authority, who shall then notify the proper filing officer of the write-in candidate prior to 5:00 p.m. on the second Friday immediately preceding the election day;',
   '2018-11-07',
 );
+const WITHDRAWAL = cite(
+  'RSMo 115.127.6',
+  '115.127',
+  'a candidate who has filed for an office or who has been duly nominated for an office may, at any time after the certification of the notice of election required in subsection 1 of section 115.125 but no later than 5:00 p.m. on the eighth Tuesday before the election, withdraw as a candidate pursuant to a court order',
+  MO_SCHOOL_TEXT_FROM,
+);
+/** The eighth Tuesday before a Tuesday election: 56 days. */
+const WITHDRAWAL_DAYS_BEFORE = 56;
 const TRUSTEE_FILING = cite(
   'RSMo 178.840.2',
   '178.840',
@@ -307,7 +315,7 @@ function declarationTrack(office: OfficeRef, date: IsoDate, holidays: StateHolid
     signatures: null,
     alternatives: [],
     whereToFile: whereToFile(office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 
@@ -329,7 +337,7 @@ function stLouisTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
       'the board of election commissioners of the city of St. Louis',
       ST_LOUIS_PETITION,
     ),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 
@@ -347,7 +355,7 @@ function kansasCityTrack(office: OfficeRef, date: IsoDate): TrackOut {
     signatures: computed({ kind: 'fixed', count: atLarge ? 500 : 250 }, KANSAS_CITY_DECLARATION),
     alternatives: [],
     whereToFile: computed('the secretary of the board of directors', KANSAS_CITY_DECLARATION),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(date, -WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL),
   };
 }
 

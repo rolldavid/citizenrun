@@ -30,6 +30,16 @@ export type VtRosterInput = {
   records: ReadonlyMap<string, BOffice>;
   blocked: ReadonlySet<string>;
 };
+const unitKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
 export function vtHoldings(input: VtRosterInput): RosterHolding[] {
   const { read, today } = input;
   if (
@@ -40,8 +50,11 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
   )
     return [];
   const towns = new Map<string, BJurisdiction | null>();
-  for (const u of input.units)
-    if (u.state === 'VT' && u.kind === 'township') towns.set(u.name, towns.has(u.name) ? null : u);
+  for (const u of input.units) {
+    if (u.state !== 'VT' || u.kind !== 'township') continue;
+    const key = unitKey(u.name);
+    towns.set(key, towns.has(key) ? null : u);
+  }
   const out: RosterHolding[] = [];
   for (const book of vtBooks) {
     const at = read.payload.attempted_at?.[book.key] ?? read.read_at;
@@ -65,7 +78,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
     const size = board ? 3 : 1;
     const officeType = board ? 'township-board' : 'township-officer';
     for (const [town, rows] of groups) {
-      const u = towns.get(town + ' town');
+      const u = towns.get(unitKey(town + ' town'));
       if (
         !u?.census_active ||
         rows.length !== size ||
@@ -126,7 +139,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
         const clerk = vtBooks[1];
         const checked = read.payload.attempted_at?.[clerk.key] ?? read.read_at;
         const source = read.payload.rows.filter(
-          (r) => r.directory === clerk.key && r.unit_name === town,
+          (r) => r.directory === clerk.key && unitKey(r.unit_name) === unitKey(town),
         );
         const row = source[0];
         if (
@@ -138,7 +151,7 @@ export function vtHoldings(input: VtRosterInput): RosterHolding[] {
           row.as_of !== clerk.date ||
           row.source_url !== clerk.url ||
           row.office_title !== clerk.role ||
-          row.quote !== vtMember(clerk, town, county, row.name ?? '', day)?.quote
+          row.quote !== vtMember(clerk, row.unit_name, county, row.name ?? '', day)?.quote
         )
           continue;
       }

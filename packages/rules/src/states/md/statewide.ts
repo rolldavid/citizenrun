@@ -430,6 +430,7 @@ function writeIn(general: IsoDate): TrackOut {
     ...track('write_in', due),
     closesTime: { value: PETITION_HOUR, citation: due.citation },
     fee: { value: { kind: 'none' }, citation: WRITE_IN_NO_FEE },
+    whereToFile: { value: 'State Board of Elections', citation: FILE_WITH_STATE_BOARD },
   };
 }
 

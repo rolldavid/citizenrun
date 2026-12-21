@@ -83,11 +83,20 @@ export const laParishes =
   'Acadia|Allen|Ascension|Assumption|Avoyelles|Beauregard|Bienville|Bossier|Caddo|Calcasieu|Caldwell|Cameron|Catahoula|Claiborne|Concordia|De Soto|East Baton Rouge|East Carroll|East Feliciana|Evangeline|Franklin|Grant|Iberia|Iberville|Jackson|Jefferson|Jefferson Davis|Lafayette|Lafourche|LaSalle|Lincoln|Livingston|Madison|Morehouse|Natchitoches|Orleans|Ouachita|Plaquemines|Pointe Coupee|Rapides|Red River|Richland|Sabine|St. Bernard|St. Charles|St. Helena|St. James|St. John the Baptist|St. Landry|St. Martin|St. Mary|St. Tammany|Tangipahoa|Tensas|Terrebonne|Union|Vermilion|Vernon|Washington|Webster|West Baton Rouge|West Carroll|West Feliciana|Winn'.split(
     '|',
   );
+const parishKey = (raw: string) =>
+  raw
+    .toLowerCase()
+    .replace(/\bsaint\s+/gu, 'st ')
+    .replace(/\bst\.?\s+/gu, 'st ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 const parishes = new Map(
-  laParishes.map((name, i) => [name.toLowerCase(), { name, fips: String(22001 + 2 * i) }]),
+  laParishes.map((name, i) => [parishKey(name), { name, fips: String(22001 + 2 * i) }]),
 );
-const parishOf = (raw: string) =>
-  parishes.get(raw.toLowerCase() === 'desoto' ? 'de soto' : raw.toLowerCase());
+const parishOf = (raw: string) => {
+  const key = parishKey(raw);
+  return parishes.get(key === 'desoto' ? 'de soto' : key === 'la salle' ? 'lasalle' : key);
+};
 const outside = new Set(['22033', '22055', '22071', '22109']);
 const header =
   'OfficeTitle,OfficeTitleDescription,FirstName,LastName,Suffix,Address,City,State,Zip,Phone,Party,Race,Gender,ExpDate,Parish'.split(
@@ -136,7 +145,7 @@ export function laOfficer(s: Source, evidence: readonly string[], day: string) {
   const full = [first, last, suffix].filter(Boolean).join(' ');
   if (
     !/^(?:|Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(suffix) ||
-    !/^\p{Lu}[\p{L}'’.-]+$/u.test(last) ||
+    !/^[\p{L}][\p{L}'’.-]*(?: [\p{L}][\p{L}'’.-]*)*$/u.test(last) ||
     /\b(?:acting|deputy|former|elect|interim|vacant|vacancy|retired|resigned|assistant|temporary|appointed|unknown|pending|sheriff|clerk|assessor|coroner|honorable|office|parish|member|committee|vacancies|tbd)\b/iu.test(
       full,
     )
@@ -145,7 +154,7 @@ export function laOfficer(s: Source, evidence: readonly string[], day: string) {
   // The CSV encloses some nicknames in single quotes. Teach the shared
   // parser the punctuation without turning a nickname into a given name.
   // Keep the unmodified source spelling in both the display and proof.
-  const parsedName = full.replace(/ '([\p{L}.-]+)' /u, ' "$1" ');
+  const parsedName = full.replace(/ ['‘]([\p{L}.-]+)['’] /u, ' "$1" ');
   const parsed = holderName(parsedName);
   if (
     !parsed?.first ||

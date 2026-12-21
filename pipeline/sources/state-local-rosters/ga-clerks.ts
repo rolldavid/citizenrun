@@ -125,7 +125,7 @@ export function parseGaClerks(raw: unknown, modified: string | null, day: string
     if (
       name !== m.clerk_last + ', ' + m.clerk_first ||
       display !== m.clerk_first + ' ' + m.clerk_last ||
-      m.clerk_last !== named?.last
+      m.clerk_last.replace(/,?\s+(?:Jr\.?|Sr\.?|II|III|IV|V)$/iu, '') !== named?.last
     )
       continue;
     const parts = [modified, county, display, m.courts_managed, m.year_elected];

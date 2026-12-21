@@ -32,6 +32,7 @@ function pages() {
     item(36, 425, 'Coroner, Blake'),
     item(49, 414, 'Example, office'),
     item(36, 400, 'Recorder of Deeds, Sam Sample, Jr., office'),
+    item(36, 385, 'Public Administrator, Casey NoComma, Jr.'),
     item(36, 370, 'Assessor, Alex Sample, office'),
     item(36, 364, 'Assessor, Lee Sample, office'),
     item(36, 340, 'Commissioner, First District, Max Sample, office'),
@@ -58,9 +59,11 @@ describe('Missouri county directory', () => {
     const rows = saved();
     expect(rows.map((r) => r.quote)).toEqual([
       'Sheriff, Taylor Sample',
+      'Recorder of Deeds, Sam Sample, Jr.',
       'Commissioner, First District, Max Sample',
       'Auditor, Alex Audit',
     ]);
+    expect(rows[1]).toMatchObject({ name: 'Sam Sample, Jr.', suffix: 'jr' });
     expect(
       rows.every(
         (r) => r.unit_name === 'Fixture County' && r.source_url === MO_MANUAL.url + '#page=2',
@@ -123,7 +126,7 @@ describe('Missouri county directory', () => {
       officeKey: office.slug,
       proof: { confidence: 'medium', source_url: MO_MANUAL.url + '#page=2' },
     });
-    expect(result.listed).toHaveLength(2);
+    expect(result.listed).toHaveLength(3);
     const savedAt = day + 'T08:00:00.000Z';
     const replay = placeDirectoryRows({
       ...input,

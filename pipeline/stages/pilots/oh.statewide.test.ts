@@ -219,11 +219,13 @@ describe('OH statewide family', () => {
       PENSION_SEATS.map(([key]) => key),
     );
     // The chambers are the single file's but for pay, eligibility and job restrictions, which the
-    // single file left null or empty and the family completed, and the statute pass's term start.
+    // single file left null or empty and the family completed, and the statute pass's powers and
+    // term start.
     expect(
       legislature.map((chamber) => ({
         ...chamber,
         pay: null,
+        powers: [],
         eligibility: [],
         job_restrictions: [],
         term_start: null,
@@ -232,13 +234,14 @@ describe('OH statewide family', () => {
     expect(
       single.legislature.map((c) => [
         c.pay,
+        c.powers.length,
         c.eligibility.length,
         c.job_restrictions.length,
         c.term_start,
       ]),
     ).toEqual([
-      [null, 0, 0, null],
-      [null, 0, 0, null],
+      [null, 0, 0, 0, null],
+      [null, 0, 0, 0, null],
     ]);
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
@@ -509,16 +512,24 @@ describe('Ohio statute pass, statewide', () => {
     ).toBe(
       'The treasurer of state may invest or execute transactions for any part or all of the interim funds of the state in the following classifications of obligations:',
     );
+    // Ohio Const. art. II, sec. 1: both chambers of the General Assembly hold legislative power.
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2, `${CONST}2.1`, 'Ohio Const. art. II, sec. 1'],
+        ['state-health-law', 2, `${CONST}2.1`, 'Ohio Const. art. II, sec. 1'],
+      ]);
+    }
   });
 
   it('defaults are replaced only where the statute speaks', () => {
     // Article III, section 16, which gave the Lieutenant Governor duties, is repealed, and no
     // section read grants the office a power an id names; statewide-executive-other has no
-    // default, so the office has no rows. The chambers keep their defaults (no power beyond
-    // lawmaking in article II that an id names).
+    // default, so the office has no rows.
     expect(entry('lieutenant-governor').powers).toEqual([]);
     expect(powerRows('Lieutenant Governor of Ohio')).toEqual([]);
-    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
   });
 
   it("legislators carry the constitution's qualifications", () => {

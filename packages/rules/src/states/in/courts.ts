@@ -296,6 +296,12 @@ const NONPARTISAN_WHERE = cite(
   GUIDE_2026,
   'A candidate for Allen County Superior Court judge must file a declaration of candidacy and a receipt showing the timely filing of the statement of economic interests with the Election Division (CAN-41).',
 );
+const PETITION_FIRST_DAY = cite(
+  'IC 3-8-6-10',
+  CALENDAR_2026,
+  'First day a minor party candidate (other than a Libertarian Party candidate) or an independent candidate wishing to be placed on the 2026 general election ballot may file a petition of nomination with a county voter registration office for certification of signatures. (IC 3-8-6-10)',
+  '2026-01-01',
+);
 const PETITION_TO_REGISTRATION = cite(
   'IC 3-8-6-10; IC 3-5-4-1.5',
   MANUAL_2026,
@@ -315,6 +321,12 @@ const PETITION_WITHDRAWN = cite(
   'IC 3-8-6-13.5; IC 3-5-4-1.5',
   MANUAL_2026,
   'A candidate may withdraw a petition of nomination not later than noon (prevailing local time), July 15, before the General or Municipal Election.',
+);
+const WRITE_IN_FIRST_DAY = cite(
+  'IC 3-8-2-2.5; IC 3-8-2-4',
+  CALENDAR_2026,
+  'First day for a person to file a declaration of intent to be a write-in candidate with the Indiana Election Division or a county election board or the Lake, Porter, and Tippecanoe County boards of elections and registration.',
+  '2026-01-01',
 );
 const WRITE_IN = cite(
   'IC 3-8-2-2.5; IC 3-8-2-4; IC 3-5-4-1.5',
@@ -418,6 +430,10 @@ function petitionTrack(year: number, holidays: StateHolidays): TrackOut {
       computed(onDay(year, PETITION_FILED, holidays), PETITION_TO_DIVISION),
       PETITION_TO_DIVISION,
     ),
+    petitionOpens:
+      year >= 2026
+        ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), PETITION_FIRST_DAY)
+        : null,
     petitionDue: computed(onDay(year, PETITION_DUE, holidays), PETITION_TO_REGISTRATION),
     whereToFile: computed(ELECTION_DIVISION, PETITION_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), PETITION_WITHDRAWN),
@@ -428,6 +444,10 @@ function petitionTrack(year: number, holidays: StateHolidays): TrackOut {
 function writeInTrack(year: number, holidays: StateHolidays): TrackOut {
   return {
     ...track('write_in', computed(onDay(year, WRITE_IN_DUE, holidays), WRITE_IN), WRITE_IN),
+    opensOn:
+      year >= 2026
+        ? computed(daysBefore(primaryDate(year), DECLARATION_OPENS), WRITE_IN_FIRST_DAY)
+        : null,
     whereToFile: computed(ELECTION_DIVISION, WRITE_IN_WHERE),
     withdrawalDeadline: computed(onDay(year, WITHDRAWAL_DUE, holidays), WRITE_IN_WITHDRAWN),
   };

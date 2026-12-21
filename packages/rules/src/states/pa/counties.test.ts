@@ -319,11 +319,18 @@ describe('Pennsylvania counties family rules', () => {
   it('nomination papers open the tenth Wednesday before the primary and close on August 1', () => {
     const track = trackOf(BERKS_COMMISSIONERS, ELECTION_2029, 'independent');
     // May 15, 2029 less 69 days: Wednesday March 7. August 1, 2029 is a Wednesday.
-    expect([track.opensOn?.value, track.closesOn.value]).toEqual(['2029-03-07', '2029-08-01']);
+    expect([track.opensOn?.value, track.closesOn.value, track.withdrawalDeadline?.value]).toEqual([
+      '2029-03-07',
+      '2029-08-01',
+      '2029-08-08',
+    ]);
+    expect(track.withdrawalDeadline?.citation.citation).toBe(
+      '25 P.S. § 2938(b) (Election Code sec. 978(b))',
+    );
     expect(track.closesOn.citation.sourceUrl).toContain('2025-municipal-election-calendar.pdf');
     expect(track.signatures).toBeNull();
     expect(track.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
-    // August 1, 2037 is a Saturday: 1 Pa.C.S. § 1908 moves it to Monday August 3.
+    // August 1, 2037 is a Saturday: 1 Pa.C.S. § 1908 moves it to Monday August 3; withdrawal is Monday August 10.
     const moved = trackOf(
       BERKS_COMMISSIONERS,
       { date: '2037-11-03', kind: 'general', party: null },
@@ -331,6 +338,7 @@ describe('Pennsylvania counties family rules', () => {
     );
     expect(moved.closesOn.value).toBe('2037-08-03');
     expect(moved.closesOn.citation.citation).toBe('1 Pa.C.S. § 1908');
+    expect(moved.withdrawalDeadline?.value).toBe('2037-08-10');
   });
 
   it('leaves county pay to each county: the part gives no countyPay', () => {
