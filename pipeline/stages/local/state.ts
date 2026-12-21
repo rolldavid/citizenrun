@@ -187,6 +187,7 @@ export const ROSTER_SOURCES = [
   'il_comptroller',
   'il_iasb',
   'special_districts',
+  'tx_water',
   'co_notices',
   'charters',
   'elections',

@@ -6,6 +6,7 @@ import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { isWestVirginiaCourt, westVirginiaSalary } from '../../pay/west-virginia-salary.ts';
 import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
@@ -28,7 +29,7 @@ import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
-import { matchUnit, patternMatches } from './match.ts';
+import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
@@ -68,6 +69,7 @@ export type FallbackPlan = {
 
 /** Where an entry's offices are made. */
 export type EntryTarget = {
+  readonly censusActive?: boolean | null;
   readonly jurisdictionKey: string;
   readonly jurisdictionName: string;
   readonly jurisdictionKind: OfficeRefRow['jurisdiction_kind'];
@@ -203,6 +205,31 @@ function entryPayEvidence(
       pay.amount_cents !== 550_000)
   )
     return null;
+  if (isWestVirginiaCourt(pay.source_url)) {
+    const rate = westVirginiaSalary(
+      pay.source_url,
+      pay.quote,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+    );
+    if (
+      ctx.state !== 'WV' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      !rate ||
+      rate.base !== pay.amount_cents ||
+      (rate.effective !== null && ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation = rate.effective ? pay.citation + ', effective ' + rate.effective : pay.citation;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
   if (pay.source_url === MS_JUDICIAL) {
     const base = mississippiSalary(pay.quote, '2026-07-01', entry.office_type);
     const rate = mississippiSalary(pay.quote, ctx.today, entry.office_type, entry.key);
@@ -451,6 +478,8 @@ export function entryOffices(
     };
     const joined = officePay({
       office: {
+        state: ctx.state,
+        census_active: target.censusActive ?? null,
         source_key: identity,
         body_size: ref.body_size,
         template_key: entry.key,
@@ -757,6 +786,7 @@ export function unitOffices(
     return { ...none, outcome: 'not_elected' };
   }
   const target: EntryTarget = {
+    censusActive: unit.censusActive,
     jurisdictionKey: unit.key,
     jurisdictionName: unit.name,
     jurisdictionKind: unit.kind,
@@ -804,9 +834,27 @@ export function unitOffices(
         applying.length !== 1)
     )
       continue;
+    const shortWater =
+      ctx.state === 'TX' &&
+      match.kind === 'special_district' &&
+      texasWaterBlock(unit, template, match.index)
+        ? unit.txWater
+        : undefined;
+    if (
+      shortWater &&
+      (applying.length !== 1 ||
+        entry.key !== 'municipal-utility-district-directors' ||
+        entry.seats.arrangement !== 'at_large' ||
+        entry.seats.count?.value !== 5 ||
+        entry.district !== null)
+    )
+      continue;
     const made = entryOffices(template, entry, path, target, ctx, {
-      keepUnitIdentity: board !== undefined,
+      keepUnitIdentity: board !== undefined || shortWater !== undefined,
     });
+    if (shortWater) {
+      for (const draft of made.drafts) draft.office.field_meta['office_type_id'] = shortWater.proof;
+    }
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;

@@ -4,6 +4,9 @@ import {
   multnomahCount,
   multnomahCode,
   LANE,
+  MARION,
+  marionCode,
+  marionCount,
   laneCount,
   laneCode,
 } from '../../sources/or-precincts.ts';
@@ -19,6 +22,12 @@ import {
   laneMember,
   laneReports,
 } from '../../sources/state-local-rosters/or-lane.ts';
+import {
+  MARION_PCP,
+  marionReports,
+  marionMember,
+  marionPeriod,
+} from '../../sources/state-local-rosters/or-marion.ts';
 import type { philadelphiaSeats } from './pa-committee.ts';
 import type { DirectoryHolder } from './state.ts';
 
@@ -30,6 +39,14 @@ const counties = [
     period: multnomahPeriod,
     count: multnomahCount,
     code: multnomahCode,
+  },
+  {
+    map: MARION,
+    directory: MARION_PCP.key,
+    reports: marionReports,
+    period: marionPeriod,
+    count: marionCount,
+    code: marionCode,
   },
   {
     map: LANE,
@@ -69,11 +86,14 @@ function confirmed(row: DirectoryHolder, day: string, county: County) {
     return null;
   const parts = row.quote.split(' … ');
   const lane = county.directory === LANE_PCP.key;
-  const [raw, status, date] = parts.slice(lane ? 5 : 6);
+  const marion = county.directory === MARION_PCP.key;
+  const [raw, status, date] = parts.slice(marion ? 4 : lane ? 5 : 6);
   if (!raw || !status) return null;
-  const proof = lane
-    ? laneMember(p, row.seat, raw, status, day, date)
-    : multnomahMember(p, row.seat, raw, status, day);
+  const proof = marion
+    ? marionMember(p, row.seat, raw, status, day, parts[3]?.split(' ')[1] ?? '')
+    : lane
+      ? laneMember(p, row.seat, raw, status, day, date)
+      : multnomahMember(p, row.seat, raw, status, day);
   if (
     !proof?.holder ||
     proof.asOf !== row.as_of ||

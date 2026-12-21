@@ -38,6 +38,7 @@ import type { TemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { InventoryRowSchema } from './contests/inventory.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import { texasWaterAssignments } from './expand/tx-water.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
 import {
@@ -661,13 +662,20 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           listing.set(row.pid6, row);
         }
       }
-      const { units, withoutDistrict } = planUnits(
+      const { units: planned, withoutDistrict } = planUnits(
         state,
         jurisdictions,
         districts,
         fallbacks,
         listing,
       );
+      const water = state === 'TX' ? await texasWaterAssignments(ctx, planned, template) : null;
+      const units = water?.size
+        ? planned.map((u) => {
+            const match = water.get(u.key);
+            return match ? { ...u, txWater: match } : u;
+          })
+        : planned;
       const known = await readStageMeta(ctx.bucket, 's02-known', state);
       const knownRefs =
         (await loadStageRows(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? [];

@@ -7,8 +7,10 @@ import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { DataFileError, parseYaml } from '../lib/yaml.ts';
 import { openDatasetFile } from './dataset.ts';
+import { recentlyConfirmedPeople } from './legislator-archive.ts';
 import {
   LEGISLATURE_PATH,
+  PeopleRevisionUnavailable,
   isCurrentRole,
   loadExecutives,
   readTarGz,
@@ -154,6 +156,8 @@ export function legislatorTerms(
 }
 
 export type Legislature = {
+  /** When the revision could not be retrieved, the original confirmation day. */
+  readonly retainedAt?: string;
   /** The tarball's dataset key and the commit it holds, as `loadExecutives` read them. */
   readonly key: string;
   readonly edition: string;
@@ -167,25 +171,55 @@ export type Legislature = {
 const memo = new WeakMap<object, Map<string, Promise<Legislature>>>();
 
 async function load(ctx: RunContext): Promise<Legislature> {
-  const executives = await loadExecutives(ctx);
+  const selected = await loadExecutives(ctx).then(
+    async (current) => ({
+      key: current.key,
+      edition: current.edition,
+      commit: current.commit,
+      stream: await openDatasetFile(ctx, current.key),
+      retainedAt: null,
+      priorError: null,
+    }),
+    async (error: unknown) => {
+      if (!(error instanceof PeopleRevisionUnavailable)) throw error;
+      const previous = await recentlyConfirmedPeople(ctx).catch(() => null);
+      if (!previous) throw error;
+      return { ...previous, retainedAt: previous.checkedAt, priorError: error };
+    },
+  );
   const people = new Map<string, LegislatorRoles>();
   let invalid = 0;
-  const entries = readTarGz(await openDatasetFile(ctx, executives.key), (path) =>
-    LEGISLATURE_PATH.test(path),
-  );
-  for await (const entry of entries) {
-    const state = LEGISLATURE_PATH.exec(entry.path)?.[1] ?? '';
-    const person = parseLegislator(Buffer.from(entry.bytes).toString('utf8'), state);
-    if (person === null || people.has(person.id)) {
-      invalid += 1;
-    } else {
-      people.set(person.id, person);
+  const embedded: { commit: string | null } = { commit: null };
+  const entries = readTarGz(selected.stream, (path) => LEGISLATURE_PATH.test(path), {
+    onGlobalHeader(records) {
+      embedded.commit = records.get('comment') ?? null;
+    },
+  });
+  try {
+    for await (const entry of entries) {
+      const state = LEGISLATURE_PATH.exec(entry.path)?.[1] ?? '';
+      const person = parseLegislator(Buffer.from(entry.bytes).toString('utf8'), state);
+      if (person === null || people.has(person.id)) {
+        invalid += 1;
+      } else {
+        people.set(person.id, person);
+      }
     }
+  } catch (error) {
+    throw selected.priorError ?? error;
+  }
+  if (selected.priorError) {
+    if (embedded.commit !== selected.edition || !people.size) throw selected.priorError;
+    ctx.log.warn('openstates_people.date_archive', {
+      confirmed: selected.retainedAt,
+      legislators: people.size,
+    });
   }
   return {
-    key: executives.key,
-    edition: executives.edition,
-    commit: executives.commit,
+    key: selected.key,
+    edition: selected.edition,
+    commit: selected.commit,
+    ...(selected.retainedAt === null ? {} : { retainedAt: selected.retainedAt }),
     people,
     invalid,
   };
@@ -205,7 +239,11 @@ export function loadLegislature(ctx: RunContext): Promise<Legislature> {
   if (pending === undefined) {
     const started = load(ctx);
     runs.set(ctx.runId, started);
-    started.catch(() => runs.delete(ctx.runId));
+    // A refused revision check is common to the whole run. Don't keep
+    // repeating it once per state after receiving a denial.
+    started.catch((error: unknown) => {
+      if (!(error instanceof PeopleRevisionUnavailable)) runs.delete(ctx.runId);
+    });
     pending = started;
   }
   return pending;

@@ -4,6 +4,7 @@
 // sources kept (D-944). A disagreement stays in the field's proof and becomes a conflict row. Every
 // year a register states is kept apart as the office's pay by year (D-1024); the current pay is the
 // newest year's.
+import { isDeepStrictEqual } from 'node:util';
 import { BOfficePayYearSchema, FieldMetaRowSchema } from '@citizenrun/shared';
 import type { BOffice, BOfficePayYear, FieldMetaRow } from '@citizenrun/shared';
 import { EVIDENCE_RANK, canonicalJson, resolve } from '../../lib/confidence.ts';
@@ -11,6 +12,7 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { nhOffice } from '../../pay/new-hampshire-county.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
@@ -21,6 +23,7 @@ import { UT_BUDGET, UT_JUDGES, utahCourtCheck } from '../../pay/utah-salary.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
 import { NE_COURTS, nebraskaSalary } from '../../pay/nebraska-salary.ts';
+import { verifiedServiceSchedule, type VerifiedSchedule } from '../../pay/service-schedule.ts';
 import { WA_ADJUSTMENT, serviceCheck } from '../../pay/washington-service.ts';
 import { OHIO_JUDICIAL_CHART, ohioJudicialSalary } from '../../pay/ohio-judicial.ts';
 import { loadStatutePayFile } from '../../pay/data-files.ts';
@@ -57,13 +60,19 @@ export function currentStatuteRows(
   state: string,
 ): { readonly rows: readonly StatutePayRow[]; readonly unmarkedParts: number } {
   if (file === null) {
-    return { rows: stored, unmarkedParts: 0 };
+    // A withdrawn multi-rate schedule must not survive solely in a
+    // historical stage. Preserve the legacy behavior for ordinary entries.
+    return { rows: stored.filter((row) => !row.service_schedule), unmarkedParts: 0 };
   }
   const byKey = new Map(stored.map((row) => [row.key, row]));
   let unmarkedParts = 0;
   const rows = file.entries.map((entry) => {
     const before = byKey.get(entry.key);
-    const earlier = before === undefined ? [] : citedParts(before);
+    const changedSchedule =
+      entry.service_schedule &&
+      (before?.state !== state ||
+        !isDeepStrictEqual(before.service_schedule, entry.service_schedule));
+    const earlier = !before || changedSchedule ? [] : citedParts(before);
     const grounded: Partial<Record<StatutePart, StatuteMark>> = {};
     for (const [part, node] of citedParts(entry)) {
       const old = earlier.find(([name]) => name === part)?.[1];
@@ -112,6 +121,8 @@ export async function readPayInputs(
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */
 export type DraftOfficeForPay = {
+  readonly state?: string;
+  readonly census_active?: boolean | null;
   readonly body_size?: number | null;
   readonly source_key: string;
   readonly template_key?: string;
@@ -156,6 +167,7 @@ export const PAY_COUNTS = [
   'pay_conflict',
   'pay_above_max',
   'pay_max_known',
+  'service_schedule_verified',
   'benefits_known',
   'benefits_partial',
   'full_time_known',
@@ -330,6 +342,7 @@ function matchedRegisterRows(
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
       arkansasOffice(row, office) &&
+      nhOffice(row, office) &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
 }
@@ -568,6 +581,7 @@ export type OfficePayInput = {
 };
 
 export type OfficePay = {
+  readonly serviceSchedule?: VerifiedSchedule;
   readonly columns: PayColumns;
   /** The office's pay by year from its registers (registerPayYears); the columns stay the current pay. */
   readonly years: readonly OfficePayYear[];
@@ -1091,7 +1105,18 @@ export function officePay(input: OfficePayInput): OfficePay {
     if (row !== null) conflicts.push(row);
   }
 
+  // A variable schedule is evidence only. It cannot supply a flat
+  // office value, a cap, a historical register row or a filing input.
+  const schedule =
+    statute[0]?.service_schedule &&
+    input.template.length === 0 &&
+    !input.county &&
+    !register.some((r) => r.pay !== null)
+      ? verifiedServiceSchedule(office, statute, now)
+      : null;
+  if (schedule) counts['service_schedule_verified'] = 1;
   return {
+    ...(schedule ? { serviceSchedule: schedule } : {}),
     columns,
     years: registerPayYears(inputs.register, office),
     meta: { ...payMeta, ...meta },
