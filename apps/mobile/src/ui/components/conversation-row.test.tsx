@@ -121,15 +121,34 @@ function targetOf(testID: string): Record<string, unknown> {
   return target;
 }
 
-/** The name a row says: who, what and when, and that it is muted or unread. */
+/**
+ * The name a row says: the words it shows, in the order it draws them, and that it is muted or
+ * unread.
+ */
 function nameOf(fixture: ConversationRowProps): string {
-  const who = fixture.person.name ?? `@${fixture.person.handle}`;
+  const handle = `@${fixture.person.handle}`;
+  const who = fixture.person.name === null ? handle : `${fixture.person.name}. ${handle}`;
   const what = fixture.preview ?? REMOVED;
-  const said =
-    fixture.muted === true
-      ? `${who}. Muted. ${what}. ${fixture.ageLabel}`
-      : `${who}. ${what}. ${fixture.ageLabel}`;
+  const shown = `${who}. ${fixture.ageLabel}. ${what}`;
+  const said = fixture.muted === true ? `${shown}. Muted` : shown;
   return fixture.unread ? `Unread. ${said}` : said;
+}
+
+/** The words of a text, lower case, one space apart: what a name and a row are compared by. */
+function wordsOf(text: string): string {
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== '')
+    .join(' ');
+}
+
+/**
+ * The text a row holds inside its link, as the page reads it: each piece in order with nothing put
+ * between two of them, so a word that runs into the next part's first word shows as one word.
+ */
+function shownIn(row: HTMLElement): string {
+  return row.textContent;
 }
 
 describe('ConversationRow', () => {
@@ -212,11 +231,14 @@ describe('ConversationRow', () => {
     for (const state of STATE_NAMES) {
       const fixture = ALL[state];
       const row = draw(fixture);
-      // One link, named with who, what and when.
+      // One link, named with who, when and what.
       expect(row.tagName, state).toBe('A');
       expect(row.getAttribute('role'), state).toBe('link');
       expect(row.getAttribute('href'), state).toBe(fixture.href);
       expect(row.getAttribute('aria-label'), state).toBe(nameOf(fixture));
+      // The name holds every word the link shows, in the order it shows them, with none between.
+      expect(shownIn(row).trim(), state).not.toBe('');
+      expect(wordsOf(nameOf(fixture)), state).toContain(wordsOf(shownIn(row)));
       expect(screen.getAllByRole('link'), state).toHaveLength(1);
       // The avatar adds nothing: the name is printed beside it.
       expect(document.querySelectorAll('[role="img"]'), state).toHaveLength(0);
@@ -274,7 +296,7 @@ describe('ConversationRow', () => {
   it('muted', () => {
     const muted = draw(STATES.muted);
     expect(muted.getAttribute('aria-label')).toBe(
-      'Dana Okafor. Muted. Bring ID and the filing form.. 3 h',
+      'Dana Okafor. @dana.okafor. 3 h. Bring ID and the filing form.. Muted',
     );
     // The mute icon stands after the age, on the title line.
     const age = within(muted).getByText('3 h');
@@ -283,7 +305,7 @@ describe('ConversationRow', () => {
     expect(icon).not.toBeUndefined();
     // A row that is not muted draws no icon at all.
     expect(draw(STATES.read).querySelectorAll('svg')).toHaveLength(0);
-    expect(draw(STATES.unreadMuted).getAttribute('aria-label')).toMatch(/^Unread\. .*\. Muted\. /);
+    expect(draw(STATES.unreadMuted).getAttribute('aria-label')).toMatch(/^Unread\. .*\. Muted$/);
   });
 
   it('selected', () => {

@@ -47,6 +47,7 @@ export const profile = {
   follows: {
     capped: 'Showing the first 1,000.',
   },
+  message: 'Message',
   user: {
     running: 'Running for',
     runningLine: '{{status}} · {{line}}',

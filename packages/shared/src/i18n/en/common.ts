@@ -402,6 +402,8 @@ export const common = {
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
       run: 'Run did not go through. Try again.',
+      repost: 'Repost did not go through. Try again.',
+      unrepost: 'Repost was not removed. Try again.',
     },
     nav: {
       main: 'Main',
@@ -471,8 +473,8 @@ export const common = {
       report: 'Report',
     },
     conversation: {
-      label: '{{name}}. {{preview}}. {{time}}',
-      labelMuted: '{{name}}. Muted. {{preview}}. {{time}}',
+      label: '{{name}}. {{time}}. {{preview}}',
+      labelMuted: '{{name}}. {{time}}. {{preview}}. Muted',
     },
     tagPicker: { remove: 'Remove {{label}}' },
   },

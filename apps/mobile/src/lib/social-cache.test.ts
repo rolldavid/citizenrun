@@ -15,6 +15,7 @@ import { fixturePost, fixtureUser, fixtureUserProfile } from './view-models/__fi
 import {
   isCacheUnder,
   patchPostLiked,
+  patchPostReposted,
   patchUserFollowing,
   POST_CACHE_PREFIXES,
   USER_CACHE_PREFIXES,
@@ -169,5 +170,50 @@ describe('isCacheUnder', () => {
     expect(posts({ queryKey: ['/v1/me'] })).toBe(false);
     expect(posts({ queryKey: getSearchQueryKey({ q: 'fixture' }) })).toBe(false);
     expect(users({ queryKey: [42] })).toBe(false);
+  });
+});
+
+describe('patchPostReposted', () => {
+  it('reposts a post wherever it is cached', () => {
+    const page: Page<PostView> = { items: [POST, OTHER, POST], nextCursor: null };
+    const patched = postsOf(patchPostReposted(page, POST.id, true));
+
+    for (const index of [0, 2]) {
+      expect(patched[index]?.viewer.reposted).toBe(true);
+      expect(patched[index]?.counts.reposts).toBe(POST.counts.reposts + 1);
+      // The like is left as it was.
+      expect(patched[index]?.viewer.liked).toBe(POST.viewer.liked);
+    }
+    expect(patched[1]).toBe(OTHER);
+    expect(POST.viewer.reposted).toBe(false);
+  });
+
+  it('a repost object of the post gets the same change', () => {
+    const repost = repostOf(POST);
+    const pages = { pages: [{ items: [repost], nextCursor: null }], pageParams: [undefined] };
+    const patched = patchPostReposted(pages, POST.id, true) as { pages: Page<PostView>[] };
+    const item = patched.pages[0]?.items[0];
+    expect(item?.id).toBe(REPOST_ID);
+    expect(item?.viewer.reposted).toBe(true);
+    expect(item?.counts.reposts).toBe(POST.counts.reposts + 1);
+    expect(item?.repostOf?.viewer.reposted).toBe(true);
+    expect(item?.repostOf?.counts.reposts).toBe(POST.counts.reposts + 1);
+  });
+
+  it('the count moves only when reposted changes and never below 0', () => {
+    const once = patchPostReposted(POST, POST.id, true);
+    expect(patchPostReposted(once, POST.id, true)).toBe(once);
+    expect((once as PostView).counts.reposts).toBe(POST.counts.reposts + 1);
+
+    const atZero = fixturePost({
+      counts: { likes: 0, comments: 0, reposts: 0 },
+      viewer: { liked: false, reposted: true, isAuthor: false },
+    });
+    const undone = patchPostReposted(atZero, POST.id, false) as PostView;
+    expect(undone.viewer.reposted).toBe(false);
+    expect(undone.counts.reposts).toBe(0);
+
+    const page: Page<PostView> = { items: [OTHER], nextCursor: null };
+    expect(patchPostReposted(page, POST.id, true)).toBe(page);
   });
 });

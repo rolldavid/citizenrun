@@ -1,3 +1,4 @@
+import type { Me } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -19,41 +20,110 @@ type PrivacyData = Extract<SettingsPrivacyViewModel, { status: 'ready' }>['data'
 
 const CONTROL: ViewStyle = { marginTop: space.x6 };
 
+type PolicyGroupProps<P extends string> = {
+  label: string;
+  /** The profile's own value. */
+  value: P;
+  options: readonly { value: P; label: string; helper?: string }[];
+  /** This group's choice is on its way. */
+  saving: boolean;
+  /** Shown from the cache with no connection. */
+  stale: boolean;
+  onSet: (policy: P) => void;
+  testID: string;
+};
+
 /**
- * "Who can tag me": one choice of three. The group shows the profile's own value: a choice is sent
- * and the group changes when the profile does. While one is on its way the group is busy and takes
- * no other; with no connection it takes none.
+ * One policy of the profile as one choice of a few. The group shows the profile's own value: a
+ * choice is sent and the group changes when the profile does. While one is on its way the group is
+ * busy and takes no other; with no connection it takes none.
  */
-function TagPolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.Element {
-  const { t } = useTranslation(SETTINGS_NAMESPACES);
-  const saving = data.saving === 'tagPolicy';
+function PolicyGroup<P extends string>({
+  label,
+  value,
+  options,
+  saving,
+  stale,
+  onSet,
+  testID,
+}: PolicyGroupProps<P>): JSX.Element {
   return (
     <View style={CONTROL} aria-busy={saving}>
       <RadioGroup
-        label={t('settings:privacy.tags')}
-        value={data.me.tagPolicy}
-        options={[
-          { value: 'everyone', label: t('settings:privacy.tagsEveryone') },
-          { value: 'following', label: t('settings:privacy.tagsFollowing') },
-          { value: 'none', label: t('settings:privacy.tagsNone') },
-        ]}
-        onChange={(value) => {
-          if (saving || stale || value === data.me.tagPolicy) {
+        label={label}
+        value={value}
+        options={options}
+        onChange={(chosen) => {
+          if (saving || stale || chosen === value) {
             return;
           }
-          if (value === 'everyone' || value === 'following' || value === 'none') {
-            data.onSetTagPolicy(value);
+          // The group names its choice in plain text: the option it names carries the policy.
+          const option = options.find((each) => each.value === chosen);
+          if (option !== undefined) {
+            onSet(option.value);
           }
         }}
-        testID="settings.privacy-tags"
+        testID={testID}
       />
     </View>
   );
 }
 
+/** "Who can message me": each choice says under it what it means for a new conversation. */
+function MessagePolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.Element {
+  const { t } = useTranslation(SETTINGS_NAMESPACES);
+  return (
+    <PolicyGroup<Me['dmPolicy']>
+      label={t('settings:privacy.messages')}
+      value={data.me.dmPolicy}
+      options={[
+        {
+          value: 'everyone',
+          label: t('settings:privacy.messagesOption.everyone'),
+          helper: t('settings:privacy.messagesHelper.everyone'),
+        },
+        {
+          value: 'following',
+          label: t('settings:privacy.messagesOption.following'),
+          helper: t('settings:privacy.messagesHelper.following'),
+        },
+        {
+          value: 'none',
+          label: t('settings:privacy.messagesOption.none'),
+          helper: t('settings:privacy.messagesHelper.none'),
+        },
+      ]}
+      saving={data.saving === 'dmPolicy'}
+      stale={stale}
+      onSet={data.onSetDmPolicy}
+      testID="settings.dm-policy"
+    />
+  );
+}
+
+/** "Who can tag me". */
+function TagPolicy({ data, stale }: { data: PrivacyData; stale: boolean }): JSX.Element {
+  const { t } = useTranslation(SETTINGS_NAMESPACES);
+  return (
+    <PolicyGroup<Me['tagPolicy']>
+      label={t('settings:privacy.tags')}
+      value={data.me.tagPolicy}
+      options={[
+        { value: 'everyone', label: t('settings:privacy.tagsEveryone') },
+        { value: 'following', label: t('settings:privacy.tagsFollowing') },
+        { value: 'none', label: t('settings:privacy.tagsNone') },
+      ]}
+      saving={data.saving === 'tagPolicy'}
+      stale={stale}
+      onSet={data.onSetTagPolicy}
+      testID="settings.privacy-tags"
+    />
+  );
+}
+
 /**
- * SCR-settings-privacy: what the profile never shows, then who can tag the viewer. It asks nothing
- * about AI screening (D-900).
+ * SCR-settings-privacy: what the profile never shows, whether the feed is personalized, then who
+ * can message the viewer and who can tag them. It asks nothing about AI screening (D-900).
  */
 export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel }): JSX.Element {
   const { t } = useTranslation(SETTINGS_NAMESPACES);
@@ -86,6 +156,7 @@ export function SettingsPrivacyScreenView({ vm }: { vm: SettingsPrivacyViewModel
             disabled={stale}
             testID="settings.privacy-personalize"
           />
+          <MessagePolicy data={data} stale={stale} />
           <TagPolicy data={data} stale={stale} />
         </>
       )}

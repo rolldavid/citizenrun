@@ -34,6 +34,8 @@ export type IconButtonProps = {
   label: string;
   /** An unread count on the top-right corner. */
   badge?: number;
+  /** The id of the badge, so a test can read the count. */
+  badgeTestID?: string;
   disabled?: boolean;
   onPress?: () => void;
   href?: string;
@@ -81,6 +83,7 @@ export function IconButton({
   size: sizeName = 'md',
   label,
   badge,
+  badgeTestID,
   disabled = false,
   onPress,
   href,
@@ -180,7 +183,11 @@ export function IconButton({
                 />
                 {badge === undefined ? null : (
                   <View style={badgeCorner(small, countBadgeOverflows(badge))} pointerEvents="none">
-                    <CountBadge count={badge} size="corner" />
+                    <CountBadge
+                      count={badge}
+                      size="corner"
+                      {...(badgeTestID === undefined ? {} : { testID: badgeTestID })}
+                    />
                   </View>
                 )}
               </View>

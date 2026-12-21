@@ -69,6 +69,8 @@ describe('the office fixtures', () => {
         'officeRecordPointerNoIssues',
         'officePosts',
         'officeReportSheet',
+        'officeShareDialog',
+        'officeShareMenu',
       ].sort(),
     );
   });
@@ -286,7 +288,11 @@ describe('the office fixtures', () => {
       if (vm.status !== 'ready') continue;
       const data = vm.data;
       expect(data.share, name).not.toBeNull();
-      expect(data.shareMenu.open, name).toBe(false);
+      expect(data.shareMenu.open, name).toBe(name === 'officeShareMenu');
+      expect(data.repostFlow?.target ?? null, name).toEqual(
+        name === 'officeShareDialog' ? { kind: 'office', officeId: data.office.id } : null,
+      );
+      expect(data.repostFlow === null, name).toBe(!data.signedIn);
       expect(data.block.target, name).toBeNull();
       expect(data.menu.onShare, name).not.toBeNull();
       expect(

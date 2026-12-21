@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence } from '@/lib/session-state';
+import { peekPendingShare, recipientFor, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import {
   FIXTURE_BELL_ID,
@@ -18,7 +19,7 @@ import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
-import { resetRouterMock } from '@/test/router-mock';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { FOLLOW_PAGE_SIZE } from '../data/follow-list-queries';
 import { USER_POSTS_PAGE_SIZE } from '../data/user-queries';
@@ -50,6 +51,7 @@ const FOLLOWERS_PATH = `/v1/users/${HANDLE}/followers`;
 const FOLLOWING_PATH = `/v1/users/${HANDLE}/following`;
 const BLOCK_PATH = `/v1/users/${FIXTURE_BELL_ID}/block`;
 const FOLLOW_PATH = `/v1/users/${FIXTURE_BELL_ID}/follow`;
+const LOOKUP_PATH = `/v1/conversations/with/${FIXTURE_BELL_ID}`;
 
 const BELL: UserProfile = fixtureUserProfile({
   id: FIXTURE_BELL_ID,
@@ -116,6 +118,7 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  resetShareHandoff();
   queryClientFake.setOnline(true);
 });
 
@@ -354,5 +357,106 @@ describe('useUserProfileViewModel', () => {
     expect(data.editHref).toBe('/settings/profile');
     expect(data.onToggleFollow).toBeNull();
     expect(data.menu.onBlock).toBeNull();
+  });
+
+  describe('Message', () => {
+    const MESSAGEABLE: UserProfile = { ...BELL, canMessage: true };
+
+    function messageRoutes(extra: readonly StubRoute[] = []): StubRoute[] {
+      return [
+        ...extra,
+        {
+          method: 'GET',
+          path: LOOKUP_PATH,
+          reply: json(200, { conversation: null, startMode: 'request' }),
+        },
+        { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
+      ];
+    }
+
+    it('links to the new pair and remembers the recipient when canMessage is true', async () => {
+      stub.use(
+        messageRoutes([{ method: 'GET', path: PROFILE_PATH, reply: json(200, MESSAGEABLE) }]),
+      );
+      const hook = await mount();
+      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      expect(requestsTo(LOOKUP_PATH)).toHaveLength(1);
+      expect(recipientFor(FIXTURE_BELL_ID)?.handle).toBe(HANDLE);
+    });
+
+    it('null and no lookup when canMessage is false', async () => {
+      stub.use(profileRoutes());
+      const hook = await mount();
+      expect(dataOf(hook.result.current).messageHref).toBeNull();
+      expect(requestsTo(LOOKUP_PATH)).toEqual([]);
+    });
+
+    it('messageHref is null after the viewer blocks this user', async () => {
+      stub.use(
+        messageRoutes([
+          { method: 'POST', path: BLOCK_PATH, reply: json(200, { blocked: true }) },
+          {
+            method: 'GET',
+            path: PROFILE_PATH,
+            reply: (_request, index) =>
+              index === 0 ? json(200, MESSAGEABLE) : apiError(404, 'not_found'),
+          },
+        ]),
+      );
+      const hook = await mount();
+      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      act(() => {
+        dataOf(hook.result.current).menu.onBlock?.();
+      });
+      act(() => {
+        dataOf(hook.result.current).block.onConfirm();
+      });
+      await settle();
+      const data = dataOf(hook.result.current);
+      expect(data.blockedByViewer).toBe(true);
+      expect(data.messageHref).toBeNull();
+      // The block asks every active query again once; after it the lookup is never enabled, so a
+      // later refresh of every query asks nothing more of it.
+      const asked = requestsTo(LOOKUP_PATH).length;
+      await act(async () => {
+        await queryClient.get().invalidateQueries();
+      });
+      await settle();
+      expect(requestsTo(LOOKUP_PATH)).toHaveLength(asked);
+      expect(dataOf(hook.result.current).messageHref).toBeNull();
+    });
+
+    it('the share menu offers Send in a message with the profile when signed in', async () => {
+      stub.use(profileRoutes());
+      const hook = await mount();
+      act(() => {
+        dataOf(hook.result.current).share();
+      });
+      await settle();
+      const { shareMenu } = dataOf(hook.result.current);
+      expect(shareMenu.open).toBe(true);
+      expect(shareMenu.extraItems.map((item) => item.id)).toEqual(['sendInMessage']);
+      act(() => {
+        dataOf(hook.result.current).shareMenu.extraItems[0]?.onSelect();
+      });
+      expect(peekPendingShare()).toMatchObject({
+        type: 'user',
+        user: { id: FIXTURE_BELL_ID, handle: HANDLE },
+      });
+      expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+      expect(dataOf(hook.result.current).shareMenu.open).toBe(false);
+    });
+
+    it('logged out, no Send in a message', async () => {
+      stub.use(profileRoutes());
+      const hook = await mount({ signedIn: false });
+      expect(dataOf(hook.result.current).messageHref).toBeNull();
+      act(() => {
+        dataOf(hook.result.current).share();
+      });
+      await settle();
+      expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
+      expect(dataOf(hook.result.current).shareMenu.extraItems).toEqual([]);
+    });
   });
 });

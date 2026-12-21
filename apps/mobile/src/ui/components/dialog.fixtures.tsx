@@ -141,6 +141,30 @@ export const STATES = {
     ],
     testID: 'gallery.dialog-long-title',
   },
+  // What was asked is being sent: the action keeps its place and its words, and takes no press.
+  busy: {
+    open: true,
+    onClose: () => undefined,
+    title: 'Make this run public?',
+    body: 'Your name will show on the office page, marked Not verified.',
+    actions: [
+      {
+        label: 'Cancel',
+        variant: 'quiet',
+        onPress: () => undefined,
+        disabled: true,
+        testID: 'gallery.dialog-busy-cancel',
+      },
+      {
+        label: 'Make public',
+        variant: 'primary',
+        onPress: () => undefined,
+        busy: true,
+        testID: 'gallery.dialog-busy-make-public',
+      },
+    ],
+    testID: 'gallery.dialog-busy',
+  },
 } as const satisfies Readonly<Record<string, DialogProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

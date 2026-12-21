@@ -1,14 +1,23 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { resetNavigationState, setFeedEventSink } from '@/lib/navigation';
+import { navigateTo, resetNavigationState, setFeedEventSink } from '@/lib/navigation';
 import type { FeedOrigin, FeedOriginEvent } from '@/lib/navigation';
+import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import type { ShareMenuItemId } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
 import type { PreparedShare, ShareOutcome, ShareRequest } from '@/platform/share';
 import { shareFake } from '@/test/platform/share';
 
 import { SHARE_IMAGE_WAIT_MS, useShareMenu } from './share-menu';
+import type { ShareMenuExtras } from './share-menu';
+
+// "Send in a message" navigates; the test reads where it went.
+vi.mock('@/lib/navigation', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  navigateTo: vi.fn(),
+}));
 
 const POST_REQUEST: ShareRequest = {
   kind: 'link',
@@ -36,7 +45,9 @@ const ORIGIN: FeedOrigin = {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+  vi.mocked(navigateTo).mockClear();
   resetNavigationState();
+  resetShareHandoff();
 });
 
 function mount() {
@@ -466,5 +477,124 @@ describe('useShareMenu', () => {
       shareFake.calls.filter((call) => call.op === 'release').map((call) => call.kind),
     ).toEqual(['link', 'office']);
     expect(hook.result.current.vm.open).toBe(false);
+  });
+
+  describe('the extra items', () => {
+    const POST = fixturePost();
+    const NO_EXTRAS: ShareMenuExtras = {
+      onRepost: null,
+      onShareToFollowers: null,
+      sendInMessage: null,
+    };
+
+    async function openWith(hook: Hook, extras?: ShareMenuExtras): Promise<void> {
+      await act(async () => {
+        hook.result.current.open(POST_REQUEST, {
+          feedOrigin: ORIGIN,
+          ...(extras === undefined ? {} : { extras }),
+        });
+        await Promise.resolve();
+      });
+    }
+
+    function selectExtra(hook: Hook, id: string): void {
+      const item = hook.result.current.vm.extraItems.find((each) => each.id === id);
+      if (item === undefined) throw new Error(`no extra item ${id}`);
+      act(() => {
+        item.onSelect();
+      });
+    }
+
+    it('extraItems is empty without extras', async () => {
+      const hook = mount();
+      expect(hook.result.current.vm.extraItems).toEqual([]);
+      await openWith(hook);
+      expect(hook.result.current.vm.open).toBe(true);
+      expect(hook.result.current.vm.extraItems).toEqual([]);
+      act(() => {
+        hook.result.current.vm.onClose();
+      });
+      await openWith(hook, NO_EXTRAS);
+      expect(hook.result.current.vm.extraItems).toEqual([]);
+    });
+
+    it('selecting Repost closes the menu, releases the prepared shares and calls onRepost', async () => {
+      const prepare = vi.spyOn(share, 'prepare');
+      const release = vi.spyOn(share, 'release');
+      const order: string[] = [];
+      release.mockImplementation(() => {
+        order.push('release');
+      });
+      const onRepost = vi.fn(() => {
+        order.push('repost');
+      });
+      const hook = mount();
+      await openWith(hook, { ...NO_EXTRAS, onRepost, sendInMessage: { type: 'post', post: POST } });
+      expect(hook.result.current.vm.extraItems.map((each) => each.id)).toEqual([
+        'repost',
+        'sendInMessage',
+      ]);
+
+      selectExtra(hook, 'repost');
+      expect(hook.result.current.vm.open).toBe(false);
+      expect(hook.result.current.vm.extraItems).toEqual([]);
+      expect(onRepost).toHaveBeenCalledTimes(1);
+      // The menu let go of what it prepared before the dialog opened.
+      expect(order).toEqual(['release', 'repost']);
+      expect(releasedIds(release)).toEqual(await madeBy(prepare));
+      expect(navigateTo).not.toHaveBeenCalled();
+    });
+
+    it('selecting Share with your followers calls onShareToFollowers', async () => {
+      const onShareToFollowers = vi.fn();
+      const hook = mount();
+      await openWith(hook, { ...NO_EXTRAS, onShareToFollowers });
+      selectExtra(hook, 'shareToFollowers');
+      expect(onShareToFollowers).toHaveBeenCalledTimes(1);
+      expect(hook.result.current.vm.open).toBe(false);
+    });
+
+    it('selecting Send in a message hands the item over and opens the picker', async () => {
+      const item = { type: 'post', post: POST } as const;
+      const hook = mount();
+      await openWith(hook, { ...NO_EXTRAS, sendInMessage: item });
+      selectExtra(hook, 'sendInMessage');
+      expect(hook.result.current.vm.open).toBe(false);
+      expect(peekPendingShare()).toBe(item);
+      expect(navigateTo).toHaveBeenCalledTimes(1);
+      expect(navigateTo).toHaveBeenCalledWith('/messages?share=1');
+    });
+
+    it('the extras report no share event', async () => {
+      const events: [FeedOrigin, FeedOriginEvent][] = [];
+      setFeedEventSink((origin, event) => {
+        events.push([origin, event]);
+      });
+      const hook = mount();
+      const extras: ShareMenuExtras = {
+        onRepost: vi.fn(),
+        onShareToFollowers: vi.fn(),
+        sendInMessage: { type: 'post', post: POST },
+      };
+      for (const id of ['repost', 'shareToFollowers', 'sendInMessage']) {
+        await openWith(hook, extras);
+        selectExtra(hook, id);
+      }
+      expect(events).toEqual([]);
+    });
+
+    it('an extra item does nothing once the menu has closed', async () => {
+      const onRepost = vi.fn();
+      const hook = mount();
+      await openWith(hook, { ...NO_EXTRAS, onRepost });
+      const stale = hook.result.current.vm.extraItems[0];
+      act(() => {
+        hook.result.current.vm.onClose();
+      });
+      act(() => {
+        stale?.onSelect();
+      });
+      expect(onRepost).not.toHaveBeenCalled();
+    });
   });
 });

@@ -370,3 +370,66 @@ describe('feedCachePlaces', () => {
     ).toBe(true);
   });
 });
+
+describe('the repost patch', () => {
+  const post = fixtureFeedPost(80);
+  const repost = { entity: 'post', id: post.id, reposted: true, repostsDelta: 1 } as const;
+
+  it('a repost patch flips reposted and moves the count on a post item', () => {
+    const patched = patchFeedItem(postItem(0, post), repost);
+    expect(patched.type === 'post' && patched.post.viewer.reposted).toBe(true);
+    expect(patched.type === 'post' && patched.post.counts.reposts).toBe(post.counts.reposts + 1);
+    // The like is left as it was.
+    expect(patched.type === 'post' && patched.post.viewer.liked).toBe(post.viewer.liked);
+    expect(patched.type === 'post' && patched.post.counts.likes).toBe(post.counts.likes);
+  });
+
+  it("a repost patch reaches a repost item's original and leaves its reposts and repostCount alone", () => {
+    const item = repostItem(1, post, [fixtureFeedUser(81), fixtureFeedUser(82)]);
+    const patched = patchFeedItem(item, repost);
+    if (patched.type !== 'repost') throw new Error('expected a repost item');
+    expect(patched.original.viewer.reposted).toBe(true);
+    expect(patched.original.counts.reposts).toBe(post.counts.reposts + 1);
+    expect(patched.reposts).toBe(item.reposts);
+    expect(patched.repostCount).toBe(2);
+  });
+
+  it("a repost patch on an office share's post", () => {
+    const shared = { ...post, kind: 'office_share' as const, sharedOffice: OFFICE };
+    const patched = patchFeedItem(officeShareItem(2, shared), repost);
+    expect(patched.type === 'office_share' && patched.post.viewer.reposted).toBe(true);
+    expect(patched.type === 'office_share' && patched.post.counts.reposts).toBe(
+      post.counts.reposts + 1,
+    );
+  });
+
+  it('the count never goes below 0', () => {
+    const atZero = fixtureFeedPost(83, {
+      viewer: { ...post.viewer, reposted: true },
+      counts: { ...post.counts, reposts: 0 },
+    });
+    const patched = patchFeedItem(postItem(3, atZero), {
+      entity: 'post',
+      id: atZero.id,
+      reposted: false,
+      repostsDelta: -1,
+    });
+    expect(patched.type === 'post' && patched.post.viewer.reposted).toBe(false);
+    expect(patched.type === 'post' && patched.post.counts.reposts).toBe(0);
+  });
+
+  it('an item that does not match keeps its identity', () => {
+    const other = postItem(4, fixtureFeedPost(84));
+    expect(patchFeedItem(other, repost)).toBe(other);
+    // A post already reposted keeps its identity too: the count moves only with the flag.
+    const already = postItem(5, { ...post, viewer: { ...post.viewer, reposted: true } });
+    expect(patchFeedItem(already, repost)).toBe(already);
+  });
+
+  it('settles in a field of its own, apart from the like', () => {
+    const [feed] = feedCachePlaces(repost);
+    const [likeFeed] = feedCachePlaces({ entity: 'post', id: post.id, liked: true, likesDelta: 1 });
+    expect(feed?.field).toBe(`post:${post.id}:repost`);
+    expect(likeFeed?.field).toBe(`post:${post.id}:toggle`);
+  });
+});

@@ -646,6 +646,19 @@ describe('the toast of a failed toggle', () => {
     expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
   });
 
+  it('a failed repost and a failed undo show their sentences', () => {
+    mount();
+    fail({ action: 'repost', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText('Repost did not go through. Try again.')).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
+
+    fail({ action: 'unrepost', code: 'unavailable' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText('Repost was not removed. Try again.')).toBeDefined();
+  });
+
   it('unsubscribes on unmount', () => {
     mount();
     cleanup();

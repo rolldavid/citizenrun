@@ -319,6 +319,12 @@ export const office = {
     sent: 'Thanks. We check reports against official sources.',
     close: 'Close',
   },
+  share: {
+    toFollowers: 'Share with your followers',
+    title: 'Share this office with your followers?',
+    confirm: 'Share',
+    done: 'Shared with your followers.',
+  },
   running: {
     none: 'Nobody has filed yet.',
     showAll: 'Show all {{count}}',

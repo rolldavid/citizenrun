@@ -34,6 +34,11 @@ export function operationPath(operationId: string): string {
   return path;
 }
 
+/** An operation's path with its one path parameter filled in. */
+export function pathOf(operationId: string, value: string): string {
+  return operationPath(operationId).replace(/\{[^}]+\}/, encodeURIComponent(value));
+}
+
 let clientHeader: string | null = null;
 
 /**

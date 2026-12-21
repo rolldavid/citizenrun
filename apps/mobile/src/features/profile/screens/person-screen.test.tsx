@@ -203,7 +203,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(21);
+    expect(Object.keys(FIXTURES)).toHaveLength(22);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -245,6 +245,46 @@ describe('PersonScreenView', () => {
     expect(screen.queryByText(/follower/iu)).toBeNull();
     expect(screen.queryByTestId('person.notice-retired')).toBeNull();
     expect(screen.queryByText('Created from public filings')).toBeNull();
+  });
+
+  it('personMessage shows Message with profile.message-button', () => {
+    setViewport(...COMPACT);
+    const { messageHref } = dataOf(fixtures.personMessage);
+    expect(messageHref).not.toBeNull();
+    draw(fixtures.personMessage);
+    const message = screen.getByTestId('profile.message-button');
+    expect(screen.getByTestId('person.header').contains(message)).toBe(true);
+    expect(message.getAttribute('role')).toBe('link');
+    expect(message.getAttribute('href')).toBe(messageHref);
+    expect(message.textContent).toBe('Message');
+    expect(nameOf(message)).toBe('Message');
+    expect(message.querySelector('svg')).toBeNull();
+    // The last of the header: after the name, the office held and the website.
+    const header = screen.getByTestId('person.header');
+    expect(
+      [...header.querySelectorAll('[role="button"], [role="link"]')].map((each) =>
+        each.getAttribute('data-testid'),
+      ),
+    ).toEqual(['person.header-link', 'profile.message-button']);
+    // The page is otherwise the officeholder's: the one control more is Message.
+    expect(controls()).toHaveLength(6);
+  });
+
+  it('personOfficeholder and personFromFilings show no Message', () => {
+    setViewport(...COMPACT);
+    expect(dataOf(fixtures.personOfficeholder).messageHref).toBeNull();
+    expect(dataOf(fixtures.personFromFilings).messageHref).toBeNull();
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      draw(vm);
+      const shown = screen.queryAllByTestId('profile.message-button');
+      expect(shown, name).toHaveLength(
+        vm.status === 'ready' && vm.data.messageHref !== null ? 1 : 0,
+      );
+      if (shown.length === 0) {
+        expect(screen.queryByRole('link', { name: 'Message' }), name).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Message' }), name).toBeNull();
+      }
+    }
   });
 
   it('the menu offers Share and Report', () => {

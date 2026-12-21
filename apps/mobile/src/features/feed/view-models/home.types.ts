@@ -1,6 +1,6 @@
 import type { ErrorCode, FeedItem, FeedReasonView, OfficeSummary } from '@citizenrun/shared';
 
-import type { PostUploadViewModel } from '@/features/post';
+import type { PostUploadViewModel, RepostFlow } from '@/features/post';
 import type {
   BlockFlow,
   Href,
@@ -109,6 +109,7 @@ export type HomeViewModel = ViewState<{
   onCancelDelete: () => void;
   onLoadNewer: () => void; // the first page with no cursor and no refresh (D-533): the stale-snapshot refetch and the pill
   onOpenItem: (itemId: string, pageOfficeId: string | null, destination?: Href) => void; // a press on an item's box or header title, before its link navigates
+  repostFlow: RepostFlow; // SCR-home
 }>;
 
 export type HomeData = Extract<HomeViewModel, { status: 'ready' }>['data'];

@@ -3,6 +3,7 @@ import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
 import type { FeedOriginEvent } from '@/lib/navigation';
 import type {
   BlockFlow,
+  Href,
   ItemMenu,
   Paged,
   ReportFlow,
@@ -46,6 +47,7 @@ export function buildUserProfile(input: {
   postsPaging: Pick<Paged<never>, 'status' | 'onEndReached' | 'onRetryMore'>;
   viewerId: string | null;
   blockedByViewer: boolean;
+  messageHref: Href | null;
   handlers: UserProfileHandlers;
 }): ReadyData {
   const { profile, viewerId, handlers } = input;
@@ -74,6 +76,7 @@ export function buildUserProfile(input: {
           handlers.toggleFollow(profile);
         }
       : null,
+    messageHref: input.messageHref,
     running: profile.running.map((entry) => ({
       entry,
       officeHref: `/office/${entry.office.slug}`,

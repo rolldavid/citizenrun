@@ -6,7 +6,13 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { findInSnapshot, nextFeedPage, reasonSentence } from './helpers/feed.ts';
+import {
+  findInSnapshot,
+  nextFeedPage,
+  reasonSentence,
+  repostHeaderText,
+  scrollFeedUntilVisible,
+} from './helpers/feed.ts';
 import { signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -190,4 +196,31 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     }
     await expectNoA11yViolations(page);
   }
+
+  // Step 7: the three seeded reposts of seed account 08's post 8, by accounts the viewer follows,
+  // collapse into one item under one header that names the first and counts the others, with no
+  // reposter's note.
+  const latest = await reload();
+  const collapsed = await findInSnapshot(
+    page,
+    latest,
+    (item) =>
+      item.type === 'repost' &&
+      item.original.author.handle === 'seed_user_08' &&
+      item.original.caption === 'Seed post 8.',
+    25,
+  );
+  if (collapsed?.type !== 'repost')
+    throw new Error('The seeded reposts of post 8 are not in the feed');
+  expect(collapsed.repostCount).toBe(3);
+  const headerText = repostHeaderText(collapsed);
+  const repostCard = cards
+    .filter({ has: page.getByTestId(feed.repostHeader).filter({ hasText: headerText }) })
+    .filter({ hasText: 'Seed post 8.' });
+  const header = repostCard.getByTestId(feed.repostHeader);
+  await scrollFeedUntilVisible(page, header, collapsed.position + 10);
+  await expect(header.first()).toHaveText(headerText);
+  await expect(repostCard.first().getByTestId(feed.itemNote.id('note'))).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  await shot(page, 'feed-repost-collapse');
 });

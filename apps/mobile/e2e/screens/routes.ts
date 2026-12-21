@@ -6058,6 +6058,51 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'home-post-processing', path: '/dev/screens/home/postProcessing', auth: 'none' },
   { id: 'home-post-held', path: '/dev/screens/home/postHeld', auth: 'none' },
   { id: 'home-post-failed', path: '/dev/screens/home/postFailed', auth: 'none' },
+  {
+    id: 'home-home-messages-unread',
+    path: '/dev/screens/home/homeMessagesUnread',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-messages-unread-capped',
+    path: '/dev/screens/home/homeMessagesUnreadCapped',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-reposted-by-viewer',
+    path: '/dev/screens/home/homeRepostedByViewer',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog',
+    path: '/dev/screens/home/homeRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-sending',
+    path: '/dev/screens/home/homeRepostDialogSending',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-repost-dialog-error',
+    path: '/dev/screens/home/homeRepostDialogError',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-office-share-dialog',
+    path: '/dev/screens/home/homeOfficeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-post',
+    path: '/dev/screens/home/homeShareMenuPost',
+    auth: 'none',
+  },
+  {
+    id: 'home-home-share-menu-office',
+    path: '/dev/screens/home/homeShareMenuOffice',
+    auth: 'none',
+  },
   // SCR-p-id: the post page, its dialog form and its overlays.
   { id: 'p-id-post-loading', path: '/dev/screens/p-id/postLoading', auth: 'none' },
   { id: 'p-id-post-photo', path: '/dev/screens/p-id/postPhoto', auth: 'none' },
@@ -6086,6 +6131,21 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'p-id-post-block-dialog', path: '/dev/screens/p-id/postBlockDialog', auth: 'none' },
   { id: 'p-id-post-delete-confirm', path: '/dev/screens/p-id/postDeleteConfirm', auth: 'none' },
   { id: 'p-id-post-share-menu', path: '/dev/screens/p-id/postShareMenu', auth: 'none' },
+  {
+    id: 'p-id-post-repost-dialog',
+    path: '/dev/screens/p-id/postRepostDialog',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-reposted',
+    path: '/dev/screens/p-id/postReposted',
+    auth: 'none',
+  },
+  {
+    id: 'p-id-post-repost-error',
+    path: '/dev/screens/p-id/postRepostError',
+    auth: 'none',
+  },
   { id: 'p-id-post-long-caption', path: '/dev/screens/p-id/postLongCaption', auth: 'none' },
   // The report sheet, the block dialog and the share menu, one state of a flow in each.
   { id: 'dev-safety-report-closed', path: '/dev/screens/dev-safety/reportClosed', auth: 'none' },
@@ -6187,6 +6247,11 @@ export const SCREENS: ScreenEntry[] = [
   },
   { id: 'u-handle-user-block-error', path: '/dev/screens/u-handle/userBlockError', auth: 'none' },
   { id: 'u-handle-user-share-menu', path: '/dev/screens/u-handle/userShareMenu', auth: 'none' },
+  {
+    id: 'u-handle-user-can-message',
+    path: '/dev/screens/u-handle/userCanMessage',
+    auth: 'none',
+  },
   { id: 'u-handle-user-error', path: '/dev/screens/u-handle/userError', auth: 'none' },
   { id: 'u-handle-user-offline', path: '/dev/screens/u-handle/userOffline', auth: 'none' },
   { id: 'u-handle-user-stale', path: '/dev/screens/u-handle/userStale', auth: 'none' },
@@ -6213,6 +6278,8 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-no-posts', path: '/dev/screens/c-slug/personNoPosts', auth: 'none' },
   { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
+  // The Message slot of the actions.
+  { id: 'c-slug-person-message', path: '/dev/screens/c-slug/personMessage', auth: 'none' },
   // Blocked accounts.
   {
     id: 'settings-blocked-blocked-list',
@@ -6269,6 +6336,22 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'settings-privacy-privacy-personalize-saving',
     path: '/dev/screens/settings-privacy/privacyPersonalizeSaving',
+    auth: 'none',
+  },
+  // Who can message me, with every control.
+  {
+    id: 'settings-privacy-privacy-all',
+    path: '/dev/screens/settings-privacy/privacyAll',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-following',
+    path: '/dev/screens/settings-privacy/privacyDmFollowing',
+    auth: 'none',
+  },
+  {
+    id: 'settings-privacy-privacy-dm-saving',
+    path: '/dev/screens/settings-privacy/privacyDmSaving',
     auth: 'none',
   },
   // The profile form's refusals.
@@ -6376,7 +6459,22 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityAccountNotices',
     auth: 'none',
   },
+  {
+    id: 'activity-activity-reposts',
+    path: '/dev/screens/activity/activityReposts',
+    auth: 'none',
+  },
   { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
+  {
+    id: 'office-slug-office-share-dialog',
+    path: '/dev/screens/office-slug/officeShareDialog',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-share-menu',
+    path: '/dev/screens/office-slug/officeShareMenu',
+    auth: 'none',
+  },
   {
     id: 'office-slug-office-report-sheet',
     path: '/dev/screens/office-slug/officeReportSheet',

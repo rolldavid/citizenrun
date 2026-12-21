@@ -76,7 +76,15 @@ export function reconcileFeedRead(
 
 export type FeedEntityPatch =
   | { entity: 'office'; id: string; following?: boolean; bookmarked?: boolean; running?: boolean }
-  | { entity: 'post'; id: string; liked?: boolean; likesDelta?: number; likeCount?: number }
+  | {
+      entity: 'post';
+      id: string;
+      liked?: boolean;
+      likesDelta?: number;
+      likeCount?: number;
+      reposted?: boolean;
+      repostsDelta?: number;
+    }
   | { entity: 'user'; id: string; following: boolean }
   | { entity: 'person'; id: string; following: boolean };
 
@@ -153,18 +161,26 @@ function patchOffices(offices: OfficeSummary[], patch: FeedEntityPatch): OfficeS
 
 type RepostOriginal = NonNullable<PostView['repostOf']>;
 
-/** A post's own fields: its like, its author and its shared office. */
+/** A post's own fields: its like, its repost, its author and its shared office. */
 function patchPostFields<P extends PostView | RepostOriginal>(post: P, patch: FeedEntityPatch): P {
   let next = post;
   if (patch.entity === 'post' && post.id === patch.id) {
     const liked = patch.liked ?? post.viewer.liked;
     const delta = patch.liked === post.viewer.liked ? 0 : (patch.likesDelta ?? 0);
     const likes = patch.likeCount ?? Math.max(0, post.counts.likes + delta);
-    if (liked !== post.viewer.liked || likes !== post.counts.likes) {
+    const reposted = patch.reposted ?? post.viewer.reposted;
+    const repostDelta = patch.reposted === post.viewer.reposted ? 0 : (patch.repostsDelta ?? 0);
+    const reposts = Math.max(0, post.counts.reposts + repostDelta);
+    if (
+      liked !== post.viewer.liked ||
+      likes !== post.counts.likes ||
+      reposted !== post.viewer.reposted ||
+      reposts !== post.counts.reposts
+    ) {
       next = {
         ...next,
-        viewer: { ...post.viewer, liked },
-        counts: { ...post.counts, likes },
+        viewer: { ...post.viewer, liked, reposted },
+        counts: { ...post.counts, likes, reposts },
       };
     }
   }
@@ -230,6 +246,7 @@ export function patchFeedItem(item: FeedItem, patch: FeedEntityPatch): FeedItem 
       return post === item.post ? item : { ...item, post };
     }
     case 'repost': {
+      // The item's reposts and repostCount are the followed reposters', never the viewer's own.
       const original = patchPost(item.original, patch);
       const reposts = mapArray(item.reposts, (entry) => {
         const author = patchUser(entry.author, patch);
@@ -298,7 +315,9 @@ export function feedCachePlaces(patch: FeedEntityPatch): readonly CachePlace[] {
       ? 'bookmark'
       : patch.entity === 'office' && patch.running !== undefined
         ? 'running'
-        : 'toggle',
+        : patch.entity === 'post' && patch.reposted !== undefined
+          ? 'repost'
+          : 'toggle',
   ].join(':');
   const apply = (data: FeedInfiniteData, value = patch) =>
     updateFeedItems(data, (item) => patchFeedItem(item, value));

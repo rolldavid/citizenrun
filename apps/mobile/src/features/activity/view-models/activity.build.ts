@@ -18,6 +18,7 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'like':
     case 'comment':
     case 'reply':
+    case 'repost':
     case 'follow':
     case 'tag':
     case 'report_outcome':
@@ -38,7 +39,6 @@ export function isShownInActivity(n: NotificationView): boolean {
           // A notice this build does not know.
           return false;
       }
-    case 'repost':
     case 'help_offer':
     case 'new_filing':
     case 'new_registration':
@@ -76,6 +76,9 @@ export function activityHref(n: NotificationView): Href | null {
     case 'reply':
     case 'tag':
       return notificationDeepLink({ type: n.type, postId: n.post.id });
+    case 'repost':
+      // The original post: the one the viewer wrote and others reposted.
+      return notificationDeepLink({ type: 'repost', originalId: n.post.id });
     case 'follow': {
       // The newest follower: a grouped row links to that one too.
       const actor = n.actors[0];
@@ -87,7 +90,6 @@ export function activityHref(n: NotificationView): Href | null {
       return notificationDeepLink({ type: 'report_outcome' });
     case 'account_notice':
       return notificationDeepLink({ type: 'account_notice', notice: n.notice, personSlug: null });
-    case 'repost':
     case 'help_offer':
     case 'new_filing':
     case 'new_registration':

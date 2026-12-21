@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { setSessionPresence } from '@/lib/session-state';
+import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import {
   FIXTURE_AMES_ID,
@@ -137,7 +138,8 @@ describe('usePostViewModel', () => {
     expect(data.comments.status).toBe('end');
     expect(data.composer.mode).toBe('open');
     expect(data.repostedBy).toBeNull();
-    expect(data.repost).toBeNull();
+    // Another's live post may be reposted.
+    expect(data.repost).not.toBeNull();
     expect(data.presentation).toBe('page');
     // Another's post: report and block, no delete.
     expect(data.entry.menu.onReport).not.toBeNull();
@@ -508,5 +510,128 @@ describe('usePostViewModel', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
     });
+  });
+
+  it("repost is null on one's own post and when logged out", async () => {
+    const own = fixturePost({
+      author: fixtureUser({ id: FIXTURE_AMES_ID, handle: 'test_ames' }),
+      viewer: { liked: false, reposted: false, isAuthor: true },
+    });
+    routes([], json(200, own));
+    const mine = await loaded();
+    expect(dataOf(mine.result.current).repost).toBeNull();
+    expect(dataOf(mine.result.current).entry.onToggleRepost).toBeNull();
+    mine.unmount();
+    queryClient.get().clear();
+
+    routes();
+    const visitor = await loaded({ me: null });
+    expect(dataOf(visitor.result.current).repost).toBeNull();
+    expect(dataOf(visitor.result.current).entry.onToggleRepost).toBeNull();
+    visitor.unmount();
+    queryClient.get().clear();
+
+    routes();
+    const reader = await loaded();
+    expect(dataOf(reader.result.current).repost).toMatchObject({
+      open: false,
+      reposted: false,
+      sending: false,
+    });
+    expect(dataOf(reader.result.current).repostFlow.target).toBeNull();
+  });
+
+  it("on a repost URL the toggle acts on the original's id", async () => {
+    const original = fixturePost({
+      id: '01890000-0000-7000-8000-000000000799',
+      author: BELL,
+      viewer: { liked: false, reposted: true, isAuthor: false },
+      counts: { likes: 12, comments: 3, reposts: 4 },
+    });
+    const repost = fixturePost({
+      kind: 'repost',
+      author: fixtureUser({ id: FIXTURE_DIAZ_ID, handle: 'test_diaz' }),
+      caption: null,
+      media: [],
+      mediaCount: 0,
+      viewer: original.viewer,
+      counts: original.counts,
+      repostOf: { ...original, repostOf: null },
+    });
+    const originalPath = `/v1/posts/${original.id}/repost`;
+    // The server's answer follows the undo, as a read after it would.
+    let server = repost;
+    stub.use([
+      { method: 'GET', path: POST_PATH, reply: () => json(200, server) },
+      { method: 'GET', path: COMMENTS_PATH, reply: json(200, commentsPage([comment(1)])) },
+      {
+        method: 'DELETE',
+        path: originalPath,
+        reply: () => {
+          const undone = { ...original, viewer: { ...original.viewer, reposted: false } };
+          server = { ...repost, viewer: undone.viewer, repostOf: { ...undone, repostOf: null } };
+          return json(200, { reposted: false, repostCount: 3 });
+        },
+      },
+    ]);
+    const hook = await loaded();
+    expect(dataOf(hook.result.current).entry.post.id).toBe(original.id);
+    expect(dataOf(hook.result.current).repost?.reposted).toBe(true);
+
+    // A reposted original is undone with one press and no dialog.
+    act(() => {
+      dataOf(hook.result.current).entry.onToggleRepost?.();
+    });
+    expect(dataOf(hook.result.current).repostFlow.target).toBeNull();
+    await waitFor(() => {
+      expect(requests('DELETE', originalPath)).toHaveLength(1);
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).repost?.reposted).toBe(false);
+    });
+    expect(requests('DELETE', `${POST_PATH}/repost`)).toEqual([]);
+
+    // Then the control opens the dialog on the original.
+    act(() => {
+      dataOf(hook.result.current).entry.onToggleRepost?.();
+    });
+    expect(dataOf(hook.result.current).repostFlow.target).toEqual({
+      kind: 'post',
+      postId: original.id,
+    });
+  });
+
+  it('the share menu offers Send in a message with the original', async () => {
+    routes();
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook.result.current).entry.onShare();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
+    });
+    expect(dataOf(hook.result.current).shareMenu.extraItems.map((each) => each.id)).toEqual([
+      'repost',
+      'sendInMessage',
+    ]);
+    act(() => {
+      dataOf(hook.result.current).shareMenu.extraItems[1]?.onSelect();
+    });
+    expect(peekPendingShare()).toMatchObject({ type: 'post', post: { id: BELL_POST.id } });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+    resetShareHandoff();
+
+    // A visitor is offered neither.
+    hook.unmount();
+    queryClient.get().clear();
+    routes();
+    const visitor = await loaded({ me: null });
+    act(() => {
+      dataOf(visitor.result.current).entry.onShare();
+    });
+    await waitFor(() => {
+      expect(dataOf(visitor.result.current).shareMenu.open).toBe(true);
+    });
+    expect(dataOf(visitor.result.current).shareMenu.extraItems).toEqual([]);
   });
 });

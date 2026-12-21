@@ -305,13 +305,14 @@ describe('InboxScreenView and RequestsScreenView', () => {
     expect(drawn.map((row) => row.getAttribute('href'))).toEqual(
       readyOf(fixtures.inboxReady).data.conversations.items.map((entry) => entry.href),
     );
-    // Who, what and when, with the unread and the muted conversations saying so.
+    // Who, when and what, as the row shows them, with the unread and the muted conversations
+    // saying so.
     expect(drawn.map((row) => row.getAttribute('aria-label'))).toEqual([
-      'Unread. Dana Okafor. Are you still thinking about the water board seat? I can help with signatures.. 48m',
-      'Carol Wynn. Muted. You: Thanks, I will read the filing guide tonight.. 7h',
-      'Jo Fixture. Photo. 22h',
-      '@test_river. Shared an office. 4d',
-      'Sam Fixture. You: Hi Sam, I saw your post about the library board.. 6d',
+      'Unread. Dana Okafor. @dana.okafor. 48m. Are you still thinking about the water board seat? I can help with signatures.',
+      'Carol Wynn. @carol.wynn. 7h. You: Thanks, I will read the filing guide tonight.. Muted',
+      'Jo Fixture. @test_jo. 22h. Photo',
+      '@test_river. 4d. Shared an office',
+      'Sam Fixture. @test_longname. 6d. You: Hi Sam, I saw your post about the library board.',
     ]);
     // Only the unread row draws the dot.
     expect(screen.getAllByTestId('messages.row-dot')).toHaveLength(1);

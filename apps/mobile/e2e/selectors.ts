@@ -103,6 +103,13 @@ export const SELECTORS = {
     uploadDiscard: 'feed.upload-discard',
     // A post the viewer made in this session, under the app bar.
     ownPost: 'feed.own-post',
+    // The line over a repost or an office share, and a single reposter's note under the header.
+    repostHeader: 'feed.repost-header',
+    itemNote: derived<'note'>('feed.item', () => 'feed.item-note'),
+    // The share menu's Repost item.
+    itemRepost: 'feed.item-repost',
+    // Home's Messages button in the compact app bar.
+    messagesButton: 'feed.messages-button',
   },
   post: {
     // Create: the pick stage.
@@ -154,6 +161,14 @@ export const SELECTORS = {
     signIn: 'post.sign-in',
     deleteConfirm: 'post.delete-confirm',
     dialog: 'post.dialog',
+    // The post page's Repost control and its count, and the repost dialog with its parts.
+    repostButton: 'post.repost-button',
+    repostCount: 'post.repost-count',
+    repostDialog: 'post.repost-dialog',
+    repostNote: 'post.repost-note',
+    repostError: 'post.repost-error',
+    repostCancel: 'post.repost-cancel',
+    repostConfirm: 'post.repost-confirm',
   },
   office: {
     screen: 'office.screen',
@@ -368,6 +383,10 @@ export const SELECTORS = {
     requestDecline: 'messages.request-decline',
     // The button that opens the conversation's menu.
     menu: 'messages.menu',
+    // The unread count on the Messages entry point: Home's app bar, or the rail.
+    unreadBadge: 'messages.unread-badge',
+    // The list pane beside the thread on a wide window.
+    listPane: 'messages.list-pane',
   },
   profile: {
     screen: 'profile.screen',
@@ -392,6 +411,8 @@ export const SELECTORS = {
     // The grid of posts, and each cell by its post's id.
     postGrid: 'profile.post-grid',
     postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
+    // "Message" on another user's profile.
+    messageButton: 'profile.message-button',
   },
   person: {
     miniMap: 'person.mini-map',
@@ -508,6 +529,8 @@ export const SELECTORS = {
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
     logoutAllConfirm: 'settings.logout-all-confirm',
+    // "Who can message me" on the privacy screen.
+    dmPolicy: 'settings.dm-policy',
   },
   shell: {
     // A screen's back button in the app bar.

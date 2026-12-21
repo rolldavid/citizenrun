@@ -262,6 +262,21 @@ const SOCIAL_ITEMS: NotificationView[] = [
   },
 ];
 
+// Reposts of the viewer's posts: a group of three today, one yesterday, and a like for contrast.
+const REPOST_ITEMS: NotificationView[] = [
+  {
+    ...social(80, fixtureInstant(0, '10:30'), false, [S_AMES, S_BELL, S_CRUZ]),
+    type: 'repost',
+    post: PHOTO_POST,
+  },
+  {
+    ...social(81, fixtureInstant(-1, '16:10'), true, [S_DIAZ]),
+    type: 'repost',
+    post: SQUARE_POST,
+  },
+  { ...social(82, fixtureInstant(-1, '12:40'), true, [S_BELL]), type: 'like', post: CLIP_POST },
+];
+
 const FOLLOW_BACK_ITEMS: NotificationView[] = [
   {
     ...social(50, fixtureInstant(0, '10:00'), false, [{ ...S_AMES, viewer: { following: true } }]),
@@ -450,6 +465,8 @@ export const activityMoreFailed = ready(page(MIXED_ITEMS), {
 export const activityLongText = ready(page(LONG_ITEMS)) satisfies ActivityViewModel;
 
 export const activitySocial = ready(page(SOCIAL_ITEMS)) satisfies ActivityViewModel;
+
+export const activityReposts = ready(page(REPOST_ITEMS)) satisfies ActivityViewModel;
 
 export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
 

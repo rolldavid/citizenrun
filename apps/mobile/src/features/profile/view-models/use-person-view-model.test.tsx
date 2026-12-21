@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetSessionPresence } from '@/lib/session-state';
+import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
@@ -70,6 +71,7 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  resetShareHandoff();
 });
 
 const POSTS_PATH = `/v1/people/${CAROL.id}/posts`;
@@ -336,5 +338,62 @@ describe('usePersonViewModel', () => {
     });
     const prepared = shareFake.calls.filter((call) => call.op === 'prepare');
     expect(prepared.map((call) => call.url.endsWith('/c/carol-wynn'))).toEqual([true]);
+  });
+
+  it('messageHref is null', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).messageHref).toBeNull();
+    expect(stub.requests.filter((request) => request.path.startsWith('/v1/conversations'))).toEqual(
+      [],
+    );
+  });
+
+  it('the share menu offers Send in a message with the person', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
+    });
+    expect(readyOf(hook.result.current).shareMenu.extraItems.map((item) => item.id)).toEqual([
+      'sendInMessage',
+    ]);
+    act(() => {
+      readyOf(hook.result.current).shareMenu.extraItems[0]?.onSelect();
+    });
+    expect(peekPendingShare()).toMatchObject({
+      type: 'person',
+      person: { id: CAROL.id, slug: CAROL.slug },
+    });
+    expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+  });
+
+  it('a visitor is offered no Send in a message', async () => {
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
+    });
+    expect(readyOf(hook.result.current).shareMenu.extraItems).toEqual([]);
   });
 });

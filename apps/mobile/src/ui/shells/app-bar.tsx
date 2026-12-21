@@ -23,9 +23,9 @@ export type AppBarProps =
       /** One compact action beside the wordmark when the message shortcut is absent. */
       discovery?: ReactNode;
       unreadMessages: number;
-      /** Not read yet. */
+      /** Where Messages is: the button is then a link to it, and `onOpenMessages` is not called. */
       messagesHref?: string;
-      /** Not read yet. */
+      /** The ids of the button and of its badge, in place of the bar's own. */
       partTestIDs?: Partial<Record<'messages' | 'messagesBadge', string>>;
       /** Null: no Messages button and no badge. */
       onOpenMessages: (() => void) | null;
@@ -92,7 +92,13 @@ function barHeight(onHero: boolean, top: number): ViewStyle {
 }
 
 /** The bar of Home at compact: the lockup at the gutter and the way to Messages. It scrolls away with the page. */
-function HomeBar({ unreadMessages, onOpenMessages, discovery }: HomeBarProps): JSX.Element | null {
+function HomeBar({
+  unreadMessages,
+  messagesHref,
+  partTestIDs,
+  onOpenMessages,
+  discovery,
+}: HomeBarProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
@@ -126,8 +132,11 @@ function HomeBar({ unreadMessages, onOpenMessages, discovery }: HomeBarProps): J
               ? t('ui.nav.itemUnread', { item: messages, count: unreadMessages })
               : messages
           }
-          testID="shell.app-bar-messages"
-          onPress={onOpenMessages}
+          testID={partTestIDs?.messages ?? 'shell.app-bar-messages'}
+          {...(partTestIDs?.messagesBadge === undefined
+            ? {}
+            : { badgeTestID: partTestIDs.messagesBadge })}
+          {...(messagesHref === undefined ? { onPress: onOpenMessages } : { href: messagesHref })}
         />
       )}
     </View>

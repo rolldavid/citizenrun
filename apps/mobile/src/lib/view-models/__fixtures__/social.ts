@@ -287,7 +287,15 @@ export function fixtureBlockFlow(overrides: Partial<BlockFlow> = {}): BlockFlow 
 
 /** The share menu, closed unless overridden. */
 export function fixtureShareMenu(overrides: Partial<ShareMenuViewModel> = {}): ShareMenuViewModel {
-  return { open: false, items: [], notice: null, onSelect: noop, onClose: noop, ...overrides };
+  return {
+    open: false,
+    items: [],
+    extraItems: [],
+    notice: null,
+    onSelect: noop,
+    onClose: noop,
+    ...overrides,
+  };
 }
 
 /** No message to show. */

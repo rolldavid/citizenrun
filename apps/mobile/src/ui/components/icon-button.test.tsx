@@ -492,6 +492,22 @@ describe('IconButton', () => {
     expect(corner?.style.justifyContent).toBe('flex-start');
   });
 
+  it('passes badgeTestID to its badge', () => {
+    const { target } = draw({ icon: 'messages', badge: 3, badgeTestID: 'probe.badge' });
+    const badge = screen.getByTestId('probe.badge');
+    expect(target.contains(badge)).toBe(true);
+    expect(badge.textContent).toBe('3');
+    // The badge is still hidden: the button's name carries the count.
+    expect(badge.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(draw({ icon: 'messages', badge: 100, badgeTestID: 'probe.badge' }).target).toBeTruthy();
+    expect(screen.getByTestId('probe.badge').textContent).toBe('99+');
+    // No count, no badge and no id; and without the prop a badge carries none.
+    draw({ icon: 'messages', badge: 0, badgeTestID: 'probe.badge' });
+    expect(screen.queryByTestId('probe.badge')).toBeNull();
+    const plain = draw({ icon: 'messages', badge: 3 }).target;
+    expect(plain.querySelectorAll('[data-testid]')).toHaveLength(0);
+  });
+
   it('the overflow badge rests on the icon and does not cover it', () => {
     const { target, square } = drawState('badgeOverflow');
     const badge = target.querySelector<HTMLElement>(

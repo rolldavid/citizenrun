@@ -18,6 +18,7 @@ import { video } from '@/platform/video';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { usePostLikeToggle } from '../data/post-like';
+import { useRepostMutations } from '../data/use-repost-mutations';
 import { useCommentPages, usePostQuery, useReplyPages } from '../data/post-queries';
 import type { ReplyRequest } from '../data/post-queries';
 import { postUploadState } from '../data/post-upload-state';
@@ -28,6 +29,7 @@ import {
   sendRemoveMyTag,
 } from '../data/post-writes';
 
+import { canRepost } from './can-repost';
 import { postMenu } from './item-menus';
 import {
   buildCommentEntries,
@@ -40,6 +42,7 @@ import {
 import type { LoadedReplies } from './post.build';
 import { buildPostEntry, postShareRequest } from './post-entry';
 import type { PostData, PostViewModel } from './post.types';
+import { useRepostFlow } from './use-repost-flow';
 
 type DeleteTarget = { kind: 'post' } | { kind: 'comment'; commentId: string };
 type DeleteState = {
@@ -100,6 +103,11 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const report = useReportFlow();
   // The feed item this page was opened from, if any: actions on the post report to it.
   const { report: reportFeed, origin: feedOrigin } = useFeedOriginReporter(`/p/${id}`);
+  const { undo: undoRepost } = useRepostMutations();
+  const onRepostDone = useCallback(() => {
+    reportFeed('repost');
+  }, [reportFeed]);
+  const repostFlow = useRepostFlow({ onDone: onRepostDone });
 
   const [replyCursors, setReplyCursors] = useState<
     Readonly<Record<string, readonly (string | null)[]>>
@@ -281,8 +289,38 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
   const data = useMemo<PostData | null>(() => {
     if (post === null || comments === null) return null;
     const shown = shownPost(post);
+    const signedIn = viewerId !== null;
+    // For a repost URL `shown` is the original: the dialog and the undo act on its id.
+    const repost: PostData['repost'] = canRepost(shown, signedIn)
+      ? {
+          open: repostFlow.target?.kind === 'post',
+          reposted: shown.viewer.reposted,
+          sending: repostFlow.status === 'sending',
+          onOpen: () => {
+            repostFlow.onOpen({ kind: 'post', postId: shown.id });
+          },
+          onConfirm: repostFlow.onConfirm,
+          onUndo: () => {
+            undoRepost(shown.id);
+          },
+          onClose: repostFlow.onClose,
+        }
+      : null;
+    const sharedOffice = shown.kind === 'office_share' ? shown.sharedOffice : null;
     const openShare = (target: PostView): void => {
-      share.open(postShareRequest(target), { feedOrigin });
+      share.open(postShareRequest(target), {
+        feedOrigin,
+        extras: {
+          onRepost: repost !== null && !repost.reposted ? repost.onOpen : null,
+          onShareToFollowers:
+            signedIn && sharedOffice !== null
+              ? () => {
+                  repostFlow.onOpen({ kind: 'office', officeId: sharedOffice.id });
+                }
+              : null,
+          sendInMessage: signedIn ? { type: 'post', post: shown } : null,
+        },
+      });
     };
     const menu = postMenu(shown, {
       viewerId,
@@ -311,13 +349,23 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
             onCancel: onCancelDelete,
           };
     const isAuthor = viewerId !== null && (shown.viewer.isAuthor || shown.author.id === viewerId);
+    const entry = buildPostEntry(shown, {
+      onToggleLike,
+      onOpenComments: () => undefined, // the comments are on this page
+      onShare: openShare,
+      menu,
+    });
     return {
-      entry: buildPostEntry(shown, {
-        onToggleLike,
-        onOpenComments: () => undefined, // the comments are on this page
-        onShare: openShare,
-        menu,
-      }),
+      entry: {
+        ...entry,
+        onToggleRepost:
+          repost === null
+            ? null
+            : () => {
+                if (repost.reposted) repost.onUndo();
+                else repost.onOpen();
+              },
+      },
       repostedBy:
         shown === post
           ? null
@@ -357,7 +405,8 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
         onCancelReply,
         signInHref: signInHref(`/p/${id}`),
       },
-      repost: null, // reposts are not offered yet
+      repost,
+      repostFlow,
       muted,
       onToggleMute,
       onRetryMedia:
@@ -408,7 +457,9 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
     presentation,
     replyPages,
     report,
+    repostFlow,
     share,
+    undoRepost,
     viewerId,
   ]);
 

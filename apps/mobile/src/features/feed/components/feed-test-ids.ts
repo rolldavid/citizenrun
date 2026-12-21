@@ -8,4 +8,7 @@ export const FEED_TEST_IDS = {
   itemBlock: 'feed.item-block',
   itemDelete: 'feed.item-delete',
   itemRemoveTag: 'feed.item-remove-tag',
+  itemRepost: 'feed.item-repost',
+  messagesButton: 'feed.messages-button',
+  messagesBadge: 'messages.unread-badge',
 } as const;

@@ -107,6 +107,17 @@ export const settings = {
     personalize: 'Personalize my feed',
     personalizeHelper: 'Off: your feed uses only your issues and your location.',
     intro: 'Your issues, your districts and your private runs are never shown on your profile.',
+    messages: 'Who can message me',
+    messagesOption: {
+      everyone: 'Everyone',
+      following: 'People I follow',
+      none: 'No one',
+    },
+    messagesHelper: {
+      everyone: "People you don't follow go to your requests.",
+      following: 'Only people you follow can start a conversation.',
+      none: 'Nobody can start a conversation. Conversations you already have stay open.',
+    },
     tags: 'Who can tag me',
     tagsEveryone: 'Everyone',
     tagsFollowing: 'People I follow',

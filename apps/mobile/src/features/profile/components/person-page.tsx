@@ -5,6 +5,7 @@ import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
+import { MessageButton } from '@/features/profile/components/message-button';
 import { PostGrid } from '@/features/profile/components/post-grid';
 import { presentPersonHeader, presentSeatRow } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
@@ -182,7 +183,15 @@ export function PersonPage({ vm, onBack }: { vm: ReadyPerson; onBack: () => void
   const page = (
     <>
       <GroupCard>
-        <ProfileHeader {...presentPersonHeader(data, t)} />
+        <ProfileHeader
+          {...presentPersonHeader(data, t)}
+          // SCR-c-slug: Message stands last among the actions, where the view-model holds its link.
+          actions={
+            data.messageHref === null
+              ? []
+              : [<MessageButton key="message" href={data.messageHref} t={t} />]
+          }
+        />
       </GroupCard>
       {person.retiredAt === null ? null : (
         <View style={UNDER_HEADER}>
