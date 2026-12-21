@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,7 +14,12 @@ import { PIPELINE_STATES } from '../lib/states.ts';
 import { loadSocrataPayroll } from '../pay/data-files.ts';
 import type { StatutePayEntry } from '../pay/data-files.ts';
 import type { PayRegister } from '../pay/register.ts';
-import { PAY_FILES, PayRegisterRowSchema } from '../pay/schema.ts';
+import {
+  PAY_FILES,
+  PayRegisterRowSchema,
+  StatutePayRowSchema,
+  StatutePageRowSchema,
+} from '../pay/schema.ts';
 import type { StatutePayRow } from '../pay/schema.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { writeDatasetRows } from '../sources/dataset.ts';
@@ -217,6 +222,36 @@ describe('statute change detection (D-945)', () => {
     });
   });
 
+  it('retries a previous unreachable quote on the same page without a validator', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = scriptedFetcher(bucket, [
+      { body: PAGE, etag: 'one' },
+      { kind: 'error', reason: 'network', status: null },
+      { body: PAGE, etag: 'one' },
+    ]);
+    const first = await ground(bucket, fetcher, DAY_1);
+    const entries = [{ ...ENTRY, key: 'added' }];
+    const second = await groundStatutes(
+      fixtureContext({ bucket, fetcher, now: DAY_2 }),
+      'ZZ',
+      entries,
+      first,
+    );
+    expect(second.rows[0]?.grounded.full_time?.reason).toBe('unreachable');
+    const third = await groundStatutes(
+      fixtureContext({ bucket, fetcher, now: DAY_3 }),
+      'ZZ',
+      entries,
+      second,
+    );
+    expect(fetcher.requests[2]?.conditional).toBeUndefined();
+    expect(third.rows[0]?.grounded.full_time).toEqual({
+      grounded: true,
+      reason: 'grounded',
+      checked_at: DAY_3.toISOString(),
+    });
+  });
+
   it('a new quote on an unchanged page is grounded against the cached text', async () => {
     const bucket = createMemoryBucket();
     const fetcher = scriptedFetcher(bucket, [
@@ -246,6 +281,162 @@ describe('the pay stage', () => {
   afterEach(async () => {
     if (temp !== null) await rm(temp, { recursive: true, force: true });
     temp = null;
+  });
+
+  async function repairFixture(extra = 1) {
+    temp = await mkdtemp(join(tmpdir(), 'pay-repair-'));
+    const bucket = createMemoryBucket();
+    const added = Array.from({ length: extra }, (_, i) => ({
+      ...ENTRY,
+      key: 'new-' + String(i),
+      full_time: { ...ENTRY.full_time, source_url: URL + '-' + String(i) },
+    }));
+    await writeFile(
+      join(temp, 'wy.yaml'),
+      JSON.stringify({ schema_version: 1, state: 'WY', entries: [ENTRY, ...added] }),
+    );
+    const module = makeS03Pay({
+      registers: [],
+      statutesDir: temp,
+      dataDir: join(import.meta.dirname, '..', '..', 'data'),
+      sources: () => Promise.reject(new Error('no register read')),
+    });
+    const datasets = {
+      fixture: {
+        edition: 'issue-1',
+        downloaded_on: '2026-11-25',
+        confirmed_on: '2026-12-01',
+        source_url: URL,
+      },
+    };
+    const prior = fixtureContext({
+      bucket,
+      fetcher: scriptedFetcher(bucket, [{ body: PAGE, etag: 'one' }]),
+      now: DAY_1,
+      runId: 'first',
+    });
+    const original = await groundStatutes(prior, 'WY', [ENTRY], { rows: [], pages: [] });
+    const register = PayRegisterRowSchema.parse({
+      register: 'fixture',
+      year: 2026,
+      jurisdiction_key: 'census:123456',
+      office_type_id: 'sheriff',
+      title_contains: null,
+      position: 'Sheriff',
+      rows_reported: 1,
+      pay: { kind: 'salary', amount_cents: 12000, period: 'year' },
+      benefits: null,
+      source_url: URL,
+      quote: QUOTE,
+      checked_at: DAY_1.toISOString(),
+    });
+    const seed: StageModule = {
+      ...module,
+      async run(_ctx, _state, { out }) {
+        const files = [
+          await out.writeRows(PAY_FILES.register, [register]),
+          await out.writeRows(PAY_FILES.statute, original.rows),
+          await out.writeRows(PAY_FILES.pages, original.pages),
+          await out.writeRows(PAY_FILES.coverage, [{ name: 'register_rows:fixture', value: 1 }]),
+        ];
+        return { files, checks: [], datasets };
+      },
+    };
+    expect((await runStage(seed, prior, ['WY'], { dryRun: false })).exitCode).toBe(0);
+    const fetcher = scriptedFetcher(bucket, [{ body: PAGE, etag: 'new' }]);
+    const ctx = fixtureContext({ bucket, fetcher, now: DAY_2, runId: 'repair' });
+    return { bucket, ctx, fetcher, module, datasets, register, seed, original };
+  }
+
+  it('repairs only edited pages, preserves other dates and register receipts, then does nothing', async () => {
+    const { bucket, ctx, fetcher, module, datasets, register, original } = await repairFixture();
+    const args = {
+      command: ['pay'],
+      states: ['WY'],
+      dryRun: false,
+      flags: new Map([['repair', 'statutes']]),
+    };
+    const command = payCommand(module);
+    expect(
+      await command.run(
+        ctx,
+        {
+          ...args,
+          flags: new Map([
+            ['repair', 'statutes'],
+            ['fetch', ''],
+          ]),
+        },
+        null,
+      ),
+    ).toBe(2);
+    expect(await command.run(ctx, args, null)).toBe(0);
+    expect(fetcher.requests.map((r) => r.url)).toEqual([URL + '-0']);
+    const meta = await readStageMeta(bucket, 's03-pay', 'WY');
+    expect(meta).toMatchObject({ run_id: 'repair', datasets });
+    expect(module.countsOf('WY')).toMatchObject({
+      'register_rows:fixture': 1,
+      repair_missing: 1,
+      statute_pages: 1,
+    });
+    expect(
+      await loadStageRows(ctx, 's03-pay', 'WY', PAY_FILES.register, PayRegisterRowSchema),
+    ).toEqual([register]);
+    const rows = await loadStageRows(ctx, 's03-pay', 'WY', PAY_FILES.statute, StatutePayRowSchema);
+    expect(rows).toContainEqual(original.rows[0]);
+    expect(rows?.find((r) => r.key === 'new-0')?.grounded.full_time).toMatchObject({
+      grounded: true,
+      checked_at: DAY_2.toISOString(),
+    });
+    expect(
+      await loadStageRows(ctx, 's03-pay', 'WY', PAY_FILES.pages, StatutePageRowSchema),
+    ).toContainEqual(original.pages[0]);
+    const next = fixtureContext({ bucket, fetcher, now: DAY_3, runId: 'next' });
+    expect(await command.run(next, args, null)).toBe(0);
+    expect(fetcher.requests).toHaveLength(1);
+    expect(await readStageMeta(bucket, 's03-pay', 'WY')).toEqual(meta);
+  });
+
+  it('discards staged repair parts when a newer snapshot commits during a request', async () => {
+    const { bucket, ctx, fetcher, module, seed } = await repairFixture();
+    const concurrent = fixtureContext({
+      bucket,
+      fetcher: NO_FETCHER,
+      now: DAY_3,
+      runId: 'concurrent',
+    });
+    const race = {
+      ...fetcher,
+      async fetch(req: FetchRequest) {
+        await runStage(seed, concurrent, ['WY'], { dryRun: false });
+        return fetcher.fetch(req);
+      },
+    };
+    const result = await runStage(
+      { ...module, run: module.repair },
+      { ...ctx, fetcher: race },
+      ['WY'],
+      { dryRun: false },
+    );
+    expect(result.summaries[0]?.status).toBe('skipped');
+    expect(module.countsOf('WY')).toMatchObject({ repair_raced: 1 });
+    expect((await readStageMeta(bucket, 's03-pay', 'WY'))?.run_id).toBe('concurrent');
+    expect(
+      await loadStageRows(ctx, 's03-pay', 'WY', PAY_FILES.statute, StatutePayRowSchema),
+    ).toHaveLength(1);
+  });
+
+  it('leaves absent stages and states outside the page budget for normal pay', async () => {
+    const { bucket, ctx, fetcher, module } = await repairFixture(17);
+    const repair = { ...module, run: module.repair };
+    await runStage(repair, ctx, ['WY'], { dryRun: false });
+    expect(module.countsOf('WY')).toMatchObject({ repair_deferred: 1 });
+    expect((await readStageMeta(bucket, 's03-pay', 'WY'))?.run_id).toBe('first');
+    const empty = createMemoryBucket();
+    await runStage(repair, { ...ctx, bucket: empty }, ['WY'], { dryRun: false });
+    expect(module.countsOf('WY')).toMatchObject({ repair_incomplete: 1 });
+    expect(fetcher.requests).toHaveLength(0);
+    expect(empty.keys()).toHaveLength(0);
   });
 
   it('a state with no register rows and no statute file writes empty files', async () => {
