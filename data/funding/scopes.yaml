@@ -139,14 +139,6 @@
   totals_as_filed: false
   state_site_url: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/
   statewide: true
-- scope: MS
-  topic_lines_live: false
-  window_rule: election_cycle_by_chamber
-  topics_matched_on: null
-  official_hosts: [cfportal.sos.ms.gov]
-  totals_as_filed: false
-  state_site_url: https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx
-  statewide: true
 - scope: MT
   topic_lines_live: false
   window_rule: two_year_dated

@@ -2414,7 +2414,6 @@ describe('the state, local and lobbying reference files', () => {
       'MA',
       'MD',
       'MN',
-      'MS',
       'MT',
       'ND',
       'OR',

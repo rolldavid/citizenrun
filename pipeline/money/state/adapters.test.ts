@@ -63,7 +63,6 @@ const STATES_AWAITING_ADAPTER: readonly string[] = [
   'GA',
   'ID',
   'MD',
-  'MS',
   'MT',
   'OR',
   'TN',
