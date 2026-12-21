@@ -34,8 +34,8 @@
       "scheme": "citizenrun",
       "iosBundleId": "org.citizenrun.app",
       "androidPackage": "org.citizenrun.app",
-      "host": null,
-      "adminHost": null,
+      "host": "citizenrun.org",
+      "adminHost": "admin.citizenrun.org",
       "appleServicesId": null
     }
   }
