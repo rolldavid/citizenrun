@@ -88,6 +88,12 @@ const SCHEDULES = new Map<string, PayPeriod>([
   // briefing book reports current dollars, including for its 2027 edition.
   [KS_BRIEF, { from: '2026-01-01', through: '2026-12-31' }],
   [KS_JUDICIARY, { from: '2026-01-01', through: '2026-12-31' }],
+  // The July LCC minutes identify the current base. Withhold the 2027
+  // adjustment pending confirmation of its effective date.
+  [
+    'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf',
+    { from: '2026-07-30', through: '2026-12-31', series: 'ks-legislature' },
+  ],
   // Kentucky Acts 2026, ch. 183, Part I, and the Court of Justice FY2027 column.
   [
     'https://www.kycourts.gov/Courts/Pages/Judicial_Salaries.aspx',

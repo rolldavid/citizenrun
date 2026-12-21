@@ -266,11 +266,62 @@ export const CANCELABLE = ars(
 /** Days before the primary of the write-in deadline. */
 const WRITE_IN_DAYS = 106;
 
+// § 16-312(B)(2) replaces the close for cancelable elections. The 150-day
+// statutory floor in (B) is distinct from the day an office opens to visitors.
+// Limit that reading to counties also publishing it for precinct write-ins
+// (Feb 21–Apr 6 in 2026). Santa Cruz, for example, publishes Feb 23 instead.
+// Maricopa, 2026 Precinct Committeeman Handbook, nomination forms table:
+// https://elections.maricopa.gov/asset/jcr%3Ad3d305eb-c661-4835-92a9-04c122a99a8e/2026%20Precinct%20Committeeman%20Handbook.pdf
+// https://www.pinal.gov/1195/Precinct-Committeemen
+// https://www.cochise.az.gov/DocumentCenter/View/24758/2026-Candidate-Handbook-PDF
+const STATUTORY_START_COUNTIES = new Set(['04003', '04013', '04021']);
+const WRITE_IN_OPENS = ars(
+  '16-312',
+  '(B) (statutory start, check county filing hours)',
+  'A write-in candidate shall file the nomination paper not earlier than one hundred fifty days before the election',
+  PRIMARY_JULY_FROM,
+  '2028-07-18',
+);
+const WRITE_IN_COUNTY = ars(
+  '16-311',
+  '(F) via § 16-312(C) (filing officer only)',
+  'The nomination paper of a candidate for superior court judge or for a county, district and precinct office for which the electors of a county or a subdivision of a county other than an incorporated city or town are entitled to vote shall be filed with the county elections officer',
+  PRIMARY_JULY_FROM,
+);
+
+// Apply the procedure to a regular precinct contest only. The configured
+// party key alone cannot prove continued representation under § 16-804.
+function regularPrecinct(office: OfficeRef, contest: ContestRef): boolean {
+  return (
+    office.state === STATE &&
+    office.jurisdictionKind === 'party' &&
+    office.officeTypeId === PARTY_OFFICE_TYPE &&
+    office.templateKey === 'precinct-committeeman' &&
+    office.schedule === AZ_PARTY_PRIMARY &&
+    office.partisan === true &&
+    office.countyGeoid !== null &&
+    /^040(?:0[13579]|1[123579]|2[1357])$/.test(office.countyGeoid) &&
+    contest.date >= PRIMARY_JULY_FROM &&
+    yearOf(contest.date) % 2 === 0 &&
+    contest.party !== null &&
+    selectVersion(PRIMARY_PARTIES, contest.date).includes(contest.party)
+  );
+}
+
 /** The 106th day before a Tuesday is a Monday, kept on the next business day when it is a holiday. */
-function writeInTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
+function writeInTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
+  const primary = contest.date;
+  const regular = regularPrecinct(office, contest);
   return {
     track: 'write_in',
-    opensOn: null,
+    opensOn:
+      regular &&
+      office.countyGeoid !== null &&
+      STATUTORY_START_COUNTIES.has(office.countyGeoid) &&
+      WRITE_IN_OPENS.validTo !== null &&
+      primary <= WRITE_IN_OPENS.validTo
+        ? computed(daysBefore(primary, OPENS_DAYS), WRITE_IN_OPENS)
+        : null,
     closesOn: computed(
       nextBusinessDay(daysBefore(primary, WRITE_IN_DAYS), holidays),
       WRITE_IN_DEADLINE,
@@ -281,7 +332,7 @@ function writeInTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile: regular ? computed('the county elections officer', WRITE_IN_COUNTY) : null,
     withdrawalDeadline: null,
   };
 }
@@ -299,7 +350,7 @@ function filingTracks(
   if (!isPrimary(contest)) {
     return [];
   }
-  return [nominationTrack(contest.date, holidays), writeInTrack(contest.date, holidays)];
+  return [nominationTrack(contest.date, holidays), writeInTrack(office, contest, holidays)];
 }
 
 /**
@@ -362,18 +413,72 @@ const PARTY_OFFICE_PLAN: Versioned<RunPlanTemplate> = {
   },
 };
 
+const REVIEWED_FROM = '2026-12-20';
+const PETITION_RANGE = ars(
+  '16-322',
+  '(A)(6)',
+  'If for a candidate for county precinct committeeman, at least two percent but not more than ten percent of the party voter registration in the precinct or ten signatures, whichever is less.',
+  REVIEWED_FROM,
+);
+// Keep the formula visible on an unconditional step. We have no party
+// registration denominator, so the numeric signature requirement stays null.
+const CURRENT_PAPER_PLAN: RunPlanTemplate = {
+  ...PARTY_OFFICE_PLAN.rule,
+  validFrom: REVIEWED_FROM,
+  steps: PARTY_OFFICE_PLAN.rule.steps.map((item) =>
+    item.id === 'prepare_declaration' ? { ...item, note: note(PETITION_RANGE) } : item,
+  ),
+};
+
+const WRITE_IN_PLAN: RunPlanTemplate = {
+  ...PARTY_OFFICE_PLAN.rule,
+  validFrom: REVIEWED_FROM,
+  steps: [
+    step('check_eligibility', 'always', null, [], note(ELIGIBLE)),
+    step('choose_ballot_line', 'partisan', null, [], note(PRIMARY_ELECTS)),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+    step(
+      'prepare_declaration',
+      'always',
+      'closes_on',
+      ['declaration'],
+      note(
+        ars(
+          '16-312',
+          '(A)',
+          'The person shall file a nomination paper, signed by the candidate',
+          REVIEWED_FROM,
+        ),
+      ),
+    ),
+    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], note(WRITE_IN_DEADLINE)),
+    step(
+      'confirm_on_ballot',
+      'always',
+      null,
+      [],
+      note(
+        ars(
+          '16-312',
+          '(E)',
+          'The election board inspector shall post the notice of official write-in candidates in a conspicuous location within the polling place.',
+          REVIEWED_FROM,
+        ),
+      ),
+    ),
+  ],
+};
+
 function runPlan(
   officeTypeId: string,
   track: TrackKind | null,
   on: IsoDate,
 ): RunPlanTemplate | null {
-  if (officeTypeId !== PARTY_OFFICE_TYPE || track !== 'party_primary') {
-    return null;
-  }
-  if (on < PARTY_OFFICE_PLAN.validFrom) {
-    return null;
-  }
-  return selectVersion([PARTY_OFFICE_PLAN], on);
+  if (officeTypeId !== PARTY_OFFICE_TYPE || on < PARTY_OFFICE_PLAN.validFrom) return null;
+  if (track === 'write_in') return on >= REVIEWED_FROM ? WRITE_IN_PLAN : null;
+  if (track !== 'party_primary') return null;
+  return on >= REVIEWED_FROM ? CURRENT_PAPER_PLAN : PARTY_OFFICE_PLAN.rule;
 }
 
 export const azPartyPart: StateRulesPart = {

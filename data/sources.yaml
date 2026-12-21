@@ -8734,14 +8734,14 @@
   name: Virginia Legislative Information System data files
   publisher: Division of Legislative Automated Systems, Virginia General Assembly
   url: https://lis.blob.core.windows.net/lisfiles/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://help.lis.virginia.gov/data/index.asp
+  terms_read_on: 2026-12-21
   basis: "The Legislative Information System's public data files for each session: bills, their histories with each recorded vote's tally, the members and each member's vote on each recorded vote."
   licence_spdx: null
   attribution: Virginia General Assembly, Legislative Information System
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; a floor vote's action states its tally as (n-Y n-N n-A) and names the vote id), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X) and Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME). Read through the fetcher on 2026-12-16: the three files answered 200 as text/csv (3.9 MB, 4.7 MB and 6.7 kB); /robots.txt answered 400 (no rules). No terms page is published with the files."
+  notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; a floor vote's action states its tally as (n-Y n-N n-A) and names the vote id), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X) and Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME). Read through the fetcher on 2026-12-16: the three files answered 200 as text/csv (3.9 MB, 4.7 MB and 6.7 kB); /robots.txt answered 400 (no rules). LIS permits automated retrieval and commercial use of these CSV files for historical research, indexing, updates and public factual legislative displays. Credit the Virginia General Assembly, Legislative Information System and link directly to lis.virginia.gov bill and vote pages. Do not redistribute the CSV files. Limit requests to the stated update frequency or less (hourly during session, HISTORY.CSV nightly). The separate LIS API is for personal use only and is excluded."
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
 

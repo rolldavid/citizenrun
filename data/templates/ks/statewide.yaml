@@ -450,6 +450,10 @@ statewide:
     wikidata_position: null
     roster_url: null
 legislature:
+  # The 2026 meeting record identifies the then-current rate. Do not project it into 2027.
+  # The November 6 LCC budget packet (item 4) assumes a January 3, 2027 adjustment.
+  # The Legislative Compensation Commission report, p. 9, indexes at the first day
+  # of session instead. A 2027 amount needs a confirmed rate and effective date.
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'
     seats_per_district: null
@@ -480,7 +484,13 @@ legislature:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4489200
+      period: 'year'
+      source_url: 'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf'
+      quote: 'The FY 2027 budget submission would be based on the current compensation rate of $44,892 annually adjusted to match the three-year average percent change for the previous three full calendar years of available data as reflected in the Bureau of Labor Statistics percent change in Kansas All Employees Average Annual Wage.'
+      citation: 'Kansas Legislative Coordinating Council, July 30, 2026 meeting, item 2(1)(a), minutes in the August 17 packet. Current annual member base in 2026, excluding leadership pay, session expenses and interim meetings.'
     schedule: 'ks_legislature'
     track_set: 'ks_partisan'
     powers: []
@@ -526,7 +536,13 @@ legislature:
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
       quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto;'
       citation: 'K.S.A. 25-202(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 4489200
+      period: 'year'
+      source_url: 'https://www.ksrevisor.gov/docs/LCC_Packet20260817/Item%201%20PROPOSED%20MINUTES%20July%2030,%202026.pdf'
+      quote: 'The FY 2027 budget submission would be based on the current compensation rate of $44,892 annually adjusted to match the three-year average percent change for the previous three full calendar years of available data as reflected in the Bureau of Labor Statistics percent change in Kansas All Employees Average Annual Wage.'
+      citation: 'Kansas Legislative Coordinating Council, July 30, 2026 meeting, item 2(1)(a), minutes in the August 17 packet. Current annual member base in 2026, excluding leadership pay, session expenses and interim meetings.'
     schedule: 'ks_legislature'
     track_set: 'ks_partisan'
     powers: []

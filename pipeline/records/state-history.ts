@@ -34,6 +34,8 @@ export type StateHistory = {
     state_holders_in_edition_choice: number;
     state_additional_calls: number;
     state_additional_member_votes: number;
+    state_older_choice_calls: number;
+    state_holders_recovered_older_choice: number;
   };
 };
 
@@ -46,15 +48,23 @@ type Input = {
   retained: Set<string>;
   existing: ReadonlySet<string>;
   budget?: { votes: number; calls: number };
+  archive?: { from: string; starts: ReadonlyMap<string, string> };
 };
 
 export function keepStateHistory(i: Input): StateHistory {
   const budget = i.budget ?? STATE_HISTORY_EXTRA;
   const calls = i.calls.map((row) => ({
     row,
+    older: i.archive !== undefined && row.vote_date < i.archive.from,
     votes: 0,
     matched: new Map<string, Option>(),
   }));
+  const inService = (member: BRecordBodyMember, call: (typeof calls)[number]) => {
+    const first = call.older ? i.archive?.starts.get(member.person_key) : member.first_day;
+    return (
+      member.body_key === call.row.body_key && first !== undefined && first <= call.row.vote_date
+    );
+  };
   const byKey = new Map(calls.map((c) => [c.row.source_key, c]));
   for (const vote of i.memberVotes) {
     const call = byKey.get(vote.roll_call_key);
@@ -62,8 +72,7 @@ export function keepStateHistory(i: Input): StateHistory {
     // Account for the full cost of sending this roll, including former members.
     call.votes++;
     const member = i.members.get(vote.person_key);
-    if (!member || member.body_key !== call.row.body_key || member.first_day > call.row.vote_date)
-      continue;
+    if (!member || !inService(member, call)) continue;
     if (call.matched.has(vote.person_key)) throw new Error('duplicate state member position');
     call.matched.set(vote.person_key, vote.option);
   }
@@ -81,12 +90,17 @@ export function keepStateHistory(i: Input): StateHistory {
   }
   let extraCalls = 0;
   let extraVotes = 0;
+  let olderCalls = 0;
+  let recovered = 0;
   // First serve members who otherwise have no recorded choice. Then take whole
   // calls in date order. Existing labelled, recent and guaranteed rows cost zero here.
   for (const firstChoice of [true, false]) {
     for (const call of calls) {
       if (extraCalls >= budget.calls || extraVotes >= budget.votes) break;
       if (sent(call.row.source_key) || call.votes + extraVotes > budget.votes) continue;
+      // Never backfill spare capacity from the archive. Current passage
+      // choices have priority and the entire older roll must fit.
+      if (call.older && !firstChoice) continue;
       if (firstChoice) {
         if (covered.size === eligible.size) break;
         let addsMember = false;
@@ -99,7 +113,12 @@ export function keepStateHistory(i: Input): StateHistory {
         if (!addsMember) continue;
       }
       i.retained.add(call.row.source_key);
+      const before = covered.size;
       for (const [person, option] of call.matched) if (isChoice(option)) covered.add(person);
+      if (call.older) {
+        olderCalls++;
+        recovered += covered.size - before;
+      }
       extraCalls++;
       extraVotes += call.votes;
     }
@@ -111,11 +130,13 @@ export function keepStateHistory(i: Input): StateHistory {
   let publishedCalls = 0;
   let unversioned = 0;
   const rows: Call[] = [];
-  for (const { row, matched } of calls) {
+  for (const call of calls) {
+    const { row, matched } = call;
+    if (call.older && !sent(row.source_key)) continue;
     if (row.measure_key === null) throw new Error('state floor history requires a measure');
     const inEdition = sent(row.source_key);
     for (const member of i.members.values()) {
-      if (member.body_key === row.body_key && member.first_day <= row.vote_date) slots++;
+      if (inService(member, call)) slots++;
     }
     observed += matched.size;
     if (row.version_key === null) unversioned++;
@@ -152,6 +173,8 @@ export function keepStateHistory(i: Input): StateHistory {
       state_holders_in_edition_choice: covered.size,
       state_additional_calls: extraCalls,
       state_additional_member_votes: extraVotes,
+      state_older_choice_calls: olderCalls,
+      state_holders_recovered_older_choice: recovered,
     },
   };
 }

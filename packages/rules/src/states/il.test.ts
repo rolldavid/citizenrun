@@ -543,6 +543,10 @@ describe('IL deadline rules: the cases of the state', () => {
         expect(t.closesOn.citation.citation).toMatch(/^10 ILCS 5\/(7-59|17-16\.1)$/);
         expect(t.closesOn.citation.quote).toContain('not later than 61 days prior to the');
         expect(days(t.closesOn.value, contest.date)).toBe(61);
+        expect(t.whereToFile?.citation.sourceUrl).toBe(t.closesOn.citation.sourceUrl);
+        expect(t.whereToFile?.citation.quote).toBe(
+          'with the proper election authority or authorities',
+        );
       }
     });
   });
@@ -668,6 +672,69 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
+  it('limits the state guide’s P-1F note to covered municipal write-in plans this cycle', () => {
+    for (const type of ['mayor', 'city-officer', 'city-council']) {
+      for (const day of ['2026-12-20', '2026-12-24', '2027-04-06']) {
+        const plan = ilRules.runPlan(type, 'write_in', day);
+        if (plan === null) throw Error('Missing municipal write-in template');
+        assertRunPlanTemplate(plan, 'IL');
+        expect(plan.steps.find((step) => step.id === 'prepare_declaration')).toMatchObject({
+          anchor: 'closes_on',
+          formKinds: ['declaration'],
+          note: {
+            sourceUrl: expect.stringContaining('2027%20Candidates%20Guide.pdf'),
+            quote: expect.stringContaining('notarized Declaration of Intent'),
+            ruleCitation: expect.stringContaining('18-9.1'),
+          },
+        });
+        expect(plan.steps.find((step) => step.id === 'prepare_declaration')?.note?.quote).toContain(
+          'P-1F',
+        );
+        expect(plan.steps.some((step) => step.id === 'register_committee')).toBe(false);
+      }
+      for (const day of ['2026-12-19', '2027-04-07']) {
+        expect(ilRules.runPlan(type, 'write_in', day)).toBeNull();
+      }
+      expect(
+        ilRules
+          .runPlan(type, 'nonpartisan', '2026-12-24')
+          ?.steps.find((step) => step.id === 'prepare_declaration')?.note?.ruleCitation,
+      ).toBe('10 ILCS 5/10-5');
+    }
+    for (const type of [
+      'school-board',
+      'special-district-other',
+      'party-committee',
+      'state-house',
+    ]) {
+      expect(ilRules.runPlan(type, 'write_in', '2026-12-24')).toBeNull();
+    }
+  });
+
+  it('uses primary declarations for precinct write-ins without importing petitions or local forms', () => {
+    const type = 'party-precinct-committee';
+    const plan = ilRules.runPlan(type, 'write_in', '2028-01-20');
+    if (plan === null) throw Error('Missing precinct write-in template');
+    assertRunPlanTemplate(plan, 'IL');
+    const steps = plan.steps.filter((step) => step.note);
+    expect(steps.map((step) => step.id)).toEqual(['prepare_declaration', 'file_paperwork']);
+    expect(steps.map((step) => step.note?.ruleCitation)).toEqual([
+      '10 ILCS 5/7-59',
+      '10 ILCS 5/7-59',
+    ]);
+    expect(steps[0]?.note?.quote).toContain('supplied by the election authorities');
+    expect(steps[1]?.note?.quote).toContain('notarized declarations');
+    expect(plan.steps.some((step) => step.note?.quote.includes('P-1F'))).toBe(false);
+    expect(plan.steps.find((step) => step.id === 'collect_signatures')?.when).toBe('signatures');
+    expect(ilRules.runPlan(type, 'write_in', '2026-12-19')).toBeNull();
+    expect(ilRules.runPlan(type, null, '2028-01-20')).toBeNull();
+    expect(
+      ilRules
+        .runPlan(type, 'party_primary', '2027-11-01')
+        ?.steps.find((step) => step.id === 'prepare_declaration')?.note?.ruleCitation,
+    ).toBe('10 ILCS 5/7-10');
+  });
+
   it('run plan for an independent filer', async () => {
     await eachZone(() => {
       const t = ilRules.runPlan('state-house', 'independent', '2026-05-18');
@@ -777,6 +844,10 @@ describe('IL deadline rules: the cases of the state', () => {
         expect(primary.petitionDue).toEqual(primary.closesOn);
         expect(primary.fee).toBeNull();
         expect(trackOf(lines, 'write_in')).toMatchObject({
+          whereToFile: {
+            value: 'the proper election authority or authorities',
+            citation: { citation: '10 ILCS 5/7-59' },
+          },
           signatures: null,
           petitionDue: null,
           petitionOpens: null,
