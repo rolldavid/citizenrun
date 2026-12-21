@@ -18,7 +18,7 @@ import { loadStageRows } from '../stages/shared/stage-io.ts';
 import type { TemplateChecksFile } from './checked.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
-import { calendarSource } from './ny-law.ts';
+import { calendarSource } from './calendar-source.ts';
 
 export const RULE_CHECKS_FILE = 'calendar_rule_checks';
 const digest = z.string().regex(/^[0-9a-f]{64}$/u);
@@ -415,7 +415,7 @@ function fresh<T extends Proof & { checked_at: string }>(
   const checked =
     id === null ? undefined : (checks.get(id) ?? checks.get(id + ':' + usage(id, row, field, val)));
   if (!checked || Date.parse(checked) <= Date.parse(val.checked_at)) return val;
-  // A successful check of a Senate PDF must show the actual document and must not present
+  // A successful check of a legislative PDF must show the actual document and must not present
   // a same-publisher republication as independent corroboration.
   if (val.source_url) {
     const url = calendarSource(state, val.source_url);
