@@ -9426,6 +9426,40 @@
   mode_checked_on: 2026-12-10
   owner_item: co-sos-candidate-lists
 
+- id: ct-sots-town-clerks
+  kind: crawl_host
+  name: Connecticut Town Clerks
+  publisher: Connecticut Secretary of the State
+  url: https://portal.ct.gov/-/media/sots/electionservices/town-clerk/2024/tc-list-5-3-2024.pdf
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The portal restricts state marks and does not restrict automated reading or reuse of these facts. Retain no contacts.'
+  licence_spdx: null
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CT
+  notes: 'September 22, 2026 edition linked by https://portal.ct.gov/sots/election-services/find-your-town-clerk-registrar-and-elected-officials/find-your-town-clerk-registrar-of-voters-and-elected-officials. Require Elec or Re-e for the elective clerk office under CGS § 9-189(a). Review replacements and stop before January 6, 2027. https://www.cga.ct.gov/current/pub/chap_146.htm'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ct-sots-registrars
+  kind: crawl_host
+  name: Connecticut Registrars of Voters
+  publisher: Connecticut Secretary of the State
+  url: https://portal.ct.gov/-/media/sots/electionservices/registrar-of-voters/2024/2024-general-election-rov-list.pdf
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The portal restricts state marks and does not restrict automated reading or reuse of these facts. Retain no contacts.'
+  licence_spdx: null
+  attribution: Connecticut Secretary of the State
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: CT
+  notes: 'September 22, 2026 edition linked by https://portal.ct.gov/sots/election-services/find-your-town-clerk-registrar-and-elected-officials/find-your-town-clerk-registrar-of-voters-and-elected-officials. Require two registrars including at least one tagged Elec or Re-e. CGS §§ 9-190, 9-190a and 9-192 provide for election and filling vacancies. Do not infer individual selection or party. Review replacements and stop before January 6, 2027. https://www.cga.ct.gov/current/pub/chap_146.htm'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ct-sos
   kind: adapter
   name: Connecticut Secretary of the State candidate information
