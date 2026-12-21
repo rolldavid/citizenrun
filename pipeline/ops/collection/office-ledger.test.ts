@@ -55,7 +55,7 @@ describe('office collection instructions', () => {
           .map((o) => officeSteps(book, o).find((s) => s.field === 'termLength')?.checkOn),
       ).size,
     ).toBeGreaterThan(1);
-    expect(ledgerKey('IA')).toBe('reports/collection/v1/offices/IA.json');
+    expect(ledgerKey('IA')).toBe('reports/collection/v2/offices/IA.json');
     expect(() => ledgerKey('../')).toThrow();
   });
   it('upgrades the original signal layout without inventing flat checks or losing prior losses', () => {

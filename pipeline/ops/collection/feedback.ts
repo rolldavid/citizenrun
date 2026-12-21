@@ -10,7 +10,11 @@ import type { Outcome } from './learning.ts';
 import { CAPACITY_FILE, CapacitySchema } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
 
+import type { Evidence } from './refresh.ts';
+
 export type Observation = {
+  /** Current publication digests only. Absent unless the entire field is supported. */
+  evidence?: Evidence;
   /** Missing direct proof on unambiguous seats, for ordering only. */
   missingEvidence?: number;
   seats?: number;
