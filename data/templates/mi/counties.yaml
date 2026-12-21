@@ -864,6 +864,11 @@ government_types:
             source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
             quote: 'the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
             citation: 'MCL 129.91(1) (the investment officer is the treasurer or other person designated by statute or charter)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23'
+            quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
+            citation: 'MCL 168.23(1)'
         pay:
           local: true
         pay_range: null

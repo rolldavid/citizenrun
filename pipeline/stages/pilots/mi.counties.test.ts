@@ -475,8 +475,17 @@ describe('Michigan statute pass, county', () => {
     // MCL 168.23(1): one of the three county election commissioners, with the chief probate judge
     // and the treasurer.
     [MACOMB, 'Macomb County Clerk', 'county-clerk', [['election-administration', 2]]],
-    // MCL 129.91(1): the treasurer invests as the board's resolution authorizes.
-    [KEWEENAW, 'Keweenaw County Treasurer', 'county-treasurer', [['public-fund-investment', 2]]],
+    // MCL 129.91(1): the treasurer invests as the board's resolution authorizes; MCL 168.23(1):
+    // the treasurer is also a county election commissioner.
+    [
+      KEWEENAW,
+      'Keweenaw County Treasurer',
+      'county-treasurer',
+      [
+        ['public-fund-investment', 2],
+        ['election-administration', 2],
+      ],
+    ],
   ];
 
   it('statute powers carry their quotes', () => {
@@ -585,12 +594,21 @@ describe('Michigan statute pass, county', () => {
     expect(clerk.map((r): PowerRow => [r.power_id, r.relevance])).toEqual([
       ['election-administration', 2],
     ]);
-    // The sheriff, the prosecuting attorney and the treasurer keep their defaults' relevance, now
-    // quoted.
+    // The treasurer keeps its default at its relevance, now quoted, and gains the election
+    // commission's seat, which the statute gives it beside the clerk.
+    const treasurer = powersOf(KEWEENAW, 'Keweenaw County Treasurer');
+    expect(defaults.get('county-treasurer')).toEqual(new Map([['public-fund-investment', 2]]));
+    expect(treasurer.map((r): PowerRow => [r.power_id, r.relevance]).sort(byTitle)).toEqual([
+      ['election-administration', 2],
+      ['public-fund-investment', 2],
+    ]);
+    expect(treasurer.find((r) => r.power_id === 'election-administration')?.quote).toBe(
+      clerk[0]?.quote,
+    );
+    // The sheriff and the prosecuting attorney keep their defaults' relevance, now quoted.
     for (const [unit, title, type] of [
       [OAKLAND, 'Oakland County Sheriff', 'sheriff'],
       [WAYNE, 'Wayne County Prosecuting Attorney', 'district-attorney'],
-      [KEWEENAW, 'Keweenaw County Treasurer', 'county-treasurer'],
     ] as const) {
       const rows = powersOf(unit, title);
       expect(
