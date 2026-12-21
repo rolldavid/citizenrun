@@ -1,0 +1,5 @@
+FilerNumber,FilerLastName,FilerFirstName,ReportCode,ReportType,ReportNumber,ContributorTypeCode,ContributorName,ContributorAddr1,ContributorAddr2,ContributorCity,ContributorrState,ContributorZip,ContributionType,ContributionDescription,ContributionDate,ContributionAmt,ContributionDesignatedElectionAdditionInfo
+90021,Fixturegov,Dana,F102,10-P,102101,BUS,FIXTURE REALTY COMPANY,123 Fixture St,,Testville,ZZ,00000,CONTRIB,Fixture,06/01/2023,"1,200.00",
+90021,Fixturegov,Dana,F102,10-P,102101,IND,Fixture Person,123 Fixture St,,Testville,ZZ,00000,CONTRIB,Fixture,06/02/2023,100.00,
+90021,Fixturegov,Dana,F102,10-P,102102,PAC,FIXTURE BUILDERS PAC,123 Fixture St,,Testville,ZZ,00000,CONTRIB,Fixture,07/01/2023,800.00,
+90022,Fixturecourt,Kim,F102,10-P,102201,BUS,FIXTURE LAW GROUP,123 Fixture St,,Testville,ZZ,00000,CONTRIB,Fixture,05/05/2022,500.00,

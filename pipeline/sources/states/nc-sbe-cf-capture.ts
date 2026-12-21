@@ -2,8 +2,9 @@
 // `pnpm --filter @citizenrun/pipeline exec playwright install chromium` if Chromium is missing):
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/nc-sbe-cf-capture.ts <mode> ...
 // Modes: `policy` (the clearance, the robots.txt reading per path and the terms fields),
-// `fixtures --out <dir>` (the adapter's saved samples), `check-sum --checks <file>` (organisations'
-// filed dollars and rows) and `check-links --committees <id,id,id>` (the filer pages' statuses).
+// `fixtures --out <dir>` (the adapter's saved samples: the two chambers' exports and one Council of
+// State campaign's), `check-sum --checks <file>` (organisations' filed dollars and rows, over every
+// office's export) and `check-links --committees <id,id,id>` (the filer pages' statuses).
 // Test and capture code only: no command imports it. Every mode that makes a request first runs the
 // adapter's clearance, and every request goes through the form session, with the project's user
 // agent and every rule of the crawl policy. An export is redacted in memory and only the redacted
@@ -37,10 +38,12 @@ import {
   NC_EXPORT_MAX_BYTES,
   NC_EXPORT_URL,
   NC_EXPORT_VISIBLE_TIMEOUT_MS,
+  NC_EXPORT_OFFICES,
   NC_LOOKUP_MAX_BYTES,
   NC_NOT_CONTRIBUTION,
   NC_POLICY_PATHS,
   NC_SEARCH_PAGE,
+  NC_STATEWIDE_OFFICES,
   NcCommitteeCacheSchema,
   NcSourceNotCleared,
   NcSourceRefused,
@@ -55,7 +58,7 @@ import {
   parseCommitteeLookup,
   parseNcExport,
 } from './nc-sbe-cf.ts';
-import type { NcRow } from './nc-sbe-cf.ts';
+import type { NcExportOffice, NcRow, NcStatewideOffice } from './nc-sbe-cf.ts';
 
 export const SOURCE_IDS = ['nc-sbe-cf'] as const;
 
@@ -192,26 +195,39 @@ function centsOf(text: string): number {
   }
 }
 
-/** The two exports of a window, house first. A refusal ends the tool; nothing is retried (D-087). */
+/** One office's export of a window. A refusal ends the tool; nothing is retried (D-087). */
+async function exportOffice(
+  session: FormSession,
+  window: { from: string; to: string },
+  today: string,
+  office: NcExportOffice,
+): Promise<Uint8Array> {
+  const { bytes } = await session.exportAfterForm({
+    pageUrl: NC_SEARCH_PAGE,
+    state: ncSbeCfEntry.state,
+    steps: formStepsFor(window, office, today),
+    exportSelector: '#btnExportResults',
+    exportVisibleTimeoutMs: NC_EXPORT_VISIBLE_TIMEOUT_MS,
+    downloadTimeoutMs: NC_DOWNLOAD_TIMEOUT_MS,
+    maxBytes: NC_EXPORT_MAX_BYTES,
+  });
+  return bytes;
+}
+
+/** The two chambers' exports of a window, house first. */
 async function exportWindow(
   session: FormSession,
   window: { from: string; to: string },
   today: string,
 ): Promise<Record<Chamber, Uint8Array>> {
-  const out: Partial<Record<Chamber, Uint8Array>> = {};
-  for (const chamber of ['house', 'senate'] as const) {
-    const { bytes } = await session.exportAfterForm({
-      pageUrl: NC_SEARCH_PAGE,
-      state: ncSbeCfEntry.state,
-      steps: formStepsFor(window, chamber, today),
-      exportSelector: '#btnExportResults',
-      exportVisibleTimeoutMs: NC_EXPORT_VISIBLE_TIMEOUT_MS,
-      downloadTimeoutMs: NC_DOWNLOAD_TIMEOUT_MS,
-      maxBytes: NC_EXPORT_MAX_BYTES,
-    });
-    out[chamber] = bytes;
-  }
-  return { house: out.house ?? new Uint8Array(), senate: out.senate ?? new Uint8Array() };
+  const house = await exportOffice(session, window, today, 'house');
+  const senate = await exportOffice(session, window, today, 'senate');
+  return { house, senate };
+}
+
+/** A Council of State office's saved sample: `export-<its label in kebab case>.csv`. */
+export function statewideFixtureName(office: NcStatewideOffice): string {
+  return `export-${office.text.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}.csv`;
 }
 
 type LookupEntry = {
@@ -596,6 +612,36 @@ async function captureFixtures(
     }
   }
 
+  // One Council of State campaign: the first office, in export order, whose export holds a
+  // committee with an organisation or party row.
+  let statewide: { office: NcStatewideOffice; raw: RawExport; committee: string } | null = null;
+  for (const office of NC_STATEWIDE_OFFICES) {
+    const exported = readRaw(await exportOffice(session, window, ctx.today, office));
+    if (exported.rows.length === 0) continue;
+    if (exported.header.join('\u0000') !== header.join('\u0000')) {
+      throw new CaptureUsageError(`the ${office.text} export has another header`);
+    }
+    const committee = committeesOf(exported.rows, cols).find((id) =>
+      rowsOf(exported.rows, cols, id).some((row) => isOrganisationType(cellOf(row, cols.type))),
+    );
+    if (committee !== undefined) {
+      statewide = { office, raw: exported, committee };
+      break;
+    }
+  }
+  if (statewide === null)
+    throw new CaptureUsageError('fixtures: no Council of State committee has a committee row');
+  {
+    const found = await lookup(
+      session,
+      nameOf(statewide.raw.rows, statewide.committee),
+      statewide.committee,
+    );
+    if (found.entry !== null) {
+      lookups.set(statewide.committee, { entry: found.entry, url: found.url, page: found.page });
+    }
+  }
+
   const fetchedAt = ctx.now.toISOString();
   const written: Row[] = [];
   for (const chamber of ['house', 'senate'] as const) {
@@ -620,6 +666,32 @@ async function captureFixtures(
       transformations: [
         ...noteLines(
           `cut to ${String(kept.length)} rows of the committees ${ids.join(', ')} from the ${window.from} to ${window.to} export of ${chamber === 'house' ? 'N.C. House' : 'N.C. Senate'} candidate committees`,
+        ),
+        ...redactedNote(redaction, cols),
+      ],
+    });
+  }
+  {
+    const name = statewideFixtureName(statewide.office);
+    const source = statewide;
+    const {
+      bytes: cut,
+      redaction,
+      kept,
+    } = redactWithRetry({
+      label: name,
+      header,
+      cols,
+      pick: (skipped) => cutRows(source.raw.rows, cols, [source.committee], null, skipped),
+    });
+    await writeFixture(join(out, name), cut, {
+      url: NC_EXPORT_URL,
+      fetchedAt,
+      contentType: 'text/csv',
+      originalSha256: sha256Hex(source.raw.bytes),
+      transformations: [
+        ...noteLines(
+          `cut to ${String(kept.length)} rows of the committee ${source.committee} from the ${window.from} to ${window.to} export of ${source.office.text} candidate committees`,
         ),
         ...redactedNote(redaction, cols),
       ],
@@ -667,7 +739,7 @@ async function captureFixtures(
     fetchedAt,
     contentType: 'application/json',
   });
-  print(`written ${String(4 + lookups.size)} fixtures to ${out}`);
+  print(`written ${String(5 + lookups.size)} fixtures to ${out}`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -697,11 +769,12 @@ async function checkSum(ctx: RunContext, session: FormSession, args: CaptureArgs
   for (const check of checks) {
     const key = `${check.from}|${check.to}`;
     if (byWindow.has(key)) continue;
-    const bytes = await exportWindow(session, check, ctx.today);
-    byWindow.set(key, [
-      ...dropSupersededOriginals(parseNcExport(bytes.house).rows).kept,
-      ...dropSupersededOriginals(parseNcExport(bytes.senate).rows).kept,
-    ]);
+    const rows: NcRow[] = [];
+    for (const office of NC_EXPORT_OFFICES) {
+      const bytes = await exportOffice(session, check, ctx.today, office);
+      rows.push(...dropSupersededOriginals(parseNcExport(bytes).rows).kept);
+    }
+    byWindow.set(key, rows);
   }
   checks.forEach((check, index) => {
     const committees = new Set(check.committees);
