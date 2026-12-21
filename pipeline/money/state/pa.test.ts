@@ -823,9 +823,32 @@ describe('the pa-dos filers', () => {
     });
   });
 
-  it('the default years run from the first money year to the run year, and a window reads its own', () => {
+  it('the default years run from the first money year to the run year, and a window reads its own, never after the run year', () => {
     expect(filerYears(TODAY)).toEqual([2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
-    expect(windowYears(window())).toEqual([PERIOD.cycle - 1, PERIOD.cycle]);
+    expect(windowYears(window(), TODAY)).toEqual([PERIOD.cycle - 1, PERIOD.cycle]);
+    const current: StateWindow = { ...window(), cycle: 2028, from: '2027-01-01', to: '2028-12-31' };
+    expect(windowYears(current, '2027-03-01')).toEqual([2027]);
+    expect(windowYears(current, '2028-01-02')).toEqual([2027, 2028]);
+    expect(windowYears(current, '2026-12-20')).toEqual([]);
+  });
+
+  it("in an odd year the current window asks for no year after the run's, and runs", async () => {
+    const fetcher = fakeFetcher(zips());
+    const adapter = makePaDosAdapter(RECORDED);
+    const log = createLogger({ service: 'pipeline', level: 'error', sink: () => undefined });
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher,
+      now: new Date('2025-06-01T12:00:00.000Z'),
+      log,
+    });
+    await collect(adapter.filers(ctx));
+    const current: StateWindow = { ...window(), cycle: 2026, from: '2025-01-01', to: '2026-12-31' };
+    // The run year's zip is not published yet (404): read as absent, never as a missing year.
+    expect(await collect(adapter.contributions(ctx, current))).toEqual([]);
+    expect(fetcher.urls).toContain(paZipUrl(2025));
+    expect(fetcher.urls).not.toContain(paZipUrl(2026));
+    expect(adapter.report().rowsDropped.some((entry) => entry.reason === 'year_absent')).toBe(true);
   });
 });
 

@@ -823,6 +823,26 @@ describe('the co-tracer saves and header checks', () => {
     });
   });
 
+  it("in an odd year the current window needs no edition after the run year's, and runs", async () => {
+    const editions = new Map([...FILES, [2025, { header: HEADER, rows: [] }]]);
+    const current: StateWindow = { ...window(), cycle: 2026, from: '2025-01-01', to: '2026-12-31' };
+    const at = async (now: string) => {
+      const bucket = await storedBucket({ editions });
+      const adapter = makeCoTracerAdapter(RECORDED);
+      const ctx = fixtureContext({ bucket, fetcher: noFetcher(), now: new Date(now) });
+      await collect(adapter.filers(ctx));
+      return collect(adapter.contributions(ctx, current));
+    };
+    await expect(at('2025-06-01T12:00:00.000Z')).resolves.toEqual([]);
+    // A window that has not begun reads nothing yet.
+    await expect(at('2024-12-20T12:00:00.000Z')).resolves.toEqual([]);
+    // Once its last year has begun, that year's edition is needed.
+    await expect(at('2026-03-01T12:00:00.000Z')).rejects.toMatchObject({
+      name: 'CoTracerError',
+      reason: 'edition_missing',
+    });
+  });
+
   it('a save that is not a zip is refused', async () => {
     const bucket = await storedBucket();
     await bucket.putBytes(

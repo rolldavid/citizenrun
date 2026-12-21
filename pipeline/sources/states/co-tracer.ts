@@ -1116,13 +1116,14 @@ export function makeCoTracerAdapter(deps: CoAdapterDeps = {}): CoTracerAdapter {
 
   /**
    * The editions a window reads: a row is filed in the file of the year it was filed, so every
-   * year from the window's first to the newest stored one. Each year of the window and each year
-   * before the newest stored one must be stored: a missing year is never read as no money.
+   * year from the window's first to the newest stored one, never after `today`'s year (a year not
+   * yet begun has no file). Each year of the window up to `today`'s and each year before the
+   * newest stored one must be stored: a missing year is never read as no money.
    */
   const windowEditions = async (ctx: RunContext, window: StateWindow): Promise<CoEdition[]> => {
     const first = Number(window.from.slice(0, 4));
-    const last = Number(window.to.slice(0, 4));
-    const today = Math.max(Number(ctx.today.slice(0, 4)), last);
+    const today = Number(ctx.today.slice(0, 4));
+    const last = Math.min(Number(window.to.slice(0, 4)), today);
     const found: (CoEdition | null)[] = [];
     for (let year = first; year <= today; year += 1) {
       found.push(await readCoEdition(ctx, year));

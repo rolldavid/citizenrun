@@ -621,10 +621,16 @@ export function parsePaContribution(
   return outcomes;
 }
 
-/** The calendar years a two-year window covers, oldest first. */
-export function windowYears(window: StateWindow): number[] {
+/**
+ * The calendar years a two-year window covers, oldest first, never after `today`'s year: a year
+ * not yet begun has no file to read (its 404 would read as a missing year).
+ */
+export function windowYears(window: StateWindow, today: string): number[] {
   const first = Number.parseInt(window.from.slice(0, 4), 10);
-  const last = Number.parseInt(window.to.slice(0, 4), 10);
+  const last = Math.min(
+    Number.parseInt(window.to.slice(0, 4), 10),
+    Number.parseInt(today.slice(0, 4), 10),
+  );
   const years: number[] = [];
   for (let year = first; year <= last; year += 1) years.push(year);
   return years;
@@ -971,7 +977,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
     const filerIds = new Set(window.filerIds);
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, idOrder);
-    for (const year of windowYears(window)) {
+    for (const year of windowYears(window, ctx.today)) {
       const { index } = await readYear(ctx, year);
       const reports = new Map<string, PaIndexed>();
       for (const [reportId, report] of index) {
