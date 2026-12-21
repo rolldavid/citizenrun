@@ -7027,7 +7027,12 @@ export async function main(
     incrementsSwitch === null ? null : takeSwitch(incrementsSwitch.argv, CATEGORY_SWITCHES.bulk);
   const buildSwitch =
     bulkSwitch === null ? null : takeSwitch(bulkSwitch.argv, CATEGORY_SWITCHES.build);
-  const replayState = buildSwitch === null ? null : takeReplayState(buildSwitch.argv);
+  const ownSpendingSwitch =
+    buildSwitch === null ? null : takeSwitch(buildSwitch.argv, OWN_SPENDING);
+  const ownSpendingOnlySwitch =
+    ownSpendingSwitch === null ? null : takeSwitch(ownSpendingSwitch.argv, OWN_SPENDING_ONLY);
+  const replayState =
+    ownSpendingOnlySwitch === null ? null : takeReplayState(ownSpendingOnlySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -7057,6 +7062,8 @@ export async function main(
     incrementsSwitch === null ||
     bulkSwitch === null ||
     buildSwitch === null ||
+    ownSpendingSwitch === null ||
+    ownSpendingOnlySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7111,6 +7118,8 @@ export async function main(
       [incrementsSwitch.on, CATEGORY_SWITCHES.increments],
       [bulkSwitch.on, CATEGORY_SWITCHES.bulk],
       [buildSwitch.on, CATEGORY_SWITCHES.build],
+      [ownSpendingSwitch.on, OWN_SPENDING],
+      [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
