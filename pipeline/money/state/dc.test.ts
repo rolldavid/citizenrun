@@ -1039,7 +1039,7 @@ describe('the dc-ocf registry entry', () => {
     expect(dcOcfEntry.state).toBe('DC');
     expect(dcOcfEntry.scope).toBe('DC');
     expect(STATE_ADAPTER_ID_PATTERN.test(dcOcfEntry.id)).toBe(true);
-    const registry = [...STATE_ADAPTERS, dcOcfEntry];
+    const registry = [...STATE_ADAPTERS.filter((entry) => entry.id !== dcOcfEntry.id), dcOcfEntry];
     expect(() => {
       assertAdapterRegistry(registry);
     }).not.toThrow();

@@ -5,6 +5,9 @@
 import { arSosEntry } from '../../sources/states/ar-sos.ts';
 import { azSosEntry } from '../../sources/states/az-sos.ts';
 import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
+import { caLaethicsEntry } from '../../sources/states/ca-laethics.ts';
+import { caSfethicsEntry } from '../../sources/states/ca-sfethics.ts';
+import { dcOcfEntry } from '../../sources/states/dc-ocf.ts';
 import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { ksSosEntry } from '../../sources/states/ks-sos.ts';
 import { kyKrefEntry } from '../../sources/states/ky-kref.ts';
@@ -14,6 +17,7 @@ import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
 import { ndSosEntry } from '../../sources/states/nd-sos.ts';
 import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
+import { nyNyccfbEntry } from '../../sources/states/ny-nyccfb.ts';
 import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { utLtgovEntry } from '../../sources/states/ut-ltgov.ts';
@@ -88,7 +92,8 @@ export function assertAdapterRegistry(adapters: readonly StateAdapterEntry[]): v
 
 /**
  * Registered in this order: wa-pdc, then tx-tec, va-elect, nc-sbe-cf, la-ethics, then every later
- * state adapter in ascending order of state code.
+ * state adapter in ascending order of state code (the District of Columbia's among them), then the
+ * local scopes' entries in ascending order of scope code.
  */
 export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   waPdcEntry,
@@ -99,6 +104,7 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   arSosEntry,
   azSosEntry,
   caCalaccessEntry,
+  dcOcfEntry,
   iaEcdbEntry,
   ksSosEntry,
   kyKrefEntry,
@@ -111,6 +117,9 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   vtSosEntry,
   wiEthicsEntry,
   wySosEntry,
+  caLaethicsEntry,
+  caSfethicsEntry,
+  nyNyccfbEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);

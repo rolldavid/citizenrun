@@ -823,7 +823,10 @@ describe('the ca-laethics registry entry', () => {
     expect(caLaethicsEntry.state).toBe('CA');
     expect(caLaethicsEntry.scope).toBe('CA-LAC');
     expect(STATE_ADAPTER_ID_PATTERN.test(caLaethicsEntry.id)).toBe(true);
-    const registry = [...STATE_ADAPTERS, caLaethicsEntry];
+    const registry = [
+      ...STATE_ADAPTERS.filter((entry) => entry.id !== caLaethicsEntry.id),
+      caLaethicsEntry,
+    ];
     expect(() => {
       assertAdapterRegistry(registry);
     }).not.toThrow();
