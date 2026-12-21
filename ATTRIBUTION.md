@@ -132,5 +132,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
+- U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/

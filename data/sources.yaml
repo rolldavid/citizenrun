@@ -32975,6 +32975,27 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: usfa-fire-district-sites
+  kind: dataset
+  name: National Fire Department Registry, national department directory
+  publisher: U.S. Fire Administration, Federal Emergency Management Agency
+  url: https://apps.usfa.fema.gov/registry/api/download/national
+  terms_url: https://apps.usfa.fema.gov/registry/about
+  terms_read_on: 2026-12-21
+  basis: 'USFA describes the registry as intended for the general public and provides a national download. Use the public local fire district identity and listed website only as a discovery lead. No reuse of phone, address, staffing or contact fields.'
+  licence_spdx: null
+  attribution: U.S. Fire Administration, National Fire Department Registry
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [apps.usfa.fema.gov]
+  state: US
+  fetch_class: adapter
+  fields: [FDID, Fire dept name, HQ state, County, Organization Type, Website]
+  notes: 'The Download Departments page at https://apps.usfa.fema.gov/registry/download offers this national CSV. The agency stopped taking changes before June 2026. The offline projection reviewed December 21, 2026 expires June 1, 2027. It supplies no holder, office, term or verified website facts. Discovery checks the live host and terms normally.'
+  cadence: yearly
+  schedule:
+    by_hand: 'Offline register only. Review the agency notice and any successor before expiry. No scheduled requests.'
+
 - id: dotgov-domains
   kind: dataset
   name: .gov domain registry (current-full.csv)
