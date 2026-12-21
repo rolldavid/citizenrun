@@ -283,6 +283,32 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
+  it('keeps write-in confirmation consistent across the next action, checklist and sheet', () => {
+    const { plan } = planOf(fixtures.runPlanOpen);
+    if (!plan.election || !plan.track) throw Error('Missing filing route fixture');
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        plan: {
+          ...plan,
+          ballotLine: 'write_in',
+          ballotLineOptions: [{ line: 'write_in', electionId: plan.election.id, available: true }],
+          track: { ...plan.track, track: 'write_in' },
+          steps: plan.steps.map((item) => ({ ...item, done: item.id !== 'confirm_on_ballot' })),
+        },
+      }),
+    );
+    const confirmation = screen.getByTestId('run.step-confirm-on-ballot');
+    const title = english('run:steps.writeInStatus.title');
+    expect(nameOf(confirmation)).toContain(title);
+    expect(screen.getByTestId('run.next-step').textContent).toContain(title);
+    expect(screen.queryByText(english('run:steps.confirmOnBallot.title'))).toBeNull();
+    fireEvent.click(confirmation);
+    expect(screen.getByTestId('run.step-sheet').textContent).toContain(title);
+    expect(screen.getByTestId('run.step-sheet').textContent).toContain(
+      english('run:steps.writeInStatus.body'),
+    );
+  });
+
   it('a line with no election says so', () => {
     draw(fixtures.runPlanLineUnavailable);
     expect(

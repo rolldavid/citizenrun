@@ -87,6 +87,18 @@ export const run = {
       title: 'Choose your ballot line',
       body: 'Pick the primary you would run in, or run as an independent. Only you can see this choice.',
     },
+    writeInRoute: {
+      title: 'Check the write-in route',
+      body: 'Ask your election office if you can run as a write-in for this office and election.',
+    },
+    writeInPapers: {
+      title: 'Check the write-in paperwork',
+      body: 'Ask your election office which documents you need and how to complete them.',
+    },
+    writeInStatus: {
+      title: 'Confirm your write-in status',
+      body: 'Check with your election office that write-in votes for you can count. Your name may be absent from the printed ballot.',
+    },
     collectSignatures: {
       title: 'Collect petition signatures',
       body: 'Print the official petition sheets. Collect the signatures you need and turn them in by the date shown.',
@@ -101,6 +113,8 @@ export const run = {
     },
     filePaperwork: {
       title: 'File your paperwork',
+      writeInBody:
+        'Confirm how and where to file with your election office. Submit any required paperwork by the deadline.',
       body: 'Take or send your forms to your election office before filing closes.',
     },
     confirmOnBallot: {
