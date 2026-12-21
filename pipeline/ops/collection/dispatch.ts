@@ -331,10 +331,22 @@ export type DispatchBudgetOptions = {
 };
 
 const DEFAULT_PROTECTED_LANES: ReadonlySet<string> = new Set(['pipeline-local']);
+export const DEFAULT_NATIONAL_DISPATCH_BUDGET = 2000;
 const REASON_ORDER: Readonly<Record<AllocatedRoute['reason'], number>> = {
   'starved-oldest': 0,
   'underserved-lane': 1,
   'priority-backlog': 2,
+};
+
+export type DispatchBudgetSummary = {
+  readonly budget: number;
+  readonly allocatedTotal: number;
+  readonly reservedUsed: number;
+  readonly protectedAllocated: number;
+  readonly starvedAllocated: number;
+  readonly deferredDemands: number;
+  readonly deferredUnits: number;
+  readonly byLane: Readonly<Record<string, number>>;
 };
 
 function isDispatchArray(value: Dispatch | readonly Dispatch[]): value is readonly Dispatch[] {
@@ -663,4 +675,54 @@ export function allocateDispatchBudget(
     deferred,
     byLane,
   };
+}
+
+/**
+ * Compact starvation-protection summary derived from a national `BudgetedDispatch` (ENG-07).
+ * Safe for `collection.engine_health` and daily ops summary markdown.
+ */
+export function summarizeBudgetedDispatch(
+  schedule: BudgetedDispatch,
+  protectedLanes: ReadonlySet<string> = DEFAULT_PROTECTED_LANES,
+): DispatchBudgetSummary {
+  let protectedAllocated = 0;
+  let starvedAllocated = 0;
+  for (const item of schedule.items) {
+    if (item.reason === 'starved-oldest') starvedAllocated += item.allocated;
+    if (item.scope === 'local' || item.scope === 'party' || protectedLanes.has(item.lane)) {
+      protectedAllocated += item.allocated;
+    }
+  }
+  const deferredUnits = schedule.deferred.reduce((sum, d) => sum + d.unitsDue, 0);
+  return {
+    budget: schedule.budget,
+    allocatedTotal: schedule.allocatedTotal,
+    reservedUsed: schedule.reservedUsed,
+    protectedAllocated,
+    starvedAllocated,
+    deferredDemands: schedule.deferred.length,
+    deferredUnits,
+    byLane: schedule.byLane,
+  };
+}
+
+/**
+ * Reorders `reports/collection/v2/order.json` rows so states/lanes prioritized by the
+ * starvation-proof dispatch schedule appear first, preserving every row and schema contract.
+ */
+export function orderWorkBySchedule(rows: readonly Work[], schedule: BudgetedDispatch): Work[] {
+  if (rows.length < 2 || schedule.items.length === 0) return [...rows];
+  const rank = new Map<string, number>();
+  for (const [i, item] of schedule.items.entries()) {
+    const key = `${item.state}|${item.lane}`;
+    if (!rank.has(key)) rank.set(key, i);
+  }
+  return rows
+    .map((row, index) => ({
+      row,
+      index,
+      priority: rank.get(`${row.state}|pipeline-${row.lane}`) ?? Number.MAX_SAFE_INTEGER,
+    }))
+    .sort((a, b) => a.priority - b.priority || a.index - b.index)
+    .map(({ row }) => row);
 }

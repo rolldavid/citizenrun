@@ -180,4 +180,20 @@ describe('expanded district-wide school board layouts', () => {
       names.slice(0, 5).map((n) => [n, '2028']),
     );
   });
+
+  it('accepts Rev./Hon. honorifics, quoted nicknames, and safe generational suffixes while rejecting unsafe commas', () => {
+    const html = `<main><h2>Board of Education Members</h2>
+      <p>Rev. Avery "Ace" Sample, President</p>
+      <p>Hon. Casey Example, Jr., Vice President</p>
+      <p>Jordan Fixture, Member</p>
+    </main>`;
+    const rows = read(html, 3);
+    expect(rows.map((r) => [r.name.full, r.name.nickname, r.name.suffix])).toEqual([
+      ['Avery "Ace" Sample', 'Ace', null],
+      ['Casey Example, Jr.', null, 'jr'],
+      ['Jordan Fixture', null, null],
+    ]);
+    // Unsafe comma inside a name (not a generational suffix) is still rejected.
+    expect(read(html.replace('Jordan Fixture', 'Fixture, Jordan'), 3)).toEqual([]);
+  });
 });

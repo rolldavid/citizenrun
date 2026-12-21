@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { learn, learner, yieldDiagnostics } from './learning.ts';
+import { demotedMethods, learn, learner, methodTrend, yieldDiagnostics } from './learning.ts';
 import type { Outcome } from './learning.ts';
 
 const query = {
@@ -315,5 +315,104 @@ describe('per-method yield efficiency and zero-yield hotspot diagnostics (ENG-08
     ]);
     // Privacy check (D-116): no unit keys, districts, or URLs in diagnostics.
     expect(JSON.stringify(report)).not.toMatch(/district:one|https?:/u);
+  });
+
+  it('tracks rolling yield-per-cost trends, flags demoted/repair_needed methods, and recovers cleanly (ENG-08)', () => {
+    const history: Outcome[] = [
+      // Consecutive zero-yield across two trailing editions (6 + 5 = 11 >= 10) -> demoted.
+      outcome('body-page', 4, { state: 'TX', edition: '2027-04-01', attempted: 5, cost: 5 }),
+      outcome('body-page', 0, { state: 'TX', edition: '2027-04-02', attempted: 6, cost: 6 }),
+      outcome('body-page', 0, { state: 'TX', edition: '2027-04-03', attempted: 5, cost: 5 }),
+      // Severe low yield-per-cost (1 verified / 25 cost = 0.04 < 0.1) -> demoted.
+      outcome('roster-page', 1, { state: 'CA', edition: '2027-04-03', attempted: 8, cost: 25 }),
+      // Rolling efficiency drop (prior 1.0 -> recent 0.25, ratio 0.25 <= 0.5) -> repair_needed.
+      outcome('state-directory', 10, {
+        state: 'OH',
+        edition: '2027-04-01',
+        attempted: 10,
+        cost: 10,
+      }),
+      outcome('state-directory', 10, {
+        state: 'OH',
+        edition: '2027-04-02',
+        attempted: 10,
+        cost: 10,
+      }),
+      outcome('state-directory', 2, {
+        state: 'OH',
+        edition: '2027-04-03',
+        attempted: 8,
+        cost: 8,
+      }),
+      outcome('state-directory', 2, {
+        state: 'OH',
+        edition: '2027-04-04',
+        attempted: 8,
+        cost: 8,
+      }),
+      // Recovered method: old zero-yield burst followed by healthy recent edition -> healthy.
+      outcome('body-page', 0, { state: 'WA', edition: '2027-04-01', attempted: 12, cost: 12 }),
+      outcome('body-page', 8, { state: 'WA', edition: '2027-04-02', attempted: 10, cost: 8 }),
+    ];
+
+    const trends = methodTrend(history);
+    expect(trends.map((t) => [t.state, t.method, t.status, t.reason])).toEqual([
+      ['TX', 'body-page', 'demoted', 'consecutive_zero_yield'],
+      ['CA', 'roster-page', 'demoted', 'low_yield_per_cost'],
+      ['OH', 'state-directory', 'repair_needed', 'yield_drop'],
+      ['WA', 'body-page', 'healthy', null],
+    ]);
+
+    const tx = trends.find((t) => t.state === 'TX');
+    expect(tx?.consecutiveZeroYield).toBe(11);
+    const oh = trends.find((t) => t.state === 'OH');
+    expect(oh?.priorYieldPerCost).toBe(1);
+    expect(oh?.recentYieldPerCost).toBe(0.25);
+    expect(oh?.yieldPerCostRatio).toBe(0.25);
+    const wa = trends.find((t) => t.state === 'WA');
+    expect(wa?.consecutiveZeroYield).toBe(0);
+
+    const flagged = demotedMethods(history);
+    expect(flagged).toHaveLength(3);
+    expect(flagged.map((f) => [f.state, f.method, f.status, f.reason])).toEqual([
+      ['TX', 'body-page', 'demoted', 'consecutive_zero_yield'],
+      ['CA', 'roster-page', 'demoted', 'low_yield_per_cost'],
+      ['OH', 'state-directory', 'repair_needed', 'yield_drop'],
+    ]);
+
+    // yieldDiagnostics surfaces the exact same demotedMethods deterministically in any order.
+    const diagA = yieldDiagnostics(history);
+    const diagB = yieldDiagnostics([...history].reverse());
+    expect(diagA.demotedMethods).toEqual(flagged);
+    expect(diagA).toEqual(diagB);
+    expect(JSON.stringify(diagA.demotedMethods)).not.toMatch(/district:one|https?:/u);
+  });
+
+  it('automatically demotes a decaying zero-yield method behind healthier or untried alternatives in learner()', () => {
+    const history: Outcome[] = [
+      outcome('body-page', 0, { state: 'KY', edition: '2027-04-01', attempted: 6, cost: 12 }),
+      outcome('body-page', 0, { state: 'KY', edition: '2027-04-02', attempted: 6, cost: 12 }),
+      outcome('state-directory', 5, {
+        state: 'KY',
+        edition: '2027-04-02',
+        attempted: 6,
+        cost: 3,
+      }),
+    ];
+    // Flagged as demoted by diagnostics AND automatically ranked last by learner().
+    expect(demotedMethods(history)).toEqual([
+      expect.objectContaining({
+        state: 'KY',
+        method: 'body-page',
+        status: 'demoted',
+        reason: 'consecutive_zero_yield',
+      }),
+    ]);
+    const rank = learner(history);
+    expect(rank(query, ['body-page', 'state-directory', 'roster-page'])).toEqual([
+      'state-directory',
+      'roster-page',
+      'body-page',
+    ]);
   });
 });

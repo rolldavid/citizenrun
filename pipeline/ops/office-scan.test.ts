@@ -503,10 +503,103 @@ describe('scheduled office evidence', () => {
     });
     expect(result.markdown).toContain('#### Method yield efficiency');
     expect(result.markdown).toContain('#### Top zero-yield repair targets');
+    expect(result.markdown).toContain('#### Automated gap-closure repair queue');
     expect(result.markdown).toContain('| KY | body-page | 1 | 0 | 0 | 3 | 100.0% |');
     expect(result.markdown).toContain('| WA | roster-page | 1 | 0 | 0 | 2 | 100.0% |');
     expect(result.markdown).not.toMatch(/https?:|fixture:|ky-fixture-/u);
     expect(JSON.stringify(result.engineHealth)).not.toMatch(/https?:|fixture:|ky-fixture-/u);
+  });
+
+  it('wires starvation-proof national dispatch budgeting, demoted-method alerts, and gap-closure diagnostics live (ENG-07/08/09)', async () => {
+    const bucket = await bundle();
+    const checks = [
+      'local',
+      'judges',
+      'directories',
+      'rosters',
+      'photos',
+      'member_types',
+      'wikidata',
+    ].map((name) => ({ name, passed: true, detail: 'ok' }));
+    // Seed 10 zero-yield attempts across days for (KY, body-page) so ENG-08 flags it as demoted.
+    const zeroAttempts = Array.from({ length: 10 }, (_, i) => {
+      const checked = `2027-04-${String(10 + i).padStart(2, '0')}T08:00:00.000Z`;
+      return {
+        office: 'ky-fixture-house-1',
+        method: 'body-page',
+        checked,
+        digest: zeroYieldDigest('ky-fixture-house-1', 'body-page', 'sourcedRoster', checked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+      };
+    });
+    await writeStageOutput(bucket, 's09-local', 'KY', { [ATTEMPTS_FILE]: zeroAttempts });
+    const meta = await bucket.getJson(bucketKeys.stageMeta('s09-local', 'KY'), StageMetaSchema);
+    if (!meta) throw new Error('Missing stage meta');
+    await bucket.putJson(
+      bucketKeys.stageMeta('s09-local', 'KY'),
+      { ...meta, checks },
+      StageMetaSchema,
+    );
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+
+    // First publish initializes ledgers on day; second publish 20 days later ages due checks into starved routes.
+    const { log, lines } = captureLogger();
+    await publishPriorities(fixtureContext(bucket), version, '2027-04-01');
+    const result = await publishPriorities(fixtureContext(bucket, { log }), version, day, {
+      dispatchBudget: 2,
+    });
+
+    // ENG-07: live starvation-proof budget allocation & metrics recorded in engine_health and markdown.
+    expect(result.engineHealth.dispatchBudget).toBe(2);
+    expect(result.engineHealth.allocatedTotal).toBe(2);
+    expect(
+      result.engineHealth.starvedAllocated + result.engineHealth.protectedAllocated,
+    ).toBeGreaterThan(0);
+    expect(result.engineHealth.deferredDemands).toBeGreaterThan(0);
+    expect(result.markdown).toContain('National dispatch budget: 2/2 allocated');
+
+    // ENG-08: decaying (KY, body-page) method flagged as demoted in engineHealth & markdown.
+    expect(result.engineHealth.demotedMethodCount).toBe(1);
+    expect(result.engineHealth.demotedMethods[0]).toMatchObject({
+      state: 'KY',
+      method: 'body-page',
+      status: 'demoted',
+      reason: 'consecutive_zero_yield',
+      consecutiveZeroYield: 10,
+    });
+    expect(result.markdown).toContain('#### Demoted and decaying methods');
+    expect(result.markdown).toContain('| KY | body-page | demoted | consecutive_zero_yield | 10 |');
+
+    // ENG-09: gap-closure repair queue and no-reader breakdown recorded in engineHealth & markdown.
+    expect(result.engineHealth.gapSummary.totalMissing).toBeGreaterThan(0);
+    expect(result.engineHealth.topGapBottlenecks.length).toBeGreaterThan(0);
+    expect(result.engineHealth.noReaderByField.length).toBeGreaterThan(0);
+    expect(result.markdown).toContain('Gap-closure backlog:');
+    expect(result.markdown).toContain('#### Automated gap-closure repair queue');
+    expect(result.markdown).toContain('#### Coverage gaps without automated reader');
+
+    // Structured event matches returned engineHealth and obeys D-116 privacy rules.
+    const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
+    expect(event).toMatchObject({
+      dispatchBudget: 2,
+      allocatedTotal: 2,
+      demotedMethodCount: 1,
+    });
+    expect(result.markdown).not.toMatch(/https?:|fixture:|ky-fixture-|wa-fixture-/u);
+    expect(JSON.stringify(result.engineHealth)).not.toMatch(
+      /https?:|fixture:|ky-fixture-|wa-fixture-/u,
+    );
   });
 });
 

@@ -572,7 +572,17 @@ legislature:
       citation: 'Iowa Code 2.10(1)'
     schedule: 'ia_senate'
     track_set: 'ia_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'The legislative authority of this state shall be vested in a general assembly, which shall consist of a senate and house of representatives:'
+        citation: 'Iowa Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'The legislative authority of this state shall be vested in a general assembly, which shall consist of a senate and house of representatives:'
+        citation: 'Iowa Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -637,7 +647,17 @@ legislature:
       citation: 'Iowa Code 2.10(1)'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'The legislative authority of this state shall be vested in a general assembly, which shall consist of a senate and house of representatives:'
+        citation: 'Iowa Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'The legislative authority of this state shall be vested in a general assembly, which shall consist of a senate and house of representatives:'
+        citation: 'Iowa Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

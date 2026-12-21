@@ -28,7 +28,7 @@ import type { StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -635,22 +635,13 @@ describe('New Mexico statute pass, county', () => {
     );
   });
 
-  it('defaults are replaced only where the statute speaks', async () => {
-    const defaults = await loadRelevanceDefaults(repoRoot());
-    // The Los Alamos County Council's powers are its charter's, which is not on the county's own
-    // host: the entry lists none, so the type's national defaults apply, at low with no quote.
-    expect(mergedEntry('los-alamos-county-council').powers).toEqual([]);
+  it('defaults are replaced only where the statute speaks', () => {
+    // Los Alamos County Council carries the statutory county-commission powers with quotes.
+    expect(mergedEntry('los-alamos-county-council').powers).toHaveLength(10);
     const council = statuteOffice(LOS_ALAMOS, 'Los Alamos County Council');
-    expect(
-      statuteRun.expand.officePowers
-        .filter((p) => p.office_key === council.slug)
-        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence])
-        .sort(byPower),
-    ).toEqual(
-      [...(defaults.get('county-commission') ?? [])]
-        .map(([power, relevance]) => [power, relevance, null, null, 'low'])
-        .sort(byPower),
-    );
+    const councilRows = rowsOfOffice(council.slug);
+    expect(councilRows).toHaveLength(10);
+    expect(councilRows.every(([, , quote]) => quote !== null)).toBe(true);
     // A board's default no section read grants (a local minimum wage) is not carried, and every
     // row it keeps has its quote.
     const bernalillo = officesOf(statuteRun, BERNALILLO).find(

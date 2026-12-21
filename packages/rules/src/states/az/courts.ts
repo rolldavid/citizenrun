@@ -33,6 +33,7 @@ import type {
   IsoDate,
   LocalTime,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -306,6 +307,18 @@ const WRITE_IN = section(
   'A write-in candidate shall file the nomination paper not earlier than one hundred fifty days before the election and not later than 5:00 p.m. on the sixtieth day before the election, except that:',
   '2025-09-26',
 );
+const WRITE_IN_WHERE = section(
+  '16-312',
+  '16/00312',
+  'The write-in filing procedure shall be in the same manner as prescribed in section 16-311.',
+  '2027-01-01',
+);
+const SUPERIOR_PARTY_SIGNATURES = section(
+  '16-322',
+  '16/00322',
+  'If for a candidate for a county office or superior court judge, at least one percent but not more than ten percent of the total number of qualified signers in the county or district, except that if for a candidate from a county with a population of two hundred thousand persons or more, at least one-fourth of one percent but not more than ten percent of the total number of qualified signers in the county or district.',
+);
+const LARGE_COUNTY_SIGNERS = 200_000;
 
 /** The opening of a window "not more than one hundred fifty days before": a weekend day moves to the next business day, as the published calendars show it. */
 function opening(anchor: IsoDate, days: number, holidays: StateHolidays): IsoDate {
@@ -313,8 +326,19 @@ function opening(anchor: IsoDate, days: number, holidays: StateHolidays): IsoDat
   return roll(unrolled, 'next_business_day', holidays(yearOf(unrolled)));
 }
 
+function superiorPartySignatures(office: OfficeRef): TrackOut['signatures'] {
+  if (office.schedule !== AZ_COURT_SUPERIOR || office.population === null) {
+    return null;
+  }
+  const percent = office.population >= LARGE_COUNTY_SIGNERS ? 0.25 : 1;
+  return computed<SignatureRule>(
+    { kind: 'percent_of_registered', percent },
+    SUPERIOR_PARTY_SIGNATURES,
+  );
+}
+
 /** The nomination paper and petition for a party's nomination at the primary. */
-function partyPrimaryTrack(primary: IsoDate, holidays: StateHolidays): TrackOut {
+function partyPrimaryTrack(office: OfficeRef, primary: IsoDate, holidays: StateHolidays): TrackOut {
   const opens = opening(primary, WINDOW_OPENS_DAYS, holidays);
   const closes = daysBefore(primary, WINDOW_CLOSES_DAYS);
   return {
@@ -325,7 +349,7 @@ function partyPrimaryTrack(primary: IsoDate, holidays: StateHolidays): TrackOut 
     petitionOpens: computed(opens, PETITION_WINDOW),
     petitionDue: computed(closes, PETITION_WINDOW),
     fee: null,
-    signatures: null,
+    signatures: superiorPartySignatures(office),
     alternatives: [],
     whereToFile: computed('the county elections officer', WINDOW_CLOSES_AT),
     withdrawalDeadline: null,
@@ -366,7 +390,10 @@ function writeInTrack(date: IsoDate, holidays: StateHolidays): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: null,
+    whereToFile:
+      date >= WRITE_IN_WHERE.validFrom
+        ? computed('the county elections officer', WRITE_IN_WHERE)
+        : null,
     withdrawalDeadline: null,
   };
 }
@@ -388,7 +415,7 @@ function filingTracks(
   const year = yearOf(contest.date);
   const primary = primaryDate(year).date;
   if (contest.kind === 'primary' && contest.date === primary) {
-    return [partyPrimaryTrack(primary, holidays), writeInTrack(contest.date, holidays)];
+    return [partyPrimaryTrack(office, primary, holidays), writeInTrack(contest.date, holidays)];
   }
   if (contest.kind === 'general' && contest.date === novemberElectionDay(year)) {
     return [independentTrack(primary, holidays), writeInTrack(contest.date, holidays)];

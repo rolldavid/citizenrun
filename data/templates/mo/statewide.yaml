@@ -1041,7 +1041,17 @@ legislature:
       citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Senator'
     schedule: 'mo_senate'
     track_set: 'mo_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -1106,7 +1116,17 @@ legislature:
       citation: 'Missouri Register, December 1, 2026, Appendix E, RSMo 105.005, FY27 Representative'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%201&constit=y'
+        quote: 'The legislative power shall be vested in a senate and house of representatives to be styled “The General Assembly of the State of Missouri.”'
+        citation: 'Mo. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '24'

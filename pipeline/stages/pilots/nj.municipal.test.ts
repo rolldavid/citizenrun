@@ -623,20 +623,14 @@ describe('New Jersey statute pass, municipal', () => {
     }
     const council = powersOf(JERSEY_CITY, 'Jersey City city Council Member at Large');
     expect(council.map((p) => p.power_id).sort()).toEqual([
-      'building-energy-codes',
-      'local-campaign-finance',
       'local-transport-funding',
-      'local-wage-labor-standards',
       'police-jail-budget',
-      'property-tax-levy',
       'public-employee-bargaining',
-      'public-health-programs',
       'rent-tenant-rules',
       'tax-abatements',
-      'utility-rates',
       'zoning-land-use',
     ]);
-    expect(council.every((p) => p.quote === null)).toBe(true);
+    expect(council.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
     // Where the statute speaks, the defaults it does not grant are not carried: no building code
     // (the State Uniform Construction Code, 52:27D-123), no regulated utility's rates, no local
     // wage rule (34:11D-8 preempts sick leave ordinances), no health funding (26:3-1's board of

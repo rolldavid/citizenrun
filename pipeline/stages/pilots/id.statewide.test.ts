@@ -558,10 +558,15 @@ describe('Idaho statute pass, statewide', () => {
       ['pension-investment', 2],
     ]);
     expect(summary('Idaho State Controller').map(([id]) => id)).toEqual(['state-land-leasing']);
-    // The chambers keep their national defaults (article III grants no power beyond lawmaking that
-    // an id names): stage 2 writes them with no quote.
+    // Both chambers carry their constitutional lawmaking powers with quotes.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect(
+        chamber.powers.map((p) => [p.power, p.relevance]),
+        chamber.office_type,
+      ).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
     }
     const text = await readFile(LEGISLATIVE_DISTRICTS, 'utf8');
     const districts = text
@@ -590,8 +595,18 @@ describe('Idaho statute pass, statewide', () => {
         .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
     ).toEqual([
-      ['state-health-law', 2, null, null],
-      ['state-legislation', 2, null, null],
+      [
+        'state-health-law',
+        2,
+        'The legislative power of the state shall be vested in a senate and house of representatives.',
+        'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/',
+      ],
+      [
+        'state-legislation',
+        2,
+        'The legislative power of the state shall be vested in a senate and house of representatives.',
+        'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect1/',
+      ],
     ]);
   });
 

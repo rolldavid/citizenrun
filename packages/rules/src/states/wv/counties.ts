@@ -30,6 +30,7 @@ import type {
   FeeRule,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -91,6 +92,11 @@ const OTHER_FEE = cite(
   'W. Va. Code § 3-5-8(a)(4)',
   code('3-5-8'),
   'A candidate for any other county office shall pay a fee of $10',
+);
+const PETITION_IN_LIEU = cite(
+  'W. Va. Code § 3-5-8a',
+  code('3-5-8a'),
+  'The number of required signatures shall be four qualified voters for each whole dollar of the filing fee: Provided, That the filing fee shall be waived, in whole and not in part.',
 );
 const PRIMARY_WITHDRAWAL = cite(
   'W. Va. Code § 3-5-11(b)(1)',
@@ -199,6 +205,18 @@ function fee(office: OfficeRef, citation: 'announcement' | 'certificate'): Compu
   );
 }
 
+function feeAlternatives(office: OfficeRef): TrackOut['alternatives'] {
+  if (office.templateKey === SURVEYOR_KEY) {
+    return [
+      {
+        kind: 'petition_in_lieu_of_fee',
+        signatures: computed<SignatureRule>({ kind: 'fixed', count: 40 }, PETITION_IN_LIEU),
+      },
+    ];
+  }
+  return [];
+}
+
 /**
  * The certificate of announcement for the primary (§ 3-5-7(c)): from the second Monday in January to
  * midnight on the last Saturday in January. The section names the Saturday itself and keeps the
@@ -218,7 +236,7 @@ function partyPrimaryTrack(office: OfficeRef, year: number): TrackOut {
     petitionDue: null,
     fee: fee(office, 'announcement'),
     signatures: null,
-    alternatives: [],
+    alternatives: feeAlternatives(office),
     whereToFile: computed('the clerk of the county commission', WHERE_ANNOUNCEMENT),
     withdrawalDeadline: computed(withdrawal, PRIMARY_WITHDRAWAL),
   };
@@ -233,22 +251,23 @@ function independentTrack(office: OfficeRef, general: IsoDate, holidays: StateHo
   const year = Number(general.slice(0, 4));
   const unrolled: IsoDate = `${String(year)}-08-01`;
   const closesOn = roll(unrolled, 'next_business_day', holidays(year));
+  const due = computed(
+    closesOn,
+    closesOn === unrolled ? NOMINATION_CERTIFICATE : NEXT_BUSINESS_DAY,
+  );
   return {
     track: 'independent',
     opensOn: null,
-    closesOn: computed(
-      closesOn,
-      closesOn === unrolled ? NOMINATION_CERTIFICATE : NEXT_BUSINESS_DAY,
-    ),
+    closesOn: due,
     closesTime: null,
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: due,
     fee: fee(office, 'certificate'),
     signatures: computed(
       { kind: 'percent_of_votes', percent: 1, base: 'last_same_office' } as const,
       CERTIFICATE_SIGNATURES,
     ),
-    alternatives: [],
+    alternatives: feeAlternatives(office),
     whereToFile: computed('the clerk of the county commission', WHERE_CERTIFICATE),
     withdrawalDeadline: computed(daysBefore(general, GENERAL_WITHDRAWAL_DAYS), GENERAL_WITHDRAWAL),
   };

@@ -27,6 +27,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  FeeRule,
   IsoDate,
   OfficeRef,
   TrackKind,
@@ -100,9 +101,24 @@ type FilingPeriod = {
   /** Whether a Saturday or Sunday opening moves to noon on the next business day. */
   readonly opensRolls: boolean;
   readonly period: Citation;
+  readonly fee: Citation;
   readonly closeRoll: Citation;
   readonly openRoll: Citation | null;
 };
+
+const FEE_UNTIL_2026 = cite(
+  'S.C. Code § 7-13-40',
+  T07C013,
+  'The filing fee for each office is one percent of the total salary for the term of that office or one hundred dollars, whichever amount is greater.',
+  SERVED_FROM,
+  BEFORE_ACT_137,
+);
+const FEE_FROM_2027 = cite(
+  'S.C. Code § 7-11-15(B)',
+  T07C011,
+  'All candidates seeking nomination by political party primary or political party convention for a general election or special election must pay a filing fee equal to one percent of the total salary for the term of the applicable office, or one hundred dollars, whichever is greater.',
+  ACT_137_FROM,
+);
 
 const PERIOD_UNTIL_2026 = cite(
   'S.C. Code § 7-11-15(A)',
@@ -146,6 +162,7 @@ const FILING_PERIODS: readonly Versioned<FilingPeriod>[] = [
       closesMonthDay: '03-30',
       opensRolls: false,
       period: PERIOD_UNTIL_2026,
+      fee: FEE_UNTIL_2026,
       closeRoll: CLOSE_ROLL_UNTIL_2026,
       openRoll: null,
     },
@@ -158,6 +175,7 @@ const FILING_PERIODS: readonly Versioned<FilingPeriod>[] = [
       closesMonthDay: '03-25',
       opensRolls: true,
       period: PERIOD_FROM_2027,
+      fee: FEE_FROM_2027,
       closeRoll: CLOSE_ROLL_FROM_2027,
       openRoll: OPEN_ROLL_FROM_2027,
     },
@@ -168,6 +186,11 @@ const PETITION_DUE = cite(
   'S.C. Code § 7-13-351',
   T07C013,
   "not later than twelve o'clock noon on July fifteenth or, if July fifteenth falls on Saturday or Sunday, not later than twelve o'clock noon on the following Monday.",
+);
+const WITHDRAWAL = cite(
+  'S.C. Code § 7-13-390',
+  T07C013,
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
 );
 
 // Where a candidate files: 7-11-15(A)(1) and (3) for the statement of intention of candidacy, 7-11-70
@@ -246,6 +269,20 @@ function filesWithState(office: OfficeRef): boolean {
   return office.jurisdictionKind === 'state';
 }
 
+function primaryFee(office: OfficeRef, citation: Citation): Computed<FeeRule> | null {
+  if (
+    office.termYears === null ||
+    !Number.isSafeInteger(office.termYears) ||
+    office.termYears <= 0
+  ) {
+    return null;
+  }
+  return computed(
+    { kind: 'percent_of_annual_pay', percent: office.termYears, minimumCents: 10_000 },
+    citation,
+  );
+}
+
 /**
  * The party candidates' filing period of the general election year: noon on March 16 to noon on
  * March 30 (to March 25 from 2027), the close moved to the next business day when it falls on a
@@ -274,9 +311,7 @@ function partyPrimaryTrack(
     closesTime: computed('12:00', period.period),
     petitionOpens: null,
     petitionDue: null,
-    // 1% of the term's salary or $100, whichever is greater (7-13-40): the floor has no FeeRule
-    // form, so the fee is left unset rather than stated without it.
-    fee: null,
+    fee: primaryFee(office, period.fee),
     signatures: null,
     alternatives: [],
     whereToFile: filesWithState(office)
@@ -293,13 +328,14 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const weekday = weekdayOf(unmoved);
   const due =
     weekday === SATURDAY ? addDays(unmoved, 2) : weekday === SUNDAY ? addDays(unmoved, 1) : unmoved;
+  const dueOn = computed(due, PETITION_DUE);
   return {
     track: 'independent',
     opensOn: null,
-    closesOn: computed(due, PETITION_DUE),
+    closesOn: dueOn,
     closesTime: computed('12:00', PETITION_DUE),
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: dueOn,
     fee: null,
     // Five percent of the area's registered electors, but never more than 10,000 (7-11-70): the cap
     // has no SignatureRule form, so the count is left unset rather than stated without it.
@@ -309,7 +345,7 @@ function independentTrack(office: OfficeRef, contest: ContestRef): TrackOut {
       filesWithState(office) ? STATE_ELECTION_COMMISSION : COUNTY_BOARD,
       PETITION_WHERE,
     ),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(contest.date, -30), WITHDRAWAL),
   };
 }
 

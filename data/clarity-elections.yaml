@@ -1200,6 +1200,20 @@
   found_on: https://www.williamsoncountyil.gov/government/elections/
   found_on_read: 2026-12-14
 - state: MI
+  county_fips: '26099'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/MI/Macomb/122434/
+  found_on: https://clerk.macombgov.org/Clerk-Elections
+  found_on_read: 2026-12-21
+- state: MI
+  county_fips: '26099'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/MI/Macomb/124350/
+  found_on: https://clerk.macombgov.org/Clerk-Elections
+  found_on_read: 2026-12-21
+- state: MI
   county_fips: '26125'
   election_date: 2022-03-01
   site_url: https://results.enr.clarityelections.com/MI/Oakland/112012/
@@ -1577,6 +1591,20 @@
   site_url: https://results.enr.clarityelections.com/PA/Delaware/127482/
   found_on: https://delcopa.gov/vote/results
   found_on_read: 2026-12-06
+- state: PA
+  county_fips: '42049'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/PA/Erie/122589/
+  found_on: https://eriecountypa.gov/department/elections-and-voting/election-results-historical/
+  found_on_read: 2026-12-21
+- state: PA
+  county_fips: '42049'
+  election_date: 2026-05-19
+  kind: 'General Primary Election'
+  site_url: https://results.enr.clarityelections.com/PA/Erie/126273/
+  found_on: https://eriecountypa.gov/department/elections-and-voting/election-results-historical/
+  found_on_read: 2026-12-21
 - state: TX
   county_fips: '48141'
   election_date: 2018-02-03

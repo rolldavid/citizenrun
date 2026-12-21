@@ -498,7 +498,17 @@ legislature:
       citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -634,7 +644,17 @@ legislature:
       citation: 'Md. Const. art. III, § 15(3), General Assembly Compensation Commission, 2026 Resolution, Item 1A(1). Ordinary member rate from January 13 through December 31, 2027.'
     schedule: 'md_gubernatorial'
     track_set: 'md_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=1&enactments=false'
+        quote: 'The Legislature shall consist of two distinct branches; a Senate, and a House of Delegates, and shall be styled the General Assembly of Maryland.'
+        citation: 'Md. Const. art. III, § 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

@@ -27,6 +27,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -213,7 +214,7 @@ function affidavitTrack(
     petitionOpens: null,
     petitionDue: null,
     fee: computed({ kind: 'fixed', cents: 200 }, FEE),
-    signatures: null,
+    signatures: computed<SignatureRule>({ kind: 'none' }, WITH_CLERK),
     // 204B.11, subd. 2(d) sets the petition in place of the fee at the lesser of 500 signatures or
     // five percent of a vote count the rules interface does not carry: not expressed.
     alternatives: [],
