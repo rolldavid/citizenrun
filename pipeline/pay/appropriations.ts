@@ -55,6 +55,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://lao.ca.gov/handouts/crimjust/2026/New-Judgeships-Trial-Court-Judges-Salaries-Court-Facility-Projects-102126.pdf',
     { from: '2026-07-01', through: '2027-06-30' },
   ],
+  // Maryland JR 2, page 2, has new judicial columns every July.
+  [
+    'https://mgaleg.maryland.gov/2026RS/Chapters_noln/JR_2_sj0002f.pdf',
+    { from: '2026-07-01', through: '2027-06-30' },
+  ],
   // 2 M.R.S. § 1 changes the annual salary on the first Wednesday of January
   // 2027. The two editions of the statute supply distinct cached citations.
   [
