@@ -195,24 +195,260 @@ export type ZeroYieldHotspot = {
   readonly zeroYieldRate: number;
 };
 
+export type MethodHealthStatus = 'healthy' | 'repair_needed' | 'demoted';
+export type DemotionReason = 'consecutive_zero_yield' | 'low_yield_per_cost' | 'yield_drop';
+
+export type MethodTrendOptions = {
+  /** Trailing consecutive zero-yield attempts (with zero verified) before demotion (default 10). */
+  readonly minZeroYieldForDemotion?: number;
+  /** Minimum attempts before evaluating yield-per-cost degradation (default 5). */
+  readonly minAttemptsForEfficiency?: number;
+  /** Minimum acceptable verified yield per unit of cost before demotion (default 0.1). */
+  readonly minYieldPerCost?: number;
+  /** Maximum recent/prior yield-per-cost ratio before flagging repair_needed (default 0.5). */
+  readonly maxDropRatio?: number;
+  /** Maximum number of trailing editions included in the recent window (default 3). */
+  readonly recentWindow?: number;
+};
+
+export type MethodTrend = {
+  readonly state: string;
+  readonly method: string;
+  readonly editions: number;
+  readonly attempted: number;
+  readonly verified: number;
+  readonly zeroYield: number;
+  readonly rejected: number;
+  readonly totalCost: number;
+  readonly consecutiveZeroYield: number;
+  readonly yieldPerCost: number | null;
+  readonly priorYieldPerCost: number | null;
+  readonly recentYieldPerCost: number | null;
+  readonly yieldPerCostRatio: number | null;
+  readonly status: MethodHealthStatus;
+  readonly reason: DemotionReason | null;
+};
+
+export type DemotedMethod = Omit<MethodTrend, 'status' | 'reason'> & {
+  readonly status: 'repair_needed' | 'demoted';
+  readonly reason: DemotionReason;
+};
+
 export type YieldDiagnostics = {
   readonly byMethod: readonly MethodYieldSummary[];
   readonly topZeroYieldHotspots: readonly ZeroYieldHotspot[];
+  readonly demotedMethods: readonly DemotedMethod[];
 };
 
 function roundMetric(value: number): number {
   return Math.round(value * 10_000) / 10_000;
 }
 
+const STATUS_ORDER: Readonly<Record<MethodHealthStatus, number>> = {
+  demoted: 0,
+  repair_needed: 1,
+  healthy: 2,
+};
+
+function computeMethodTrends(
+  deduped: readonly Outcome[],
+  opts: MethodTrendOptions = {},
+): MethodTrend[] {
+  const minZeroYieldForDemotion = Math.max(1, Math.floor(opts.minZeroYieldForDemotion ?? 10));
+  const minAttemptsForEfficiency = Math.max(1, Math.floor(opts.minAttemptsForEfficiency ?? 5));
+  const minYieldPerCost = Math.max(0, opts.minYieldPerCost ?? 0.1);
+  const maxDropRatio = Math.min(1, Math.max(0, opts.maxDropRatio ?? 0.5));
+  const recentWindow = Math.max(1, Math.floor(opts.recentWindow ?? 3));
+
+  type Bucket = {
+    attempted: number;
+    verified: number;
+    zeroYield: number;
+    rejected: number;
+    totalCost: number;
+  };
+  type Cohort = {
+    state: string;
+    method: string;
+    editions: Map<string, Bucket>;
+  };
+
+  const cohorts = new Map<string, Cohort>();
+  for (const row of deduped) {
+    const key = `${row.state}|${row.method}`;
+    let cohort = cohorts.get(key);
+    if (!cohort) {
+      cohort = { state: row.state, method: row.method, editions: new Map() };
+      cohorts.set(key, cohort);
+    }
+    const zeroYield = row.attempted - row.verified - row.rejected;
+    const bucket = cohort.editions.get(row.edition) ?? {
+      attempted: 0,
+      verified: 0,
+      zeroYield: 0,
+      rejected: 0,
+      totalCost: 0,
+    };
+    bucket.attempted += row.attempted;
+    bucket.verified += row.verified;
+    bucket.zeroYield += zeroYield;
+    bucket.rejected += row.rejected;
+    bucket.totalCost += row.cost;
+    cohort.editions.set(row.edition, bucket);
+  }
+
+  const sumBuckets = (list: readonly Bucket[]): Bucket => {
+    const out: Bucket = { attempted: 0, verified: 0, zeroYield: 0, rejected: 0, totalCost: 0 };
+    for (const b of list) {
+      out.attempted += b.attempted;
+      out.verified += b.verified;
+      out.zeroYield += b.zeroYield;
+      out.rejected += b.rejected;
+      out.totalCost += b.totalCost;
+    }
+    return out;
+  };
+
+  const trends: MethodTrend[] = [];
+  for (const cohort of cohorts.values()) {
+    const orderedKeys = [...cohort.editions.keys()].sort();
+    const ordered: Bucket[] = [];
+    for (const k of orderedKeys) {
+      const b = cohort.editions.get(k);
+      if (b) ordered.push(b);
+    }
+    const total = sumBuckets(ordered);
+
+    // Count trailing zero-yield attempts across consecutive unverified editions.
+    let consecutiveZeroYield = 0;
+    for (let i = ordered.length - 1; i >= 0; i--) {
+      const b = ordered[i];
+      if (!b || b.verified > 0) break;
+      consecutiveZeroYield += b.zeroYield;
+    }
+
+    const yieldPerCost = total.totalCost > 0 ? roundMetric(total.verified / total.totalCost) : null;
+    let priorYieldPerCost: number | null = null;
+    let recentYieldPerCost: number | null = yieldPerCost;
+    let yieldPerCostRatio: number | null = null;
+    let recentBucket: Bucket = total;
+
+    if (ordered.length >= 2) {
+      const windowSize = Math.min(recentWindow, Math.floor(ordered.length / 2));
+      const priorBucket = sumBuckets(ordered.slice(0, ordered.length - windowSize));
+      recentBucket = sumBuckets(ordered.slice(ordered.length - windowSize));
+      priorYieldPerCost =
+        priorBucket.totalCost > 0
+          ? roundMetric(priorBucket.verified / priorBucket.totalCost)
+          : null;
+      recentYieldPerCost =
+        recentBucket.totalCost > 0
+          ? roundMetric(recentBucket.verified / recentBucket.totalCost)
+          : null;
+      if (priorYieldPerCost !== null && priorYieldPerCost > 0 && recentYieldPerCost !== null) {
+        yieldPerCostRatio = roundMetric(recentYieldPerCost / priorYieldPerCost);
+      }
+    }
+
+    const active = ordered.length >= 2 && recentBucket.totalCost > 0 ? recentBucket : total;
+    const activeYieldPerCost = active.totalCost > 0 ? active.verified / active.totalCost : null;
+    const hasEnoughForLowEfficiency =
+      active.attempted >= minAttemptsForEfficiency ||
+      (ordered.length >= 2 &&
+        total.attempted >= minAttemptsForEfficiency &&
+        activeYieldPerCost !== null &&
+        activeYieldPerCost < minYieldPerCost);
+
+    let status: MethodHealthStatus = 'healthy';
+    let reason: DemotionReason | null = null;
+    if (consecutiveZeroYield >= minZeroYieldForDemotion) {
+      status = 'demoted';
+      reason = 'consecutive_zero_yield';
+    } else if (
+      hasEnoughForLowEfficiency &&
+      activeYieldPerCost !== null &&
+      activeYieldPerCost < minYieldPerCost
+    ) {
+      status = 'demoted';
+      reason = 'low_yield_per_cost';
+    } else if (
+      yieldPerCostRatio !== null &&
+      yieldPerCostRatio <= maxDropRatio &&
+      recentBucket.attempted >= minAttemptsForEfficiency
+    ) {
+      status = 'repair_needed';
+      reason = 'yield_drop';
+    }
+
+    trends.push({
+      state: cohort.state,
+      method: cohort.method,
+      editions: ordered.length,
+      attempted: total.attempted,
+      verified: total.verified,
+      zeroYield: total.zeroYield,
+      rejected: total.rejected,
+      totalCost: roundMetric(total.totalCost),
+      consecutiveZeroYield,
+      yieldPerCost,
+      priorYieldPerCost,
+      recentYieldPerCost,
+      yieldPerCostRatio,
+      status,
+      reason,
+    });
+  }
+
+  return trends.sort(
+    (a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      b.consecutiveZeroYield - a.consecutiveZeroYield ||
+      b.zeroYield - a.zeroYield ||
+      b.totalCost - a.totalCost ||
+      a.state.localeCompare(b.state) ||
+      a.method.localeCompare(b.method),
+  );
+}
+
 /**
- * Privacy-safe per-method yield efficiency and top zero-yield `(state, method)` repair targets
- * (ENG-08 / D-116). Contains only aggregate counts, state codes, and method names.
+ * Rolling yield-efficiency trend per `(state, method)` cohort (ENG-08 / D-116).
+ * Deterministic and privacy-safe: contains only state codes, method names, and aggregate metrics.
+ */
+export function methodTrend(
+  history: readonly Outcome[],
+  opts: MethodTrendOptions = {},
+): MethodTrend[] {
+  return computeMethodTrends(deduplicate(history), opts);
+}
+
+/**
+ * Flags `(state, method)` cohorts whose consecutive zero-yield count or yield-per-cost crossed
+ * demotion/repair thresholds so the daily engine surfaces decaying parsers before coverage drops.
+ */
+export function demotedMethods(
+  history: readonly Outcome[],
+  opts: MethodTrendOptions = {},
+): DemotedMethod[] {
+  return computeMethodTrends(deduplicate(history), opts).filter(
+    (row): row is DemotedMethod => row.status !== 'healthy' && row.reason !== null,
+  );
+}
+
+/**
+ * Privacy-safe per-method yield efficiency, top zero-yield `(state, method)` repair targets,
+ * and rolling demotion/repair signals (ENG-08 / D-116). Contains only aggregate counts, state
+ * codes, and method names.
  */
 export function yieldDiagnostics(
   history: readonly Outcome[],
-  opts: { readonly topHotspots?: number } = {},
+  opts: MethodTrendOptions & {
+    readonly topHotspots?: number;
+    readonly topDemoted?: number;
+  } = {},
 ): YieldDiagnostics {
   const topHotspots = Math.max(0, Math.floor(opts.topHotspots ?? 10));
+  const topDemoted = Math.max(0, Math.floor(opts.topDemoted ?? 20));
+  const deduped = deduplicate(history);
   const methodTotals = new Map<
     string,
     { attempted: number; verified: number; zeroYield: number; rejected: number; totalCost: number }
@@ -230,7 +466,7 @@ export function yieldDiagnostics(
     }
   >();
 
-  for (const row of deduplicate(history)) {
+  for (const row of deduped) {
     const zeroYield = row.attempted - row.verified - row.rejected;
     const m = methodTotals.get(row.method) ?? {
       attempted: 0,
@@ -298,5 +534,9 @@ export function yieldDiagnostics(
     )
     .slice(0, topHotspots);
 
-  return { byMethod, topZeroYieldHotspots };
+  const flagged = computeMethodTrends(deduped, opts)
+    .filter((row): row is DemotedMethod => row.status !== 'healthy' && row.reason !== null)
+    .slice(0, topDemoted);
+
+  return { byMethod, topZeroYieldHotspots, demotedMethods: flagged };
 }

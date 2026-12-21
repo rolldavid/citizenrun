@@ -437,9 +437,23 @@ export async function publishLedger(
   // Only actual link losses on the same office can re-open a crawl priority.
   // A high score alone may reflect a different field or a neighboring office.
   const linkLosses = new Map<string, string | null>();
+  const partyRoutes = new Set<string>();
   const links = bit('bodyPage') | bit('contact');
   let losses = 0;
   for (const row of book.offices) {
+    if (row.type === 'party-precinct-committee' || row.type === 'party-committee') {
+      const program = book.programs[row.program];
+      if (program) {
+        for (let i = 0; i < book.fields.length; i++) {
+          const rule = book.rules[program[i] ?? -1];
+          const field = book.fields[i];
+          const primaryMethod = rule?.methods[0];
+          if (rule && field && primaryMethod) {
+            partyRoutes.add(`${book.state}|${rule.lane}|${primaryMethod}|${field}`);
+          }
+        }
+      }
+    }
     if (!row.lost) continue;
     losses++;
     if (!(row.lost & links) || !isBodyTarget(row)) continue;
@@ -455,6 +469,8 @@ export async function publishLedger(
     refresh,
     scores,
     health,
+    dispatch,
+    partyRoutes,
     offices: book.offices.length,
     paths: book.fields.length,
     losses,
