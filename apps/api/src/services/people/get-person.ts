@@ -1,19 +1,29 @@
+import { users, visibleUser } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
-import type { CandidacyView, PartyLabel, PersonDetail } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import type { CandidacyView, PartyLabel, PersonDetail, UserSummary } from '@citizenrun/shared';
+import { and, eq, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { candidateToolsOn } from '../help/candidate-tools.ts';
+import { helpAvailability } from '../help/eligibility.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
 import { resolveRecordContext } from '../records/context.ts';
+import { loadUserSummaries } from '../users/user-summary.ts';
 import { personPositions, viewerPositionIssues } from './positions.ts';
 import { personFunding, personRecordKey } from './record-keys.ts';
 import { resolvePerson } from './resolve-person.ts';
+import { personToolsState } from './tools-state.ts';
 
-// E-PPL-01: the person page of an officeholder or candidate. The claim, link and
-// help keys arrive with claims and have their empty forms until then (D-798). Nothing is written.
+// E-PPL-01: the person page of an officeholder or candidate, with the claimed owner, the
+// candidate tools of the person's tools state, the owner's pending links and the viewer's claim
+// (D-095, D-480, D-798, D-801). Nothing is written. `photo_pending_key` is read only as "is set" and
+// never sent (INV-41).
 
 type DetailRow = {
   photoLicense: string | null;
@@ -23,6 +33,14 @@ type DetailRow = {
   /** people.field_meta as stored; only its `party` entry is sent (D-944). */
   fieldMeta: unknown;
   followerCount: number;
+  claimedBy: string | null;
+  donateUrl: string | null;
+  volunteerUrl: string | null;
+  /** people.pending_links as stored; sent to the owner only (D-801). */
+  pendingLinks: unknown;
+  photoPendingSet: boolean;
+  hasPhoto: boolean;
+  photoRole: string | null;
 };
 
 type SeatRow = {
@@ -56,6 +74,13 @@ async function readDetail(db: Db, personId: string): Promise<DetailRow | null> {
                p.origin ->> 'created_by' as origin,
                p.website,
                p.field_meta as "fieldMeta",
+               p.claimed_by as "claimedBy",
+               p.donate_url as "donateUrl",
+               p.volunteer_url as "volunteerUrl",
+               p.pending_links as "pendingLinks",
+               p.photo_pending_key is not null as "photoPendingSet",
+               p.photo_key is not null as "hasPhoto",
+               p.overrides -> 'photo_key' ->> 'role' as "photoRole",
                (select count(distinct f.follower_id)::int
                 from follows f
                 where (f.target_type = 'person' and f.target_id = p.id)
@@ -157,6 +182,153 @@ async function readCandidacies(
   });
 }
 
+// The jsonb of people.pending_links: snake_case keys, `requested_at` an ISO string.
+const StoredPendingLinksSchema = z.object({
+  website: z.string().nullable(),
+  donate_url: z.string().nullable(),
+  volunteer_url: z.string().nullable(),
+  requested_at: z.iso.datetime({ precision: 3 }),
+});
+
+const owner = alias(users, 'owner');
+
+type CandidateKeys = Pick<
+  PersonDetail,
+  'claimedBy' | 'tools' | 'help' | 'donateUrl' | 'volunteerUrl' | 'pendingLinks' | 'photoSource'
+> & { viewer: Omit<PersonDetail['viewer'], 'following'> };
+
+type ViewerClaimRow = {
+  status: PersonDetail['viewer']['claimStatus'];
+  code: string | null;
+  senderEmail: string | null;
+};
+
+/** The claimed owner as the viewer may see them (visibleUser), else null: an inactive owner or a blocked pair (PB-36). */
+async function readClaimedBy(
+  deps: Deps,
+  input: { ownerId: string; viewerId: string | null; now: Date },
+): Promise<UserSummary | null> {
+  // index: users_pkey
+  const [row] = await deps.db
+    .select({ id: owner.id })
+    .from(owner)
+    .where(and(eq(owner.id, input.ownerId), visibleUser(input.viewerId, owner)));
+  if (row === undefined) {
+    return null;
+  }
+  const summaries = await loadUserSummaries(deps.db, input.viewerId, [input.ownerId], {
+    media: deps.storage.media,
+    now: input.now,
+  });
+  return summaries.get(input.ownerId) ?? null;
+}
+
+/** The viewer's newest claim's status, and the code and sender of their pending claim, in one statement. */
+async function readViewerClaim(
+  db: Db,
+  personId: string,
+  viewerId: string,
+): Promise<ViewerClaimRow> {
+  // index: claims_user, claims_one_pending
+  const rows = await db.execute<ViewerClaimRow>(
+    sql`select (select newest.status from claims newest
+                where newest.user_id = ${viewerId}::uuid and newest.person_id = ${personId}::uuid
+                order by newest.id desc limit 1) as status,
+               pending.code,
+               pending.sender_email as "senderEmail"
+        from (select 1) as one
+        left join claims pending
+          on pending.user_id = ${viewerId}::uuid and pending.person_id = ${personId}::uuid
+         and pending.status = 'pending'`,
+    'objects',
+  );
+  return rows[0] ?? { status: null, code: null, senderEmail: null };
+}
+
+/** Whether the claim tool applies to the person: a candidacy and no approved claim. */
+async function claimable(db: Db, personId: string): Promise<boolean> {
+  // index: candidacies_person_election_key (person prefix), claims_one_approved_person
+  const rows = await db.execute<{ claimable: boolean }>(
+    sql`select exists (select 1 from candidacies where person_id = ${personId}::uuid)
+               and not exists (select 1 from claims
+                               where person_id = ${personId}::uuid and status = 'approved')
+               as claimable`,
+    'objects',
+  );
+  return rows[0]?.claimable === true;
+}
+
+function pendingLinksOf(stored: unknown): PersonDetail['pendingLinks'] {
+  const parsed = StoredPendingLinksSchema.safeParse(stored);
+  if (!parsed.success) {
+    return null;
+  }
+  return {
+    website: parsed.data.website,
+    donateUrl: parsed.data.donate_url,
+    volunteerUrl: parsed.data.volunteer_url,
+    requestedAt: parsed.data.requested_at,
+  };
+}
+
+function photoSourceOf(detail: DetailRow): PersonDetail['photoSource'] {
+  if (detail.photoRole === 'owner') {
+    return 'owner';
+  }
+  return detail.hasPhoto ? 'public_record' : null;
+}
+
+/** The candidate keys of PersonDetail: the owner, the tools, help, links and the viewer's claim (D-095, D-480, D-798, D-801). */
+async function readCandidateKeys(
+  deps: Deps,
+  input: { personId: string; detail: DetailRow; viewerId: string | null; now: Date },
+): Promise<CandidateKeys> {
+  const { db } = deps;
+  const { personId, detail, viewerId, now } = input;
+  const flags = flagsOf(deps);
+  const ownerId = detail.claimedBy;
+  const isOwner = viewerId !== null && ownerId === viewerId;
+  const [toolsOn, claimedBy, viewerClaim] = await Promise.all([
+    personToolsState(db, personId).then((state) => candidateToolsOn(flags, state)),
+    ownerId === null ? Promise.resolve(null) : readClaimedBy(deps, { ownerId, viewerId, now }),
+    viewerId === null ? Promise.resolve(null) : readViewerClaim(db, personId, viewerId),
+  ]);
+  // Null for an unclaimed person, an inactive owner, a blocked pair and the owner.
+  const help =
+    ownerId === null || claimedBy === null || isOwner
+      ? null
+      : await helpAvailability(db, flags, { viewerId, targetUserId: ownerId, now });
+  const sendTo = deps.env.CLAIMS_EMAIL;
+  const pendingClaim =
+    viewerClaim !== null &&
+    viewerClaim.code !== null &&
+    viewerClaim.senderEmail !== null &&
+    sendTo !== null
+      ? { code: viewerClaim.code, senderEmail: viewerClaim.senderEmail, sendTo }
+      : null;
+  // Donate and Volunteer only on a claimed profile whose tools are on, even when stored (D-095).
+  const linksLive = ownerId !== null && toolsOn;
+  return {
+    claimedBy,
+    tools: {
+      claims: toolsOn && (await claimable(db, personId)),
+      links: toolsOn && ownerId !== null,
+      help: help !== null,
+    },
+    help,
+    donateUrl: linksLive ? detail.donateUrl : null,
+    volunteerUrl: linksLive ? detail.volunteerUrl : null,
+    pendingLinks: isOwner ? pendingLinksOf(detail.pendingLinks) : null,
+    photoSource: photoSourceOf(detail),
+    viewer: {
+      isOwner,
+      claimStatus: viewerClaim?.status ?? null,
+      photoPending: isOwner && detail.photoPendingSet,
+      pendingClaim,
+    },
+  };
+}
+
 /**
  * PersonDetail for a viewer (null when logged out); null when the person does not resolve. Also
  * called by the public person page (D-165) with `publicPage`, which reads as a logged-out viewer
@@ -212,6 +384,7 @@ export async function loadPersonDetail(
   if (detail === null) {
     return null;
   }
+  const candidate = await readCandidateKeys(deps, { personId: summary.id, detail, viewerId, now });
   // The proof of party, only when the person has one (D-944).
   const proof = fieldMetaEntries(detail.fieldMeta, [['party', 'party', summary.party]], {
     table: 'people',
@@ -224,12 +397,12 @@ export async function loadPersonDetail(
     ...summary,
     photoLicense: detail.photoLicense,
     photoSourceUrl: detail.photoSourceUrl,
-    photoSource: null,
+    photoSource: candidate.photoSource,
     origin: originOf(detail.origin),
     website: detail.website,
-    donateUrl: null,
-    volunteerUrl: null,
-    pendingLinks: null,
+    donateUrl: candidate.donateUrl,
+    volunteerUrl: candidate.volunteerUrl,
+    pendingLinks: candidate.pendingLinks,
     fieldMeta: proof.entries,
     seats,
     candidacies,
@@ -237,16 +410,10 @@ export async function loadPersonDetail(
     record,
     funding,
     positions,
-    claimedBy: null,
+    claimedBy: candidate.claimedBy,
     followerCount: detail.followerCount,
-    tools: { claims: false, links: false, help: false },
-    help: null,
-    viewer: {
-      following: summary.viewer.following,
-      isOwner: false,
-      claimStatus: null,
-      photoPending: false,
-      pendingClaim: null,
-    },
+    tools: candidate.tools,
+    help: candidate.help,
+    viewer: { following: summary.viewer.following, ...candidate.viewer },
   };
 }
