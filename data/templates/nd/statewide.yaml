@@ -57,7 +57,47 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall equalize the valuation and assessment of property throughout the state, and has power to equalize the assessment, classification, and exemption status of property in this state between assessment districts of the same county, and between the different counties of the state.'
+        citation: 'N.D.C.C. § 57-13-04 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://ndlegis.gov/constit/a14.pdf'
+        quote: 'The ethics commission shall consist of five members, appointed for four-year terms by consensus agreement of the governor, the majority leader of the senate, and the minority leader of the senate.'
+        citation: 'N.D. Const. art. XIV, § 3(3)'
+      - power: 'oil-gas-permits'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t38c08.pdf'
+        quote: 'A person may not commence operations for the drilling of a well for oil or gas without obtaining a permit from the industrial commission under rules as may be adopted by the commission and paying to the commission a fee for each well in an amount to be determined by the commission.'
+        citation: 'N.D.C.C. § 38-08-05(1) (the industrial commission is the governor, the attorney general and the agriculture commissioner, § 54-17-02)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t21c10.pdf'
+        quote: "Subject to the provisions of section 21-10-02, the board shall invest the following funds: a. State bonding fund. b. Teachers' fund for retirement."
+        citation: 'N.D.C.C. § 21-10-06(1) (the state investment board, of which the governor is a member, § 21-10-01(1); item e is the public employees retirement system)'
+      - power: 'property-assessment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall meet annually on the second Tuesday in July at the office of the state tax commissioner and shall assess all of the taxable property which such board is required to assess pursuant to and in accordance with the provisions of section 4 of article X of the Constitution of North Dakota, as amended, and the statutes of this state.'
+        citation: 'N.D.C.C. § 57-13-02 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t21c10.pdf'
+        quote: 'The board is charged with the investment of the funds enumerated in section 21-10-06.'
+        citation: 'N.D.C.C. § 21-10-02(1) (the state investment board, of which the governor is a member, § 21-10-01(1))'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a09.pdf'
+        quote: 'The superintendent of public instruction, governor, attorney general, secretary of state and state treasurer comprise a board of commissioners, to be denominated the "board of university and school lands". Subject to the provisions of this article and any law that may be passed by the legislative assembly, the board has control of the appraisement, sale, rental, and disposal of all school and university lands, and the proceeds from the sale of such lands shall be invested as provided by law.'
+        citation: 'N.D. Const. art. IX, § 3'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a05.pdf'
+        quote: "Every bill passed by the legislative assembly must be presented to the governor for the governor's signature. If the governor signs the bill, it becomes law. The governor may veto a bill passed by the legislative assembly."
+        citation: 'N.D. Const. art. V, § 9'
     pay:
       kind: 'salary'
       amount_cents: 16800000
@@ -132,7 +172,12 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://ndlegis.gov/constit/a05.pdf'
+        quote: "The lieutenant governor shall serve as president of the senate. If the senate is equally divided on a question, the lieutenant governor may vote on procedural matters and on substantive matters if the lieutenant governor's vote would be decisive."
+        citation: 'N.D. Const. art. V, § 12'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -207,7 +252,27 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://ndlegis.gov/cencode/t16-1c01.pdf'
+        quote: 'The secretary of state is, ex officio, supervisor of elections and may employ additional personnel to administer this title.'
+        citation: 'N.D.C.C. § 16.1-01-01(1)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t16-1c08-1.pdf'
+        quote: "If a substantial irregularity is evident or reasonably alleged, the secretary of state may arrange an audit of any statement filed pursuant to this chapter, to be performed by a certified public accountant of the filer's choice, subject to approval by the secretary of state."
+        citation: 'N.D.C.C. § 16.1-08.1-05(1)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t15c03.pdf'
+        quote: 'Subject to the provisions of section 15-03-05, the board of university and school lands shall apply the prudent investor rule in investing the permanent funds under its control.'
+        citation: 'N.D.C.C. § 15-03-04 (the board is the governor, secretary of state, state treasurer, attorney general and superintendent of public instruction, § 15-01-01)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a09.pdf'
+        quote: 'The superintendent of public instruction, governor, attorney general, secretary of state and state treasurer comprise a board of commissioners, to be denominated the "board of university and school lands". Subject to the provisions of this article and any law that may be passed by the legislative assembly, the board has control of the appraisement, sale, rental, and disposal of all school and university lands, and the proceeds from the sale of such lands shall be invested as provided by law.'
+        citation: 'N.D. Const. art. IX, § 3'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -282,7 +347,27 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t54c12.pdf'
+        quote: "The attorney general and the attorney general's assistants are authorized to institute and prosecute all cases in which the state is a party, whenever in their judgment it would be for the best interests of the state so to do."
+        citation: 'N.D.C.C. § 54-12-02'
+      - power: 'oil-gas-permits'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t38c08.pdf'
+        quote: 'A person may not commence operations for the drilling of a well for oil or gas without obtaining a permit from the industrial commission under rules as may be adopted by the commission and paying to the commission a fee for each well in an amount to be determined by the commission.'
+        citation: 'N.D.C.C. § 38-08-05(1) (the industrial commission is the governor, the attorney general and the agriculture commissioner, § 54-17-02)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t06c09.pdf'
+        quote: 'The industrial commission shall operate, manage, and control the Bank of North Dakota, locate and maintain its places of business, of which the principal place must be within the state, and make and enforce orders, rules, regulations, and bylaws for the transaction of its business.'
+        citation: 'N.D.C.C. § 6-09-02 (all state funds are deposited in the Bank, § 6-09-07; the industrial commission is the governor, the attorney general and the agriculture commissioner, § 54-17-02)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a09.pdf'
+        quote: 'The superintendent of public instruction, governor, attorney general, secretary of state and state treasurer comprise a board of commissioners, to be denominated the "board of university and school lands". Subject to the provisions of this article and any law that may be passed by the legislative assembly, the board has control of the appraisement, sale, rental, and disposal of all school and university lands, and the proceeds from the sale of such lands shall be invested as provided by law.'
+        citation: 'N.D. Const. art. IX, § 3'
     pay:
       kind: 'salary'
       amount_cents: 19784100
@@ -362,7 +447,17 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall equalize the valuation and assessment of property throughout the state, and has power to equalize the assessment, classification, and exemption status of property in this state between assessment districts of the same county, and between the different counties of the state.'
+        citation: 'N.D.C.C. § 57-13-04 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'property-assessment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall meet annually on the second Tuesday in July at the office of the state tax commissioner and shall assess all of the taxable property which such board is required to assess pursuant to and in accordance with the provisions of section 4 of article X of the Constitution of North Dakota, as amended, and the statutes of this state.'
+        citation: 'N.D.C.C. § 57-13-02 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -437,7 +532,32 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall equalize the valuation and assessment of property throughout the state, and has power to equalize the assessment, classification, and exemption status of property in this state between assessment districts of the same county, and between the different counties of the state.'
+        citation: 'N.D.C.C. § 57-13-04 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t21c10.pdf'
+        quote: "Subject to the provisions of section 21-10-02, the board shall invest the following funds: a. State bonding fund. b. Teachers' fund for retirement."
+        citation: 'N.D.C.C. § 21-10-06(1) (the state investment board, of which the state treasurer is a member, § 21-10-01(1); item e is the public employees retirement system)'
+      - power: 'property-assessment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall meet annually on the second Tuesday in July at the office of the state tax commissioner and shall assess all of the taxable property which such board is required to assess pursuant to and in accordance with the provisions of section 4 of article X of the Constitution of North Dakota, as amended, and the statutes of this state.'
+        citation: 'N.D.C.C. § 57-13-02 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t21c10.pdf'
+        quote: 'The board is charged with the investment of the funds enumerated in section 21-10-06.'
+        citation: 'N.D.C.C. § 21-10-02(1) (the state investment board, of which the state treasurer is a member, § 21-10-01(1))'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/constit/a09.pdf'
+        quote: 'The superintendent of public instruction, governor, attorney general, secretary of state and state treasurer comprise a board of commissioners, to be denominated the "board of university and school lands". Subject to the provisions of this article and any law that may be passed by the legislative assembly, the board has control of the appraisement, sale, rental, and disposal of all school and university lands, and the proceeds from the sale of such lands shall be invested as provided by law.'
+        citation: 'N.D. Const. art. IX, § 3'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -512,7 +632,17 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall equalize the valuation and assessment of property throughout the state, and has power to equalize the assessment, classification, and exemption status of property in this state between assessment districts of the same county, and between the different counties of the state.'
+        citation: 'N.D.C.C. § 57-13-04 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'property-assessment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c01.pdf'
+        quote: 'Shall exercise general supervision over all assessors of general property or other taxes, over township, county, and city boards of equalization and over all other assessing officers, in the performance of their duties, to the end that all assessments of property be made relatively just and equal in compliance with the laws of the state.'
+        citation: 'N.D.C.C. § 57-01-02(2)'
     pay:
       kind: 'salary'
       amount_cents: 14531400
@@ -587,7 +717,12 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 3
+        source_url: 'https://ndlegis.gov/cencode/t26-1c25.pdf'
+        quote: 'If within the waiting period or any extension thereof as provided in subsection 4 of section 26.1-25-04 the commissioner finds that a filing does not meet the requirements of this chapter, the commissioner shall send to the insurer or advisory organization which made the filing written notice of disapproval of the filing specifying therein in what respects the commissioner finds the filing fails to meet the requirements of this chapter and stating that the filing will not become effective.'
+        citation: 'N.D.C.C. § 26.1-25-05(1)'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -662,7 +797,27 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall equalize the valuation and assessment of property throughout the state, and has power to equalize the assessment, classification, and exemption status of property in this state between assessment districts of the same county, and between the different counties of the state.'
+        citation: 'N.D.C.C. § 57-13-04 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'oil-gas-permits'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t38c08.pdf'
+        quote: 'A person may not commence operations for the drilling of a well for oil or gas without obtaining a permit from the industrial commission under rules as may be adopted by the commission and paying to the commission a fee for each well in an amount to be determined by the commission.'
+        citation: 'N.D.C.C. § 38-08-05(1) (the industrial commission is the governor, the attorney general and the agriculture commissioner, § 54-17-02)'
+      - power: 'property-assessment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t57c13.pdf'
+        quote: 'The state board of equalization shall meet annually on the second Tuesday in July at the office of the state tax commissioner and shall assess all of the taxable property which such board is required to assess pursuant to and in accordance with the provisions of section 4 of article X of the Constitution of North Dakota, as amended, and the statutes of this state.'
+        citation: 'N.D.C.C. § 57-13-02 (the board is the governor, state treasurer, state auditor, agriculture commissioner and state tax commissioner, § 57-13-01)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t06c09.pdf'
+        quote: 'The industrial commission shall operate, manage, and control the Bank of North Dakota, locate and maintain its places of business, of which the principal place must be within the state, and make and enforce orders, rules, regulations, and bylaws for the transaction of its business.'
+        citation: 'N.D.C.C. § 6-09-02 (all state funds are deposited in the Bank, § 6-09-07; the industrial commission is the governor, the attorney general and the agriculture commissioner, § 54-17-02)'
     pay:
       kind: 'salary'
       amount_cents: 14500300
@@ -745,7 +900,17 @@ statewide:
       source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
       quote: 'The primary election ballot for party nominations shall contain the following offices in the following order under each party column: 1. Congressional: United States senator representative in Congress 2. Legislative: state senator __________ district state representative __________ district 3. State offices: governor and lieutenant governor secretary of state state auditor state treasurer attorney general insurance commissioner agriculture commissioner public service commissioner tax commissioner'
       citation: 'N.D.C.C. § 16.1-11-26'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://ndlegis.gov/cencode/t49c02.pdf'
+        quote: 'The commission shall supervise the rates of all public utilities. It shall have the power, after notice and hearing, to originate, establish, modify, adjust, promulgate, and enforce tariffs, rates, joint rates, and charges of all public utilities.'
+        citation: 'N.D.C.C. § 49-02-03'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://ndlegis.gov/cencode/t49c22.pdf'
+        quote: 'Upon designation of a site or corridor, the commission shall issue a certificate of site compatibility or a certificate of corridor compatibility with such terms, conditions, or modifications deemed necessary.'
+        citation: 'N.D.C.C. § 49-22-08(6) (no electric energy conversion facility may be built without the certificate, § 49-22-07(1))'
     pay:
       kind: 'salary'
       amount_cents: 14343400
@@ -804,7 +969,12 @@ statewide:
     schedule: 'nd_pension_board'
     track_set: 'nd_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ndlegis.gov/cencode/t21c10.pdf'
+        quote: 'The governing body of each fund enumerated in section 21-10-06 shall establish policies on investment goals and objectives and asset allocation for each respective fund.'
+        citation: 'N.D.C.C. § 21-10-02.1(1) (the retirement board governs the public employees retirement system, whose investment the state investment board supervises, § 54-52-14.1)'
     pay: null
     pay_range: null
     benefits: null
@@ -881,6 +1051,11 @@ legislature:
         value: 'may hold no full-time appointive state office established by the constitution or designated by law while serving'
         source_url: 'https://ndlegis.gov/constit/a04.pdf'
         quote: 'While serving in the legislative assembly, no member may hold any full-time appointive state office established by this constitution or designated by law.'
+        citation: 'N.D. Const. art. IV, § 6'
+      - kind: 'outside_employment_ban'
+        value: 'during the term may not be appointed to a full-time office the legislative assembly created, or whose pay it raised by more than the general rate of increase for full-time state employees'
+        source_url: 'https://ndlegis.gov/constit/a04.pdf'
+        quote: 'During the term for which elected, no member of the legislative assembly may be appointed to any full-time office that has been created by the legislative assembly. During the term for which elected, no member of the legislative assembly may be appointed to any full-time office for which the legislative assembly has increased the compensation in an amount greater than the general rate of increase provided to full-time state employees.'
         citation: 'N.D. Const. art. IV, § 6'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
@@ -971,6 +1146,11 @@ legislature:
         value: 'may hold no full-time appointive state office established by the constitution or designated by law while serving'
         source_url: 'https://ndlegis.gov/constit/a04.pdf'
         quote: 'While serving in the legislative assembly, no member may hold any full-time appointive state office established by this constitution or designated by law.'
+        citation: 'N.D. Const. art. IV, § 6'
+      - kind: 'outside_employment_ban'
+        value: 'during the term may not be appointed to a full-time office the legislative assembly created, or whose pay it raised by more than the general rate of increase for full-time state employees'
+        source_url: 'https://ndlegis.gov/constit/a04.pdf'
+        quote: 'During the term for which elected, no member of the legislative assembly may be appointed to any full-time office that has been created by the legislative assembly. During the term for which elected, no member of the legislative assembly may be appointed to any full-time office for which the legislative assembly has increased the compensation in an amount greater than the general rate of increase provided to full-time state employees.'
         citation: 'N.D. Const. art. IV, § 6'
 federal:
   us_house:
