@@ -96,11 +96,22 @@ const NY_INDEPENDENT_CAPS = new Map([
   ['N.Y. Election Law § 6-142(2)(g)', 1500],
 ]);
 
-// These lesser-of provisions encode a fixed ceiling with a separate
-// statutory formula. Never publish the ceiling as the required number
+// These provisions encode bounds with a separate
+// statutory formula. Never publish a bound as the required number
 // without the applicable voter, party enrollment or election denominator.
 function petitionLimit(state: string, out: TrackOut): Citation | null {
   const rule = out.signatures;
+  // Unlike an allowed interval for petition submissions, these are bounds
+  // on the required minimum. Office population is not voter registration.
+  if (
+    state === 'IA' &&
+    out.track === 'nonpartisan' &&
+    rule?.value.kind === 'range' &&
+    rule.value.min === 10 &&
+    rule.value.max === 50 &&
+    rule.citation.citation === 'Iowa Code § 277.4(2)(a)'
+  )
+    return rule.citation;
   if (rule?.value.kind !== 'fixed') return null;
   const section = rule.citation.citation;
   // New York P6 item 5. Section 6-164 adopts the designating threshold.

@@ -152,6 +152,8 @@ describe('IA school and education rules', () => {
         expect(weekdayOf(election)).toBe(TUESDAY);
         expect(track?.opensOn?.value).toBe(daysBefore(election, 71));
         expect(track?.closesOn.value).toBe(daysBefore(election, 47));
+        expect(track?.petitionDue).toEqual(election >= '2027-01-01' ? track?.closesOn : null);
+        expect(track?.petitionOpens).toBeNull();
         expect(weekdayOf(track?.opensOn?.value ?? ''), election).toBe(MONDAY);
         expect(weekdayOf(track?.closesOn.value ?? ''), election).toBe(THURSDAY);
         expect(track?.closesTime?.value).toBe('17:00');

@@ -84,8 +84,8 @@ const SCHOOL_HOUR = cite(
 );
 const SCHOOL_SIGNATURES = cite(
   'Iowa Code § 277.4(2)(a)',
-  `${CODE}277.pdf`,
-  'If the candidate is running for a seat in the district which is voted for at-large, the petition must be signed by the greater of at least ten eligible electors or a number of eligible electors equal in number to not less than one percent of the registered voters of the school district, which number need not be more than fifty.',
+  `${CODE}277.4.pdf`,
+  'Each candidate shall be nominated by petition. If the candidate is running for a seat in the district which is voted for at-large, the petition must be signed by the greater of at least ten eligible electors or a number of eligible electors equal in number to not less than one percent of the registered voters of the school district, which number need not be more than fifty. If the candidate is running for a seat which is voted for only by the voters of a director district, the petition must be signed by the greater of at least ten eligible electors of the director district or a number of eligible electors equal in number to not less than one percent of the registered voters in the director district, which number need not be more than fifty.',
 );
 const OLD_SCHOOL_WITHDRAWAL = cite(
   'Iowa Code § 44.9(3); § 277.4(4)',
@@ -189,14 +189,16 @@ function filingTrack(filing: Filing, election: IsoDate): TrackOut {
   const opens = daysBefore(election, FIRST_DAY);
   const unrolled = daysBefore(election, LAST_DAY);
   const closes = lastDay(unrolled);
+  const deadline = computed(closes, closes === unrolled ? filing.window : COMPUTATION);
   const withdrawal = selectVersion(filing.withdrawal, election);
   return {
     track: 'nonpartisan',
     opensOn: computed(opens, filing.window),
-    closesOn: computed(closes, closes === unrolled ? filing.window : COMPUTATION),
+    closesOn: deadline,
     closesTime: computed('17:00', filing.hour),
     petitionOpens: null,
-    petitionDue: null,
+    // §§ 277.4 and 260C.15 require the petition with the nomination papers.
+    petitionDue: opens >= COMMISSIONER_FROM ? deadline : null,
     fee: localNominationFee(opens),
     signatures: filing.signatures,
     alternatives: [],
@@ -277,7 +279,11 @@ function step(
  * The generic steps in the generic order (D-614). The petition is filed with the candidate's
  * affidavit by the closing day, so collecting signatures is anchored to it with that rule's note.
  */
-function plan(eligibility: Citation, affidavit: Citation): RunPlanTemplate {
+function plan(
+  eligibility: Citation,
+  affidavit: Citation,
+  declaration = affidavit,
+): RunPlanTemplate {
   return {
     state: STATE,
     validFrom: TEXT_FROM,
@@ -285,7 +291,7 @@ function plan(eligibility: Citation, affidavit: Citation): RunPlanTemplate {
       step('check_eligibility', 'always', null, [], note(eligibility)),
       step('choose_ballot_line', 'partisan', null, [], null),
       step('collect_signatures', 'signatures', 'closes_on', ['petition'], note(affidavit)),
-      step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(affidavit)),
+      step('prepare_declaration', 'always', 'closes_on', ['declaration'], note(declaration)),
       step('pay_filing_fee', 'fee', 'closes_on', [], null),
       step('file_paperwork', 'always', 'closes_on', [], null),
       step('confirm_on_ballot', 'always', null, [], null),
@@ -298,6 +304,14 @@ function plan(eligibility: Citation, affidavit: Citation): RunPlanTemplate {
 }
 
 const SCHOOL_BOARD_PLAN = plan(SCHOOL_ELIGIBILITY, AFFIDAVIT);
+// No exact count without the right registration total. The conditional
+// signature step is then absent, so retain the rule on the affidavit step.
+const CURRENT_SCHOOL_PLAN = withCommissioner(
+  plan(SCHOOL_ELIGIBILITY, AFFIDAVIT, {
+    ...SCHOOL_SIGNATURES,
+    citation: 'Iowa Code § 277.4(2)(a)–(b). File the petition with the candidate’s affidavit.',
+  }),
+);
 const COLLEGE_BOARD_PLAN = plan(COLLEGE_ELIGIBILITY, COLLEGE_AFFIDAVIT);
 
 function runPlanFor(
@@ -310,7 +324,7 @@ function runPlanFor(
   }
   switch (officeTypeId) {
     case 'school-board':
-      return on >= COMMISSIONER_FROM ? withCommissioner(SCHOOL_BOARD_PLAN) : SCHOOL_BOARD_PLAN;
+      return on >= COMMISSIONER_FROM ? CURRENT_SCHOOL_PLAN : SCHOOL_BOARD_PLAN;
     case 'community-college-board':
       return COLLEGE_BOARD_PLAN;
     default:
