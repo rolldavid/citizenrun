@@ -78,8 +78,26 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'To fix and from time to time to increase or decrease water and sewer rates, tolls or charges, including but not necessarily limited to use charges, connection fees and standby charges, for services or facilities furnished by the district, and to pledge such revenue for the payment of any indebtedness of the district.'
+            citation: 'W.S. 41-10-113(a)(xxi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'In addition to the other means providing revenue for such districts, the board shall have power and authority to levy and collect general (ad valorem) taxes on and against all taxable property within the district.'
+            citation: 'W.S. 41-10-114'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'To prescribe the duties of officers, agents, employees and servants, and fix their compensation provided that the compensation of district employees and officers shall be established as prevailing rates of pay for equivalent work;'
+            citation: 'W.S. 41-10-113(a)(xviii)'
+        # The board fixes each director's pay up to $25 a meeting (41-10-110(f)): a maximum, not pay
+        # (D-317); the maximum belongs to the statute pay file.
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -142,7 +160,22 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'At the election a board of five (5) trustees shall be elected who shall serve without compensation to govern the affairs of the district.'
+            citation: 'W.S. 35-2-404(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'Notwithstanding subsection (b) of this section, if the board of trustees votes to increase the mill levy beyond three (3) mills as authorized by subsection (b) of this section, the board of county commissioners shall call an election within the district upon the question of whether the mill levy should be increased beyond three (3) mills.'
+            citation: 'W.S. 35-2-414(c)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: "Subject to constitutional limitations, in addition to any other securities the legislature authorizes or has authorized by law for investment, any funds of the district may be invested by the board in any security which has been recommended by an investment advisor registered under the Uniform Investment Advisor's Act of 1940 as amended, or any bank exercising its trust powers, and approved by the district board."
+            citation: 'W.S. 35-2-403(d)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -213,7 +246,22 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
           quote: 'At the first subsequent director election following establishment of a new district, five (5) supervisors, who reside within the district shall be elected at large by a nonpartisan ballot.'
           citation: 'W.S. 11-16-120(a)(i)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+            quote: 'Carry out preventive and control measures and works of improvement within the district, including engineering operations, range management, methods of cultivation, the growing of grass or other vegetation, changes in use of land or any measure which may be developed for the control of erosion and better use of soil, and works of improvement for flood prevention or the conservation, development, utilization and disposal of water on lands owned or controlled by this state or its agencies, with the cooperation of the agency administering and having jurisdiction thereof, or on other lands within the district with the consent of the owner or occupier of the lands;'
+            citation: 'W.S. 11-16-122(b)(vii)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+            quote: '(b) A conservation district organized under this act and the supervisors thereof, in addition to other powers granted by this act, may: (i) Employ personnel and determine their duties and conditions of employment;'
+            citation: 'W.S. 11-16-122(b)(i)'
+          - power: 'property-tax-levy'
+            relevance: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title11.pdf'
+            quote: 'The proposition to impose a tax under this act shall be at the expense of the county and may be submitted to the voters of the county upon the receipt by the board of county commissioners of a petition requesting the election signed by a majority of the supervisors of the district.'
+            citation: 'W.S. 11-16-134(b)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -467,7 +515,12 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 18-15-106(e)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The board of county commissioners, at the time of making the levy for county purposes, shall levy a tax for that year upon the taxable property in the district for necessary expenses of the district as determined by the district board.'
+            citation: 'W.S. 18-15-110(b)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -540,8 +593,19 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+            quote: 'The board of directors shall, under the supervision of the board of supervisors, be the governing body of the watershed improvement district.'
+            citation: 'W.S. 41-8-112(a)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title41.pdf'
+          quote: 'Members of the board of directors shall receive no salaries, but such members may be entitled to expenses for meetings and travel in the performance of their duties as approved by the board of supervisors.'
+          citation: 'W.S. 41-8-115'
         pay_range: null
         benefits: null
         eligibility:
@@ -663,7 +727,17 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'The trustees shall establish all other charges, fees and rates to be derived from the operation of the hospital, nursing home or any other facility of the rural health care district.'
+            citation: 'W.S. 35-2-721'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title35.pdf'
+            quote: 'Up to an additional two (2) mills may be imposed on each dollar of assessed valuation of the property if approved by the board of trustees and if approved by the electors as provided in subsection (d) of this section.'
+            citation: 'W.S. 35-2-708(c)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -738,8 +812,29 @@ special_districts:
           source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
           quote: 'The names of candidates shall appear without party designation, one (1) name to a line.'
           citation: 'W.S. 22-29-113(j)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'Establish and collect charges for water, sanitation and related services and the use of improvements or services provided by the district, including authority to change the amount or rate thereof, and to pledge the revenues therefrom for the payment of district indebtedness;'
+            citation: 'W.S. 18-16-107(a)(xi)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'The board of directors may annually levy, not to exceed three (3) mills on the assessed value of the taxable property within the district, and collect taxes for district purposes upon property within the limits of the district.'
+            citation: 'W.S. 18-16-114'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+            quote: 'Provide for the opening, widening, extending, straightening and surfacing in whole or in part of any street and snow removal or clearance for the same or other roads or streets;'
+            citation: 'W.S. 18-16-107(a)(xix)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://wyoleg.gov/statutes/compress/title18.pdf'
+          quote: 'The members of the board shall serve without compensation but shall receive reimbursement for actual and necessary expenses incurred in connection with the performance of their duties.'
+          citation: 'W.S. 18-16-109(a)'
         pay_range: null
         benefits: null
         eligibility:
