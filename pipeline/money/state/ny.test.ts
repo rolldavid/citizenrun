@@ -953,7 +953,10 @@ describe('the ny-boe registry entry', () => {
     expect(nyBoeEntry.state).toBe('NY');
     expect(STATE_ADAPTER_ID_PATTERN.test(nyBoeEntry.id)).toBe(true);
     expect(() => {
-      assertAdapterRegistry([...STATE_ADAPTERS, nyBoeEntry]);
+      assertAdapterRegistry([
+        ...STATE_ADAPTERS.filter((entry) => entry.state !== nyBoeEntry.state),
+        nyBoeEntry,
+      ]);
     }).not.toThrow();
     expect(nyBoeEntry.profile).toBe(nyBoeProfile);
     expect(nyBoeProfile.datasets).toEqual(['ny-boe-cf', 'ny-boe-cf-filers']);

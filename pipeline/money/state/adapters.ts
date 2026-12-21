@@ -2,8 +2,14 @@
 // the order wa-pdc, tx-tec, va-elect, nc-sbe-cf, la-ethics, then every later state adapter in
 // ascending order of state code. Two entries for one state, or an entry whose id is not
 // `<st>-<agency>` for its own state, fail at load.
+import { caCalaccessEntry } from '../../sources/states/ca-calaccess.ts';
+import { iaEcdbEntry } from '../../sources/states/ia-ecdb.ts';
 import { laEthicsEntry } from '../../sources/states/la-ethics.ts';
+import { maOcpfEntry } from '../../sources/states/ma-ocpf.ts';
+import { mnCfbEntry } from '../../sources/states/mn-cfb.ts';
 import { ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import { nyBoeEntry } from '../../sources/states/ny-boe.ts';
+import { paDosEntry } from '../../sources/states/pa-dos.ts';
 import { txTecEntry } from '../../sources/states/tx-tec.ts';
 import { vaElectEntry } from '../../sources/states/va-elect.ts';
 import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
@@ -68,6 +74,12 @@ export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [
   vaElectEntry,
   ncSbeCfEntry,
   laEthicsEntry,
+  caCalaccessEntry,
+  iaEcdbEntry,
+  maOcpfEntry,
+  mnCfbEntry,
+  nyBoeEntry,
+  paDosEntry,
 ];
 
 assertAdapterRegistry(STATE_ADAPTERS);
