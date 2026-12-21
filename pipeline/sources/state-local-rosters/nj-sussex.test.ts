@@ -1,0 +1,174 @@
+import { BJurisdictionSchema } from '@citizenrun/shared';
+import { describe, it, expect } from 'vitest';
+import { officeRef } from '../../bundle/testing/rows.ts';
+import {
+  SUSSEX_2026,
+  completeSussex,
+  sussexLabel,
+  sussexPrecincts,
+} from '../../stages/expand/nj-sussex.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
+import {
+  SUSSEX_COMMITTEE,
+  sussexGroups,
+  sussexListing,
+  sussexRows,
+  sussexUnit,
+} from './nj-sussex.ts';
+const day = '2026-12-21';
+const codes =
+  'ANDOVER BOROUGH|ANDOVER TOWNSHIP|BRANCHVILLE|BYRAM|FRANKFORD|FRANKLIN|FREDON|GREEN|HAMBURG|HAMPTON|HARDYSTON|HOPATCONG|LAFAYETTE|MONTAGUE|NEWTON|OGDENSBURG|SANDYSTON|SPARTA|STANHOPE|STILLWATER|SUSSEX|VERNON|WALPACK|WANTAGE'.split(
+    '|',
+  );
+const sizes = [1, 6, 1, 6, 4, 3, 4, 4, 2, 4, 7, 12, 3, 3, 6, 2, 1, 14, 3, 3, 1, 20, 1, 8];
+const labels = sizes.flatMap((n, i) =>
+  Array.from({ length: n }, (_, j) =>
+    [codes[i], String(i + 1).padStart(2, '0'), String(j + 1).padStart(2, '0')].join('-'),
+  ),
+);
+const districts = labels.map((label) => {
+  const [, town, seat] = label.split('-');
+  return {
+    source_key:
+      'tiger:vtd:34037' + String(Number(town) * 5).padStart(3, '0') + String(seat).padStart(3, '0'),
+    name: 'Precinct ' + String(sussexLabel(label)) + ' (2020 map)',
+    level: 'special',
+    jurisdiction_key: 'state:NJ',
+    geometry_quality: 'exact',
+  } as const;
+});
+const item = (x: number, y: number, str: string) => ({ x, y, str, width: 8 });
+const fixture = (second = 'VACANCY', p = 'DEM') => [
+  item(56, 150, 'ANDOVER BOROUGH-01-01'),
+  item(56, 128, '1'),
+  item(94, 129, 'DEM'),
+  item(174, 129, 'Avery Meadow'),
+  item(336, 129, 'ignore-contact'),
+  item(56, 107, '1'),
+  item(94, 108, p),
+  item(174, 108, second),
+];
+const accepted = (items: ReturnType<typeof fixture>) =>
+  sussexRows(sussexGroups([items], day) ?? new Map());
+describe('Sussex clerk district pairs', () => {
+  it('verifies the full 119 district map and honors the two Andovers', () => {
+    expect(completeSussex(labels)).toBe(true);
+    expect(completeSussex(labels.slice(1))).toBe(false);
+    expect(sussexLabel('ANDOVER BOROUGH-02-01')).toBeNull();
+    expect(sussexLabel('ANDOVER TOWNSHIP-02-01')).toBe('Andover township voting district 1');
+    expect(sussexLabel('ANDOVER-01-01')).toBeNull();
+    const now = new Date(day + 'T01:00:00Z');
+    expect(sussexPrecincts(districts, day, now)?.size).toBe(119);
+    expect(sussexPrecincts(districts.slice(1), day, now)).toBeNull();
+    expect(sussexPrecincts(districts, '2027-03-21', now)).toBeNull();
+  });
+  it('rejects changed or stale source links and withholds incomplete or ambiguous pairs', () => {
+    const html =
+      '<p>' +
+      SUSSEX_2026.quote +
+      '</p><li>Current list of <a href="' +
+      SUSSEX_2026.democratic +
+      '">Democratic County Committee members (PDF)</a></li>';
+    expect(sussexListing(html)).toBe(true);
+    expect(sussexListing(html.replace('Current', 'Prior'))).toBe(false);
+    expect(sussexListing(html.replace('4830', '4831'))).toBe(false);
+    const rows = accepted(fixture());
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain('ignore-contact');
+    expect(accepted(fixture('Casey Quill'))).toHaveLength(2);
+    for (const bad of [
+      fixture('Casey Quill', 'REP'),
+      fixture('Avery Meadow'),
+      fixture('Casey Quill test@example.test'),
+      fixture().slice(0, 5),
+      [...fixture(), ...fixture()],
+    ])
+      expect(accepted(bad)).toEqual([]);
+  });
+  it('requires all two-seat S04 bindings and no additional term assumptions', () => {
+    const row = accepted(fixture())[0];
+    const saved = row && directoryHolderOf(row);
+    if (!saved) throw Error('missing fixture');
+    const unit = BJurisdictionSchema.parse({
+      name: sussexUnit,
+      kind: 'party',
+      state: 'NJ',
+      source_key: 'party:NJ:34037:democratic',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: true,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    const refs = districts.map((d, i) =>
+      officeRef('sussex-' + String(i), {
+        jurisdiction_key: unit.source_key,
+        jurisdiction_kind: 'party',
+        district_key: d.source_key,
+        office_type_id: 'party-precinct-committee',
+        identity: unit.source_key + '|county-committee-member|' + d.source_key,
+        template_key: 'county-committee-member',
+        ramp: 'precinct',
+        county_geoid: '34037',
+        party: 'democratic',
+        party_selection: 'primary_ballot',
+        partisan: true,
+        seats: 2,
+        template_seats: 2,
+        schedule: 'nj_party_county_committee',
+        track_set: 'nj_party_county_committee',
+      }),
+    );
+    const records = new Map(
+      refs.map((r, i) => [
+        r.slug,
+        {
+          title:
+            sussexUnit +
+            ' County Committee Member, Precinct ' +
+            String(sussexLabel(labels[i] ?? '')),
+          placeholder: false,
+          partisan: true,
+          district_key: r.district_key,
+        },
+      ]),
+    );
+    const offices = refs.map((r) => ({
+      slug: r.slug,
+      seats: r.seats,
+      label: null,
+      officeTypeId: r.office_type_id,
+      jurisdictionKey: unit.source_key,
+    }));
+    const input = {
+      refs,
+      units: [unit],
+      rows: [saved],
+      records,
+      offices,
+      today: day,
+      checkedAt: day + 'T02:00:00Z',
+      outcomes: { [SUSSEX_COMMITTEE.key]: 'ok' },
+    };
+    expect(placeDirectoryRows(input).holdings).toMatchObject([
+      { officeKey: 'sussex-0', since: null, termEnd: null, rosterParty: 'democratic' },
+    ]);
+    for (const change of [
+      { refs: refs.slice(1) },
+      { rows: [saved, saved] },
+      { today: '2026-12-30' },
+      { outcomes: { [SUSSEX_COMMITTEE.key]: 'refused' } },
+      { rows: [{ ...saved, as_of: '2026-05-18' }] },
+      { rows: [{ ...saved, body_page: SUSSEX_2026.republican }] },
+      { today: '2027-02-08' },
+      { units: [unit, unit] },
+    ])
+      expect(placeDirectoryRows({ ...input, ...change }).holdings).toEqual([]);
+  });
+});

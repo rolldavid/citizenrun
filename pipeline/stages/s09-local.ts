@@ -182,6 +182,12 @@ import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent, readMississippi } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats } from './local/iowa.ts';
 import { njMayorSeats } from './local/nj-mayors.ts';
+import {
+  SUSSEX_COMMITTEE,
+  readSussex,
+  sussexPeriod,
+} from '../sources/state-local-rosters/nj-sussex.ts';
+import { sussexSeats } from './local/nj-sussex.ts';
 import { NJ_DCA, njPeriod, readNjMayors } from '../sources/state-local-rosters/nj-mayors.ts';
 import { isSiteKey, siteDay, sitesFor } from '../sources/state-local-rosters/officer-sites.ts';
 import { unitHosts } from '../sources/state-local-rosters/official-site.ts';
@@ -1448,6 +1454,9 @@ export function placeDirectoryRows(input: {
   const oklahoma = input.rows.some((row) => row.directory.startsWith('ok-'))
     ? oklahomaSeats(input)
     : null;
+  const sussex = input.rows.some((row) => row.directory === SUSSEX_COMMITTEE.key)
+    ? sussexSeats(input)
+    : null;
   const njMayors = input.rows.some((r) => r.directory === NJ_DCA) ? njMayorSeats(input) : null;
   const directSites = input.rows.some((r) => isSiteKey(r.directory))
     ? directOfficerSeats(input)
@@ -1522,6 +1531,7 @@ export function placeDirectoryRows(input: {
     const sangamon = row.directory === SANGAMON_COMMITTEE.key;
     const countySeat =
       multnomah?.get(row) ??
+      sussex?.get(row) ??
       allegheny?.get(row) ??
       divisions?.get(row) ??
       kentucky?.get(row) ??
@@ -1553,6 +1563,7 @@ export function placeDirectoryRows(input: {
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
         row.directory === MULTNOMAH_PCP.key ||
+        row.directory === SUSSEX_COMMITTEE.key ||
         row.directory === ALLEGHENY_COMMITTEE.key ||
         row.directory === PHILADELPHIA_COMMITTEE.key ||
         row.directory === PA_DCED_OFFICIALS.key ||
@@ -1721,6 +1732,7 @@ export function placeDirectoryRows(input: {
       wiTowns?.has(row) === true ||
       pa?.has(row) === true ||
       multnomah?.has(row) === true ||
+      sussex?.has(row) === true ||
       allegheny?.has(row) === true ||
       divisions?.has(row) === true ||
       ms?.has(row) === true ||
@@ -1871,6 +1883,7 @@ export function placeDirectoryRows(input: {
       nyc ||
       row.directory === TWIN_FALLS.key ||
       divisions?.has(row) ||
+      sussex?.has(row) ||
       allegheny?.has(row) ||
       multnomah?.has(row)
         ? row.roster_party
@@ -1939,6 +1952,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key ||
     row.directory === PHILADELPHIA_COMMITTEE.key ||
+    row.directory === SUSSEX_COMMITTEE.key ||
     row.directory === ALLEGHENY_COMMITTEE.key ||
     row.directory === TWIN_FALLS.key ||
     row.directory === MULTNOMAH_PCP.key
@@ -2906,6 +2920,9 @@ async function runRosters(
         (state === 'KY' &&
           kyPeriod(ctx.today) &&
           kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'NJ' &&
+          sussexPeriod(ctx.today) &&
+          stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined) ||
         (state === 'NJ' && njPeriod(ctx.today) && stored?.payload.outcomes[NJ_DCA] === undefined) ||
         [...siteDay(state, ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined) ||
         (state === 'IA' &&
@@ -3565,7 +3582,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)],
     [NYC_COUNCIL.key, readNycCouncil],
   ],
-  NJ: [[NJ_DCA, readNjMayors]],
+  NJ: [
+    [NJ_DCA, readNjMayors],
+    [SUSSEX_COMMITTEE.key, readSussex],
+  ],
   KY: kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
   AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
