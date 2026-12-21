@@ -1,0 +1,62 @@
+# SB 2657 was approved March 12, 2025. Check the Legislature's section
+# history for amendments before extending this review into the next session.
+# https://billstatus.ls.state.ms.us/2025/pdf/history/SB/SB2657.xml
+# https://billstatus.ls.state.ms.us/perl/2026p_cs.pl?title=23&chapter=15&section=153
+schema_version: 1
+state: MS
+entries:
+  - key: ms-county-election-commissioners
+    office_types: [county-clerk]
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^election-commissioner-district-[1-5]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    service_schedule:
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm
+      effective_from: '2025-07-01'
+      review_through: '2026-12-31'
+      base:
+        kind: entitlement
+        period: day
+        amount_cents: 11000
+        condition: 'Eligible election work or voter roll revision. The rule covers a day or at least five hours accumulated over two or more days. Annual limits vary by decennial census population and election count. Separate limits apply to additional days, special elections, runoffs and audits.'
+        quote: '(2) Except as provided in this section, and subject to the following annual limitations, the election commissioners shall be entitled to receive a per diem in the amount of One Hundred Ten Dollars ($110.00), to be paid from the county general fund, for every day or period of no less than five (5) hours accumulated over two (2) or more days actually employed in the performance of their duties in the conduct of an election or actually employed in the performance of their duties for the necessary time spent in the revision of the county voter roll as electronically maintained by the Statewide Elections Management System as required in subsection (1) of this section:'
+        citation: 'Miss. Code § 23-15-153(2)(a)–(j), (3), (4)(a), (5), (7) and (9). See the applicable limits before counting days.'
+      alternate:
+        kind: entitlement
+        period: day
+        amount_cents: 16500
+        condition: 'Duties on the day of a primary, runoff, general or special election. This replaces the ordinary day rate and counts toward the annual limits.'
+        quote: '(b) The election commissioners shall be entitled to receive a per diem in the amount of One Hundred Sixty-five Dollars ($165.00), to be paid from the county general fund, for the performance of their duties on the day of any primary, runoff, general or special election; however, the board of supervisors may, in its discretion, pay the election commissioners an additional amount not to exceed Thirty-five Dollars ($35.00) per election. The annual limitations set forth in subsection (2) of this section shall apply to this paragraph.'
+        citation: 'Miss. Code § 23-15-153(4)(b). Election day.'
+      supplement:
+        kind: up_to
+        period: election
+        amount_cents: 3500
+        condition: 'The county board of supervisors may authorize up to $35 extra per election. Local approval is required.'
+        quote: '(b) The election commissioners shall be entitled to receive a per diem in the amount of One Hundred Sixty-five Dollars ($165.00), to be paid from the county general fund, for the performance of their duties on the day of any primary, runoff, general or special election; however, the board of supervisors may, in its discretion, pay the election commissioners an additional amount not to exceed Thirty-five Dollars ($35.00) per election. The annual limitations set forth in subsection (2) of this section shall apply to this paragraph.'
+        citation: 'Miss. Code § 23-15-153(4)(b). Optional supplement per election.'
+      effective:
+        quote: 'SECTION 2. This act shall take effect and be in force from and after July 1, 2025.'
+        citation: 'Mississippi SB 2657 (2025), § 2. Effective July 1, 2025.'
+      eligibility:
+        quote: '(12) Any election commissioner who has not received a certificate issued by the Secretary of State pursuant to Section 23-15-211 indicating that the election commissioner has received the required elections seminar instruction and that the election commissioner is fully qualified to conduct an election, shall not receive any compensation authorized by this section or Section 23-15-239.'
+        citation: 'Miss. Code § 23-15-153(12). Compensation requires the Secretary of State certificate under § 23-15-211.'
+      limits:
+        quote: '(6) The election commissioners shall be entitled to receive only one (1) per diem payment for those days when the election commissioners discharge more than one (1) duty or responsibility on the same day.'
+        citation: 'Miss. Code § 23-15-153(6). One per diem per day, even with multiple duties.'
+      claim:
+        quote: '(11) Every election commissioner shall sign personally a certification setting forth the number of hours actually worked in the performance of the commissioner''s official duties and for which the commissioner seeks compensation. The certification must be on a form as prescribed in this subsection. The commissioner''s signature is, as a matter of law, made under the commissioner''s oath of office and under penalties of perjury.'
+        citation: 'Miss. Code § 23-15-153(11). Each commissioner must personally certify hours worked.'
+      expenses:
+        quote: '(10) In addition to any per diem authorized by this section, any election commissioner shall be entitled to the mileage reimbursement rate allowable to federal employees for the use of a privately owned vehicle while on official travel on election day.'
+        citation: 'Miss. Code § 23-15-153(10). Official election-day mileage is a separate reimbursement.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Rates for eligible service only. Keep the conditions together and leave scalar pay, annualized pay and fee inputs empty.'
