@@ -1,0 +1,52 @@
+# DATA-records-motion-rules
+# The Senate's roll calls name the reading: "2nd Reading" is an earlier reading (procedure) even
+# where it is the only roll call recorded on a bill (Senate Rule 16 orders a roll call on second
+# reading and on third reading only when the bill is amended then); "3rd Reading" is final passage.
+# The source writes the Senate's amendment votes without the amendment ("to adopt", "to lay on the
+# table").
+body: sc-senate
+version: '2026.1'
+rules:
+  - id: sc-senate-adopt-or-table-amendment
+    match:
+      {
+        question_pattern: '^(?:to adopt(?: amendment\b.*)?|adoption of committee|to lay on the table(?: (?:Am\.|Amendment\b).*| the adoption of Am\..*)?)$',
+      }
+    kind: amendment
+  - id: sc-senate-amendment-motion
+    match:
+      {
+        question_pattern: '^(?:to adopt the motion to reconsider Amendment\b.*|to reconsider vote by which the committee amendment was tabled|(?:motion )?to (?:take up|consider|allow) (?:the )?amendment\b.*)$',
+      }
+    kind: amendment
+  - id: sc-senate-appropriations-section
+    match: { question_pattern: '^to adopt (?:section|proviso|part)\b.*$' }
+    kind: procedure
+  - id: sc-senate-second-reading
+    match: { question: '2nd Reading' }
+    kind: procedure
+  - id: sc-senate-floor-motion
+    match:
+      {
+        question_pattern: '^(?:to set for Special Order|to adjourn(?: debate)?|to recommit|to carry over|to continue(?: the Bill)?|to recall and place on the calendar|to recede for .+|to appeal decision of the President|to take up the order of the day|to grant free conference powers|to lay on the table (?:the motion to .+|Conference Report))$',
+      }
+    kind: procedure
+  - id: sc-senate-cloture-and-rules
+    match:
+      {
+        question_pattern: '^(?:Cloture(?: Motion|, Rule 15A| vote - Rule 15A)?|Rule 15A?(?: -)?(?: Cloture)?|Rule 15B|Rule 32B|(?:Rule 32A )?waive printing(?: rule)?|rule 15 waive 2 hour time limit|motion to suspend Rule 15)$',
+      }
+    kind: procedure
+  - id: sc-senate-third-reading
+    match: { question: '3rd Reading' }
+    kind: passage
+  - id: sc-senate-concurrence-conference-report-veto
+    match:
+      {
+        question_pattern: '^(?:to concur|to adopt the (?:free )?conference report|to override the veto)$',
+      }
+    kind: passage
+  - id: sc-senate-resolution-adoption
+    match: { question: 'to adopt the Resolution' }
+    kind: passage
+default: unknown
