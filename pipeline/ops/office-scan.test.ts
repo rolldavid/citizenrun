@@ -16,6 +16,7 @@ import {
 } from './office-coverage/report/__fixtures__/zz-editions.fixtures.ts';
 import { ATTEMPTS_FILE, zeroYieldDigest } from './collection/attempts.ts';
 import { bit, PlanSchema, planKey } from './collection/engine.ts';
+import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import { prioritizeBodies, priorityKey, readPriorities } from './office-priority.ts';
 import {
   publishPriorities,
@@ -600,6 +601,207 @@ describe('scheduled office evidence', () => {
     expect(JSON.stringify(result.engineHealth)).not.toMatch(
       /https?:|fixture:|ky-fixture-|wa-fixture-/u,
     );
+  });
+
+  it('surfaces s09-local parser failure bottlenecks, s07-results unmapped backlogs, and untried/parser-recovery dispatch boosts live without PII', async () => {
+    const bucket = createMemoryBucket();
+    const base = editionRows('before');
+    await writeBundle(bucket, {
+      version,
+      createdAt: BEFORE_AS_OF,
+      rows: {
+        ...base,
+        offices: (base.offices ?? []).map((o) =>
+          o['slug'] === 'wa-fixture-council-2'
+            ? { ...o, body_page_url: 'https://example.gov/wa-council' }
+            : o,
+        ),
+        office_powers: [],
+        results: [],
+      },
+    });
+    const kyAttempts = Array.from({ length: 10 }, (_, i) => {
+      const checked = `2027-04-${String(16 + i).padStart(2, '0')}T08:00:00.000Z`;
+      return {
+        office: 'ky-fixture-house-1',
+        method: 'body-page',
+        checked,
+        digest: zeroYieldDigest('ky-fixture-house-1', 'body-page', 'sourcedRoster', checked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+      };
+    });
+    const waChecked = '2027-04-20T08:00:00.000Z';
+    const waAttempts = [
+      {
+        office: 'wa-fixture-council-1',
+        method: 'roster-page',
+        checked: waChecked,
+        digest: zeroYieldDigest('wa-fixture-council-1', 'roster-page', 'sourcedRoster', waChecked),
+        rejected: false,
+        outcome: 'zero_yield',
+        cost: 2,
+      },
+    ];
+    const seedLocal = async (
+      state: string,
+      attempts: readonly Record<string, unknown>[],
+      rostersDetail: string,
+      localDetail = 'clients_failed=1 wikidata_no_office=3 stopped=no',
+    ) => {
+      await writeStageOutput(bucket, 's09-local', state, { [ATTEMPTS_FILE]: attempts });
+      const meta = await bucket.getJson(bucketKeys.stageMeta('s09-local', state), StageMetaSchema);
+      if (!meta) throw new Error('Missing stage meta');
+      await bucket.putJson(
+        bucketKeys.stageMeta('s09-local', state),
+        {
+          ...meta,
+          checks: [
+            { name: 'local', passed: true, detail: localDetail },
+            { name: 'judges', passed: true, detail: 'ok' },
+            { name: 'directories', passed: true, detail: 'ok' },
+            { name: 'rosters', passed: true, detail: rostersDetail },
+            { name: 'photos', passed: true, detail: 'ok' },
+            { name: 'member_types', passed: true, detail: 'ok' },
+            { name: 'wikidata', passed: true, detail: 'ok' },
+          ],
+        },
+        StageMetaSchema,
+      );
+    };
+    await seedLocal(
+      'KY',
+      kyAttempts,
+      'body_member_not_a_member=35 body_pages_unread=12 body_bodies_no_offices=8 sd_district_no_unit=4 pages_read=100',
+    );
+    await seedLocal(
+      'WA',
+      waAttempts,
+      'body_member_not_a_member=15 roster_page_ambiguous=6 sd_district_no_unit=9',
+      'stopped=no',
+    );
+
+    const resultsDetail = JSON.stringify({
+      source: 'ky-sbe-results',
+      status: 'loaded',
+      dates: 2,
+      contests: 30,
+      mapped: 12,
+      unmapped: 18,
+      reasons: {
+        empty: 1,
+        writeInOnly: 2,
+        unresolved: 12,
+        magnitude: 3,
+        turnout: 0,
+        sharedKey: 0,
+      },
+      skipped: { tie: 0, too_many_candidates: 0 },
+    });
+    await bucket.putJson(
+      bucketKeys.stageMeta('s07-results', 'KY'),
+      {
+        stage: 's07-results',
+        state: 'KY',
+        run_id: 'fixture-results',
+        started_at: '2027-04-30T01:00:00.000Z',
+        finished_at: '2027-04-30T01:05:00.000Z',
+        git_sha: null,
+        files: [],
+        datasets: {},
+        checks: [{ name: 'results_export:KY:ky-sbe-results', passed: true, detail: resultsDetail }],
+      },
+      StageMetaSchema,
+    );
+
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: 'bundles/' + version + '/manifest.json',
+        published_at: BEFORE_AS_OF,
+      },
+      BundlePointerSchema,
+    );
+
+    const { log, lines } = captureLogger();
+    const result = await publishPriorities(fixtureContext(bucket, { log }), version, day, {
+      dispatchBudget: 50,
+      parserUpdatedOn: { 'roster-page': '2027-04-28', 'body-page': '2027-04-28' },
+    });
+
+    // 1. Parser/matching failure bottlenecks aggregated across states.
+    expect(result.engineHealth.parserFailures.totalCount).toBe(93);
+    expect(result.engineHealth.parserFailures.byCategory[0]).toMatchObject({
+      category: 'parser-fix',
+      topReason: 'body_member_not_a_member',
+    });
+    expect(result.engineHealth.parserFailures.topReasons[0]).toEqual({
+      reason: 'body_member_not_a_member',
+      category: 'parser-fix',
+      count: 50,
+      states: 2,
+      topState: 'KY',
+      topStateCount: 35,
+    });
+    expect(result.markdown).toContain('#### Parser and matching failure bottlenecks');
+    expect(result.markdown).toContain(
+      '| body_member_not_a_member | parser-fix | 50 | 2 | KY | 35 |',
+    );
+
+    // 2. Results unmapped-contest diagnostics surfaced in GapDiagnostics & engineHealth.
+    expect(result.engineHealth.resultsBacklog).toEqual({
+      statesWithBacklog: 1,
+      totalContests: 30,
+      totalMapped: 12,
+      totalUnmapped: 18,
+      mappedRatio: 0.4,
+      unmappedRatio: 0.6,
+      topStates: [
+        {
+          state: 'KY',
+          sources: 1,
+          contests: 30,
+          mapped: 12,
+          unmapped: 18,
+          mappedRatio: 0.4,
+          unmappedRatio: 0.6,
+          topAction: 'inspect-map',
+          topReason: 'unresolved',
+        },
+      ],
+    });
+    expect(result.markdown).toContain('#### Certified-results unmapped contest backlog');
+    expect(result.markdown).toContain(
+      '| KY | 1 | 30 | 12 | 18 | 40.0% | 60.0% | inspect-map | unresolved |',
+    );
+
+    // 3. Untried official-page boost + recovery probes & cooldowns wired:
+    // KY body-page is demoted in cooldown; WA council-2 has an untried official page; WA roster-page gets parser-upgrade probe.
+    expect(result.engineHealth.coolingDownMethodCount).toBe(1);
+    expect(result.engineHealth.recoveryProbeCandidateCount).toBe(1);
+    expect(result.engineHealth.untriedAllocated).toBeGreaterThanOrEqual(1);
+    expect(result.engineHealth.recoveryProbeAllocated).toBeGreaterThanOrEqual(1);
+    expect(result.engineHealth.gapSummary).toMatchObject({
+      parserFailureCount: 93,
+      resultsUnmappedContests: 18,
+      resultsBacklogStates: 1,
+    });
+
+    // Strict D-116 privacy + OrderSchema compatibility.
+    const event = lines.find((line) => line.parsed.event === 'collection.engine_health')?.parsed;
+    expect(event).toMatchObject({
+      coolingDownMethodCount: 1,
+      recoveryProbeCandidateCount: 1,
+    });
+    expect(JSON.stringify(result.engineHealth)).not.toMatch(
+      /https?:|fixture:|ky-fixture-|wa-fixture-|ky-sbe-results/u,
+    );
+    expect(result.markdown).not.toMatch(/https?:|fixture:|ky-fixture-|wa-fixture-/u);
+    const savedOrder = await bucket.getJson(ORDER_KEY, OrderSchema);
+    if (savedOrder) expect(OrderSchema.safeParse(savedOrder).success).toBe(true);
   });
 });
 

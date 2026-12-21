@@ -12,6 +12,7 @@ import {
   AttemptSchema,
 } from './attempts.ts';
 import type { Attempt } from './attempts.ts';
+import { parseLocalFailureCounts } from './gap-diagnostics.ts';
 import type { Outcome } from './learning.ts';
 import { CAPACITY_FILE, CapacitySchema } from './roster-capacity.ts';
 import type { CapacityCheck } from './roster-capacity.ts';
@@ -76,9 +77,10 @@ export function attemptChecks(checks: readonly { name: string; passed: boolean }
 
 export async function collectAttempts(bucket: DataBucket, state: string) {
   const meta = await readStageMeta(bucket, 's09-local', state);
+  const localDiagnostics = meta ? parseLocalFailureCounts(meta.checks) : {};
   const part = meta?.files.find((f) => f.name === ATTEMPTS_FILE);
   const capacity: CapacityCheck[] = [];
-  if (!meta || !part) return { rows: [], withoutWikidata: false, capacity };
+  if (!meta || !part) return { rows: [], withoutWikidata: false, capacity, localDiagnostics };
   const source = attemptChecks(meta.checks);
   const rows: Attempt[] = [];
   for await (const row of readStageRows(bucket, 's09-local', state, ATTEMPTS_FILE, AttemptSchema))
@@ -97,7 +99,7 @@ export async function collectAttempts(bucket: DataBucket, state: string) {
     next.files.find((f) => f.name === ATTEMPTS_FILE)?.sha256 !== part.sha256
   )
     throw Error('Collection observations changed');
-  return { rows, withoutWikidata: source === 'without-wikidata', capacity };
+  return { rows, withoutWikidata: source === 'without-wikidata', capacity, localDiagnostics };
 }
 
 // A digest can appear in several exports. Preserve its original scope, including

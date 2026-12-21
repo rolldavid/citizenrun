@@ -337,4 +337,145 @@ describe('complete office routing', () => {
     ]);
     expect(OrderSchema.safeParse({ version, day, rows: reordered }).success).toBe(true);
   });
+
+  it('boosts untried newly-discovered official routes and bounded parser-recovery probes while preserving starvation floors and demotion cooldowns', () => {
+    const demands: DispatchDemand[] = [
+      // Steady-state verified re-crawls (older check date, huge backlog, zero untried).
+      {
+        state: 'TX',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 500,
+        overdue: 500,
+        unitsDue: 500,
+        oldest: '2026-12-19',
+      },
+      // Starved protected local route (must STILL win Pass 1 starvation protection!).
+      {
+        state: 'IA',
+        lane: 'pipeline-local',
+        method: 'state-directory',
+        field: 'sourcedRoster',
+        scope: 'local',
+        due: 2,
+        overdue: 2,
+        unitsDue: 2,
+        oldest: '2026-11-10',
+      },
+      // Newly seeded official URLs (e.g., ny-its-locality-websites: zero prior attempts, dated today).
+      {
+        state: 'NY',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 1418,
+        overdue: 0,
+        unitsDue: 1418,
+        oldest: day,
+        untriedUnits: 1418,
+      },
+      // Parser-upgraded zero-yield recovery candidate across two fields (bounded per (state, method)!).
+      {
+        state: 'CA',
+        lane: 'pipeline-crawl',
+        method: 'roster-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 40,
+        overdue: 10,
+        unitsDue: 40,
+        oldest: '2026-12-18',
+        recoveryProbeUnits: 3,
+      },
+      {
+        state: 'CA',
+        lane: 'pipeline-crawl',
+        method: 'roster-page',
+        field: 'contact',
+        scope: 'state',
+        due: 40,
+        overdue: 10,
+        unitsDue: 40,
+        oldest: '2026-12-18',
+        recoveryProbeUnits: 3,
+      },
+      // Actively demoted cohort still in cooldown: must NOT receive parser-recovery probe!
+      {
+        state: 'FL',
+        lane: 'pipeline-crawl',
+        method: 'body-page',
+        field: 'sourcedRoster',
+        scope: 'state',
+        due: 25,
+        overdue: 5,
+        unitsDue: 25,
+        oldest: '2026-12-18',
+        recoveryProbeUnits: 3,
+      },
+    ];
+
+    const schedule = allocateDispatchBudget(demands, {
+      day,
+      budget: 20,
+      staleDays: 14,
+      maxRecoveryProbePerRoute: 2,
+      coolingDownMethods: new Set(['FL|body-page']),
+    });
+    const metrics = summarizeBudgetedDispatch(schedule);
+
+    expect(schedule.allocatedTotal).toBe(20);
+    // Pass 1 starvation/protected floor preserved for IA.
+    expect(schedule.items.find((i) => i.state === 'IA')).toMatchObject({
+      allocated: 2,
+      reason: 'starved-oldest',
+    });
+    // NY untried official URLs receive boosted allocation ahead of TX steady-state re-crawls.
+    const ny = schedule.items.find((i) => i.state === 'NY');
+    expect(ny?.reason).toBe('untried-discovery');
+    expect(ny?.allocated).toBeGreaterThanOrEqual(5);
+    expect(metrics.untriedAllocated).toBeGreaterThanOrEqual(5);
+    // CA recovery probe is strictly bounded to 2 units across both fields of (CA, roster-page).
+    expect(metrics.recoveryProbeAllocated).toBe(2);
+    expect(schedule.items.some((i) => i.state === 'CA' && i.reason === 'parser-recovery')).toBe(
+      true,
+    );
+    // FL is in coolingDownMethods: zero parser-recovery probe and deprioritized behind healthy backlog!
+    expect(schedule.items.some((i) => i.state === 'FL' && i.reason === 'parser-recovery')).toBe(
+      false,
+    );
+    expect(schedule.items.some((i) => i.state === 'FL')).toBe(false);
+
+    // Deterministic regardless of demand input order.
+    expect(
+      allocateDispatchBudget([...demands].reverse(), {
+        day,
+        budget: 20,
+        staleDays: 14,
+        maxRecoveryProbePerRoute: 2,
+        coolingDownMethods: new Set(['FL|body-page']),
+      }),
+    ).toEqual(schedule);
+
+    // OrderSchema compatibility preserved, ordering starved/underserved -> untried-discovery -> parser-recovery -> steady-state.
+    const workRows: Work[] = [
+      { state: 'TX', lane: 'crawl', deadlines: [], loss: 0, gap: 500, outstanding: '2026-12-19' },
+      { state: 'FL', lane: 'crawl', deadlines: [], loss: 0, gap: 25, outstanding: '2026-12-18' },
+      { state: 'CA', lane: 'crawl', deadlines: [], loss: 0, gap: 40, outstanding: '2026-12-18' },
+      { state: 'NY', lane: 'crawl', deadlines: [], loss: 0, gap: 1418, outstanding: day },
+      { state: 'IA', lane: 'local', deadlines: [], loss: 0, gap: 2, outstanding: '2026-11-10' },
+    ];
+    const reordered = orderWorkBySchedule(workRows, schedule);
+    expect(reordered[0]?.state).toBe('IA');
+    expect(reordered.findIndex((r) => r.state === 'NY')).toBeLessThan(
+      reordered.findIndex((r) => r.state === 'TX'),
+    );
+    expect(reordered.findIndex((r) => r.state === 'CA')).toBeLessThan(
+      reordered.findIndex((r) => r.state === 'TX'),
+    );
+    expect(reordered.at(-1)?.state).toBe('FL');
+    expect(OrderSchema.safeParse({ version, day, rows: reordered }).success).toBe(true);
+  });
 });
