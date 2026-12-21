@@ -62,7 +62,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0021IN.htm'
         quote: "There shall be a State Board of Election Commissioners to consist of the following members: (a) The Governor, who shall serve as chair; (b) The Secretary of State, who shall serve as secretary, maintain minutes of all meetings and accept service of process on behalf of the board; and (c) The Attorney General. Any two (2) of the members of the State Board of Election Commissioners may perform the duties required of the board. (2) The duties of the board shall include, but not be limited to, the following: (a) Ruling on a candidate's qualifications to run for statewide, Supreme Court, Court of Appeals, congressional district, circuit and chancery court district, and other state district offices; (b) Approving the state ballot for the offices stated in paragraph (a) of this subsection (2);"
         citation: 'Miss. Code Ann. 23-15-211(1), (2)(a), (b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 16000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Governor................................... $160,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -131,7 +137,13 @@ statewide:
         source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
         quote: 'The Lieutenant Governor shall, by virtue of his office, be president of the Senate. In committee of the whole he may debate all questions, and where there is an equal division in the senate, or on a joint vote of both houses, he shall give the casting vote.'
         citation: 'Miss. Const. art. 5, sec. 129'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'The salary of the Lieutenant Governor and of the Speaker of the House of Representatives shall be Eighty-five Thousand Dollars ($85,000.00) annually, and they shall receive for attending each extraordinary or called session the same compensation and mileage as is provided for members of the Legislature.'
+      citation: 'Miss. Code Ann. § 5-1-43 (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -201,7 +213,13 @@ statewide:
         source_url: 'https://www.sos.ms.gov/content/documents/elections/Campaign%20Finance/2026%20Campaign%20Finance%20Guide-%20Final.pdf'
         quote: '(a) The Secretary of State shall prescribe and make available forms and promulgate rules and regulations necessary to implement this article.'
         citation: 'Miss. Code Ann. 23-15-815(a) (Secretary of State, 2026 Campaign Finance Guide)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Secretary of State......................... 120,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -261,7 +279,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0021IN.htm'
         quote: "There shall be a State Board of Election Commissioners to consist of the following members: (a) The Governor, who shall serve as chair; (b) The Secretary of State, who shall serve as secretary, maintain minutes of all meetings and accept service of process on behalf of the board; and (c) The Attorney General. Any two (2) of the members of the State Board of Election Commissioners may perform the duties required of the board. (2) The duties of the board shall include, but not be limited to, the following: (a) Ruling on a candidate's qualifications to run for statewide, Supreme Court, Court of Appeals, congressional district, circuit and chancery court district, and other state district offices; (b) Approving the state ballot for the offices stated in paragraph (a) of this subsection (2);"
         citation: 'Miss. Code Ann. 23-15-211(1), (2)(a), (b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Attorney General........................... 150,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -336,7 +360,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
         quote: '(2) The board shall consist of ten (10) trustees, as follows: (a) The State Treasurer;'
         citation: 'Miss. Code Ann. 25-11-15(2)(a)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'State Treasurer............................ 120,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -391,7 +421,13 @@ statewide:
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'State Auditor of Public Accounts........... 150,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -446,7 +482,13 @@ statewide:
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Commissioner of Agriculture and Commerce... 120,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -501,7 +543,13 @@ statewide:
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15000000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Commissioner of Insurance.................. 150,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -562,7 +610,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
         quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
         citation: 'Miss. Code Ann. 77-3-11(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Public Service Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -623,7 +677,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
         quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
         citation: 'Miss. Code Ann. 77-3-11(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Public Service Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -684,7 +744,13 @@ statewide:
         source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
         quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
         citation: 'Miss. Code Ann. 77-3-11(2)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Public Service Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -735,7 +801,13 @@ statewide:
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Transportation Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -781,7 +853,13 @@ statewide:
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Transportation Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
@@ -827,7 +905,13 @@ statewide:
       quote: 'c. Public Service Commissioner and Transportation Commissioner: i. Republican Party: $2,500.00. ii. All other parties: $500.00.'
       citation: 'Miss. Code Ann. 23-15-297(1) (Secretary of State, 2026 Candidate Qualifying Guide)'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1400-1499/HB1426SG.htm'
+      quote: 'Transportation Commissioners............... 95,000.00'
+      citation: 'Miss. Code Ann. § 25-3-31(1) (2022 HB 1426, effective January 1, 2024)'
     pay_range: null
     benefits: null
     eligibility:
