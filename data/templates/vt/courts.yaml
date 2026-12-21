@@ -4,6 +4,9 @@
 # Court and the Superior, Environmental and other judges are appointed by the Governor with the
 # Senate's consent and continued in office by the General Assembly, not by the voters (§§ 32 to 34),
 # so the fragment has no statewide court entry and no retention.
+# Powers (D-942): the assistant judges' county tax and the justices' election and grand list duties
+# are quoted; no power id names the probate jurisdiction (4 V.S.A. § 35), so the probate judge has
+# no list.
 schema_version: 1
 state: 'VT'
 calendar_pages:
@@ -52,7 +55,13 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02351'
           quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
           citation: '17 V.S.A. § 2351'
-        powers: []
+        powers:
+          # The county tax (24 V.S.A. § 133(d)); they sit in no criminal case (4 V.S.A. § 36(a)(3)).
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/24/005/00133
+            quote: 'the assistant judges shall review the proposed budget of the county in light of any discussion thereon at the county meeting and, if deemed expedient, make and deliver to the county treasurer a written order directing the treasurer to issue, on or before March 1 following, the statements required by 32 V.S.A. § 4965, and warrants to the several treasurers of the towns for the collection of a tax sufficient to pay such indebtedness and estimated expense, but the whole amount of such tax shall not exceed in one year five cents on a dollar of the equalized grand list of such county.'
+            citation: '24 V.S.A. § 133(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -158,7 +167,24 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        # A town's justices sit on its board of civil authority (17 V.S.A. § 2103(5)) and hold no
+        # judicial power (Vt. Const. ch. II, § 52).
+        powers: &jp-town-powers
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02538
+            quote: 'Not later than three days prior to the election, the board of civil authority or, upon request of the board, the town clerk, shall designate in pairs justices of the peace in numbers sufficient to deliver early voter absentee ballots to the applicants for early voter absentee ballots who have stated in their applications that they are unable to vote in person at the polling place due to illness, injury, or disability.'
+            citation: '17 V.S.A. § 2538(a)(2)'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02454
+            quote: 'Prior to the day of the election, the board of civil authority shall appoint a sufficient number of voters from each municipality to serve as assistant election officers.'
+            citation: '17 V.S.A. § 2454(a)'
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/32/131/04404
+            quote: 'Within 14 days after the date of notice thereof, a person aggrieved by the final decision of the listers under the provisions of section 4221 of this title may appeal in writing therefrom to the board of civil authority by lodging his or her appeal with the town clerk, who shall record the same in the book containing the abstract of individual lists.'
+            citation: '32 V.S.A. § 4404(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -207,7 +233,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-town-powers
         pay: null
         pay_range: null
         benefits: null
@@ -256,7 +282,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-town-powers
         pay: null
         pay_range: null
         benefits: null
@@ -305,7 +331,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-town-powers
         pay: null
         pay_range: null
         benefits: null
@@ -398,7 +424,14 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        # A city's charter may constitute its board of civil authority without the justices
+        # (Burlington, 24 V.S.A. App. ch. 3, § 43(a)(1)): only the ballot delivery is theirs.
+        powers: &jp-city-powers
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02538
+            quote: 'Not later than three days prior to the election, the board of civil authority or, upon request of the board, the town clerk, shall designate in pairs justices of the peace in numbers sufficient to deliver early voter absentee ballots to the applicants for early voter absentee ballots who have stated in their applications that they are unable to vote in person at the polling place due to illness, injury, or disability.'
+            citation: '17 V.S.A. § 2538(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -447,7 +480,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-city-powers
         pay: null
         pay_range: null
         benefits: null
@@ -496,7 +529,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-city-powers
         pay: null
         pay_range: null
         benefits: null
@@ -545,7 +578,7 @@ government_types:
           source_url: 'https://legislature.vermont.gov/statutes/section/17/049/02413'
           quote: 'The party members in each town, on or before the third Monday in July before each primary election, upon the call of the town committee, may meet in caucus and nominate candidates for justice of the peace.'
           citation: '17 V.S.A. § 2413(a)(1)'
-        powers: []
+        powers: *jp-city-powers
         pay: null
         pay_range: null
         benefits: null
