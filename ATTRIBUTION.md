@@ -134,3 +134,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Multnomah County Elections: https://services5.arcgis.com/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
+- Alabama Secretary of State: https://fcpa.alabamavotes.gov/
+- New Mexico Secretary of State: https://login.cfis.sos.state.nm.us/
+- Oklahoma Ethics Commission: https://guardian.ok.gov/
+- Rhode Island Board of Elections: https://ricampaignfinance.com/
+- South Carolina State Ethics Commission: https://ethicsfiling.sc.gov/
+- South Dakota Secretary of State: https://sdcfr.sdsos.gov/

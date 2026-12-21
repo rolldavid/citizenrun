@@ -128,4 +128,10 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Multnomah County Elections', url: 'https://services5.arcgis.com/' },
   { name: 'Minnesota Campaign Finance and Public Disclosure Board', url: 'https://cfb.mn.gov/' },
   { name: 'Iowa Ethics and Campaign Disclosure Board', url: 'https://data.iowa.gov/' },
+  { name: 'Alabama Secretary of State', url: 'https://fcpa.alabamavotes.gov/' },
+  { name: 'New Mexico Secretary of State', url: 'https://login.cfis.sos.state.nm.us/' },
+  { name: 'Oklahoma Ethics Commission', url: 'https://guardian.ok.gov/' },
+  { name: 'Rhode Island Board of Elections', url: 'https://ricampaignfinance.com/' },
+  { name: 'South Carolina State Ethics Commission', url: 'https://ethicsfiling.sc.gov/' },
+  { name: 'South Dakota Secretary of State', url: 'https://sdcfr.sdsos.gov/' },
 ] as const;
