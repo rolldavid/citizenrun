@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { arRules } from '@citizenrun/rules/states/ar';
 import {
   AR_COUNTY_PARTISAN,
   AR_COUNTY_PROSECUTOR,
@@ -19,10 +20,10 @@ import {
 } from '@citizenrun/rules/states/ar/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -216,6 +217,7 @@ describe('Arkansas counties fragment', () => {
       'assessor',
       'coroner',
       'treasurer',
+      'perry-tax-collector',
       'surveyor',
       'justices-of-the-peace-15',
       'justices-of-the-peace-13',
@@ -455,6 +457,284 @@ describe('Arkansas counties fragment', () => {
           .map((o) => [o.title, o.office_type_id, o.seats]),
         key,
       ).toEqual([[`${county} Clerk`, 'county-clerk', 1]]);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/ar, expanded with the
+// registered Arkansas module over the same saved counties. Every power is quoted from the
+// Constitution or the Code as the Secretary of State's 2025 compilation prints them; every expected
+// value is written by hand from the cited sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ar');
+const ELC =
+  'https://www.sos.arkansas.gov/uploads/elections/Arkansas_Election_Laws_and_Constitution_2025_Edition.pdf';
+const ACT_985 = 'https://arkleg.state.ar.us/Home/FTPDocument?path=/ACTS/2025R/Public/ACT985.pdf';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Arkansas statute pass, county', () => {
+  let merged: PilotRun;
+  let mergedHempstead: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: arRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedHempstead = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: arRules,
+      units: await loadPilotUnits(join(FIXTURE, 'hempstead')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's county or prosecuting attorney entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = [
+      ...merged.template.template.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...merged.template.template.statewide,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(from: PilotRun, unit: string, title: string) {
+    const slug = officeByTitle(from, unit, title).slug;
+    return from.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The quorum court's: it sits with the county judge to levy the county taxes (art. 7, sec. 30),
+  // levies the road tax of up to three mills (Amendment 61), fixes the number and pay of county
+  // employees (Amendment 55, sec. 4), and apportions a hospital tax between hospitals (Amendment
+  // 32, sec. 2).
+  const COMMISSION: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 3],
+    ['public-hospital-governance', 1],
+  ];
+  const JUSTICES = [
+    'justices-of-the-peace-15',
+    'justices-of-the-peace-13',
+    'justices-of-the-peace-11',
+    'justices-of-the-peace-hempstead',
+    'justices-of-the-peace-9',
+  ];
+
+  type PowerCase = [
+    run: () => PilotRun,
+    unit: string,
+    title: string,
+    key: string,
+    powers: PowerRow[],
+  ];
+  const CASES: PowerCase[] = [
+    [
+      () => merged,
+      PULASKI_COUNTY,
+      'Pulaski County Justice of the Peace, District 1',
+      'justices-of-the-peace-15',
+      COMMISSION,
+    ],
+    [
+      () => merged,
+      CALHOUN_COUNTY,
+      'Calhoun County Justice of the Peace, District 9',
+      'justices-of-the-peace-9',
+      COMMISSION,
+    ],
+    [
+      () => mergedHempstead,
+      HEMPSTEAD_COUNTY,
+      'Hempstead County Justice of the Peace, District 11',
+      'justices-of-the-peace-hempstead',
+      COMMISSION,
+    ],
+    // Amendment 55, sec. 3 (the county roads) and art. 7, sec. 28 (the county court's county taxes).
+    [
+      () => merged,
+      BAXTER_COUNTY,
+      'Baxter County Judge',
+      'county-judge',
+      [
+        ['local-transport-funding', 2],
+        ['property-tax-levy', 2],
+      ],
+    ],
+    // 14-14-1301(a)(5)(B)(i).
+    [
+      () => merged,
+      CRAIGHEAD_COUNTY,
+      'Craighead County Sheriff',
+      'sheriff',
+      [['jail-and-patrol', 3]],
+    ],
+    // 14-15-201: the assessor's oath to appraise all property at its actual cash value.
+    [
+      () => merged,
+      PULASKI_COUNTY,
+      'Pulaski County Assessor',
+      'assessor',
+      [['property-assessment', 3]],
+    ],
+    // Amendment 21, sec. 1: prosecution by the prosecuting attorney's information.
+    [
+      () => merged,
+      STATE,
+      'Prosecuting Attorney, Sixth Judicial District',
+      'prosecuting-attorney-district-6',
+      [['charging-decisions', 3]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', async () => {
+    for (const [from, unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(from(), unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url, `${title} ${row.power_id}`).toBe(ELC);
+      }
+    }
+    // Every quorum court class and Hempstead County's own entry carry the same statute list.
+    for (const key of JUSTICES) {
+      expect(mergedEntry(key).powers, key).toEqual(mergedEntry('justices-of-the-peace-15').powers);
+    }
+    // Every judicial district's prosecuting attorney in the fragment (the merged run keeps only the
+    // districts of its saved counties) carries the same grant, quoted the same.
+    const attorneys = (await fragmentTemplateForTest(FRAGMENT)).template.statewide.filter(
+      (o) => o.office_type === 'district-attorney',
+    );
+    expect(attorneys).toHaveLength(28);
+    for (const attorney of attorneys) {
+      expect(attorney.powers, attorney.key).toEqual(
+        mergedEntry('prosecuting-attorney-district-6').powers,
+      );
+    }
+    expect(
+      powersOf(merged, CRAIGHEAD_COUNTY, 'Craighead County Sheriff').map((r) => r.quote),
+    ).toEqual([
+      'The sheriff shall: (i) Apprehend and commit to jail all felons and other offenders;',
+    ]);
+    expect(mergedEntry('sheriff').powers[0]?.citation).toBe(
+      'Ark. Code § 14-14-1301(a)(5)(B)(i) (Secretary of State, Election Laws of Arkansas and Constitution of the State of Arkansas, 2025 Edition)',
+    );
+    // The county clerk's statute power is on its placeholder entry (7-5-401(a)); a placeholder
+    // office expands no power row (PIPE-expand step 2).
+    expect(mergedEntry('county-clerk').powers.map((p): PowerRow => [p.power, p.relevance])).toEqual(
+      [['election-administration', 2]],
+    );
+    expect(mergedEntry('county-clerk').powers[0]?.quote).toBe(
+      'The county clerk shall be the custodian of the absentee ballots and early voting ballots for any early voting conducted by the county clerk.',
+    );
+    expect(powersOf(merged, PULASKI_COUNTY, 'Pulaski County Clerk')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The quorum court's list replaces its type's nine defaults. Not carried, no section read
+    // granting them: zoning, building codes, abatements, local wage standards, the jail budget and
+    // health programs.
+    const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];
+    const notCarried = [
+      'zoning-land-use',
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'public-health-programs',
+    ];
+    const justice = powersOf(
+      merged,
+      PULASKI_COUNTY,
+      'Pulaski County Justice of the Peace, District 1',
+    );
+    for (const dropped of notCarried) {
+      expect(commissionDefaults, dropped).toContain(dropped);
+      expect(
+        justice.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // The county clerk's statewide-rules default is not carried beside the clerk's own duty.
+    expect(mergedEntry('county-clerk').powers.map((p) => p.power)).not.toContain(
+      'election-rules-enforcement',
+    );
+    // The treasurer's entry and the Perry County tax collector's give no power, so the type's
+    // national default stands, unquoted.
+    expect(mergedEntry('treasurer').powers).toEqual([]);
+    expect(mergedEntry('perry-tax-collector').powers).toEqual([]);
+    const treasurer = powersOf(merged, BAXTER_COUNTY, 'Baxter County Treasurer');
+    expect(treasurer.map((r) => [r.power_id, r.relevance])).toEqual([
+      ...(defaults.get('county-treasurer') ?? []),
+    ]);
+    expect(treasurer.every((r) => r.quote === null && r.source_url === null)).toBe(true);
+    // The circuit clerk, the coroner and the surveyor: no national default and no statute power.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const office of ['Circuit Clerk', 'Coroner', 'Surveyor']) {
+      expect(powersOf(merged, CALHOUN_COUNTY, `Calhoun County ${office}`), office).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Act 985 of 2025: Perry County's tax collector, a separate office from 2027, elected in 2026,
+    // takes office on January 1 of the year after the election; four-year terms (art. 7, sec. 46).
+    const collector = mergedEntry('perry-tax-collector');
+    expect(collector.office_type).toBe('county-treasurer');
+    expect(collector.applies_to?.name_pattern).toBe('^Perry County$');
+    expect(collector.term_years?.value).toBe(4);
+    expect(collector.term_start).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: ACT_985,
+      quote: 'take office on January 1, 2027.',
+      citation: 'Act 985 of 2025, § 1(b)',
+    });
+    // It applies to Perry County alone: no saved county gets a tax collector.
+    for (const unit of COUNTIES) {
+      expect(
+        officesOf(merged, unit).filter((o) => o.title.endsWith('Tax Collector')),
+        unit,
+      ).toEqual([]);
+    }
+    // No section read fixes when the other county officers', the justices' or the prosecuting
+    // attorneys' terms begin; none has a rule.
+    for (const key of [
+      'county-judge',
+      'sheriff',
+      'circuit-clerk',
+      'county-clerk',
+      'assessor',
+      'coroner',
+      'treasurer',
+      'surveyor',
+      ...JUSTICES,
+      'prosecuting-attorney-district-6',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
 });
