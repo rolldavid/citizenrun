@@ -196,6 +196,21 @@ describe('Oregon county precinct cutover', () => {
         },
       },
     };
+    const marionTarget = {
+      ...target,
+      jurisdictionKey: 'party:OR:41047:democratic',
+      jurisdictionName: 'Marion County Democratic Party',
+      countyGeoid: '41047',
+      ownDistrictKey: source.MARION.prefix + '310',
+      exactViaKeys: [source.MARION.prefix + '310'],
+    };
+    const marionSeat = oregonQuota(entry, marionTarget)?.seats;
+    expect(marionSeat?.seats).toBe(22);
+    expect(marionSeat?.meta.source_url).toBe(source.MARION.allocation);
+    expect(
+      oregonQuota(entry, { ...marionTarget, ownDistrictKey: source.MARION.prefix + '716' }),
+    ).toBeNull();
+    expect(() => oregonQuota(entry, { ...marionTarget, countyGeoid: '41039' })).toThrow();
     const laneTarget = {
       ...target,
       jurisdictionKey: 'party:OR:41039:democratic',

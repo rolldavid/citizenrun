@@ -411,6 +411,7 @@ import {
   twinFallsPeriod,
   twinFallsOffice,
 } from '../sources/state-local-rosters/id-twin-falls.ts';
+import { MARION_PCP, marionPeriod, readMarion } from '../sources/state-local-rosters/or-marion.ts';
 import { LANE_PCP, lanePeriod, readLane } from '../sources/state-local-rosters/or-lane.ts';
 import { oregonCommittee, oregonCommitteeSeats } from './local/or-multnomah.ts';
 import { alleghenySeats } from './local/pa-allegheny.ts';
@@ -3420,6 +3421,9 @@ async function runRosters(
           multnomahPeriod(ctx.today) &&
           stored?.payload.outcomes[MULTNOMAH_PCP.key] === undefined) ||
         (state === 'OR' &&
+          marionPeriod(ctx.today) &&
+          stored?.payload.outcomes[MARION_PCP.key] === undefined) ||
+        (state === 'OR' &&
           lanePeriod(ctx.today) &&
           stored?.payload.outcomes[LANE_PCP.key] === undefined) ||
         (state === 'CO' &&
@@ -4333,6 +4337,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   OR: [
     [MULTNOMAH_PCP.key, readMultnomah],
     [LANE_PCP.key, readLane],
+    [MARION_PCP.key, readMarion],
   ],
   PA: [
     [PA_PLEAS.key, readPaPleas],

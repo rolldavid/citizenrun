@@ -31599,6 +31599,42 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: or-marion-precincts
+  kind: dataset
+  name: Marion County election precincts
+  publisher: Marion County
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/ArcGIS/rest/services/ElectionPrecincts/FeatureServer/0
+  terms_url: https://marioncounty.maps.arcgis.com/home/item.html?id=87676c3b8411465da4005f25dfcfe4b9
+  terms_read_on: 2026-12-21
+  basis: 'The county publishes the election layer as Open Data. The GIS accuracy disclaimer applies. Do not use for navigation, surveying or legal descriptions.'
+  licence_spdx: null
+  attribution: Marion County GIS and Elections (open data, provided as is)
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  notes: 'ElectionPrecincts, layer 0, updated December 4, 2026. Keep the 118 unique Precinct codes with their reviewed polygons and recheck any changes. Do not transfer a May allocation for an absent code to a newly mapped precinct.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-marion-pcp
+  kind: crawl_host
+  name: Marion County PCP Member Listings by Party
+  publisher: Marion County Clerk
+  url: https://co.marion.or.us/CO/elections/Pages/PCPInfo.aspx
+  terms_url: https://www.co.marion.or.us/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-21
+  basis: 'The clerk publishes official member lists separately from filing forms. No restriction found on reuse of public office facts. Read in memory and omit contact information, addresses, registrations and personal identifiers.'
+  licence_spdx: null
+  attribution: Marion County Clerk
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  county_geoid: '41047'
+  notes: 'Use the printed dates on all pages, September 8 Democratic and September 18 Republican, regardless of September 18 in both filenames. Check the live links and hashes. For the May 2026 PCP calculation dated September 4, 2025, compare the county DP-007 active totals for September 8 and 12 under ORS 248.015. Neither establishes the exact September 10 registration. Hold threshold cases, changed codes, zero counts and conflicts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-lane-precincts
   kind: dataset
   name: Lane County election precincts
