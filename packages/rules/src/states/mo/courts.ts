@@ -588,7 +588,10 @@ function declarationTrack(office: OfficeRef, contestDate: IsoDate): TrackOut {
     whereToFile: associate
       ? computed('the county election authority', WHERE_ASSOCIATE)
       : computed('the Secretary of State', WHERE_CIRCUIT),
-    withdrawalDeadline: computed(daysBefore(contestDate, WITHDRAWAL_DAYS_BEFORE), WITHDRAWAL_PRIMARY),
+    withdrawalDeadline: computed(
+      daysBefore(contestDate, WITHDRAWAL_DAYS_BEFORE),
+      WITHDRAWAL_PRIMARY,
+    ),
   };
 }
 

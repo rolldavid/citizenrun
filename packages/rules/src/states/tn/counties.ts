@@ -302,7 +302,7 @@ const WHERE_COUNTY = cite(
 const WRITE_IN_NOTICE = cite(
   'Tenn. Code Ann. 2-7-133(i)(1)',
   CODE_2026,
-  "The notice shall be on a form prescribed by the coordinator of elections and shall not require signatures of any person other than the write-in candidate requesting ballots be counted. Upon timely receiving the notice required by this subsection, the county election commission shall promptly inform the state coordinator of elections, the registry of election finance, as well as all other candidates participating in the affected election. A write-in candidate may withdraw the notice by filing a letter of withdrawal in the same manner as the original notice was filed no later than the fifth day before the election.",
+  'The notice shall be on a form prescribed by the coordinator of elections and shall not require signatures of any person other than the write-in candidate requesting ballots be counted. Upon timely receiving the notice required by this subsection, the county election commission shall promptly inform the state coordinator of elections, the registry of election finance, as well as all other candidates participating in the affected election. A write-in candidate may withdraw the notice by filing a letter of withdrawal in the same manner as the original notice was filed no later than the fifth day before the election.',
 );
 const OFFICE_HOURS = cite(
   'Tenn. Code Ann. 2-5-101(d)',

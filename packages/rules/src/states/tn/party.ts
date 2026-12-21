@@ -5,7 +5,14 @@
 // qualifying deadline, which 2024 Pub. Ch. 822 moved from the first Thursday in April to the second
 // Tuesday in March from 6 November 2024.
 import type { StateRulesPart } from '../../compose.ts';
-import { THURSDAY, TUESDAY, addDays, daysBefore, nthWeekdayOfMonth, selectVersion } from '../../dates.ts';
+import {
+  THURSDAY,
+  TUESDAY,
+  addDays,
+  daysBefore,
+  nthWeekdayOfMonth,
+  selectVersion,
+} from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {

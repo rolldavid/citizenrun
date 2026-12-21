@@ -422,7 +422,11 @@ describe('New York counties family rules', () => {
   });
 
   it('county-wide designating petitions follow population tiers and independent petitions cap at 1,500 outside NYC', () => {
-    const withPop = (population: number | null, templateKey = 'sheriff', officeTypeId = 'sheriff') => ({
+    const withPop = (
+      population: number | null,
+      templateKey = 'sheriff',
+      officeTypeId = 'sheriff',
+    ) => ({
       ...office(TOMPKINS_SHERIFF, `pop-${String(population)}`),
       templateKey,
       officeTypeId,
@@ -449,10 +453,12 @@ describe('New York counties family rules', () => {
     // Districted county legislature designating count stays null; independent caps at 1,500 outside NYC.
     const leg = withPop(300_000, 'county-legislature', 'county-commission');
     expect(rules.filingTracks({ office: leg, contest: PRIMARY_2027 })[0]?.signatures).toBeNull();
-    expect(rules.filingTracks({ office: leg, contest: GENERAL_2027 })[0]?.signatures).toMatchObject({
-      value: { kind: 'fixed', count: 1500 },
-      citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
-    });
+    expect(rules.filingTracks({ office: leg, contest: GENERAL_2027 })[0]?.signatures).toMatchObject(
+      {
+        value: { kind: 'fixed', count: 1500 },
+        citation: { citation: 'N.Y. Election Law § 6-142(2)(a)' },
+      },
+    );
   });
 
   it('leaves county pay to each county: the part gives no countyPay', () => {
