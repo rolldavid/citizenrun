@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:42:24.830162+00",
+      "2026-10-28 04:42:24.830184+00",
+      "{}",
+      "ocd-vote/ad7603fe-9af4-4a98-8f1e-298b9a38f0a3",
+      "",
+      "Tarr amends to House amends rejected",
+      "{amendment}",
+      "2026-02-16",
+      "fail",
+      "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/02-16-0086.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3f930d0d-4216-4375-9bbd-eff067fbf1d6",
+        "yes",
+        "6",
+        "ocd-vote/ad7603fe-9af4-4a98-8f1e-298b9a38f0a3"
+      ],
+      [
+        "1540c006-5071-49f4-9122-b0a50ad42bd4",
+        "no",
+        "26",
+        "ocd-vote/ad7603fe-9af4-4a98-8f1e-298b9a38f0a3"
+      ],
+      [
+        "5b88c9e3-d53a-45c1-842a-cfc90aa2dc0b",
+        "absent",
+        "2",
+        "ocd-vote/ad7603fe-9af4-4a98-8f1e-298b9a38f0a3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 20:39:35.546168+00",
+      "2026-10-31 04:41:33.584308+00",
+      "{}",
+      "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+      "SB 1",
+      "Small Business Growth Act",
+      "{bill}",
+      "{\"Economic Development\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-14",
+      "2026-06-25",
+      "Chapter 56, Acts, Regular Session, 2026",
+      "2026-02-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7ccbc01c-c1e4-4e9a-a78c-6b5c1730534c",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+        "{}",
+        ""
+      ],
+      [
+        "e164dc94-cf4d-4122-a86a-5f7c1bf94208",
+        "Committee Substitute",
+        "",
+        "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+        "{}",
+        ""
+      ],
+      [
+        "15e45607-7d6b-43ab-8f98-b148872e2791",
+        "Introduced Version",
+        "",
+        "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+        "{}",
+        ""
+      ],
+      [
+        "a8640a22-201a-474a-9767-6935c8f0637b",
+        "sb1 hfat criss 2-13 _1 adopted.htm",
+        "",
+        "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "18241ed0-0601-4af9-89e9-b3316663add2",
+        "sb1 hfa criss, akers and riley 2-12 _1 adopted.htm",
+        "",
+        "ocd-bill/4cfadc19-091f-478d-96c3-dd59647e09e9",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

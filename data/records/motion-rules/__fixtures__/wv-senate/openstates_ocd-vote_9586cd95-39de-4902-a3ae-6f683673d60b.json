@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:40:10.597819+00",
+      "2026-10-28 04:40:10.597838+00",
+      "{}",
+      "ocd-vote/9586cd95-39de-4902-a3ae-6f683673d60b",
+      "",
+      "Motion to reject bill rejected",
+      "{}",
+      "2026-02-26",
+      "fail",
+      "ocd-bill/161d846a-7fdc-4228-8b6d-7029994aa696",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/02-26-0250.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ee6abede-4b47-4c82-aad2-6cb355672a1b",
+        "yes",
+        "10",
+        "ocd-vote/9586cd95-39de-4902-a3ae-6f683673d60b"
+      ],
+      [
+        "b055cd15-5e9e-403d-be4f-e0fd34dac208",
+        "no",
+        "24",
+        "ocd-vote/9586cd95-39de-4902-a3ae-6f683673d60b"
+      ],
+      [
+        "e9274e76-f239-4d59-b4da-cb4d45f0e77e",
+        "absent",
+        "0",
+        "ocd-vote/9586cd95-39de-4902-a3ae-6f683673d60b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-17 21:56:27.997489+00",
+      "2026-03-17 22:56:07.916985+00",
+      "{}",
+      "ocd-bill/161d846a-7fdc-4228-8b6d-7029994aa696",
+      "SB 966",
+      "Changing requirements for home school instruction",
+      "{bill}",
+      "{\"Education (K12)\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-17",
+      "2026-02-27",
+      "Removed from calendar by Rules Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e2b36cbd-01cb-42a2-8af6-6427130dee65",
+        "Introduced Version",
+        "",
+        "ocd-bill/161d846a-7fdc-4228-8b6d-7029994aa696",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

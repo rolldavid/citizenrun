@@ -1,0 +1,176 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 22:10:06.111351+00",
+      "2026-04-04 08:51:38.171494+00",
+      "{}",
+      "ocd-vote/4c637390-0c58-465c-8c60-1b20e8e85121",
+      "",
+      "PUSHKIN 3-3",
+      "{passage}",
+      "2026-03-04",
+      "fail",
+      "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5453 in 2026#2026-03-04#https://www.wvlegislature.gov/legisdocs/2026/RS/votes/house/00315.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ba39d10d-2946-40ed-b371-6fc8787d28e5",
+        "yes",
+        "24",
+        "ocd-vote/4c637390-0c58-465c-8c60-1b20e8e85121"
+      ],
+      [
+        "aed5e5a3-b92e-48be-b530-e7d9c5d2acb4",
+        "no",
+        "67",
+        "ocd-vote/4c637390-0c58-465c-8c60-1b20e8e85121"
+      ],
+      [
+        "7dad47db-0d11-4053-aa5a-00b03c9af3d5",
+        "excused",
+        "0",
+        "ocd-vote/4c637390-0c58-465c-8c60-1b20e8e85121"
+      ],
+      [
+        "b8cef108-4f07-4f20-879d-cdcedcf3c1b8",
+        "not voting",
+        "8",
+        "ocd-vote/4c637390-0c58-465c-8c60-1b20e8e85121"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-11 17:19:15.395552+00",
+      "2026-10-31 04:28:17.311238+00",
+      "{}",
+      "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+      "HB 5453",
+      "To modify the school aid funding formula.",
+      "{bill}",
+      "{\"Education (K12)\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-11",
+      "2026-03-14",
+      "Senate requests House to concur",
+      "2026-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7a467c7-3ebf-42e5-a2e4-5fea19d19220",
+        "Engrossed Committee Substitute for the Committee Substitute",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        ""
+      ],
+      [
+        "d5604f4a-28e6-48e7-b57e-004676e730ae",
+        "Committee Substitute for the Committee Substitute",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        ""
+      ],
+      [
+        "f51bce59-25e8-437c-b94e-b1a46a9336d2",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        ""
+      ],
+      [
+        "d0fcfdd7-1988-452d-93d2-130115625663",
+        "Introduced Version",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        ""
+      ],
+      [
+        "ac86d00a-fcc7-43fb-aaa2-93275d7d6671",
+        "hb5453 sfat grady _1 3-14 adopted.htm",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c630e0d9-231a-49e0-907c-5469f7f42b69",
+        "hb5453 hfa howell, g. 3-2 _1 adopted.htm",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        "amendment"
+      ],
+      [
+        "18225c7e-79a1-442e-99c4-8a9018338030",
+        "hb5453 s fin am _1 3-12 adopted.htm",
+        "",
+        "ocd-bill/e6cc041e-5341-4e89-97da-492a65056fa7",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

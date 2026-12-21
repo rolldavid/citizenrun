@@ -1,0 +1,200 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:44:20.809137+00",
+      "2024-05-01 06:44:20.809167+00",
+      "{}",
+      "ocd-vote/b0b25f53-0183-4baf-8140-72f972afe1df",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2024-02-13",
+      "pass",
+      "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5295 in 2024#2024-02-13#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00169.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "694f48d4-5831-4608-a7c6-74a3bb0d63e8",
+        "yes",
+        "70",
+        "ocd-vote/b0b25f53-0183-4baf-8140-72f972afe1df"
+      ],
+      [
+        "0c2be21a-674c-4290-98d5-edb44f66646f",
+        "no",
+        "29",
+        "ocd-vote/b0b25f53-0183-4baf-8140-72f972afe1df"
+      ],
+      [
+        "e09fb3c9-7531-43ca-ae6a-f1b95986b757",
+        "excused",
+        "0",
+        "ocd-vote/b0b25f53-0183-4baf-8140-72f972afe1df"
+      ],
+      [
+        "e1f11f05-8a04-4400-96e0-615387379ea3",
+        "not voting",
+        "1",
+        "ocd-vote/b0b25f53-0183-4baf-8140-72f972afe1df"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-29 17:26:58.321587+00",
+      "2024-04-23 06:17:21.986171+00",
+      "{}",
+      "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+      "HB 5295",
+      "Authorizing a private outdoor designated area to simultaneously host multiple qualified permit holders",
+      "{bill}",
+      "{Municipalities}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-29",
+      "2024-04-22",
+      "Chapter 10, Acts, Regular Session, 2024",
+      "2024-02-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e9bbd4b6-b101-496c-bffd-2a2a97b086b4",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "fd6bfe0b-8de3-4d9d-9050-a62f5d7387e3",
+        "Engrossed Committee Substitute",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "580608f7-0f8b-423b-9e32-83e3800881e9",
+        "Committee Substitute",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "850c4137-9c40-4083-8273-130de3a8b1c4",
+        "Introduced Version",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "25fcc315-3441-43ee-8d57-772998cc82d9",
+        "hb5295 hfa phillips 2-27 _1 adopted.htm",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "ae94a3e4-d51e-4b82-9c87-d9ba3b87316e",
+        "hb5295 hfat phillips 2-13 adopted.htm",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "f1d6d4f7-a2fe-4ae8-8060-0824d5c8038d",
+        "hb5295 hfa w clark 2-11 _1 adopted.htm",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "94d8ad6e-2a02-4c06-9eb5-53732e200967",
+        "hb5295 s jud amt _1 2-16 adopted.htm",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "aedfdfd1-7493-49be-8473-8c3dac62fccd",
+        "hb5295 s jud am _1 2-16 adopted.htm",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ],
+      [
+        "b6ccc4d7-6362-4f3d-89b7-e5acdda3a877",
+        "Amendment adopted (Roll No. 154)",
+        "",
+        "ocd-bill/6fa50be0-c881-4d2d-a51a-6ca5a968c0ce",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-25 19:22:33.631012+00",
+      "2025-03-05 21:55:06.044167+00",
+      "{}",
+      "ocd-vote/f9b8166c-7eff-44b8-a699-bcbee1c2612e",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2025-02-25",
+      "pass",
+      "ocd-bill/04b335b2-6195-433d-8d75-e74135c0faed",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 2363 in 2025#2025-02-25#https://www.wvlegislature.gov/legisdocs/2025/RS/votes/house/00011.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "06b2cebe-e54d-4982-adcd-aa1c6c2a7bb4",
+        "yes",
+        "97",
+        "ocd-vote/f9b8166c-7eff-44b8-a699-bcbee1c2612e"
+      ],
+      [
+        "96b2514f-fbc5-42ac-8d36-76e5d0cfb9a3",
+        "no",
+        "0",
+        "ocd-vote/f9b8166c-7eff-44b8-a699-bcbee1c2612e"
+      ],
+      [
+        "ed599672-d223-4ecf-87a1-d8f8de95e2a6",
+        "excused",
+        "0",
+        "ocd-vote/f9b8166c-7eff-44b8-a699-bcbee1c2612e"
+      ],
+      [
+        "b634d9bd-4ebd-470e-991e-519e7be1bde2",
+        "not voting",
+        "3",
+        "ocd-vote/f9b8166c-7eff-44b8-a699-bcbee1c2612e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-13 14:42:42.769136+00",
+      "2025-04-10 15:42:25.285701+00",
+      "{}",
+      "ocd-bill/04b335b2-6195-433d-8d75-e74135c0faed",
+      "HB 2363",
+      "Clarifying the groups of persons to whom the criminal prohibitions related to child pornography are inapplicable when such persons are performing their official or employment duties",
+      "{bill}",
+      "{Crime}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-02-13",
+      "2025-02-26",
+      "To Judiciary",
+      "2025-02-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e650325c-30ff-41cf-9628-4edb2b26794a",
+        "Committee Substitute",
+        "",
+        "ocd-bill/04b335b2-6195-433d-8d75-e74135c0faed",
+        "{}",
+        ""
+      ],
+      [
+        "9f831bcf-570c-466e-a5b0-87e925273f68",
+        "Engrossed Version",
+        "",
+        "ocd-bill/04b335b2-6195-433d-8d75-e74135c0faed",
+        "{}",
+        ""
+      ],
+      [
+        "4045e57e-c005-4029-afc3-04c50dca88d7",
+        "Introduced Version",
+        "",
+        "ocd-bill/04b335b2-6195-433d-8d75-e74135c0faed",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

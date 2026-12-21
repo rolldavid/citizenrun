@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-29 06:09:46.922636+00",
+      "2026-10-21 04:49:20.180185+00",
+      "{}",
+      "ocd-vote/e98b84dc-4b15-4914-94fa-79d425de1438",
+      "",
+      "Passage",
+      "{passage}",
+      "2026-01-28",
+      "pass",
+      "ocd-bill/3743d810-1a80-47e3-aafe-d7d9db100b2a",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/01-28-0011.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6dea4ab4-8615-4ade-8044-2c6d31a02cb8",
+        "yes",
+        "33",
+        "ocd-vote/e98b84dc-4b15-4914-94fa-79d425de1438"
+      ],
+      [
+        "d08ad87d-32aa-4930-89d3-17ff4077a606",
+        "no",
+        "0",
+        "ocd-vote/e98b84dc-4b15-4914-94fa-79d425de1438"
+      ],
+      [
+        "ad9ae645-5eae-4b10-bf5a-12d47ca9ceea",
+        "absent",
+        "0",
+        "ocd-vote/e98b84dc-4b15-4914-94fa-79d425de1438"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 05:49:12.440231+00",
+      "2026-10-28 04:09:05.250203+00",
+      "{}",
+      "ocd-bill/3743d810-1a80-47e3-aafe-d7d9db100b2a",
+      "SB 281",
+      "Authorizing Department of Homeland Security to promulgate legislative rules",
+      "{bill}",
+      "{\"Legislature--Rule Making\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-15",
+      "2026-06-25",
+      "Chapter 215, Acts, Regular Session, 2026",
+      "2026-03-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a9050331-6ec2-4b7b-88cc-e8b6aeffd0ce",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/3743d810-1a80-47e3-aafe-d7d9db100b2a",
+        "{}",
+        ""
+      ],
+      [
+        "93df0210-c78c-4fa4-977f-9a6d9e54d510",
+        "Committee Substitute",
+        "",
+        "ocd-bill/3743d810-1a80-47e3-aafe-d7d9db100b2a",
+        "{}",
+        ""
+      ],
+      [
+        "ca086da9-eb61-4995-8e9e-b20675017732",
+        "Introduced Version",
+        "",
+        "ocd-bill/3743d810-1a80-47e3-aafe-d7d9db100b2a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-21 00:29:05.080751+00",
+      "2023-05-24 01:44:28.283973+00",
+      "{}",
+      "ocd-vote/3111307a-b324-4768-b2a7-da00d4a3ed66",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-01-19",
+      "pass",
+      "ocd-bill/e3774648-f14b-4f13-8154-19fab1a934f7",
+      null,
+      "fd6f217d-55a7-4d7a-b9e4-e9c8a91321a3",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "http://www.legis.state.wv.us/legisdocs/2023/RS/votes/senate/01-19-0054.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cc90a48b-3496-48af-8b0d-2d82b7931533",
+        "yes",
+        "27",
+        "ocd-vote/3111307a-b324-4768-b2a7-da00d4a3ed66"
+      ],
+      [
+        "0e084101-42d2-412f-acfd-68d5524cc777",
+        "no",
+        "4",
+        "ocd-vote/3111307a-b324-4768-b2a7-da00d4a3ed66"
+      ],
+      [
+        "c7aa861c-1981-46fe-9249-398dd2f4b2c4",
+        "other",
+        "3",
+        "ocd-vote/3111307a-b324-4768-b2a7-da00d4a3ed66"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 00:14:09.142375+00",
+      "2023-05-15 17:36:59.218548+00",
+      "{}",
+      "ocd-bill/e3774648-f14b-4f13-8154-19fab1a934f7",
+      "SB 74",
+      "Providing for substantial deference to State Superintendent's interpretations of school laws",
+      "{bill}",
+      "{\"Education (K12)\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "fd6f217d-55a7-4d7a-b9e4-e9c8a91321a3",
+      "2023-01-11",
+      "2023-01-20",
+      "To House Judiciary",
+      "2023-01-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "86f09c37-6901-4fca-aaf2-430cc7d468cd",
+        "Introduced Version",
+        "",
+        "ocd-bill/e3774648-f14b-4f13-8154-19fab1a934f7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-09 00:34:58.571113+00",
+      "2024-10-09 16:35:17.57876+00",
+      "{}",
+      "ocd-vote/5a292f6f-0c86-42a8-80fb-c79f679c394d",
+      "",
+      "POSTPONE INDEFINITELY",
+      "{passage}",
+      "2024-10-08",
+      "pass",
+      "ocd-bill/620e0f27-f401-4b65-9ddc-eeafa6708414",
+      null,
+      "06a45578-bbb3-429a-892f-9574742c4ef7",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "SB 2029 in 20242S#2024-10-08#https://www.wvlegislature.gov/legisdocs/2024/2X/votes/house/00952.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "da458285-6311-436c-83c5-872c07525a7d",
+        "yes",
+        "47",
+        "ocd-vote/5a292f6f-0c86-42a8-80fb-c79f679c394d"
+      ],
+      [
+        "c6b985db-bc6c-4386-be97-9bc85bbb8455",
+        "no",
+        "40",
+        "ocd-vote/5a292f6f-0c86-42a8-80fb-c79f679c394d"
+      ],
+      [
+        "3e40f846-8c06-4788-af61-b0eb2b7a71e4",
+        "excused",
+        "0",
+        "ocd-vote/5a292f6f-0c86-42a8-80fb-c79f679c394d"
+      ],
+      [
+        "9d11d065-ef0d-4720-b489-453cd69fdc08",
+        "not voting",
+        "12",
+        "ocd-vote/5a292f6f-0c86-42a8-80fb-c79f679c394d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-10-07 00:30:44.626273+00",
+      "2024-10-09 00:34:04.096335+00",
+      "{}",
+      "ocd-bill/620e0f27-f401-4b65-9ddc-eeafa6708414",
+      "SB 2029",
+      "Supplementing and amending appropriations to Department of Economic Development, Office of Secretary",
+      "{bill}",
+      "{Appropriations,\"Governor -- Bills Requested By\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "06a45578-bbb3-429a-892f-9574742c4ef7",
+      "2024-10-06",
+      "2024-10-08",
+      "Postponed indefinitely (Roll No. 952)",
+      "2024-10-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9cfb33a4-6266-4a62-a19b-fae1642a8600",
+        "Introduced Version",
+        "",
+        "ocd-bill/620e0f27-f401-4b65-9ddc-eeafa6708414",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

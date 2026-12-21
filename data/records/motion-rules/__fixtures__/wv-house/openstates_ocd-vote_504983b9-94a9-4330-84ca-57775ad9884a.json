@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-28 17:42:23.186168+00",
+      "2025-03-28 17:42:23.186204+00",
+      "{}",
+      "ocd-vote/504983b9-94a9-4330-84ca-57775ad9884a",
+      "",
+      "RESOURCES",
+      "{passage}",
+      "2025-03-28",
+      "fail",
+      "ocd-bill/522388f7-8898-4e7e-a59a-7169e7c92c11",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 2007 in 2025#2025-03-28#https://www.wvlegislature.gov/legisdocs/2025/RS/votes/house/00229.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f9e0847-5d7a-4b75-b747-068079772716",
+        "yes",
+        "16",
+        "ocd-vote/504983b9-94a9-4330-84ca-57775ad9884a"
+      ],
+      [
+        "ca83c4c9-b5d6-4b10-8644-1962af09bc3f",
+        "no",
+        "74",
+        "ocd-vote/504983b9-94a9-4330-84ca-57775ad9884a"
+      ],
+      [
+        "41be8cce-9ac3-4d48-b2a1-2f3a5137bc85",
+        "excused",
+        "0",
+        "ocd-vote/504983b9-94a9-4330-84ca-57775ad9884a"
+      ],
+      [
+        "be0bcb85-c01e-4584-8219-6aafbf31237c",
+        "not voting",
+        "10",
+        "ocd-vote/504983b9-94a9-4330-84ca-57775ad9884a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-18 14:51:31.220553+00",
+      "2025-03-28 21:28:06.248469+00",
+      "{}",
+      "ocd-bill/522388f7-8898-4e7e-a59a-7169e7c92c11",
+      "HB 2007",
+      "Repeal Certificate of Need Process",
+      "{bill}",
+      "{\"Governor -- Bills Requested By\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-02-18",
+      "2025-03-28",
+      "Motion to discharge committee rejected (Roll No. 229)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5324efd8-a8ec-40b5-9dfc-47e1e2c8640b",
+        "Introduced Version",
+        "",
+        "ocd-bill/522388f7-8898-4e7e-a59a-7169e7c92c11",
+        "{}",
+        ""
+      ],
+      [
+        "eaad0421-9478-4127-b115-553dc018d7ed",
+        "Motion for previous question adopted (Roll No. 228)",
+        "",
+        "ocd-bill/522388f7-8898-4e7e-a59a-7169e7c92c11",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
