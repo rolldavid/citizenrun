@@ -140,8 +140,7 @@ export const WA_EXPENDITURE_FIXTURE_NAMES = [
 ] as const;
 
 type FixtureName =
-  | (typeof WA_FIXTURE_NAMES)[number]
-  | (typeof WA_EXPENDITURE_FIXTURE_NAMES)[number];
+  (typeof WA_FIXTURE_NAMES)[number] | (typeof WA_EXPENDITURE_FIXTURE_NAMES)[number];
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -869,7 +868,10 @@ const EXPENDITURES_FULL_MAX = 8;
  * itemised row with no code, a non-itemised row, a code filed with a trailing space), then one row
  * per further code, up to `max`, in the answer's order.
  */
-function pickExpenditureRows(rows: readonly Row[], max: number): { kept: Row[]; missing: string[] } {
+function pickExpenditureRows(
+  rows: readonly Row[],
+  max: number,
+): { kept: Row[]; missing: string[] } {
   const raw = (row: Row, key: string): string | null =>
     typeof row[key] === 'string' ? row[key] : null;
   const wanted: readonly (readonly [string, (row: Row) => boolean])[] = [
@@ -877,7 +879,8 @@ function pickExpenditureRows(rows: readonly Row[], max: number): { kept: Row[]; 
     ['an in-kind row', (row) => textOf(row, 'code') === 'Inkind contribution'],
     [
       'an itemised row with no code',
-      (row) => textOf(row, 'itemized_or_non_itemized') === 'Itemized' && textOf(row, 'code') === null,
+      (row) =>
+        textOf(row, 'itemized_or_non_itemized') === 'Itemized' && textOf(row, 'code') === null,
     ],
     ['a non-itemised row', (row) => textOf(row, 'itemized_or_non_itemized') === 'Non-itemized'],
     [
@@ -955,9 +958,7 @@ async function captureExpenditureFixtures(ctx: RunContext, args: CaptureArgs): P
     }),
   );
   written.push(await write(ctx, out, 'expenditure-codes.json', codes.bytes, codes, null));
-  const codeWords = new Set(
-    rowsOf(codes).flatMap((row) => upperTokens(textOf(row, 'code') ?? '')),
-  );
+  const codeWords = new Set(rowsOf(codes).flatMap((row) => upperTokens(textOf(row, 'code') ?? '')));
 
   // The adapter's own query for the committees, cut and redacted.
   const expenditures = await streamRaw(

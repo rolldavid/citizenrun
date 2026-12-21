@@ -1613,9 +1613,9 @@ describe('the wa-pdc expenditures', () => {
     // Reading filers never asks for the expenditure datasets' metadata.
     const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
     await collect(createWaPdcAdapter({ recordedFields: RECORDED }).filers(context(fetcher)));
-    expect(
-      fetcher.urls.some((url) => url.includes('tijg-9zyp') || url.includes('3h9x-7bvm')),
-    ).toBe(false);
+    expect(fetcher.urls.some((url) => url.includes('tijg-9zyp') || url.includes('3h9x-7bvm'))).toBe(
+      false,
+    );
 
     const noZip = metadataColumns('metadata-expenditures.json').filter(
       (column) => column !== 'recipient_zip',
