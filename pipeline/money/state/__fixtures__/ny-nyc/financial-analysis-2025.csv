@@ -1,0 +1,4 @@
+el_cycle,from_stmt,to_stmt,office,cand_name,cand_id,boro_dist,termnd,incumbent,cntrs_no,cntns_no,net_cntns,match_amt,i_no,i_cntns_no,i_amt,sml_no,sml_amt,pubfnd_pmt,net_expnd,cand_class_cd,max_no,max_amt,limit,outstanding_bills
+2025,1,16,3,"Levine, Mark (ID:311-P)",311,(),N,,4751,6679,1438944.39,600848,7,78,24525.4,3658,503402.88,4377826,5755035.02,P,152,319200,2100,0
+2025,1,16,5,"Storch, Rachel (ID:2859-NP)",2859,(04),N,,989,1370,502350.84,0,0,0,0,571,79943.75,0,500714.47,NP,191,290440.72,1050,0
+2025,1,16,5,"Williams, Nantasha (ID:2285-NP)",2285,(27),N,,417,505,85005,0,1,4,400,354,42895,0,74208.53,NP,14,15650,1050,0
