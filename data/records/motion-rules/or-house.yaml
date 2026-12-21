@@ -1,0 +1,63 @@
+# DATA-records-motion-rules
+body: or-house
+version: '2026.1'
+rules:
+  - id: or-house-committee-report
+    match: { question_pattern: '^Heard(?: and Reported Out(?: with Amendments)?)?$' }
+    kind: committee
+  - id: or-house-minority-report
+    match:
+      question_pattern: '^(?:Rules suspended\. )?Motion to substitute Minority Report for Committee Report (?:carried|failed)\.$'
+    kind: amendment
+  - id: or-house-table-measure
+    match: { question_pattern: '^Motion to table (?:carried|failed)\.(?: Tabled\.)?$' }
+    kind: killing
+  - id: or-house-postpone-indefinitely
+    match: { question_pattern: '^Motion to postpone indefinitely (?:carried|failed)\.$' }
+    kind: killing
+  - id: or-house-withdraw-from-committee
+    match: { question_pattern: '^Motion to withdraw from .+ (?:carried|failed)\.$' }
+    kind: procedure
+  - id: or-house-refer-to-committee
+    match:
+      { question_pattern: '^Motion to (?:re-?)?refer to .+ (?:carried|failed)\.(?: Referred\.)?$' }
+    kind: procedure
+  - id: or-house-postpone-to-calendar
+    match: { question_pattern: '^Motion to postpone to .+ Calendar (?:carried|failed)\..*$' }
+    kind: procedure
+  - id: or-house-reconsideration
+    match: { question_pattern: '^Vote reconsideration (?:carried|failed)\.$' }
+    kind: procedure
+  - id: or-house-special-order
+    match:
+      {
+        question_pattern: '^(?:Rules suspended\. )?Made a Special Order of Business(?: immediately)?\.$',
+      }
+    kind: procedure
+  - id: or-house-refuse-to-concur
+    match: { question_pattern: '^House refused to concur in Senate amendments\.$' }
+    kind: procedure
+  - id: or-house-conference-report-before-repassage
+    match: { question_pattern: '^House adopted Conference Committee Report\.$' }
+    kind: procedure
+  - id: or-house-third-reading
+    match:
+      question_pattern: '^(?:Rules suspended\. )?(?:Third reading|Read third time under Consent Calendar|Read under Consent Calendar)(?: as Special Order of Business)?\.(?: Carried by .+\.)? (?:Passed|Failed)\.$'
+    kind: passage
+  - id: or-house-passed-after-intervening-motion
+    match: { question_pattern: '^(?:Carried by .+\. )?(?:Passed|Repassed)\.$' }
+    kind: passage
+  - id: or-house-concur-and-repass
+    match:
+      question_pattern: '^(?:Rules suspended\. )?House concurred in Senate amendments and (?:repassed bill|readopted measure)\.$'
+    kind: passage
+  - id: or-house-resolution-adopted
+    match:
+      question_pattern: '^(?:Rules suspended\. )?Read(?: as Special Order of Business)?\. Carried by .+\. Adopted\.$'
+    kind: passage
+  - id: or-house-rules-resolution-adopted
+    match:
+      question_pattern: '^Rules suspended\. Resolution adopted in conjunction with the \d+ Rules of the House\.$'
+      measure_types: [resolution, concurrent_resolution]
+    kind: passage
+default: unknown

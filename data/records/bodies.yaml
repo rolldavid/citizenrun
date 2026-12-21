@@ -1470,13 +1470,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.oregonlegislature.gov/chief-clerk/Pages/about.aspx
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-01
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov, olis.leg.state.or.us]
   sort: 2850
 - key: or-senate
   name: Oregon State Senate
@@ -1488,13 +1488,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://www.oregonlegislature.gov/secretary-of-senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-02-01
   minutes_url: null
-  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov]
+  official_hosts: [olis.oregonlegislature.gov, www.oregonlegislature.gov, olis.leg.state.or.us]
   sort: 2860
 - key: pa-house
   name: Pennsylvania House of Representatives
