@@ -6,8 +6,14 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import {
+  composeStateRules,
+  federalHolidays,
+  firstWeekdayAfter,
+  nthWeekdayOfMonth,
+} from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nhRules } from '@citizenrun/rules/states/nh';
 import {
   NH_COUNTY_BIENNIAL,
   NH_COUNTY_COMMISSION,
@@ -16,11 +22,14 @@ import {
   nhCountiesPart,
 } from '@citizenrun/rules/states/nh/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -340,5 +349,233 @@ describe('New Hampshire counties fragment', () => {
       const expected = name === 'Hillsborough County' || name === 'Strafford County' ? 1 : 3;
       expect(commissioners.length, name).toBe(expected);
     }
+  });
+});
+
+const rsa = (path: string) => `https://gc.nh.gov/rsa/html/${path}`;
+
+/** A power row as [power id, relevance, source_url, citation]. */
+type PowerRow = [string, number, string, string];
+
+// RSA 24:14, II; Hillsborough and Rockingham by RSA 24:13-c, VII ("Notwithstanding any other law").
+const BUDGET: PowerRow = ['property-tax-levy', 2, rsa('II/24/24-mrg.htm'), 'RSA 24:14, II'];
+const BUDGET_HR: PowerRow = ['property-tax-levy', 2, rsa('II/24/24-mrg.htm'), 'RSA 24:13-c, VII'];
+const CORRECTIONS: PowerRow = [
+  'police-jail-budget',
+  2,
+  rsa('II/30-B/30-B-mrg.htm'),
+  'RSA 30-B:6, I',
+];
+const BARGAINING: PowerRow = [
+  'public-employee-bargaining',
+  2,
+  rsa('XXIII/273-A/273-A-1.htm'),
+  'RSA 273-A:1, II',
+];
+// RSA 28:7-b: only the counties whose districts in RSA 662:4 hold an unincorporated place.
+const UNORGANIZED_ZONING: PowerRow = ['zoning-land-use', 2, rsa('II/28/28-mrg.htm'), 'RSA 28:7-b'];
+
+const COMMISSION = [BUDGET, CORRECTIONS, BARGAINING];
+const COMMISSION_HR = [BUDGET_HR, CORRECTIONS, BARGAINING];
+const COMMISSION_UNORGANIZED = [...COMMISSION, UNORGANIZED_ZONING];
+
+const SHERIFF: PowerRow[] = [['jail-and-patrol', 2, rsa('VII/104/104-mrg.htm'), 'RSA 104:6, I']];
+const COUNTY_ATTORNEY: PowerRow[] = [['charging-decisions', 2, rsa('I/7/7-mrg.htm'), 'RSA 7:34']];
+const TREASURER: PowerRow[] = [
+  ['public-fund-investment', 2, rsa('II/29/29-mrg.htm'), 'RSA 29:1, IV'],
+];
+
+describe('New Hampshire statute pass, county', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'nh');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/nh'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nhRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntries(): OfficeEntry[] {
+    return mergedTemplate.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = countyEntries().filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const rowsOf = (entry: OfficeEntry) =>
+    entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]);
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [HILLSBOROUGH, 'Hillsborough County Commissioner, District 2', COMMISSION_HR],
+      [ROCKINGHAM, 'Rockingham County Commissioner, District 2', COMMISSION_HR],
+      [CARROLL, 'Carroll County Commissioner, District 1', COMMISSION_UNORGANIZED],
+      [COOS, 'Coos County Commissioner, District 3', COMMISSION_UNORGANIZED],
+      [HILLSBOROUGH, 'Hillsborough County Sheriff', SHERIFF],
+      [ROCKINGHAM, 'Rockingham County Sheriff', SHERIFF],
+      [COOS, 'Coos County Attorney', COUNTY_ATTORNEY],
+      [HILLSBOROUGH, 'Hillsborough County Attorney', COUNTY_ATTORNEY],
+      [CARROLL, 'Carroll County Treasurer', TREASURER],
+      [ROCKINGHAM, 'Rockingham County Treasurer', TREASURER],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(rowsOf(entry), title).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.source_url]),
+        title,
+      ).toEqual(powers.map(([id, relevance, url]) => [id, relevance, url]).sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    expect(
+      powerRows(HILLSBOROUGH, 'Hillsborough County Commissioner, District 1').find(
+        (r) => r.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'If the county convention does not adopt its annual budget by September 1 the budget as proposed by the county commissioners shall take effect.',
+    );
+    expect(
+      powerRows(COOS, 'Coos County Attorney').find((r) => r.power_id === 'charging-decisions')
+        ?.quote,
+    ).toBe(
+      "The county attorney of each county shall be under the direction of the attorney general, and, in the absence of the latter, he or she shall perform all the duties of the attorney general's office for the county.",
+    );
+    // Every county's commissioners carry their own county's list, and every officer entry its
+    // office's list.
+    const lists: [string, number, readonly PowerRow[]][] = [
+      ['^Belknap County$', 3, COMMISSION],
+      ['^Carroll County$', 3, COMMISSION_UNORGANIZED],
+      ['^Cheshire County$', 3, COMMISSION],
+      ['^Coos County$', 3, COMMISSION_UNORGANIZED],
+      ['^Grafton County$', 3, COMMISSION_UNORGANIZED],
+      ['^Hillsborough County$', 1, COMMISSION_HR],
+      ['^Merrimack County$', 3, COMMISSION],
+      ['^Rockingham County$', 3, COMMISSION_HR],
+      ['^Strafford County$', 1, COMMISSION],
+      ['^Sullivan County$', 3, COMMISSION],
+    ];
+    const bodies = countyEntries().filter((o) => o.office_type === 'county-commission');
+    for (const [pattern, count, powers] of lists) {
+      const own = bodies.filter((o) => o.applies_to?.name_pattern === pattern);
+      expect(own, pattern).toHaveLength(count);
+      for (const entry of own) {
+        expect(rowsOf(entry), entry.key).toEqual(powers);
+      }
+    }
+    expect(bodies).toHaveLength(26);
+    for (const [type, powers] of [
+      ['sheriff', SHERIFF],
+      ['district-attorney', COUNTY_ATTORNEY],
+      ['county-treasurer', TREASURER],
+    ] as const) {
+      const own = countyEntries().filter((o) => o.office_type === type);
+      expect(own, type).toHaveLength(3);
+      for (const entry of own) {
+        expect(rowsOf(entry), entry.key).toEqual(powers);
+      }
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A commission default that no section of RSA 23, 24, 28 or 30-B grants the commissioners
+    // is not carried; zoning only where the county holds an unincorporated place (RSA 28:7-b).
+    const dropped = [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'public-health-programs',
+      'local-transport-funding',
+    ];
+    for (const [unit, title, extra] of [
+      [HILLSBOROUGH, 'Hillsborough County Commissioner, District 3', ['zoning-land-use']],
+      [ROCKINGHAM, 'Rockingham County Commissioner, District 1', ['zoning-land-use']],
+      [CARROLL, 'Carroll County Commissioner, District 2', []],
+      [COOS, 'Coos County Commissioner, District 1', []],
+    ] as const) {
+      const ids = powerRows(unit, title).map((r) => r.power_id);
+      for (const id of [...dropped, ...extra]) {
+        expect(defaults.get('county-commission')?.has(id), id).toBe(true);
+        expect(ids, `${title} ${id}`).not.toContain(id);
+      }
+      expect(
+        powerRows(unit, title).every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+    // The sheriff's default (relevance 3) gives way to the statute's row: the county department
+    // of corrections is the commissioners' (RSA 30-B:3, I), so the sheriff holds law enforcement
+    // only beside the other police.
+    expect(defaults.get('sheriff')?.get('jail-and-patrol')).toBe(3);
+    expect(powerRows(COOS, 'Coos County Sheriff').map((r) => [r.power_id, r.relevance])).toEqual([
+      ['jail-and-patrol', 2],
+    ]);
+    // The registers have no national default and no power id names their duties, so no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [unit, title] of [
+      [CARROLL, 'Carroll County Register of Deeds'],
+      [CARROLL, 'Carroll County Register of Probate'],
+      [ROCKINGHAM, 'Rockingham County Register of Deeds'],
+    ] as const) {
+      expect(entryOf(unit, title).powers, title).toEqual([]);
+      expect(powerRows(unit, title), title).toEqual([]);
+    }
+  });
+
+  it('county terms carry no start a fixed rule cannot state', () => {
+    // RSA 653:10: county officers-elect assume office "on the first Wednesday after the first
+    // Tuesday in January". In 2031 (January 1 a Wednesday) that is 8 January, the second
+    // Wednesday, so no one nth-weekday rule gives the day; every county entry leaves it null.
+    const statutory = (year: number) => firstWeekdayAfter(nthWeekdayOfMonth(year, 1, 2, 1), 3);
+    expect(statutory(2027)).toBe('2027-01-06');
+    expect(statutory(2027)).toBe(nthWeekdayOfMonth(2027, 1, 3, 1));
+    expect(statutory(2031)).toBe('2031-01-08');
+    expect(statutory(2031)).not.toBe(nthWeekdayOfMonth(2031, 1, 3, 1));
+    expect(countyEntries()).toHaveLength(41);
+    expect(countyEntries().filter((o) => o.term_start !== null)).toEqual([]);
   });
 });
