@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-18 17:38:57.21303+00",
+      "2024-04-18 17:38:57.213056+00",
+      "{}",
+      "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869",
+      "",
+      "Passed on Final Reading 28-17-4",
+      "{passage}",
+      "2024-04-18T05:00:00+00:00",
+      "pass",
+      "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "11138"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d1c6bce5-09f8-451e-9e51-9a26d1b5bbf6",
+        "yes",
+        "28",
+        "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869"
+      ],
+      [
+        "ea19319f-10f6-4323-97af-0813d0beee9d",
+        "no",
+        "17",
+        "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869"
+      ],
+      [
+        "576913e9-c3ec-4093-a15b-ec85f28eb9f0",
+        "excused",
+        "0",
+        "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869"
+      ],
+      [
+        "1328f4bb-331f-41cd-b373-328f0c56fd1b",
+        "absent",
+        "0",
+        "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869"
+      ],
+      [
+        "fb5fc156-0a1c-4046-9177-eef66516457a",
+        "abstain",
+        "4",
+        "ocd-vote/1ece8c95-5fa7-4b44-862f-c1e3d7ac0869"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-05 19:44:39.824944+00",
+      "2024-05-02 15:26:46.381261+00",
+      "{\"NE_REF_COM\": \"Judiciary Committee\", \"NE_REF_DATE\": \"January 25, 2023\", \"NE_PRIORITIZER\": \"Senator Wayne\"}",
+      "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+      "LB 25",
+      "Allow claims involving child abuse or sexual assault of a child under the Political Subdivisions Tort Claims Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2023-01-05",
+      "2024-04-25",
+      "Returned by Governor without approval on April 24, 2024",
+      "2024-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4ac411b9-be6b-4e31-9a64-321ba0d78d6b",
+        "Introduced",
+        "",
+        "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+        "{}",
+        ""
+      ],
+      [
+        "31a32296-ea3c-42eb-b27d-87df4ee70a17",
+        "Final Reading",
+        "",
+        "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+        "{}",
+        ""
+      ],
+      [
+        "1f71026b-daa8-4e0a-9b95-00e2305332e0",
+        "Enrollment and Review ER134",
+        "",
+        "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+        "{}",
+        ""
+      ],
+      [
+        "82307f9e-4fa7-43ee-8c85-d25b2bcee4af",
+        "Judiciary AM440",
+        "",
+        "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+        "{}",
+        ""
+      ],
+      [
+        "583534bf-2bd2-4f7a-a346-555fc6ae8f44",
+        "Wayne AM3435",
+        "",
+        "ocd-bill/f3a5b3ea-b533-4a93-be38-89e81d632b75",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

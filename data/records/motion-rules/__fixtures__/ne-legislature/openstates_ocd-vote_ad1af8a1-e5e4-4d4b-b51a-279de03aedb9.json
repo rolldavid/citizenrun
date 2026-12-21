@@ -1,0 +1,182 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-27 17:09:06.341601+00",
+      "2026-01-29 09:30:22.823381+00",
+      "{}",
+      "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9",
+      "",
+      "Failed to become law notwithstanding the objections of the Governor 24-24-1",
+      "{passage}",
+      "2025-05-27T05:00:00+00:00",
+      "fail",
+      "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+      null,
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "12807"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4264b921-e6ec-4837-afe8-b96ef4310b76",
+        "yes",
+        "24",
+        "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9"
+      ],
+      [
+        "76746c49-b22a-44ed-a124-5ad33b145ab5",
+        "no",
+        "24",
+        "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9"
+      ],
+      [
+        "e6d1640e-4bfc-4038-b30e-2bec6ef5851e",
+        "excused",
+        "0",
+        "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9"
+      ],
+      [
+        "1db3dea3-21c8-402f-9326-6c7f8771ad8a",
+        "absent",
+        "0",
+        "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9"
+      ],
+      [
+        "eab81bbd-bd04-4375-83c2-d931ff0c7da7",
+        "abstain",
+        "1",
+        "ocd-vote/ad1af8a1-e5e4-4d4b-b51a-279de03aedb9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 18:29:28.011677+00",
+      "2026-10-31 03:37:58.295635+00",
+      "{\"NE_REF_COM\": \"Urban Affairs Committee\", \"NE_REF_DATE\": \"February 11, 2025\"}",
+      "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+      "LB 287",
+      "Provide for regulation of housing authorities by ordinance, change provisions relating to sanitary and improvement districts, and provide requirements relating to bed bugs under the Nebraska Housing Agency Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "ff356d6c-1ab5-414a-afc8-8b9ed9b24736",
+      "2025-01-15",
+      "2025-06-06",
+      "Provisions/portions of LB321 amended into LB287 by AM608",
+      "2025-05-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "84946cb5-cb70-4fba-a997-271b1e7b026e",
+        "Introduced",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        ""
+      ],
+      [
+        "bfa50d71-be12-4c53-ae6f-fa1c5fecb52f",
+        "Final Reading",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        ""
+      ],
+      [
+        "ca727179-cc58-45dd-b1ab-7381a71f84bf",
+        "Urban Affairs AM608",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "cec1264b-fd4e-404c-bc45-8702d410c6b0",
+        "Enrollment and Review ER32",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "25bb5d04-7b72-440a-a517-a6714fe77beb",
+        "McKinney AM990",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "54364046-1475-416f-a9d8-2ba65cb767e2",
+        "McKinney AM961",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        "amendment"
+      ],
+      [
+        "abeb6206-c94a-425e-9c85-d9e7c75b977a",
+        "McKinney AM1000",
+        "",
+        "ocd-bill/00001b0c-2bee-4923-9a17-7e6faadebbd9",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

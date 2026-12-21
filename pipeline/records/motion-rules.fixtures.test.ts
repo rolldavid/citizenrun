@@ -66,6 +66,7 @@ const BODIES = [
   'mt-senate',
   'nd-house',
   'nd-senate',
+  'ne-legislature',
   'nh-house',
   'nh-senate',
   'nj-house',

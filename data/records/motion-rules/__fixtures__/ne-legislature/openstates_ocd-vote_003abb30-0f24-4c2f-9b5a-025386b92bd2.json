@@ -1,0 +1,198 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-18 17:36:01.281402+00",
+      "2024-04-18 17:36:01.281426+00",
+      "{}",
+      "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2",
+      "",
+      "Passed on Final Reading 49-0-0",
+      "{passage}",
+      "2024-04-18T05:00:00+00:00",
+      "pass",
+      "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "11146"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d99ee448-195e-47a9-ba51-f8eaa2074929",
+        "yes",
+        "49",
+        "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2"
+      ],
+      [
+        "6ab088df-fe45-4560-a3eb-43ff61a42f01",
+        "no",
+        "0",
+        "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2"
+      ],
+      [
+        "3839ef92-2052-45d3-a35f-24b2235239f3",
+        "excused",
+        "0",
+        "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2"
+      ],
+      [
+        "251b16d3-6f46-40f6-8a59-41f16c28a24a",
+        "absent",
+        "0",
+        "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2"
+      ],
+      [
+        "ddcb4b1d-92e3-49ba-9fc7-5d382507abbb",
+        "abstain",
+        "0",
+        "ocd-vote/003abb30-0f24-4c2f-9b5a-025386b92bd2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-05 18:57:11.645472+00",
+      "2024-05-08 23:21:41.801113+00",
+      "{\"NE_REF_COM\": \"Revenue Committee\", \"NE_REF_DATE\": \"January 25, 2024\", \"NE_PRIORITIZER\": \"Senator von Gillern\"}",
+      "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+      "LB 1023",
+      "Adopt the Relocation Incentive Act and change provisions relating to certain business deductions, nonresident income, incentives under the ImagiNE Nebraska Act, and occupation taxes",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2024-01-05",
+      "2024-04-25",
+      "Approved by Governor on April 23, 2024",
+      "2024-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ffcf350d-5bfc-46af-839d-2f8f49c9a4e8",
+        "Introduced",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "2bc3e74a-c4ec-4411-97c8-087142a7e752",
+        "Final Reading",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "8185e323-aa47-40d3-99ca-d8354aab377f",
+        "Slip Law",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "31d9383e-1d6d-4343-8667-5fbd550b77df",
+        "Bostar AM3400",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "a12b530e-5eab-46cc-938e-bbd865c823f4",
+        "von Gillern AM3375",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "5ce0e1fe-d0fa-4975-9f48-fbf6ca975fba",
+        "von Gillern AM3220",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "902aba75-16a7-43a8-8ac8-a9fc25190be0",
+        "Enrollment and Review ER116",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "38234010-44a5-4c2e-9263-cac68c1533b8",
+        "von Gillern AM2150",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ],
+      [
+        "fa02ff0f-f86a-435f-bb40-e3aeafd3714a",
+        "Revenue AM3034",
+        "",
+        "ocd-bill/2ad95b91-1056-4101-927b-7c95e8c80697",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

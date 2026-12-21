@@ -1,0 +1,96 @@
+openstates_ocd-vote_c65e0eeb-c491-46f5-ac77-f17e4628e8b4.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_5b30a5f4-567b-483c-a299-896f9e764915.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_641c21ce-dd5a-46b9-85de-706aab9e6284.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_724f16bb-5429-403f-a680-76ae138d9455.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_6b2f5901-40e4-45ab-a6a6-d3b8def532bb.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_a2cde3f9-000c-4add-ae6b-f9ae8d71923f.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_6e1a9162-c645-4f84-bc71-966ee4138932.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_fbaba36d-6d48-4847-bc2d-2d560818abb4.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_ad1af8a1-e5e4-4d4b-b51a-279de03aedb9.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_4f1164db-6ad7-4da1-80da-1b0e88a0f002.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_3e3a2958-73a9-4325-99f5-70b34e99edb1.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_57bcd9b0-ce0b-43c0-a3e8-46193cff4987.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_07a1d4cd-d9f0-47ff-a685-0db023151d8c.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_e1d90ed2-1751-4982-ac95-583496a8d051.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_91403f29-658b-4128-85ce-d6dbe4d69fcc.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_61ec0c1a-ea6e-499b-a9c0-7eab1d42969a.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_726af4a2-9ded-44f7-8ee8-d7fa646ccbb2.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_fb5bd623-a8c8-4470-b7c9-07655a9842ec.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_1ece8c95-5fa7-4b44-862f-c1e3d7ac0869.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_b99ba2cc-0170-4bc8-b126-d61c0edbc425.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_003abb30-0f24-4c2f-9b5a-025386b92bd2.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_f6551de5-aad5-4c2f-88c7-13db2ddbab0d.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_d9c4b882-5445-4976-87c8-64904d7b2174.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_4a9f7a7b-7502-4695-b4ab-eab1e9d63f87.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
