@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:43:21.039874+00",
+      "2024-05-01 06:43:21.039909+00",
+      "{}",
+      "ocd-vote/5a00d578-e342-4e2e-86f4-45214c9ef901",
+      "",
+      "CONCUR IN SENATE AMENDMENT",
+      "{passage}",
+      "2024-03-09",
+      "pass",
+      "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "SB 200 in 2024#2024-03-09#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00764.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "51cf8f72-1abd-4f23-ad33-691f9cb7cdea",
+        "yes",
+        "83",
+        "ocd-vote/5a00d578-e342-4e2e-86f4-45214c9ef901"
+      ],
+      [
+        "660d741f-7169-455b-9620-076ca9bf4e86",
+        "no",
+        "13",
+        "ocd-vote/5a00d578-e342-4e2e-86f4-45214c9ef901"
+      ],
+      [
+        "2cbaa534-8b6d-468e-8486-b642c1a22c00",
+        "excused",
+        "0",
+        "ocd-vote/5a00d578-e342-4e2e-86f4-45214c9ef901"
+      ],
+      [
+        "04be5adc-a956-4da2-99af-5cc5faf7747e",
+        "not voting",
+        "4",
+        "ocd-vote/5a00d578-e342-4e2e-86f4-45214c9ef901"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 04:46:47.351231+00",
+      "2024-04-24 06:31:27.772483+00",
+      "{}",
+      "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+      "SB 200",
+      "Budget Bill",
+      "{bill}",
+      "{Appropriations,\"Governor -- Bills Requested By\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-10",
+      "2024-04-23",
+      "Chapter 11, Acts, Regular Session, 2024",
+      "2024-03-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "327e84f6-9c5a-432e-8b93-adfb9516df01",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ],
+      [
+        "e121916d-41e2-475e-a150-47eaf808165b",
+        "Committee Substitute",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ],
+      [
+        "0d784c38-5bc9-4f57-9e80-84637d8d9ac9",
+        "Introduced Version",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ],
+      [
+        "3eb945e0-96e4-412c-acb4-0fa43f0b802f",
+        "sb200 sfa tarr _1 3-9 adopted.htm",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ],
+      [
+        "dd07aefb-4571-4975-b8f7-d8393eb97bb1",
+        "sb200 hfa criss _1 3-5 adopted.htm",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ],
+      [
+        "66f3900c-e86f-4e3b-b7b2-0cfa4cc92160",
+        "Motion for previous question adopted (Roll No. 763)",
+        "",
+        "ocd-bill/805da7c3-27e8-4552-8872-010b2b895ce4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

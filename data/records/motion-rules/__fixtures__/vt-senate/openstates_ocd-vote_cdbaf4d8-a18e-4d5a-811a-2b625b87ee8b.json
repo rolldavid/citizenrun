@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 15:37:00.311585+00",
+      "2024-12-15 21:41:40.453255+00",
+      "{}",
+      "ocd-vote/cdbaf4d8-a18e-4d5a-811a-2b625b87ee8b",
+      "3/30/2023--Read 3rd time & passed on roll call, requested by Senator Ingalls, Passed -- Needed 15 of 30 to Pass -- Yeas = 24, Nays = 6--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2024/32",
+      "Read 3rd time & passed on roll call, requested by Senator Ingalls, Passed -- Needed 15 of 30 to Pass -- Yeas = 24, Nays = 6",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+      null,
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "41aab407-61d8-4f01-b5eb-85c6880d3314",
+        "yes",
+        "24",
+        "ocd-vote/cdbaf4d8-a18e-4d5a-811a-2b625b87ee8b"
+      ],
+      [
+        "ab205a59-0a7b-4260-8153-8eb29de1a861",
+        "no",
+        "6",
+        "ocd-vote/cdbaf4d8-a18e-4d5a-811a-2b625b87ee8b"
+      ],
+      [
+        "87d8299e-8916-460d-b9f5-63594a74524f",
+        "not voting",
+        "0",
+        "ocd-vote/cdbaf4d8-a18e-4d5a-811a-2b625b87ee8b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 09:17:19.776785+00",
+      "2024-05-14 21:52:36.329538+00",
+      "{}",
+      "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+      "S 17",
+      "An act relating to sheriff reforms",
+      "{bill}",
+      "{}",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "3b351d0f-abc6-4717-b891-90cdb70a1a0a",
+      "2023-01-17",
+      "2023-05-12",
+      "Senate Message:  Signed by Governor May 31, 2023",
+      "2023-05-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f35693d5-903c-4dd6-ac86-f3e10f0d8694",
+        "As Introduced",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "b2501d0b-4155-446d-9a1f-c6d600a50ee8",
+        "As Passed By the Senate (Official)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "209fbf18-19bc-454d-b608-ac5baa814c86",
+        "As Passed By the Senate (Unofficial)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "c0df35c8-cb1c-4b04-81a0-84c6872f4e63",
+        "House Proposal of Amendment (Official)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "a58e15e0-98ac-4352-a0d1-ee5e9d672774",
+        "House Proposal of Amendment (Unofficial)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "3cbea546-335c-4a4d-a9cf-2b1d7c80c183",
+        "As Passed by Both House and Senate (Official)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "dbf757fe-fbe0-4cd9-a0b2-534fe9350e91",
+        "As Passed by Both House and Senate (Unofficial)",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "5f963535-b32e-4592-b80a-c1c70dafe501",
+        "As Enacted",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ],
+      [
+        "2c8376ae-4460-40b3-a952-7e95da175477",
+        "Act Summary",
+        "",
+        "ocd-bill/50a999fb-56dc-4366-b0bc-8cb155cf40c1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

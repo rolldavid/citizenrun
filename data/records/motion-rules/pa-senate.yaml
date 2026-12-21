@@ -1,0 +1,54 @@
+# DATA-records-motion-rules
+# "MOTION TO TABLE" on a measure lays it on the table until a motion takes it from the table; it does
+# not decide the measure and is a procedure vote.
+body: pa-senate
+version: '2026.1'
+rules:
+  - id: pa-senate-committee-vote
+    match: { question_pattern: '^Committee vote \(.+\): .*$' }
+    kind: committee
+  - id: pa-senate-previous-question
+    match:
+      question_pattern: '^MOTION (?:FOR THE PREVIOUS QUESTION|TO MOVE THE PREVIOUS QUESTION TO .+)$'
+    kind: procedure
+  - id: pa-senate-member-amendment
+    match:
+      question_pattern: "^(?:MOTION TO TABLE )?[A-Z][A-Z .,'-]*? AMENDMENT (?:NO\\. )?A-?\\d+(?: TABLED|(?: |-)RECONSIDERED| RECONSIDERATION)?$"
+    kind: amendment
+  - id: pa-senate-table
+    match: { question_pattern: '^(?:(?:SB|HB|SR|HR) \d+ PN \d+, )?MOTION TO TABLE$' }
+    kind: procedure
+  - id: pa-senate-appeal-ruling-of-chair
+    match: { question_pattern: '^MOTION TO APPEAL RULING OF THE CHAIR$' }
+    kind: procedure
+  - id: pa-senate-suspend-rule
+    match: { question_pattern: '^MOTION (?:TO SUSPEND (?:SENATE )?RULE|NOTWITHSTANDING RULE) \d+$' }
+    kind: procedure
+  - id: pa-senate-reconsider-motion
+    match:
+      question_pattern: '^(?:MOTION TO RECONSIDER (?:BILL )?ON FINAL PASSAGE|RECONSIDERATION OF REQUEST TO GO OVER)$'
+    kind: procedure
+  - id: pa-senate-second-or-third-consideration
+    match:
+      question_pattern: '^(?:MOTION TO (?:CONSIDER|AGREE TO) (?:THE )?BILL ON SECOND CONSIDERATION|MOTION TO AGREE ON (?:2ND|THE BILL IN SECOND) CONSIDERATION|MOTION TO (?:AGREE|ARGEE)|BILL ON (?:SECOND|THIRD) CONSIDERATION|THIRD CONSIDERATION AS AMENDED)$'
+    kind: procedure
+  - id: pa-senate-refer-to-committee
+    match: { question_pattern: '^(?:RE-REFERRED|REFERRED|REFER|RECOMMIT) TO THE COMMITTEE ON .+$' }
+    kind: procedure
+  - id: pa-senate-final-passage
+    match: { question_pattern: '^FINAL PASSAGE(?: CONSTITUTIONAL 2/3 VOTE)?$' }
+    kind: passage
+  - id: pa-senate-final-passage-after-reconsideration
+    match:
+      question_pattern: '^(?:FINAL PASSAGE(?: - |-| )RECONSIDER(?:ED|ATION|TATION)|RECONSIDERATION - FINAL PASSAGE)$'
+    kind: passage
+  - id: pa-senate-concurrence
+    match:
+      question_pattern: '^CONCUR(?:RENCE)? IN HOUSE AMENDMENTS(?: TO SENATE AMENDMENTS)?(?: AS AMENDED| RECONSIDERATION)?$'
+    kind: passage
+  - id: pa-senate-resolution-adopted
+    match:
+      question_pattern: '^(?:(?:Senate|House) Resolution \d+|RESOLUTION|RECONSIDERATION|RECONSIDERED|SR \d+(?: PN \d+)?(?:, (?:Adoption of Impeachment Rules|Ethical Conduct Rules of the Senate))?)$'
+      measure_types: [resolution]
+    kind: passage
+default: unknown

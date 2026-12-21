@@ -1,0 +1,262 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-28 19:03:34.095439+00",
+      "2025-11-30 06:06:46.991158+00",
+      "{}",
+      "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd",
+      "",
+      "S Recede from Non-Concurrence : 27-4-0-0-0",
+      "{}",
+      "2025-02-28T17:31:00+00:00",
+      "pass",
+      "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a818be80-92ce-4b6f-ad09-309f95fcdd08",
+        "yes",
+        "27",
+        "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd"
+      ],
+      [
+        "58f2f343-6142-4aba-94cb-b0b647b6fa0d",
+        "no",
+        "4",
+        "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd"
+      ],
+      [
+        "11554a9b-db95-4055-a913-ce19d07956d9",
+        "absent",
+        "0",
+        "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd"
+      ],
+      [
+        "bcadc10f-f75a-4d18-affb-5bdae758dfa7",
+        "excused",
+        "0",
+        "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd"
+      ],
+      [
+        "12044eb4-8c36-4309-9184-55517bdc5483",
+        "other",
+        "0",
+        "ocd-vote/6c0033d2-a770-44b4-8f94-bdb3293817fd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-11 00:50:29.088292+00",
+      "2025-03-20 21:00:20.520894+00",
+      "{\"wy_bill_id\": 12588, \"effective_date\": \"2025-07-01\", \"wy_enrolled_number\": \"SEA0061\"}",
+      "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+      "SF 103",
+      "Terminating and defunding diversity, equity and inclusion.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2025-01-10T23:34:43+00:00",
+      "2025-03-05T01:24:18+00:00",
+      "Governor Vetoed SEA No. 0061",
+      "2025-02-27T18:56:38+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "87b2bd85-c2b9-456c-b7e8-d29124f2497c",
+        "Introduced",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{}",
+        ""
+      ],
+      [
+        "0cb28ee4-f0da-40c5-9b17-88ae0af33937",
+        "Enrolled",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{}",
+        ""
+      ],
+      [
+        "e6488c00-8d02-4826-bfeb-b399acac4e13",
+        "Governor's Veto Message",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{}",
+        ""
+      ],
+      [
+        "72bdfb40-d682-4b65-b02a-b2b85fb55822",
+        "Amendment SF0103H2001 (2nd reading) - Representative Haroldson (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"SF0103H2001\"}",
+        ""
+      ],
+      [
+        "9cc177ea-ed06-4242-9051-3e6941da2412",
+        "Amendment SF0103H2002 (2nd reading) - Representative Chestek (Failed)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"SF0103H2002\"}",
+        ""
+      ],
+      [
+        "7d1f5a3c-fce5-41c0-b6c7-8eb2ccb9adde",
+        "Amendment SF0103H2003 (2nd reading) - Representative Chestek (Failed)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"SF0103H2003\"}",
+        ""
+      ],
+      [
+        "874878b2-d7f6-48f6-a4aa-55aa786dd50e",
+        "Amendment SF0103H2004 (2nd reading) - Representative Chestek (Failed)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"SF0103H2004\"}",
+        ""
+      ],
+      [
+        "6706ec59-0740-493a-a744-2f37aca0a93f",
+        "Amendment SF0103H2005 (2nd reading) - Representative Clouston (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Clouston\", \"amendmentNumber\": \"SF0103H2005\"}",
+        ""
+      ],
+      [
+        "6a4d80c9-31ab-4565-9fad-fa32a1b10774",
+        "Amendment SF0103H2006 (2nd reading) - Representative Haroldson (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"SF0103H2006\"}",
+        ""
+      ],
+      [
+        "e8b810c0-80e9-4058-8e8a-780330fd91fb",
+        "Amendment SF0103H3001 (3rd reading) - Representative Chestek (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"SF0103H3001\"}",
+        ""
+      ],
+      [
+        "ead23789-09eb-4fea-a85e-7e17aa5fb1cc",
+        "Amendment SF0103H3002 (3rd reading) - Representative Larsen, L (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"SF0103H3002\"}",
+        ""
+      ],
+      [
+        "9c30d0d4-7a09-46fa-a003-ec6a0997e364",
+        "Amendment SF0103H3003 (3rd reading) - Representative Sherwood (Failed)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"SF0103H3003\"}",
+        ""
+      ],
+      [
+        "641f52f9-1318-4f8b-b223-c279f7cdcfc7",
+        "Amendment SF0103HS001 (Standing Committee) - House Labor, Health and Social Services Committee (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"House Labor, Health and Social Services Committee\", \"amendmentNumber\": \"SF0103HS001\"}",
+        ""
+      ],
+      [
+        "09c09abb-0e73-4eec-a347-e5ca447c3ffc",
+        "Amendment SF0103HW001 (Committee of the Whole) - Representative Brown, L (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Representative Brown, L\", \"amendmentNumber\": \"SF0103HW001\"}",
+        ""
+      ],
+      [
+        "1a1f323f-18bb-4ebc-9a5d-68f034416e8a",
+        "Amendment SF0103S2001 (2nd reading) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0103S2001\"}",
+        ""
+      ],
+      [
+        "8b59833d-8dc3-4bc3-ae45-3bdd5619b9dc",
+        "Amendment SF0103SS001 (Standing Committee) - Senate Agriculture, State and Public Lands & Water (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Senate Agriculture, State and Public Lands & Water\", \"amendmentNumber\": \"SF0103SS001\"}",
+        ""
+      ],
+      [
+        "98be5979-1080-4f76-933f-e92547778164",
+        "Amendment SF0103SW001 (Committee of the Whole) - Senator Steinmetz (Adopted)",
+        "",
+        "ocd-bill/c8ed179a-d34d-42e6-a7ff-1d0527ff2a41",
+        "{\"sponsor\": \"Senator Steinmetz\", \"amendmentNumber\": \"SF0103SW001\"}",
+        ""
+      ]
+    ]
+  }
+}

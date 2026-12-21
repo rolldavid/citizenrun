@@ -46,6 +46,7 @@ export {
   insertMessage,
   markMessageBlocked,
   markMessageDelivered,
+  readMessageForLegalHold,
   readReportContext,
   removeMessage,
   restoreMessage,

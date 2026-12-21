@@ -2485,6 +2485,51 @@
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
+- id: fec-oppexp
+  kind: dataset
+  name: Operating expenditures
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/<yyyy>/oppexp<yy>.zip
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-20
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; this file lists committees' payments, and the reader keeps no individual payee's name or address, no purpose text and no memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'Verified on 2026-12-20 against oppexp26.zip (58,972,433 bytes; one member, oppexp.txt, 375,126,124 bytes unpacked, 1,953,867 lines): pipe-delimited, no header, line feed line ends, 26 fields per line, the 25 of the description page in the order below and an empty last field after a final delimiter (TRAILING_EMPTY). TRANSACTION_DT is MM/DD/YYYY; TRANSACTION_AMT is dollars and cents as filed, with one or two decimals or none, and a leading point without a zero (.8). SUB_ID appears once per line. Superseded amendments: the file mostly holds only the latest version of a report, but 92 of its 51,773 report keys (CMTE_ID, RPT_YR, RPT_TP) carry more than one FILE_NUM; most are distinct reports for different elections (12P, 12S, 30S), and some are an original or termination report kept beside its amendment filed under another form (F3P or F3X to F3) with the same dates, so the file does hold superseded amendments. Second source: the committee summary column OP_EXP (operating expenditures, Form 3 line 17), which agreed within 0.1% with the itemised rows for 578 of 3,385 House and Senate campaign committees with rows in 2025-26, was below them by more than 0.1% for 59, and above them (the part not itemised) for the rest. Only CMTE_ID, AMNDT_IND, RPT_YR, RPT_TP, TRANSACTION_DT, TRANSACTION_AMT, CATEGORY, MEMO_CD, ENTITY_TP, SUB_ID and FILE_NUM are kept; PURPOSE is read only to place an uncoded row by the reviewed purpose map, NAME is kept only for an organisation payee, ZIP_CODE is read only to count distinct individuals in memory, and CITY, STATE and MEMO_TEXT are never read. robots.txt of www.fec.gov allows the files; the file links redirect to the FEC bucket, which has no robots.txt.'
+  fetch_class: dataset
+  credit: false
+  fields:
+    - CMTE_ID
+    - AMNDT_IND
+    - RPT_YR
+    - RPT_TP
+    - IMAGE_NUM
+    - LINE_NUM
+    - FORM_TP_CD
+    - SCHED_TP_CD
+    - NAME
+    - CITY
+    - STATE
+    - ZIP_CODE
+    - TRANSACTION_DT
+    - TRANSACTION_AMT
+    - TRANSACTION_PGI
+    - PURPOSE
+    - CATEGORY
+    - CATEGORY_DESC
+    - MEMO_CD
+    - MEMO_TEXT
+    - ENTITY_TP
+    - SUB_ID
+    - FILE_NUM
+    - TRAN_ID
+    - BACK_REF_TRAN_ID
+    - TRAILING_EMPTY
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
 - id: fec-raw
   kind: dataset
   name: Raw electronic filings
@@ -3475,6 +3520,159 @@
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
 
+- id: wa-pdc-expenditures
+  kind: dataset
+  name: Washington PDC expenditures by candidates and political committees (tijg-9zyp)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/tijg-9zyp.json
+  terms_url: https://data.wa.gov/d/tijg-9zyp
+  terms_read_on: 2026-12-21
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  notes: 'Socrata SoQL, one row per expenditure a candidate or political committee reported. Read through the fetcher on 2026-12-21: the metadata https://data.wa.gov/api/views/tijg-9zyp.json names it "Expenditures by Candidates and Political Committees", attribution "Public Disclosure Commission", posting frequency Daily, provenance official, 33 columns in the order of fields, rowsUpdatedAt 2026-12-21T03:25:04Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Read for the linked campaign committees only, by committee_id and election_year. The code column is the state''s expenditure code (purposeClasses, by code only); description is read only by the purpose lookup; recipient_name is kept only for an organisation payee; recipient_zip is read only to count distinct individuals in memory; recipient_address, recipient_city, recipient_state and recipient_location are never requested. Each run reads the dataset once and skips it when rowsUpdatedAt is unchanged (D-945).'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  credit: false
+  fields:
+    - id
+    - report_number
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - type
+    - filer_name
+    - office
+    - legislative_district
+    - position
+    - party
+    - ballot_number
+    - for_or_against
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - election_year
+    - amount
+    - itemized_or_non_itemized
+    - expenditure_date
+    - description
+    - code
+    - recipient_name
+    - recipient_address
+    - recipient_city
+    - recipient_state
+    - recipient_zip
+    - url
+    - recipient_location
+    - payee
+    - creditor
+    - row_checksum
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
+
+- id: wa-pdc-summary
+  kind: dataset
+  name: Washington PDC campaign finance summary (3h9x-7bvm)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/3h9x-7bvm.json
+  terms_url: https://data.wa.gov/d/3h9x-7bvm
+  terms_read_on: 2026-12-21
+  basis: 'Public Domain (dataset metadata). The dataset''s description carries a condition of release, verbatim: "This publication and or referenced documents constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  notes: 'Socrata SoQL, one row per candidate or committee campaign with its running totals. Read through the fetcher on 2026-12-21: the metadata https://data.wa.gov/api/views/3h9x-7bvm.json names it "Campaign Finance Summary", licence Public Domain, attribution "Public Disclosure Commission", posting frequency Daily, provenance official, 78 columns in the order of fields, rowsUpdatedAt 2026-12-21T08:53:03Z. Read only for expenditures_amount of the linked campaign committees (the second source of the spending lines: a whole-campaign figure, linked to the scope''s state site); no address, telephone, email or treasurer column is ever requested. robots.txt has no rule for /resource/ or /api/views/.'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  credit: false
+  fields:
+    - id
+    - filer_id
+    - filer_type
+    - registered
+    - declared
+    - withdrew
+    - discontinued
+    - filing_type
+    - receipt_date
+    - election_year
+    - candidate_committee_status
+    - filer_name
+    - committee_acronym
+    - committee_address
+    - committee_city
+    - committee_county
+    - committee_state
+    - committee_zip
+    - committee_email
+    - candidate_email
+    - candidate_committee_phone
+    - office
+    - office_code
+    - jurisdiction
+    - jurisdiction_code
+    - jurisdiction_county
+    - jurisdiction_type
+    - jurisdiction_voters
+    - jurisdiction_reporting_code
+    - jurisdiction_reporting_requirement
+    - committee_category
+    - political_committee_type
+    - bonafide_committee
+    - bonafide_type
+    - position
+    - party_code
+    - party
+    - election_date
+    - reporting_option
+    - active_candidate
+    - on_primary_election_ballot
+    - on_general_election_ballot
+    - primary_election_status
+    - general_election_status
+    - election_status
+    - exempt_nonexempt
+    - ballot_committee
+    - ballot_proposal_count
+    - ballot_number
+    - ballot_title
+    - for_or_against
+    - ballot_proposal_detail
+    - other_pac
+    - treasurer_address
+    - treasurer_city
+    - treasurer_state
+    - treasurer_zip
+    - treasurer_phone
+    - has_reports
+    - contributions_amount
+    - carryforward_amount
+    - expenditures_amount
+    - loans_amount
+    - pledges_amount
+    - debts_amount
+    - independent_expenditures_for_amount
+    - independent_expenditures_against_amount
+    - url
+    - committee_id
+    - person_id
+    - candidacy_id
+    - fund_id
+    - legislative_district
+    - treasurer_name
+    - pac_type
+    - continuing
+    - updated_at
+    - row_checksum
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: state-daily, cron: '17 12 * * *' }
+
 - id: tx-tec-cf
   kind: dataset
   name: Texas Ethics Commission campaign finance export
@@ -3488,7 +3686,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: TX
-  notes: 'Read through the fetcher on 2026-12-10: the zip redirects to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, 1,094,446,135 bytes, with an ETag and Last-Modified; streamed once, it holds 141 entries (113 contribs_NN.csv, expend_NN.csv, filers.csv last, CFS-ReadMe.txt and CFS-Codes.txt among them). files holds the headers of filers.csv and contribs_01.csv. robots.txt of prd.tecprd.ethicsefile.com disallows /public/cf/ for every agent, recorded only (D-982); the cloudfront host has no robots.txt. The site policies page answered 200 on 2026-12-10 with only its heading in its main text; as read on 2026-12-04 it states no reuse restriction. The old search page https://www.ethics.state.tx.us/search/cf/ redirects to the home page. search_page: https://www.ethics.texas.gov/data-reports/campaign-finance/search/; hosts: prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov'
+  notes: "Read through the fetcher on 2026-12-10: the zip redirects to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, 1,094,446,135 bytes, with an ETag and Last-Modified; streamed once, it holds 141 entries (113 contribs_NN.csv, expend_NN.csv, filers.csv last, CFS-ReadMe.txt and CFS-Codes.txt among them). files holds the headers of filers.csv and contribs_01.csv. robots.txt of prd.tecprd.ethicsefile.com disallows /public/cf/ for every agent, recorded only (D-982); the cloudfront host has no robots.txt. The site policies page answered 200 on 2026-12-10 with only its heading in its main text; as read on 2026-12-04 it states no reuse restriction. The old search page https://www.ethics.state.tx.us/search/cf/ redirects to the home page. search_page: https://www.ethics.texas.gov/data-reports/campaign-finance/search/; hosts: prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov. expend_01.csv (its header stands for every expend_NN.csv) and cover.csv were added to files on 2026-12-21 from the headers of a hand-saved copy of the export of 2026-12-04, which the expenditure field check reads; expendDescr goes only to the purpose lookup and the payee name and ZIP columns only to the payee test (A1b), and no payee address column is read. The cover sheet's totalExpendAmount is the second source of the spending lines."
   hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net]
   fetch_class: dataset
   files:
@@ -3665,6 +3863,176 @@
         - contributorSpouseLawFirmName
         - contributorParent1LawFirmName
         - contributorParent2LawFirmName
+    - name: expend_01.csv
+      columns:
+        - recordType
+        - formTypeCd
+        - schedFormTypeCd
+        - reportInfoIdent
+        - receivedDt
+        - infoOnlyFlag
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - expendInfoId
+        - expendDt
+        - expendAmount
+        - expendDescr
+        - expendCatCd
+        - expendCatDescr
+        - itemizeFlag
+        - travelFlag
+        - politicalExpendCd
+        - reimburseIntendedFlag
+        - srcCorpContribFlag
+        - capitalLivingexpFlag
+        - payeePersentTypeCd
+        - payeeNameOrganization
+        - payeeNameLast
+        - payeeNameSuffixCd
+        - payeeNameFirst
+        - payeeNamePrefixCd
+        - payeeNameShort
+        - payeeStreetAddr1
+        - payeeStreetAddr2
+        - payeeStreetCity
+        - payeeStreetStateCd
+        - payeeStreetCountyCd
+        - payeeStreetCountryCd
+        - payeeStreetPostalCode
+        - payeeStreetRegion
+        - creditCardIssuer
+        - repaymentDt
+    - name: cover.csv
+      columns:
+        - recordType
+        - formTypeCd
+        - reportInfoIdent
+        - receivedDt
+        - infoOnlyFlag
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - reportTypeCd1
+        - reportTypeCd2
+        - reportTypeCd3
+        - reportTypeCd4
+        - reportTypeCd5
+        - reportTypeCd6
+        - reportTypeCd7
+        - reportTypeCd8
+        - reportTypeCd9
+        - reportTypeCd10
+        - sourceCategoryCd
+        - dueDt
+        - filedDt
+        - periodStartDt
+        - periodEndDt
+        - unitemizedContribAmount
+        - totalContribAmount
+        - unitemizedExpendAmount
+        - totalExpendAmount
+        - loanBalanceAmount
+        - contribsMaintainedAmount
+        - unitemizedPledgeAmount
+        - unitemizedLoanAmount
+        - totalInterestEarnedAmount
+        - electionDt
+        - electionTypeCd
+        - electionTypeDescr
+        - noActivityFlag
+        - politicalPartyCd
+        - politicalDivisionCd
+        - politicalPartyOtherDescr
+        - politicalPartyCountyCd
+        - timelyCorrectionFlag
+        - semiannualCheckboxFlag
+        - highContribThreshholdCd
+        - softwareRelease
+        - internetVisibleFlag
+        - signerPrintedName
+        - addrChangeFilerFlag
+        - addrChangeTreasFlag
+        - addrChangeChairFlag
+        - filerPersentTypeCd
+        - filerNameOrganization
+        - filerNameLast
+        - filerNameSuffixCd
+        - filerNameFirst
+        - filerNamePrefixCd
+        - filerNameShort
+        - filerStreetAddr1
+        - filerStreetAddr2
+        - filerStreetCity
+        - filerStreetStateCd
+        - filerStreetCountyCd
+        - filerStreetCountryCd
+        - filerStreetPostalCode
+        - filerStreetRegion
+        - filerHoldOfficeCd
+        - filerHoldOfficeDistrict
+        - filerHoldOfficePlace
+        - filerHoldOfficeDescr
+        - filerHoldOfficeCountyCd
+        - filerHoldOfficeCountyDescr
+        - filerSeekOfficeCd
+        - filerSeekOfficeDistrict
+        - filerSeekOfficePlace
+        - filerSeekOfficeDescr
+        - filerSeekOfficeCountyCd
+        - filerSeekOfficeCountyDescr
+        - treasPersentTypeCd
+        - treasNameOrganization
+        - treasNameLast
+        - treasNameSuffixCd
+        - treasNameFirst
+        - treasNamePrefixCd
+        - treasNameShort
+        - treasStreetAddr1
+        - treasStreetAddr2
+        - treasStreetCity
+        - treasStreetStateCd
+        - treasStreetCountyCd
+        - treasStreetCountryCd
+        - treasStreetPostalCode
+        - treasStreetRegion
+        - treasMailingAddr1
+        - treasMailingAddr2
+        - treasMailingCity
+        - treasMailingStateCd
+        - treasMailingCountyCd
+        - treasMailingCountryCd
+        - treasMailingPostalCode
+        - treasMailingRegion
+        - treasPrimaryUsaPhoneFlag
+        - treasPrimaryPhoneNumber
+        - treasPrimaryPhoneExt
+        - chairPersentTypeCd
+        - chairNameOrganization
+        - chairNameLast
+        - chairNameSuffixCd
+        - chairNameFirst
+        - chairNamePrefixCd
+        - chairNameShort
+        - chairStreetAddr1
+        - chairStreetAddr2
+        - chairStreetCity
+        - chairStreetStateCd
+        - chairStreetCountyCd
+        - chairStreetCountryCd
+        - chairStreetPostalCode
+        - chairStreetRegion
+        - chairMailingAddr1
+        - chairMailingAddr2
+        - chairMailingCity
+        - chairMailingStateCd
+        - chairMailingCountyCd
+        - chairMailingCountryCd
+        - chairMailingPostalCode
+        - chairMailingRegion
+        - chairPrimaryUsaPhoneFlag
+        - chairPrimaryPhoneNumber
+        - chairPrimaryPhoneExt
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
 
@@ -3743,6 +4111,29 @@
     - ContributionDesignatedElectionAdditionInfo
   cadence: weekly
   schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: la-ethics-expenditures
+  kind: dataset
+  name: Louisiana campaign finance expenditures
+  publisher: Louisiana Board of Ethics
+  url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ExpenditureReports/Expenditures_<range>.csv
+  terms_url: https://www.ethics.la.gov/
+  terms_read_on: 2026-12-10
+  basis: None found; recorded
+  licence_spdx: null
+  attribution: Louisiana Board of Ethics
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: LA
+  notes: 'Not read yet. The file name is the four-year pattern of la-ethics-cf (<range> being <a>_to_<b>) in the ExpenditureReports folder, not taken from a page: on 2026-12-21 the fetcher refused every path under https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ as terms_unread (register row la-ethics-la-gov, D-1005), so neither the name nor the header is verified and fields is left out until the first hand run (OI-local-fetches); the adapter checks the header strictly and fails dataset_fields_changed when a column it reads is missing. The terms and the robots.txt reading (2026-12-10, which allowed the contribution files) are those of la-ethics-cf (no terms page; the home page links only an ADA policy); the fetcher refused robots.txt too on 2026-12-21. The Board files no expenditure code and no payee entity type, so every row is uncoded unless the reviewed purpose map places its description, and every payee counts as an individual. Read only for a reviewed donor table (PIPE-money-state step 1); Louisiana has none yet.'
+  hosts: [www.ethics.la.gov]
+  fetch_class: dataset
+  credit: false
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the state's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
 
 - id: fec-indiv
   kind: dataset
@@ -4204,7 +4595,7 @@
   attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
+  notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. On 2026-12-21, twelve XML members in four public BILLS-<congress>-<session>-<type>.zip archives from the same folders matched individual downloads byte for byte (115th, 118th and 119th Congresses). Nightly records use those archives for larger groups, with exact version filenames, integrity checks and bounded individual lookups for missing entries. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
@@ -4714,6 +5105,23 @@
   ci_status: unknown
   state: IL
   notes: 'finance: none, reason: robots. robots.txt of www.elections.il.gov reads User-agent * Disallow / (2026-12-20); under D-982 it no longer limits a request, and the page answered 200 that day, listing the data files CampaignDisclosureDataDictionary, Candidates, CanElections, CmteCandidateLinks, CmteOfficerLinks, Committees, D2Totals, Expenditures, FiledDocs, Investments, Officers, PrevOfficers and Receipts. Their columns were not read. No finance adapter reads Illinois in this register; the Board host row is il-sbe.'
+
+- id: ma-cthru-senate-rate
+  kind: dataset
+  name: 'Commonwealth of Massachusetts Payroll v4, state Senate annual rate'
+  publisher: 'Massachusetts Office of the Comptroller'
+  url: 'https://cthru.data.socrata.com/resource/9ttk-7vz6.csv?%24select=year%2Cdepartment_code%2Cposition_title%2Cposition_type%2Ccount%28*%29+as+records%2Ccount%28distinct+id%29+as+ids%2Ccount%28annual_rate%29+as+rates%2Cmin%28annual_rate%29+as+low%2Cmax%28annual_rate%29+as+high%2Ccount%28service_end_date%29+as+periods%2Cmin%28service_end_date%29+as+first%2Cmax%28service_end_date%29+as+last&%24where=year%3D%272026%27+AND+department_code%3D%27SEN%27+AND+upper%28position_title%29%3D%27SENATOR%27&%24group=year%2Cdepartment_code%2Cposition_title%2Cposition_type&%24limit=2'
+  terms_url: https://www.macomptroller.org/cthru/
+  terms_read_on: 2026-12-21
+  basis: 'The Comptroller publishes this public payroll on CTHRU with an explanation of Annual Rate and earnings. No dataset licence or separate reuse restriction identified. Socrata documents grouped public API reads at https://dev.socrata.com/docs/queries/group.html and unauthenticated throttling at https://dev.socrata.com/docs/app-tokens.html. Use only the grouped rate and counts.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of the Comptroller, CTHRU Statewide Payroll'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  notes: 'The approved fetcher returned HTTP 200 and one CSV aggregate on December 21, 2026. Only department SEN, title Senator, all 40 full-time records in one service period, all annual rates present and identical. Exclude House, actual payments and additional pay. Query no personal details. Recheck for the new calendar year.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: ma-ocpf
   kind: dataset
@@ -5238,6 +5646,26 @@
   adapter: none
   reason: blocked
   notes: 'On 2026-12-14 results.arizona.vote, the Secretary of State''s results site, answered robots.txt and its home page with a Cloudflare challenge ("Just a moment...", 403), so nothing more was requested; azsos.gov, where the official canvass of each general election is published, answered the fetcher with a challenge on 2026-12-06 (az-registration-stats). The 2022 general official canvass waits for a hand download from https://azsos.gov/elections/results-data (OI-local-fetches); until then Arizona''s 2022 results come from MEDSL alone. Not read, so not marked a results host: azsos.gov also serves the az-sos candidate list.'
+
+- id: id-sos-precinct-register
+  kind: dataset
+  name: Idaho Voting Precincts Boundaries
+  publisher: Idaho Secretary of State and Idaho Office of Information Technology Services
+  url: https://the-idaho-map-open-data-idaho.hub.arcgis.com/datasets/0b4fbe4f3104487da8bc5087f9321705_0/explore
+  terms_url: https://www.arcgis.com/home/item.html?id=0b4fbe4f3104487da8bc5087f9321705
+  terms_read_on: 2026-12-21
+  basis: 'Public state view. The publisher asks users to verify the information against primary sources. Require the same county and local identifier in the official primary return, Census inventory and active state register. No inference about unchanged boundaries.'
+  licence_spdx: null
+  attribution: Idaho county election clerks, Secretary of State and Office of Information Technology Services
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  fetch_class: adapter
+  fields: [STATE_PR_ID, CNTY_PR_ID, COUNTY, PCNCT_NME, ACTIVE, DATE_ACT, DATE_INACT]
+  notes: 'Reviewed on December 21, 2026. Layer 0 as updated September 2. Only active identifiers in Ada, Bingham and Bonneville, cross-checked against county returns and the dated map inventory. No geometry. Source fields defined at https://gis.idaho.gov/wp-content/uploads/DataStandards/S4236_Voter-Precinct-Boundaries-Standard.pdf.'
+  cadence: yearly
+  schedule:
+    by_hand: 'Recheck the state view and effective dates before January 15, 2027 or upon any precinct change. No scheduled fetch.'
 
 - id: id-results
   kind: dataset
@@ -5886,6 +6314,40 @@
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
+- id: ri-hr-schedule-500-2026
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, July 1, 2026'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20July%201%2C%202026.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, July 1, 2026'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ri-hr-schedule-500-2027
+  kind: crawl_host
+  name: 'Schedule 500, Unclassified Flat Annual Salaries, January 1, 2027'
+  publisher: 'Rhode Island Division of Human Resources'
+  url: https://hr.ri.gov/documents/Pay%20Scales/500%20UF%20-%20effective%20January%201%2C%202027.pdf
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-21
+  basis: 'RI.gov permits copying and distribution of compiled public information with attribution requested. Cite the official salary table and the specific grade.'
+  licence_spdx: null
+  attribution: 'Rhode Island Division of Human Resources, Schedule 500, January 1, 2027'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: RI
+  notes: 'One-page PDF for elected and appointed officials. Pay proofs require the dates, grades and maximum clause. Use only grade 531, grade 535 and the governor ceiling.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: ri-boe-results
   kind: adapter
   name: Rhode Island election results
@@ -6087,6 +6549,25 @@
     { none: 'Not fetched: the results site renders by script; its reports wait for a hand save.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ny-nyc-green-book
+  kind: adapter
+  name: New York City Green Book mayor directory
+  publisher: City of New York
+  url: https://a856-gbol.nyc.gov/GBOLWebsite/GreenBook/Details?orgId=3079
+  terms_url: https://www.nyc.gov/main/terms-of-use
+  terms_read_on: 2026-12-21
+  basis: 'Public city directory. Use only factual office and term information with source attribution. No republication of the page or extraction of contacts.'
+  licence_spdx: null
+  attribution: City of New York, Green Book
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [a856-gbol.nyc.gov]
+  state: NY
+  notes: 'Public GET returned 200 and robots.txt returned 404. Match the citywide current mayor against the certified recap and an existing serving role. The original directory lists the election year as 2029. Use only the expiration with independent charter confirmation. No party inference.'
+  cadence: daily
+  fetch_class: adapter
+  schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: ny-nyc-boe-results
   kind: adapter
@@ -6562,6 +7043,24 @@
   notes: 'Adapter class single_file. List page https://www.ncsbe.gov/results-data/candidate-lists links one Candidate_Listing_<year>.csv per year, served by s3.amazonaws.com under /dl.ncsbe.gov/Elections/<year>/Candidate%20Filing/. Robots, www.ncsbe.gov: /robots.txt answers 200; its one group is User-agent: *, and no Allow or Disallow line matches /results-data/candidate-lists, so the page is allowed. Robots, s3.amazonaws.com: /robots.txt answers 403 (an AccessDenied error, not a challenge page), so every path is allowed (RFC 9309, 4xx). Terms, from the State of North Carolina''s page linked from the ncsbe.gov footer: "Unless otherwise noted on an individual document, the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source."'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: tx-tlc-precincts
+  kind: dataset
+  name: Texas voting precincts for the 2026 primary
+  publisher: Texas Legislative Council
+  url: https://data.capitol.texas.gov/dataset/precincts
+  terms_url: https://data.capitol.texas.gov/dataset/precincts/resource/33ec5b30-ee4d-424f-9769-57b87cb5e311
+  terms_read_on: 2026-12-21
+  basis: 'The Capitol Data Portal identifies both the 26P shapefile and the district workbook as Creative Commons Attribution. Credit Texas Legislative Council. Boundaries reflect county submissions for this primary and are for reference. Consult local officials for changes.'
+  licence_spdx: null
+  attribution: Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'July 15 release. Compare county, PREC and PCTKEY in both files. Limit to reviewed whole counties with fully reconciled primary and runoff filings. No party chair or other current service inferred from the layer or filings. Stop on archive, identifier or geometry changes.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: wa-sos-precincts
   kind: dataset
@@ -7780,6 +8279,125 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ky-eec-conservation-0
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 0'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 0. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-1
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 1'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 1. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-2
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 2'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 2. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-3
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 3'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 3. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-4
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 4'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 4. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-5
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 5'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 5. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ky-eec-conservation-6
+  kind: crawl_host
+  name: 'Kentucky conservation district supervisors, county group 6'
+  publisher: Kentucky Energy and Environment Cabinet
+  url: https://eec.ky.gov/Natural-Resources/Conservation/Pages/Conservation-Districts.aspx
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public state directory. Read only office facts in memory under the state site disclaimer.'
+  licence_spdx: null
+  attribution: Kentucky Energy and Environment Cabinet
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KY
+  notes: 'Division of Conservation district reports, zero-based county index in FIPS order modulo seven = 6. Four continuing supervisors with printed 2028 term endings, under KRS 262.200 and 262.240. Omit Logan, staff, contacts and ambiguous boards. One serial request per report within a shared weekly budget.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ky-sos
   kind: adapter
   name: Candidate Filings with the County Clerk
@@ -8834,7 +9452,7 @@
   attribution: The Florida Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
+  notes: "Monthly records ingest also checks the Senate /Session/Bill/<yyyy>/<n>/ByVersion view for current enrolled text, explicit posting dates and exact BillText links. Checked 2026-12-21 for regular 2025 and 2026 bills. Keeps the original version notes, document date and receipt hash. Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
   hosts: [www.flsenate.gov]
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
@@ -11079,6 +11697,23 @@
   mode_checked_on: 2026-12-09
   mirror: wayback
 
+- id: ok-house-legislative-pay
+  kind: crawl_host
+  name: 'Oklahoma House of Representatives legislative compensation notice'
+  publisher: 'Oklahoma House of Representatives'
+  url: https://www.okhouse.gov/posts/news-20251210_1
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public Oklahoma House news release. Quote the approved base amount and link the official legislative compensation order. No separate terms located.'
+  licence_spdx: null
+  attribution: 'Oklahoma House of Representatives'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The December 10, 2025 release gives the approved legislative base separately from leadership stipends. The order at https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf states the annual compensation starts on the fifteenth day after the succeeding general election. Its amount is not machine-readable. Use the House text for the amount. The official election calendar lists November 3, 2026. Both texts checked through PIPE.'
+  hosts: [www.okhouse.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ok-sbe
   kind: adapter
   name: 'Candidate List Book'
@@ -11529,6 +12164,27 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: fl-miami-dade-cdd
+  kind: crawl_host
+  name: Miami-Dade County community development district general election seats
+  publisher: Miami-Dade County Supervisor of Elections
+  url: https://www.miamidade.gov/elections/library/qualifying-handbook/community-development-districts.pdf
+  terms_url: https://www.miamidade.gov/global/disclaimer/disclaimer.page
+  terms_read_on: 2026-12-21
+  basis: 'The county user agreement permits the public to review and retrieve public government information. Retain only district names, seat numbers and legal office evidence with attribution.'
+  licence_spdx: null
+  attribution: Miami-Dade County Supervisor of Elections and the county-published Florida general election notices
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: FL
+  hosts: [www.miamidade.gov]
+  notes: 'The county handbook of May 18, 2026 and county-published general election notices of November 5, 2024 and November 3, 2026 support numbered offices only. See pipeline/sources/fl-cdd.ts for exact locations and checksums. No results, personal data, direct Florida Department of State requests or automatic placeholder replacements.'
+  cadence: on_publication
+  publication:
+    { name: 'Biennial general election notices and county qualifying handbook', every_days: 731 }
+  schedule:
+    by_hand: 'Review both general election notices, county qualifying handbook, active Census unit, county and Auditor General district index before enabling any transition. Recheck affected placeholders for dependencies.'
+
 - id: hi-county-election-offices
   kind: crawl_host
   name: Hawaii county election offices
@@ -11868,6 +12524,91 @@
   hosts: [code.wvlegislature.gov, www.wvlegislature.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wv-sos-county-register
+  kind: crawl_host
+  name: 'County Elected Official Directory'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public holder facts in the annual register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Read only the 2025 county tables by office for assessor, sheriff and prosecuting attorney. Do not request individual profiles. Require an exact county, office and name in the relevant current directory. No assignments from the annual register alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-tax-assessors
+  kind: crawl_host
+  name: 'County Assessors'
+  publisher: 'West Virginia Tax Division'
+  url: 'https://tax.wv.gov/Business/PropertyTax/Pages/PropertyTaxCountyAssessors.aspx'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public office names from a state department. No restriction on reading these facts found in the state legal notices.'
+  licence_spdx: null
+  attribution: 'West Virginia Tax Division'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Read only the county heading, name and matching assessor label. Require matching evidence from wv-sos-county-register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sa-sheriffs
+  kind: crawl_host
+  name: 'WV Sheriffs'
+  publisher: 'West Virginia Sheriffs’ Association'
+  url: 'https://www.wvsheriff.org/?page_id=21'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public office facts from the statewide association. No terms link found on the roster.'
+  licence_spdx: null
+  attribution: 'West Virginia Sheriffs’ Association'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Use only the county sheriff line of each entry for the published 2025 through 2028 term. Require a match in wv-sos-county-register. Never attribute the term dates to an individual.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-pai-prosecutors
+  kind: crawl_host
+  name: 'Prosecutors'
+  publisher: 'West Virginia Prosecuting Attorneys Institute'
+  url: 'https://pai.wv.gov/prosecutors'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public office names from the state institute. No restriction on reading public office facts found in the state legal notices.'
+  licence_spdx: null
+  attribution: 'West Virginia Prosecuting Attorneys Institute'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Follow only the 55 current linked county pages, serially. Require a single named elected prosecutor and agreement with wv-sos-county-register. No contact information or assistant names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-county-courts
+  kind: crawl_host
+  name: 'Court Information by County'
+  publisher: 'West Virginia Judiciary'
+  url: https://www.courtswv.gov/public-resources/court-information-county/county-map
+  terms_url: https://www.courtswv.gov/terms-use
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts. The security notice prohibits interfering with or circumventing the system. The public county directories state no restriction on reading or reusing these facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Judiciary, Court Information by County'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WV
+  notes: 'Read the 55 county pages linked by the public map sequentially. Only explicit judge and magistrate headings under the corresponding court. Require complete statutory groups and compare repeated circuit lists. No case records, personal contacts or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wv-courts
   kind: crawl_host
@@ -12350,6 +13091,40 @@
   ci_status: unknown
   notes: 'Serves the codified laws, constitution sections and administrative rules that the South Dakota template and rules module cite, read from the statute service under /api/Statutes/ (the /Statutes/ pages need scripts): the statewide offices and the chambers (the Constitution; Titles 1, 2, 3, 4, 5, 12 and 49), the county offices (Titles 4, 7, 10, 11, 12, 23, 28 and 31), the municipalities and townships (Titles 3, 8, 9, 10, 11 and 31), the school boards (Titles 3, 10 and 13), the special districts (Titles 31, 34A, 38, 40, 46A and 49) and the statute pay file data/pay/statutes/sd.yaml (Title 34), the courts (Titles 16 and 21; the rules module also cites the Constitution, art. V) and the precinct committee members and state convention delegates (Title 12: SDCL 12-5-2, 12-5-4, 12-5-13, 12-6-3.2 and 12-6-6). robots.txt of sdlegislature.gov (200) disallows only /pdfviewer, /PDFViewer and four browser files for every user agent; robots.txt of mylrc.sdlegislature.gov (200) disallows nothing. Terms page not read.'
   hosts: [sdlegislature.gov, mylrc.sdlegislature.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: sd-open-executive-salaries
+  kind: crawl_host
+  name: 'Open SD executive and judicial salaries'
+  publisher: 'State of South Dakota'
+  url: https://open.sd.gov/executive_salaries.aspx
+  terms_url: 'https://www.sd.gov/bit?id=sdrs_kb_article_view&spa=1&sys_kb_id=d9449aa41b8c811062c8a8eae54bcbf2&sysparm_article=KB0010221'
+  terms_read_on: 2026-12-21
+  basis: 'Official public salary disclosure under SDCL 4-7-10.1. State terms allow informational use. Credit and link the state without implying endorsement.'
+  licence_spdx: null
+  attribution: 'State of South Dakota, Open SD'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  notes: 'Published office rates only. Preserve the table labels and check the current quote for each role independently. Omit housing and other benefits.'
+  hosts: [open.sd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: sd-board-of-finance
+  kind: crawl_host
+  name: 'South Dakota State Board of Finance legislative salary vote'
+  publisher: 'South Dakota State Board of Finance'
+  url: https://boardsandcommissions.sd.gov/bcuploads/20261020m_draft.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public state board minutes. The quoted action item sets the regular session salary under SDCL 2-4-2. Link to the source for informational use.'
+  licence_spdx: null
+  attribution: 'South Dakota State Board of Finance'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The official listing at https://boardsandcommissions.sd.gov/Meetings.aspx?BoardID=121 links the October 20, 2026 text draft and the signed scan at https://boardsandcommissions.sd.gov/bcuploads/Final%20Minutes%20(23).pdf. The action carried unanimously. Reviewed page 2 of the signed minutes for the same $16,492 for 2027. Use the text draft for quote checks. Exclude travel, expenses and interim service. Both PDFs accessible through PIPE. No separate board terms link found.'
+  hosts: [boardsandcommissions.sd.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -13665,6 +14440,23 @@
   schedule:
     by_hand: 'Read by pnpm pipeline forms --state PA, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
 
+- id: pa-budget-statutory-salaries
+  kind: crawl_host
+  name: 'Pennsylvania statutory salaries for elected and appointed officials'
+  publisher: 'Pennsylvania Office of the Budget'
+  url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-21
+  basis: 'Public office rates from the Commonwealth payroll schedule, linked and credited. The privacy policy does not restrict automated access to the salary table.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Office of the Budget'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: PA
+  notes: 'The approved fetcher read the one-page PDF on December 21, 2026. Use the two annual columns in the November 10, 2026 edition for the five elected executives only. The URL is reused.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: pa-leg
   kind: crawl_host
   name: 'Pennsylvania Consolidated and Unconsolidated Statutes and Constitution'
@@ -13681,6 +14473,23 @@
   hosts: [www.legis.state.pa.us, www.palegis.us]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: pa-common-pleas
+  kind: crawl_host
+  name: 'Common Pleas Judges'
+  publisher: 'Administrative Office of Pennsylvania Courts'
+  url: https://www.pacourts.us/courts/courts-of-common-pleas/common-pleas-judges/print-view
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts from the statewide printable directory. The only disclaimer linked on the print view concerns translation. No site terms prohibiting access or reuse found.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania, Common Pleas Judges'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'Cross-check the printed county and judicial district with https://www.pacourts.us/courts/courts-of-common-pleas/judicial-districts and the statutory Pennsylvania courts template. Keep only sitting judges, excluding senior assignments, vacancies and unidentified districts. Read only the court and judge heading in memory. No contact fields or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: pa-courts
   kind: crawl_host
@@ -14532,6 +15341,57 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: id-ada-democrats
+  kind: crawl_host
+  name: 'Precinct Captains and Vice Precinct Captains'
+  publisher: 'Ada County Democrats'
+  url: https://www.adademocrats.org/leadership
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Ada County Democrats'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only principal captains under the 11 district headings. Skip vice captains, partners and vacancies. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-bonneville-republicans
+  kind: crawl_host
+  name: 'Precinct Committee Officers'
+  publisher: 'Bonneville County Republican Central Committee'
+  url: https://www.bonnevillegop.com/members-contact
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Bonneville County Republican Central Committee'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only uniquely labelled numbered precinct cards. Withhold ambiguous profiles, staff and vacancies. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-ada-ld16
+  kind: crawl_host
+  name: 'Republican Precinct Committeemen 2026-2028'
+  publisher: 'Idaho District 16 Republicans'
+  url: https://idahold16.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Idaho District 16 Republicans'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only the 19 numbered precinct lines in the current term section. Skip open positions and other roles. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: id-twin-falls-committee
   kind: crawl_host
   name: Precinct Committeemen
@@ -15243,11 +16103,68 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: AR
-  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read only single whole annual position rates for 2026. Exclude combined, split or repeated positions and all justices of the peace, whose per diem is per calendar day under § 14-14-1205(a)(2). No staff or personal data in register rows.'
+  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read single whole annual position rates and separately identified 2026 Justice of Peace per diems only. Under Ark. Code § 14-14-1205(a)(2), the payment is by calendar day of quorum court attendance, separate from expenses. See https://www.arcounties.org/faq/justice-of-the-peace-faqs/. Require an exact whole-board count and exclude combined, split or repeated positions or separate meeting rates. No staff or personal data in register rows.'
   cadence: monthly
-  fetch_class: adapter
+  fetch_class: dataset
   fields:
     [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nh-nhac-salaries-2026
+  kind: dataset
+  name: '2026 County Salary Survey, 2026 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_b8bca616ce36491bbb64015b497a8d5e.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2026 County Salary Survey'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nh-nhac-salaries-2027
+  kind: dataset
+  name: '2027-2028 Elected Officials Salary, 2027 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_8a7b16babb114d4e96313331445b6486.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: nh-nhac-salaries-2028
+  kind: dataset
+  name: '2027-2028 Elected Officials Salary, 2028 column'
+  publisher: 'New Hampshire Association of Counties'
+  url: https://www.nhcounties.org/_files/ugd/2d2e8b_8a7b16babb114d4e96313331445b6486.pdf
+  terms_url: https://www.nhcounties.org/resources
+  terms_read_on: 2026-12-21
+  basis: 'The public resources page and salary report state no restrictions on reusing factual rates. Cite the association, the reported salary year, and the source PDF.'
+  licence_spdx: null
+  attribution: 'New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NH
+  notes: 'One reviewed annual column per register. RSA 23:7 covers elected county salaries. RSA 653:1 V and VI and 653:10 govern terms. Read only four standalone officers and Hillsborough commissioners where both rate rows agree. Exclude staggered boards and the register of probate. The 2027 and 2028 columns share a PDF with distinct fetch windows.'
+  cadence: monthly
+  fetch_class: dataset
+  fields: [County, Position, Year, Salary]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: ia-isac-elected-salaries
@@ -15453,9 +16370,9 @@
   basis: 'Public government records: official pages of the Colorado courts, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Colorado Judicial Branch'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-21
   ci_status: unknown
-  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. Terms page not read."
+  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. The homepage, trial court index and footer link no site terms. Public Judges and Staff cards are read weekly via pipeline-local.yml for the 64 trial court areas. Keep only current judge name, court, role and source evidence. No case or contact data. Denver County Court, probate and juvenile courts excluded."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -18013,6 +18930,23 @@
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
 
+- id: vt-sos-justices
+  kind: crawl_host
+  name: '2025–2026 Vermont Justices of the Peace'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_descriptions/vermont_justices_of_the_peace.pdf
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The state portal policies do not restrict automated reading or reuse of these facts.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'December 4, 2025 roster linked by https://sos.vermont.gov/elections/election-info-resources/town-meeting-local-elections. Require the reviewed document and 2020 Census and modeled seat classes to agree. Exclude orange entries valid only in 2024, uncertain groups, incumbency conflicts and contacts. No individual service dates or party inferred. Stop before February 1, 2027 under 4 V.S.A. § 491.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: vt-sos-selectboard
   kind: crawl_host
   name: 'Vermont Selectboard Members'
@@ -18189,6 +19123,23 @@
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
+
+- id: wy-lso-judicial-salaries
+  kind: crawl_host
+  name: 'Wyoming judicial and district attorney salary table'
+  publisher: 'Wyoming Legislative Service Office'
+  url: https://wyoleg.gov/InterimCommittee/2026/02-2026101906-01_SalariesSetinStatuteFollowUpfinal.pdf
+  terms_url: https://www.wyoleg.gov/Legislature/disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'Public legislative fiscal analysis, cited as an informational salary schedule. Link to the original table and credit the Legislative Service Office.'
+  licence_spdx: null
+  attribution: 'Wyoming Legislative Service Office, Budget and Fiscal Division'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WY
+  notes: 'October 2, 2026, Table 2 on p. 4. Use only the Current salary row. Exclude proposed raises, benefits, fiscal costs and the estimates in Table 3. The same publisher hosts W.S. 9-1-802(c) in title09.pdf.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
 - id: wy-finance-statute
   kind: crawl_host
@@ -27061,6 +28012,720 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ia-extension-0
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 0'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 0 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-1
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 1'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 1 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-2
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 2'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 2 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-3
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 3'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 3 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-4
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 4'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 4 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-5
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 5'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 5 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-extension-6
+  kind: crawl_host
+  name: 'Iowa county agricultural extension councils, county group 6'
+  publisher: Iowa State University Extension and Outreach
+  url: https://www.extension.iastate.edu/countyservices/county-extension-council
+  terms_url: https://www.extension.iastate.edu/legal
+  terms_read_on: 2026-12-21
+  basis: 'Public elected council roster facts only. Reviewed policies and disclaimers. No restriction on these public facts identified. No contact information, images or university marks.'
+  licence_spdx: null
+  attribution: Iowa State University Extension and Outreach
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'County GEOID remainder 6 modulo seven. Read /<county>/extension-council only outside registered county directories. Require nine distinct current members with expiration years. A refusal stops all groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19001-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Adair County, Iowa'
+  publisher: 'Adair County, Iowa'
+  url: https://adaircounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adair County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19003-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Adams County, Iowa'
+  publisher: 'Adams County, Iowa'
+  url: https://adamscounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Adams County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19005-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Allamakee County, Iowa'
+  publisher: 'Allamakee County, Iowa'
+  url: https://allamakeecountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Allamakee County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19013-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Black Hawk County, Iowa'
+  publisher: 'Black Hawk County, Iowa'
+  url: https://blackhawkcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Black Hawk County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19015-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Boone County, Iowa'
+  publisher: 'Boone County, Iowa'
+  url: https://boonecounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Boone County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19017-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Bremer County, Iowa'
+  publisher: 'Bremer County, Iowa'
+  url: https://bremercountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Bremer County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19021-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Buena Vista County, Iowa'
+  publisher: 'Buena Vista County, Iowa'
+  url: https://bvcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Buena Vista County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19031-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Cedar County, Iowa'
+  publisher: 'Cedar County, Iowa'
+  url: https://elections.cedarcounty.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cedar County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19033-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Cerro Gordo County, Iowa'
+  publisher: 'Cerro Gordo County, Iowa'
+  url: https://cerrogordo.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Cerro Gordo County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19037-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Chickasaw County, Iowa'
+  publisher: 'Chickasaw County, Iowa'
+  url: https://chickasawcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Chickasaw County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19043-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Clayton County, Iowa'
+  publisher: 'Clayton County, Iowa'
+  url: https://elections.claytoncountyia.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Clayton County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19055-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Delaware County, Iowa'
+  publisher: 'Delaware County, Iowa'
+  url: https://delawarecountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Delaware County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19057-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Des Moines County, Iowa'
+  publisher: 'Des Moines County, Iowa'
+  url: https://dmcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Des Moines County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19069-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Franklin County, Iowa'
+  publisher: 'Franklin County, Iowa'
+  url: https://elections.franklincountyia.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Franklin County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19081-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Hancock County, Iowa'
+  publisher: 'Hancock County, Iowa'
+  url: https://elections.hancockcountyia.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Hancock County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19095-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Iowa County, Iowa'
+  publisher: 'Iowa County, Iowa'
+  url: https://iowacounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Iowa County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19097-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Jackson County, Iowa'
+  publisher: 'Jackson County, Iowa'
+  url: https://jacksoncounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jackson County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19099-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Jasper County, Iowa'
+  publisher: 'Jasper County, Iowa'
+  url: https://jaspercountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jasper County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19105-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Jones County, Iowa'
+  publisher: 'Jones County, Iowa'
+  url: https://www.jonescountyiowaelections.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Jones County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19107-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Keokuk County, Iowa'
+  publisher: 'Keokuk County, Iowa'
+  url: https://keokukcounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Keokuk County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19115-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Louisa County, Iowa'
+  publisher: 'Louisa County, Iowa'
+  url: https://elections.louisacountyia.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Louisa County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19117-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Lucas County, Iowa'
+  publisher: 'Lucas County, Iowa'
+  url: https://lucascountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lucas County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19119-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Lyon County, Iowa'
+  publisher: 'Lyon County, Iowa'
+  url: https://lyoncounty.iowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Lyon County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19125-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Marion County, Iowa'
+  publisher: 'Marion County, Iowa'
+  url: https://www.marioncountyiowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marion County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19127-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Marshall County, Iowa'
+  publisher: 'Marshall County, Iowa'
+  url: https://elections.marshallcountyia.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Marshall County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19131-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Mitchell County, Iowa'
+  publisher: 'Mitchell County, Iowa'
+  url: https://mitchellcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Mitchell County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19139-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Muscatine County, Iowa'
+  publisher: 'Muscatine County, Iowa'
+  url: https://www.muscatinecountyiowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Muscatine County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19155-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Pottawattamie County, Iowa'
+  publisher: 'Pottawattamie County, Iowa'
+  url: https://www.pottcounty-ia.gov/about/elected_officials/county/
+  terms_url: https://www.pottcounty-ia.gov/policies/
+  terms_read_on: 2026-12-21
+  basis: 'Public county directory of elected officials. The county website policy addresses privacy, public disclosure and links. No restriction on reuse of public office facts found.'
+  licence_spdx: null
+  attribution: 'Pottawattamie County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19157-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Poweshiek County, Iowa'
+  publisher: 'Poweshiek County, Iowa'
+  url: https://poweshiekcounty.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Poweshiek County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19159-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Ringgold County, Iowa'
+  publisher: 'Ringgold County, Iowa'
+  url: https://ringgoldcountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Ringgold County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19161-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Sac County, Iowa'
+  publisher: 'Sac County, Iowa'
+  url: https://www.saccountyiowa.gov/about/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Sac County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19179-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Wapello County, Iowa'
+  publisher: 'Wapello County, Iowa'
+  url: https://wapellocounty.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wapello County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19185-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Wayne County, Iowa'
+  publisher: 'Wayne County, Iowa'
+  url: https://waynecountyelections.iowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Wayne County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19193-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Woodbury County, Iowa'
+  publisher: 'Woodbury County, Iowa'
+  url: https://elections.woodburycountyiowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Woodbury County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-19195-county-officials
+  kind: crawl_host
+  name: 'County Elected Officials in Worth County, Iowa'
+  publisher: 'Worth County, Iowa'
+  url: https://elections.worthcountyiowa.gov/elected_officials/county/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public county directory of elected officials. No terms link found on the directory page.'
+  licence_spdx: null
+  attribution: 'Worth County, Iowa'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IA
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ia-19001-city-officials
   kind: crawl_host
   name: 'City Elected Officials in Adair County, Iowa'
@@ -29054,6 +30719,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-tceq-water-districts
+  kind: crawl_host
+  name: 'Texas Water Districts'
+  publisher: 'Texas Commission on Environmental Quality'
+  url: https://data.texas.gov/dataset/Texas-Commission-on-Environmental-Quality-Texas-Wa/hr84-s96f
+  terms_url: https://www.tceq.texas.gov/help/policies/linking_policy.html
+  terms_read_on: 2026-12-21
+  basis: 'The TCEQ publishes public district facts on the state open data portal. Reuse only the public district number, name, type, county and activity status.'
+  licence_spdx: null
+  attribution: 'Texas Commission on Environmental Quality'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'One count and a five-column projection of the hr84-s96f register. Compare with the Comptroller and Census before assigning any office. A responsible party is never read as a director.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-spdpid
   kind: crawl_host
   name: 'Special Purpose District Public Information Database, open-data files'
@@ -29103,12 +30785,12 @@
   ci_status: unknown
   notes: "The charter pass searches each charter Corpus Law maps and reads the sections that state the governing body's seats, body size, term, term limit, election cycle, full-time status, pay and powers, at most 120 calls a state a week inside the month's shared cap. The key travels in its header only and is the staging secret CORPUS_KEY (OI-corpus-key-ci); without it the pass makes no request. A value no section states stays null."
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+  schedule: { workflow: pipeline-local.yml, job: charters, cron: '17 3 * * *' }
 
 - id: coop-elections
   kind: crawl_host
   name: 'Electric co-op annual meeting and director election pages'
-  publisher: 'Each electric cooperative EIA-861 lists with a website'
+  publisher: 'Each electric cooperative listed by EIA-861'
   url: https://www.eia.gov/electricity/data/eia861/
   terms_url: null
   terms_read_on: null
@@ -29117,7 +30799,7 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: "At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
+  notes: "EIA website or a recent Form 990 home page verified against the co-op's identity, state and filing index. At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -29321,6 +31003,42 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: in-aim-municipal
+  kind: crawl_host
+  name: Indiana Municipal Directory
+  publisher: Accelerate Indiana Municipalities
+  url: https://aimindiana.org/directory/municipal/
+  terms_url: https://aimindiana.org/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'Public municipal association directory. The published privacy policy covers the use of visitor data. No restriction found on reading and attributing public office facts.'
+  licence_spdx: null
+  attribution: Accelerate Indiana Municipalities
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IN
+  hosts: [aimindiana.org]
+  notes: 'Two transient reads of the directory and its published table at https://aimindiana.org/wp-content/uploads/e3_aim_helper/directory.json. Only public mayor, clerk and clerk-treasurer names with municipal role and jurisdiction evidence. No contacts or membership records retained. Active municipal membership and a recent export are required. Neither establishes service dates. Supplemental only. Recheck before January 2027.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-judicial-conference
+  kind: crawl_host
+  name: Ohio Judges Directory
+  publisher: Ohio Judicial Conference
+  url: https://www.ohiojudges.org/directory/ojc-directory/
+  terms_url: https://www.ohiojudges.org/legal-disclaimer-and-privacy-statement/
+  terms_read_on: 2026-12-21
+  basis: 'Official public judicial roster. The legal disclaimer bars unlawful activity and disclaims liability. No restriction found on reading public judge and court facts with attribution.'
+  licence_spdx: null
+  attribution: Ohio Judicial Conference
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiojudges.org]
+  notes: 'The 2026 bulletin at https://www.ohiojudges.org/directory/2026-directory-updates/ confirms changes are reflected in the online directory. Two transient reads. Only names, court and jurisdiction fields with source evidence. No contact details. Review changes to either projection and stop before January 2027. No judicial term dates are inferred.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-sos-county-boards-of-elections
   kind: crawl_host
   name: 'County Boards of Elections Directory'
@@ -29455,6 +31173,40 @@
   ci_status: unknown
   state: WA
   notes: "Each county's elections office with the link to its own page; the page names no officeholder."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-county-constitutional-officers
+  kind: crawl_host
+  name: Wisconsin County Constitutional Officers Association member directory
+  publisher: Wisconsin County Constitutional Officers Association
+  url: https://www.wiconstitutionalofficers.org/all-counties/
+  terms_url: https://www.wiconstitutionalofficers.org/
+  terms_read_on: 2026-12-21
+  basis: 'Public statewide member contacts. No separate terms linked. Use only the office, county and public officer name. Do not retain contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Constitutional Officers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'The membership index returned 200 with every county. Require a complete name and exact position also listed in the Legislative Reference Bureau 2025–2026 Blue Book, county officers tables, PDF pages 17–21 at https://legis.wisconsin.gov/lrb/media/ew3pg5v4/2025210-officials-and-employees.pdf. Stop for review before July 2027. Treasurer names require an additional direct match to the treasurers association.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-county-treasurers
+  kind: crawl_host
+  name: Current Treasurers
+  publisher: Wisconsin County Treasurers Association
+  url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_url: https://wicountytreasurers.com/index.php/meet-the-treasurers/
+  terms_read_on: 2026-12-21
+  basis: 'Public county treasurer names only. No separate terms linked. Use to check the independent county officers list, with no collection of contact information.'
+  licence_spdx: null
+  attribution: Wisconsin County Treasurers Association
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WI
+  notes: 'Current Treasurers returned 200 with one card per county. Used only as corroboration within the 2024 election cycle.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -29647,6 +31399,40 @@
   fetch_class: adapter
   schedule: { none: 'Historical review only. No scheduled stage reads these results.' }
   publication: { name: 'Biennial Michigan Manual', every_days: 730 }
+
+- id: ga-dor-tax-commissioners
+  kind: crawl_host
+  name: 'County Tag Offices'
+  publisher: 'Georgia Department of Revenue'
+  url: https://dor.georgia.gov/county-tag-offices
+  terms_url: https://georgia.gov/privacysecurity
+  terms_read_on: 2026-12-21
+  basis: 'Public county office facts. The linked privacy and security statement describes visitor data. No restriction on reading public office facts found.'
+  licence_spdx: null
+  attribution: 'Georgia Department of Revenue'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: GA
+  notes: 'The 2025 county directory names all 159 tax commissioners. Require current confirmation by county and name in ga-coag-officers. Last-Modified dates the page only. No term or party is reported. Review when the edition changes.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ga-coag-officers
+  kind: crawl_host
+  name: "Who's Who in Your County"
+  publisher: 'Constitutional Officers Association of Georgia'
+  url: https://coagonline.org/resources
+  terms_url: https://coagonline.org/privacy-statement
+  terms_read_on: 2026-12-21
+  basis: 'Public office names only. The privacy statement covers the member and staff database. No membership information, private data or contacts are requested or retained.'
+  licence_spdx: null
+  attribution: 'Constitutional Officers Association of Georgia'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: GA
+  notes: 'Use the public Georgia Tax Commissioners section only to check the Department of Revenue list. The association register alone supplies no officeholders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ga-superior-clerks
   kind: crawl_host
@@ -29866,6 +31652,23 @@
   ci_status: unknown
   state: ND
   notes: 'Read in memory. Retain current township names, officer names, roles and stated years. Exclude contacts, merged titles, oversized boards and assessors. Stop before the March 2027 township meeting.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-27005-townships
+  kind: crawl_host
+  name: 'Township and City Information, Officials'
+  publisher: 'Becker County, Minnesota'
+  url: 'https://www.beckercountymn.gov/dept/auditor_treasurer/twp_city_info.aspx?Entity=00&Info=OFF'
+  terms_url: https://www.beckercountymn.gov/privacy_policy_and_disclaimer.aspx
+  terms_read_on: 2026-12-20
+  basis: 'Public county register of township officers. The county requires lawful use. No restriction on automated reading or reuse of public office facts found.'
+  licence_spdx: null
+  attribution: 'Becker County, Minnesota'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: MN
+  notes: 'Read only township, title, name and current term range in memory. Hold combined roles, cities, incomplete or nonstandard board groups and ambiguous terms. Exclude contacts.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -30295,6 +32098,42 @@
   notes: "The ward layer of Portland's four council districts, read as GeoJSON by the base load. robots.txt of www.portlandmaps.com answered 404 on 2026-12-14. No terms page found beyond the layer's own description and copyright text."
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-marion-precincts
+  kind: dataset
+  name: Marion County election precincts
+  publisher: Marion County
+  url: https://services1.arcgis.com/sYGZnQPdJ0azuLyn/ArcGIS/rest/services/ElectionPrecincts/FeatureServer/0
+  terms_url: https://marioncounty.maps.arcgis.com/home/item.html?id=87676c3b8411465da4005f25dfcfe4b9
+  terms_read_on: 2026-12-21
+  basis: 'The county publishes the election layer as Open Data. The GIS accuracy disclaimer applies. Do not use for navigation, surveying or legal descriptions.'
+  licence_spdx: null
+  attribution: Marion County GIS and Elections (open data, provided as is)
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  notes: 'ElectionPrecincts, layer 0, updated December 4, 2026. Keep the 118 unique Precinct codes with their reviewed polygons and recheck any changes. Do not transfer a May allocation for an absent code to a newly mapped precinct.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-marion-pcp
+  kind: crawl_host
+  name: Marion County PCP Member Listings by Party
+  publisher: Marion County Clerk
+  url: https://co.marion.or.us/CO/elections/Pages/PCPInfo.aspx
+  terms_url: https://www.co.marion.or.us/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-21
+  basis: 'The clerk publishes official member lists separately from filing forms. No restriction found on reuse of public office facts. Read in memory and omit contact information, addresses, registrations and personal identifiers.'
+  licence_spdx: null
+  attribution: Marion County Clerk
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  county_geoid: '41047'
+  notes: 'Use the printed dates on all pages, September 8 Democratic and September 18 Republican, regardless of September 18 in both filenames. Check the live links and hashes. For the May 2026 PCP calculation dated September 4, 2025, compare the county DP-007 active totals for September 8 and 12 under ORS 248.015. Neither establishes the exact September 10 registration. Hold threshold cases, changed codes, zero counts and conflicts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: or-lane-precincts
   kind: dataset
@@ -30873,6 +32712,23 @@
   ci_status: unknown
   state: AR
   notes: 'Use only Judge rows to corroborate a county profile. A Clerk row cannot establish a Circuit Clerk.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ar-court-circuit-judges
+  kind: crawl_host
+  name: 'Circuit Judges'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/circuit-judges
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official statewide court directory. No site terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: AR
+  notes: 'Use only current judges, county headings, judicial circuits and divisions. Cross-check every county in each circuit and exclude incomplete benches. Recheck before using the register for the next term.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -32436,15 +34292,15 @@
   name: 'Kentucky Court of Justice court pages'
   publisher: 'Kentucky Court of Justice'
   url: https://www.kycourts.gov/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://www.kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-21
   basis: 'Public government records: court organisation pages, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Kentucky Court of Justice'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-21
   ci_status: unknown
   state: KY
-  notes: 'Serves the circuit and district court pages the courts family cites.'
+  notes: 'Serves the circuit and district court pages the courts family cites. S09 checks the county selector and judicial cards on the Kentucky Court of Justice county pages weekly, starting with https://www.kycourts.gov/Courts/County-Information/Pages/Adair.aspx. Current clerk and judicial roles only. Each judicial bench must agree across its counties. Family Court is a division of Circuit Court under https://www.kycourts.gov/Courts/Family-Court/Pages/default.aspx. No contacts, service dates or party affiliation extracted. Recheck before January 4, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -32610,6 +34466,27 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: usfa-fire-district-sites
+  kind: dataset
+  name: National Fire Department Registry, national department directory
+  publisher: U.S. Fire Administration, Federal Emergency Management Agency
+  url: https://apps.usfa.fema.gov/registry/api/download/national
+  terms_url: https://apps.usfa.fema.gov/registry/about
+  terms_read_on: 2026-12-21
+  basis: 'USFA describes the registry as intended for the general public and provides a national download. Use the public local fire district identity and listed website only as a discovery lead. No reuse of phone, address, staffing or contact fields.'
+  licence_spdx: null
+  attribution: U.S. Fire Administration, National Fire Department Registry
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  hosts: [apps.usfa.fema.gov]
+  state: US
+  fetch_class: adapter
+  fields: [FDID, Fire dept name, HQ state, County, Organization Type, Website]
+  notes: 'The Download Departments page at https://apps.usfa.fema.gov/registry/download offers this national CSV. The agency stopped taking changes before June 2026. The offline projection reviewed December 21, 2026 expires June 1, 2027. It supplies no holder, office, term or verified website facts. Discovery checks the live host and terms normally.'
+  cadence: yearly
+  schedule:
+    by_hand: 'Offline register only. Review the agency notice and any successor before expiry. No scheduled requests.'
+
 - id: dotgov-domains
   kind: dataset
   name: .gov domain registry (current-full.csv)
@@ -32623,7 +34500,7 @@
   robots_checked_on: 2026-12-14
   ci_status: unknown
   state: US
-  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Both district labels may use a lowercase second word. Weekly body discovery can reuse a verified monthly edition to check an untried government site for a unit without a validated website. Exact organization and state required. The registry supplies no officer or office claims. Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
   fields:
     [
       Domain name,
@@ -33202,6 +35079,24 @@
   hosts: [courts.alaska.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ak-dcra-city-councils
+  kind: crawl_host
+  name: Alaska elected officials, city councils
+  publisher: Alaska Division of Community and Regional Affairs
+  url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/0
+  terms_url: https://maps.commerce.alaska.gov/server/rest/services/Govt_Related/Govt_Elected_Officials/MapServer/info/iteminfo
+  terms_read_on: 2026-12-21
+  basis: 'The public mapping service provides municipal information for research. The item disclaimer makes no endorsement or recommendation. Credit the league and state division and quote only the public office facts.'
+  licence_spdx: null
+  attribution: Alaska Municipal League and Alaska Division of Community and Regional Affairs
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: AK
+  hosts: [maps.commerce.alaska.gov]
+  notes: 'The division attributes this directory to the Alaska Municipal League. Read the public layer in memory without geometry or contacts. Only complete at-large general-law councils from the December 9, 2026 update qualify. Require the current city, seat count, title and staggered years. No assembly, mayoral, school or historic assignments. Require review within 90 days of that update.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ak-apoc
   kind: crawl_host
@@ -34020,6 +35915,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-bexar-democratic-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Bexar County Democratic Party'
+  url: https://www.bexardemocrat.org/become-precinct-chair.html
+  terms_url: https://policies.google.com/terms
+  terms_read_on: 2026-12-21
+  basis: 'No separate terms found on the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Bexar County Democratic Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read the dated Chairs tab, columns A, B and F only. Exclude resigned, disputed, repeated and unknown status rows. Expire 120 days after the printed date. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-republican-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Harris County Republican Party'
+  url: https://www.harriscountygop.com/hcrp-precinct-chairs/
+  terms_url: https://www.harriscountygop.com/terms-of-use/
+  terms_read_on: 2026-12-21
+  basis: 'The linked terms cover MudShare subscriptions, not the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Harris County Republican Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read only the current Precinct Chairs tab, columns A through C. Never include precinct leads. Omit ambiguous codes and names. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
@@ -34068,6 +35997,91 @@
   ci_status: unknown
   state: IL
   notes: 'Check the current-term reports and precinct map index weekly. Omit contacts and temporary download links. Withhold changed townships and never infer a start date from an election.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17161-elected-officials
+  kind: crawl_host
+  name: 'Rock Island County elected officials by jurisdiction'
+  publisher: 'Rock Island County, Illinois'
+  url: https://www.rockislandcountyil.gov/DocumentCenter/View/291/Elected-Officials-Listing-PDF
+  terms_url: https://www.rockislandcountyil.gov/440/Policies-Disclaimers
+  terms_read_on: 2026-12-21
+  basis: 'The county lists public officeholders, expressly permits links and warns that information can change. Use only dated office facts with a link to the original. No contact information, logos or redistribution of the document.'
+  licence_spdx: null
+  attribution: 'Rock Island County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'The August 28, 2026 county register is reviewed through December 31, 2026. Read the PDF in memory only. Require the reviewed digest, elected date, term year, named office and complete group. Exclude appointments, vacancies, party seats, school districts and wards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17001-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Adams County, Illinois'
+  url: https://www.adamscountyil.gov/government/townships/
+  terms_url: https://www.adamscountyil.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The county publishes public township service registers. The privacy page provided no additional conditions and no restriction on reading these public office facts was found.'
+  licence_spdx: null
+  attribution: 'Adams County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Read only township, name, office and term year from the four official tables. Never retain contact fields. Require all four distinct trustees. Recheck before 2029.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17027-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Clinton County, Illinois'
+  url: https://clintonco.illinois.gov/community/townships/
+  terms_url: null
+  terms_read_on: 2026-12-21
+  basis: 'No site terms linked from the county home page or township register or located in a public terms search. Only public service facts are used.'
+  licence_spdx: null
+  attribution: 'Clinton County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Bind each named township tab to the reviewed table. Require the 2029 term on a separate line. Never retain contact fields or partial trustee boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17079-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Jasper County, Illinois'
+  url: https://jaspercountyillinois.gov/county-clerk-recorder/government-bodies/
+  terms_url: https://jaspercountyillinois.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The privacy policy concerns visitor data. No restriction on reading public office facts found. No copying of the directory or contact fields.'
+  licence_spdx: null
+  attribution: 'Jasper County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Use the Township section only, with a matching heading and reviewed table. Require election year 2025, four years and expiration in 2029. Hold appointed rows and incomplete trustee boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17167-townships
+  kind: crawl_host
+  name: 'Township Officials'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/township
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-21
+  basis: 'The clerk expressly links the public township service reports. Terms require intended routes without overburdening the site. Communication services restrictions concern interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Require each report heading to match its township link. Keep only 2025 to 2029 terms on supported township offices. Omit contacts, temporary links, party labels, appointments and partial boards.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -34246,7 +36260,7 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   hosts: [campaignfinance.cdn.sos.ca.gov]
-  notes: 'Read through the fetcher host lock on 2026-12-20: HEAD 200, 1,612,168,355 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 10:05:24 GMT); 130 members. The three headers were read by range requests (the central directory, then the first bytes of each member; nothing past the first line kept). RCPT_CD.TSV is 3,893,911,761 bytes inflated, CVR_CAMPAIGN_DISCLOSURE_CD.TSV 227,545,883, SMRY_CD.TSV 476,610,073. The raw data page https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity (200) says the raw data extracts are updated once per day. Receipts: RCPT_CD, one row per schedule line, keyed by FILING_ID and AMEND_ID (an amendment is a new AMEND_ID of the same filing), with the schedule in FORM_TYPE, the contributor class as filed in ENTITY_CD, employer CTRIB_EMP and occupation CTRIB_OCC. Filers: the cover rows of CVR_CAMPAIGN_DISCLOSURE_CD (FILER_ID, CAND_NAML, CAND_NAMF, OFFICE_CD, DIST_NO, FROM_DATE, THRU_DATE). Summary (second source): SMRY_CD with FORM_TYPE F460 and LINE_ITEM 1, AMOUNT_A, the Form 460 summary line "Monetary Contributions" (Schedule A, Line 3) as the Form 460 in the Secretary of State''s documentation zip prints it; the unitemised line is a Schedule A line whose SMRY code was not read here. The per-filing page host cal-access.sos.ca.gov answered a challenge on 2026-12-20 (ca-calaccess), so no report link. robots.txt of the file host answered a storage 403 (no rules). search_page: https://powersearch.sos.ca.gov/ (200 on 2026-12-20); hosts: campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  notes: 'Read through the fetcher host lock on 2026-12-20: HEAD 200, 1,612,168,355 bytes, ETag and Last-Modified (Sun, 20 Dec 2026 10:05:24 GMT); 130 members. The three headers were read by range requests (the central directory, then the first bytes of each member; nothing past the first line kept). RCPT_CD.TSV is 3,893,911,761 bytes inflated, CVR_CAMPAIGN_DISCLOSURE_CD.TSV 227,545,883, SMRY_CD.TSV 476,610,073. The raw data page https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity (200) says the raw data extracts are updated once per day. Receipts: RCPT_CD, one row per schedule line, keyed by FILING_ID and AMEND_ID (an amendment is a new AMEND_ID of the same filing), with the schedule in FORM_TYPE, the contributor class as filed in ENTITY_CD, employer CTRIB_EMP and occupation CTRIB_OCC. Filers: the cover rows of CVR_CAMPAIGN_DISCLOSURE_CD (FILER_ID, CAND_NAML, CAND_NAMF, OFFICE_CD, DIST_NO, FROM_DATE, THRU_DATE). Summary (second source): SMRY_CD with FORM_TYPE F460 and LINE_ITEM 1, AMOUNT_A, the Form 460 summary line "Monetary Contributions" (Schedule A, Line 3) as the Form 460 in the Secretary of State''s documentation zip prints it; the unitemised line is a Schedule A line whose SMRY code was not read here. The per-filing page host cal-access.sos.ca.gov answered a challenge on 2026-12-20 (ca-calaccess), so no report link. robots.txt of the file host answered a storage 403 (no rules). search_page: https://powersearch.sos.ca.gov/ (200 on 2026-12-20); hosts: campaignfinance.cdn.sos.ca.gov, powersearch.sos.ca.gov. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators. Expenditures: EXPN_CD (header read through the fetcher on 2026-12-21, in files); EXPN_CODE by code only, EXPN_DSCR only by the purpose lookup; second source Form 460 line 6 (Schedule E line 4).'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -34419,6 +36433,61 @@
         - AMOUNT_B
         - AMOUNT_C
         - ELEC_DT
+    - name: CalAccess/DATA/EXPN_CD.TSV
+      columns:
+        - FILING_ID
+        - AMEND_ID
+        - LINE_ITEM
+        - REC_TYPE
+        - FORM_TYPE
+        - TRAN_ID
+        - ENTITY_CD
+        - PAYEE_NAML
+        - PAYEE_NAMF
+        - PAYEE_NAMT
+        - PAYEE_NAMS
+        - PAYEE_CITY
+        - PAYEE_ST
+        - PAYEE_ZIP4
+        - EXPN_DATE
+        - AMOUNT
+        - CUM_YTD
+        - CUM_OTH
+        - EXPN_CHKNO
+        - EXPN_CODE
+        - EXPN_DSCR
+        - AGENT_NAML
+        - AGENT_NAMF
+        - AGENT_NAMT
+        - AGENT_NAMS
+        - CMTE_ID
+        - TRES_NAML
+        - TRES_NAMF
+        - TRES_NAMT
+        - TRES_NAMS
+        - TRES_CITY
+        - TRES_ST
+        - TRES_ZIP4
+        - CAND_NAML
+        - CAND_NAMF
+        - CAND_NAMT
+        - CAND_NAMS
+        - OFFICE_CD
+        - OFFIC_DSCR
+        - JURIS_CD
+        - JURIS_DSCR
+        - DIST_NO
+        - OFF_S_H_CD
+        - BAL_NAME
+        - BAL_NUM
+        - BAL_JURIS
+        - SUP_OPP_CD
+        - MEMO_CODE
+        - MEMO_REFNO
+        - BAKREF_TID
+        - G_FROM_E_F
+        - XREF_SCHNM
+        - XREF_MATCH
 
 - id: ny-boe-cf
   kind: dataset
@@ -34683,7 +36752,7 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-20 }
   hosts: [www.pa.gov]
-  notes: 'Read through the fetcher host lock on 2026-12-20: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data (200) links one "Full Campaign Finance Report Export" zip a year (2000 to 2026, 2002 missing) and the read-me readme-cf-data.txt (869 bytes, the five files'' headers). 2026.zip answered HEAD 200, 24,056,029 bytes, ETag and Last-Modified (Mon, 14 Dec 2026 14:01:53 GMT, so the Department rebuilds it about weekly); its members are contrib_2026.txt (170,008,059 bytes inflated), filer_2026.txt, expense_2026.txt, debt_2026.txt and receipt_2026.txt, comma-separated with a header line; the member names carry the year. Receipts: contrib (CampaignFinanceID, the report; FilerID; EYEAR; CYCLE; Section, the schedule section; CONTRIBUTOR; OCCUPATION; ENAME, the employer; up to three dates and amounts per line). Filers and summary (second source): filer, one row per report, with FILERTYPE, OFFICE, DISTRICT, PARTY, AMMEND (the amendment flag), BEGINNING and MONETARY and INKIND (the report period''s monetary and in-kind contributions, by their names; the read-me gives no definitions, so the adapter checks them with check-sum); no unitemised line. receipt_2026.txt holds other receipts and is not read. robots.txt of www.pa.gov does not disallow the path. search_page: none opened (https://www.campaignfinanceonline.pa.gov/Pages/CFReportSearch.aspx answered an Incapsula block on 2026-12-20); hosts: www.pa.gov. Calendar: pa-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators.'
+  notes: 'Read through the fetcher host lock on 2026-12-20: https://www.pa.gov/agencies/dos/resources/voting-and-elections-resources/campaign-finance-data (200) links one "Full Campaign Finance Report Export" zip a year (2000 to 2026, 2002 missing) and the read-me readme-cf-data.txt (869 bytes, the five files'' headers). 2026.zip answered HEAD 200, 24,056,029 bytes, ETag and Last-Modified (Mon, 14 Dec 2026 14:01:53 GMT, so the Department rebuilds it about weekly); its members are contrib_2026.txt (170,008,059 bytes inflated), filer_2026.txt, expense_2026.txt, debt_2026.txt and receipt_2026.txt, comma-separated with a header line; the member names carry the year. Receipts: contrib (CampaignFinanceID, the report; FilerID; EYEAR; CYCLE; Section, the schedule section; CONTRIBUTOR; OCCUPATION; ENAME, the employer; up to three dates and amounts per line). Filers and summary (second source): filer, one row per report, with FILERTYPE, OFFICE, DISTRICT, PARTY, AMMEND (the amendment flag), BEGINNING and MONETARY and INKIND (the report period''s monetary and in-kind contributions, by their names; the read-me gives no definitions, so the adapter checks them with check-sum); no unitemised line. receipt_2026.txt holds other receipts and is not read. robots.txt of www.pa.gov does not disallow the path. search_page: none opened (https://www.campaignfinanceonline.pa.gov/Pages/CFReportSearch.aspx answered an Incapsula block on 2026-12-20); hosts: www.pa.gov. Calendar: pa-finance-calendar. Cadence daily (D-945): money-state reads it on the daily and filing-deadline jobs as well as the weekly one, each time with a conditional request where the host sends validators. Expenditures: expense_<yyyy>.txt (header of expense_2024.txt read through the fetcher on 2026-12-21, in files, standing for every year); no code or payee entity field; EXPDESC only by the purpose lookup.'
   fetch_class: dataset
   cadence: daily
   schedule:
@@ -34744,6 +36813,22 @@
         - BEGINNING
         - MONETARY
         - INKIND
+    - name: expense_2024.txt
+      columns:
+        - CampaignFinanceID
+        - FILERID
+        - EYEAR
+        - SubmittedDate
+        - CYCLE
+        - EXPNAME
+        - ADDRESS1
+        - ADDRESS2
+        - CITY
+        - STATE
+        - ZIPCODE
+        - EXPDATE
+        - EXPAMT
+        - EXPDESC
 
 - id: ma-ocpf-cf
   kind: dataset
@@ -36531,6 +38616,23 @@
   hosts: [maps.laramiecounty.com]
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: sc-dnr-conservation
+  kind: crawl_host
+  name: 'Conservation Districts, elected commissioners'
+  publisher: 'South Carolina Department of Natural Resources'
+  url: https://www.dnr.sc.gov/conservation/
+  terms_url: https://www.dnr.sc.gov/admin/privacypolicy.html
+  terms_read_on: 2026-12-21
+  basis: 'Public office facts for civic information only. Section 30-2-50 prohibits commercial solicitation using personal information from the agency. No solicitation, contacts or staff data.'
+  licence_spdx: null
+  attribution: 'South Carolina Department of Natural Resources'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: SC
+  notes: 'Official state index and 46 district pages read serially in memory. Require the elected marker and explicit current term end under S.C. Code §§ 48-9-1220 and 48-9-1230. Hold at the February 1, 2027 turnover for review.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sc-ac-counties
   kind: crawl_host

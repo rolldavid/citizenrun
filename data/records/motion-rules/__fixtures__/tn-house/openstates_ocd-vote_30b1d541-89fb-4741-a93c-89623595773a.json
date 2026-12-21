@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:53:39.339967+00",
+      "2026-11-09 09:46:28.321112+00",
+      "{}",
+      "ocd-vote/30b1d541-89fb-4741-a93c-89623595773a",
+      "",
+      "FLOOR VOTE: CONSENT CALENDAR    PASSAGE ON THIRD CONSIDERATION  3/3/2025  Passed",
+      "{passage}",
+      "2025-03-03",
+      "pass",
+      "ocd-bill/4d8831b5-513f-4625-a936-a5029d994415",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "86329335-00a3-408a-a91b-7a81c664ea10",
+        "yes",
+        "90",
+        "ocd-vote/30b1d541-89fb-4741-a93c-89623595773a"
+      ],
+      [
+        "fe34c91e-d683-46b4-89df-841687461e6c",
+        "no",
+        "0",
+        "ocd-vote/30b1d541-89fb-4741-a93c-89623595773a"
+      ],
+      [
+        "94880060-79f1-4a28-a4da-d1d2a6816e5a",
+        "not voting",
+        "0",
+        "ocd-vote/30b1d541-89fb-4741-a93c-89623595773a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 00:30:26.054294+00",
+      "2026-10-21 08:35:06.519984+00",
+      "{}",
+      "ocd-bill/4d8831b5-513f-4625-a936-a5029d994415",
+      "HB 100",
+      "Utilities, Utility Districts - As enacted, authorizes the members of the board of directors of energy authorities formed under the Municipal Energy Authority Act to receive certain additional compensation for attendance at meetings for each additional utility system over which the board has jurisdiction and health insurance coverage. - Amends TCA Title 7, Chapter 34; Title 7, Chapter 36 and Title 7, Chapter 52.",
+      "{bill}",
+      "{Utilities,\"Utility Districts\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-01-13",
+      "2025-04-04",
+      "Pub. Ch. 78",
+      "2025-03-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "204254da-7b26-4216-b393-7dc3ae8924a7",
+        "Current Version",
+        "",
+        "ocd-bill/4d8831b5-513f-4625-a936-a5029d994415",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

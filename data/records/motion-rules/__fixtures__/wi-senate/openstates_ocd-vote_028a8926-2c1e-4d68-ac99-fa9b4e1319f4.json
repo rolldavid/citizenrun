@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:48.983877+00",
+      "2025-01-06 07:47:04.059487+00",
+      "{}",
+      "ocd-vote/028a8926-2c1e-4d68-ac99-fa9b4e1319f4",
+      "",
+      "ADOPTION",
+      "{passage}",
+      "2023-01-17T06:00:00+00:00",
+      "pass",
+      "ocd-bill/822eb359-98fd-4cda-be8b-185bde0ae8c6",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0005-SJR4"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "13889b6e-58e3-4669-88c2-e102e232c439",
+        "yes",
+        "22",
+        "ocd-vote/028a8926-2c1e-4d68-ac99-fa9b4e1319f4"
+      ],
+      [
+        "ede474ce-3482-4a66-b348-bc0f7611a502",
+        "no",
+        "10",
+        "ocd-vote/028a8926-2c1e-4d68-ac99-fa9b4e1319f4"
+      ],
+      [
+        "ff3a1d83-7739-4913-9a5b-ba169c89beb7",
+        "not voting",
+        "0",
+        "ocd-vote/028a8926-2c1e-4d68-ac99-fa9b4e1319f4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-14 00:02:00.744111+00",
+      "2023-05-12 10:12:05.806568+00",
+      "{\"status\": \"Status: S - Enrolled\"}",
+      "ocd-bill/822eb359-98fd-4cda-be8b-185bde0ae8c6",
+      "SJR 4",
+      "Relating to: providing for an advisory referendum on the question of requiring able-bodied, childless adults to look for work in order to receive taxpayer-funded welfare benefits.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-01-13T06:00:00+00:00",
+      "2023-05-11T05:00:00+00:00",
+      "Not published. Enrolled Joint Resolution 3",
+      "2023-01-17T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "673ac5c6-43e2-4a72-b147-ce328747a423",
+        "Enrolled Joint Resolution",
+        "",
+        "ocd-bill/822eb359-98fd-4cda-be8b-185bde0ae8c6",
+        "{}",
+        ""
+      ],
+      [
+        "076ed8f4-aebc-45b0-a2ae-81385661546f",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/822eb359-98fd-4cda-be8b-185bde0ae8c6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

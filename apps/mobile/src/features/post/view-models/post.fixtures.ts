@@ -22,6 +22,7 @@ import { userHref } from '@/lib/view-models/user-href';
 
 import { tagEntries } from './post.build';
 import type { CommentEntry, PostData, PostViewModel } from './post.types';
+import type { RepostFlow } from './repost-flow.types';
 
 // SCR-p-id's states. The viewer is test_ames; the post is test_bell's, except in the states only
 // its author can see. Every account, caption and comment is invented.
@@ -101,9 +102,50 @@ const FOUR_COMMENTS: readonly CommentEntry[] = [
   ),
 ];
 
-function entryOf(post: PostView, menu = OTHER_MENU): PostEntry {
+// The repost dialog, closed.
+const REPOST_CLOSED: RepostFlow = {
+  target: null,
+  status: 'idle',
+  errorCode: null,
+  notice: null,
+  onOpen: noop,
+  onConfirm: noop,
+  onClose: noop,
+};
+
+/** The repost block of a post the viewer may repost. */
+function repostBlock(overrides: Partial<NonNullable<PostData['repost']>> = {}): PostData['repost'] {
+  return {
+    open: false,
+    reposted: false,
+    sending: false,
+    onOpen: noop,
+    onConfirm: noop,
+    onUndo: noop,
+    onClose: noop,
+    ...overrides,
+  };
+}
+
+/** The share menu, open with these items and extra items, every callback a no-op. */
+function openShareMenu(
+  items: PostData['shareMenu']['items'],
+  extraIds: readonly PostData['shareMenu']['extraItems'][number]['id'][],
+): PostData['shareMenu'] {
+  return {
+    open: true,
+    items,
+    extraItems: extraIds.map((id) => ({ id, onSelect: noop })),
+    notice: null,
+    onSelect: noop,
+    onClose: noop,
+  };
+}
+
+function entryOf(post: PostView, menu = OTHER_MENU, repostable = false): PostEntry {
   return fixturePostEntry(post, {
     menu: post.status === 'live' ? menu : { ...menu, onShare: null },
+    onToggleRepost: repostable ? noop : null,
   });
 }
 
@@ -129,6 +171,7 @@ function ready(post: PostView, overrides: Partial<PostData> = {}): Ready {
         signInHref: `/sign-in?next=${encodeURIComponent(`/p/${post.id}`)}`,
       },
       repost: null,
+      repostFlow: REPOST_CLOSED,
       muted: true,
       onToggleMute: noop,
       onRetryMedia: null,
@@ -316,7 +359,37 @@ export const postDeleteConfirm = ready(ownPost('live'), {
 }) satisfies PostViewModel;
 
 export const postShareMenu = ready(PHOTO_POST, {
-  shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }),
+  entry: entryOf(PHOTO_POST, OTHER_MENU, true),
+  repost: repostBlock(),
+  shareMenu: openShareMenu(['shareLink', 'copyLink'], ['repost', 'sendInMessage']),
+}) satisfies PostViewModel;
+
+export const postRepostDialog = ready(PHOTO_POST, {
+  entry: entryOf(PHOTO_POST, OTHER_MENU, true),
+  repost: repostBlock({ open: true }),
+  repostFlow: { ...REPOST_CLOSED, target: { kind: 'post', postId: PHOTO_POST.id } },
+}) satisfies PostViewModel;
+
+const REPOSTED_POST: PostView = {
+  ...PHOTO_POST,
+  viewer: { ...PHOTO_POST.viewer, reposted: true },
+  counts: { ...PHOTO_POST.counts, reposts: 4 },
+};
+
+export const postReposted = ready(REPOSTED_POST, {
+  entry: entryOf(REPOSTED_POST, OTHER_MENU, true),
+  repost: repostBlock({ reposted: true }),
+}) satisfies PostViewModel;
+
+export const postRepostError = ready(PHOTO_POST, {
+  entry: entryOf(PHOTO_POST, OTHER_MENU, true),
+  repost: repostBlock({ open: true }),
+  repostFlow: {
+    ...REPOST_CLOSED,
+    target: { kind: 'post', postId: PHOTO_POST.id },
+    status: 'error',
+    errorCode: 'daily_limit_reached',
+  },
 }) satisfies PostViewModel;
 
 const LONG_CAPTION = (() => {

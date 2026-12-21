@@ -1,11 +1,13 @@
 // The North Carolina adapter (`nc-sbe-cf`, PIPE-money-state-nc) on the fixtures under
 // __fixtures__/nc: the export parser, superseded originals, the committee lookup and its cache, the
-// clearance before any request, the form steps, the join and the receipt links, for the two chambers
-// and the Council of State. No case starts a browser or fetches: a fake form session serves the
-// fixture exports and lookup pages.
+// clearance before any request, the form steps, the join, the receipt links and the expenditure
+// exports with the spending lines they make. No case starts a browser or fetches: a fake form
+// session serves the fixture exports and lookup pages.
+// The join and the receipt links cover the two chambers and the Council of State.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createLogger, looksPersonal } from '@citizenrun/shared';
+import { BMoneySpendingLineSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { SourceEntrySchema } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -23,6 +25,7 @@ import {
   NC_OFFICE_CHECKBOX,
   NC_OFFICE_TEXT,
   NC_SEARCH_PAGE,
+  NC_SIDE_CHECKBOX,
   NC_STATEWIDE_OFFICES,
   NcCommitteeCacheSchema,
   NcFieldsChanged,
@@ -40,6 +43,7 @@ import {
   ncSbeCfProfile,
   parseCommitteeLookup,
   parseNcExport,
+  parseNcExpenditures,
   parseSourceDate,
   ncStatewideCheckbox,
 } from '../../sources/states/nc-sbe-cf.ts';
@@ -58,8 +62,16 @@ import {
   IndividualSums,
   unclassifiedStateClassifier,
 } from './rows-individuals.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines, normaliseSpendingText } from './spending.ts';
+import type { PurposeMapLookup } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import type {
+  StateContributionRow,
+  StateExpenditureRow,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const testScope: StateScopeEntry = {
   scope: 'NC',
@@ -238,6 +250,19 @@ function fakeSession(
       if (office === undefined) {
         return Promise.reject(new Error('no office is checked'));
       }
+      const side = o.steps.some(
+        (step) => step.kind === 'check' && step.selector === NC_SIDE_CHECKBOX.expenditures,
+      )
+        ? 'expenditures'
+        : 'export';
+      if (side === 'expenditures') {
+        // Only the chambers have an expenditure fixture; another office answers the header alone.
+        const bytes =
+          typeof office === 'string'
+            ? fixtureBytes(`zz-${side}-${office}.csv`)
+            : headerOnly(`zz-${side}-house.csv`);
+        return Promise.resolve({ bytes, finalUrl: NC_EXPORT_URL });
+      }
       const own = opts.exportBytes?.(ncOfficeText(office));
       if (own !== undefined) {
         return Promise.resolve({ bytes: own, finalUrl: NC_EXPORT_URL });
@@ -269,9 +294,9 @@ function fakeSession(
   return { session, calls };
 }
 
-/** The house export's header line alone: an export with no rows. */
-function headerOnly(): Uint8Array {
-  const [head] = fixtureText('zz-export-house.csv').split(/\r?\n/u);
+/** A fixture's header line alone (the house export's by default): an export with no rows. */
+function headerOnly(name = 'zz-export-house.csv'): Uint8Array {
+  const [head] = fixtureText(name).split(/\r?\n/u);
   return new TextEncoder().encode(`${head ?? ''}\r\n`);
 }
 
@@ -1645,5 +1670,162 @@ describe('the nc-sbe-cf contributor classifier', () => {
     ).toBe(true);
     // The name and ZIP code still count contributors.
     expect(new Set(parsed.rows.map((row) => row.contributor)).size).toBe(7);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// The expenditure side (PIPE-money-state step 4b)
+
+const SPEND_FILERS = ['STA-FIXH01-C-001', 'STA-FIXH02-C-001', 'STA-FIXS01-C-001'];
+
+function readExpenditures(h: Harness, window: StateWindow): AsyncIterable<StateExpenditureRow> {
+  if (h.adapter.expenditures === undefined) throw new Error('nc-sbe-cf has no expenditures');
+  return h.adapter.expenditures(h.ctx, window);
+}
+
+/** The fixture expenditures of the 2025-2026 window's three filers, through one adapter. */
+async function expenditureRows(): Promise<{ h: Harness; rows: StateExpenditureRow[] }> {
+  const h = harness();
+  return { h, rows: await collect(readExpenditures(h, windowOf(SPEND_FILERS))) };
+}
+
+function ncSpending(
+  rows: readonly StateExpenditureRow[],
+  purposeMap: PurposeMapLookup,
+): ReturnType<typeof buildStateSpendingLines> {
+  return buildStateSpendingLines({
+    scope: testScope.scope,
+    profile: ncSbeCfProfile,
+    stateSiteUrl: testScope.state_site_url,
+    reads: [{ window: windowOf(SPEND_FILERS), rows, totals: [] }],
+    purposeMap,
+    now: NOW.toISOString(),
+  });
+}
+
+describe('the nc-sbe-cf expenditures', () => {
+  it('the expenditure export reads no address, profession, employer or committee address column, and no row carries a payee entity code', async () => {
+    const parsed = parseNcExpenditures(fixtureBytes('zz-expenditures-house.csv'));
+    expect(parsed.rows.length).toBeGreaterThan(0);
+    for (const row of parsed.rows) {
+      expect(Object.keys(row).sort()).toEqual([
+        'amountCents',
+        'date',
+        'filerId',
+        'payeeName',
+        'payeeZip',
+        'purposeText',
+        'reportName',
+      ]);
+    }
+    expect(parsed.dropped).toEqual({ row_invalid: 1 });
+    const { rows } = await expenditureRows();
+    const text = stringsOf(rows);
+    for (const value of ['123 Fixture St', 'Testville', 'Check', 'Operating Exp']) {
+      expect(text).not.toContain(value);
+    }
+    expect(rows.every((row) => row.payeeEntityCode === null && row.purposeCode === null)).toBe(
+      true,
+    );
+    // The export files no payee entity and no expenditure code, so the profile lists neither.
+    expect(ncSbeCfProfile.payeeEntityClasses).toBeUndefined();
+    expect(ncSbeCfProfile.purposeClasses).toBeUndefined();
+  });
+
+  it('the form steps check all expenditures in place of all receipts; one window makes two exports, house then senate, in one session', async () => {
+    expect(formStepsFor(WINDOW, 'house', TODAY)[0]).toEqual({
+      kind: 'check',
+      selector: NC_SIDE_CHECKBOX.receipts,
+    });
+    expect(formStepsFor(WINDOW, 'senate', TODAY, 'expenditures')).toEqual([
+      { kind: 'check', selector: NC_SIDE_CHECKBOX.expenditures },
+      ...formStepsFor(WINDOW, 'senate', TODAY).slice(1),
+    ]);
+    const { h } = await expenditureRows();
+    expect(h.calls.exports).toEqual([
+      formStepsFor(WINDOW, 'house', TODAY, 'expenditures'),
+      formStepsFor(WINDOW, 'senate', TODAY, 'expenditures'),
+    ]);
+    expect(h.opened).toBe(1);
+    expect(h.calls.closed).toBe(1);
+    expect(h.calls.lookups).toEqual([]);
+    expect(h.lines.some((line) => line.includes('"side":"expenditures"'))).toBe(true);
+    expect(h.bucket.keys()).toEqual([]);
+  });
+
+  it("an amended report's original rows are dropped, rows outside the window or of other filers are not yielded, and a date that does not parse yields an unreadable row", async () => {
+    const { h, rows } = await expenditureRows();
+    expect(rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents])).toEqual([
+      ['STA-FIXH01-C-001', '0|2025 Mid Year Semi-Annual (Amendment)', '2025-04-02', 100_000],
+      ['STA-FIXH01-C-001', '0|2025 Mid Year Semi-Annual (Amendment)', '2025-03-05', 25_000],
+      ['STA-FIXH02-C-001', '0|2025 Mid Year Semi-Annual', '2025-05-01', 4_000],
+      ['STA-FIXH02-C-001', '0|2025 Mid Year Semi-Annual', '', 0],
+      ['STA-FIXS01-C-001', '0|2025 Mid Year Semi-Annual', '2025-06-01', 50_000],
+    ]);
+    const report = h.adapter.report();
+    expect(report.duplicatesRemoved).toBe(2);
+    expect(report.rowsDropped).toContainEqual({ reason: 'expenditure_row_invalid', count: 1 });
+    expect(report.rowsDropped).toContainEqual({ reason: 'row_invalid', count: 1 });
+  });
+
+  it('North Carolina files no expenditure code: an uncoded row is not_categorised, a reviewed purpose text places it, and every payee is an individual', async () => {
+    const { rows } = await expenditureRows();
+    const none = ncSpending(rows, NO_PURPOSE_MAP);
+    expect(
+      none.lines.map((line) => [line.state_filer_id, line.purpose, line.basis, line.amount_cents]),
+    ).toEqual([
+      ['STA-FIXH01-C-001', 'not_categorised', 'none', 125_000],
+      ['STA-FIXH02-C-001', 'not_categorised', 'none', 4_000],
+      ['STA-FIXS01-C-001', 'not_categorised', 'none', 50_000],
+    ]);
+    expect(none.payees).toEqual([]);
+    expect(none.report.rows.unknown_code).toBe(0);
+    expect(none.report.payees.organisation_rows).toBe(0);
+    const mapped = ncSpending(rows, (text) =>
+      text !== null && normaliseSpendingText(text) === 'YARD SIGNS' ? 'materials' : null,
+    );
+    const first = mapped.lines.filter((line) => line.state_filer_id === 'STA-FIXH01-C-001');
+    expect(first.map((line) => [line.purpose, line.basis, line.amount_cents, line.count])).toEqual([
+      ['materials', 'purpose_map', 100_000, 1],
+      ['not_categorised', 'none', 25_000, 1],
+    ]);
+    // Fewer than five distinct individuals: their total is withheld.
+    expect(first.every((line) => line.individual_payees_cents === null)).toBe(true);
+    expect(first.every((line) => line.individual_payees_few)).toBe(true);
+    for (const line of mapped.lines) {
+      expect(BMoneySpendingLineSchema.safeParse(line).success).toBe(true);
+    }
+    const text = stringsOf([mapped.lines, mapped.payees, mapped.queue, mapped.report]);
+    for (const value of ['Fixture Printing Company', 'Fixture Person', 'Yard signs', '00000']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('with no report totals every line is no_second_source and an unreadable row is counted', async () => {
+    const { h, rows } = await expenditureRows();
+    expect('expenditureTotals' in h.adapter).toBe(false);
+    const out = ncSpending(rows, NO_PURPOSE_MAP);
+    expect(out.lines.every((line) => line.totals_agreement === 'no_second_source')).toBe(true);
+    expect(out.lines.every((line) => line.second_source_cents === null)).toBe(true);
+    expect(out.queue).toEqual([]);
+    expect(out.report.rows.unreadable).toBe(1);
+    // A report id without the board's group id links to the scope's site.
+    expect(out.lines.every((line) => line.source_url === testScope.state_site_url)).toBe(true);
+  });
+
+  it('expenditures are refused before the session opens when the source is not cleared, and for a window of another rule', async () => {
+    const h = harness({
+      entry: sourceEntry({ notes: 'terms conflict: fixture clause; not used until a decision.' }),
+    });
+    await expect(collect(readExpenditures(h, windowOf(SPEND_FILERS)))).rejects.toMatchObject({
+      reason: 'terms_conflict',
+    });
+    expect(h.opened).toBe(0);
+    expect(h.calls.exports).toEqual([]);
+    const other = harness();
+    await expect(
+      collect(readExpenditures(other, { ...windowOf(SPEND_FILERS), rule: 'latest_campaign' })),
+    ).rejects.toThrow(/window_rule_unsupported/u);
+    expect(other.opened).toBe(0);
   });
 });

@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:48:15.903213+00",
+      "2024-05-01 06:48:15.903235+00",
+      "{}",
+      "ocd-vote/422f770f-d63c-4745-9e1f-211bbfe2e55e",
+      "",
+      "EFFECT Jan 01, 2025",
+      "{passage}",
+      "2024-01-30",
+      "pass",
+      "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 4350 in 2024#2024-01-30#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00063.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "05e32dd8-ff4b-4b33-9231-5eba1e18191e",
+        "yes",
+        "87",
+        "ocd-vote/422f770f-d63c-4745-9e1f-211bbfe2e55e"
+      ],
+      [
+        "aabfacd2-c822-48a2-8efa-2448939d7b35",
+        "no",
+        "10",
+        "ocd-vote/422f770f-d63c-4745-9e1f-211bbfe2e55e"
+      ],
+      [
+        "43813e65-06f3-46f7-8e33-80cd09d397e6",
+        "excused",
+        "0",
+        "ocd-vote/422f770f-d63c-4745-9e1f-211bbfe2e55e"
+      ],
+      [
+        "592127a6-b11f-4f8d-9e45-dbd8791c1434",
+        "not voting",
+        "3",
+        "ocd-vote/422f770f-d63c-4745-9e1f-211bbfe2e55e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 00:16:11.242443+00",
+      "2024-04-23 06:23:32.038208+00",
+      "{}",
+      "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+      "HB 4350",
+      "Relating to appointment of candidates after filing period",
+      "{bill}",
+      "{Elections}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-10",
+      "2024-04-22",
+      "Chapter 124, Acts, Regular Session, 2024",
+      "2024-03-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bb225105-3d37-4e63-aeb1-3b55ff5f1847",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+        "{}",
+        ""
+      ],
+      [
+        "3014ef6a-0527-4bc6-a5f0-94fd8a56fdff",
+        "Committee Substitute",
+        "",
+        "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+        "{}",
+        ""
+      ],
+      [
+        "da52cd77-c61e-4264-b3ad-eb06adc46921",
+        "Introduced Version",
+        "",
+        "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+        "{}",
+        ""
+      ],
+      [
+        "df1d319d-da3b-46d7-b410-37fe528793ef",
+        "hb4350 s gov am _1 2-27 adopted.htm",
+        "",
+        "ocd-bill/e6dd43d3-eabc-47f5-8b93-b77f95b261d9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 07:13:54.375903+00",
+      "2023-06-16 19:12:47.343627+00",
+      "{}",
+      "ocd-vote/fc5705cc-0408-4d80-b946-a4b3af82995e",
+      "",
+      "IN CONCURRENCE",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/1db5d419-e555-4d25-9736-a1833bcf336c",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20622"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b093e294-a8ff-4bcd-819c-71ab1e85219c",
+        "yes",
+        "60",
+        "ocd-vote/fc5705cc-0408-4d80-b946-a4b3af82995e"
+      ],
+      [
+        "de271d47-cfc1-4e33-9793-3fa522c75c48",
+        "no",
+        "7",
+        "ocd-vote/fc5705cc-0408-4d80-b946-a4b3af82995e"
+      ],
+      [
+        "2833eaa0-1223-40f4-92b6-9db6460128c9",
+        "other",
+        "7",
+        "ocd-vote/fc5705cc-0408-4d80-b946-a4b3af82995e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-06-07 04:21:37.14463+00",
+      "2023-06-24 22:13:09.740396+00",
+      "{}",
+      "ocd-bill/1db5d419-e555-4d25-9736-a1833bcf336c",
+      "SB 1097",
+      "AN ACT RELATING TO MOTOR AND OTHER VEHICLES -- SIZE, WEIGHT AND LOAD LIMITS -- WEIGHT RESTRICTIONS ON ROUTE 114 A EAST PROVIDENCE (Prohibits commercial motor trucks, with a gross weight rating of twenty-six thousand one pounds (26,001 lbs.) or more, from traveling on Route 114 A, East Providence between Pawtucket Avenue and the Massachusetts state line.)",
+      "{bill}",
+      "{\"East Providence\",\"Motor Vehicles\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-06-06",
+      "2023-06-24",
+      "06/24/2023 Vetoed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f649399f-2f06-4a1a-9011-a9cbf69e9305",
+        "1097",
+        "",
+        "ocd-bill/1db5d419-e555-4d25-9736-a1833bcf336c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

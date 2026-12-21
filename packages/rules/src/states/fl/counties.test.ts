@@ -90,7 +90,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['dos.fl.gov', 'flsenate.gov', 'miamidade.gov'],
+  officialHosts: ['www.leg.state.fl.us', 'dos.fl.gov', 'flsenate.gov', 'miamidade.gov'],
   partisanOfficeTypes: [...new Set(PARTISAN_FIXTURE_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -257,6 +257,9 @@ describe('Florida counties family rules', () => {
     expect(commissioner.whereToFile?.value).toBe('The supervisor of elections of the county');
     const published = caseOf('fl-2026-state-attorney-20-primary').expect[0];
     const attorney = trackOf(STATE_ATTORNEY_20, PRIMARY_2026, 'party_primary');
+    expect(attorney.petitionDue?.citation.sourceUrl).toBe(
+      'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.095.html',
+    );
     expect([attorney.opensOn?.value, attorney.closesOn.value, attorney.petitionDue?.value]).toEqual(
       [published?.opensOn, published?.closesOn, published?.petitionDue],
     );

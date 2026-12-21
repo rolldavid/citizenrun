@@ -498,6 +498,35 @@ describe('IL deadline rules: the cases of the state', () => {
     }
   });
 
+  it('requires local selection proof for smaller city treasurers even if an old result supplies a cycle', () => {
+    const treasurer = office({
+      templateKey: 'city-treasurer',
+      officeTypeId: 'city-officer',
+      partisan: false,
+      schedule: 'il_consolidated',
+      trackSet: 'il_consolidated_nonpartisan',
+      population: 10_001,
+    });
+    const contest = only(ilRules.contests({ office: treasurer, year: 2027 }));
+    expect(ilRules.filingTracks({ office: treasurer, contest }).map((t) => t.track)).toEqual([
+      'nonpartisan',
+      'write_in',
+    ]);
+    for (const population of [10_000, 1, null]) {
+      const current = { ...treasurer, population };
+      for (const ref of [
+        current,
+        withDerivedCycle({ ...current, termYears: null }, fixtureDerivedCycle(2023, 4)),
+      ]) {
+        expect(ilRules.contests({ office: ref, year: 2027 })).toEqual([]);
+        expect(ilRules.filingTracks({ office: ref, contest })).toEqual([]);
+      }
+      const clerk = { ...current, templateKey: 'city-clerk' };
+      expect(ilRules.contests({ office: clerk, year: 2027 })).toHaveLength(1);
+      expect(ilRules.filingTracks({ office: clerk, contest })).toHaveLength(2);
+    }
+  });
+
   it('keeps independent and write-in filings separate from conditional caucus certificates', () => {
     const contest = only(ilRules.contests({ office: TOWNSHIP_SUPERVISOR, year: 2029 }));
     const routes = (change: Partial<OfficeRef>) =>

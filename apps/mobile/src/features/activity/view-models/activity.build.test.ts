@@ -208,6 +208,7 @@ describe('isShownInActivity', () => {
       'like',
       'comment',
       'reply',
+      'repost',
       'follow',
       'tag',
       'public_declaration',
@@ -222,7 +223,15 @@ describe('isShownInActivity', () => {
   });
 
   it('social rows show and later kinds do not', () => {
-    for (const type of ['like', 'comment', 'reply', 'follow', 'tag', 'report_outcome'] as const) {
+    for (const type of [
+      'like',
+      'comment',
+      'reply',
+      'repost',
+      'follow',
+      'tag',
+      'report_outcome',
+    ] as const) {
       expect(isShownInActivity(VIEWS[type]), type).toBe(true);
     }
     for (const notice of [
@@ -235,7 +244,6 @@ describe('isShownInActivity', () => {
     ] as const) {
       expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
     }
-    expect(isShownInActivity(VIEWS.repost)).toBe(false);
     expect(isShownInActivity(VIEWS.claim_prompt)).toBe(false);
     expect(isShownInActivity(VIEWS.help_offer)).toBe(false);
     expect(isShownInActivity(VIEWS.new_filing)).toBe(false);
@@ -271,6 +279,50 @@ describe('isShownInActivity', () => {
   });
 });
 
+describe('repost rows', () => {
+  it('keeps a repost row with href /p/<original id> and no action', () => {
+    const grouped: Extract<NotificationView, { type: 'repost' }> = {
+      ...VIEWS.repost,
+      id: id(4),
+      post: { ...POST, id: id(905), kind: 'post' },
+      actors: [USER, { ...USER, id: id(906), handle: 'test_bell' }],
+      actorCount: 3,
+      count: 3,
+    };
+    const built = buildActivity({
+      pages: [page([grouped])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+    });
+    const rows = built.days.flatMap((day) => day.rows);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.notification).toBe(grouped);
+    expect(rows[0]?.href).toBe(`/p/${id(905)}`);
+    expect(rows[0]?.action).toBeNull();
+    // A single reposter is not followed back from the row.
+    expect(activityAction(VIEWS.repost, noop)).toBeNull();
+  });
+
+  it('still drops an unknown type', () => {
+    const unknownType = {
+      ...WITH_ACTOR,
+      id: id(5),
+      type: 'a_later_type',
+    } as unknown as NotificationView;
+    const built = buildActivity({
+      pages: [page([unknownType, { ...VIEWS.repost, id: id(6) }])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+    });
+    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
+      id(6),
+    ]);
+    expect(activityHref(unknownType)).toBeNull();
+  });
+});
+
 describe('activityHref', () => {
   it('links each kind', () => {
     expect(activityHref(VIEWS.public_declaration)).toBe('/office/fixture-county-treasurer');
@@ -290,7 +342,6 @@ describe('activityHref', () => {
   });
 
   it('has no link for a kind it does not draw', () => {
-    expect(activityHref(VIEWS.repost)).toBeNull();
     expect(activityHref(VIEWS.claim_prompt)).toBeNull();
     expect(activityHref(VIEWS.new_registration)).toBeNull();
     expect(activityHref(VIEWS.new_vote)).toBeNull();
@@ -303,6 +354,7 @@ describe('activityHref', () => {
     expect(activityHref(VIEWS.comment)).toBe(`/p/${OTHER_ID}`);
     expect(activityHref(VIEWS.reply)).toBe(`/p/${OTHER_ID}`);
     expect(activityHref(VIEWS.tag)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.repost)).toBe(`/p/${OTHER_ID}`);
     // The newest follower, never the viewer's own profile; a grouped follow links to that one too.
     expect(activityHref(VIEWS.follow)).toBe('/u/test_ames');
     const newest = { ...USER, id: id(903), handle: 'test_bell' };
@@ -473,7 +525,11 @@ describe('unreadHeads', () => {
         [{ ...VIEWS.deadline_changed, id: id(4) }],
         'next',
       ),
-      page([{ ...VIEWS.repost, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')], [], 'next'),
+      page(
+        [{ ...VIEWS.help_offer, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')],
+        [],
+        'next',
+      ),
       page([
         { ...VIEWS.account_notice, id: id(7) },
         { ...VIEWS.deadline_reminder, id: id(8) },

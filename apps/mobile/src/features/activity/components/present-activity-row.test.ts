@@ -394,6 +394,69 @@ describe('presentActivityRow', () => {
     expect(alone?.accessibleText).toBe('@test_bell and 3 other people followed you.');
   });
 
+  it('a single repost row reads the single sentence and names who reposted', () => {
+    const one = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'repost', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(one?.accessibleText).toBe('@test_bell reposted your post.');
+    expect(saidOf(one?.text)).toBe(one?.accessibleText);
+    expect(strongOf(one?.text)).toEqual(['@test_bell']);
+    // Nothing of the post or of a line added to the repost stands under it.
+    expect(underOf(one?.text)).toBeNull();
+    expect(one?.leading).toEqual({
+      kind: 'avatar',
+      image: null,
+      name: 'Bell Fixture',
+      handle: 'test_bell',
+    });
+    expect(one?.followBack).toBeNull();
+    expect(one?.pinned).toBe(false);
+    expect(one?.unread).toBe(true);
+    expect(one?.ageLabel).toBe('56m');
+  });
+
+  it('a grouped repost row reads the grouped sentence with count 2 for three actors and two avatars', () => {
+    const three = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 3), type: 'repost', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(three?.accessibleText).toBe('@test_bell and 2 other people reposted your post.');
+    expect(saidOf(three?.text)).toBe(three?.accessibleText);
+    // One name in the strong face: never a second person's.
+    expect(strongOf(three?.text)).toEqual(['@test_bell']);
+    expect(three?.leading).toEqual({
+      kind: 'avatars',
+      people: [
+        { kind: 'avatar', image: null, name: 'Bell Fixture', handle: 'test_bell' },
+        { kind: 'avatar', image: null, name: null, handle: 'test_cruz' },
+      ],
+    });
+    // Two people: the one named and one other.
+    expect(said({ ...by([BELL, CRUZ]), type: 'repost', post: POST })).toBe(
+      '@test_bell and 1 other person reposted your post.',
+    );
+    // Nobody left to name: no row.
+    expect(
+      presentActivityRow(rowOf({ ...by([]), type: 'repost', post: POST }), t, ctx, 'day'),
+    ).toBeNull();
+  });
+
+  it('a repost row opens its href', () => {
+    const notification: NotificationView = { ...by([BELL]), type: 'repost', post: POST };
+    const onOpen = vi.fn();
+    const props = presentActivityRow({ ...rowOf(notification), onOpen }, t, ctx, 'day');
+    // The original post: the one the viewer wrote.
+    expect(props?.href).toBe(`/p/${POST.id}`);
+    expect(props?.href).toBe(activityHref(notification));
+    props?.onPress?.();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
+
   it('a comment and a reply quote how they start', () => {
     const comment = presentActivityRow(
       rowOf({ ...by([BELL]), type: 'comment', post: POST, comment: COMMENT }),

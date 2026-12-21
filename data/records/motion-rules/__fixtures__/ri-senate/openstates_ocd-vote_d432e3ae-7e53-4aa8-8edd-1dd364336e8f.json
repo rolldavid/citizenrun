@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 01:09:02.622388+00",
+      "2023-06-16 01:09:02.622411+00",
+      "{}",
+      "ocd-vote/d432e3ae-7e53-4aa8-8edd-1dd364336e8f",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/7ce2bdee-502b-4e4d-994f-8987a0f78bcb",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15732"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9c25306f-2610-4ce7-8e60-ed47a6a81c91",
+        "yes",
+        "31",
+        "ocd-vote/d432e3ae-7e53-4aa8-8edd-1dd364336e8f"
+      ],
+      [
+        "be09979f-dd84-4a43-b026-5a296dbbfa2c",
+        "no",
+        "6",
+        "ocd-vote/d432e3ae-7e53-4aa8-8edd-1dd364336e8f"
+      ],
+      [
+        "317fe8fa-94e5-4f67-b1d0-2abb4f458954",
+        "other",
+        "1",
+        "ocd-vote/d432e3ae-7e53-4aa8-8edd-1dd364336e8f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-06-16 01:07:09.089554+00",
+      "2023-06-16 01:07:09.108836+00",
+      "{}",
+      "ocd-bill/7ce2bdee-502b-4e4d-994f-8987a0f78bcb",
+      "SB 1132",
+      "AN ACT RELATING TO TAXATION -- PROPERTY SUBJECT TO TAXATION (Authorizes the town of Richmond's town council to partially exempt qualifying real estate from the payment of property taxes or to determine a stabilized amount of taxes to be paid on qualifying real property.)",
+      "{bill}",
+      "{Richmond,Taxation}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-06-15",
+      "2023-06-15",
+      "06/15/2023 Senate read and passed",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "624c1432-1ba0-4c35-974b-0e749f7c7d4c",
+        "1132",
+        "",
+        "ocd-bill/7ce2bdee-502b-4e4d-994f-8987a0f78bcb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

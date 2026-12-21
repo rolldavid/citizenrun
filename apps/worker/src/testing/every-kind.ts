@@ -167,6 +167,21 @@ export type EveryKindSocial = {
   requestConversationId: string;
   /** The other user's own text message in the active conversation. */
   otherMessageId: string;
+  /** The user's delivered photo in the active conversation, with its objects under `messages/`. */
+  userPhotoMessageId: string;
+  userPhotoKeys: string[];
+  /** The other user's blocked photo in the active conversation: its upload and stored original. */
+  otherBlockedMessageId: string;
+  otherBlockedUploadId: string;
+  otherBlockedOriginalKey: string;
+  /**
+   * The other user's conversation with a third user: the third user's text message, then the
+   * other user's message sharing the user's profile as the conversation's last message.
+   */
+  sharedCardConversationId: string;
+  sharedCardThirdUserId: string;
+  sharedCardEarlierMessageId: string;
+  sharedCardMessageId: string;
 };
 
 /** The variants of the scenario. */
@@ -340,6 +355,15 @@ export async function everyKindUsers(
       activeConversationId: '',
       requestConversationId: '',
       otherMessageId: '',
+      userPhotoMessageId: '',
+      userPhotoKeys: [],
+      otherBlockedMessageId: '',
+      otherBlockedUploadId: '',
+      otherBlockedOriginalKey: '',
+      sharedCardConversationId: '',
+      sharedCardThirdUserId: '',
+      sharedCardEarlierMessageId: '',
+      sharedCardMessageId: '',
     },
     feed: {
       snapshotId: '',
@@ -1156,8 +1180,12 @@ export async function everyKindFeed(build: EveryKindBuild): Promise<void> {
 
 /**
  * `conversations`, `conversation_members` and `messages`: an active conversation between the user
- * and the other user with one text message from each, and a request the user started with a third
- * user holding one text message from the user. The user row's cascade removes them all.
+ * and the other user with one text message from each, the user's delivered photo with its objects
+ * and the other user's blocked photo whose original is still stored under the other user's
+ * `incoming/` prefix (the derivative was never written); a request the user started with a third
+ * user holding one text message from the user; and the other user's conversation with another user,
+ * whose last message shares the user's profile. The user row's cascade removes the first two
+ * conversations; the third stays. No open report is added: it would defer every deletion.
  */
 export async function everyKindConversations(build: EveryKindBuild): Promise<void> {
   const active = await insertConversation(build.db, {
@@ -1179,6 +1207,53 @@ export async function everyKindConversations(build: EveryKindBuild): Promise<voi
   build.social.activeConversationId = active.id;
   build.social.requestConversationId = request.id;
   build.social.otherMessageId = theirs.id;
+
+  const photo = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.user.id,
+    photo: true,
+    withObjects: true,
+  });
+  const photoKey = photo.mediaKey ?? '';
+  build.social.userPhotoMessageId = photo.id;
+  build.social.userPhotoKeys = [photoKey, photoKey.replace(/1080\.jpg$/, '320.jpg')];
+
+  const blockedUpload = await insertUpload(build.db, {
+    userId: build.other.id,
+    purpose: 'message',
+    kind: 'photo',
+    consumedAt: build.now,
+  });
+  await putObject(build.media, blockedUpload.key, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+  const blocked = await insertMessage(build.db, {
+    conversationId: active.id,
+    senderId: build.other.id,
+    photo: true,
+    status: 'blocked',
+    uploadId: blockedUpload.id,
+  });
+  build.social.otherBlockedMessageId = blocked.id;
+  build.social.otherBlockedUploadId = blockedUpload.id;
+  build.social.otherBlockedOriginalKey = blockedUpload.key;
+
+  const fourth = await insertUser(build.db, {}, { now: build.now });
+  const shared = await insertConversation(build.db, {
+    users: [build.other.id, fourth.id],
+    status: 'active',
+  });
+  const earlier = await insertMessage(build.db, {
+    conversationId: shared.id,
+    senderId: fourth.id,
+  });
+  const card = await insertMessage(build.db, {
+    conversationId: shared.id,
+    senderId: build.other.id,
+    shared: { type: 'user', id: build.user.id },
+  });
+  build.social.sharedCardConversationId = shared.id;
+  build.social.sharedCardThirdUserId = fourth.id;
+  build.social.sharedCardEarlierMessageId = earlier.id;
+  build.social.sharedCardMessageId = card.id;
 }
 
 /** The steps after `users`, in table order. */
@@ -1255,6 +1330,7 @@ export async function insertEveryKind(
       uploadIds: [...build.social.uploadIds],
       postObjectKeys: [...build.social.postObjectKeys],
       flagIds: [...build.social.flagIds],
+      userPhotoKeys: [...build.social.userPhotoKeys],
     },
     feed: { ...build.feed, affinity: { ...build.feed.affinity } },
   };

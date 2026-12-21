@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 22:13:12.020621+00",
+      "2024-11-13 22:13:12.020649+00",
+      "{}",
+      "ocd-vote/5aee2f04-15f9-4c7a-9cd8-8a2b2bd81bab",
+      "",
+      "MOTION TO TABLE AMENDMENTS",
+      "{}",
+      "2023-06-14T19:17:00+00:00",
+      "pass",
+      "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=242#HB 1249"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "22dc6972-fdbb-4495-b4b5-493e0682f958",
+        "yes",
+        "102",
+        "ocd-vote/5aee2f04-15f9-4c7a-9cd8-8a2b2bd81bab"
+      ],
+      [
+        "0a949b10-7661-4b38-813c-d7468de8d206",
+        "no",
+        "101",
+        "ocd-vote/5aee2f04-15f9-4c7a-9cd8-8a2b2bd81bab"
+      ],
+      [
+        "d2c1d5b2-cbb4-4524-ba34-9997ad904d38",
+        "other",
+        "0",
+        "ocd-vote/5aee2f04-15f9-4c7a-9cd8-8a2b2bd81bab"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-25 08:07:51.733971+00",
+      "2024-12-03 07:54:07.645479+00",
+      "{}",
+      "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+      "HB 1249",
+      "An Act amending the act of March 4, 1971 (P.L.6, No.2), known as the Tax Reform Code of 1971, providing for Pennsylvania Individual Recruitment and Retention Tax Credit.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-05-24T04:00:00+00:00",
+      "2023-06-30T04:00:00+00:00",
+      "Referred to Finance",
+      "2023-06-20T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7fe90417-ccb0-4a64-96c9-a42e652b5517",
+        "Printer's No. PN1348",
+        "",
+        "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+        "{}",
+        ""
+      ],
+      [
+        "39683e45-4809-476b-ae24-873dc8867f0e",
+        "House Amendment A00814",
+        "",
+        "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+        "{}",
+        ""
+      ],
+      [
+        "6b4bae4a-6f47-4eb8-b5e9-e3be64dc2b05",
+        "House Amendment A00847",
+        "",
+        "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+        "{}",
+        ""
+      ],
+      [
+        "5ee3728f-147e-4f38-9607-4342d25bba25",
+        "House Amendment A00976",
+        "",
+        "ocd-bill/107b22e8-a6d3-45ff-9dcb-6747d9a8fc45",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

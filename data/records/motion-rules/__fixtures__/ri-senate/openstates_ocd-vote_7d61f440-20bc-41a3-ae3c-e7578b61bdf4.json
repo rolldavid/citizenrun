@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-15 03:07:47.289261+00",
+      "2023-06-15 03:07:47.289278+00",
+      "{}",
+      "ocd-vote/7d61f440-20bc-41a3-ae3c-e7578b61bdf4",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-06-14",
+      "pass",
+      "ocd-bill/841624f9-7da5-4f95-ad8c-bbc339556903",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15649"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a412c6fe-072d-448b-ba16-817fb56cb974",
+        "yes",
+        "35",
+        "ocd-vote/7d61f440-20bc-41a3-ae3c-e7578b61bdf4"
+      ],
+      [
+        "3acb40d6-7788-42e8-a73f-ab969b8d7a0c",
+        "no",
+        "0",
+        "ocd-vote/7d61f440-20bc-41a3-ae3c-e7578b61bdf4"
+      ],
+      [
+        "128a22ac-5682-47cc-a289-cf871bfe8e2a",
+        "other",
+        "3",
+        "ocd-vote/7d61f440-20bc-41a3-ae3c-e7578b61bdf4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-05-15 16:50:36.344329+00",
+      "2023-06-15 03:04:26.49818+00",
+      "{}",
+      "ocd-bill/841624f9-7da5-4f95-ad8c-bbc339556903",
+      "SB 1011",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- DEPARTMENT OF CHILDREN, YOUTH AND FAMILIES (Requires the department of children, youth and families (DCYF) to conduct periodic comprehensive needs assessments to determine whether the department’s programs and services meet the needs of children and families)",
+      "{bill}",
+      "{\"Children and Families\",DCYF,\"State Affairs\",Welfare}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-05-15",
+      "2023-06-14",
+      "06/14/2023 Senate passed Sub A",
+      "2023-06-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4d0d4ad8-cf31-43f4-bd06-4114b02b9f82",
+        "1011  SUB A",
+        "",
+        "ocd-bill/841624f9-7da5-4f95-ad8c-bbc339556903",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

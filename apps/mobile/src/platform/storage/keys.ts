@@ -1,4 +1,4 @@
-import { LIMITS } from '@citizenrun/shared';
+import { LIMITS, MESSAGE_BODY_MAX_CODE_POINTS } from '@citizenrun/shared';
 
 import type { DraftText, StorageKey, ThemeChoice } from './types';
 
@@ -78,7 +78,28 @@ function cutCaption(value: unknown): unknown {
   return { text: cutText(value.text, LIMITS.captionChars), savedAt: value.savedAt };
 }
 
-/** PM-storage's key table. */
+/** A message draft cut to its first MESSAGE_BODY_MAX_CODE_POINTS code points. */
+function cutMessage(value: unknown): unknown {
+  if (!isDraftText(value)) {
+    return value;
+  }
+  const codePoints = Array.from(value.text);
+  if (codePoints.length <= MESSAGE_BODY_MAX_CODE_POINTS) {
+    return value;
+  }
+  return {
+    text: codePoints.slice(0, MESSAGE_BODY_MAX_CODE_POINTS).join(''),
+    savedAt: value.savedAt,
+  };
+}
+
+/** The key of a message draft; the suffix is a conversation id. */
+type MessageDraftKey = `draft:message:${string}`;
+
+/** The keys with no variable part. */
+type FixedStorageKey = Exclude<StorageKey, MessageDraftKey>;
+
+/** PM-storage's key table: the fixed keys. */
 export const STORAGE_KEY_RULES = {
   theme: {
     scope: 'persistent',
@@ -108,22 +129,67 @@ export const STORAGE_KEY_RULES = {
     isExpired: draftExpired,
     normalize: cutCaption,
   },
-} as const satisfies Record<StorageKey, StorageKeyRule>;
+} as const satisfies Record<FixedStorageKey, StorageKeyRule>;
+
+/** A lower-case UUID, as the API writes ids. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+export type StorageKeyFamily = Readonly<{
+  /** The family's name as PM-storage's table writes it. */
+  pattern: string;
+  /** What every key of the family starts with. */
+  prefix: string;
+  /** The variable part after the prefix. */
+  suffix: RegExp;
+  rule: StorageKeyRule;
+}>;
+
+/** PM-storage's key table: the key families, whose keys end in a variable part. */
+export const STORAGE_KEY_FAMILIES: readonly StorageKeyFamily[] = [
+  {
+    pattern: 'draft:message:<uuid>',
+    prefix: 'draft:message:',
+    suffix: UUID,
+    rule: {
+      scope: 'persistent',
+      userData: true,
+      isValid: isDraftText,
+      isExpired: draftExpired,
+      normalize: cutMessage,
+    },
+  },
+];
 
 /** Every key or key family the device may hold, as written in PM-storage's table. */
-export const STORAGE_KEY_PATTERNS: readonly string[] = Object.keys(STORAGE_KEY_RULES);
+export const STORAGE_KEY_PATTERNS: readonly string[] = [
+  ...Object.keys(STORAGE_KEY_RULES),
+  ...STORAGE_KEY_FAMILIES.map((family) => family.pattern),
+];
 
-/** True when the name is one of the fixed keys. */
-export function isStorageKey(key: string): key is StorageKey {
+function isFixedKey(key: string): key is FixedStorageKey {
   return Object.hasOwn(STORAGE_KEY_RULES, key);
+}
+
+function familyOf(key: string): StorageKeyFamily | null {
+  for (const family of STORAGE_KEY_FAMILIES) {
+    if (key.startsWith(family.prefix) && family.suffix.test(key.slice(family.prefix.length))) {
+      return family;
+    }
+  }
+  return null;
+}
+
+/** True when the name is one of the fixed keys or a key of a family. */
+export function isStorageKey(key: string): key is StorageKey {
+  return isFixedKey(key) || familyOf(key) !== null;
 }
 
 /** The rule for a stored key name, or null when the name matches no row. */
 export function ruleFor(key: string): StorageKeyRule | null {
-  if (isStorageKey(key)) {
+  if (isFixedKey(key)) {
     return STORAGE_KEY_RULES[key];
   }
-  return null;
+  return familyOf(key)?.rule ?? null;
 }
 
 export const STORAGE_FILE_NAME = 'kv-v1.json'; // PM-storage

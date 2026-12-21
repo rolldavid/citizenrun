@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-10-22 06:26:52.447241+00",
+      "2025-10-22 06:26:52.447265+00",
+      "{}",
+      "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07",
+      "B26-0164-Final Reading -Approved",
+      "Final Reading",
+      "{reading-3}",
+      "2025-10-21T04:00:00+00:00",
+      "pass",
+      "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a629a9c0-f178-4a73-97d3-e19f3e90eecf",
+        "yes",
+        "10",
+        "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07"
+      ],
+      [
+        "0ec931ef-00ae-46b9-badd-bf97b9ff299c",
+        "no",
+        "3",
+        "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07"
+      ],
+      [
+        "5cc452b9-0ff8-40d8-a11f-9e7a3610ff05",
+        "absent",
+        "0",
+        "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07"
+      ],
+      [
+        "c15eaf57-69fb-42de-bd28-63fe3f2ba7de",
+        "abstain",
+        "0",
+        "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07"
+      ],
+      [
+        "99fe966d-1ee5-4a0d-b1e2-4ccb176d30b1",
+        "other",
+        "0",
+        "ocd-vote/5037f287-c92a-48c1-aef4-42b8efb9bc07"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-05 20:07:18.91077+00",
+      "2026-10-28 00:50:42.30167+00",
+      "{\"lawNumber\": \"L26-0080\"}",
+      "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+      "B 26-0164",
+      "Rebalancing Expectations for Neighbors, Tenants, and Landlords (RENTAL) Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-03-03T05:00:00+00:00",
+      "2026-01-23T05:00:00+00:00",
+      "Law L26-0080, Effective from Dec 31, 2025 Published in DC Register Vol 73 and Page 000613",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7abd9e6-6ce7-4c01-a147-78de6e9a306e",
+        "Introduction",
+        "",
+        "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+        "{}",
+        ""
+      ],
+      [
+        "6bf97f6e-20dd-40d3-977f-84fdd6560819",
+        "Engrossment",
+        "",
+        "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+        "{}",
+        ""
+      ],
+      [
+        "3a718ece-a89f-48af-8512-51e56f73e573",
+        "Enrollment",
+        "",
+        "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+        "{}",
+        ""
+      ],
+      [
+        "fceefd88-f623-4f42-8294-2427b3ee4eed",
+        "Signed Act",
+        "",
+        "ocd-bill/6bcfca06-7317-4bca-86a9-4c594db066ad",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

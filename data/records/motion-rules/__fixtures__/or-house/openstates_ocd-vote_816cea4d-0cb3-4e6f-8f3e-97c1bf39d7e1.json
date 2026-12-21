@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-31 20:03:34.49178+00",
+      "2023-05-23 04:06:24.977081+00",
+      "{}",
+      "ocd-vote/816cea4d-0cb3-4e6f-8f3e-97c1bf39d7e1",
+      "",
+      "Third reading. Carried by Nosse. Passed.",
+      "{passage,reading-3}",
+      "2023-01-31T19:32:53+00:00",
+      "pass",
+      "ocd-bill/207bc8b5-841b-4bb8-aac9-20c230ce811f",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9c142494-b314-4da1-9ad3-c9b7c5820b71",
+        "yes",
+        "59",
+        "ocd-vote/816cea4d-0cb3-4e6f-8f3e-97c1bf39d7e1"
+      ],
+      [
+        "9ecd44b4-d3ef-4a03-83d5-154abe047d53",
+        "no",
+        "0",
+        "ocd-vote/816cea4d-0cb3-4e6f-8f3e-97c1bf39d7e1"
+      ],
+      [
+        "e29eb8e9-e233-49bc-b156-427c06cfa023",
+        "absent",
+        "0",
+        "ocd-vote/816cea4d-0cb3-4e6f-8f3e-97c1bf39d7e1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:44.427407+00",
+      "2023-03-24 18:04:57.665308+00",
+      "{}",
+      "ocd-bill/207bc8b5-841b-4bb8-aac9-20c230ce811f",
+      "HB 2029",
+      "Relating to instruments presented for recording to county clerk.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-03-24T16:53:50+00:00",
+      "Chapter 3, (2023 Laws): Effective date January 1, 2024.",
+      "2023-03-07T17:40:18+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5823530e-ac29-472c-8e7d-f251788da6a2",
+        "Enrolled",
+        "",
+        "ocd-bill/207bc8b5-841b-4bb8-aac9-20c230ce811f",
+        "{}",
+        ""
+      ],
+      [
+        "08fd6dae-6025-47b9-86ed-a1f6ab7592a3",
+        "Introduced",
+        "",
+        "ocd-bill/207bc8b5-841b-4bb8-aac9-20c230ce811f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

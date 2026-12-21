@@ -1,0 +1,79 @@
+# TEST-maestro-repost: seed account 03 reposts seed account 02's newest post with a line; the post
+# page shows the reposted control and the count one higher, and again after the app is stopped and
+# opened again (a profile lists originals only, so the post page is where the repost shows); one
+# press takes it back and the count returns. A script takes back any earlier repost first, so the
+# flow leaves the stack as it found it. Targets are found by id.
+appId: ${APP_ID}
+tags:
+  - m07
+  - repost
+---
+- runScript: scripts/repost-reset.js
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_03@example.test
+- extendedWaitUntil:
+    visible:
+      id: 'feed.list'
+    timeout: 30000
+- openLink: ${APP_SCHEME}://p/${output.repost.postId}
+# The iOS simulator asks before it opens a link in the app.
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'post.repost-button'
+    timeout: 20000
+- tapOn:
+    id: 'post.repost-button'
+- assertVisible:
+    id: 'post.repost-note'
+- tapOn:
+    id: 'post.repost-note'
+- inputText: A line from the phone.
+- tapOn:
+    id: 'post.repost-confirm'
+# The dialog closes once the repost is stored.
+- extendedWaitUntil:
+    notVisible:
+      id: 'post.repost-note'
+    timeout: 10000
+- runScript:
+    file: scripts/repost-assert.js
+    env:
+      EXPECT: reposted
+- assertVisible:
+    id: 'post.repost-count'
+    text: ${output.repost.count}
+- launchApp:
+    stopApp: true
+    clearState: false
+- openLink: ${APP_SCHEME}://p/${output.repost.postId}
+- tapOn:
+    text: 'Open'
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: 'post.repost-button'
+    timeout: 20000
+- runScript:
+    file: scripts/repost-assert.js
+    env:
+      EXPECT: reposted
+- assertVisible:
+    id: 'post.repost-count'
+    text: ${output.repost.count}
+# A reposted post's control takes the repost back with one press and no dialog.
+- tapOn:
+    id: 'post.repost-button'
+- assertNotVisible:
+    id: 'post.repost-note'
+- runScript:
+    file: scripts/repost-assert.js
+    env:
+      EXPECT: undone

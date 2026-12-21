@@ -1,0 +1,12 @@
+{
+  "url": "https://cfb.mn.gov/reports-and-data/self-help/data-downloads/campaign-finance/?download=-1315784544",
+  "fetchedAt": "2026-12-21T08:12:48.743Z",
+  "sha256": "01d04071c27c8cbde4a14d637ca29b18026f86e80d843efd00cb2f670504232b",
+  "contentType": "text/csv",
+  "originalSha256": "5727f9800c97ada18dec657618e2fb60e201ac53b80fa258d5ed59d83bd894fa",
+  "transformations": [
+    "cut to 18 rows of filers 18327, 18834 of 2023 and 2024: each type and in-kind flag first",
+    "redacted: replaced by fixture values: Vendor name, Vendor city, Vendor state, Vendor zip, Purpose, In-kind descr, Affected committee name",
+    "committee names, numbers, types, dates and amounts are as filed; lines end in LF"
+  ]
+}

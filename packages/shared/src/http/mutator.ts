@@ -2,6 +2,9 @@ import { ApiError } from '../errors.ts';
 import type { ErrorCode, FieldCode } from '../errors.ts';
 import { ErrorEnvelopeSchema } from '../schemas/common.ts';
 
+// Opt in independently of the binary version. Earlier clients cannot display a daily rate.
+export const DAY_PAY_HEADER = 'X-OS-Pay-Period';
+
 /** How the generated client reaches the API (D-032); the `session` platform module supplies it. */
 export type ApiClientConfig = {
   /** Absolute on phones; '' on the web, which calls its own origin. */
@@ -99,6 +102,7 @@ export async function apiFetch<T>(url: string, init: RequestInit): Promise<T> {
 
   const headers = new Headers(init.headers);
   headers.set('X-OS-Client', config.clientHeader);
+  headers.set(DAY_PAY_HEADER, 'day');
   headers.set('Accept', 'application/json');
   const authorization = config.getAuthorization();
   if (authorization !== null) {

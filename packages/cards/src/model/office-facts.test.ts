@@ -131,6 +131,16 @@ describe('officeFigures', () => {
     });
     expect(monthly).toMatchObject({ value: '$600', caption: 'a month' });
 
+    const daily = big({
+      payAnnualCents: null,
+      payKind: 'stipend',
+      payAmountCents: 12000,
+      payPeriod: 'day',
+      hoursPerWeek: 3,
+      fieldMeta: { payAmountCents: HIGH, hoursPerWeek: HIGH },
+    });
+    expect(daily).toMatchObject({ value: '$120', caption: 'per day served · 3 hours a week' });
+
     // An amount per meeting is never made a yearly one.
     const perMeeting = big({
       payAnnualCents: null,

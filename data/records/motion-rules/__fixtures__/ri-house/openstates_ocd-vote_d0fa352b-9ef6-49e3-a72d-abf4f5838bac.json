@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-09 23:00:51.058746+00",
+      "2025-01-10 15:28:00.889571+00",
+      "{}",
+      "ocd-vote/d0fa352b-9ef6-49e3-a72d-abf4f5838bac",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2024-05-09",
+      "pass",
+      "ocd-bill/31bbef31-1ba6-4c38-91ab-2363bfd353ff",
+      null,
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20887"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e608cc47-494e-4327-8ad8-850944347db4",
+        "yes",
+        "58",
+        "ocd-vote/d0fa352b-9ef6-49e3-a72d-abf4f5838bac"
+      ],
+      [
+        "e81cb2a1-b4a6-4e8c-886d-0df66a88b1a0",
+        "no",
+        "14",
+        "ocd-vote/d0fa352b-9ef6-49e3-a72d-abf4f5838bac"
+      ],
+      [
+        "c3307ab2-31df-42e5-b8b3-b4b5bb7f3230",
+        "other",
+        "3",
+        "ocd-vote/d0fa352b-9ef6-49e3-a72d-abf4f5838bac"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-23 22:36:07.625487+00",
+      "2024-06-12 20:59:00.888696+00",
+      "{}",
+      "ocd-bill/31bbef31-1ba6-4c38-91ab-2363bfd353ff",
+      "HB 7263",
+      "AN ACT RELATING TO STATE AFFAIRS AND GOVERNMENT -- LAW ENFORCEMENT OFFICERS' BILL OF RIGHTS",
+      "{bill}",
+      "{}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "00fb0d1d-e130-4a91-bb66-599251db9b95",
+      "2024-01-23",
+      "2024-06-11",
+      "06/11/2024 Signed by Governor",
+      "2024-06-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8f807458-dfac-4eae-891d-0decc00f4b13",
+        "7263  SUB A as amended",
+        "",
+        "ocd-bill/31bbef31-1ba6-4c38-91ab-2363bfd353ff",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

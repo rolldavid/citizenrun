@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-12-05 22:25:50.910549+00",
+      "2023-12-05 22:25:50.91057+00",
+      "{}",
+      "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07",
+      "PR25-0474-MOTION TO RECONSIDER-Approved",
+      "MOTION TO RECONSIDER",
+      "{}",
+      "2023-12-05T05:00:00+00:00",
+      "pass",
+      "ocd-bill/ee723a1f-6157-443e-a1f4-e124faa8f82b",
+      null,
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "49d75b9b-355b-44c4-ac46-87320b00b395",
+        "yes",
+        "11",
+        "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07"
+      ],
+      [
+        "a6447b16-2112-4b6c-b92b-a56bb224c6c8",
+        "no",
+        "2",
+        "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07"
+      ],
+      [
+        "97449726-47a2-4614-9286-ce59ac24f2c8",
+        "absent",
+        "0",
+        "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07"
+      ],
+      [
+        "66fd9f8d-c1de-4d70-a00b-6772b1a89e37",
+        "abstain",
+        "0",
+        "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07"
+      ],
+      [
+        "142a2bb6-14dd-4c64-8467-0bc03f83cec7",
+        "other",
+        "0",
+        "ocd-vote/6e184d73-69d3-46be-b260-0a74d5155f07"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-10-10 18:22:20.398248+00",
+      "2024-07-30 18:46:20.924659+00",
+      "{}",
+      "ocd-bill/ee723a1f-6157-443e-a1f4-e124faa8f82b",
+      "PR 25-0474",
+      "Board of Library Trustees Maria Peace Confirmation Resolution of 2023",
+      "{resolution}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "2023-10-05T04:00:00+00:00",
+      "2023-12-29T05:00:00+00:00",
+      "Resolution R25-0389, Effective from Dec 19, 2023 Published in DC Register Page 016631",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "17785a57-ae40-4d5d-b187-a6612ddc2f4e",
+        "Introduction",
+        "",
+        "ocd-bill/ee723a1f-6157-443e-a1f4-e124faa8f82b",
+        "{}",
+        ""
+      ],
+      [
+        "8c1f3b22-8f59-46f1-b595-08e511344f8a",
+        "Enrollment",
+        "",
+        "ocd-bill/ee723a1f-6157-443e-a1f4-e124faa8f82b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -2,7 +2,8 @@
 // statute pay file entry with the grounding of each cited part. Neither names a person (D-084).
 import { InstantSchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
 import { z } from 'zod';
-import { StatutePayEntrySchema } from './data-files.ts';
+import { SERVICE_PARTS } from './service-schedule.ts';
+import { StatutePayEntrySchema, type StatutePayEntry } from './data-files.ts';
 
 /** The pay of one register, year, unit and mapped office (PIPE-pay step 4). */
 export const PayRegisterRowSchema = z.strictObject({
@@ -17,8 +18,9 @@ export const PayRegisterRowSchema = z.strictObject({
     .strictObject({
       kind: z.enum(['salary', 'stipend', 'per_meeting']),
       amount_cents: z.int().min(0),
-      period: z.enum(['year', 'month', 'meeting']),
+      period: z.enum(['year', 'month', 'meeting', 'day']),
     })
+    .refine((rate) => rate.period !== 'day' || (rate.kind === 'stipend' && rate.amount_cents > 0))
     .nullable(),
   benefits: z.strictObject({ health: z.boolean(), retirement: z.boolean() }).nullable(),
   source_url: SafeUrlSchema,
@@ -31,12 +33,39 @@ export type PayRegisterRow = z.infer<typeof PayRegisterRowSchema>;
 export const STATUTE_PARTS = [
   'pay',
   'pay_max',
+  'service_basis',
+  ...SERVICE_PARTS,
   'benefits.health',
   'benefits.retirement',
   'full_time',
   'hours_per_week',
 ] as const;
 export type StatutePart = (typeof STATUTE_PARTS)[number];
+
+export type CitedPart = { readonly source_url: string; readonly quote: string };
+
+/** The cited parts of an entry, each with its page and quote. */
+export function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
+  const parts: [StatutePart, CitedPart | null][] = [
+    ['pay', entry.pay],
+    ['service_basis', entry.service_basis ?? null],
+    ['pay_max', entry.pay_max],
+    ['benefits.health', entry.benefits?.health ?? null],
+    ['benefits.retirement', entry.benefits?.retirement ?? null],
+    ['full_time', entry.full_time],
+    ['hours_per_week', entry.hours_per_week],
+  ];
+  if (entry.service_schedule) {
+    for (const name of SERVICE_PARTS) {
+      const basis = entry.service_schedule[name];
+      if (basis)
+        parts.push([name, { source_url: entry.service_schedule.source_url, quote: basis.quote }]);
+    }
+  }
+  return parts.flatMap(([part, node]) =>
+    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
+  );
+}
 
 export const StatuteMarkSchema = z.strictObject({
   grounded: z.boolean(),

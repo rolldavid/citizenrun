@@ -1,0 +1,62 @@
+# DATA-records-motion-rules
+# The source has two kinds of Assembly vote event. A roll call from the Assembly's own vote record
+# carries each member's vote and its question in capitals ("PASSAGE", "CONCURRENCE", "CONCURRENCE AS
+# AMENDED", "ADOPTION", "SHALL THE DECISION OF THE CHAIR STAND"). An entry of the bill's history
+# carries only the tally, written as the Journal writes it ("Assembly Amendment 1 laid on table,
+# Ayes 61, Noes 35"), and most of those entries are committee votes ("Report passage recommended by
+# Committee on ..., Ayes 15, Noes 0"). On third reading the question on an Assembly bill is "Shall
+# the bill be passed?", on an Assembly joint resolution "Shall the joint resolution be adopted?" and on
+# a Senate proposal "Shall the proposal be concurred in?" (Assembly Rule 48 (2)): concurrence is the
+# Assembly's passage of a Senate proposal. A vote to concur in a Senate amendment to an Assembly
+# proposal is the Assembly's final action on it. Tabling disposes of a matter only for the time being
+# (Assembly Rule 74).
+body: wi-house
+version: '2026.1'
+rules:
+  - id: wi-house-committee-report
+    match:
+      {
+        question_pattern: '^Report (?:[a-z]|Assembly ).*\b(?:by|recommended by) (?:the )?(?:Joint )?[Cc]ommittee on .+, Ayes \d+[,.] Noes \d+\.?$',
+      }
+    kind: committee
+  - id: wi-house-joint-survey-committee-report
+    match:
+      {
+        question_pattern: '^Report of [Jj]oint [Ss]urvey [Cc]ommittee on .+, Ayes \d+[,.] Noes \d+\.?$',
+      }
+    kind: committee
+  - id: wi-house-amendment-tabled-or-adopted
+    match:
+      {
+        question_pattern: '^Assembly (?:Substitute )?Amendment \d+(?: to (?:Assembly|Senate) (?:Substitute )?Amendment \d+)* (?:laid on table|adopted), Ayes \d+, Noes \d+$',
+      }
+    kind: amendment
+  - id: wi-house-decision-of-the-chair
+    match: { question: 'SHALL THE DECISION OF THE CHAIR STAND' }
+    kind: procedure
+  - id: wi-house-suspend-rules
+    match: { question: 'SUSPEND RULES' }
+    kind: procedure
+  - id: wi-house-refer-or-refuse-to-refer
+    match:
+      {
+        question_pattern: '^(?:Referred to|Refused to refer to committee on) [A-Z][A-Za-z ,]+, Ayes \d+, Noes \d+$',
+      }
+    kind: procedure
+  - id: wi-house-concur-in-senate-amendment
+    match:
+      {
+        question_pattern: '^Senate (?:Substitute )?Amendment \d+(?: to (?:Assembly|Senate) (?:Substitute )?Amendment \d+)* concurred in(?: as amended)?, Ayes \d+, Noes \d+$',
+      }
+    kind: passage
+  - id: wi-house-passage
+    match: { question: 'PASSAGE', measure_types: [bill] }
+    kind: passage
+  - id: wi-house-concurrence
+    match:
+      { question_pattern: '^CONCURRENCE(?: AS AMENDED)?$', measure_types: [bill, joint_resolution] }
+    kind: passage
+  - id: wi-house-adoption-of-resolution
+    match: { question: 'ADOPTION', measure_types: [resolution, joint_resolution] }
+    kind: passage
+default: unknown

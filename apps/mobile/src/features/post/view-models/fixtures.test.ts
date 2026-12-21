@@ -112,6 +112,9 @@ describe('the post fixtures', () => {
         'postDeleteConfirm',
         'postShareMenu',
         'postLongCaption',
+        'postRepostDialog',
+        'postReposted',
+        'postRepostError',
       ].sort(),
     );
   });

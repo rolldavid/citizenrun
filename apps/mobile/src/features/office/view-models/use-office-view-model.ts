@@ -1,7 +1,8 @@
 import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
+import { useRepostFlow } from '@/features/post/repost-entry';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { getI18n } from '@/lib/i18n';
 import {
@@ -78,6 +79,11 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   const feed = useFeedOriginReporter(`/office/${slug}`);
   const reportFlow = useReportFlow();
   const blockFlow = useBlockFlow();
+  const { report: reportFeed } = feed;
+  const onShared = useCallback(() => {
+    reportFeed('repost');
+  }, [reportFeed]);
+  const repostFlow = useRepostFlow({ onDone: onShared });
 
   // Block 16: a cell needs a finished first media item. The block is not drawn while the first page
   // loads, when it fails or when it holds nothing, and the page never waits for it.
@@ -183,7 +189,18 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
             title: detail.title,
             locale: getI18n().language,
           },
-          { feedOrigin: feed.origin },
+          {
+            feedOrigin: feed.origin,
+            extras: {
+              onRepost: null,
+              onShareToFollowers: signedIn
+                ? () => {
+                    repostFlow.onOpen({ kind: 'office', officeId: detail.id });
+                  }
+                : null,
+              sendInMessage: signedIn ? { type: 'office', office: detail } : null,
+            },
+          },
         );
       };
       return {
@@ -204,6 +221,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
         menu: pageMenu(share),
         report: reportFlow,
         block: blockFlow,
+        repostFlow: signedIn ? repostFlow : null,
       };
     },
     online,

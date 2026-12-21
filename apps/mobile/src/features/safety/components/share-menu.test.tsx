@@ -185,6 +185,109 @@ describe('ShareMenu', () => {
     expect(rows()).toHaveLength(4);
   });
 
+  it('extra rows follow the module rows in order with their labels', () => {
+    const extra = (id: 'repost' | 'shareToFollowers' | 'sendInMessage') => ({
+      id,
+      onSelect: () => undefined,
+    });
+    for (const at of [COMPACT, EXPANDED]) {
+      // A post the viewer may repost.
+      const post = draw(
+        { ...fixtures.shareOpenWeb, extraItems: [extra('repost'), extra('sendInMessage')] },
+        at,
+      );
+      expect(drawn()).toEqual([
+        [`${MENU}-share-link`, 'Share link'],
+        [`${MENU}-copy-link`, 'Copy link'],
+        [`${MENU}-repost`, 'Repost'],
+        [`${MENU}-send-in-message`, 'Send in a message'],
+      ]);
+      post.unmount();
+      // An office, with its image rows: seven rows at most.
+      const office = draw(
+        {
+          ...fixtures.shareOpenWeb,
+          items: ['shareImage', 'shareLink', 'copyLink', 'downloadImage'],
+          extraItems: [extra('repost'), extra('shareToFollowers'), extra('sendInMessage')],
+        },
+        at,
+      );
+      expect(drawn().slice(4)).toEqual([
+        [`${MENU}-repost`, 'Repost'],
+        [`${MENU}-share-to-followers`, 'Share with your followers'],
+        [`${MENU}-send-in-message`, 'Send in a message'],
+      ]);
+      // Each row is a full target with its icon, drawn as its neighbours are: nothing destructive.
+      const colors = new Set<string>();
+      for (const row of rows()) {
+        const box = row.querySelector<HTMLElement>('[style*="min-height"]');
+        expect(Number.parseFloat(box?.style.minHeight ?? '0')).toBeGreaterThanOrEqual(size.target);
+        expect(row.querySelector('svg')).not.toBeNull();
+        colors.add(row.querySelector('path')?.getAttribute('stroke') ?? '');
+      }
+      expect(colors.size).toBe(1);
+      office.unmount();
+    }
+  });
+
+  it('no extra rows without extraItems', () => {
+    draw({ ...fixtures.shareOpenWeb, extraItems: [] });
+    expect(drawn()).toEqual([
+      [`${MENU}-share-link`, 'Share link'],
+      [`${MENU}-copy-link`, 'Copy link'],
+    ]);
+    for (const id of ['repost', 'share-to-followers', 'send-in-message']) {
+      expect(screen.queryByTestId(`${MENU}-${id}`)).toBeNull();
+    }
+  });
+
+  it('selecting an extra row calls its onSelect', () => {
+    const onRepost = vi.fn();
+    const onFollowers = vi.fn();
+    const onMessage = vi.fn();
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    draw({
+      ...fixtures.shareOpenWeb,
+      extraItems: [
+        { id: 'repost', onSelect: onRepost },
+        { id: 'shareToFollowers', onSelect: onFollowers },
+        { id: 'sendInMessage', onSelect: onMessage },
+      ],
+      onSelect,
+      onClose,
+    });
+    fireEvent.click(screen.getByTestId(`${MENU}-repost`));
+    expect(onRepost).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId(`${MENU}-share-to-followers`));
+    expect(onFollowers).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId(`${MENU}-send-in-message`));
+    expect(onMessage).toHaveBeenCalledTimes(1);
+    // An extra row is no item of the device's: the view-model's own select is not asked, and the
+    // row's action closes the menu itself, so no second close follows it.
+    settle();
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onRepost).toHaveBeenCalledTimes(1);
+  });
+
+  it('row ids end in -repost, -share-to-followers, -send-in-message', () => {
+    draw({
+      ...fixtures.shareOpenPhone,
+      extraItems: [
+        { id: 'repost', onSelect: () => undefined },
+        { id: 'shareToFollowers', onSelect: () => undefined },
+        { id: 'sendInMessage', onSelect: () => undefined },
+      ],
+    });
+    expect(rows().map((row) => row.getAttribute('data-testid'))).toEqual([
+      'safety.share-menu-share-link',
+      'safety.share-menu-repost',
+      'safety.share-menu-share-to-followers',
+      'safety.share-menu-send-in-message',
+    ]);
+  });
+
   it('dismissing the menu closes it through the view-model', () => {
     const onSelect = vi.fn();
     const onClose = vi.fn();

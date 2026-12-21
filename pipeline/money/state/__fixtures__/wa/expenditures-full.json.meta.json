@@ -1,0 +1,13 @@
+{
+  "url": "https://data.wa.gov/resource/tijg-9zyp.json?%24select=*&%24where=election_year%3D2024+AND+committee_id%3D%2731714%27&%24order=id%2Corigin&%24limit=2000",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "a44d76055b321e35cdf4d3cc4692b9052f004e18e8dad2a7ec9afc43073097f7",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "0193decdbeb819b4240b3aca015aeb6a76b639dda179a5ce7431c8524b85ab0c",
+  "transformations": [
+    "cut to 8 rows of committee 31714, election year 2024: rows of every kind first",
+    "ids replaced by FIXTURE-<n>",
+    "redacted: description, recipient_{address,city,name,state,zip} replaced by fixture values; recipient_location removed",
+    "every recipient_name but the non-itemised label, the payee and the creditor became Fixture Person"
+  ]
+}

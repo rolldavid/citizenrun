@@ -100,6 +100,8 @@ import {
   withStateRows,
 } from './bundle-state.ts';
 import type { StateInput } from './bundle-state.ts';
+import { gate18, spendingFiles, withoutWithdrawnFilers } from './bundle-spending.ts';
+import type { SpendingFiles } from './bundle-spending.ts';
 import {
   citedFileNumbers,
   moneyFilingsFrom,
@@ -131,6 +133,7 @@ import { topicLabelChanges, topicLinesQueueOpen } from './topics.ts';
 import type { TopicQueueFile } from './topics.ts';
 import { CATEGORIES_STAGE, donorCategoryRows } from './categories/build.ts';
 import { StatusCacheSchema } from './types.ts';
+import { MANUAL_FORM_LIMIT, recoverFilingForms } from './filing-form-recovery.ts';
 import type { BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
 import { personCyclesByKey, refreshWinBenchmark } from './win-benchmarks.ts';
 import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
@@ -159,6 +162,8 @@ export const LastBundleSchema = z.strictObject({
 export type LastBundle = z.infer<typeof LastBundleSchema>;
 
 export type MoneyBundleOptions = {
+  /** Reserve a standalone manual run for missing form identities on old FEC headers. */
+  readonly backfillForms?: boolean;
   /** The workflow's `--exports-dir`: a folder laid out as `record-reports/` and `record-overrides/`; null reads the home only. */
   readonly exportsDir: string | null;
   /** The folder `--artifact-dir` names; null writes no promotion artifact. */
@@ -456,9 +461,17 @@ function encodeAll(
   lobbying: readonly unknown[] | null,
   categories: CategoryRows | null,
   benchmarks: readonly unknown[] | null,
+  spending: SpendingFiles | null,
 ): Encoded[] {
   const out: Encoded[] = [];
   for (const name of MONEY_KIND_FILES) {
+    if (name === 'money_spending_lines' || name === 'money_spending_payees') {
+      if (spending !== null) {
+        const list = name === 'money_spending_lines' ? spending.lines : spending.payees;
+        out.push({ name, ...encodeFile(list, MONEY_KIND_ROW_SCHEMAS[name], name) });
+      }
+      continue;
+    }
     if (name === 'money_win_benchmarks') {
       if (benchmarks !== null) {
         out.push({
@@ -805,9 +818,17 @@ export async function runMoneyBundle(
   // over the federal rows (the federal scope with its category split) with each carried state's
   // rows after them.
   const built = withStateRows(withCategorySplit(funding.rows, categories?.split ?? null), states);
+  const recovered = await recoverFilingForms(
+    ctx,
+    funding.facts,
+    citedFileNumbers({ receipts: built.money_receipts, filers: built.money_filers }),
+    opts.backfillForms ? MANUAL_FORM_LIMIT : undefined,
+  );
+  if (!recovered.complete)
+    return refused(ctx, 'unresolved_filing_forms', JSON.stringify(recovered.counts));
   const prepared = await prepare(
     ctx,
-    { rows: built, facts: funding.facts },
+    { rows: built, facts: recovered.rows },
     topics,
     previous,
     raw.lines,
@@ -830,10 +851,27 @@ export async function runMoneyBundle(
   });
   // The winners' benchmark (D-943), over the person cycles the overrides left, and money_gate_17.
   const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+  // A campaign's own spending (D-942 O-O): the federal lines with each carried state's, and
+  // money_gate_18 when the bundle lists them.
+  // A filer whose own link a finance_link withdraw left out loses its lines, as its receipts.
+  const listed = spendingFiles(
+    { lines: funding.spendingLines, payees: funding.spendingPayees },
+    states,
+    previous?.manifest.files.some((file) => file.name === 'money_spending_lines') ?? false,
+  );
+  const spending =
+    listed === null
+      ? null
+      : withoutWithdrawnFilers(
+          listed,
+          built.finance_filer_links,
+          prepared.rows.finance_filer_links,
+        );
   const checks = [
     ...prepared.checks,
     ...category.checks,
     ...(benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)]),
+    ...(spending === null ? [] : [gate18(spending, prepared.rows)]),
   ];
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
@@ -872,6 +910,7 @@ export async function runMoneyBundle(
       lobbyingListed ? lobbyingRows : null,
       category.rows,
       benchmarks,
+      spending,
     );
     const datasets = {
       ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),

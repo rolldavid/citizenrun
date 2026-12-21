@@ -29,6 +29,7 @@ import { ChipRow } from '@/ui/components/chip-row';
 import { CodeField } from '@/ui/components/code-field';
 import { CommentRow } from '@/ui/components/comment-row';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
+import { ConversationRow } from '@/ui/components/conversation-row';
 import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
@@ -83,6 +84,7 @@ import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
 import { MediaStrip } from '@/ui/components/media-strip';
 import { Menu } from '@/ui/components/menu';
+import { MessageBubble, ThreadStamp } from '@/ui/components/message-bubble';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
@@ -198,6 +200,7 @@ import type {
   MediaCarouselProps,
   MediaGridProps,
   MenuProps,
+  MessageBubbleProps,
   MoneyRowDetailProps,
   MoneyRowProps,
   NamedShadow,
@@ -214,6 +217,7 @@ import type {
   RightColumnProps,
   SearchFieldProps,
   SegmentedControlProps,
+  SharedItemCardProps,
   SelectProps,
   SheetProps,
   SourcesSheetProps,
@@ -225,6 +229,7 @@ import type {
   TabsProps,
   TagPickerProps,
   TextFieldProps,
+  ThreadStampProps,
   VideoPlayerProps,
   VoteRowDetailProps,
   VoteRowProps,
@@ -249,6 +254,7 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
@@ -306,6 +312,7 @@ import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures'
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
+import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -1605,6 +1612,44 @@ function MediaGridSpecimen({
 }
 
 /** C-MediaGrid: every state, each as high as its whole grid; the narrow ones in the results column. */
+// A thread as a phone draws it: as wide as the list of conversations, or as the cell where that is
+// narrower, so a bubble's and a card's share of the width read as they do in a thread.
+const THREAD_FRAME: ViewStyle = { width: size.messagesList, maxWidth: '100%' };
+const CARD_IN_MESSAGE: ViewStyle = {
+  width: '100%',
+  maxWidth: `${String(Math.round(size.shareCardMaxShare * 100))}%`,
+};
+
+const BUBBLE_STATES: Readonly<Record<string, MessageBubbleProps>> = messageBubbleFixtures.STATES;
+const STAMP_STATES: Readonly<Record<string, ThreadStampProps>> =
+  messageBubbleFixtures.THREAD_STAMP_STATES;
+
+/** C-MessageBubble's states, then C-ThreadStamp's, which lives in the same file: each in a thread's frame. */
+function messageBubbleSection(): GallerySection {
+  return {
+    id: 'C-MessageBubble',
+    slug: 'message-bubble',
+    cell: 'wide',
+    states: [...Object.keys(BUBBLE_STATES), ...Object.keys(STAMP_STATES)],
+    preview: messageBubbleFixtures.PREVIEW,
+    ground: messageBubbleFixtures.GROUND,
+    frame: () => null,
+    render: (state) => {
+      const bubble = BUBBLE_STATES[state];
+      const stamp = STAMP_STATES[state];
+      return (
+        <View style={THREAD_FRAME}>
+          {bubble !== undefined ? (
+            <MessageBubble {...bubble} />
+          ) : stamp !== undefined ? (
+            <ThreadStamp {...stamp} />
+          ) : null}
+        </View>
+      );
+    },
+  };
+}
+
 function mediaGridSection(): GallerySection {
   return {
     id: 'C-MediaGrid',
@@ -2530,7 +2575,31 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     NotificationRow,
     notificationRowFixtures,
   ),
-  section('C-SharedItemCard', 'shared-item-card', 'wide', SharedItemCard, sharedItemCardFixtures),
+  section(
+    'C-ConversationRow',
+    'conversation-row',
+    'wide',
+    ConversationRow,
+    conversationRowFixtures,
+  ),
+  messageBubbleSection(),
+  fixtureSection<SharedItemCardProps>(
+    'C-SharedItemCard',
+    'shared-item-card',
+    'wide',
+    sharedItemCardFixtures,
+    (fixture, state) =>
+      // Inside a message the card takes its share of the thread's width.
+      state === 'insideMessage' ? (
+        <View style={THREAD_FRAME}>
+          <View style={CARD_IN_MESSAGE}>
+            <SharedItemCard {...fixture} />
+          </View>
+        </View>
+      ) : (
+        <SharedItemCard {...fixture} />
+      ),
+  ),
   fixtureSection<ReportSheetProps>(
     'C-ReportSheet',
     'report-sheet',

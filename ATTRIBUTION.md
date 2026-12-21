@@ -83,12 +83,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Massachusetts Office of the Comptroller, CTHRU Statewide Payroll: https://cthru.data.socrata.com/
 - Massachusetts Office of Campaign and Political Finance: https://ocpf2.blob.core.windows.net/
 - North Carolina State Board of Elections: https://s3.amazonaws.com/
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
+- Idaho county election clerks, Secretary of State and Office of Information Technology Services: https://the-idaho-map-open-data-idaho.hub.arcgis.com/
 - Idaho Secretary of State: https://voteidaho.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
@@ -98,6 +100,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
+- Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
 - Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
@@ -110,6 +113,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - North Dakota State Water Commission: https://services1.arcgis.com/
 - Nebraska Public Service Commission: https://gis.ne.gov/
 - Association of Arkansas Counties, 2026 County Government Salary Survey: https://www.arcounties.org/
+- New Hampshire Association of Counties, 2026 County Salary Survey: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2027 column: https://www.nhcounties.org/
+- New Hampshire Association of Counties, 2027-2028 Elected Officials Salary, 2028 column: https://www.nhcounties.org/
 - Iowa State Association of Counties, Salary Survey: https://ss.iowacounties.org/
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
@@ -130,8 +136,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
+- U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
 - Alaska Public Offices Commission: https://aws.state.ak.us/

@@ -11,6 +11,7 @@ import { showToast } from '@/ui/components/toast';
 import { presentItemMenu } from '@/ui/present/item-menu';
 
 import { DeleteDialog } from './delete-dialog';
+import { RepostOverlay } from './repost-overlay';
 import { errorSentence, usePostT } from './use-post-t';
 
 /** The control a menu opens by: a popover stands at it from the medium shell up. */
@@ -51,13 +52,16 @@ export function isOverlayOpen(data: PostData, menu: OpenMenu | null): boolean {
     data.shareMenu.open ||
     data.confirmDelete !== null ||
     data.report.target !== null ||
-    data.block.target !== null
+    data.block.target !== null ||
+    data.repostFlow.target !== null
   );
 }
 
 /** True while a small dialog stands over the post: the post's own dialog stays open under it. */
 export function isDialogOpen(data: PostData): boolean {
-  return data.confirmDelete !== null || data.block.target !== null;
+  return (
+    data.confirmDelete !== null || data.block.target !== null || data.repostFlow.target !== null
+  );
 }
 
 type PostNotice = NonNullable<PostData['notice']>;
@@ -97,8 +101,8 @@ function useNoticeToast(notice: PostData['notice']): void {
 
 /**
  * Everything that opens over the post: the three-dot menu of the post or of a comment, the share
- * menu, the report sheet and the block dialog, the delete question, and the toasts of the
- * view-model's notices. Choosing a row closes the menu first; the row then acts.
+ * menu, the report sheet and the block dialog, the repost dialog, the delete question, and the
+ * toasts of the view-model's notices. Choosing a row closes the menu first; the row then acts.
  */
 export function PostOverlays({
   data,
@@ -140,6 +144,7 @@ export function PostOverlays({
       />
       <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
       <SafetyOverlays report={data.report} block={data.block} />
+      <RepostOverlay flow={data.repostFlow} />
       <DeleteDialog confirm={data.confirmDelete} />
     </>
   );

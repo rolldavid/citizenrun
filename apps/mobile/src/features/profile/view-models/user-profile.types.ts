@@ -33,7 +33,7 @@ export type PostCell = { post: PostView; href: Href };
 export type UserProfileViewModel = ViewState<{
   profile: UserProfile;
   onToggleFollow: (() => void) | null; // null when isSelf and with no session
-  // SCR-u-handle: messageHref arrives with messages
+  messageHref: Href | null; // when profile.canMessage: the existing conversation, else '/messages/to-<id>'
   // SCR-u-handle: help arrives with offers of help
   running: readonly { entry: ProfileRunningEntry; officeHref: Href }[];
   posts: Paged<PostCell>;

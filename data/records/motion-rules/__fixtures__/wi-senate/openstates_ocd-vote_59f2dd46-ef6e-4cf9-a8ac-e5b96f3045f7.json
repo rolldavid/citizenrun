@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:03:04.846808+00",
+      "2025-01-06 07:51:40.741166+00",
+      "{}",
+      "ocd-vote/59f2dd46-ef6e-4cf9-a8ac-e5b96f3045f7",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-03-22T05:00:00+00:00",
+      "pass",
+      "ocd-bill/0bef554c-bb3d-47d0-8a1b-495f9f8285ae",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0017-SB101"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5554e870-b15c-4413-bd51-6844f0b0d49f",
+        "yes",
+        "28",
+        "ocd-vote/59f2dd46-ef6e-4cf9-a8ac-e5b96f3045f7"
+      ],
+      [
+        "f0e2ed24-4846-4754-9681-dedc4a0950ac",
+        "no",
+        "3",
+        "ocd-vote/59f2dd46-ef6e-4cf9-a8ac-e5b96f3045f7"
+      ],
+      [
+        "e58787b5-5299-4204-bce0-604828a4e2d6",
+        "not voting",
+        "1",
+        "ocd-vote/59f2dd46-ef6e-4cf9-a8ac-e5b96f3045f7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-02 00:43:20.412152+00",
+      "2023-08-31 16:22:45.782392+00",
+      "{\"status\": \"Status: S - Enacted into law\"}",
+      "ocd-bill/0bef554c-bb3d-47d0-8a1b-495f9f8285ae",
+      "SB 101",
+      "Relating to: first-degree reckless homicide and providing a penalty.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-03-01T06:00:00+00:00",
+      "2023-08-07T05:00:00+00:00",
+      "Published 8-5-2023",
+      "2023-06-07T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "66790d65-7837-4090-bbda-b68a70c917b9",
+        "Bill Text",
+        "",
+        "ocd-bill/0bef554c-bb3d-47d0-8a1b-495f9f8285ae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

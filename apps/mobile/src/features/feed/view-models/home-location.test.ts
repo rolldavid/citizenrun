@@ -1,6 +1,9 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { toastForLocation } from './home-location';
+
+// The builder reaches the post feature's index, which draws screens a node test cannot load.
+vi.mock('@/features/post', () => ({ canRepost: () => false }));
 
 it('only warns about approximate locations, and explains uncovered territories', () => {
   const result = {

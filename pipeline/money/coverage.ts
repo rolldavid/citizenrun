@@ -5,7 +5,7 @@
 import { bucketKeys } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { readFilingHeader } from '../sources/fec-raw/header.ts';
+import { readReportHeader } from '../sources/fec-raw/header.ts';
 import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
@@ -200,7 +200,7 @@ export async function ensureFilingHeaders(
       continue;
     }
     try {
-      const header = readFilingHeader(result.bytes, mapping());
+      const header = readReportHeader(result.bytes, mapping(), want.committeeId);
       if ('error' in header) {
         ctx.log.warn('money.header_unreadable', {
           committeeId: want.committeeId,

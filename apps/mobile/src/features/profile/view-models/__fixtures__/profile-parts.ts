@@ -94,6 +94,7 @@ export function ownProfileOf(me: Me, counts: UserProfile['counts']): UserProfile
     counts,
     running: [],
     isSelf: true,
+    canMessage: false,
   };
 }
 

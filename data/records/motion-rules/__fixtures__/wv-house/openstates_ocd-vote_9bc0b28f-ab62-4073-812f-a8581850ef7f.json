@@ -1,0 +1,184 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-13 00:01:11.435175+00",
+      "2025-04-13 00:01:11.435213+00",
+      "{}",
+      "ocd-vote/9bc0b28f-ab62-4073-812f-a8581850ef7f",
+      "",
+      "AMENDMENTS",
+      "{passage}",
+      "2025-04-12",
+      "pass",
+      "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 3111 in 2025#2025-04-12#https://www.wvlegislature.gov/legisdocs/2025/RS/votes/house/00618.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7b0886dc-eb56-4e73-a8a8-c109c3020287",
+        "yes",
+        "67",
+        "ocd-vote/9bc0b28f-ab62-4073-812f-a8581850ef7f"
+      ],
+      [
+        "6761f853-64ad-49a0-9fd7-3e90ac0461d0",
+        "no",
+        "25",
+        "ocd-vote/9bc0b28f-ab62-4073-812f-a8581850ef7f"
+      ],
+      [
+        "ba361238-fa4f-43ab-86fa-54b5960dce03",
+        "excused",
+        "0",
+        "ocd-vote/9bc0b28f-ab62-4073-812f-a8581850ef7f"
+      ],
+      [
+        "94ecf096-cb13-4f92-b756-f6895bb28449",
+        "not voting",
+        "8",
+        "ocd-vote/9bc0b28f-ab62-4073-812f-a8581850ef7f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-04 16:09:07.682161+00",
+      "2025-07-24 07:10:02.149942+00",
+      "{}",
+      "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+      "HB 3111",
+      "To provide pay increases to members of the judiciary",
+      "{bill}",
+      "{Courts,Magistrates}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-03-04",
+      "2025-04-30",
+      "Vetoed by Governor 4/30/2025 - House Journal",
+      "2025-04-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "561066a0-e802-4a94-8590-7e5043aca8af",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "727db75d-e56b-4a4e-94e6-f27ecfa18c76",
+        "Engrossed Committee Substitute",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "2f936262-3761-4b6b-b0eb-d72cf6cd63d8",
+        "Committee Substitute",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "c89183d7-1d4d-4435-83ea-eb7a1396f12f",
+        "Introduced Version",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "ab020f9d-68b4-457c-8b76-2033a7f5595f",
+        "hb3111 hfat kelly 4-12 _2 adopted.htm",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "034e7465-9f4e-4c89-a4e8-da2108a1c67d",
+        "hb3111 hfa kelly 4-12 _1 adopted.htm",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "448e4feb-d09c-4b86-a9c9-49e1fd8c7e43",
+        "hb3111 sfat barrett _1 4-7 adopted.htm",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ],
+      [
+        "f7dea0d8-b292-4ec1-9688-aa578e1fd5e4",
+        "hb3111 s fin am _1 4-7 adopted.htm",
+        "",
+        "ocd-bill/2b5f00b8-b3df-4c3d-a3f5-dcf6d3ae4133",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

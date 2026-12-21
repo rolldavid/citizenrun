@@ -195,6 +195,28 @@ describe('pay and time', () => {
     expect(unknown.sources).toEqual([]);
   });
 
+  it('shows and reads a daily stipend in its stated unit', () => {
+    const pay = presentPay(
+      officeWith({
+        payKind: 'stipend',
+        payAnnualCents: null,
+        payAmountCents: 12000,
+        payPeriod: 'day',
+      }),
+      t,
+      ctx,
+      pageActions(),
+    );
+    expect(pay.figure).toMatchObject({
+      kind: 'number',
+      number: {
+        value: { text: '$120' },
+        label: 'per day of service',
+        accessibilityLabel: 'Pays $120 per day of service.',
+      },
+    });
+  });
+
   it('unpaid', () => {
     const pay = presentPay(officeWith({ payKind: 'none' }), t, ctx, pageActions());
     expect(pay.figure).toEqual({

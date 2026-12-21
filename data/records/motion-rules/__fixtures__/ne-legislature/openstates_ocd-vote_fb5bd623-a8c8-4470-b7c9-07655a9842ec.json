@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-29 17:17:59.889065+00",
+      "2024-03-18 21:19:56.619644+00",
+      "{}",
+      "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec",
+      "",
+      "Passed on Final Reading 30-7-12",
+      "{passage}",
+      "2024-02-29T06:00:00+00:00",
+      "pass",
+      "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "10160"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eff5942c-da9d-40e6-89f2-60687ea129b9",
+        "yes",
+        "30",
+        "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec"
+      ],
+      [
+        "08e29e42-a44e-406c-bccb-4a1b41d3e24b",
+        "no",
+        "7",
+        "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec"
+      ],
+      [
+        "868f79f9-0615-4118-8032-05a5d75849b9",
+        "excused",
+        "6",
+        "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec"
+      ],
+      [
+        "26a11765-ae7b-4f6e-963d-fba3c3519811",
+        "absent",
+        "0",
+        "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec"
+      ],
+      [
+        "1b09dbdb-7527-4212-b489-2a16b37ff408",
+        "abstain",
+        "6",
+        "ocd-vote/fb5bd623-a8c8-4470-b7c9-07655a9842ec"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 01:12:35.257149+00",
+      "2024-06-04 23:28:22.325914+00",
+      "{\"NE_REF_COM\": \"Judiciary Committee\", \"NE_REF_DATE\": \"February 09, 2023\", \"NE_PRIORITIZER\": \"Senator Hunt\"}",
+      "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+      "LB 307",
+      "Authorize syringe services programs in municipalities and counties and provide exceptions to penalties related to drug paraphernalia under the Uniform Controlled Substances Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2023-01-11",
+      "2024-03-12",
+      "Hunt MO1212 pending",
+      "2024-02-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d5500890-e2e0-42fe-a831-7252a8dd06e7",
+        "Introduced",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "acf87c3c-3c1a-495f-9ea2-4fd43a5f427f",
+        "Final Reading",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "ad552df6-9c33-4c92-8162-680f958ff93e",
+        "Arch AM2380",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "d7e8b626-e676-4993-b029-ec2c45ed32dc",
+        "Enrollment and Review ER45",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "02687796-9157-4156-b76e-80dad6de4e2d",
+        "Judiciary AM381",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

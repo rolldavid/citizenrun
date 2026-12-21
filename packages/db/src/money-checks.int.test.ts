@@ -8,7 +8,14 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { newId } from '@citizenrun/shared';
 import { runMigrations } from './migrator.ts';
 import { recordOverrides } from './schema/disputes.ts';
-import { donorCategories, moneyCategoryBreakdowns, moneyScopes } from './schema/money.ts';
+import {
+  donorCategories,
+  moneyCategoryBreakdowns,
+  moneyScopes,
+  moneySpendingLines,
+  moneySpendingPayees,
+} from './schema/money.ts';
+import type { NewMoneySpendingLineRow, NewMoneySpendingPayeeRow } from './schema/money.ts';
 import {
   connectHarnessClient,
   databaseUrlFor,
@@ -554,6 +561,123 @@ describe('the funding tables', () => {
       null,
       null,
     ]);
+  });
+
+  it('own spending lines: the purpose, basis, filer and source checks hold', async () => {
+    const db = getTestDb();
+    const line = (overrides: Partial<NewMoneySpendingLineRow>): NewMoneySpendingLineRow => ({
+      id: newId(),
+      sourceKey: `fec:2026:${CAMPAIGN}:spend:advertising:${newId()}`,
+      scope: 'federal',
+      cycle: 2026,
+      filerKind: 'fec_committee',
+      fecCommitteeId: CAMPAIGN,
+      stateFilerId: null,
+      purpose: 'advertising',
+      basis: 'filed_code',
+      amountCents: 1_500_000,
+      count: 2,
+      filerItemisedCents: 1_500_000,
+      secondSourceCents: 2_000_000,
+      secondSourceUrl: `https://www.fec.gov/data/committee/${CAMPAIGN}/?cycle=2026`,
+      totalsAgreement: 'agrees',
+      builtFrom: 'bulk_oppexp',
+      through: '2026-09-30',
+      sourceUrl: `https://www.fec.gov/data/disbursements/?committee_id=${CAMPAIGN}&two_year_transaction_period=2026`,
+      sourceFiles: [90000001],
+      checkedAt: new Date('2026-11-16T12:00:00.000Z'),
+      individualPayeesCents: null,
+      individualPayeesFew: false,
+      ...overrides,
+    });
+    const state: Partial<NewMoneySpendingLineRow> = {
+      scope: 'ZZ',
+      cycle: 2025,
+      filerKind: 'state_filer',
+      fecCommitteeId: null,
+      stateFilerId: 'FIXTURE-0001',
+      builtFrom: 'state_file',
+      sourceFiles: null,
+      sourceUrl: 'https://www.example.test/finance/report/1',
+      secondSourceCents: null,
+      secondSourceUrl: null,
+      totalsAgreement: 'no_second_source',
+    };
+    const insertLine = (overrides: Partial<NewMoneySpendingLineRow>) =>
+      db.insert(moneySpendingLines).values(line(overrides)).returning();
+
+    // The database refuses a line with basis none and a purpose, and a state line with file numbers.
+    await expectCheck(insertLine({ basis: 'none' }), 'money_spending_lines_basis_check');
+    await expectCheck(
+      insertLine({ ...state, sourceFiles: [90000001] }),
+      'money_spending_lines_built_from_check',
+    );
+    for (const [refused, constraint] of [
+      [{ purpose: 'not_categorised', basis: 'filed_code' }, 'money_spending_lines_basis_check'],
+      [{ purpose: 'staff' }, 'money_spending_lines_purpose_check'],
+      [{ stateFilerId: 'FIXTURE-0001' }, 'money_spending_lines_filer_check'],
+      [{ fecCommitteeId: 'C1234' }, 'money_spending_lines_filer_check'],
+      [{ cycle: 2025 }, 'money_spending_lines_cycle_check'],
+      [{ count: -1 }, 'money_spending_lines_count_check'],
+      [{ totalsAgreement: 'no_second_source' }, 'money_spending_lines_agreement_check'],
+      [{ secondSourceUrl: 'http://www.fec.gov/x' }, 'money_spending_lines_agreement_check'],
+      [{ builtFrom: 'state_file' }, 'money_spending_lines_built_from_check'],
+      [{ sourceFiles: null }, 'money_spending_lines_built_from_check'],
+      [{ sourceUrl: 'http://www.fec.gov/x' }, 'money_spending_lines_source_url_check'],
+      [
+        { individualPayeesCents: 40_000, individualPayeesFew: true },
+        'money_spending_lines_individuals_check',
+      ],
+      [{ individualPayeesCents: -1 }, 'money_spending_lines_individuals_check'],
+    ] as const) {
+      await expectCheck(insertLine(refused), constraint);
+    }
+    // A state-shaped row, so the scope check is the only one it fails.
+    await expectCheck(insertLine({ ...state, scope: 'zz' }), 'money_spending_lines_scope_check');
+    const [federal] = await insertLine({ individualPayeesCents: 40_000 });
+    expect(federal?.individualPayeesFew).toBe(false);
+    const [local] = await insertLine({
+      ...state,
+      scope: 'ZZ-KING',
+      purpose: 'not_categorised',
+      basis: 'none',
+      individualPayeesFew: true,
+    });
+    expect(local?.scope).toBe('ZZ-KING');
+    const key = federal?.sourceKey ?? '';
+    expect(await refusal(insertLine({ sourceKey: key }))).toMatchObject({
+      code: UNIQUE_VIOLATION,
+    });
+
+    const payee = (overrides: Partial<NewMoneySpendingPayeeRow>): NewMoneySpendingPayeeRow => ({
+      id: newId(),
+      sourceKey: `${key}:payee:${newId().replaceAll('-', '').slice(0, 16)}`,
+      lineSourceKey: key,
+      scope: 'federal',
+      cycle: 2026,
+      purpose: 'advertising',
+      payeeName: 'FIXTURE MEDIA LLC',
+      payeeEntity: 'ORG',
+      amountCents: 1_000_000,
+      count: 1,
+      latestDate: '2026-09-15',
+      sourceUrl: `https://docquery.fec.gov/cgi-bin/forms/${CAMPAIGN}/90000001/`,
+      checkedAt: new Date('2026-11-16T12:00:00.000Z'),
+      ...overrides,
+    });
+    const insertPayee = (overrides: Partial<NewMoneySpendingPayeeRow>) =>
+      db.insert(moneySpendingPayees).values(payee(overrides)).returning();
+    for (const [refused, constraint] of [
+      [{ count: 0 }, 'money_spending_payees_count_check'],
+      [{ amountCents: -1 }, 'money_spending_payees_count_check'],
+      [{ payeeName: '' }, 'money_spending_payees_name_check'],
+      [{ payeeName: 'F'.repeat(201) }, 'money_spending_payees_name_check'],
+      [{ sourceUrl: 'http://docquery.fec.gov/x' }, 'money_spending_payees_source_url_check'],
+    ] as const) {
+      await expectCheck(insertPayee(refused), constraint);
+    }
+    const [stored] = await insertPayee({});
+    expect(stored?.payeeName).toBe('FIXTURE MEDIA LLC');
   });
 
   it('a campaign faces one to four elections in a period', async () => {

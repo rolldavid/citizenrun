@@ -3,6 +3,7 @@ import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { OfficeRef, PersonDetail } from '@citizenrun/shared';
 
 import {
+  FIXTURE_AMES_ID,
   fixtureBlockFlow,
   fixtureItemMenu,
   fixtureReportFlow,
@@ -136,6 +137,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     menu: fixtureItemMenu({ onShare: noop, onReport: noop }),
     report: fixtureReportFlow(),
     block: fixtureBlockFlow(),
+    messageHref: null,
     onRefresh: noop,
   };
 }
@@ -270,6 +272,12 @@ export const personReportSheet: PersonViewModel = ready({
 export const personShareMenu: PersonViewModel = ready({
   ...personReadyData,
   shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }),
+});
+
+// The Message slot of the actions, which a claimed profile fills; no live page reaches it yet.
+export const personMessage: PersonViewModel = ready({
+  ...personReadyData,
+  messageHref: `/messages/to-${FIXTURE_AMES_ID}`,
 });
 
 const seatMap: DistrictMapModel = {

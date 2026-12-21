@@ -45,8 +45,8 @@ export const SC_SCHOOL_STATEMENT = 'sc_school_statement';
  */
 export const SC_SCHOOL_PARTISAN = 'sc_school_partisan';
 
-const T07C011 = 'https://www.scstatehouse.gov/code/t07c011.php';
-const T07C013 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const T07C011 = 'https://www.scstatehouse.gov/code/t07c011';
+const T07C013 = 'https://www.scstatehouse.gov/code/t07c013';
 const RESULTS_DEM_2022 = 'https://electionhistory.scvotes.gov/contest/3153';
 const RESULTS_REP_2022 = 'https://electionhistory.scvotes.gov/contest/3154';
 

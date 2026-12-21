@@ -1,0 +1,32 @@
+# DATA-records-motion-rules
+body: ri-house
+version: '2026.1'
+rules:
+  - id: ri-house-amendment
+    match: { question_pattern: '^PASSAGE OF AMENDMENT$' }
+    kind: amendment
+  - id: ri-house-lay-amendment-on-table
+    match: { question_pattern: '^LAY ON TABLE$' }
+    kind: amendment
+  - id: ri-house-ruling-of-the-chair
+    match: { question_pattern: '^RULING OF THE CHAIR$' }
+    kind: procedure
+  - id: ri-house-reconsideration
+    match: { question_pattern: '^RECONSIDERATION$' }
+    kind: procedure
+  - id: ri-house-divided-question-section
+    match: { question_pattern: '^SECTION$' }
+    kind: procedure
+  - id: ri-house-passage
+    match: { question_pattern: '^(?:PASSAGEP?|AS AMENDED|BILL AS A WHOLE)$' }
+    kind: passage
+  - id: ri-house-passage-in-concurrence
+    match: { question_pattern: '^IN CONCURRENCE$' }
+    kind: passage
+  - id: ri-house-immediate-consideration
+    match: { question_pattern: '^ITEM \d+ +\d{2}-H \d+$' }
+    kind: passage
+  - id: ri-house-calendar-title-only
+    match: { question_pattern: '^SOLEMNIZATION OF MARRIAGES$' }
+    kind: passage
+default: unknown

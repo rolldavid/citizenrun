@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:40:49.922416+00",
+      "2026-10-28 04:40:49.922443+00",
+      "{}",
+      "ocd-vote/c4d06c11-4b11-4130-a9ff-e562bf6dda51",
+      "",
+      "Ruling of chair challenged",
+      "{}",
+      "2026-03-13",
+      "fail",
+      "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/03-13-0574.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "032ab56c-0785-4be3-b47a-b48f7c642853",
+        "yes",
+        "12",
+        "ocd-vote/c4d06c11-4b11-4130-a9ff-e562bf6dda51"
+      ],
+      [
+        "962270f5-f1a8-49de-942b-7b5c3dcfbb26",
+        "no",
+        "18",
+        "ocd-vote/c4d06c11-4b11-4130-a9ff-e562bf6dda51"
+      ],
+      [
+        "ee526f8c-2494-4242-bd97-94e2e53fd527",
+        "absent",
+        "4",
+        "ocd-vote/c4d06c11-4b11-4130-a9ff-e562bf6dda51"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-16 17:47:07.031953+00",
+      "2026-10-31 04:34:11.284642+00",
+      "{}",
+      "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+      "HB 5537",
+      "Repealing obsolete and outdated sections of the Education code.",
+      "{bill}",
+      "{\"Education (K12)\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-16",
+      "2026-03-14",
+      "Communicated to Senate",
+      "2026-03-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eeef2cc1-2168-4a8e-9397-bf0ef0e645f5",
+        "Engrossed Committee Substitute",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        ""
+      ],
+      [
+        "175c1f6c-9d50-4a65-8f79-7ea2e675c799",
+        "Committee Substitute",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        ""
+      ],
+      [
+        "a5ca780b-1742-486c-9166-2af76cc5d179",
+        "Introduced Version",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        ""
+      ],
+      [
+        "ff1fe5f5-f1f9-4d92-ac30-cc3feada2d57",
+        "hb5537 hfa burkhammer 3-14 _1 adopted.htm",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        "amendment"
+      ],
+      [
+        "22039d67-e1c5-4658-a595-ac4ba9842211",
+        "hb5537 hfa burkhammer 3-14 _1 adopted adopted.htm",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        "amendment"
+      ],
+      [
+        "23b3210e-289c-4aa4-b48b-b55fcbbe3791",
+        "hb5537 sfat weld _1 3-13 adopted.htm",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        "amendment"
+      ],
+      [
+        "9ed5333f-b0eb-4b2e-9fea-6dde5816f5dc",
+        "hb5537 sfa weld _1 3-13 adopted.htm",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        "amendment"
+      ],
+      [
+        "69b4c038-4dbf-4cea-9c29-c47569bd766a",
+        "hb5537 s ed am _1 3-11 adopted.htm",
+        "",
+        "ocd-bill/16d1430d-b773-4346-ad1c-6a1bd07ab513",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

@@ -248,4 +248,66 @@ describe('GET /v1/posts/:id', () => {
     expect(item?.display.thumb?.height).toBe(400);
     expect(JSON.stringify(view)).not.toContain('incoming/');
   });
+
+  it("a repost answers kind repost with repostOf and the original's counts", async () => {
+    const original = await insertPost(testApp.deps.db);
+    const reposter = await member();
+    const response = await testApp.request.post(`/v1/posts/${original.id}/repost`, {
+      auth: reposter.auth,
+      body: { note: 'Worth a read.' },
+    });
+    expect(response.status).toBe(201);
+    const made = PostViewSchema.parse(await response.json());
+    const { userId, auth } = await member();
+    await insertLike(testApp.deps.db, { userId, postId: original.id });
+    const view = await viewOf(made.id, { auth });
+    expect(view).toMatchObject({
+      id: made.id,
+      kind: 'repost',
+      caption: 'Worth a read.',
+      media: [],
+      counts: { likes: 1, comments: 0, reposts: 1 },
+      viewer: { liked: true, reposted: false, isAuthor: false },
+      sharedOffice: null,
+    });
+    expect(view.author.id).toBe(reposter.userId);
+    expect(view.repostOf).toMatchObject({
+      id: original.id,
+      kind: 'post',
+      repostOf: null,
+      counts: { likes: 1, comments: 0, reposts: 1 },
+    });
+    // The reposter sees the original as reposted.
+    const own = await viewOf(original.id, { auth: reposter.auth });
+    expect(own.viewer.reposted).toBe(true);
+  });
+
+  it('a logged-out reader sees a live repost', async () => {
+    const original = await insertPost(testApp.deps.db);
+    const reposter = await member();
+    const response = await testApp.request.post(`/v1/posts/${original.id}/repost`, {
+      auth: reposter.auth,
+      body: {},
+    });
+    const made = PostViewSchema.parse(await response.json());
+    const view = await viewOf(made.id);
+    expect(view).toMatchObject({ id: made.id, kind: 'repost', status: 'live' });
+    expect(view.repostOf?.id).toBe(original.id);
+    expect(view.viewer).toEqual({ liked: false, reposted: false, isAuthor: false });
+  });
+
+  it('a repost whose original became held answers 404', async () => {
+    const original = await insertPost(testApp.deps.db);
+    const reposter = await member();
+    const response = await testApp.request.post(`/v1/posts/${original.id}/repost`, {
+      auth: reposter.auth,
+      body: {},
+    });
+    const made = PostViewSchema.parse(await response.json());
+    const { auth } = await member();
+    expect((await viewOf(made.id, { auth })).id).toBe(made.id);
+    await testApp.deps.db.update(posts).set({ status: 'held' }).where(eq(posts.id, original.id));
+    await expectEnvelope(await get(made.id, { auth }), 'not_found');
+    await expectEnvelope(await get(made.id), 'not_found');
+  });
 });

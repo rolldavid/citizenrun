@@ -61,7 +61,13 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: FL_PARTY_FIXTURES,
   declaredRules: [qualifyingDeclaration],
-  officialHosts: ['flsenate.gov', 'files.floridados.gov', 'dos.fl.gov', 'miamidade.gov'],
+  officialHosts: [
+    'www.leg.state.fl.us',
+    'flsenate.gov',
+    'files.floridados.gov',
+    'dos.fl.gov',
+    'miamidade.gov',
+  ],
   // A party office is sought only on the party's own primary ballot: no independent filer exists.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -181,6 +187,9 @@ describe('Florida party part', () => {
         const contest: ContestRef = { date: '2024-08-20', kind: 'primary', party: 'republican' };
         const [track, ...rest] = rules.filingTracks({ office, contest });
         expect(rest).toEqual([]);
+        expect(track?.opensOn?.citation.sourceUrl).toBe(
+          'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0103/Sections/0103.091.html',
+        );
         expect(track?.opensOn).toEqual({ value: '2024-06-10', citation: QUALIFYING });
         expect(track?.closesOn).toEqual({ value: '2024-06-14', citation: QUALIFYING });
         expect(track?.whereToFile?.value).toBe(

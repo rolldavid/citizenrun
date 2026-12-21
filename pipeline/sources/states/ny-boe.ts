@@ -6,7 +6,17 @@
 // class, the name and ZIP code hashed and the employer and occupation classified inside the parser
 // and dropped (12b invariant 6; D-946). No address, phone or email is ever requested, and no
 // response is stored: every request is streamed through the fetcher and parsed in memory (INV-75).
+//
+// The filers' own expenditures (PIPE-money-state step 4b) are the payment schedules' rows: F
+// (expenditures and payments, with the Board's purpose code as filed), H (transfers out) and J
+// (loan repayments). A row's explanation goes only to the run's purpose lookup; the payee's name
+// and ZIP code only to the run's payee test, which counts every New York payee as an individual,
+// since the payment schedules file no payee type (A1b). Unitemised payments, the detail items of a
+// reimbursement (which itemise a reimbursement row already read) and a report's superseded
+// original are dropped and counted. The Board publishes no report summary, so no expenditure total
+// is offered (D-944).
 import type { Readable } from 'node:stream';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { loadSources } from '../../lib/data-files.ts';
 import type { StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -30,6 +40,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -268,6 +279,105 @@ export function sumSelect(text: NyTextColumns): string[] {
   return [...sumGroupColumns(text), ...SUM_AGGREGATES];
 }
 
+// ---------------------------------------------------------------------------------------------
+// The payment schedules (PIPE-money-state step 4b)
+
+/** The schedules of the filer's own payments: F expenditures and payments, H transfers out, J loan repayments. */
+export const NY_SPENDING_SCHEDULES = ['F', 'H', 'J'] as const;
+/** The schedule whose rows carry the Board's purpose code. */
+const NY_PURPOSE_SCHEDULE = 'F';
+/** The purpose code of a reimbursement's detail lines, which itemise a reimbursement row already read. */
+export const NY_REIMBURSEMENT_DETAIL = 'Reimbursement Detail Item';
+
+/** A spending row's code: `F|<purpose_code_desc>` for schedule F, the schedule letter for H and J. */
+export function nyPurposeCodeOf(schedule: string, purposeCode: string | null): string {
+  return schedule === NY_PURPOSE_SCHEDULE ? `${schedule}|${purposeCode ?? ''}` : schedule;
+}
+
+/**
+ * The Board's purpose codes (`purpose_code_desc`, as the payment schedule files them) and the
+ * purpose each states, by code only (FEC categories by their own descriptions). A code whose
+ * label spans more than one purpose, or none of them (consultants, meals, reimbursements, credit
+ * card payments, constituent services, email, interest, other), places nothing: its rows count
+ * under `not_categorised` unless the reviewed purpose map places their explanation. Transfers out
+ * and loan repayments are their schedules' own purposes.
+ */
+export const NY_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  'F|': 'not_categorised',
+  'F|Bank Fees': 'administrative',
+  'F|Billboard': 'advertising',
+  'F|Bookkeeping': 'administrative',
+  'F|Campaign Consultant': 'not_categorised',
+  'F|Campaign Literature': 'materials',
+  'F|Campaign Mailings': 'materials',
+  "F|Campaign Workers' Salaries": 'administrative',
+  'F|Car Rental Payment Etc.': 'travel',
+  'F|Cell Phone': 'administrative',
+  'F|Constituent Services': 'not_categorised',
+  'F|Credit Card Payment': 'not_categorised',
+  'F|Email': 'not_categorised',
+  'F|Fundraising': 'fundraising',
+  'F|Gas': 'travel',
+  'F|Interest Expenses': 'not_categorised',
+  'F|Lawn Signs': 'materials',
+  'F|Legacy Contribution Refund: Must Provide Explanation': 'refunds',
+  'F|Lodging': 'travel',
+  'F|Mailings': 'materials',
+  'F|Meals': 'not_categorised',
+  'F|Meeting': 'not_categorised',
+  'F|Mileage': 'travel',
+  'F|Non-Political Donations': 'donations',
+  'F|Office': 'administrative',
+  'F|Office Rent': 'administrative',
+  'F|Online Ads': 'advertising',
+  'F|Other': 'not_categorised',
+  'F|Other: Must Provide Explanation': 'not_categorised',
+  'F|Parking': 'travel',
+  'F|Payroll': 'administrative',
+  'F|Petition Expenses': 'administrative',
+  'F|PIDA': 'not_categorised',
+  'F|Political Contributions': 'contributions',
+  'F|PollingCosts': 'polling',
+  'F|Postage': 'administrative',
+  'F|Print Ads': 'advertising',
+  'F|Professional Services': 'administrative',
+  'F|Radio Ads': 'advertising',
+  'F|Reimbursement': 'not_categorised',
+  'F|Taxi Uber Etc.': 'travel',
+  'F|Television Ads': 'advertising',
+  'F|Tolls': 'travel',
+  'F|Transportation': 'travel',
+  'F|Utilities': 'administrative',
+  'F|Voter Reg Materials or Services': 'not_categorised',
+  'F|Wages': 'administrative',
+  H: 'transfers',
+  J: 'loan_repayments',
+};
+
+/** The per-report count of payment rows, for the amendment rule. */
+export const SPENDING_REPORT_SELECT = REPORT_SELECT;
+
+/**
+ * The payment rows' query. The explanation goes only to the purpose lookup; the payee's name and
+ * ZIP code only to the payee test. No address, city or state is requested.
+ */
+export const SPENDING_SELECT = [
+  'filer_id',
+  'election_year',
+  'filing_abbrev',
+  'r_amend',
+  'filing_sched_abbrev',
+  'r_itemized',
+  'purpose_code_desc',
+  'trans_explntn',
+  'flng_ent_name',
+  'flng_ent_first_name',
+  'flng_ent_last_name',
+  'flng_ent_zip',
+  'org_amt',
+  'sched_date',
+] as const;
+
 /** Columns a query filters on without selecting them. */
 const CF_WHERE_COLUMNS = ['sched_date', 'filing_sched_abbrev', 'cntrbr_type_desc'] as const;
 const FILER_WHERE_COLUMNS = [
@@ -287,9 +397,14 @@ function columnOf(item: string): string {
 export const NY_COLUMNS: Readonly<Record<NyDatasetId, readonly string[]>> = {
   [NY_CF_ID]: [
     ...new Set(
-      [...ACTIVITY_SELECT, ...REPORT_SELECT, ...ORG_SELECT, ...SUM_SELECT, ...CF_WHERE_COLUMNS].map(
-        columnOf,
-      ),
+      [
+        ...ACTIVITY_SELECT,
+        ...REPORT_SELECT,
+        ...ORG_SELECT,
+        ...SUM_SELECT,
+        ...SPENDING_SELECT,
+        ...CF_WHERE_COLUMNS,
+      ].map(columnOf),
     ),
   ],
   [NY_FILERS_ID]: [...new Set([...FILER_SELECT, ...FILER_WHERE_COLUMNS].map(columnOf))],
@@ -362,6 +477,7 @@ export const nyBoeProfile: StateAdapterProfile = {
   nameFormat: 'first_last',
   stateNameTokens: ['NEW YORK', 'NYS', 'NY'],
   datasets: [NY_CF_DATASET, NY_FILERS_DATASET],
+  purposeClasses: NY_PURPOSE_CLASSES,
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -624,6 +740,106 @@ export function parseReportCounts(rows: readonly unknown[]): ReportFacts {
     }
   }
   return { superseded, notContributions, supersededRows };
+}
+
+/**
+ * The payment schedules' amendment rule: a report with payment rows under both r_amend Y and N
+ * keeps only its amendment's rows; the reports whose N rows an amendment supersedes.
+ */
+export function parseSpendingReportCounts(rows: readonly unknown[]): Set<string> {
+  const flags = new Map<string, { y: number; n: number }>();
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    if (row === null) continue;
+    const schedule = text(row, 'filing_sched_abbrev');
+    if (schedule === null || !(NY_SPENDING_SCHEDULES as readonly string[]).includes(schedule)) {
+      continue;
+    }
+    const reportId = nyReportId(
+      text(row, 'filer_id') ?? '',
+      text(row, 'election_year'),
+      text(row, 'filing_abbrev'),
+    );
+    if (reportId === null) continue;
+    const flag = flags.get(reportId) ?? { y: 0, n: 0 };
+    if (text(row, 'r_amend') === 'Y') flag.y += rowCount(row);
+    else flag.n += rowCount(row);
+    flags.set(reportId, flag);
+  }
+  const superseded = new Set<string>();
+  for (const [reportId, flag] of flags) {
+    if (flag.y > 0 && flag.n > 0) superseded.add(reportId);
+  }
+  return superseded;
+}
+
+/** A payee's name as the payee test reads it: the first and last name, else the filed whole name. */
+function payeeName(row: Record<string, unknown>): string | null {
+  return contributorName(row);
+}
+
+/**
+ * One page of payment rows: each row of a payment schedule as an expenditure with its code, its
+ * explanation (for the purpose lookup only) and its payee's name and ZIP code (for the payee test
+ * only). A row whose date or amount cannot be read is yielded marked unreadable (its date empty,
+ * or its amount not a number), never dropped. Unitemised rows, a reimbursement's detail items, a
+ * superseded original's rows and rows with no readable filer or report are dropped and counted.
+ */
+export function parseExpenditurePage(
+  rows: readonly unknown[],
+  superseded: ReadonlySet<string> = new Set(),
+): { rows: StateExpenditureRow[]; dropped: Record<string, number>; unreadable: number } {
+  const out: StateExpenditureRow[] = [];
+  const dropped: Record<string, number> = {};
+  let unreadable = 0;
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const filerId = row === null ? null : text(row, 'filer_id');
+    const schedule = row === null ? null : text(row, 'filing_sched_abbrev');
+    if (
+      row === null ||
+      filerId === null ||
+      !FILER_ID.test(filerId) ||
+      schedule === null ||
+      !(NY_SPENDING_SCHEDULES as readonly string[]).includes(schedule)
+    ) {
+      bump(dropped, 'expense_row_invalid');
+      continue;
+    }
+    const reportId = nyReportId(filerId, text(row, 'election_year'), text(row, 'filing_abbrev'));
+    if (reportId === null) {
+      bump(dropped, 'expense_row_invalid');
+      continue;
+    }
+    if (text(row, 'r_amend') !== 'Y' && superseded.has(reportId)) {
+      bump(dropped, 'expense_superseded');
+      continue;
+    }
+    if (text(row, 'r_itemized') === 'N') {
+      bump(dropped, 'expense_unitemised');
+      continue;
+    }
+    const purposeCode = text(row, 'purpose_code_desc');
+    if (schedule === NY_PURPOSE_SCHEDULE && purposeCode === NY_REIMBURSEMENT_DETAIL) {
+      bump(dropped, 'reimbursement_detail');
+      continue;
+    }
+    const date = dateOf(text(row, 'sched_date'));
+    const amountCents = centsOf(text(row, 'org_amt'));
+    if (date === null || amountCents === null) unreadable += 1;
+    out.push({
+      filerId,
+      reportId,
+      date: date ?? '',
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: nyPurposeCodeOf(schedule, purposeCode),
+      purposeText: text(row, 'trans_explntn'),
+      payeeName: payeeName(row),
+      payeeEntityCode: null,
+      payeeZip: text(row, 'flng_ent_zip'),
+    });
+  }
+  return { rows: out, dropped, unreadable };
 }
 
 /** What a parser needs to classify an individual inside it: the run's classifier and the text columns read. */
@@ -900,7 +1116,10 @@ export type NyBoeAdapterOptions = {
   readonly classifier?: StateClassifier;
 };
 
-type NyBoeAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type NyBoeAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures'>> & { report(): AdapterReport };
+
+const SPENDING_WHERE = `filing_sched_abbrev in(${quoted(NY_SPENDING_SCHEDULES)})`;
 
 /** One fresh `ny-boe` adapter: it remembers its field check and its counts. */
 export function createNyBoeAdapter(options: NyBoeAdapterOptions = {}): NyBoeAdapter {
@@ -1142,6 +1361,56 @@ export function createNyBoeAdapter(options: NyBoeAdapterOptions = {}): NyBoeAdap
         yield* named;
         yield* sums.rows();
       }
+    },
+
+    async *expenditures(ctx, window) {
+      datedWindow(window);
+      await ensureFields(ctx);
+      const dates = windowWhere(window);
+      let read = 0;
+      let kept = 0;
+      let unreadable = 0;
+      for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
+        const ids = filerList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const superseded = parseSpendingReportCounts(
+          await all(
+            ctx,
+            NY_BOE_CF,
+            {
+              $select: SPENDING_REPORT_SELECT.join(','),
+              $where: `filer_id in(${ids}) AND ${SPENDING_WHERE} AND ${dates}`,
+              $group: REPORT_GROUP.join(','),
+              $order: REPORT_GROUP.join(','),
+            },
+            NY_CF_DATASET,
+          ),
+        );
+        for await (const page of pages(
+          ctx,
+          NY_BOE_CF,
+          {
+            $select: SPENDING_SELECT.join(','),
+            $where: `filer_id in(${ids}) AND ${SPENDING_WHERE} AND ${dates}`,
+            $order: ':id',
+          },
+          NY_CF_DATASET,
+        )) {
+          const parsed = parseExpenditurePage(page, superseded);
+          read += page.length;
+          kept += parsed.rows.length;
+          unreadable += parsed.unreadable;
+          duplicatesRemoved += parsed.dropped['expense_superseded'] ?? 0;
+          addDropped(parsed.dropped);
+          yield* parsed.rows;
+        }
+      }
+      ctx.log.info('ny_boe.expenditures', {
+        dataset: NY_CF_DATASET,
+        cycle: window.cycle,
+        rows_read: read,
+        rows_kept: kept,
+        rows_unreadable: unreadable,
+      });
     },
 
     report() {

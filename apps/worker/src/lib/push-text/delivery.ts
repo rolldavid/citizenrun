@@ -9,6 +9,7 @@ export const PUSH_DELIVERY = {
   like: { ttl: 3_600, priority: 'normal', channelId: 'social' },
   comment: { ttl: 3_600, priority: 'normal', channelId: 'social' },
   reply: { ttl: 3_600, priority: 'normal', channelId: 'social' },
+  repost: { ttl: 3_600, priority: 'normal', channelId: 'social' },
   follow: { ttl: 3_600, priority: 'normal', channelId: 'social' },
   tag: { ttl: 3_600, priority: 'normal', channelId: 'social' },
   public_declaration: { ttl: 3_600, priority: 'normal', channelId: 'civic' },

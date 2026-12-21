@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-22 20:26:06.707272+00",
+      "2024-02-22 20:26:06.707294+00",
+      "{}",
+      "ocd-vote/4305b8a0-de85-4f0b-84ac-fcd5d38f021b",
+      "",
+      "Senate Amendment 1 concurred in as amended, Ayes 61, Noes 35",
+      "{}",
+      "2024-02-22T06:00:00+00:00",
+      "pass",
+      "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "AJR6-SA1-AJR6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aae73305-4cf7-4df2-84fd-3b607b5e71f9",
+        "yes",
+        "61",
+        "ocd-vote/4305b8a0-de85-4f0b-84ac-fcd5d38f021b"
+      ],
+      [
+        "9322c69b-6b2a-453d-8071-1c478cc1e4c7",
+        "no",
+        "35",
+        "ocd-vote/4305b8a0-de85-4f0b-84ac-fcd5d38f021b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 00:50:14.609813+00",
+      "2024-05-30 07:33:04.386745+00",
+      "{\"status\": \"Status: A - Enrolled\"}",
+      "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+      "AJR 6",
+      "Relating to: the appropriation authority of the legislature and the allocation of moneys Wisconsin receives from the federal government (second consideration).",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-06T06:00:00+00:00",
+      "2024-04-29T05:00:00+00:00",
+      "Published 4-29-2024.  Enrolled Joint Resolution 14",
+      "2024-02-13T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "47f56af7-d301-4bb3-87f7-649b37f6c67a",
+        "Enrolled Joint Resolution",
+        "",
+        "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+        "{}",
+        ""
+      ],
+      [
+        "0313e79f-82b0-4919-8b08-a770d89f3103",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+        "{}",
+        ""
+      ],
+      [
+        "244e7f4b-dd57-4928-8142-1ad83f22a13f",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+        "{}",
+        ""
+      ],
+      [
+        "219e32e5-2b11-4ffa-a112-bee09b483b02",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/2e3d4bfc-2cff-4216-96b0-f596b3cc502d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

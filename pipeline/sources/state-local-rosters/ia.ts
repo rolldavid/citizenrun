@@ -1,6 +1,7 @@
 // County election directories use either a heading above a group of names or a bold
 // role in an individual name cell. Only the latter row can inherit an inline role.
 import { load } from 'cheerio';
+import { iowaCountyRows } from './ia-county.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 import {
@@ -53,19 +54,23 @@ const counties = [
 
 export const iowaDirectories = counties.flatMap(([fips, county, base]) =>
   // Hancock lists districts but no school office rows.
-  (['city', 'school'] as const)
-    .filter((kind) => kind === 'city' || fips !== '19081')
+  (['city', 'school', 'county'] as const)
+    .filter((kind) => kind !== 'school' || fips !== '19081')
     .map((kind) => ({
       key: 'ia-' + fips + '-' + kind + '-officials',
       county,
       fips,
       kind,
       title:
-        (kind === 'city' ? 'City' : 'School District') +
+        (kind === 'city' ? 'City' : kind === 'county' ? 'County' : 'School District') +
         ' Elected Officials in ' +
         county +
         ' County, Iowa',
-      url: 'https://' + base + 'elected_officials/' + (kind === 'city' ? 'city/' : 'school_board/'),
+      url:
+        'https://' +
+        base +
+        'elected_officials/' +
+        (kind === 'city' ? 'city/' : kind === 'county' ? 'county/' : 'school_board/'),
     })),
 );
 type Directory = (typeof iowaDirectories)[number];
@@ -99,7 +104,9 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
     !(
       city
         ? /^(?:Elected Officials )?City$/u
-        : /^(?:Elected Officials School Board|School District)$/u
+        : s.kind === 'county'
+          ? /^(?:Elected Officials )?County$/u
+          : /^(?:Elected Officials School Board|School District)$/u
     ).test(words($('h1').text())) ||
     !$('.filterDiv').length ||
     !$('.offRow').length
@@ -119,6 +126,20 @@ export function parseIowaOfficials(html: string, s: Directory, day: string): Dir
       directory,
       sentence: 'A published use policy requires review.',
     };
+  if (s.kind === 'county') {
+    const rows = iowaCountyRows($, s, day);
+    return rows
+      ? {
+          kind: 'ok',
+          directory,
+          rows,
+          counts: countsOf(rows, 1, 0, $('.offRow').length - rows.length),
+          refused: [],
+          failed: [],
+          unreadLines: [],
+        }
+      : invalid;
+  }
   const rows: DirectoryRow[] = [];
   const units = new Set<string>();
   for (const el of $('.filterDiv').toArray()) {

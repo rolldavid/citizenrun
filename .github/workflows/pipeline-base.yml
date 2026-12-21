@@ -40,9 +40,11 @@ on:
 permissions:
   contents: read
 
+# Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
   group: pipeline-base
   cancel-in-progress: false
+  queue: max
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # Logs print counts only, and no job uploads an artifact (D-116).
@@ -398,6 +400,10 @@ jobs:
 
   # Conditional requests of every pay register and statute page; a changed page is re-grounded.
   pay:
+    concurrency:
+      group: pipeline-pay-writer
+      cancel-in-progress: false
+      queue: max
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 7 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'pay'))
     runs-on: ubuntu-24.04
     environment: staging

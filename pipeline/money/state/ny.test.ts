@@ -24,6 +24,7 @@ import {
   NY_BOE_METADATA,
   NY_COLUMNS,
   NY_LISTED_OFFICE_TEXTS,
+  NY_PURPOSE_CLASSES,
   NY_STATEWIDE_OFFICE_TEXTS,
   NY_TEXT_COLUMNS,
   NyBoeError,
@@ -31,14 +32,17 @@ import {
   ORG_SELECT,
   REPORT_SELECT,
   SOCRATA_PAGE_ROWS,
+  SPENDING_SELECT,
   createNyBoeAdapter,
   nyBoeEntry,
   nyBoeProfile,
   nyClassOf,
   parseContributionPage,
+  parseExpenditurePage,
   parseFilerRows,
   parseIndividualSums,
   parseReportCounts,
+  parseSpendingReportCounts,
   sumSelect,
 } from '../../sources/states/ny-boe.ts';
 import type { NyTextColumns, RecordedFields } from '../../sources/states/ny-boe.ts';
@@ -53,6 +57,7 @@ import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines } from './spending.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { STATE_ADAPTER_ID_PATTERN } from './types.ts';
 import type { StateFiler, StateScopeEntry, StateWindow } from './types.ts';
@@ -1142,7 +1147,7 @@ describe('the ny-boe registry entry', () => {
       const { meta } = await readSavedSample(path);
       expect(meta.originalSha256 === undefined).toBe(meta.transformations === undefined);
       const entries = meta.transformations ?? [];
-      if (name === 'contributions-full.json') {
+      if (name === 'contributions-full.json' || name === 'expenditures.json') {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.originalSha256).not.toBe(meta.sha256);
         expect(entries.some((entry) => entry.startsWith('cut to '))).toBe(true);
@@ -1155,5 +1160,159 @@ describe('the ny-boe registry entry', () => {
         expect(rows.length, name).toBeLessThanOrEqual(20);
       }
     }
+  });
+});
+
+describe('the ny-boe expenditures', () => {
+  const SAVED = fixtureRows('expenditures.json');
+  const FILER = '20710';
+  const SELECT_SPENDING = SPENDING_SELECT.join(',');
+
+  /** The payment queries: the amendment counts (the report select over the payment schedules) and the rows. */
+  function spendingRoute(rows: string = fixtureText('expenditures.json')): Route {
+    return (url) => {
+      const where = url.searchParams.get('$where') ?? '';
+      if (select(url) === SELECT_REPORTS && where.includes("filing_sched_abbrev in('F','H','J')")) {
+        return { body: fixtureText('expenditure-reports.json') };
+      }
+      return select(url) === SELECT_SPENDING ? { body: rows } : null;
+    };
+  }
+
+  async function spend(rows?: string) {
+    const fetcher = fakeFetcher([metadataRoute(), spendingRoute(rows), dataRoute()]);
+    const adapter = createNyBoeAdapter({ recordedFields: RECORDED });
+    const bucket = createMemoryBucket();
+    const ctx = context(fetcher, bucket);
+    const out = await collect(adapter.expenditures(ctx, window([FILER])));
+    return { adapter, fetcher, bucket, rows: out, report: adapter.report() };
+  }
+
+  function lines(rows: Awaited<ReturnType<typeof spend>>['rows']) {
+    return buildStateSpendingLines({
+      scope: 'NY',
+      profile: nyBoeProfile,
+      stateSiteUrl: testScope.state_site_url,
+      reads: [{ window: window([FILER]), rows, totals: [] }],
+      purposeMap: NO_PURPOSE_MAP,
+      now: NOW.toISOString(),
+    });
+  }
+
+  it('the payment query selects no address, city or state, and the payee name and ZIP code only for the payee test', async () => {
+    const { fetcher, bucket } = await spend();
+    const queries = fetcher.urls
+      .map((url) => new URL(url))
+      .filter((url) => url.pathname.startsWith('/resource/'));
+    expect(queries.map(select)).toEqual([SELECT_REPORTS, SELECT_SPENDING]);
+    for (const url of queries) {
+      expect(select(url)).not.toMatch(/add1|addr|city|state|phone|email|\*/);
+      expect(url.searchParams.get('$where')).toContain(
+        "sched_date between '2023-01-01T00:00:00.000' and '2024-12-31T23:59:59.999'",
+      );
+    }
+    expect(bucket.keys()).toEqual([]);
+    expect(fetcher.fetchCalls).toBe(0);
+    expect(fetcher.downloadCalls).toBe(0);
+  });
+
+  it('every saved row of a payment schedule is yielded with its code, an unitemised row dropped and counted', async () => {
+    const itemised = SAVED.filter((row) => opt(row, 'r_itemized') !== 'N');
+    expect(itemised.length).toBeLessThan(SAVED.length);
+    const { rows, report } = await spend();
+    expect(rows.map((row) => [row.reportId, row.date, row.amountCents])).toEqual(
+      itemised.map((row) => [
+        `${FILER}-${str(row, 'election_year')}-${str(row, 'filing_abbrev')}`,
+        str(row, 'sched_date').slice(0, 10),
+        parseCents(str(row, 'org_amt')),
+      ]),
+    );
+    expect(report.rowsDropped).toContainEqual({
+      reason: 'expense_unitemised',
+      count: SAVED.length - itemised.length,
+    });
+    for (const row of rows) {
+      expect(Object.hasOwn(NY_PURPOSE_CLASSES, row.purposeCode ?? ''), row.purposeCode ?? '').toBe(
+        true,
+      );
+      expect(row.payeeEntityCode).toBeNull();
+    }
+  });
+
+  it('Board purpose codes map to purposes by code, transfers out and loan repayments by schedule, and an unknown code is not_categorised', () => {
+    expect(NY_PURPOSE_CLASSES['F|Political Contributions']).toBe('contributions');
+    expect(NY_PURPOSE_CLASSES['F|Non-Political Donations']).toBe('donations');
+    expect(NY_PURPOSE_CLASSES['F|Print Ads']).toBe('advertising');
+    expect(NY_PURPOSE_CLASSES['H']).toBe('transfers');
+    expect(NY_PURPOSE_CLASSES['J']).toBe('loan_repayments');
+    const base = SAVED.find(
+      (row) => opt(row, 'r_itemized') === 'Y' && str(row, 'filing_sched_abbrev') === 'F',
+    );
+    if (base === undefined) throw new Error('no itemised schedule F row');
+    const parsed = parseExpenditurePage([
+      { ...base, purpose_code_desc: 'Print Ads' },
+      { ...base, filing_sched_abbrev: 'H', purpose_code_desc: undefined },
+      { ...base, purpose_code_desc: 'Fixture Unknown Code' },
+    ]);
+    const built = lines(parsed.rows);
+    expect(built.lines.map((line) => [line.purpose, line.basis]).sort()).toEqual([
+      ['advertising', 'filed_code'],
+      ['not_categorised', 'none'],
+      ['transfers', 'filed_code'],
+    ]);
+    expect(built.report.rows.unknown_code).toBe(1);
+  });
+
+  it("a reimbursement's detail items and a superseded original's rows add nothing, each counted", () => {
+    const base = SAVED.find(
+      (row) => opt(row, 'r_itemized') === 'Y' && str(row, 'filing_sched_abbrev') === 'F',
+    );
+    if (base === undefined) throw new Error('no itemised schedule F row');
+    const reportId = `${FILER}-${str(base, 'election_year')}-${str(base, 'filing_abbrev')}`;
+    const superseded = parseSpendingReportCounts([
+      { ...base, r_amend: 'Y', row_count: '3' },
+      { ...base, r_amend: 'N', row_count: '2' },
+    ]);
+    expect([...superseded]).toEqual([reportId]);
+    const parsed = parseExpenditurePage(
+      [
+        { ...base, r_amend: 'N' },
+        { ...base, r_amend: 'Y' },
+        { ...base, r_amend: 'Y', purpose_code_desc: 'Reimbursement Detail Item' },
+      ],
+      superseded,
+    );
+    expect(parsed.rows).toHaveLength(1);
+    expect(parsed.dropped).toEqual({ expense_superseded: 1, reimbursement_detail: 1 });
+  });
+
+  it('no payee is named and, with no report summary, every line reads no_second_source', async () => {
+    const { adapter, rows } = await spend();
+    expect('expenditureTotals' in adapter).toBe(false);
+    const built = lines(rows);
+    expect(built.lines.length).toBeGreaterThan(0);
+    expect(built.payees).toEqual([]);
+    for (const line of built.lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
+    const text = JSON.stringify(built);
+    for (const value of ['Fixture', '00000']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('a row whose date or amount cannot be read is yielded unreadable, never dropped', () => {
+    const base = SAVED.find((row) => opt(row, 'r_itemized') === 'Y');
+    if (base === undefined) throw new Error('no itemised row');
+    const parsed = parseExpenditurePage([
+      { ...base, sched_date: 'not a date' },
+      { ...base, org_amt: '12.345' },
+    ]);
+    expect(parsed.unreadable).toBe(2);
+    expect(parsed.rows.map((row) => [row.date, Number.isNaN(row.amountCents)])).toEqual([
+      ['', false],
+      [str(base, 'sched_date').slice(0, 10), true],
+    ]);
+    expect(lines(parsed.rows).report.rows.unreadable).toBe(2);
   });
 });

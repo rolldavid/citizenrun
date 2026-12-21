@@ -73,10 +73,11 @@ describe('useSettingsPrivacyViewModel', () => {
   it('offers no AI-screening choice and records no consent', () => {
     const hook = mount();
     const data = dataOf(hook.result.current);
-    // The person, the tag policy's control and the personalization switch (D-900).
+    // The person, the tag policy's control, the personalization switch and who can message (D-900).
     expect(Object.keys(data).sort()).toEqual([
       'errorCode',
       'me',
+      'onSetDmPolicy',
       'onSetPersonalize',
       'onSetTagPolicy',
       'saving',
@@ -253,5 +254,105 @@ describe('useSettingsPrivacyViewModel', () => {
       await Promise.resolve();
     });
     expect(patches()).toEqual([]);
+  });
+
+  describe('who can message me', () => {
+    it("choosing People I follow sends PATCH /v1/me { dmPolicy: 'following' }", async () => {
+      answerPatch(json(200, fixtureMe({ dmPolicy: 'following' })));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('following');
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(patches()).toEqual([['PATCH', '/v1/me', { dmPolicy: 'following' }]]);
+    });
+
+    it('saving is dmPolicy while the request runs and null after', async () => {
+      answerPatch(json(200, fixtureMe({ dmPolicy: 'none' })));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('none');
+      });
+      expect(dataOf(hook.result.current).saving).toBe('dmPolicy');
+      // Not optimistic: the group keeps Me's value while the request is in flight.
+      expect(dataOf(hook.result.current).me.dmPolicy).toBe('everyone');
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(dataOf(hook.result.current)).toMatchObject({
+        me: { dmPolicy: 'none' },
+        errorCode: null,
+      });
+    });
+
+    it('the answered Me is written into the E-ME-01 cache', async () => {
+      answerPatch(json(200, fixtureMe({ dmPolicy: 'following' })));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('following');
+      });
+      await waitFor(() => {
+        expect(readMeFromCache(queryClient.get())?.dmPolicy).toBe('following');
+      });
+      expect(dataOf(hook.result.current).me.dmPolicy).toBe('following');
+    });
+
+    it('choosing the current value sends nothing', async () => {
+      answerPatch(json(200, ME));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('everyone');
+      });
+      expect(dataOf(hook.result.current).saving).toBeNull();
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(patches()).toEqual([]);
+    });
+
+    it('a second choice while saving sends nothing', async () => {
+      answerPatch(json(200, fixtureMe({ dmPolicy: 'following' })));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('following');
+        dataOf(hook.result.current).onSetDmPolicy('none');
+      });
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('none');
+        dataOf(hook.result.current).onSetTagPolicy('none');
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(patches()).toEqual([['PATCH', '/v1/me', { dmPolicy: 'following' }]]);
+    });
+
+    it('a refusal leaves dmPolicy as it was', async () => {
+      answerPatch(apiError(429, 'rate_limited'));
+      const hook = mount();
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('none');
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+      expect(dataOf(hook.result.current)).toMatchObject({
+        me: { dmPolicy: 'everyone' },
+        errorCode: 'rate_limited',
+      });
+      expect(readMeFromCache(queryClient.get())?.dmPolicy).toBe('everyone');
+
+      // The next attempt clears the error.
+      answerPatch(json(200, fixtureMe({ dmPolicy: 'none' })));
+      act(() => {
+        dataOf(hook.result.current).onSetDmPolicy('none');
+      });
+      expect(dataOf(hook.result.current).errorCode).toBeNull();
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).me.dmPolicy).toBe('none');
+      });
+    });
   });
 });

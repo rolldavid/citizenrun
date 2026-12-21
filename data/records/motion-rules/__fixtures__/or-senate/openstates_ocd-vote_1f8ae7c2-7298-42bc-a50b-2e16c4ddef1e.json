@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-24 20:06:47.934496+00",
+      "2023-05-23 04:08:00.702082+00",
+      "{}",
+      "ocd-vote/1f8ae7c2-7298-42bc-a50b-2e16c4ddef1e",
+      "",
+      "Third reading. Taken from 04-19 Calendar and placed on 04-25 Calendar. Ayes, 15; Nays, 12--Anderson, Bonham, Boquist, Girod, Hansell, Hayden, Knopp, Linthicum, Robinson, Smith DB, Thatcher, Weber; Excused, 3--Findley, Gorsek, Meek.",
+      "{}",
+      "2023-04-19T20:07:00+00:00",
+      "pass",
+      "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6d438a24-8190-4007-bc1c-ab14d9037627",
+        "yes",
+        "15",
+        "ocd-vote/1f8ae7c2-7298-42bc-a50b-2e16c4ddef1e"
+      ],
+      [
+        "e1e7e917-18ac-4269-8759-0da7901d6933",
+        "no",
+        "12",
+        "ocd-vote/1f8ae7c2-7298-42bc-a50b-2e16c4ddef1e"
+      ],
+      [
+        "6207cb0f-bb67-4c98-bb75-1b0f2faaeb06",
+        "absent",
+        "3",
+        "ocd-vote/1f8ae7c2-7298-42bc-a50b-2e16c4ddef1e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 10:03:43.733558+00",
+      "2023-06-15 04:04:06.912643+00",
+      "{}",
+      "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+      "SB 886",
+      "Relating to the release of animal data.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-09T19:28:41+00:00",
+      "2023-06-14T18:56:36+00:00",
+      "Effective date, January 1, 2024.",
+      "2023-06-01T17:16:39+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "18ffed5d-fed3-49fd-b7dd-a884aa665896",
+        "A-Engrossed",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "a8dbbb49-fa56-4b40-a16d-6e542fa26d9e",
+        "Enrolled",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "159511b6-af9b-4ea4-ae6e-446b7539c887",
+        "Introduced",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "332b7267-4d46-4338-9ec8-5b9776354f5a",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ],
+      [
+        "fcb463a0-dedc-4d80-b58d-27626a806574",
+        "SNR Amendment -1",
+        "",
+        "ocd-bill/c2bf81ed-5158-41a6-a40d-cd526af4247b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

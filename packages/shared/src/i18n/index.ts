@@ -18,6 +18,7 @@ import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
 import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
+import { messages } from './en/messages.ts';
 import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
@@ -48,6 +49,7 @@ export const RESOURCES = {
     activity,
     post,
     safety,
+    messages,
     // English only: these three fall back to English in every other locale (fallbackLng).
     record,
     funding,
@@ -75,6 +77,7 @@ export const NAMESPACES = [
   'activity',
   'post',
   'safety',
+  'messages',
   'record',
   'funding',
   'method',

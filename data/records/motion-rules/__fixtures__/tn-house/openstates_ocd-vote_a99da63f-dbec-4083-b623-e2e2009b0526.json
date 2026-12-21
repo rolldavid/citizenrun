@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 20:53:09.089323+00",
+      "2024-10-19 07:11:22.1459+00",
+      "{}",
+      "ocd-vote/a99da63f-dbec-4083-b623-e2e2009b0526",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR  MOTION TO ADOPT  AMENDMENT # 5 BY PARKINSON PASSAGE ON THIRD CONSIDERATION  4/25/2024  Failed",
+      "{passage}",
+      "2024-04-25",
+      "fail",
+      "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "56757c8b-b417-402e-b51c-43a742b819e3",
+        "yes",
+        "30",
+        "ocd-vote/a99da63f-dbec-4083-b623-e2e2009b0526"
+      ],
+      [
+        "3eb47969-7c0a-4c06-98cb-9559e569b6d1",
+        "no",
+        "56",
+        "ocd-vote/a99da63f-dbec-4083-b623-e2e2009b0526"
+      ],
+      [
+        "d52e75e4-fd0f-4276-849f-ce161bae657c",
+        "not voting",
+        "1",
+        "ocd-vote/a99da63f-dbec-4083-b623-e2e2009b0526"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-01 00:55:33.523429+00",
+      "2024-05-15 01:01:52.114283+00",
+      "{}",
+      "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+      "SB 1266",
+      "Education, Dept. of - As introduced, changes from February 1 to February 15, the date by which the commissioner is required to annually report to the governor and the general assembly on the implementation and compliance with the Schools Against Violence in Education Act. - Amends TCA Title 49.",
+      "{bill}",
+      "{\"Dept. of\",Education}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-31",
+      "2024-04-25",
+      "Subst. for comp. HB.",
+      "2024-04-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "35737dd8-9615-4ecd-ace2-05446a1f41f0",
+        "Current Version",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "39e3886c-8033-40d1-9978-5751be6caba3",
+        "Amendment SA0779",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "b36b726b-abfc-47dc-8d8f-78bfeabe0685",
+        "Amendment HA0321",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "7bb887b0-1a67-4cba-8611-c4b99a0219cb",
+        "Amendment HA0622",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "2a617812-6ec3-4a8e-853f-612de1c89c4e",
+        "Amendment HA1106",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "632a35c1-4943-4ef1-a078-8f7529c6a8a4",
+        "Amendment HA1107",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "43fdb7a6-3ee3-44fb-87cf-e2aeda87b38a",
+        "Amendment HA1132",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ],
+      [
+        "c19cf931-1121-404b-8746-9b4ed8729176",
+        "Amendment HA1141",
+        "",
+        "ocd-bill/46a42778-8f24-471e-8de9-b3f846f5603e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

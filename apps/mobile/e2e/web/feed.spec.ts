@@ -6,7 +6,13 @@ import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { apiHeaders } from './helpers/api.ts';
 import { freezeClock } from './helpers/clock.ts';
-import { findInSnapshot, nextFeedPage, reasonSentence } from './helpers/feed.ts';
+import {
+  findInSnapshot,
+  nextFeedPage,
+  reasonSentence,
+  repostHeaderText,
+  scrollFeedUntilVisible,
+} from './helpers/feed.ts';
 import { signedInState } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
@@ -82,7 +88,14 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
 
   let refreshed = await reload();
   expect(refreshed.snapshotId).toBe(first.snapshotId);
-  const original = refreshed.items.find((item) => item.type === 'post');
+  // The first item with a like: a post, or a repost, whose like acts on the original.
+  const likeable = (items: typeof refreshed.items) => {
+    const item = items.find((entry) => entry.type === 'post' || entry.type === 'repost');
+    if (item?.type === 'post') return { item, post: item.post, key: 'post' as const };
+    if (item?.type === 'repost') return { item, post: item.original, key: 'original' as const };
+    return null;
+  };
+  const original = likeable(refreshed.items);
   if (!original) throw new Error('Missing seeded post');
   const likePath = '/v1/posts/' + original.post.id + '/like';
   if (original.post.viewer.liked) {
@@ -90,7 +103,7 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     expect(off.ok()).toBe(true);
     refreshed = await reload();
   }
-  const target = refreshed.items.find((item) => item.type === 'post');
+  const target = likeable(refreshed.items);
   if (!target) throw new Error('Missing reloaded post');
   const updated = target.post.counts.likes + 1;
   const like = page.getByTestId(feed.itemLike).first();
@@ -115,8 +128,8 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
   expect((await liked).ok()).toBe(true);
   await page.unroute(path);
   const after = await reload();
-  expect(after.items.find((item) => item.id === target.id)).toMatchObject({
-    post: { viewer: { liked: true }, counts: { likes: updated } },
+  expect(after.items.find((item) => item.id === target.item.id)).toMatchObject({
+    [target.key]: { viewer: { liked: true }, counts: { likes: updated } },
   });
   await expectNoA11yViolations(page);
 
@@ -183,4 +196,31 @@ test('the feed pages, likes, hides and explains', async ({ page }, info) => {
     }
     await expectNoA11yViolations(page);
   }
+
+  // Step 7: the three seeded reposts of seed account 08's post 8, by accounts the viewer follows,
+  // collapse into one item under one header that names the first and counts the others, with no
+  // reposter's note.
+  const latest = await reload();
+  const collapsed = await findInSnapshot(
+    page,
+    latest,
+    (item) =>
+      item.type === 'repost' &&
+      item.original.author.handle === 'seed_user_08' &&
+      item.original.caption === 'Seed post 8.',
+    25,
+  );
+  if (collapsed?.type !== 'repost')
+    throw new Error('The seeded reposts of post 8 are not in the feed');
+  expect(collapsed.repostCount).toBe(3);
+  const headerText = repostHeaderText(collapsed);
+  const repostCard = cards
+    .filter({ has: page.getByTestId(feed.repostHeader).filter({ hasText: headerText }) })
+    .filter({ hasText: 'Seed post 8.' });
+  const header = repostCard.getByTestId(feed.repostHeader);
+  await scrollFeedUntilVisible(page, header, collapsed.position + 10);
+  await expect(header.first()).toHaveText(headerText);
+  await expect(repostCard.first().getByTestId(feed.itemNote.id('note'))).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  await shot(page, 'feed-repost-collapse');
 });

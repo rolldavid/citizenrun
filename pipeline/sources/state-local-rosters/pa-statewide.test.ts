@@ -400,3 +400,138 @@ it('uses the full staggered board as context and only places independently refre
   expect(paSheet(report([first, second, asOf(third, '2026-01-04')]), today)).toBeNull();
   expect(paSheet(report([asOf(tax, '2025-12-22')]), today)).toBeNull();
 });
+
+const councilDay = '2026-12-21';
+const council = ['Ari', 'Bea', 'Cory', 'Drew', 'Eli', 'Flo', 'Gia'].map((given, index) => [
+  'ALLEGHENY',
+  '020063',
+  'ASPINWALL BORO',
+  'Boroughs',
+  '0' + String(index + 2),
+  index === 0 ? 'President / Chairperson' : 'Council Member',
+  given + ' Fixture',
+  'Democrat',
+  index < 3 ? 2028 : 2030,
+  index === 0 ? Date.parse('2024-01-09') / 86400000 + 25569 : date,
+  'Private',
+  'private@example.org',
+  'Private',
+]);
+function councilRows(entries: (number | string)[][], day = councilDay) {
+  const data = report(entries).map((row) =>
+    row[0] === 'BETA' ? ['ALLEGHENY', ...row.slice(1)] : row,
+  );
+  return (paSheet(data, day) ?? []).map(directoryHolderOf).filter((row) => row !== null);
+}
+
+it('requires regular county contests spanning all seven seats and independent in-term updates', () => {
+  const rows = councilRows(council);
+  expect(rows).toHaveLength(7);
+  expect(JSON.stringify(rows)).not.toContain('Private');
+  expect(rows.filter((row) => paEvidence(row.quote, councilDay))).toHaveLength(6);
+  for (const [i, j, value] of [
+    [0, 9, Date.parse('2023-12-31') / 86400000 + 25569],
+    [5, 9, Date.parse('2025-12-30') / 86400000 + 25569],
+    [3, 8, 2028],
+    [3, 8, 2032],
+    [2, 6, 'Ari Fixture'],
+    [2, 6, 'Vacant'],
+    [1, 4, '09'],
+    [3, 5, 'Council Member Ward 2'],
+  ] as const) {
+    const changed = council.map((row, index) =>
+      row.map((item, k) => (index === i && j === k ? value : item)),
+    );
+    expect(councilRows(changed)).toHaveLength(0);
+  }
+  for (const [j, value] of [
+    [1, '020073'],
+    [2, 'AVALON BORO'],
+    [3, 'Second Class Townships'],
+  ] as const) {
+    expect(
+      councilRows(council.map((row) => row.map((item, k) => (j === k ? value : item)))),
+    ).toHaveLength(0);
+  }
+  expect(councilRows(council.slice(1))).toHaveLength(0);
+  expect(councilRows([...council, ...council.slice(0, 1)])).toHaveLength(0);
+  expect(councilRows(council, '2027-11-02')).toHaveLength(0);
+});
+
+it('binds the reviewed DCED borough ID to its exact Census office and only places current entries', () => {
+  const county = jurisdiction('census:990002', {
+    kind: 'county',
+    name: 'Allegheny County',
+    state: 'PA',
+    census_active: true,
+  });
+  const u = jurisdiction('census:133461', {
+    kind: 'city',
+    name: 'Aspinwall borough',
+    state: 'PA',
+    census_active: true,
+  });
+  const o = office('pa-council', {
+    jurisdiction_key: u.source_key,
+    district_key: 'tiger:place:4203320',
+    title: 'Aspinwall borough Council',
+    office_type_id: 'city-council',
+    seats: 7,
+    body_size: 7,
+    partisan: true,
+  });
+  const ref = officeRef(o.slug, {
+    jurisdiction_key: u.source_key,
+    jurisdiction_kind: 'city',
+    district_key: o.district_key,
+    office_type_id: o.office_type_id,
+    template_key: 'borough-council',
+    county_geoid: '42003',
+    body_size: 7,
+    seats: 7,
+    term_years: 4,
+  });
+  const countyRef = officeRef('pa-county', {
+    jurisdiction_key: county.source_key,
+    jurisdiction_kind: 'county',
+    county_geoid: '42003',
+    district_key: 'tiger:county:42003',
+  });
+  const m = {
+    rows: councilRows(council),
+    outcomes: { [PA_DCED_OFFICIALS.key]: 'ok' },
+    refs: [countyRef, ref],
+    units: [county, u],
+    offices: [bodyOfficeOf(o)],
+    records: new Map([[o.slug, o]]),
+    today: councilDay,
+    checkedAt: councilDay + 'T05:00:00.000Z',
+  };
+  const { holdings } = placeDirectoryRows(m);
+  expect(holdings).toHaveLength(6);
+  expect(holdings.every((h) => h.rosterParty === 'democratic')).toBe(true);
+  expect(
+    holdings.every((h) => h.officeKey === o.slug && h.since === null && h.termEnd === null),
+  ).toBe(true);
+  for (const change of [
+    { body_size: 5 },
+    { term_years: 2 },
+    { county_geoid: '42005' },
+    { seats: 5 },
+    { template_key: null },
+  ]) {
+    expect(
+      placeDirectoryRows({ ...m, refs: [countyRef, { ...ref, ...change }] }).holdings,
+    ).toHaveLength(0);
+  }
+  const district_key = 'tiger:place:4299999';
+  expect(
+    placeDirectoryRows({
+      ...m,
+      refs: [countyRef, { ...ref, district_key }],
+      records: new Map([[o.slug, { ...o, district_key }]]),
+    }).holdings,
+  ).toHaveLength(0);
+  expect(placeDirectoryRows({ ...m, today: '2026-12-29' }).holdings).toHaveLength(0);
+  expect(placeDirectoryRows({ ...m, rows: m.rows.slice(1) }).holdings).toHaveLength(0);
+});

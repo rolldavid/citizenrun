@@ -1,0 +1,21 @@
+# DATA-records-daily (Nebraska). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 109th Legislature, read 2026-12-21; the dump holds no row
+# for the 110th Legislature yet. Own source: the Legislature's session calendar links each legislative
+# day's view, Journal and summary sheet of the bills acted on; each bill's recorded votes are listed on
+# its page as soon as the vote is completed, each with its stage, motion, totals and every senator's
+# vote, read 2026-12-21.
+state: NE
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ne/government'
+  sessions:
+    - id: '109'
+      name: '109th Legislature (2025-2026)'
+      start: 2025-01-08
+      end: 2026-04-19
+own_source:
+  host: nebraskalegislature.gov
+  listing_url: 'https://nebraskalegislature.gov/calendar/calendar.php'
+  format: html
+  parser: null
+  reason: "no parser yet: the session calendar links each legislative day's summary sheet of the bills acted on; each bill's recorded votes (bills/view_all_votes.php) give each vote's stage, motion, totals and every senator's vote, listed as soon as the vote is completed"
+chambers: [ne-legislature]

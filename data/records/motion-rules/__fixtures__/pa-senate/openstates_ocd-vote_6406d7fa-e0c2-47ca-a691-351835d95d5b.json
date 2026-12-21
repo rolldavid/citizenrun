@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 20:41:44.842668+00",
+      "2024-12-18 20:46:24.496492+00",
+      "{}",
+      "ocd-vote/6406d7fa-e0c2-47ca-a691-351835d95d5b",
+      "",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2024-06-11T20:27:00+00:00",
+      "pass",
+      "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=504#SB 1154"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2702c1c9-fba6-46fe-8203-ad4189ed4462",
+        "yes",
+        "28",
+        "ocd-vote/6406d7fa-e0c2-47ca-a691-351835d95d5b"
+      ],
+      [
+        "19cf59c9-9d50-4cde-aca0-ec1671114e72",
+        "no",
+        "21",
+        "ocd-vote/6406d7fa-e0c2-47ca-a691-351835d95d5b"
+      ],
+      [
+        "4de4c43f-d48e-4c01-b3f6-aa002af9cf84",
+        "other",
+        "0",
+        "ocd-vote/6406d7fa-e0c2-47ca-a691-351835d95d5b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-04-27 07:44:35.040387+00",
+      "2024-12-03 05:47:18.902085+00",
+      "{}",
+      "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+      "SB 1154",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, providing for institutions of higher education and for Performance-based Funding Council.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2024-04-26T04:00:00+00:00",
+      "2024-07-17T04:00:00+00:00",
+      "Act No. 90 of 2024",
+      "2024-07-11T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7dd863c-b114-4eb8-b2ba-1eb7df1b0bca",
+        "Printer's No. PN1819",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ],
+      [
+        "52d107f3-034c-457f-94e3-411538d2a6db",
+        "Printer's No. PN1713",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ],
+      [
+        "40d13e19-e5c3-45fe-b35c-31a43ff04bfa",
+        "House Amendment A05499",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ],
+      [
+        "260f663c-de86-4264-99df-fb7e1cece59c",
+        "House Amendment A05529",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ],
+      [
+        "83ace5aa-d05e-4310-a36c-03a6c7b3ca94",
+        "Printer's No. PN1559",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ],
+      [
+        "e4a6ca94-6682-4165-ada9-426b54163803",
+        "Senate Amendment A04868",
+        "",
+        "ocd-bill/56b3dbf1-3527-418f-b2fe-2b0b1fdaf0e2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -12,11 +12,19 @@
 // so the adapter has no `summaries` and every person cycle reads `no_second_source` (D-944). No
 // row carries a per-report link: every Minnesota row links to the scope's `state_site_url`
 // (D-583). Only the columns named below are ever read from a row (INV-75, INV-86).
+//
+// The same page links the Board's file of itemised general expenditures and contributions made by
+// candidates' committees (PIPE-money-state step 4b), read once per run with every window's rows
+// kept in memory. Its expenditure type is the only code the file carries; a payment's purpose
+// text goes only to the run's purpose lookup, and its vendor's name and ZIP code only to the run's
+// payee test, which counts every Minnesota payee as an individual since the file types no vendor
+// (A1b). The Board publishes no report summary, so no expenditure total is offered (D-944).
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { load } from 'cheerio';
 import { parse } from 'csv-parse';
 import { IsoDateSchema } from '@citizenrun/shared';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { StreamMeta, StreamResult } from '../../lib/fetch/types.ts';
@@ -40,6 +48,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -56,6 +65,9 @@ export const MN_DOWNLOADS_HOST = 'cfb.mn.gov';
 export const MN_DOWNLOADS_SECTION = 'Itemized contributions received of over $200';
 /** The first cell of the table row whose link is the candidates' file. */
 export const MN_DOWNLOADS_ROW = 'Candidates';
+/** The page's heading over the table of expenditures and contributions made. */
+export const MN_EXPENDITURES_SECTION =
+  'Itemized general expenditures and contributions made of over $200';
 /** The page measured 39,144 bytes on 2026-12-20. */
 export const MN_PAGE_MAX_BYTES = 2_000_000;
 /** The file measured 43,407,624 bytes on 2026-12-20. */
@@ -112,6 +124,36 @@ export const MN_CONTRIBUTION_COLUMNS = [
   'Contrib type',
   'Receipt type',
 ] as const;
+/**
+ * The columns of an expenditure row the adapter reads. `Purpose` goes only to the run's purpose
+ * lookup; the vendor's name and ZIP code only to the run's payee test (A1b). The vendor's city and
+ * state, and the in-kind and affected committee descriptions, are never read.
+ */
+export const MN_EXPENDITURE_COLUMNS = [
+  'Committee reg num',
+  'Entity type',
+  'Vendor name',
+  'Vendor zip',
+  'Amount',
+  'Date',
+  'Purpose',
+  'Year',
+  'Type',
+] as const;
+
+/**
+ * The file's expenditure types (`Type`, as filed) and the purpose each states, by code only: a
+ * contribution made is a contribution; every other type covers payments of any purpose, so its
+ * rows count under `not_categorised` unless the reviewed purpose map places their purpose text.
+ */
+export const MN_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  'Ballot Question Expenditure': 'not_categorised',
+  'Campaign Expenditure': 'not_categorised',
+  Contribution: 'contributions',
+  'Non-Campaign Disbursement': 'not_categorised',
+  'Other Disbursement': 'not_categorised',
+};
+
 /** An individual's name and ZIP code, hashed in memory to count contributors and dropped. */
 export const MN_COUNT_COLUMNS = {
   name: 'Contributor',
@@ -258,6 +300,7 @@ export const mnCfbProfile: StateAdapterProfile = {
   nameFormat: 'last_first',
   stateNameTokens: ['MINNESOTA', 'MINN', 'MN'],
   datasets: [MN_DATASET_ID],
+  purposeClasses: MN_PURPOSE_CLASSES,
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -327,11 +370,18 @@ export function mnRecipientSeat(
   return { officeText: match[2] ?? '', candidateName: (match[1] ?? '').trim() };
 }
 
-/** The link of the candidates' contributions file on the downloads page; null when the page has none on the Board's host. */
-export function extractMnDownloadLink(html: string, pageUrl: string): string | null {
+/**
+ * The link of the candidates' file under a section of the downloads page (the contributions
+ * received unless another is named); null when the page has none on the Board's host.
+ */
+export function extractMnDownloadLink(
+  html: string,
+  pageUrl: string,
+  section: string = MN_DOWNLOADS_SECTION,
+): string | null {
   const $ = load(html);
   const heading = $('h1, h2, h3')
-    .filter((_, element) => $(element).text().replace(/\s+/gu, ' ').trim() === MN_DOWNLOADS_SECTION)
+    .filter((_, element) => $(element).text().replace(/\s+/gu, ' ').trim() === section)
     .first();
   if (heading.length === 0) {
     return null;
@@ -378,6 +428,61 @@ function cell(record: readonly string[], index: number): string {
 function optional(record: readonly string[], index: number): string | null {
   const value = cell(record, index);
   return value === '' ? null : value;
+}
+
+export type MnExpenditureOutcome =
+  | { kind: 'row'; row: StateExpenditureRow; unreadable: boolean }
+  | { kind: 'drop'; reason: string }
+  | { kind: 'skip' };
+
+/**
+ * One expenditure row of a candidate's committee: another entity's row is skipped; a row with no
+ * readable registration number is dropped. The row's report is its year as filed, since the file
+ * names no report. A row whose date or amount cannot be read is yielded marked unreadable (its
+ * date empty, or its amount not a number), never dropped. The purpose text goes on for the
+ * purpose lookup only, the vendor's name and ZIP code for the payee test only.
+ */
+export function parseMnExpenditure(record: readonly string[], cols: Columns): MnExpenditureOutcome {
+  if (!MN_CANDIDATE_RECIPIENT_TYPES.includes(cell(record, cols.at('Entity type')))) {
+    return { kind: 'skip' };
+  }
+  const filerId = cell(record, cols.at('Committee reg num'));
+  if (!REG_NUM.test(filerId)) {
+    return { kind: 'drop', reason: 'expense_row_invalid' };
+  }
+  const date = parseMnDate(cell(record, cols.at('Date')));
+  const amountCents = centsOf(cell(record, cols.at('Amount')));
+  const year = cell(record, cols.at('Year'));
+  return {
+    kind: 'row',
+    unreadable: date === null || amountCents === null,
+    row: {
+      filerId,
+      reportId: YEAR.test(year) ? year : '',
+      date: date ?? '',
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: optional(record, cols.at('Type')),
+      purposeText: optional(record, cols.at('Purpose')),
+      payeeName: optional(record, cols.at('Vendor name')),
+      payeeEntityCode: null,
+      payeeZip: optional(record, cols.at('Vendor zip')),
+    },
+  };
+}
+
+/**
+ * Whether an expenditure row falls in a window: by its own date; a row whose date cannot be read
+ * by its filed year, inside the window's years.
+ */
+export function mnExpenditureInWindow(row: StateExpenditureRow, window: StateWindow): boolean {
+  if (row.date !== '') {
+    return row.date >= window.from && row.date <= window.to;
+  }
+  return (
+    row.reportId !== '' &&
+    row.reportId >= window.from.slice(0, 4) &&
+    row.reportId <= window.to.slice(0, 4)
+  );
 }
 
 /** One row's recipient, when it is a candidate's committee with a readable registration number. */
@@ -682,7 +787,8 @@ export type MnAdapterDeps = {
   readonly classifier?: StateClassifier;
 };
 
-type MnCfbAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type MnCfbAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures'>> & { report(): AdapterReport };
 
 /** One fresh `mn-cfb` adapter: it remembers the file's link, its filers, header checks and counts. */
 export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
@@ -694,6 +800,9 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
   let today: string | null = null;
   let edition: string | null = null;
   let link: string | null = null;
+  let page: string | null = null;
+  /** Every candidate committee's expenditure rows, read once per run. */
+  let spendRows: Promise<StateExpenditureRow[]> | null = null;
   const dropped: Record<string, number> = {};
   let rowsRead = 0;
   let requests = 0;
@@ -772,10 +881,10 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
     }
   };
 
-  /** The file's link from the downloads page, once per adapter. */
-  const fileLink = async (ctx: RunContext): Promise<string> => {
-    if (link !== null) {
-      return link;
+  /** The downloads page, once per adapter. */
+  const downloadsPage = async (ctx: RunContext): Promise<string> => {
+    if (page !== null) {
+      return page;
     }
     const chunks: Buffer[] = [];
     await stream(ctx, MN_DOWNLOADS_PAGE, MN_PAGE_MAX_BYTES, async (body) => {
@@ -784,12 +893,82 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
       }
       return null;
     });
-    const found = extractMnDownloadLink(Buffer.concat(chunks).toString('utf8'), MN_DOWNLOADS_PAGE);
+    page = Buffer.concat(chunks).toString('utf8');
+    return page;
+  };
+
+  /** The file's link from the downloads page, once per adapter. */
+  const fileLink = async (ctx: RunContext): Promise<string> => {
+    if (link !== null) {
+      return link;
+    }
+    const found = extractMnDownloadLink(await downloadsPage(ctx), MN_DOWNLOADS_PAGE);
     if (found === null) {
       throw new MnCfbError('download_link_missing');
     }
     link = found;
     return found;
+  };
+
+  /**
+   * Every candidate committee's expenditure rows, in one stream of the expenditures file per run
+   * (the filers' rows when the filers are known); nothing is stored but the rows read.
+   */
+  const readExpenditures = async (ctx: RunContext): Promise<StateExpenditureRow[]> => {
+    const url = extractMnDownloadLink(
+      await downloadsPage(ctx),
+      MN_DOWNLOADS_PAGE,
+      MN_EXPENDITURES_SECTION,
+    );
+    if (url === null) {
+      throw new MnCfbError('download_link_missing');
+    }
+    const known = filers === null ? null : new Set(filers.map((filer) => filer.filerId));
+    const started = performance.now();
+    const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
+    const rows: StateExpenditureRow[] = [];
+    let read = 0;
+    let unreadable = 0;
+    await stream(ctx, url, MN_CSV_MAX_BYTES, async (body) => {
+      let cols: Columns | null = null;
+      const missing = await readMnCsv(
+        body,
+        counts,
+        (header) => {
+          cols = columnsOf(header, MN_EXPENDITURE_COLUMNS);
+          return cols.missing;
+        },
+        (record) => {
+          if (cols === null) {
+            return;
+          }
+          const outcome = parseMnExpenditure(record, cols);
+          if (outcome.kind === 'skip') {
+            return;
+          }
+          if (outcome.kind === 'drop') {
+            bump(dropped, outcome.reason);
+            return;
+          }
+          if (known !== null && !known.has(outcome.row.filerId)) {
+            return;
+          }
+          read += 1;
+          if (outcome.unreadable) unreadable += 1;
+          rows.push(outcome.row);
+        },
+      );
+      return missing === null ? null : new MnFieldsChanged(MN_DATASET_ID, missing);
+    });
+    bump(dropped, 'malformed_line', counts.malformed);
+    bump(dropped, 'csv_error', counts.csvErrors);
+    ctx.log.info('mn_cfb.expenditures', {
+      dataset: MN_DATASET_ID,
+      rows_kept: read,
+      rows_unreadable: unreadable,
+      seconds: Math.round((performance.now() - started) / 1000),
+    });
+    return rows;
   };
 
   /** One stream of the file, every record to `onRecord` once the header check passed. */
@@ -926,6 +1105,19 @@ export function makeMnCfbAdapter(deps: MnAdapterDeps = {}): MnCfbAdapter {
       const { named, individuals } = await readWindow(ctx, window);
       yield* named;
       yield* individuals;
+    },
+
+    async *expenditures(ctx, window) {
+      if (window.rule !== 'two_year_dated') {
+        throw new MnCfbError('window_rule_unsupported');
+      }
+      spendRows ??= readExpenditures(ctx);
+      const wanted = new Set(window.filerIds);
+      for (const row of await spendRows) {
+        if (wanted.has(row.filerId) && mnExpenditureInWindow(row, window)) {
+          yield row;
+        }
+      }
     },
 
     report() {

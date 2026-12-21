@@ -45,7 +45,7 @@ export type LoadOptions = {
   readonly now: Date;
   readonly enqueue: Enqueue; // the one enqueue helper
   readonly media: MediaAssetWriter; // PIPE-loader-assets
-  readonly log?: Logger; // the geometry step's warnings
+  readonly log?: Logger; // aggregate load progress and geometry warnings
 };
 export type LoadResult = {
   readonly status: 'loaded' | 'rejected' | 'held';
@@ -396,6 +396,12 @@ export async function loadBundle(
     }
   }
 
+  // Intermediate events are diagnostic only. Only the recorded load and committed
+  // bundle.loaded event indicate that an edition can be counted in the app.
+  const progress = (step: string, counts?: Record<string, number>) => {
+    opts.log?.info('bundle.load_progress', { bundleId, step, ...counts });
+  };
+  progress('assets_checked', { assets: prepared.assets.length });
   let photos;
   try {
     photos = await copyAssets(db, reader, prepared.assets, opts.media);
@@ -412,10 +418,17 @@ export async function loadBundle(
   const files = new Set<FullFile>(
     prepared.manifest.files.map((file) => file.name).filter(isFullFile),
   );
+  progress('merge_started');
   let parties: PartyCounts | null = null;
   let pendingLinks: number | null = null;
   await db.transaction(async (tx) => {
-    ({ pendingLinks } = await applyUpsert(tx, { bundleId, now: opts.now, files, photos }));
+    ({ pendingLinks } = await applyUpsert(tx, {
+      bundleId,
+      now: opts.now,
+      files,
+      photos,
+      progress,
+    }));
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
     }
@@ -437,8 +450,10 @@ export async function loadBundle(
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
   });
 
+  progress('merge_committed');
   await applyGeometry(db, bundleId, prepared.geometry.states, prepared.geometry.staged, opts.log);
   // After the merge has committed and before record() enqueues score.offices.
+  progress('geometry_complete');
   await analyzeLoadedTables(db);
 
   const stats = await record(db, prepared, opts, parties, pendingLinks);

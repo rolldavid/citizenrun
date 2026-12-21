@@ -1,0 +1,56 @@
+# DATA-records-motion-rules
+# The House puts the same question on a bill's second and third readings ("the passage of the bill",
+# House Rules 5.7 and 5.8), and the source writes both "Passage of Bill", "Passage of Joint
+# Resolution" or, once, "Adopt Joint Resolution". A floor vote whose reading the text does not give
+# is procedure: a second reading is never final passage.
+body: sc-house
+version: '2026.1'
+rules:
+  - id: sc-house-table-or-adopt-amendment
+    match: { question_pattern: '^(?:.*\b)?(?:Table|Adopt) Amendment\b.*$' }
+    kind: amendment
+  - id: sc-house-table-motion-to-reconsider-amendment
+    match:
+      {
+        question_pattern: '^Table (?:the )?Motion to Reconsider (?:Amd\.|Amendment\b|the Vote Whereby Amendment\b).*$',
+      }
+    kind: amendment
+  - id: sc-house-table-the-bill
+    match: { question: 'Motion to Table the Bill' }
+    kind: killing
+  - id: sc-house-appropriations-section
+    match:
+      {
+        question_pattern: '^(?:(?:Adopt|Passage of) +)?(?:Section ?\d+[A-H]?\s*,?\s*(?:Part|Section) +\d+[AB]?|Part 1[AB], Section \d+[A-H]?|Proviso to \d+\.\d+)$',
+      }
+    kind: procedure
+  - id: sc-house-table-motion
+    match: { question_pattern: '^Table (?:the )?(?:Motion|Motin|cloture)\b.*$' }
+    kind: procedure
+  - id: sc-house-floor-motion
+    match:
+      {
+        question_pattern: '^(?:Adjourn for the Day|(?:Motion to )?Recede(?: for lunch| for the day| until .+)?|(?:Motion to )?(?:Commit|Recommit|Continue)(?: (?:the )?Bill)?|Cloture|Invoke the Previous Question \(Cloture\)|Reconsider the Vote|Grant Free Conference Powers|Waive Rule \d+\.\d+.*|Recind Rule \d+\.\d+)$',
+      }
+    kind: procedure
+  - id: sc-house-passage-reading-not-given
+    match:
+      {
+        question_pattern: '^(?:Passage of (?:Bill|Joint Resolution)|Adopt Joint Resolution)$',
+        measure_types: [bill, joint_resolution],
+      }
+    kind: procedure
+  - id: sc-house-concurrence-conference-report-veto
+    match:
+      {
+        question_pattern: '^(?:Concur in Senate Amendments|Adopt (?:Free )?Conference Report|Override Veto by the Governor)$',
+      }
+    kind: passage
+  - id: sc-house-resolution-adoption
+    match:
+      {
+        question_pattern: '^(?:Adopt (?:House|Concurrent) Resolution|Passage of Bill)$',
+        measure_types: [resolution, concurrent_resolution],
+      }
+    kind: passage
+default: unknown

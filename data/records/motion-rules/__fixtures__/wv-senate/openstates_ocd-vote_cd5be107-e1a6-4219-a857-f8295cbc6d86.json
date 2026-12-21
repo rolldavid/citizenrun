@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-25 19:22:33.416192+00",
+      "2025-03-29 03:49:46.684594+00",
+      "{}",
+      "ocd-vote/cd5be107-e1a6-4219-a857-f8295cbc6d86",
+      "",
+      "Passage",
+      "{passage}",
+      "2025-02-25",
+      "pass",
+      "ocd-bill/ac83e521-f9de-4a89-8403-0118fe0c63a2",
+      null,
+      "be541274-8649-4437-a70d-e102712145c1",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2025/RS/votes/senate/02-25-0028.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0e17952b-afd4-4bc9-8746-3bb552268546",
+        "yes",
+        "32",
+        "ocd-vote/cd5be107-e1a6-4219-a857-f8295cbc6d86"
+      ],
+      [
+        "ddbd95f7-ac10-4db6-9f0a-e0079e12f0b7",
+        "no",
+        "1",
+        "ocd-vote/cd5be107-e1a6-4219-a857-f8295cbc6d86"
+      ],
+      [
+        "22883894-919d-4811-9f0b-0f116b7dc507",
+        "not voting",
+        "1",
+        "ocd-vote/cd5be107-e1a6-4219-a857-f8295cbc6d86"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-12 18:43:50.415523+00",
+      "2025-03-29 03:34:18.663574+00",
+      "{}",
+      "ocd-bill/ac83e521-f9de-4a89-8403-0118fe0c63a2",
+      "SB 136",
+      "Increasing penalties and parole eligibility requirements for homicide",
+      "{bill}",
+      "{\"Boards and Commissions\",Crime}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "be541274-8649-4437-a70d-e102712145c1",
+      "2025-02-12",
+      "2025-02-26",
+      "To House Judiciary",
+      "2025-02-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "89631683-2fd3-45a7-8425-b53f478c119c",
+        "Committee Substitute",
+        "",
+        "ocd-bill/ac83e521-f9de-4a89-8403-0118fe0c63a2",
+        "{}",
+        ""
+      ],
+      [
+        "d208b9d8-e4f5-4a1e-9c36-7aa3821bf354",
+        "Introduced Version",
+        "",
+        "ocd-bill/ac83e521-f9de-4a89-8403-0118fe0c63a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-14 08:06:17.886359+00",
+      "2023-02-15 02:11:18.767381+00",
+      "{}",
+      "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98",
+      "",
+      "S 3rd Reading:Passed 27-4-0-0-0",
+      "{}",
+      "2023-01-13T17:13:27+00:00",
+      "pass",
+      "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "447c11a6-3b7f-4128-be74-208b56496d42",
+        "yes",
+        "27",
+        "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98"
+      ],
+      [
+        "3d14d970-d789-4ddb-9bb4-12e2ba754850",
+        "no",
+        "4",
+        "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98"
+      ],
+      [
+        "4d71f32e-6927-4de1-93d3-14209d6faf29",
+        "absent",
+        "0",
+        "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98"
+      ],
+      [
+        "175c4f8b-2560-46c7-8480-a8d01e16cead",
+        "excused",
+        "0",
+        "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98"
+      ],
+      [
+        "215f8bba-8490-4af4-b29c-150c8abf98e7",
+        "other",
+        "0",
+        "ocd-vote/3c17cd28-ccfb-4312-82ef-debf3b8e9d98"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-02 08:03:41.848859+00",
+      "2023-02-28 20:10:23.432454+00",
+      "{\"chapter\": \"CH0053\", \"wy_bill_id\": 10924, \"effective_date\": \"2023-02-21\", \"wy_enrolled_number\": \"SEA0027\"}",
+      "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+      "SF 11",
+      "Cancer early detection amendments.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-11-30T20:11:54+00:00",
+      "2023-02-21T22:51:11+00:00",
+      "Assigned Chapter Number 53",
+      "2023-02-15T21:20:12+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d71b2d14-76f0-4c91-9e20-c34b5ad80052",
+        "Introduced",
+        "",
+        "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+        "{}",
+        ""
+      ],
+      [
+        "6ed60e9e-b470-46df-b87b-ea86fd8edcf2",
+        "Enrolled",
+        "",
+        "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+        "{}",
+        ""
+      ],
+      [
+        "52b04100-0fa1-4ecc-9687-6faa2da51c76",
+        "Amendment SF0011S2001 (2nd reading) - Senator Baldwin (Adopted)",
+        "",
+        "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+        "{\"sponsor\": \"Senator Baldwin\", \"amendmentNumber\": \"SF0011S2001\"}",
+        ""
+      ],
+      [
+        "82dba588-1100-4f71-bfff-ab79472ce4ed",
+        "Amendment SF0011SS001 (Standing Committee) - Senate Labor, Health and Social Services Committee (Adopted)",
+        "",
+        "ocd-bill/d08b1ce3-5386-4e96-a13b-2416e4c46153",
+        "{\"sponsor\": \"Senate Labor, Health and Social Services Committee\", \"amendmentNumber\": \"SF0011SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 23:39:51.945535+00",
+      "2024-10-19 16:25:40.085332+00",
+      "{}",
+      "ocd-vote/4217bd89-d8d0-4af0-bed4-46c80e447310",
+      "",
+      "FLOOR VOTE: Motion to Concur  2/22/2024  Passed",
+      "{passage}",
+      "2024-02-22",
+      "pass",
+      "ocd-bill/72e25923-9650-460f-b9c4-a624b9f0df96",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "20b9b3cc-9388-4c5c-a427-4104c2f6d42f",
+        "yes",
+        "27",
+        "ocd-vote/4217bd89-d8d0-4af0-bed4-46c80e447310"
+      ],
+      [
+        "d9e6de7f-b742-4914-9494-bf1e2704ab7f",
+        "no",
+        "3",
+        "ocd-vote/4217bd89-d8d0-4af0-bed4-46c80e447310"
+      ],
+      [
+        "00c81369-b81b-410a-aad3-0cd4dd551cca",
+        "not voting",
+        "3",
+        "ocd-vote/4217bd89-d8d0-4af0-bed4-46c80e447310"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-30 18:41:45.574342+00",
+      "2024-07-26 00:25:44.540344+00",
+      "{}",
+      "ocd-bill/72e25923-9650-460f-b9c4-a624b9f0df96",
+      "HJR 94",
+      "Constitutional Amendments - Proposes an amendment to Article I, Section 35 of the Constitution of Tennessee to expand the rights of victims of crimes. -",
+      "{\"joint resolution\"}",
+      "{\"Constitutional Amendments\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-30",
+      "2024-02-26",
+      "Signed by H. Speaker",
+      "2024-02-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "01e84f0f-77ef-4204-84f0-594beb0d9da1",
+        "Current Version",
+        "",
+        "ocd-bill/72e25923-9650-460f-b9c4-a624b9f0df96",
+        "{}",
+        ""
+      ],
+      [
+        "056098a3-8058-4871-8d72-19985d518435",
+        "Amendment HA0105",
+        "",
+        "ocd-bill/72e25923-9650-460f-b9c4-a624b9f0df96",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

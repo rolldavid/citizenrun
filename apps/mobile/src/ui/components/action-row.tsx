@@ -1,7 +1,7 @@
 import { assertNever, formatCompact, formatNumber } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { useRecyclingState } from '@shopify/flash-list';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -727,10 +727,11 @@ type RepostControlProps = {
 
 /**
  * Repost: where it cannot be taken the control keeps its place, drawn disabled, so the row is the
- * same whether it can or not. Reposted, the icon stands on its brand block (PC6A-17). The press
- * that reposts stamps the block and is felt (MO-follow); the press that takes the repost back cuts
- * to the plain icon. The stamp is keyed by presses, so a repost that arrives from data, on mount
- * or in a recycled cell, plays nothing.
+ * same whether it can or not. Reposted, the icon stands on its brand block (PC6A-17). A press on
+ * a post that is not reposted asks for the repost, which a dialog may stand before; when the post
+ * then turns reposted the block is stamped and felt (MO-follow). The press that takes the repost
+ * back cuts to the plain icon. The stamp is keyed by the reposts a press asked for, so a repost
+ * that arrives from data alone, on mount or in a recycled cell, plays nothing.
  */
 function RepostControl({
   reposted,
@@ -743,17 +744,30 @@ function RepostControl({
 }: RepostControlProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
-  // The presses that reposted this post. In a recycled cell another post starts with none (D-178).
-  const [reposts, setReposts] = useRecyclingState(0, [itemKey]);
+  // What this post's control has seen: whether a press asked to repost it, the state it was last
+  // drawn in, and the reposts that followed such a press. In a recycled cell another post starts
+  // with none (D-178). None of it changes what a list lays out.
+  const [seen, setSeen] = useRecyclingState({ asked: false, reposted, reposts: 0 }, [itemKey]);
+  if (seen.reposted !== reposted) {
+    // The stamp marks the commitment, never its undoing.
+    const landed = reposted && seen.asked;
+    setSeen({ ...seen, reposted, reposts: seen.reposts + (landed ? 1 : 0) }, true);
+  }
+  const { reposts } = seen;
   const stamp = useStamp(reposts === 0 ? null : reposts, { scale: motion.scale.done });
+  // Felt once for each stamp, as it lands.
+  const felt = useRef(reposts);
+  useEffect(() => {
+    if (reposts > felt.current) {
+      playHaptic('medium');
+    }
+    felt.current = reposts;
+  }, [reposts]);
   const tone = canRepost ? 'primary' : 'disabled';
   const on = canRepost && reposted;
   const press = (): void => {
-    // The stamp and the haptic mark the commitment, never its undoing.
-    if (!reposted) {
-      // The count changes nothing a list lays out.
-      setReposts((pressed) => pressed + 1, true);
-      playHaptic('medium');
+    if (!reposted && !seen.asked) {
+      setSeen({ ...seen, asked: true }, true);
     }
     onToggle();
   };

@@ -2,7 +2,7 @@
 // row, the fields and their proof, rule M, platforms, the owner's groups, the entity links, the
 // receipts mix and the review queues. `buildEntities` is pure; `gatherEntityEvidence` is the one
 // place this module reads the network or the bucket (Form 1, OpenFEC and own-words pages).
-import { kebab } from '@citizenrun/shared';
+import { kebab, looksPersonal } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
@@ -23,6 +23,7 @@ import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { readFiling } from '../sources/fec-raw/reader.ts';
 import { affiliatedCommitteeNames } from '../sources/fec/openfec.ts';
+import { committeeMaster } from './committee-master.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
 import { FilingLogEntrySchema } from './types.ts';
 import type {
@@ -102,6 +103,7 @@ export type EntityBuild = {
   names: BDonorEntityName[];
   groups: BEntityGroup[];
   links: BEntityLink[];
+  withheldTransferNames: number;
   /** By filer key, `<entity key>|<cycle>`. */
   receiptsMix: Map<string, ReceiptsMix>;
   queues: {
@@ -293,27 +295,40 @@ export function connectedOrgResolver(
   };
 }
 
+/**
+ * An off-graph transfer must carry its recipient's filed name, verbatim. If
+ * that field resembles contact information it is not a publishable label.
+ * Withhold the relationship rather than editing the name. Count it without
+ * returning the offending text or a row-level diagnostic. The privacy gate
+ * still runs on every field of every output, including linked committees.
+ */
+export function safeTransferNames(links: readonly BEntityLink[]) {
+  const kept = links.filter(
+    (link) =>
+      !(
+        link.link_type === 'transfer_to' &&
+        link.to_entity_key === null &&
+        link.to_committee_id !== null &&
+        link.to_name !== null &&
+        looksPersonal(link.to_name)
+      ),
+  );
+  return { links: kept, withheldTransferNames: links.length - kept.length };
+}
+
 /** Builds the entities, their names, groups and links, the receipts mix and the queues. */
 export function buildEntities(inputs: EntityInputs): EntityBuild {
   const buildDate = inputs.now.slice(0, 10);
   const current = inputs.currentCycle;
   const loaded = [...inputs.cycles].sort((a, b) => a - b);
 
-  // Every cycle's committee-master row of each committee, newest first.
-  const cmOf = new Map<string, CmRow[]>();
+  const masterOf = committeeMaster(inputs.cm, current);
+  const spellingsOf = new Map<string, Set<string>>();
   for (const row of inputs.cm.values()) {
-    const list = cmOf.get(row.committeeId) ?? [];
-    list.push(row);
-    cmOf.set(row.committeeId, list);
+    const spellings = spellingsOf.get(row.committeeId) ?? new Set<string>();
+    spellings.add(row.name);
+    spellingsOf.set(row.committeeId, spellings);
   }
-  for (const list of cmOf.values()) {
-    list.sort((a, b) => b.cycle - a.cycle);
-  }
-  /** The current cycle's row, else the newest cycle's. */
-  const masterOf = (id: string): CmRow | null => {
-    const list = cmOf.get(id) ?? [];
-    return list.find((row) => row.cycle === current) ?? list[0] ?? null;
-  };
   const nameOf = (id: string, cycle: number): string | null =>
     inputs.cm.get(`${String(cycle)}|${id}`)?.name ?? masterOf(id)?.name ?? null;
 
@@ -604,7 +619,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
       }),
     );
     built.add(key);
-    const spellings = new Set((cmOf.get(id) ?? []).map((r) => r.name));
+    const spellings = spellingsOf.get(id) ?? [];
     for (const spelling of [...spellings].sort(byteOrder)) {
       names.push(
         BDonorEntityNameSchema.parse({
@@ -916,7 +931,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
     entities: entities.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     names: names.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     groups,
-    links: keptLinks,
+    ...safeTransferNames(keptLinks),
     receiptsMix,
     queues: {
       displayNames: majorKeys.filter((key) => !displayEntry.has(key)).sort(byteOrder),

@@ -11,7 +11,7 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
-import type { PostUploadViewModel } from '@/features/post';
+import type { PostUploadViewModel, RepostFlow } from '@/features/post';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
 import {
@@ -550,6 +550,32 @@ function personSuggestion(
   return { targetType: 'person', reason, reasonLabelKey: `feed:suggestion.${reason}`, person: who };
 }
 
+// The repost dialog, closed.
+const REPOST_CLOSED: RepostFlow = {
+  target: null,
+  status: 'idle',
+  errorCode: null,
+  notice: null,
+  onOpen: noop,
+  onConfirm: noop,
+  onClose: noop,
+};
+
+/** The share menu, open with these items and extra items, every callback a no-op. */
+function openShareMenu(
+  items: HomeData['shareMenu']['items'],
+  extraIds: readonly HomeData['shareMenu']['extraItems'][number]['id'][],
+): HomeData['shareMenu'] {
+  return {
+    open: true,
+    items,
+    extraItems: extraIds.map((id) => ({ id, onSelect: noop })),
+    notice: null,
+    onSelect: noop,
+    onClose: noop,
+  };
+}
+
 // The binders with every effect a no-op.
 
 const NOOP_TOGGLES: FeedToggles = {
@@ -571,6 +597,8 @@ function bindersFor(device: Device = DEVICE_IDLE): HomeBinders {
     navigate: noop,
     runOffice: noop,
     share: noop,
+    openRepost: noop,
+    undoRepost: noop,
     openWhy: noop,
     hide: noop,
     report: fixtureReportFlow(),
@@ -659,6 +687,7 @@ function dataOf(feed: readonly FeedItem[], binders: HomeBinders = BINDERS): Home
     onCancelDelete: noop,
     onLoadNewer: noop,
     onOpenItem: noop,
+    repostFlow: REPOST_CLOSED,
   };
 }
 
@@ -918,3 +947,59 @@ export const postProcessing = withOwnPost('processing') satisfies HomeViewModel;
 export const postHeld = withOwnPost('held') satisfies HomeViewModel;
 
 export const postFailed = withOwnPost('failed') satisfies HomeViewModel;
+
+// Reposts, office shares and the Messages badge.
+
+export const homeMessagesUnread = feedWith({ unreadMessages: 3 }) satisfies HomeViewModel;
+
+export const homeMessagesUnreadCapped = feedWith({ unreadMessages: 100 }) satisfies HomeViewModel;
+
+export const homeRepostedByViewer = ready(
+  dataOf([
+    postItem(
+      {
+        ...PHOTO_POST,
+        viewer: { ...PHOTO_POST.viewer, reposted: true },
+        counts: { ...PHOTO_POST.counts, reposts: 12 },
+      },
+      followsUser('Ames Fixture'),
+    ),
+    // homeFeed's first item is this post.
+    ...FEED_ITEMS.slice(1),
+  ]),
+) satisfies HomeViewModel;
+
+export const homeRepostDialog = feedWith({
+  repostFlow: { ...REPOST_CLOSED, target: { kind: 'post', postId: PHOTO_POST.id } },
+}) satisfies HomeViewModel;
+
+export const homeRepostDialogSending = feedWith({
+  repostFlow: {
+    ...REPOST_CLOSED,
+    target: { kind: 'post', postId: PHOTO_POST.id },
+    status: 'sending',
+  },
+}) satisfies HomeViewModel;
+
+export const homeRepostDialogError = feedWith({
+  repostFlow: {
+    ...REPOST_CLOSED,
+    target: { kind: 'post', postId: PHOTO_POST.id },
+    status: 'error',
+    errorCode: 'links_not_allowed',
+  },
+}) satisfies HomeViewModel;
+
+export const homeOfficeShareDialog = feedWith({
+  repostFlow: { ...REPOST_CLOSED, target: { kind: 'office', officeId: RUN_AGAINST.office.id } },
+}) satisfies HomeViewModel;
+
+export const homeShareMenuPost = feedWith({
+  shareItemId: itemIdAt(0),
+  shareMenu: openShareMenu(['shareLink'], ['repost', 'sendInMessage']),
+}) satisfies HomeViewModel;
+
+export const homeShareMenuOffice = feedWith({
+  shareItemId: itemIdAt(1),
+  shareMenu: openShareMenu(['shareImage', 'shareLink'], ['shareToFollowers', 'sendInMessage']),
+}) satisfies HomeViewModel;

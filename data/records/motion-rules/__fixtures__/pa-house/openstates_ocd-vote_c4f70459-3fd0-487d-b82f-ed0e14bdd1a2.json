@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:21:35.983621+00",
+      "2024-11-13 21:21:35.983645+00",
+      "{}",
+      "ocd-vote/c4f70459-3fd0-487d-b82f-ed0e14bdd1a2",
+      "",
+      "CONCURRENCE",
+      "{}",
+      "2023-12-13T21:36:00+00:00",
+      "pass",
+      "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=813#HB 301"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1dc40ba3-82f0-4353-b5a0-28713b75c0ce",
+        "yes",
+        "175",
+        "ocd-vote/c4f70459-3fd0-487d-b82f-ed0e14bdd1a2"
+      ],
+      [
+        "59cc4fcc-ae96-410f-a513-913ebfe193dc",
+        "no",
+        "28",
+        "ocd-vote/c4f70459-3fd0-487d-b82f-ed0e14bdd1a2"
+      ],
+      [
+        "8dc9c87c-3eed-458a-836c-c53178864e3c",
+        "other",
+        "0",
+        "ocd-vote/c4f70459-3fd0-487d-b82f-ed0e14bdd1a2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-11 05:26:12.825366+00",
+      "2024-12-09 10:41:18.93203+00",
+      "{}",
+      "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+      "HB 301",
+      "An Act amending the act of March 10, 1949 (P.L.30, No.14), known as the Public School Code of 1949, in preliminary provisions, further providing for special provisions applicable to limited school years; in duties and powers of board of school directors, further providing for additional schools and departments; in grounds and buildings, further providing for limitation on new applications for Department of Education approval of public school building projects; in school directors' associations and county boards of school directors, further providing for powers and duties; in intermediate units, further providing for visual services and for school safety and security enhancements; in certification of teachers, further providing for substitute teaching permit for prospective teachers and for locally issued temporary certification for substitute teachers, repealing provisions relating to permit for classroom monitors and providing for permit for classroom monitors; providing for the Educator Pipeline Support Grant Program; in pupils and attendance, further providing for compulsory education of physical defectives, for school lunch and breakfast reimbursement, for dependent children, for actual cost of tuition and maintenance of certain exceptional children in the four chartered schools for education of the deaf and the blind, for payment of cost of tuition and maintenance of certain exceptional children, for transfer of funds for transferal programs and for children under six with defective hearing and parent or guardian advised of schools, etc.; in safe schools, further providing for definitions and for Office for Safe Schools, repealing provisions relating to regulations and to reporting, further providing for policy relating to bullying and for maintenance of records and repealing provisions relating to Safe Schools Advocate in School Districts of the First Class, to standing, to enforcement and to construction of article and other laws; in school safety and security, further providing for definitions and for school safety and security committee, providing for duties of committee, further providing for School Safety and Security Grant Program, providing for Targeted School Safety Grants for Nonpublic Schools and School Entities Program, for standardized protocols, for county safe schools' collaborative and for school mental health grants for 2023-2024 school year, further providing for school safety and security coordinator training and providing for reporting and memorandum of understanding, for safe schools advocate in school districts of the first class and for enforcement; in school security, further providing for definitions, for school police officers, for annual report and for school security guards; in character education program, further providing for character education program; in community colleges, further providing for financial program and reimbursement of payments; in educational tax credits, further providing for definitions, for qualification and application by organizations and for limitations; in school districts of the first class, further providing for qualifications of principals and teachers; in funding for public libraries, providing for State aid for fiscal year 2023-2024; in reimbursements by Commonwealth and between school districts, further providing for definitions and for payments on account of pupils enrolled in career and technical curriculums, for payments on account of courses for exceptional children, for payments to intermediate units, for assistance to school districts declared to be in financial recovery status or identified for financial watch status, for payments, for payments on account of pupil transportation, for Ready-to-Learn Block Grant and for payment of required contribution for public school employees' Social Security; in construction and renovation of buildings by school entities, further providing for applicability; providing for School Environmental Repairs Program; and making an editorial change.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-10T05:00:00+00:00",
+      "2023-12-13T05:00:00+00:00",
+      "Act No. 33 of 2023",
+      "2023-11-15T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4c95ab4a-251f-4330-8cff-59f5485fb13d",
+        "Printer's No. PN2311",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "1ad84054-5597-4780-a800-fcc0085379f1",
+        "House Amendment A03036",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "3653ce4b-d4c8-45b3-8ff9-41568dddebd6",
+        "Printer's No. PN2326",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "ff94a40a-f4e1-4696-be12-e4c9a1762ae0",
+        "Printer's No. PN1035",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "a92df3a8-7ae6-4c8c-a8ee-8c55c8198b4d",
+        "Senate Amendment A03007",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "1addddc0-ed43-4740-a8b7-8048b6726e58",
+        "Printer's No. PN0954",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "177c95fd-665f-4c91-abfe-301f80d22952",
+        "House Amendment A00283",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "95994065-9192-40c7-bd29-9c149d9a8c5f",
+        "House Amendment A00286",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ],
+      [
+        "ca771498-ac3f-421a-81cb-6b5918794cf0",
+        "Printer's No. PN0256",
+        "",
+        "ocd-bill/1774cfba-45d2-41db-90b0-a59435067783",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

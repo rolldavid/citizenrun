@@ -2,6 +2,8 @@
 // Only compact keys, dates and flags survive each iteration. People and raw pages stay out of CI.
 import {
   BUNDLE_SCHEMA_REVISION,
+  BElectionSchema,
+  BFilingTrackSchema,
   BundleManifestSchema,
   BundlePointerSchema,
   IsoDateSchema,
@@ -28,6 +30,10 @@ import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
+import { calendarClaims, type CalendarClaims } from '../templates/calendar-evidence.ts';
+import { payClaim, type PayClaim } from '../pay/evidence.ts';
+import { payFeedback } from './collection/pay-feedback.ts';
+import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
@@ -49,11 +55,24 @@ const linkProof = z
     source_url: z.string().nullish(),
     checked_at: z.string().nullish(),
     derived: z.unknown().optional(),
+    confidence: z.string().optional(),
+    quote: z.string().nullish(),
+    rule_citation: z.string().nullish(),
+    second_source_url: z.unknown().optional(),
+    conflict: z.unknown().optional(),
   })
   .nullish();
 const officeSchema = z.object({
+  title: z.string().optional(),
   field_meta: z
-    .object({ body_page_url: linkProof, contact_url: linkProof, pay_kind: linkProof })
+    .object({
+      body_page_url: linkProof,
+      contact_url: linkProof,
+      pay_kind: linkProof,
+      pay_period: linkProof,
+      pay_amount_cents: linkProof,
+      pay_annual_cents: linkProof,
+    })
     .nullish(),
   slug: SlugSchema,
   jurisdiction_key: SourceKeySchema,
@@ -79,21 +98,6 @@ const officeKey = z.object({ office_key: SlugSchema });
 const powerSchema = officeKey.extend({
   source_url: z.string().nullish(),
   quote: z.string().nullish(),
-});
-const electionSchema = officeKey.extend({
-  source_key: SourceKeySchema,
-  election_date: IsoDateSchema,
-});
-const trackSchema = z.object({
-  election_key: SourceKeySchema,
-  opens_on: IsoDateSchema.nullable(),
-  closes_on: IsoDateSchema.nullable(),
-  closes_time: z.string().nullish(),
-  fee_cents: z.number().nullable(),
-  signatures: z.number().nullable(),
-  where_to_file: z.string().nullable(),
-  source_url: z.string().nullable(),
-  rule_citation: z.string().nullable(),
 });
 const holderSchema = officeKey.extend({
   person_key: SourceKeySchema,
@@ -228,6 +232,7 @@ export async function scanOffices(
   }
   const proofs = new Set<string>();
   const evidence = new Map<string, Evidence>();
+  const payClaims = new Map<string, Map<string, PayClaim>>();
   const rosterProofs = new Map<string, Map<string, { digest: string; checked: string }>>();
   for await (const o of rows('offices', officeSchema)) {
     if (!o.placeholder) {
@@ -253,6 +258,13 @@ export async function scanOffices(
     }
     if (!places.has(o.jurisdiction_key) || offices.has(o.slug))
       throw new Error('Unresolved office');
+    const claim = payClaim(o, day);
+    const state = places.get(o.jurisdiction_key)?.state;
+    if (claim && state) {
+      const found = payClaims.get(state) ?? new Map<string, PayClaim>();
+      found.set(o.slug, claim);
+      payClaims.set(state, found);
+    }
     offices.set(o.slug, {
       unit: o.jurisdiction_key,
       type: o.office_type_id,
@@ -347,16 +359,22 @@ export async function scanOffices(
     )
       margins.add(r.office_key);
   }
-  const elections = new Map<string, { office: Office; date: string }>();
-  for await (const e of rows('elections', electionSchema)) {
+  const calendar = calendarClaims(day);
+  const claims = new Map<string, Map<string, CalendarClaims>>();
+  const elections = new Map<
+    string,
+    { office: Office; date: string; cycle: ReturnType<typeof calendar.election> }
+  >();
+  for await (const e of rows('elections', BElectionSchema)) {
     const office = offices.get(e.office_key);
     if (!office || elections.has(e.source_key)) throw new Error('Unresolved election');
-    elections.set(e.source_key, { office, date: e.election_date });
+    elections.set(e.source_key, { office, date: e.election_date, cycle: calendar.election(e) });
     if (e.election_date >= today) office.next = true;
   }
-  for await (const t of rows('filing_tracks', trackSchema)) {
+  for await (const t of rows('filing_tracks', BFilingTrackSchema)) {
     const election = elections.get(t.election_key);
     if (!election) throw new Error('Unresolved filing track');
+    calendar.track(election.cycle, t);
     const { office, date } = election;
     const close = t.closes_on;
     if (date < today) continue;
@@ -420,6 +438,12 @@ export async function scanOffices(
         (certified.has(slug) ? bit('certifiedOutcome') : 0) |
         (o.basics ? bit('nearBasics') : 0) |
         (o.threshold ? bit('nearThreshold') : 0);
+    const candidates = calendar.take(state, slug, o);
+    if (candidates && !o.placeholder) {
+      const byOffice = claims.get(state) ?? new Map<string, CalendarClaims>();
+      byOffice.set(slug, candidates);
+      claims.set(state, byOffice);
+    }
     const current = evidence.get(slug);
     const rosterSources = rosterProofs.get(slug);
     const fullProofs =
@@ -480,6 +504,9 @@ export async function scanOffices(
     version,
     asOf: today,
     fullDigest: pin.sha256,
+    claims,
+    payClaims,
+    publishedAt: pin.manifest.created_at,
     capacity,
     states,
     types,
@@ -568,6 +595,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     observations,
     fullDigest,
     capacity: seats,
+    claims,
+    payClaims,
+    publishedAt,
   } = await scanOffices(bucket, version, day, assignments);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
@@ -592,10 +622,24 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     paths = 0,
     recovering = 0;
   const disputes: string[] = [];
+  const staleCalendars: string[] = [];
+  const stalePay: string[] = [];
+  const payVerified = { register: 0, statute: 0, template: 0 };
+  const verifiedDates = { upcoming: 0, track: 0, filingDestination: 0, cutoffTime: 0 };
   const withoutWikidata: string[] = [];
   const incomplete: string[] = [];
   const unavailable: string[] = [];
   const missing: string[] = [];
+  let noReaderDue = 0;
+  let noReaderOverdue = 0;
+  let oldestMissed: string | null = null;
+  let verifiedReceipts = 0;
+  let rejectedReceipts = 0;
+  let zeroYieldReceipts = 0;
+  const starvedByRoute = new Map<
+    string,
+    { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
+  >();
   for (const { code } of [...PIPELINE_STATES, { code: 'US' }]) {
     const counts = states.get(code);
     if (!counts) {
@@ -609,13 +653,89 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     const offices = observations.get(code);
     if (offices) {
       try {
+        const candidates = claims.get(code);
+        if (candidates) {
+          try {
+            const dates = await calendarFeedback(
+              bucket,
+              code,
+              ctx.now,
+              publishedAt,
+              offices,
+              candidates,
+            );
+            for (const [office, checks] of dates) {
+              const row = offices.get(office);
+              if (!row?.seats) continue;
+              (row.evidence ??= {}).calendar = {
+                office,
+                unit: row.unit,
+                type: row.type,
+                district: row.district,
+                seats: row.seats,
+                fields: checks,
+              };
+              for (const field of ['upcoming', 'track', 'filingDestination', 'cutoffTime'] as const)
+                if (checks[field]) verifiedDates[field]++;
+            }
+          } catch {
+            staleCalendars.push(code);
+          }
+          claims.delete(code);
+        }
+        const rates = payClaims.get(code);
+        if (rates) {
+          try {
+            const accepted = await payFeedback(bucket, code, ctx.now, publishedAt, offices, rates);
+            for (const [office, check] of accepted) {
+              const row = offices.get(office);
+              if (!row) continue;
+              (row.evidence ??= {}).pay = check;
+              payVerified[check.from]++;
+            }
+          } catch {
+            stalePay.push(code);
+          }
+          payClaims.delete(code);
+        }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        for (const r of feedback.plan.receipts) {
+          if (r.rejected) rejectedReceipts++;
+          else if (r.outcome === 'zero_yield') zeroYieldReceipts++;
+          else verifiedReceipts++;
+        }
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
           const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          noReaderDue += ledger.health.noReaderDue;
+          noReaderOverdue += ledger.health.noReaderOverdue;
+          if (
+            ledger.health.oldestMissed !== null &&
+            (oldestMissed === null || ledger.health.oldestMissed < oldestMissed)
+          ) {
+            oldestMissed = ledger.health.oldestMissed;
+          }
+          for (const route of ledger.health.starvedRoutes) {
+            const k = `${route.lane}|${route.method}|${route.field}`;
+            const cur = starvedByRoute.get(k);
+            if (!cur) {
+              starvedByRoute.set(k, {
+                lane: route.lane,
+                method: route.method,
+                field: route.field,
+                overdue: route.overdue,
+                oldest: route.oldest,
+                scopes: 1,
+              });
+            } else {
+              cur.overdue += route.overdue;
+              cur.scopes++;
+              if (route.oldest < cur.oldest) cur.oldest = route.oldest;
+            }
+          }
           reviewOffices += feedback.capacity.size;
           for (const check of feedback.capacity.values()) reviewNames += check.listed;
           combineRefresh(refresh, ledger.refresh);
@@ -682,6 +802,36 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '### Office-level collection',
     '',
     refreshLine(refresh),
+    'Verified published compensation on ' +
+      String(payVerified.register) +
+      ' offices from current-year registers, ' +
+      String(payVerified.statute) +
+      ' from statutory schedules and ' +
+      String(payVerified.template) +
+      ' from cited templates. Each match uses the original check date. Ceilings and historical values do not count.',
+    ...(stalePay.length
+      ? [
+          'Compensation evidence could not be verified for ' +
+            stalePay.join(', ') +
+            '. Keep outstanding checks due.',
+        ]
+      : []),
+    'Exact rule checks on every applicable path for an office. Future elections ' +
+      String(verifiedDates.upcoming) +
+      ', filing routes ' +
+      String(verifiedDates.track) +
+      ', filing destinations ' +
+      String(verifiedDates.filingDestination) +
+      ', cutoff times ' +
+      String(verifiedDates.cutoffTime) +
+      '. These checks verify source text before loading.',
+    ...(staleCalendars.length
+      ? [
+          'Could not verify calendar receipts for ' +
+            staleCalendars.join(', ') +
+            '. Keep outstanding checks due.',
+        ]
+      : []),
     '',
     String(planned) +
       ' modeled offices have instructions for ' +
@@ -706,6 +856,53 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       'Office plans unavailable for ' + [...incomplete, ...unavailable].join(', ') + '.',
     );
   lines.push('', await reachReport(ctx, gaps, places));
+  const topStarved = [...starvedByRoute.values()]
+    .sort(
+      (a, b) =>
+        a.oldest.localeCompare(b.oldest) ||
+        b.overdue - a.overdue ||
+        a.method.localeCompare(b.method),
+    )
+    .slice(0, 10);
+  ctx.log.info('collection.engine_health', {
+    version,
+    day,
+    noReaderDue,
+    noReaderOverdue,
+    oldestMissed,
+    verifiedReceipts,
+    rejectedReceipts,
+    zeroYieldReceipts,
+    starvedRoutes: starvedByRoute.size,
+  });
+  lines.push(
+    '',
+    '### Engine health and starvation',
+    '',
+    'Learning receipts across measured scopes: ' +
+      String(verifiedReceipts) +
+      ' verified, ' +
+      String(rejectedReceipts) +
+      ' rejected, ' +
+      String(zeroYieldReceipts) +
+      ' zero-yield. Due checks without an automated reader (`source-review`): ' +
+      String(noReaderDue) +
+      ' (' +
+      String(noReaderOverdue) +
+      ' overdue).' +
+      (oldestMissed === null ? '' : ' Oldest missed check: ' + oldestMissed + '.'),
+  );
+  if (topStarved.length) {
+    lines.push(
+      '',
+      '| Lane | Method | Field | Scopes | Overdue | Oldest missed |',
+      '|---|---|---|---:|---:|---|',
+      ...topStarved.map(
+        (r) =>
+          `| ${r.lane} | ${r.method} | ${r.field} | ${String(r.scopes)} | ${String(r.overdue)} | ${r.oldest} |`,
+      ),
+    );
+  }
   lines.push(
     '',
     '### Collection decisions',

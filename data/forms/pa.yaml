@@ -5,6 +5,9 @@
 # so it is not listed; county boards of elections issue the petitions and papers of the offices filed
 # with them.
 - id: pa-nomination-paper
+  # The paper itself is headed 2026. Keep it out of later elections and
+  # review the next state-issued original independently of local packets.
+  past_sha256: 3ce5c9db267c0c6cface2486d3c1ba666a6736e84a9189d73ef384386f8ff6ba
   kind: petition
   title: Nomination Paper
   office_types:

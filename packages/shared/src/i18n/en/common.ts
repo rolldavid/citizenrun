@@ -402,6 +402,8 @@ export const common = {
       like: 'Like did not go through. Try again.',
       unlike: 'Unlike did not go through. Try again.',
       run: 'Run did not go through. Try again.',
+      repost: 'Repost did not go through. Try again.',
+      unrepost: 'Repost was not removed. Try again.',
     },
     nav: {
       main: 'Main',
@@ -459,7 +461,21 @@ export const common = {
       portrait: '4:5',
       frame: 'Crop area',
     },
-    composer: { send: 'Send' },
+    composer: { send: 'Send', image: 'Add a photo', removeAttachment: 'Remove' },
+    message: {
+      sending: 'Sending',
+      removed: 'Message removed',
+      processing: 'Processing',
+      retry: 'Retry',
+      discard: 'Discard',
+      show: 'Show',
+      block: 'Block',
+      report: 'Report',
+    },
+    conversation: {
+      label: '{{name}}. {{time}}. {{preview}}',
+      labelMuted: '{{name}}. {{time}}. {{preview}}. Muted',
+    },
     tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

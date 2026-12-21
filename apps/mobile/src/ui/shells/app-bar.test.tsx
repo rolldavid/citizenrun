@@ -38,6 +38,8 @@ const STATE_NAMES = [
   'homeNoMessages',
   'homeMessages',
   'homeUnread',
+  'homeUnreadCapped',
+  'homeLinked',
   'screen',
   'screenNoBack',
   'screenAction',
@@ -113,7 +115,7 @@ describe('AppBar', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the nine states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     expect(STATES.homeNoMessages).toEqual({
       variant: 'home',
@@ -123,6 +125,15 @@ describe('AppBar', () => {
     expect(STATES.homeMessages.unreadMessages).toBe(0);
     expect(STATES.homeMessages.onOpenMessages).toBeTypeOf('function');
     expect(STATES.homeUnread.unreadMessages).toBe(4);
+    expect(STATES.homeUnreadCapped.unreadMessages).toBe(100);
+    expect(STATES.homeLinked).toMatchObject({
+      unreadMessages: 3,
+      messagesHref: '/messages',
+      partTestIDs: {
+        messages: 'gallery.app-bar-messages',
+        messagesBadge: 'gallery.app-bar-messages-badge',
+      },
+    });
     expect(STATES.screen).toMatchObject({ variant: 'screen', title: 'Settings' });
     expect(STATES.screen.onBack).toBeTypeOf('function');
     expect(STATES.screenNoBack.onBack).toBeNull();
@@ -192,6 +203,136 @@ describe('AppBar', () => {
     ).toBeDefined();
   });
 
+  it('home draws the Messages button with the badge and its ids', () => {
+    setViewport(...COMPACT);
+    const partTestIDs = {
+      messages: 'feed.messages-button',
+      messagesBadge: 'messages.unread-badge',
+    };
+    for (const theme of ['light', 'dark'] as const) {
+      const container = draw(
+        <AppBar
+          variant="home"
+          unreadMessages={3}
+          partTestIDs={partTestIDs}
+          onOpenMessages={() => undefined}
+        />,
+        { theme },
+      );
+      const button = screen.getByTestId('feed.messages-button');
+      const badge = screen.getByTestId('messages.unread-badge');
+      expect(button.contains(badge), theme).toBe(true);
+      expect(badge.textContent, theme).toBe('3');
+      // The round brand badge, and no other colour on it.
+      expect(badge.style.backgroundColor, theme).toBe(written(color[theme].brand));
+      expect(badge.style.borderRadius, theme).toBe('9999px');
+      expect(screen.queryByTestId('shell.app-bar-messages'), theme).toBeNull();
+      // The wordmark at the left and one control at the right: nothing else in the bar.
+      expect(
+        container.querySelectorAll('[role="button"], [role="link"], a, button'),
+        theme,
+      ).toHaveLength(1);
+      expect(screen.getByRole('img', { name: BRAND.displayName }), theme).toBeDefined();
+    }
+  });
+
+  it('without partTestIDs the button keeps shell.app-bar-messages', () => {
+    setViewport(...COMPACT);
+    const container = drawState('homeUnread');
+    expect(screen.getByTestId('shell.app-bar-messages')).toBeDefined();
+    // Its badge is drawn and carries no id of its own.
+    expect(within(screen.getByTestId('shell.app-bar-messages')).getByText('4')).toBeDefined();
+    expect(container.querySelectorAll('[data-testid]')).toHaveLength(1);
+  });
+
+  it('onOpenMessages null draws no button and no badge', () => {
+    setViewport(...COMPACT);
+    const container = draw(
+      <AppBar
+        variant="home"
+        unreadMessages={3}
+        messagesHref="/messages"
+        partTestIDs={{ messages: 'feed.messages-button', messagesBadge: 'messages.unread-badge' }}
+        onOpenMessages={null}
+      />,
+    );
+    expect(container.querySelectorAll('[data-testid]')).toHaveLength(0);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByText('3')).toBeNull();
+  });
+
+  it("the button's name says the count", () => {
+    setViewport(...COMPACT);
+    const bar = (unreadMessages: number): ReactElement => (
+      <AppBar
+        variant="home"
+        unreadMessages={unreadMessages}
+        messagesHref="/messages"
+        onOpenMessages={() => undefined}
+      />
+    );
+    draw(bar(3));
+    expect(screen.getByRole('link', { name: 'Messages, 3 unread' })).toBe(
+      screen.getByTestId('shell.app-bar-messages'),
+    );
+    draw(bar(1));
+    expect(screen.getByRole('link', { name: 'Messages, 1 unread' })).toBeDefined();
+    draw(bar(0));
+    const plain = screen.getByRole('link', { name: 'Messages' });
+    expect(plain.getAttribute('aria-label')).toBe('Messages');
+    expect(plain.textContent).toBe('');
+  });
+
+  it('100 reads 99+', () => {
+    setViewport(...COMPACT);
+    drawState('homeUnreadCapped');
+    const button = screen.getByRole('button', { name: 'Messages, 100 unread' });
+    expect(within(button).getByText('99+')).toBeDefined();
+    expect(within(button).queryByText('100')).toBeNull();
+    // At the cap itself the count is written out.
+    draw(<AppBar variant="home" unreadMessages={99} onOpenMessages={() => undefined} />);
+    expect(
+      within(screen.getByRole('button', { name: 'Messages, 99 unread' })).getByText('99'),
+    ).toBeDefined();
+  });
+
+  it('with messagesHref it is a link and onOpenMessages is not called', () => {
+    setViewport(...COMPACT);
+    const onOpenMessages = vi.fn();
+    draw(<AppBar {...STATES.homeLinked} onOpenMessages={onOpenMessages} />);
+    const link = screen.getByTestId('gallery.app-bar-messages');
+    expect(link.getAttribute('role') ?? link.tagName.toLowerCase()).toMatch(/^(?:link|a)$/);
+    expect(link.getAttribute('href')).toBe('/messages');
+    expect(screen.getByTestId('gallery.app-bar-messages-badge').textContent).toBe('3');
+    // The page of a test has nowhere to go.
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+    });
+    fireEvent.click(link);
+    expect(onOpenMessages).not.toHaveBeenCalled();
+    // Without an address the same button calls its handler.
+    draw(<AppBar variant="home" unreadMessages={3} onOpenMessages={onOpenMessages} />);
+    const button = screen.getByTestId('shell.app-bar-messages');
+    expect(button.getAttribute('href')).toBeNull();
+    fireEvent.click(button);
+    expect(onOpenMessages).toHaveBeenCalledTimes(1);
+  });
+
+  it('the screen variant is unchanged', () => {
+    setViewport(...COMPACT);
+    const container = drawState('screenAction');
+    // Back, the title and one action: no Messages button, no badge and no link.
+    expect(
+      [...container.querySelectorAll('[data-testid]')].map((part) =>
+        part.getAttribute('data-testid'),
+      ),
+    ).toEqual(['shell.app-bar-back', 'gallery.app-bar-action']);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByLabelText(/Messages/)).toBeNull();
+    expect(barOf(container).style.zIndex).toBe(String(z.sticky));
+  });
+
   it('home draws nothing at medium and expanded', () => {
     for (const [width, height] of [MEDIUM, EXPANDED]) {
       setViewport(width, height);
@@ -250,6 +391,23 @@ describe('AppBar', () => {
     );
     draw(<AppBar variant="screen" title="Settings" onBack={onBack} action={null} />);
     expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
+  it("screen sets the caller's ref on the box that holds its action", () => {
+    setViewport(...COMPACT);
+    const actionRef: { current: unknown } = { current: null };
+    const withRef = { ...STATES.screenAction, actionRef } as AppBarProps; // a plain ref object
+    const bar = draw(<AppBar {...withRef} />);
+    const action = within(bar).getByTestId('gallery.app-bar-action');
+    // The box is the action's own slot: a menu the action opens stands by it.
+    expect(actionRef.current).toBeInstanceOf(HTMLElement);
+    const box = actionRef.current as HTMLElement; // checked above
+    expect(box.contains(action)).toBe(true);
+    expect(box.style.width).toBe(`${String(size.target)}px`);
+    expect(box.contains(within(bar).getByTestId('shell.app-bar-back'))).toBe(false);
+    // Without a ref the bar is drawn the same.
+    const plain = draw(<AppBar {...STATES.screenAction} />);
+    expect(within(plain).getByTestId('gallery.app-bar-action')).toBeDefined();
   });
 
   it('screen keeps the title centered between two slots of one width', () => {
@@ -464,8 +622,14 @@ describe('AppBar', () => {
     setViewport(...COMPACT);
     for (const state of STATE_NAMES) {
       const container = drawState(state);
-      for (const control of container.querySelectorAll<HTMLElement>('[data-testid]')) {
-        expect(control.getAttribute('role') ?? control.tagName.toLowerCase(), state).toBe('button');
+      // A badge is no control: it is hidden, and the button it sits on says its count.
+      for (const control of container.querySelectorAll<HTMLElement>(
+        '[data-testid]:not([data-testid$="-badge"])',
+      )) {
+        // The Messages button is a link where it is given an address.
+        expect(control.getAttribute('role') ?? control.tagName.toLowerCase(), state).toMatch(
+          state === 'homeLinked' ? /^(?:link|a)$/ : /^button$/,
+        );
         expect(control.getAttribute('aria-label'), state).toMatch(/^[A-Z]/);
       }
     }
@@ -477,6 +641,8 @@ describe('AppBar', () => {
       homeNoMessages: [],
       homeMessages: ['shell.app-bar-messages'],
       homeUnread: ['shell.app-bar-messages'],
+      homeUnreadCapped: ['shell.app-bar-messages'],
+      homeLinked: ['gallery.app-bar-messages', 'gallery.app-bar-messages-badge'],
       screen: ['shell.app-bar-back'],
       screenNoBack: [],
       screenAction: ['shell.app-bar-back', 'gallery.app-bar-action'],
@@ -492,7 +658,9 @@ describe('AppBar', () => {
         expect(id, state).toMatch(TEST_ID);
       }
       // Every control is a full target.
-      for (const control of container.querySelectorAll<HTMLElement>('[data-testid]')) {
+      for (const control of container.querySelectorAll<HTMLElement>(
+        '[data-testid]:not([data-testid$="-badge"])',
+      )) {
         expect(control.parentElement?.style.width, state).toBe(`${String(size.target)}px`);
         expect(control.parentElement?.style.height, state).toBe(`${String(size.target)}px`);
       }

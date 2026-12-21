@@ -1,5 +1,6 @@
 // These are county registers of serving officers. Read only the specified columns,
 // in memory. The Secretary of State's separate site is never requested.
+import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 import {
@@ -9,6 +10,7 @@ import {
   holderName,
   readFailure,
   rowCarriesContact,
+  words,
 } from './types.ts';
 import { norman, polk, registerYear } from './mn-registers.ts';
 import { pdfItems, type PdfItem, type PdfItemsReader } from './va.ts';
@@ -46,6 +48,12 @@ export const mnTownships = [
     county: 'Polk',
     fips: '27119',
     url: 'https://www.polkcountymn.gov/DocumentCenter/View/3712/Township-Officers-2026',
+  },
+  {
+    key: townshipSource('27005'),
+    county: 'Becker',
+    fips: '27005',
+    url: 'https://www.beckercountymn.gov/dept/auditor_treasurer/twp_city_info.aspx?Entity=00&Info=OFF',
   },
 ] as const;
 type Source = (typeof mnTownships)[number];
@@ -174,7 +182,10 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
   const { town, title, name, years } = entry;
   const holder = holderName(name);
   if (!holder || holder.full !== name || unsafe.test(name) || name.includes(',')) return null;
-  const unit = town.replace(/ Township$/, '');
+  const becker = s.county === 'Becker';
+  if (becker && (!town.endsWith(' Twp') || !townshipYear(day) || day < '2026-12-20')) return null;
+  const unit = town.replace(becker ? / Twp$/ : / Township$/, '');
+  const statedRange = s.county === 'Morrison' || becker;
   if (!/^[A-Z][a-zA-Z .'-]*$/.test(unit)) return null;
   const term = years.split('-');
   const election = s.county === 'Mower';
@@ -185,11 +196,11 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
       ? !year || day < '2026-12-20'
       : election
         ? !/^(?:3\/2026 … 3\/2028|3\/2025 … 3\/2027|11\/2024 … 11\/2028)$/.test(years)
-        : !(s.county === 'Morrison' ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
+        : !(statedRange ? /^202[4-6]-202[7-9]$/ : /^202[7-9]$/).test(years)
   )
     return null;
   if (
-    s.county === 'Morrison' &&
+    statedRange &&
     Number(term[1]) - Number(term[0]) !== (title === 'Clerk' || title === 'Treasurer' ? 2 : 3)
   )
     return null;
@@ -198,7 +209,7 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
     unit: { state: 'MN', kind: 'township', county: s.county, name: unit },
     officeTitle: title,
     holder,
-    termStart: s.county === 'Morrison' ? (term[0] ?? null) : null,
+    termStart: statedRange ? (term[0] ?? null) : null,
     termEnd: election || s.county === 'Polk' ? null : (year ?? term.at(-1) ?? null),
     asOf: election ? '2026-09-29' : null,
     readOn: day,
@@ -206,6 +217,50 @@ export function townshipOfficer(entry: Entry, s: Source, day: string) {
     quote: [town, title, name, years].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
+}
+
+// The complete county table also lists cities. Ignore those rows, assessors
+// and deputies. Preserve the exact township suffix and explicitly stated years.
+export function beckerOfficers(html: string, day: string): DirectoryRead {
+  const source = mnTownships[5];
+  const invalid = { kind: 'format', directory: source.key, url: source.url } as const;
+  const $ = load(html);
+  const table = $('table');
+  if (
+    !townshipYear(day) ||
+    day < '2026-12-20' ||
+    table.length !== 1 ||
+    $('h1').length !== 1 ||
+    words($('h1').text()) !== 'Township & City Information' ||
+    $('select option[selected]')
+      .toArray()
+      .map((el) => [$(el).val(), words($(el).text())].join(':'))
+      .join('|') !== '00:All Townships & Cities|OFF:Officials' ||
+    table
+      .find('th')
+      .toArray()
+      .map((c) => words($(c).text()))
+      .join('|') !== 'Entity|Title|Name|Address|Phone|Email|Term'
+  )
+    return invalid;
+  const entries: Entry[] = [];
+  for (const tr of table.find('tr').toArray().slice(1)) {
+    const cells = $(tr).children('td');
+    const town = words(cells.eq(0).text());
+    if (cells.length === 1 && !town) continue;
+    if (cells.length !== 7 || !town) return invalid;
+    if (!town.endsWith(' Twp')) continue;
+    const title = words(cells.eq(1).text());
+    if (title === 'Assessor' || title === 'Deputy-Clerk') continue;
+    if ([0, 1, 2, 6].some((i) => cells.eq(i).children().length > 0)) return invalid;
+    entries.push({
+      town,
+      title,
+      name: words(cells.eq(2).text()),
+      years: words(cells.eq(6).text()),
+    });
+  }
+  return registerEntries(entries, source, day);
 }
 
 export function parseTownshipPages(pages: readonly Line[], s: Source, day: string): DirectoryRead {
@@ -218,8 +273,14 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
     Stevens: stevens,
     Norman: norman,
     Polk: polk,
+    Becker: () => null,
   }[s.county](pages);
   if (!entries?.length) return invalid;
+  return registerEntries(entries, s, day);
+}
+function registerEntries(entries: readonly Entry[], s: Source, day: string): DirectoryRead {
+  const { key: directory, url } = s;
+  const invalid = { kind: 'format', directory, url } as const;
   const groups = new Map<string, Entry[]>();
   for (const entry of entries) {
     const key = entry.town.toLowerCase();
@@ -250,7 +311,9 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
       // Require one chair, two supervisors and two separate town officers.
       if (
         titles !==
-        (s.county === 'Morrison' || s.county === 'Polk' ? 'Chairperson' : 'Chairman') +
+        (s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
+          ? 'Chairperson'
+          : 'Chairman') +
           '|Clerk|Supervisor|Supervisor|Treasurer'
       )
         continue;
@@ -258,14 +321,19 @@ export function parseTownshipPages(pages: readonly Line[], s: Source, day: strin
     const board = officers.filter(
       (o) => o && o.officeTitle !== 'Clerk' && o.officeTitle !== 'Treasurer',
     );
+    const complete =
+      board.length === 3 &&
+      (s.county !== 'Becker' ||
+        board
+          .map((r) => r?.termEnd)
+          .sort()
+          .join(',') === '2027,2028,2029');
     for (const row of officers)
-      if (
-        row &&
-        (row.officeTitle === 'Clerk' || row.officeTitle === 'Treasurer' || board.length === 3)
-      )
+      if (row && (row.officeTitle === 'Clerk' || row.officeTitle === 'Treasurer' || complete))
         rows.push(row);
   }
-  if ((s.county === 'Norman' || s.county === 'Polk') && !rows.length) return invalid;
+  if ((s.county === 'Norman' || s.county === 'Polk' || s.county === 'Becker') && !rows.length)
+    return invalid;
   return {
     kind: 'ok',
     directory,
@@ -295,7 +363,9 @@ export async function readTownships(
       class: 'adapter',
       state: 'MN',
       maxBytes: 3_000_000,
-      ...(s.county === 'Norman' || s.county === 'Polk' ? { transientStream: true } : {}),
+      ...(s.county === 'Norman' || s.county === 'Polk' || s.county === 'Becker'
+        ? { transientStream: true }
+        : {}),
       followRedirect: (next) => {
         if (s.county !== 'Morrison' || redirected || next !== url) return false;
         redirected = true;
@@ -314,6 +384,7 @@ export async function readTownships(
   if (response.aborted || response.status !== 200 || response.finalUrl !== url)
     return { kind: 'fetch_error', directory, url };
   const bytes = Buffer.concat(chunks);
+  if (s.county === 'Becker') return beckerOfficers(bytes.toString('utf8'), ctx.today);
   if (!bytes.subarray(0, 5).equals(Buffer.from('%PDF-'))) return { kind: 'format', directory, url };
   try {
     return parseTownshipPages(await decode(bytes), s, ctx.today);

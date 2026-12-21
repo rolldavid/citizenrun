@@ -411,9 +411,20 @@ export function isCurrentRole(
 
 const CommitSchema = z.object({ sha: z.string().regex(COMMIT) });
 
+/** Only a failed revision lookup permits checking a previous approved archive.
+ * A successful lookup naming a different edition must never fall back. */
+export class PeopleRevisionUnavailable extends DatasetUnavailableError {}
+
 async function headCommit(ctx: RunContext): Promise<string> {
   const result = await ctx.fetcher.fetch({ url: OPENSTATES_PEOPLE_COMMIT_URL, class: 'api' });
   if (result.kind !== 'ok') {
+    if (
+      result.kind === 'error' &&
+      result.reason === 'http_status' &&
+      (result.status === 403 || result.status === 429 || (result.status ?? 0) >= 500)
+    ) {
+      throw new PeopleRevisionUnavailable(OPENSTATES_PEOPLE_DATASET, result.reason);
+    }
     throw new DatasetUnavailableError(
       OPENSTATES_PEOPLE_DATASET,
       result.kind === 'disallowed' || result.kind === 'error' ? result.reason : result.kind,

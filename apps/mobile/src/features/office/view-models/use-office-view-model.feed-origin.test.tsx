@@ -191,6 +191,32 @@ describe('the office page opened from a feed item', () => {
     expect(order).toEqual(['event:share']);
   });
 
+  it('an office share from the page reports repost with the origin', async () => {
+    const hook = await loaded({ fromFeed: true });
+    installApiStub([
+      {
+        method: 'POST',
+        path: `/v1/offices/${OFFICE.id}/share`,
+        reply: json(201, {}),
+      },
+    ]);
+    configureTestApiClient();
+    press(hook, (data) => {
+      data.repostFlow?.onOpen({ kind: 'office', officeId: OFFICE.id });
+    });
+    press(hook, (data) => {
+      data.repostFlow?.onConfirm(null);
+    });
+    expect(order).toEqual([]);
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).repostFlow?.notice).toEqual({
+        seq: 1,
+        kind: 'officeShared',
+      });
+    });
+    expect(order).toEqual(['event:repost']);
+  });
+
   it('reports nothing when the page was not opened from the feed', async () => {
     const unfollowed = {
       ...OFFICE,

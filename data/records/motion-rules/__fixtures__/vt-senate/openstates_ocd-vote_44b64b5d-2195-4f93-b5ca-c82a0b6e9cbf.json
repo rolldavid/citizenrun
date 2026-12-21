@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-28 08:46:15.357184+00",
+      "2026-11-01 09:46:39.93422+00",
+      "{}",
+      "ocd-vote/44b64b5d-2195-4f93-b5ca-c82a0b6e9cbf",
+      "5/27/2026--3rd reading refused on roll call, requested by Senator Ram Hinsdale, Failed -- Needed 16 of 30 to Pass -- Yeas = 15, Nays = 16--http://legislature.vermont.gov/bill/loadBillRollCallDetails/2026/181",
+      "3rd reading refused on roll call, requested by Senator Ram Hinsdale, Failed -- Needed 16 of 30 to Pass -- Yeas = 15, Nays = 16",
+      "{passage}",
+      "2026-05-27",
+      "fail",
+      "ocd-bill/5ceda7ac-c03f-4e11-8b1a-315dff21f93e",
+      null,
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "ocd-organization/21504998-e5c7-44b4-8ebe-99fe57ef520c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8d15a0f4-34e5-459e-baee-64cfec4f1aec",
+        "yes",
+        "15",
+        "ocd-vote/44b64b5d-2195-4f93-b5ca-c82a0b6e9cbf"
+      ],
+      [
+        "95a596e2-6c1c-4d4d-8d3a-50d159713ea8",
+        "no",
+        "16",
+        "ocd-vote/44b64b5d-2195-4f93-b5ca-c82a0b6e9cbf"
+      ],
+      [
+        "5f3c9ecf-882e-4506-9880-b5984442d9e5",
+        "not voting",
+        "0",
+        "ocd-vote/44b64b5d-2195-4f93-b5ca-c82a0b6e9cbf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 07:08:39.858077+00",
+      "2026-10-27 09:35:00.875394+00",
+      "{}",
+      "ocd-bill/5ceda7ac-c03f-4e11-8b1a-315dff21f93e",
+      "H 772",
+      "An act relating to residential rental agreements, eviction procedures, and the creation of the positive rental payment credit reporting pilot program",
+      "{bill}",
+      "{}",
+      "ocd-organization/1bba67ba-1a0c-4edc-a9de-32c2e5c13c6e",
+      "d866dc78-2c56-4d3e-a188-9b75ff2699fe",
+      "2026-01-23",
+      "2026-05-27",
+      "Roll Call, Requested by Sen. Ram Hinsdale",
+      "2026-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2add3198-9894-4f5e-9f6f-329bbde69c6e",
+        "As IntroducedOpens in a new window",
+        "",
+        "ocd-bill/5ceda7ac-c03f-4e11-8b1a-315dff21f93e",
+        "{}",
+        ""
+      ],
+      [
+        "12d24dc9-cd9b-4fe2-986c-e1a0f61e9155",
+        "As Passed By the House (OfficialOpens in a new window)",
+        "",
+        "ocd-bill/5ceda7ac-c03f-4e11-8b1a-315dff21f93e",
+        "{}",
+        ""
+      ],
+      [
+        "6cced204-2c47-430f-b12b-3b7491423802",
+        "As Passed By the House (UnofficialOpens in a new window)",
+        "",
+        "ocd-bill/5ceda7ac-c03f-4e11-8b1a-315dff21f93e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

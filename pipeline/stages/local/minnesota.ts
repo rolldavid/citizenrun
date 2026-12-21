@@ -72,11 +72,19 @@ export function townshipSeats(input: {
       !single &&
       (s.county === 'Mower' ||
         (title !== 'Supervisor' &&
-          title !== (s.county === 'Morrison' || s.county === 'Polk' ? 'Chairperson' : 'Chairman')))
+          title !==
+            (s.county === 'Morrison' || s.county === 'Polk' || s.county === 'Becker'
+              ? 'Chairperson'
+              : 'Chairman')))
     )
       continue;
     const town =
-      row.unit_name + (s.county === 'Morrison' || s.county === 'Mower' ? ' Township' : '');
+      row.unit_name +
+      (s.county === 'Becker'
+        ? ' Twp'
+        : s.county === 'Morrison' || s.county === 'Mower'
+          ? ' Township'
+          : '');
     const years = row.quote.split(' … ').slice(3).join(' … ');
     const evidence = townshipOfficer({ town, title, name: row.name, years }, s, row.read_on);
     if (
@@ -110,7 +118,9 @@ export function townshipSeats(input: {
     const first = rows[0];
     if (
       rows.length === 3 &&
-      (first?.directory === 'mn-27107-townships' || first?.directory === 'mn-27119-townships') &&
+      (first?.directory === 'mn-27107-townships' ||
+        first?.directory === 'mn-27119-townships' ||
+        first?.directory === 'mn-27005-townships') &&
       rows
         .map((row) => row.quote.slice(-4))
         .sort()

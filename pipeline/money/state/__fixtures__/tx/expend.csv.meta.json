@@ -1,0 +1,12 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-04T10:32:38.000Z",
+  "sha256": "a89578ea85b03877a920db9a250db9e3cedf14400cd18edec888caede216dfe2",
+  "contentType": "text/csv",
+  "originalSha256": "009e8dd724ad210ed0b3c7497854488f14c739c983003977cdca6ac4ee65137f",
+  "transformations": [
+    "cut to 40 rows of filers 00051630, 00069367, 00087672, 00087716 from the 13 expend entries of a hand-saved copy of the export (originalSha256 over them in name order)",
+    "redacted: expendCatDescr, expendDescr, payeeNameFirst, payeeNameLast, payeeNameOrganization, payeeStreetAddr1, payeeStreetAddr2, payeeStreetCity, payeeStreetPostalCode, payeeStreetStateCd",
+    "and every payee and description column above replaced by fixture values; ids replaced by FIXTURE-<n>"
+  ]
+}

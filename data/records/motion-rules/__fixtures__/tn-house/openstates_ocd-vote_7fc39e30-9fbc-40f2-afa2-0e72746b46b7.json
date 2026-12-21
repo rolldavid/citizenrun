@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 22:45:45.698013+00",
+      "2024-10-21 15:04:08.593951+00",
+      "{}",
+      "ocd-vote/7fc39e30-9fbc-40f2-afa2-0e72746b46b7",
+      "",
+      "FLOOR VOTE: MESSAGE CALENDAR    CONCUR IN SENATE AMENDMENT # 1  4/17/2023  Passed",
+      "{passage}",
+      "2023-04-17",
+      "pass",
+      "ocd-bill/0d9853e1-9497-4326-a2c2-a67ecb3a1527",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "216e8e30-f259-48f0-8c13-bbb988236160",
+        "yes",
+        "76",
+        "ocd-vote/7fc39e30-9fbc-40f2-afa2-0e72746b46b7"
+      ],
+      [
+        "88153790-a8d9-4211-8a6a-a52dd4781bfb",
+        "no",
+        "19",
+        "ocd-vote/7fc39e30-9fbc-40f2-afa2-0e72746b46b7"
+      ],
+      [
+        "4ffb8052-1553-4c66-90da-708daa338e6d",
+        "not voting",
+        "0",
+        "ocd-vote/7fc39e30-9fbc-40f2-afa2-0e72746b46b7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 06:38:14.237774+00",
+      "2024-04-10 23:53:39.209205+00",
+      "{}",
+      "ocd-bill/0d9853e1-9497-4326-a2c2-a67ecb3a1527",
+      "HB 1002",
+      "Attorney General and Reporter - As enacted, grants the attorney general and reporter, in cases where a defendant has been sentenced to death and is seeking collateral or direct review of a conviction or sentence, exclusive control over the state's defense of the request for review and reimbursement for expenses incurred in connection with such matter. - Amends TCA Title 8; Title 37; Title 38; Title 39; Title 40; Title 41 and Title 55, Chapter 10, Part 4.",
+      "{bill}",
+      "{\"Attorney General and Reporter\"}",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-30",
+      "2023-05-03",
+      "Pub. Ch. 182",
+      "2023-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c33a17f6-9315-474c-bd28-90def50dec47",
+        "Current Version",
+        "",
+        "ocd-bill/0d9853e1-9497-4326-a2c2-a67ecb3a1527",
+        "{}",
+        ""
+      ],
+      [
+        "2ea39c79-38c1-4091-92c9-733d216a4eee",
+        "Amendment HA0226",
+        "",
+        "ocd-bill/0d9853e1-9497-4326-a2c2-a67ecb3a1527",
+        "{}",
+        ""
+      ],
+      [
+        "75bbd5b1-a0ea-4667-b678-d6160f74ea8e",
+        "Amendment SA0267",
+        "",
+        "ocd-bill/0d9853e1-9497-4326-a2c2-a67ecb3a1527",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

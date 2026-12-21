@@ -230,6 +230,30 @@ describe('Iowa municipal family', () => {
     expect(t?.withdrawalDeadline?.citation.citation).toBe('Iowa Code §§ 376.4(7), 44.9(6)');
   });
 
+  it('anchors current city filing in the commissioner acceptance duty and flags the primary exception', () => {
+    const [prior] = rules.filingTracks({ office: COUNCIL, contest: general('2025-11-04') });
+    const [current] = rules.filingTracks({ office: COUNCIL, contest: general('2027-11-02') });
+    expect(prior?.whereToFile?.citation.citation).toBe('Iowa Code § 376.4(1)(a)');
+    expect(current?.whereToFile?.citation.validFrom).toBe('2026-07-01');
+    expect(current?.whereToFile?.citation.quote).toContain(
+      'The county commissioner shall review each petition',
+    );
+    expect(current?.whereToFile?.citation.quote).toContain('shall accept the petition for filing');
+    for (const type of ['city-council', 'mayor']) {
+      const plan = (day: string) => iaMunicipalPart.runPlan(type, 'nonpartisan', day);
+      const changed = plan('2026-07-01');
+      if (!changed) throw Error('Missing current plan');
+      assertRunPlanTemplate(changed, 'IA');
+      expect(changed.steps.find((s) => s.id === 'file_paperwork')?.note?.quote).toContain(
+        'greatest taxable base',
+      );
+      expect(changed.steps.find((s) => s.id === 'prepare_declaration')?.note?.quote).toContain(
+        'may be required to hold a primary election',
+      );
+      expect(plan('2026-06-30')?.steps.find((s) => s.id === 'file_paperwork')?.note).toBeNull();
+    }
+  });
+
   it('cites the verified fee independently of the vote-dependent petition', () => {
     for (const office of [COUNCIL, DSM_MAYOR]) {
       const [current] = rules.filingTracks({ office, contest: general('2027-11-02') });

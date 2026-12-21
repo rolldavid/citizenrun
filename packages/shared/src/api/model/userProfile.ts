@@ -26,4 +26,5 @@ export interface UserProfile {
   /** @maxItems 10 */
   running: ProfileRunningEntry[];
   isSelf: boolean;
+  canMessage: boolean;
 }

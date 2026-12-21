@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-17 00:11:50.883977+00",
+      "2023-02-17 00:11:50.883993+00",
+      "{}",
+      "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053",
+      "",
+      "H 3rd Reading:Passed 62-0-0-0-0",
+      "{}",
+      "2023-02-16T21:48:20+00:00",
+      "pass",
+      "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "839ab1d1-b3a6-4e32-8ac6-40101c36f93a",
+        "yes",
+        "62",
+        "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053"
+      ],
+      [
+        "e0838f3e-8f0b-4c06-872d-96c9d745b79e",
+        "no",
+        "0",
+        "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053"
+      ],
+      [
+        "a771047c-7d70-4ac4-8453-187d03b53110",
+        "absent",
+        "0",
+        "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053"
+      ],
+      [
+        "43119412-ee59-461a-a06a-160b388f7c9f",
+        "excused",
+        "0",
+        "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053"
+      ],
+      [
+        "b5837156-fa7a-4e97-82d0-cd98d6974ae2",
+        "other",
+        "0",
+        "ocd-vote/e8f44857-d747-4490-b0de-9041269f3053"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 00:15:13.664631+00",
+      "2023-03-07 16:10:40.958716+00",
+      "{\"chapter\": \"CH0135\", \"wy_bill_id\": 10846, \"effective_date\": \"2023-03-01\", \"wy_enrolled_number\": \"SEA0037\"}",
+      "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+      "SF 71",
+      "State loan and bond programs.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2023-01-03T15:05:22+00:00",
+      "2023-03-01T22:32:08+00:00",
+      "Assigned Chapter Number 135",
+      "2023-02-16T21:48:20+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "82c71c40-6cfe-425f-b628-c203b41d285a",
+        "Introduced",
+        "",
+        "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+        "{}",
+        ""
+      ],
+      [
+        "1ee46372-6c1b-4df6-bf0e-e1fde4cd4e39",
+        "Enrolled",
+        "",
+        "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+        "{}",
+        ""
+      ],
+      [
+        "1c15bd15-75ff-4a3e-afbc-16058f7d8464",
+        "Governor's Veto Message",
+        "",
+        "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+        "{}",
+        ""
+      ],
+      [
+        "d131cc50-9862-4f87-9ba8-4b385ece7025",
+        "Amendment SF0071H3001 (3rd reading) - Representative Locke (Withdrawn)",
+        "",
+        "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+        "{\"sponsor\": \"Representative Locke\", \"amendmentNumber\": \"SF0071H3001\"}",
+        ""
+      ],
+      [
+        "f21b2678-cc4b-4b5a-a176-d181870f0fae",
+        "Amendment SF0071VT001 (Veto Override)",
+        "",
+        "ocd-bill/65777bb6-0594-4bdf-85d3-b644c388fd50",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"SF0071VT001\"}",
+        ""
+      ]
+    ]
+  }
+}

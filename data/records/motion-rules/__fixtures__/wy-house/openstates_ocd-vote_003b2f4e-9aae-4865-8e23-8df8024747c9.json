@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-26 05:59:44.844878+00",
+      "2026-09-19 05:59:17.270737+00",
+      "{}",
+      "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9",
+      "",
+      "H Motion to move Bill up in General File Failed by Roll Call 21-37-4-0-0",
+      "{}",
+      "2026-02-23T15:58:00+00:00",
+      "fail",
+      "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+      null,
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e72f757b-bd0e-4288-84eb-e42f67f3b7ba",
+        "yes",
+        "21",
+        "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9"
+      ],
+      [
+        "9fab0552-3a5a-4c54-a05d-93d60607cfbe",
+        "no",
+        "37",
+        "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9"
+      ],
+      [
+        "cd904996-1f71-4ef7-af3d-de665d3cf665",
+        "absent",
+        "0",
+        "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9"
+      ],
+      [
+        "057cfda7-7352-4f8c-9594-6863b0f7faa9",
+        "excused",
+        "4",
+        "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9"
+      ],
+      [
+        "2c4d0fa8-b2b7-4623-96bf-0052222b7978",
+        "other",
+        "0",
+        "ocd-vote/003b2f4e-9aae-4865-8e23-8df8024747c9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-10 08:52:33.476666+00",
+      "2026-08-26 05:56:48.080599+00",
+      "{\"wy_bill_id\": 13373, \"effective_date\": \"2026-03-01\"}",
+      "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+      "HB 144",
+      "Fire protection districts mill levies-amendments.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "cc95d8f5-7799-4574-b4d9-f0856469f0b0",
+      "2026-02-10T05:40:39+00:00",
+      "2026-02-23T16:19:22+00:00",
+      "H COW:H Did not consider for COW",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e4ce73f0-222f-46b0-abd8-0ec529defc27",
+        "Introduced",
+        "",
+        "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+        "{}",
+        ""
+      ],
+      [
+        "3298383a-6837-410a-b2f1-584ddde1062f",
+        "Amendment HB0144HS001 (Standing Committee)",
+        "",
+        "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+        "{\"sponsor\": \"House Corporations, Elections & Political Subdivis\", \"amendmentNumber\": \"HB0144HS001\"}",
+        ""
+      ],
+      [
+        "e66aedfa-593a-4589-9380-803a1206041e",
+        "Amendment HB0144HW001 (Committee of the Whole)",
+        "",
+        "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+        "{\"sponsor\": \"Representative Allemand\", \"amendmentNumber\": \"HB0144HW001\"}",
+        ""
+      ],
+      [
+        "55852948-21dd-4db6-a619-31136ed1cfb5",
+        "Amendment HB0144HW002 (Committee of the Whole)",
+        "",
+        "ocd-bill/3dce61a2-edbd-493c-b9b9-1b0a3c240819",
+        "{\"sponsor\": \"Representative Riggins\", \"amendmentNumber\": \"HB0144HW002\"}",
+        ""
+      ]
+    ]
+  }
+}

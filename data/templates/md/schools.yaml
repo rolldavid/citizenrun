@@ -380,13 +380,16 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
             quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
             citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
+        # https://mgaleg.maryland.gov/2026rs/Chapters_noln/CH_574_hb1514t.pdf
+        # Section 2 preserves prior terms, except replacements after October 1.
+        # In 2027 the two staggered groups cannot share one ordinary rate.
         pay:
           kind: 'salary'
-          amount_cents: 750000
+          amount_cents: 550000
           period: 'year'
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false'
           quote: 'The other members of the county board are entitled to receive: (i) $5,500 as compensation for calendar year 2026; and (ii) $7,500 as compensation for calendar year 2027 and each subsequent calendar year.'
-          citation: 'Md. Code, Educ. § 3-303(b)(2)(ii)'
+          citation: 'Md. Code, Educ. § 3-303(b)(2)(i), ordinary member in 2026. 2026 Md. Laws ch. 574 § 2 protects existing terms.'
         pay_range: null
         benefits: null
         eligibility:

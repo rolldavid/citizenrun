@@ -247,6 +247,19 @@ describe('Vermont, the merged template', () => {
     // (Vt. Const. ch. II, §§ 50, 51; 4 V.S.A. § 272) on the county's district.
     const chittenden = 'tiger:county:50007';
     for (const name of ['counties', 'courts'] as const) {
+      const probate = officeByTitle(
+        family(name),
+        CHITTENDEN_COUNTY,
+        'Chittenden County Probate Judge',
+      );
+      expect(probate.pay_annual_cents).toBe(17_686_600);
+      expect(probate.field_meta['pay_annual_cents']?.rule_citation).toBe(
+        '32 V.S.A. § 1142(a) effective 2026-07-12',
+      );
+      expect(
+        officeByTitle(family(name), CHITTENDEN_COUNTY, 'Chittenden County Assistant Judge')
+          .pay_annual_cents,
+      ).toBeNull();
       expect(rows(family(name), CHITTENDEN_COUNTY), name).toEqual([
         ['Chittenden County Assistant Judge', 'trial-judge', 2, false, chittenden],
         ['Chittenden County High Bailiff', 'county-row-other', 1, false, chittenden],

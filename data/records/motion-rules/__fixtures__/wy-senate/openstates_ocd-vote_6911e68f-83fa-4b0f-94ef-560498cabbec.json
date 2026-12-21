@@ -1,0 +1,222 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-01 01:02:55.773718+00",
+      "2025-11-30 06:02:50.610748+00",
+      "{}",
+      "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec",
+      "",
+      "S Recede from Non-Concurrence Failed : 8-23-0-0-0",
+      "{}",
+      "2025-02-28T22:34:00+00:00",
+      "fail",
+      "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+      null,
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "12d7643b-cc76-4066-a24b-5367d8dac6cd",
+        "yes",
+        "8",
+        "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec"
+      ],
+      [
+        "7394a554-bc7e-48de-acd8-d545069e3aba",
+        "no",
+        "23",
+        "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec"
+      ],
+      [
+        "ab1669f4-8eb4-4e71-aef1-587f9a26d0ec",
+        "absent",
+        "0",
+        "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec"
+      ],
+      [
+        "06bcc4cd-9ece-4ced-94e0-8f64231eb97f",
+        "excused",
+        "0",
+        "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec"
+      ],
+      [
+        "090eceec-d041-42cc-ae3e-41681a33b597",
+        "other",
+        "0",
+        "ocd-vote/6911e68f-83fa-4b0f-94ef-560498cabbec"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-14 08:47:28.70116+00",
+      "2025-03-07 00:58:13.363707+00",
+      "{\"wy_bill_id\": 12161, \"effective_date\": \"2025-03-01\"}",
+      "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+      "SF 40",
+      "Zoning protest petition-amendments.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "d4652708-5732-497b-b95a-3341bee698ee",
+      "2024-12-13T23:07:54+00:00",
+      "2025-03-06T22:20:05+00:00",
+      "S postponed indefinitely",
+      "2025-02-18T19:06:58+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "19e02d49-44c3-4b38-bfbf-656488715d51",
+        "Introduced",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{}",
+        ""
+      ],
+      [
+        "8c291d30-f69e-45a8-a401-9e27a52d4dec",
+        "Amendment SF0040H2001 (2nd reading) - Representative Sherwood (Failed)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"SF0040H2001\"}",
+        ""
+      ],
+      [
+        "44445351-be01-463f-ab3b-dc4d1d77696d",
+        "Amendment SF0040H2002 (2nd reading) - Representative Yin (Failed)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"SF0040H2002\"}",
+        ""
+      ],
+      [
+        "830b47e1-abcd-4603-987f-0e3d2ae4c101",
+        "Amendment SF0040H3001 (3rd reading) - Representative Sherwood (Withdrawn)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Sherwood\", \"amendmentNumber\": \"SF0040H3001\"}",
+        ""
+      ],
+      [
+        "91660773-18bd-4918-913b-89f1ddcbaad3",
+        "Amendment SF0040H3002 (3rd reading) - Representative Haroldson (Adopted)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"SF0040H3002\"}",
+        ""
+      ],
+      [
+        "4b7bcba0-f219-4002-999e-fe148502280a",
+        "Amendment SF0040H3003 (3rd reading) - Representative Washut (Failed)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"SF0040H3003\"}",
+        ""
+      ],
+      [
+        "7c1afd28-d3c3-414d-8e02-9a9b66dbbd4f",
+        "Amendment SF0040HS001 (Standing Committee) - House Appropriations Committee (Adopted)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"House Appropriations Committee\", \"amendmentNumber\": \"SF0040HS001\"}",
+        ""
+      ],
+      [
+        "079e5a2c-7656-49c1-9da1-c8eb12b503a0",
+        "Amendment SF0040HW001 (Committee of the Whole) - Representative Yin (Corrected, Failed)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Representative Yin\", \"amendmentNumber\": \"SF0040HW001\"}",
+        ""
+      ],
+      [
+        "feddc745-e15e-4c51-89ea-b4829565c938",
+        "Amendment SF0040S2001 (2nd reading) - Senator Laursen, D (Adopted)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Senator Laursen, D\", \"amendmentNumber\": \"SF0040S2001\"}",
+        ""
+      ],
+      [
+        "db99e123-cbd7-439c-bff1-00f8357dd454",
+        "Amendment SF0040S3001 (3rd reading) - Senator Smith, D (Failed)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Senator Smith, D\", \"amendmentNumber\": \"SF0040S3001\"}",
+        ""
+      ],
+      [
+        "fc30b915-4ac6-400e-8f49-3bdd1cfff3dd",
+        "Amendment SF0040S3002 (3rd reading) - Senator Gierau (Corrected, Adopted)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Senator Gierau\", \"amendmentNumber\": \"SF0040S3002\"}",
+        ""
+      ],
+      [
+        "73b48331-cac5-42c0-be7a-9d88ecfea134",
+        "Amendment SF0040SS001 (Standing Committee) - Senate Appropriations Committee (Adopted)",
+        "",
+        "ocd-bill/5e5b667b-6b4f-4e5a-9914-01effd97e257",
+        "{\"sponsor\": \"Senate Appropriations Committee\", \"amendmentNumber\": \"SF0040SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

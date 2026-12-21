@@ -14,6 +14,12 @@
 // totals are not the reports' contributions lines, so the adapter has no second source (D-944).
 // No row carries a per-report link: every Pennsylvania row links to the scope's
 // `state_site_url` (D-583). Only the columns named below are ever read from a row (INV-75, INV-86).
+//
+// The same pass reads the filers' own expenditures from each year's expense file (PIPE-money-state
+// step 4b), so spending costs no second download. The file carries no expenditure code and no
+// payee entity type, and the filer file states no expenditure total: every row's purpose comes
+// from its description through the run's reviewed purpose map, every payee counts as an individual
+// (counted by a hash of name and ZIP code, never named, A1b), and no second source is offered.
 import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { parse } from 'csv-parse';
@@ -43,6 +49,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -71,9 +78,15 @@ export function paFilerMember(year: number): string {
   return `filer_${String(year)}.txt`;
 }
 
-/** The recorded file names of the two members, any year. */
+/** The expenditures member of one year's zip: the report form's Schedule III, one row per payment. */
+export function paExpenseMember(year: number): string {
+  return `expense_${String(year)}.txt`;
+}
+
+/** The recorded file names of the three members, any year. */
 const RECORDED_CONTRIB = /^contrib_\d{4}\.txt$/u;
 const RECORDED_FILER = /^filer_\d{4}\.txt$/u;
+const RECORDED_EXPENSE = /^expense_\d{4}\.txt$/u;
 
 /** The filer file's office codes of the two chambers. */
 export const PA_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
@@ -121,6 +134,20 @@ export const PA_DATE_PAIRS: readonly (readonly [string, string])[] = [
   ['CONTDATE2', 'CONTAMT2'],
   ['CONTDATE3', 'CONTAMT3'],
 ];
+/**
+ * The columns of an expense row the adapter reads. `EXPDESC` goes only to the run's purpose lookup;
+ * the payee's name and ZIP code go only to the run's payee test (A1b). The payee's street address,
+ * city and state are never read.
+ */
+export const PA_EXPENSE_COLUMNS = [
+  'CampaignFinanceID',
+  'FILERID',
+  'EXPNAME',
+  'ZIPCODE',
+  'EXPDATE',
+  'EXPAMT',
+  'EXPDESC',
+] as const;
 /** An individual's name and ZIP code, hashed in memory to count contributors and dropped. */
 export const PA_COUNT_COLUMNS = { name: 'CONTRIBUTOR', zip: 'ZIPCODE' } as const;
 /** An individual's employer and occupation, read for the classifier only where recorded. */
@@ -655,6 +682,64 @@ export function parsePaContribution(
   return outcomes;
 }
 
+/** An expense row's date that cannot be read: the run counts the row unreadable. */
+const UNREADABLE_DATE = '';
+
+export type PaExpenseOutcome =
+  | { kind: 'row'; row: StateExpenditureRow; unreadable: boolean }
+  | { kind: 'superseded' }
+  | { kind: 'drop'; reason: string }
+  | { kind: 'skip' };
+
+/**
+ * One expense row of a wanted filer: a payment dated outside the window adds nothing; in the
+ * window, a report a later report supersedes adds nothing; a row whose date or amount cannot be
+ * read is yielded marked unreadable (its date empty, or its amount not a number), never dropped,
+ * so the run withholds its filer's second source rather than compare a sum that lacks it. The
+ * description is passed on for the purpose lookup only, and the payee's name and ZIP code for the
+ * payee test only. A row of a report the filer file does not list is dropped and counted.
+ */
+export function parsePaExpense(
+  record: readonly string[],
+  cols: Columns,
+  window: StateWindow,
+  wanted: PaWanted,
+): PaExpenseOutcome {
+  const reportId = cell(record, cols.at('CampaignFinanceID'));
+  const report = wanted.reports.get(reportId);
+  if (report === undefined) {
+    return wanted.filerIds.has(cell(record, cols.at('FILERID')))
+      ? { kind: 'drop', reason: 'expense_report_unknown' }
+      : { kind: 'skip' };
+  }
+  if (!wanted.filerIds.has(report.filerId)) {
+    return { kind: 'skip' };
+  }
+  const date = parsePaDate(cell(record, cols.at('EXPDATE')));
+  if (date !== null && (date < window.from || date > window.to)) {
+    return { kind: 'skip' };
+  }
+  if (!report.latest) {
+    return { kind: 'superseded' };
+  }
+  const amountCents = centsOf(cell(record, cols.at('EXPAMT')));
+  return {
+    kind: 'row',
+    unreadable: date === null || amountCents === null,
+    row: {
+      filerId: report.filerId,
+      reportId,
+      date: date ?? UNREADABLE_DATE,
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: null,
+      purposeText: optional(record, cols.at('EXPDESC')),
+      payeeName: optional(record, cols.at('EXPNAME')),
+      payeeEntityCode: null,
+      payeeZip: optional(record, cols.at('ZIPCODE')),
+    },
+  };
+}
+
 /**
  * The calendar years a two-year window covers, oldest first, never after `today`'s year: a year
  * not yet begun has no file to read (its 404 would read as a missing year).
@@ -787,7 +872,15 @@ export type PaAdapterDeps = {
   readonly years?: (today: string) => readonly number[];
 };
 
-type PaDosAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type PaDosAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures'>> & { report(): AdapterReport };
+
+function windowKey(window: StateWindow): string {
+  return `${window.rule}|${String(window.cycle)}|${window.from}|${window.to}|${window.chamber ?? ''}|${window.filerIds.join(',')}`;
+}
+
+/** What the reads of a window's expense members kept, and their counts. */
+type ExpenseRead = { rows: StateExpenditureRow[]; read: number; unreadable: number };
 
 /** A member reader of one pass: it reads the member and returns the column its header lacked, or null. */
 type MemberReader = (open: () => Readable) => Promise<string | null>;
@@ -812,6 +905,8 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
   let duplicatesRemoved = 0;
   const years = new Map<number, PaYear>();
   let filerList: StateFiler[] | null = null;
+  /** The expenditures a contributions pass read with the receipts, by window. */
+  const spendCache = new Map<string, StateExpenditureRow[]>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
     entry ??= loadRegister().then((all) => all.find((item) => item.id === PA_DATASET_ID) ?? null);
@@ -1000,6 +1095,93 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
     return filerList;
   };
 
+  /** The reader of a year's expense member, into `into`; a lacking column ends it. */
+  const expenseReader =
+    (window: StateWindow, wanted: PaWanted, counts: CsvCounts, into: ExpenseRead): MemberReader =>
+    async (open) => {
+      let cols: Columns | null = null;
+      return readPaCsv(
+        open(),
+        counts,
+        (header) => {
+          cols = columnsOf(header, PA_EXPENSE_COLUMNS);
+          return cols.missing;
+        },
+        (record) => {
+          if (cols === null) {
+            return;
+          }
+          const outcome = parsePaExpense(record, cols, window, wanted);
+          if (outcome.kind === 'skip') {
+            return;
+          }
+          into.read += 1;
+          switch (outcome.kind) {
+            case 'superseded':
+              bump(dropped, 'expense_superseded');
+              break;
+            case 'drop':
+              bump(dropped, outcome.reason);
+              break;
+            case 'row':
+              if (outcome.unreadable) into.unreadable += 1;
+              into.rows.push(outcome.row);
+              break;
+          }
+        },
+      );
+    };
+
+  /** The wanted reports of a year's index: those of the window's filers. */
+  const wantedOf = (
+    index: ReadonlyMap<string, PaIndexed>,
+    filerIds: ReadonlySet<string>,
+  ): PaWanted => {
+    const reports = new Map<string, PaIndexed>();
+    for (const [reportId, report] of index) {
+      if (filerIds.has(report.filerId)) reports.set(reportId, report);
+    }
+    return { reports, filerIds };
+  };
+
+  const logExpenses = (ctx: RunContext, window: StateWindow, read: ExpenseRead): void => {
+    ctx.log.info('pa_dos.expenditures', {
+      dataset: PA_DATASET_ID,
+      cycle: window.cycle,
+      rows_read: read.read,
+      rows_kept: read.rows.length,
+      rows_unreadable: read.unreadable,
+    });
+  };
+
+  /**
+   * The window's expenditures alone, when no contributions pass read them: one more pass per year
+   * that reads only the expense member (counted in `requests`).
+   */
+  const readExpenses = async (
+    ctx: RunContext,
+    window: StateWindow,
+  ): Promise<StateExpenditureRow[]> => {
+    await checkRecorded(ctx, RECORDED_EXPENSE, 'expense', PA_EXPENSE_COLUMNS);
+    const filerIds = new Set(window.filerIds);
+    const read: ExpenseRead = { rows: [], read: 0, unreadable: 0 };
+    for (const year of windowYears(window, ctx.today)) {
+      const { index } = await readYear(ctx, year);
+      const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
+      await stream(
+        ctx,
+        year,
+        new Map<string, MemberReader>([
+          [paExpenseMember(year), expenseReader(window, wantedOf(index, filerIds), counts, read)],
+        ]),
+      );
+      bump(dropped, 'malformed_line', counts.malformed);
+      bump(dropped, 'csv_error', counts.csvErrors);
+    }
+    logExpenses(ctx, window, read);
+    return read.rows;
+  };
+
   /** The contributions of the window's filers, year by year, with every individual summed. */
   const readWindow = async (
     ctx: RunContext,
@@ -1007,17 +1189,15 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
   ): Promise<{ named: StateContributionRow[]; individuals: StateContributionRow[] }> => {
     await checkRecorded(ctx, RECORDED_FILER, 'filer', PA_FILER_COLUMNS);
     await checkRecorded(ctx, RECORDED_CONTRIB, 'contrib', PA_CONTRIB_COLUMNS);
+    await checkRecorded(ctx, RECORDED_EXPENSE, 'expense', PA_EXPENSE_COLUMNS);
     const recorded = await recordedColumns(RECORDED_CONTRIB);
     const filerIds = new Set(window.filerIds);
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, idOrder);
+    const expenses: ExpenseRead = { rows: [], read: 0, unreadable: 0 };
     for (const year of windowYears(window, ctx.today)) {
       const { index } = await readYear(ctx, year);
-      const reports = new Map<string, PaIndexed>();
-      for (const [reportId, report] of index) {
-        if (filerIds.has(report.filerId)) reports.set(reportId, report);
-      }
-      const wanted: PaWanted = { reports, filerIds };
+      const wanted = wantedOf(index, filerIds);
       const started = performance.now();
       const counts: CsvCounts = { malformed: 0, csvErrors: 0 };
       let rows = 0;
@@ -1083,6 +1263,7 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
               );
             },
           ],
+          [paExpenseMember(year), expenseReader(window, wanted, counts, expenses)],
         ]),
       );
       bump(dropped, 'malformed_line', counts.malformed);
@@ -1097,6 +1278,8 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
         seconds: Math.round((performance.now() - started) / 1000),
       });
     }
+    logExpenses(ctx, window, expenses);
+    spendCache.set(windowKey(window), expenses.rows);
     return { named, individuals: sums.rows() };
   };
 
@@ -1115,6 +1298,20 @@ export function makePaDosAdapter(deps: PaAdapterDeps = {}): PaDosAdapter {
       const { named, individuals } = await readWindow(ctx, window);
       yield* named;
       yield* individuals;
+    },
+
+    async *expenditures(ctx, window) {
+      if (window.rule !== 'two_year_dated') {
+        throw new PaDosError('window_rule_unsupported');
+      }
+      const key = windowKey(window);
+      const cached = spendCache.get(key);
+      if (cached !== undefined) {
+        spendCache.delete(key);
+        yield* cached;
+        return;
+      }
+      yield* await readExpenses(ctx, window);
     },
 
     report() {

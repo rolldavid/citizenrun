@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:39:03.720636+00",
+      "2026-10-28 04:39:03.720656+00",
+      "{}",
+      "ocd-vote/b9005658-d609-4a75-b954-5f6b5737010c",
+      "",
+      "Motion to table previous motion adopted",
+      "{}",
+      "2026-03-02",
+      "pass",
+      "ocd-bill/bfd1b448-609f-4e30-a8ab-f6ad1b4902de",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/03-02-0270.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "59b47567-d89a-4c6a-bece-af793811a16c",
+        "yes",
+        "20",
+        "ocd-vote/b9005658-d609-4a75-b954-5f6b5737010c"
+      ],
+      [
+        "afbfe971-982b-42a2-b8ab-53e41e07ed85",
+        "no",
+        "11",
+        "ocd-vote/b9005658-d609-4a75-b954-5f6b5737010c"
+      ],
+      [
+        "9a5e0ac0-39bd-4334-b457-c1a06897a8b3",
+        "absent",
+        "3",
+        "ocd-vote/b9005658-d609-4a75-b954-5f6b5737010c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-17 21:44:26.193032+00",
+      "2026-10-31 04:38:13.156739+00",
+      "{}",
+      "ocd-bill/bfd1b448-609f-4e30-a8ab-f6ad1b4902de",
+      "SB 972",
+      "Relating to education placements during child abuse and neglect investigations",
+      "{bill}",
+      "{\"Human Services\"}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-02-17",
+      "2026-03-02",
+      "Motion to table previous motion adopted (Roll No. 270)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "68678a69-770c-481d-8bdf-d42764911c2b",
+        "Introduced Version",
+        "",
+        "ocd-bill/bfd1b448-609f-4e30-a8ab-f6ad1b4902de",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

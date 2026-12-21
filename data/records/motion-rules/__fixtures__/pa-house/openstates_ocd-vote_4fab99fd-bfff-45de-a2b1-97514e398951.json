@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-11-13 21:21:38.668965+00",
+      "2024-11-13 21:21:38.668991+00",
+      "{}",
+      "ocd-vote/4fab99fd-bfff-45de-a2b1-97514e398951",
+      "",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2023-05-22T20:45:00+00:00",
+      "fail",
+      "ocd-bill/5eb4562c-12f8-4201-b8da-e284d5c67aaf",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "0",
+      "https://www.palegis.us/house/roll-calls/summary?sessYr=2023&sessInd=0&rcNum=95#HB 338"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b55bcc47-b3b3-4379-b057-785c611c7c2a",
+        "yes",
+        "100",
+        "ocd-vote/4fab99fd-bfff-45de-a2b1-97514e398951"
+      ],
+      [
+        "a14dfb88-2b32-4e2b-b1ab-ac66bb0bdabb",
+        "no",
+        "101",
+        "ocd-vote/4fab99fd-bfff-45de-a2b1-97514e398951"
+      ],
+      [
+        "2881075f-9ca4-4b00-be0a-de50d4600bc8",
+        "other",
+        "0",
+        "ocd-vote/4fab99fd-bfff-45de-a2b1-97514e398951"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-11 05:29:17.784017+00",
+      "2024-12-03 06:44:46.566412+00",
+      "{}",
+      "ocd-bill/5eb4562c-12f8-4201-b8da-e284d5c67aaf",
+      "HB 338",
+      "An Act amending Title 18 (Crimes and Offenses) of the Pennsylvania Consolidated Statutes, in firearms and other dangerous articles, providing for report of theft or loss of firearm; and imposing penalties.",
+      "{bill}",
+      "{}",
+      "ocd-organization/0f78429d-ec86-4333-9338-17708fe11914",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-03-13T04:00:00+00:00",
+      "2023-05-22T04:00:00+00:00",
+      "Motion to reconsider final passage",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4c8dd7bb-8671-4bfc-8cb0-1adef611d4a9",
+        "Printer's No. PN1090",
+        "",
+        "ocd-bill/5eb4562c-12f8-4201-b8da-e284d5c67aaf",
+        "{}",
+        ""
+      ],
+      [
+        "34ec2c37-4b0d-4944-9789-4ef23a4d2685",
+        "House Amendment A00430",
+        "",
+        "ocd-bill/5eb4562c-12f8-4201-b8da-e284d5c67aaf",
+        "{}",
+        ""
+      ],
+      [
+        "0b5ae064-0a5d-413e-8c57-fa19decacf88",
+        "Printer's No. PN0301",
+        "",
+        "ocd-bill/5eb4562c-12f8-4201-b8da-e284d5c67aaf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

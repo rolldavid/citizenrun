@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-02 08:07:05.639231+00",
+      "2023-05-23 04:07:25.948984+00",
+      "{}",
+      "ocd-vote/22abec50-8cd0-4dec-b662-0507b19be338",
+      "",
+      "Motion to rerefer to Committee on Labor and Business failed.",
+      "{}",
+      "2023-05-02T00:16:58+00:00",
+      "fail",
+      "ocd-bill/ba0fd2e5-a2c9-4ee8-9648-124026b74d64",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "92800a2d-8c2e-4be9-8df4-78aee90da282",
+        "yes",
+        "12",
+        "ocd-vote/22abec50-8cd0-4dec-b662-0507b19be338"
+      ],
+      [
+        "cd726a97-2f45-4fd8-82ae-dfed8b87fd4b",
+        "no",
+        "16",
+        "ocd-vote/22abec50-8cd0-4dec-b662-0507b19be338"
+      ],
+      [
+        "01366f0b-e4d8-4f66-8b94-e4fa5c39afae",
+        "absent",
+        "2",
+        "ocd-vote/22abec50-8cd0-4dec-b662-0507b19be338"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:42.222829+00",
+      "2023-05-23 22:07:16.769024+00",
+      "{}",
+      "ocd-bill/ba0fd2e5-a2c9-4ee8-9648-124026b74d64",
+      "HB 2285",
+      "Relating to the Social Security Revolving Account.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-05-23T20:16:48+00:00",
+      "Chapter 82, (2023 Laws): Effective date January 1, 2024.",
+      "2023-05-05T19:35:47+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5da9bae-8ac5-4ad3-a763-94727fd8131c",
+        "Enrolled",
+        "",
+        "ocd-bill/ba0fd2e5-a2c9-4ee8-9648-124026b74d64",
+        "{}",
+        ""
+      ],
+      [
+        "1c12ae2f-22bd-4d24-a847-d0b0dba7e59d",
+        "Introduced",
+        "",
+        "ocd-bill/ba0fd2e5-a2c9-4ee8-9648-124026b74d64",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

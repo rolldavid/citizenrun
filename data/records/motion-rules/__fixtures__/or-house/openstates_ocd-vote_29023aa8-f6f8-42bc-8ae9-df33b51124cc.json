@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-01 00:05:09.219433+00",
+      "2023-05-23 04:07:32.223908+00",
+      "{}",
+      "ocd-vote/29023aa8-f6f8-42bc-8ae9-df33b51124cc",
+      "",
+      "Heard and Reported Out with Amendments",
+      "{}",
+      "2023-02-28T16:00:00+00:00",
+      "pass",
+      "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "93971015-f468-47d4-ba05-059110a59eb3",
+        "yes",
+        "6",
+        "ocd-vote/29023aa8-f6f8-42bc-8ae9-df33b51124cc"
+      ],
+      [
+        "3cb6737a-d0bf-4933-82b3-cc4bab8dcc4f",
+        "no",
+        "2",
+        "ocd-vote/29023aa8-f6f8-42bc-8ae9-df33b51124cc"
+      ],
+      [
+        "8f2b7692-5017-4dbf-862f-b575b0c86480",
+        "absent",
+        "3",
+        "ocd-vote/29023aa8-f6f8-42bc-8ae9-df33b51124cc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-07 04:02:58.465338+00",
+      "2023-12-29 00:53:26.925422+00",
+      "{}",
+      "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+      "HB 2001",
+      "Relating to housing; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-07T17:59:17+00:00",
+      "2023-04-06T17:46:57+00:00",
+      "Chapter 13, (2023 Laws): Effective date March 29, 2023.",
+      "2023-03-27T19:19:46+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1f7189d-bce2-4d37-a23d-183b5cf2331a",
+        "A-Engrossed",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "d90ee43a-007a-4143-9fc2-a62872e2fbfb",
+        "B-Engrossed",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "9c0c6fba-df78-40e4-b1e9-ed8bdcdad2e1",
+        "Enrolled",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "aea43157-761b-41ca-832c-9e1309e8df8e",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "611c063c-1840-4259-aa3d-909268f570c9",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "96981ec5-db8c-468e-960e-d14cc626a405",
+        "Introduced",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "e979f6ff-0d3d-4d3c-844f-dbbfc53c677f",
+        "HHOUSH Amendment -11",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ],
+      [
+        "da656574-2152-4b03-aa72-e5b4fcff3930",
+        "JWM Amendment -A14",
+        "",
+        "ocd-bill/803453e0-e25c-4910-b211-41eef28dd924",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

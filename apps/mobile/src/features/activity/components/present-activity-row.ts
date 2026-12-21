@@ -204,6 +204,21 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
             )),
       };
     }
+    case 'repost': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:repost.single', { actor: name(actor) }))
+          : sentence((name) =>
+              t('notifications:repost.grouped', { actor: name(actor), count: others }),
+            )),
+      };
+    }
     case 'follow': {
       const who = faces(n);
       if (who === null) {
@@ -304,7 +319,6 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       const said = noticeSentence(n, t, ctx);
       return said === null ? null : { leading: { kind: 'icon', icon: 'info' }, ...said };
     }
-    case 'repost':
     case 'help_offer':
     case 'new_filing':
     case 'new_registration':

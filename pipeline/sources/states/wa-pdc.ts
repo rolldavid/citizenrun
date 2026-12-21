@@ -1,12 +1,18 @@
 // Washington Public Disclosure Commission campaign finance (PIPE-money-state-wa): the `wa-pdc` state
-// funding adapter. It lists the legislative and statewide campaigns of `kv7h-kjye`, reads their
-// organisational contributions by name and every individual's money as server-side sums per
-// contributor, and reads the independent spending of `67cp-h962` with each sponsor's own position.
-// An individual's name and ZIP code, and the employer and occupation where the dataset's recorded
+// funding adapter. It lists the legislative campaigns of `kv7h-kjye`, reads their organisational
+// contributions by name and every individual's money as server-side sums per contributor, and
+// reads the independent spending of `67cp-h962` with each sponsor's own position. It reads its
+// campaigns' itemised expenditures from `tijg-9zyp` with the PDC's own expenditure codes, and each
+// campaign's expenditure total from the campaign summary `3h9x-7bvm` (PIPE-money-state step 4b). An
+// individual's name and ZIP code, and the employer and occupation where the dataset's recorded
 // fields name them, are requested only for the contributor classifier: hashed and classified inside
-// the parser and dropped (12b invariant 6; D-946). It never requests an address, phone or email, and never stores
-// a response: every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
+// the parser and dropped (12b invariant 6; D-946). An expenditure's recipient name and ZIP code are
+// requested only for the run's in-memory count of distinct payees, and its description only for the
+// run's purpose lookup. It never requests an address, phone or email, and never stores a response:
+// every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
+// It lists the statewide campaigns of `kv7h-kjye` beside the legislative ones.
 import type { Readable } from 'node:stream';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { loadSources } from '../../lib/data-files.ts';
 import type { StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -29,17 +35,30 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateSpendingRow,
   StateWindow,
 } from '../../money/state/types.ts';
 
-export const SOURCE_IDS = ['wa-pdc-contributions', 'wa-pdc-ie'] as const;
+export const SOURCE_IDS = [
+  'wa-pdc-contributions',
+  'wa-pdc-ie',
+  'wa-pdc-expenditures',
+  'wa-pdc-summary',
+] as const;
 
 export const WA_PDC_CONTRIBUTIONS = 'https://data.wa.gov/resource/kv7h-kjye.json';
 export const WA_PDC_IE = 'https://data.wa.gov/resource/67cp-h962.json';
-export const WA_PDC_METADATA = (datasetId: 'kv7h-kjye' | '67cp-h962'): string =>
+export const WA_PDC_EXPENDITURES = 'https://data.wa.gov/resource/tijg-9zyp.json';
+export const WA_PDC_SUMMARY = 'https://data.wa.gov/resource/3h9x-7bvm.json';
+
+/** The PDC datasets this adapter reads on data.wa.gov. */
+export type WaDatasetId = 'kv7h-kjye' | '67cp-h962' | 'tijg-9zyp' | '3h9x-7bvm';
+
+export const WA_PDC_METADATA = (datasetId: WaDatasetId): string =>
   `https://data.wa.gov/api/views/${datasetId}.json`;
 
 /** The PDC's page of one campaign finance report. */
@@ -59,6 +78,13 @@ export function waPdcC6DocumentUrl(reportId: string): string {
   return `https://my.pdc.wa.gov/public/document?repno=${encodeURIComponent(reportId)}`;
 }
 
+/**
+ * A campaign's expenditure total comes from its campaign summary row, which covers the whole
+ * campaign and is no report: its id carries this prefix before the summary's own row id, and the
+ * profile links it to the scope's state_site_url.
+ */
+export const WA_PDC_SUMMARY_PREFIX = 'summary-';
+
 /** SoQL `$limit` per request. */
 export const SOCRATA_PAGE_ROWS = 50_000;
 /** Committee ids per `$where ... in(...)`. */
@@ -67,8 +93,12 @@ export const WA_RESPONSE_MAX_BYTES = 64 * 1024 * 1024;
 
 const CONTRIBUTIONS_ID = 'kv7h-kjye';
 const IE_ID = '67cp-h962';
+const EXPENDITURES_ID = 'tijg-9zyp';
+const SUMMARY_ID = '3h9x-7bvm';
 const CONTRIBUTIONS_DATASET = 'wa-pdc-contributions';
 const IE_DATASET = 'wa-pdc-ie';
+const EXPENDITURES_DATASET = 'wa-pdc-expenditures';
+const SUMMARY_DATASET = 'wa-pdc-summary';
 
 const COMMITTEE_ID = /^[0-9]{1,12}$/u;
 const REPORT_NUMBER = /^[0-9]{1,12}$/u;
@@ -168,6 +198,37 @@ export const IE_SELECT = [
 ] as const;
 const IE_WHERE_COLUMNS = ['candidate_office_type'] as const;
 
+/**
+ * The expenditure query. `description` is passed to the run's purpose lookup only; the recipient's
+ * name and ZIP code only to the run's in-memory count of distinct payees. The recipient's address,
+ * city, state and location, the payee and the creditor are never requested.
+ */
+export const EXPENDITURE_SELECT = [
+  'id',
+  'origin',
+  'report_number',
+  'committee_id',
+  'amount',
+  'itemized_or_non_itemized',
+  'expenditure_date',
+  'code',
+  'description',
+  'recipient_name',
+  'recipient_zip',
+] as const;
+const EXPENDITURE_WHERE_COLUMNS = ['election_year'] as const;
+
+/** The campaign summary query: the campaign's own expenditure total and nothing of its contacts. */
+export const SUMMARY_SELECT = [
+  'id',
+  'committee_id',
+  'election_year',
+  'filing_type',
+  'expenditures_amount',
+  'updated_at',
+] as const;
+const SUMMARY_WHERE_COLUMNS = ['filer_type'] as const;
+
 /** The dataset column a select item reads: `sum(amount) AS amount_sum` reads `amount`. */
 function columnOf(item: string): string {
   const inner = /^[a-z_]+\(([a-z_]+)\)/u.exec(item);
@@ -175,13 +236,17 @@ function columnOf(item: string): string {
 }
 
 /** Every column of each dataset this adapter names in a query. */
-export const WA_PDC_COLUMNS: Readonly<Record<'kv7h-kjye' | '67cp-h962', readonly string[]>> = {
+export const WA_PDC_COLUMNS: Readonly<Record<WaDatasetId, readonly string[]>> = {
   [CONTRIBUTIONS_ID]: [
     ...new Set(
       [...FILER_SELECT, ...FILER_WHERE_COLUMNS, ...ORG_SELECT, ...SUM_SELECT].map(columnOf),
     ),
   ],
   [IE_ID]: [...new Set([...IE_SELECT, ...IE_WHERE_COLUMNS].map(columnOf))],
+  [EXPENDITURES_ID]: [
+    ...new Set([...EXPENDITURE_SELECT, ...EXPENDITURE_WHERE_COLUMNS].map(columnOf)),
+  ],
+  [SUMMARY_ID]: [...new Set([...SUMMARY_SELECT, ...SUMMARY_WHERE_COLUMNS].map(columnOf))],
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -297,6 +362,57 @@ const CLASSES: Readonly<Record<string, ContributorCategory>> = {
   'Self|': 'self',
 };
 
+/**
+ * The PDC's expenditure codes (form C4 schedule A, as the dataset spells them) and their purposes,
+ * by code only: a code maps to an FEC disbursement category only where the category's own
+ * description names what the code is; a code that fits several categories, or none, is listed as
+ * `not_categorised`, so the purpose map may still place its row by its description. The dataset
+ * files no code on a correction or a loan line; any code not listed here is an unknown code.
+ */
+export const WA_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  'Accounting, legal, regulatory compliance, etc.': 'administrative',
+  'Bank and payment processing charges': 'administrative',
+  'Computers, printers, software, phones, etc.': 'administrative',
+  'Filing fees': 'administrative',
+  'Internet, phone & text charges': 'administrative',
+  'Office supplies, furniture, staff food & beverages, etc.': 'administrative',
+  'Rent, lease, mortgage, PO box rental': 'administrative',
+  'Utilities, phone, and other overhead costs': 'administrative',
+  'Voter signature/petition gathering costs': 'administrative',
+  'Wages, salaries, benefits, payroll taxes': 'administrative',
+  'Mileage reimbursement': 'travel',
+  'Travel, accommodations, meals': 'travel',
+  'Fundraising events and related costs': 'fundraising',
+  'Billboard advertising': 'advertising',
+  'Broadcast/cable TV advertising': 'advertising',
+  'Digital advertising': 'advertising',
+  'Newspaper/periodical advertising': 'advertising',
+  'Other advertising': 'advertising',
+  'Radio advertising': 'advertising',
+  'Surveys, polling, research costs': 'polling',
+  'Campaign merchandise/paraphernalia': 'materials',
+  'Printing campaign signs': 'materials',
+  'Printing literature, fliers, postcards, etc.': 'materials',
+  'Transfer to new campaign': 'transfers',
+  'Transfer to surplus funds account': 'transfers',
+  'Loan payments': 'loan_repayments',
+  'Contribution Refunds': 'refunds',
+  'Monetary contributions to PAC or candidate': 'contributions',
+  'Transfer to political party or legislative caucus committee': 'contributions',
+  Charity: 'donations',
+  'Disposal of surplus funds to charity': 'donations',
+  'Design/graphic art, etc.': 'not_categorised',
+  'Independent Expenditure': 'not_categorised',
+  'Inkind contribution': 'not_categorised',
+  Interest: 'not_categorised',
+  'Management and consulting services': 'not_categorised',
+  Other: 'not_categorised',
+  "Payment for candidate's lost earnings": 'not_categorised',
+  'Postage costs, mail permits, purchase of stamps': 'not_categorised',
+  Robocalls: 'not_categorised',
+  'Transfer to state general fund': 'not_categorised',
+};
+
 export const waPdcProfile: StateAdapterProfile = {
   classes: CLASSES,
   tiers: ['chamber_district_family', 'office_full_name'],
@@ -315,13 +431,19 @@ export const waPdcProfile: StateAdapterProfile = {
   termYears: null,
   duplicateRule: 'none',
   reportUrl(reportId) {
+    if (reportId.startsWith(WA_PDC_SUMMARY_PREFIX)) {
+      return null;
+    }
     return reportId.startsWith(WA_PDC_C6_PREFIX)
       ? waPdcC6DocumentUrl(reportId)
       : waPdcReportUrl(reportId);
   },
   nameFormat: 'first_last',
   stateNameTokens: ['WASHINGTON', 'WASH', 'WA'],
-  datasets: [CONTRIBUTIONS_DATASET, IE_DATASET],
+  datasets: [CONTRIBUTIONS_DATASET, IE_DATASET, EXPENDITURES_DATASET, SUMMARY_DATASET],
+  purposeClasses: WA_PURPOSE_CLASSES,
+  // No payeeEntityClasses: the expenditure dataset files no payee entity type, so every payee
+  // counts as an individual and none is named.
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -340,6 +462,12 @@ function committeeList(ids: readonly string[]): string {
     }
   }
   return ids.map((id) => `'${id}'`).join(',');
+}
+
+/** The same list for a dataset whose committee id is a number column, unquoted. */
+function committeeNumberList(ids: readonly string[]): string {
+  committeeList(ids);
+  return ids.join(',');
 }
 
 function yearLiteral(year: number): string {
@@ -780,6 +908,147 @@ export function spendingCampaignOf(
   };
 }
 
+/** The value the expenditure dataset files for a row that is one itemised expenditure. */
+const ITEMISED = 'Itemized';
+/** The origin of the dataset's non-itemised rows (schedule A's expenditures at or under the limit). */
+const NOT_ITEMISED_ORIGIN = 'A/LE50';
+
+/**
+ * The recipient name the PDC files on a row that totals a period's small expenditures ("EXPENSES
+ * OF $200 OR LESS", $50 before April 2023). Such a row is no itemised expenditure even where the
+ * dataset flags it `Itemized` under origin A/GT50, as some filings carry it.
+ */
+export const WA_NOT_ITEMISED_LABEL = /^EXPENSES OF \$[0-9,]+(\.[0-9]{2})? OR LESS$/iu;
+
+/** True for a row that totals small expenditures rather than itemising one. */
+function notItemised(row: Record<string, unknown>): boolean {
+  return (
+    text(row, 'itemized_or_non_itemized') !== ITEMISED ||
+    text(row, 'origin') === NOT_ITEMISED_ORIGIN ||
+    WA_NOT_ITEMISED_LABEL.test(text(row, 'recipient_name') ?? '')
+  );
+}
+
+/**
+ * One page of the expenditure query as the run's rows. Only itemised rows are kept: a row that
+ * totals a period's small payments (flagged non-itemised, of origin A/LE50, or carrying the PDC's
+ * small-expenses label as its recipient) is the part a summary holds without itemised detail, and
+ * is counted. A row whose date or amount the source gives in no readable form is still yielded (as
+ * an empty date or a NaN amount), so the run withholds its filer's second source rather than compare
+ * a total with rows that are missing (D-944). The recipient's name and ZIP code go to the run's
+ * in-memory count only; the dataset files no payee entity type. Each row (origin and id) once.
+ */
+export function parseExpenditurePage(
+  rows: readonly unknown[],
+  seen: Set<string> = new Set(),
+): { expenditures: StateExpenditureRow[]; dropped: Record<string, number> } {
+  const expenditures: StateExpenditureRow[] = [];
+  const dropped: Record<string, number> = {};
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const filerId = row === null ? null : text(row, 'committee_id');
+    const reportId = row === null ? null : reportOf(text(row, 'report_number'));
+    const id = row === null ? null : text(row, 'id');
+    if (
+      row === null ||
+      filerId === null ||
+      !COMMITTEE_ID.test(filerId) ||
+      reportId === null ||
+      id === null
+    ) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    if (notItemised(row)) {
+      bump(dropped, 'expenditure_not_itemised');
+      continue;
+    }
+    const key = `${text(row, 'origin') ?? ''}|${id}`;
+    if (seen.has(key)) {
+      bump(dropped, 'expenditure_repeated');
+      continue;
+    }
+    seen.add(key);
+    const amountCents = centsOf(text(row, 'amount'));
+    const date = dateOf(text(row, 'expenditure_date'));
+    if (amountCents === null || date === null) {
+      bump(dropped, 'expenditure_unreadable');
+    }
+    expenditures.push({
+      filerId,
+      reportId,
+      date: date ?? '',
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: text(row, 'code'),
+      purposeText: text(row, 'description'),
+      payeeName: text(row, 'recipient_name'),
+      payeeEntityCode: null,
+      payeeZip: text(row, 'recipient_zip'),
+    });
+  }
+  return { expenditures, dropped };
+}
+
+/** The summary's filing type whose financial fields the PDC computes from electronic reports. */
+const ELECTRONIC = 'Electronic';
+
+/**
+ * The campaign summaries as expenditure totals, one per campaign: its `expenditures_amount`, the
+ * PDC's sum of every expenditure the campaign reported, as of the summary's `updated_at`. Only an
+ * electronic filer's summary is a total: a paper filer's is empty and a mixed filer's is, in the
+ * PDC's description, potentially incorrect. A campaign with no total, or with two summary rows in
+ * one year, has none. An unreadable amount or date is yielded as NaN or an empty date, so the run
+ * stores no second source for the campaign.
+ */
+export function parseSummaryRows(rows: readonly unknown[]): {
+  totals: StateExpenditureTotal[];
+  dropped: Record<string, number>;
+} {
+  const byCommittee = new Map<string, StateExpenditureTotal[]>();
+  const dropped: Record<string, number> = {};
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const filerId = row === null ? null : text(row, 'committee_id');
+    const id = row === null ? null : text(row, 'id');
+    if (row === null || filerId === null || !COMMITTEE_ID.test(filerId) || id === null) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    if (text(row, 'filing_type') !== ELECTRONIC) {
+      bump(dropped, 'summary_not_electronic');
+      continue;
+    }
+    const amount = text(row, 'expenditures_amount');
+    if (amount === null) {
+      bump(dropped, 'summary_total_missing');
+      continue;
+    }
+    const totalCents = centsOf(amount);
+    const periodTo = dateOf(text(row, 'updated_at'));
+    if (totalCents === null || periodTo === null) {
+      bump(dropped, 'summary_unreadable');
+    }
+    const list = byCommittee.get(filerId) ?? [];
+    list.push({
+      filerId,
+      reportId: `${WA_PDC_SUMMARY_PREFIX}${id}`,
+      periodTo: periodTo ?? '',
+      totalCents: totalCents ?? Number.NaN,
+    });
+    byCommittee.set(filerId, list);
+  }
+  const totals: StateExpenditureTotal[] = [];
+  for (const filerId of [...byCommittee.keys()].sort(byteOrder)) {
+    const list = byCommittee.get(filerId) ?? [];
+    if (list.length !== 1) {
+      dropped['summary_ambiguous'] = (dropped['summary_ambiguous'] ?? 0) + list.length;
+      continue;
+    }
+    totals.push(...list);
+  }
+  return { totals, dropped };
+}
+
 // ---------------------------------------------------------------------------------------------
 // Fetching
 
@@ -884,6 +1153,8 @@ export type WaPdcAdapterOptions = {
 type WaPdcAdapter = StateMoneyAdapter & {
   report(): AdapterReport;
   spending(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
+  expenditures(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureRow>;
+  expenditureTotals(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureTotal>;
 };
 
 /** One fresh `wa-pdc` adapter: it remembers its field check, its filers and its counts. */
@@ -893,6 +1164,7 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   const tally = new CategoryCentsTally();
   let textColumns: WaTextColumns = NO_TEXT_COLUMNS;
   let fieldsChecked: Promise<void> | null = null;
+  let expenditureFieldsChecked: Promise<void> | null = null;
   let pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }> | null = null;
   let today: string | null = null;
   const editions: Record<string, string | null | undefined> = {};
@@ -916,33 +1188,47 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
     return answer.json;
   };
 
-  /** 08's field check: every column named is in the metadata and in the recorded field list. */
+  /**
+   * 08's field check of one dataset: every column named is in the metadata and in the recorded
+   * field list. Returns the metadata's columns and the recorded list.
+   */
+  const checkDataset = async (
+    ctx: RunContext,
+    recorded: RecordedFields,
+    datasetId: WaDatasetId,
+    dataset: string,
+  ): Promise<{ present: ReadonlySet<string>; listed: readonly string[] | null }> => {
+    const json = asRecord(await request(ctx, WA_PDC_METADATA(datasetId), null));
+    const columns = json?.['columns'];
+    if (!Array.isArray(columns)) {
+      throw new WaPdcError('response_invalid', `${datasetId} metadata`);
+    }
+    const present = new Set(
+      columns
+        .map((column) => asRecord(column)?.['fieldName'])
+        .filter((name): name is string => typeof name === 'string'),
+    );
+    const listed = recorded[dataset] ?? null;
+    if (listed === null) {
+      dropped['fields_unrecorded'] = (dropped['fields_unrecorded'] ?? 0) + 1;
+    }
+    const listedSet = listed === null ? null : new Set(listed);
+    for (const column of WA_PDC_COLUMNS[datasetId]) {
+      if (!present.has(column) || (listedSet !== null && !listedSet.has(column))) {
+        throw new DatasetFieldsChanged(datasetId, column);
+      }
+    }
+    return { present, listed };
+  };
+
+  /** The field check of the contribution and spending datasets, before their first query. */
   const checkFields = async (ctx: RunContext): Promise<void> => {
     const recorded = await loadFields();
     for (const [datasetId, dataset] of [
       [CONTRIBUTIONS_ID, CONTRIBUTIONS_DATASET],
       [IE_ID, IE_DATASET],
     ] as const) {
-      const json = asRecord(await request(ctx, WA_PDC_METADATA(datasetId), null));
-      const columns = json?.['columns'];
-      if (!Array.isArray(columns)) {
-        throw new WaPdcError('response_invalid', `${datasetId} metadata`);
-      }
-      const present = new Set(
-        columns
-          .map((column) => asRecord(column)?.['fieldName'])
-          .filter((name): name is string => typeof name === 'string'),
-      );
-      const listed = recorded[dataset] ?? null;
-      if (listed === null) {
-        dropped['fields_unrecorded'] = (dropped['fields_unrecorded'] ?? 0) + 1;
-      }
-      const listedSet = listed === null ? null : new Set(listed);
-      for (const column of WA_PDC_COLUMNS[datasetId]) {
-        if (!present.has(column) || (listedSet !== null && !listedSet.has(column))) {
-          throw new DatasetFieldsChanged(datasetId, column);
-        }
-      }
+      const { present, listed } = await checkDataset(ctx, recorded, datasetId, dataset);
       if (datasetId === CONTRIBUTIONS_ID) {
         const readable = (column: string): string | null =>
           textColumnReadable(column, present, listed) ? column : null;
@@ -961,6 +1247,16 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
   const ensureFields = (ctx: RunContext): Promise<void> => {
     fieldsChecked ??= checkFields(ctx);
     return fieldsChecked;
+  };
+
+  /** The field check of the expenditure and summary datasets, before their first query. */
+  const ensureExpenditureFields = (ctx: RunContext): Promise<void> => {
+    expenditureFieldsChecked ??= (async () => {
+      const recorded = await loadFields();
+      await checkDataset(ctx, recorded, EXPENDITURES_ID, EXPENDITURES_DATASET);
+      await checkDataset(ctx, recorded, SUMMARY_ID, SUMMARY_DATASET);
+    })();
+    return expenditureFieldsChecked;
   };
 
   /** Every page of a query: a page of exactly SOCRATA_PAGE_ROWS rows asks for the next. */
@@ -1113,6 +1409,55 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
       }
     },
 
+    async *expenditures(ctx, window) {
+      latestCampaign(window);
+      await ensureExpenditureFields(ctx);
+      const cycle = yearLiteral(window.cycle);
+      for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
+        const ids = committeeList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const seen = new Set<string>();
+        for await (const page of pages(
+          ctx,
+          WA_PDC_EXPENDITURES,
+          {
+            $select: EXPENDITURE_SELECT.join(','),
+            $where: `election_year=${cycle} AND committee_id in(${ids})`,
+            $order: 'id,origin',
+          },
+          EXPENDITURES_DATASET,
+        )) {
+          const parsed = parseExpenditurePage(page, seen);
+          addDropped(parsed.dropped);
+          yield* parsed.expenditures;
+        }
+      }
+    },
+
+    async *expenditureTotals(ctx, window) {
+      latestCampaign(window);
+      await ensureExpenditureFields(ctx);
+      const cycle = yearLiteral(window.cycle);
+      for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
+        const ids = committeeNumberList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const rows: unknown[] = [];
+        for await (const page of pages(
+          ctx,
+          WA_PDC_SUMMARY,
+          {
+            $select: SUMMARY_SELECT.join(','),
+            $where: `election_year=${cycle} AND filer_type='CA' AND committee_id in(${ids})`,
+            $order: 'id',
+          },
+          SUMMARY_DATASET,
+        )) {
+          for (const row of page) rows.push(row);
+        }
+        const parsed = parseSummaryRows(rows);
+        addDropped(parsed.dropped);
+        yield* parsed.totals;
+      }
+    },
+
     report() {
       const datasets: Record<
         string,
@@ -1122,9 +1467,11 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
         for (const [dataset, url] of [
           [CONTRIBUTIONS_DATASET, WA_PDC_CONTRIBUTIONS],
           [IE_DATASET, WA_PDC_IE],
+          [EXPENDITURES_DATASET, WA_PDC_EXPENDITURES],
+          [SUMMARY_DATASET, WA_PDC_SUMMARY],
         ] as const) {
           const edition = editions[dataset];
-          if (edition === undefined && dataset === IE_DATASET) {
+          if (edition === undefined && dataset !== CONTRIBUTIONS_DATASET) {
             continue;
           }
           datasets[dataset] = { edition: edition ?? today, downloaded_on: today, source_url: url };

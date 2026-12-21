@@ -569,6 +569,59 @@ describe('event rows across replicas', () => {
     await expectRow(pair, w, capture, { A1: { unread: 'counted' }, named: [w.A.id] });
   });
 
+  it('E-11 a block or unblock tells both users', async () => {
+    const w = await trio(pair);
+    const conversation = await insertConversation(db(pair), { users: [w.A.id, w.B.id] });
+    await insertMessage(db(pair), { conversationId: conversation.id, senderId: w.B.id });
+    expect(await unreadCountOf(pair.a, w.A.auth)).toEqual({ messages: 1, requests: 0 });
+    expect(await unreadCountOf(pair.a, w.B.auth)).toEqual({ messages: 0, requests: 0 });
+    const sockets = [
+      { client: w.A1, who: w.A, auth: w.A.auth },
+      { client: w.B1, who: w.B, auth: w.B.auth },
+      { client: w.B2, who: w.B, auth: w.bOther },
+    ];
+    for (const [step, expected] of [
+      ['block', { A: { messages: 0, requests: 0 }, B: { messages: 0, requests: 0 } }],
+      ['unblock', { A: { messages: 1, requests: 0 }, B: { messages: 0, requests: 0 } }],
+    ] as const) {
+      const capture = await startCapture();
+      // The block goes through `b`, the unblock through `a`.
+      const response =
+        step === 'block'
+          ? await pair.b.request.post(`/v1/users/${w.A.id}/block`, { auth: w.B.auth })
+          : await pair.a.request.delete(`/v1/users/${w.A.id}/block`, { auth: w.B.auth });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ blocked: step === 'block' });
+      for (const { client, who, auth } of sockets) {
+        const frame = await client.next((f) => f.type === 'unread', 2_000);
+        const counts = who.id === w.A.id ? expected.A : expected.B;
+        expect(frame).toEqual({ type: 'unread', ...counts });
+        expect(await unreadCountOf(pair.a, auth)).toEqual(counts);
+      }
+      await capture.flush();
+      // Exactly one `unread` event for each of the pair, and no other event.
+      expect(capture.events).toHaveLength(2);
+      expect(capture.forUser(w.A.id)).toEqual([{ u: w.A.id, t: 'unread' }]);
+      expect(capture.forUser(w.B.id)).toEqual([{ u: w.B.id, t: 'unread' }]);
+      // Only once every frame has arrived and every barrier passed does the next step start, so
+      // the hub's coalescing window of this step has closed.
+      const barriers = new Map<string, string>();
+      for (const person of [w.A, w.B, w.C]) {
+        barriers.set(person.id, await sendBarrier(db(pair), person.id));
+      }
+      for (const { client, who } of sockets) {
+        const before = await client.untilBarrier(barriers.get(who.id) ?? '');
+        expect(discrete(before)).toEqual([]);
+        expect(before.filter((frame) => frame.type === 'unread')).toHaveLength(1);
+      }
+      expect(await w.C1.untilBarrier(barriers.get(w.C.id) ?? '')).toEqual([]);
+      if (step === 'block') {
+        // The unblock's capture is stopped by afterEach.
+        await capture.stop();
+      }
+    }
+  });
+
   it('E-12 an account that starts deleting tells its partners', async () => {
     const w = await trio(pair);
     const conversation = await insertConversation(db(pair), { users: [w.A.id, w.B.id] });

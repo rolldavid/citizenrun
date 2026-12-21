@@ -38,6 +38,7 @@ function build(input: {
   profile?: UserProfile;
   posts?: readonly PostView[];
   viewerId?: string | null;
+  messageHref?: string | null;
   handlers?: UserProfileHandlers;
 }) {
   return buildUserProfile({
@@ -46,6 +47,7 @@ function build(input: {
     postsPaging: { status: 'end', onEndReached: noop, onRetryMore: noop },
     viewerId: input.viewerId === undefined ? VIEWER_ID : input.viewerId,
     blockedByViewer: false,
+    messageHref: input.messageHref ?? null,
     handlers: input.handlers ?? handlers(),
   });
 }
@@ -167,5 +169,10 @@ describe('userFollowEvent', () => {
         viewer: { ...PROFILE.viewer, following: false },
       }),
     ).toBeNull();
+  });
+
+  it('passes the Message link through as given', () => {
+    expect(build({}).messageHref).toBeNull();
+    expect(build({ messageHref: '/messages/c1' }).messageHref).toBe('/messages/c1');
   });
 });

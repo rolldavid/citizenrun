@@ -35,6 +35,8 @@ export type ReportSheetProps = {
   error: string | null;
   /** After sending: this replaces the form. */
   sent: { title: string; body: string; doneLabel: string } | null;
+  /** One line under the heading, before the reasons: what a report of this kind takes with it. */
+  note?: string | null;
   /** Under the reasons, in order: the content policy. */
   links?: readonly { label: string; href: string; external: boolean; testID: string }[];
   testID: string;
@@ -87,8 +89,9 @@ function passFocusOn(event: FocusEvent): void {
 }
 
 /**
- * C-ReportSheet: reporting a post, a comment, an account or a listing. A sheet, and a centered
- * dialog on a wider window: the reasons as one choice, the links that explain the rules, a field
+ * C-ReportSheet: reporting a post, a comment, an account, a message or a listing. A sheet, and a
+ * centered dialog on a wider window: a note where a report takes more with it than what was
+ * pressed, the reasons as one choice, the links that explain the rules, a field
  * for details nobody has to fill, and the one button that sends. No reason is chosen for the
  * person, and the report cannot be sent without one. What is typed goes to the caller and nowhere
  * else, and nothing here says who reports. After sending, the form gives way to what happens next.
@@ -108,6 +111,7 @@ export function ReportSheet({
   busy,
   error,
   sent,
+  note = null,
   links,
   testID,
 }: ReportSheetProps): JSX.Element {
@@ -157,6 +161,11 @@ export function ReportSheet({
     >
       <ScrollView style={scroller} keyboardShouldPersistTaps="handled" onFocus={passFocusOn}>
         <View style={FORM}>
+          {note === null ? null : (
+            <Text role="caption" tone="secondary" testID={`${testID}-note`}>
+              {note}
+            </Text>
+          )}
           <RadioGroup
             label={title}
             labelHidden={true}

@@ -10,8 +10,8 @@ import { dataDir } from '../../lib/paths.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { INVENTORY_UNIT_KINDS, LocalContestRulesSchema, loadLocalContestRules } from './rules.ts';
 import type { LocalContestRule } from './rules.ts';
-import { foldUnitName, placeGroup } from './resolve.ts';
-import type { PlaceableGroup, UnitIndexEntry } from './resolve.ts';
+import { foldUnitName, placeGroup, resolveInventoryContest } from './resolve.ts';
+import type { InventoryOfficeRef, PlaceableGroup, UnitIndexEntry } from './resolve.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'history');
 const RULES_TEXT = readFileSync(join(dataDir(), 'local-contests.yaml'), 'utf8');
@@ -67,6 +67,14 @@ const ResultsGroupSchema = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   source: z.string(),
   year: z.int(),
+  election_date: z.iso.date().optional(),
+  kind: z.literal('general').optional(),
+  special: z.boolean().optional(),
+  magnitude: z.int().positive().optional(),
+  county_fips: z
+    .string()
+    .regex(/^\d{5}$/)
+    .optional(),
   office_text: z.string(),
   district_text: z.string().nullable(),
   jurisdiction_text: z.string().nullable(),
@@ -133,10 +141,25 @@ function group(row: {
   office_text: string;
   district_text: string | null;
   jurisdiction_text: string | null;
-  county_fips?: string | null;
+  county_fips?: string | null | undefined;
+  election_date?: string | undefined;
+  kind?: string | undefined;
+  special?: boolean | undefined;
+  magnitude?: number | undefined;
 }): PlaceableGroup {
   return {
     source: row.source,
+    ...(row.election_date !== undefined &&
+    row.kind === 'general' &&
+    row.special !== undefined &&
+    row.magnitude !== undefined
+      ? {
+          electionDate: row.election_date,
+          kind: row.kind,
+          special: row.special,
+          magnitude: row.magnitude,
+        }
+      : {}),
     officeText: row.office_text,
     districtText: row.district_text,
     jurisdictionText: row.jurisdiction_text,
@@ -154,7 +177,7 @@ const STATE_FILES = readdirSync(FIXTURES)
 const STATES: readonly StateFixture[] = STATE_FILES.map((name) =>
   StateFixtureSchema.parse(readFixture(name)),
 );
-const RESULT_FILES = ['results-sources.json', 'ca-ceda.json'];
+const RESULT_FILES = ['results-sources.json', 'ca-ceda.json', 'in-trustee.json'];
 const samples = RESULT_FILES.map((name) => ResultsFixtureSchema.parse(readFixture(name)));
 const RESULTS = {
   groups: samples.flatMap((sample) => sample.groups),
@@ -303,6 +326,49 @@ describe('placement of the measured local contests', () => {
       if (m === undefined) continue;
       const share = m.localGroups === 0 ? 0 : m.localPlaced / m.localGroups;
       expect(fixture.state in BELOW_BAR, `${fixture.state} ${share.toFixed(3)}`).toBe(share <= BAR);
+    }
+  });
+
+  it('binds the 17 Arizona Recorder contest groups to 15 countywide Recorder seats only', () => {
+    const az = STATES.find((fixture) => fixture.state === 'AZ');
+    if (!az) throw new Error('missing Arizona history fixture');
+    const index = units(az.units);
+    const recorders = az.families.filter((family) =>
+      family.office_text.endsWith(' COUNTY RECORDER'),
+    );
+    expect(recorders).toHaveLength(15);
+    expect(new Set(recorders.map((row) => row.key)).size).toBe(15);
+    expect(recorders.reduce((n, r) => n + r.groups, 0)).toBe(17);
+    for (const row of recorders) {
+      const county = index.find(
+        (u) => u.kind === 'county' && u.countyGeoids.includes(row.county_fips ?? ''),
+      );
+      if (!county) throw new Error('missing county');
+      const key = 'AZ|' + county.key + '|county-row-other|all';
+      const recorder: InventoryOfficeRef = {
+        slug: 'recorder',
+        identity: county.key + '|county-recorder',
+        office_type_id: 'county-row-other',
+        jurisdiction_key: county.key,
+        district_key: county.key,
+        title: county.name + ' Recorder',
+      };
+      const clerk = {
+        ...recorder,
+        slug: 'court-clerk',
+        identity: county.key + '|clerk-of-superior-court',
+        title: county.name + ' Clerk of the Superior Court',
+      };
+      const resolve = (offices: InventoryOfficeRef[]) =>
+        resolveInventoryContest(group(row), { state: 'AZ', rules: RULES, units: index, offices });
+      expect(resolve([clerk, recorder])).toEqual({ key, officeSlug: 'recorder' });
+      expect(resolve([clerk])).toEqual({ reason: 'no_office' });
+      expect(resolve([recorder, { ...recorder, slug: 'duplicate' }])).toEqual({
+        reason: 'no_office',
+      });
+      expect(resolve([{ ...recorder, office_type_id: 'county-clerk' }])).toEqual({
+        reason: 'no_office',
+      });
     }
   });
 

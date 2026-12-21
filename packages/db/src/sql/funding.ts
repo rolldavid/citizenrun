@@ -764,3 +764,71 @@ export async function stateLobbyingForEntity(
   );
   return rows.map(stateLobbyingOf);
 }
+
+/** A person's own campaign filer in one period, for spendingLinesOf: an FEC committee id or a state filer id. */
+export type SpendingReach = { cycle: number; filerId: string };
+
+/** One stored spending line as E-FND-01 reads it (T-money_spending_lines). */
+export type SpendingLineRead = {
+  key: string;
+  cycle: number;
+  filerId: string;
+  purpose: string;
+  basis: string;
+  amountCents: number;
+  count: number;
+  filerItemisedCents: number;
+  secondSourceCents: number | null;
+  totalsAgreement: string;
+  through: string | null;
+  sourceUrl: string;
+};
+
+/**
+ * The spending lines of one money scope reached through the given own-campaign filers (D-942 O-O):
+ * a federal line by its committee id and period, a state line by its scope, state filer id and
+ * period. Never by name or by person. By period, filer and key.
+ */
+export async function spendingLinesOf(
+  db: Db | Tx,
+  scope: string,
+  reaches: readonly SpendingReach[],
+): Promise<SpendingLineRead[]> {
+  if (reaches.length === 0) {
+    return [];
+  }
+  const reach =
+    scope === 'federal'
+      ? sql`l.fec_committee_id = f.filer_id`
+      : sql`l.scope = ${scope} and l.state_filer_id = f.filer_id`;
+  // index: money_spending_lines_fec (federal), money_spending_lines_state (a state scope)
+  const rows = await db.execute<
+    Omit<SpendingLineRead, 'amountCents' | 'filerItemisedCents' | 'secondSourceCents'> & {
+      amountCents: number | string;
+      filerItemisedCents: number | string;
+      secondSourceCents: number | string | null;
+    }
+  >(
+    sql`with f as (
+          select distinct * from unnest(${sql.param(reaches.map((r) => r.cycle))}::int[],
+                                        ${sql.param(reaches.map((r) => r.filerId))}::text[])
+            as f(cycle, filer_id))
+        select l.source_key as key, l.cycle,
+               coalesce(l.fec_committee_id, l.state_filer_id) as "filerId",
+               l.purpose, l.basis, l.amount_cents::float8 as "amountCents", l.count,
+               l.filer_itemised_cents::float8 as "filerItemisedCents",
+               l.second_source_cents::float8 as "secondSourceCents",
+               l.totals_agreement as "totalsAgreement", l.through::text as through,
+               l.source_url as "sourceUrl"
+        from f
+        join money_spending_lines l on l.cycle = f.cycle and ${reach}
+        order by l.cycle, 3, l.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...row,
+    amountCents: Number(row.amountCents),
+    filerItemisedCents: Number(row.filerItemisedCents),
+    secondSourceCents: num(row.secondSourceCents),
+  }));
+}

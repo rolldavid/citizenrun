@@ -265,8 +265,22 @@ function retentionContests(year: number): readonly ContestOut[] {
   ];
 }
 
+// 65 ILCS 5/3.1-15-5 (P.A. 102-15, effective June 17, 2021). At or below
+// 10,000 residents a city can provide for appointment by ordinance. The office
+// reference carries no local selection proof. An old contest or current holder
+// cannot establish that the next term is elective. Keep the office itself.
+function needsTreasurerReview(office: OfficeRef, year: number): boolean {
+  return (
+    year >= 2022 &&
+    office.templateKey === 'city-treasurer' &&
+    office.jurisdictionKind === 'city' &&
+    !(office.population !== null && office.population > 10_000)
+  );
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
+  if (needsTreasurerReview(office, year)) return [];
   switch (office.schedule) {
     case GENERAL:
       return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, true) : [];
@@ -995,6 +1009,7 @@ function retentionDeclarationTracks(contest: ContestRef): readonly TrackOut[] {
 
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   assertServed(yearOf(contest.date));
+  if (needsTreasurerReview(office, yearOf(contest.date))) return [];
   switch (office.trackSet) {
     case ESTABLISHED_PARTY:
     case JUDICIAL:

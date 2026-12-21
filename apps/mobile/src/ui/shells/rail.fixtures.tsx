@@ -101,6 +101,23 @@ export const STATES = {
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
+  // More unread messages than a badge writes out, on the icon's corner and at the row's end.
+  iconsMessagesOverflow: {
+    variant: 'icons',
+    active: 'home',
+    unread: { messages: 100, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
+  labeledMessagesOverflow: {
+    variant: 'labeled',
+    active: 'home',
+    unread: { messages: 100, activity: 0 },
+    place: null,
+    onNavigate: () => undefined,
+    onReselect: () => undefined,
+  },
 } as const satisfies Readonly<Record<string, RailProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

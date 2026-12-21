@@ -2,9 +2,11 @@ import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PROFILE_RUNNING_MAX, localDateTimeIn, parseSafeUrl } from '@citizenrun/shared';
 import type { ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
+import { canMessage } from './can-message.ts';
 import { ownedPersonId, resolveVisibleUser } from './resolve-user.ts';
 import { loadUserSummaries } from './user-summary.ts';
 
@@ -118,6 +120,13 @@ export async function getUserProfile(
   const counts = await profileCounts(deps.db, user.id, personId);
   const running = await loadRunning(deps, user.id, viewerId, now);
   const isSelf = viewerId === user.id;
+  // A logged-out read and one's own profile answer false without reading the switch.
+  const dmsOpen = viewerId !== null && !isSelf && (await flagsOf(deps).isOn('dms_open'));
+  const messageable = await canMessage(deps.db, {
+    viewerId,
+    profileUserId: user.id,
+    dmsOpen,
+  });
   return {
     ...summary,
     // A held bio is shown to its author alone.
@@ -128,5 +137,6 @@ export async function getUserProfile(
     counts,
     running,
     isSelf,
+    canMessage: messageable,
   };
 }

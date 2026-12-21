@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-21 09:33:23.467659+00",
+      "2026-11-09 09:41:18.108724+00",
+      "{}",
+      "ocd-vote/afffd514-6720-497f-ba9f-aeea309106c1",
+      "",
+      "FLOOR VOTE: Motion to Adopt  4/14/2025  Passed",
+      "{passage}",
+      "2025-04-14",
+      "pass",
+      "ocd-bill/24396bcc-91d7-4f6a-a7f6-99df0296d3c7",
+      null,
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d4900bb9-984d-4d3c-bd40-2c2f4995ef02",
+        "yes",
+        "32",
+        "ocd-vote/afffd514-6720-497f-ba9f-aeea309106c1"
+      ],
+      [
+        "48a447af-2718-4e3b-99cf-6cf1da752430",
+        "no",
+        "0",
+        "ocd-vote/afffd514-6720-497f-ba9f-aeea309106c1"
+      ],
+      [
+        "ef5b7d24-a30e-498e-93da-e82f6d2d5dda",
+        "not voting",
+        "0",
+        "ocd-vote/afffd514-6720-497f-ba9f-aeea309106c1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 20:45:19.450472+00",
+      "2026-10-21 08:27:26.465801+00",
+      "{}",
+      "ocd-bill/24396bcc-91d7-4f6a-a7f6-99df0296d3c7",
+      "SB 1002",
+      "Cooperatives - As enacted, specifies that the privilege tax exemption for subsidiaries of agricultural cooperatives applies without regard to whether the subsidiary was formed as a corporation, limited liability company, limited liability partnership, or other legal entity, association, or body vested with the power or function of a legal entity. - Amends TCA Title 43, Chapter 16, Part 1 and Section 67-4-102.",
+      "{bill}",
+      "{Cooperatives}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "83467a0d-7f3c-4aba-bf91-dda7eabeeef9",
+      "2025-02-05",
+      "2025-05-15",
+      "Pub. Ch. 455",
+      "2025-04-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "494750f6-83d5-4fa1-adcd-9638f7bce8e4",
+        "Current Version",
+        "",
+        "ocd-bill/24396bcc-91d7-4f6a-a7f6-99df0296d3c7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

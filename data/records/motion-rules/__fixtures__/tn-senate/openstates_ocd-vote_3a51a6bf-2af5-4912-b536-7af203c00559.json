@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-13 21:18:32.420781+00",
+      "2024-10-21 01:58:40.041551+00",
+      "{}",
+      "ocd-vote/3a51a6bf-2af5-4912-b536-7af203c00559",
+      "",
+      "SENATE JUDICIARY COMMITTEE: Failed in Senate Judiciary Committee  3/5/2024  Failed (1)",
+      "{passage}",
+      "2024-03-05",
+      "fail",
+      "ocd-bill/1feb9719-2d5a-46a3-80fb-dc825cd4a004",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2e1249d0-28e3-4217-8547-7c9a811cdf12",
+        "yes",
+        "2",
+        "ocd-vote/3a51a6bf-2af5-4912-b536-7af203c00559"
+      ],
+      [
+        "394561b1-e3eb-419b-a41b-7b57c1fd2206",
+        "no",
+        "6",
+        "ocd-vote/3a51a6bf-2af5-4912-b536-7af203c00559"
+      ],
+      [
+        "e20f6cb2-5760-48c7-a18d-6bec4fe24c54",
+        "not voting",
+        "0",
+        "ocd-vote/3a51a6bf-2af5-4912-b536-7af203c00559"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-30 21:43:20.035161+00",
+      "2024-04-10 22:13:51.527386+00",
+      "{}",
+      "ocd-bill/1feb9719-2d5a-46a3-80fb-dc825cd4a004",
+      "SB 2353",
+      "Children's Services, Dept. of - As introduced, directs the department to establish by January 1, 2025, a publicly accessible website that contains information about the performance of child care agencies, including violations by the agency, injuries or deaths occurring at the agency, date of the agency's last inspection, and other relevant information. - Amends TCA Title 36; Title 37; Title 49 and Title 71.",
+      "{bill}",
+      "{\"Children's Services\",\"Dept. of\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2024-01-30",
+      "2024-03-05",
+      "Failed in Senate Judiciary Committee",
+      "2024-02-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5bc0455f-959f-4c13-9fe7-1d3e2fd5ba42",
+        "Current Version",
+        "",
+        "ocd-bill/1feb9719-2d5a-46a3-80fb-dc825cd4a004",
+        "{}",
+        ""
+      ],
+      [
+        "59745c94-24aa-46bf-acbc-fca5b3b709b0",
+        "Amendment SA0601",
+        "",
+        "ocd-bill/1feb9719-2d5a-46a3-80fb-dc825cd4a004",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

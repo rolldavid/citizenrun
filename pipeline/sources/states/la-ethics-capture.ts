@@ -2,8 +2,10 @@
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/la-ethics-capture.ts <mode> ...
 // Modes: `fixtures --filers <n,n,n,n> [--statewide <n>] --out <dir>` (the adapter's saved
 // samples; with `--statewide`, also a statewide campaign's cut of that filer number), `check-sum
-// --checks <path>` (organisations' filed dollars and rows after the repeat rule) and `check-links
-// [--reports <n,n,n>]` (the report pages' statuses). Test and capture code only: no command imports
+// --checks <path>` (organisations' filed dollars and rows after the repeat rule), `check-links
+// [--reports <n,n,n>]` (the report pages' statuses) and `expenditure-fields --year <yyyy>` (the
+// expenditure file's header, Last-Modified, size and rows by report code, checked against the
+// columns the adapter reads; no row value is printed). Test and capture code only: no command imports
 // it. Every request goes through the pipeline's fetcher (`stream`), with the project's user agent
 // and every rule of the crawl policy. The contribution file is redacted in memory and only the
 // redacted copy is written; unredacted bytes never reach the disk. The tool never uses the
@@ -16,7 +18,7 @@ import { Transform, pipeline } from 'node:stream';
 import type { Readable, TransformCallback } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse';
-import { createLogger } from '@citizenrun/shared';
+import { ORGANISATION_WORDS, createLogger } from '@citizenrun/shared';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { defaultCliDeps } from '../../cli.ts';
 import { loadEnv } from '../../env.ts';
@@ -27,9 +29,13 @@ import { dropRepeatsAcrossReports } from '../../money/state/rows.ts';
 import { writeFixture } from '../../testing/money-fixtures.ts';
 import {
   LA_CANDIDATE_REPORT_CODES,
+  LA_EXPENDITURE_BASE,
+  LA_EXPENDITURE_COLUMNS,
+  LA_EXPENDITURE_COUNT_COLUMNS,
   LA_FILE_BASE,
   LA_FILE_MAX_BYTES,
   cleanAmount,
+  laExpenditureFileName,
   laFileName,
   laRepeatKey,
   laReportUrl,
@@ -63,35 +69,6 @@ const OTHER_RENAME = { last: 'Fixtureother', first: 'Sam' } as const;
 const STATEWIDE_RENAME = { last: 'Fixturegov', first: 'Dana' } as const;
 /** The statewide campaign's cut: at most this many organisation and individual rows each. */
 const STATEWIDE_ROWS_EACH = 2;
-
-/** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
-export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
-  'INC',
-  'LLC',
-  'LLP',
-  'PAC',
-  'ASSN',
-  'ASSOCIATION',
-  'COMMITTEE',
-  'UNION',
-  'COUNCIL',
-  'CORP',
-  'CORPORATION',
-  'COMPANY',
-  'FUND',
-  'PARTY',
-  'CAUCUS',
-  'TRIBE',
-  'NATION',
-  'GROUP',
-  'FOUNDATION',
-  'CLUB',
-  'LEAGUE',
-  'SOCIETY',
-  'BANK',
-  'CREDIT',
-  'CAMPAIGN',
-]);
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
 export const LA_FIXTURE_NAMES = ['contributions.csv', 'codes.json'] as const;
@@ -147,19 +124,33 @@ class HashAndDecode extends Transform {
 
 export type CsvTable = { readonly header: readonly string[] };
 
-type Streamed = { sha256: string; contentType: string; url: string; header: readonly string[] };
+type Streamed = {
+  sha256: string;
+  contentType: string;
+  url: string;
+  header: readonly string[];
+  lastModified: string | null;
+  bytes: number;
+};
 
 /** One stream of a range file; `onRow` sees each record as an array in file order. */
 async function streamFile(
   ctx: RunContext,
   name: string,
   onRow: (row: readonly string[], col: (column: string) => string) => void,
+  base: string = LA_FILE_BASE,
 ): Promise<Streamed> {
-  const url = LA_FILE_BASE + name;
-  const got: { sha256: string | null; contentType: string | null; header: string[] | null } = {
+  const url = base + name;
+  const got: {
+    sha256: string | null;
+    contentType: string | null;
+    header: string[] | null;
+    lastModified: string | null;
+  } = {
     sha256: null,
     contentType: null,
     header: null,
+    lastModified: null,
   };
   const result = await ctx.fetcher.stream(
     { url, class: 'dataset', maxBytes: LA_FILE_MAX_BYTES },
@@ -169,6 +160,7 @@ async function streamFile(
         return 'abort';
       }
       got.contentType = meta.contentType;
+      got.lastModified = meta.lastModified;
       const decode = new HashAndDecode();
       const parser = parse({
         bom: true,
@@ -204,6 +196,8 @@ async function streamFile(
     contentType: got.contentType ?? 'text/csv',
     url,
     header: got.header,
+    lastModified: got.lastModified,
+    bytes: result.bytes,
   };
 }
 
@@ -918,6 +912,40 @@ async function checkLinks(ctx: RunContext, args: CaptureArgs): Promise<void> {
   }
 }
 
+/**
+ * The expenditure file of the range holding `--year`: its URL, Last-Modified, size, header, each
+ * column the adapter reads as present or missing, and its rows by report code. Run by hand to
+ * settle the file's name and fields before the adapter reads it; no row value is printed.
+ */
+async function expenditureFields(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const year = Number(need(args, 'year'));
+  if (!Number.isInteger(year) || year < 1990 || year > 2100) {
+    throw new CaptureUsageError('--year is a four-digit year');
+  }
+  const reportCodes = new Map<string, number>();
+  const streamed = await streamFile(
+    ctx,
+    laExpenditureFileName(year),
+    (_values, col) => {
+      const code = col('ReportCode');
+      reportCodes.set(code, (reportCodes.get(code) ?? 0) + 1);
+    },
+    LA_EXPENDITURE_BASE,
+  );
+  const present = new Set(streamed.header);
+  print(`url ${streamed.url}`);
+  print(`last-modified ${streamed.lastModified ?? 'none'}`);
+  print(`bytes ${String(streamed.bytes)}`);
+  print(`header ${streamed.header.join(',')}`);
+  for (const column of [...LA_EXPENDITURE_COLUMNS, LA_EXPENDITURE_COUNT_COLUMNS.zip]) {
+    print(`${present.has(column) ? 'present' : 'missing'} ${column}`);
+  }
+  print(`report codes ${JSON.stringify(sortedCounts(reportCodes))}`);
+  if (LA_EXPENDITURE_COLUMNS.some((column) => !present.has(column))) {
+    throw new CaptureUsageError('the expenditure file lacks a column the adapter reads');
+  }
+}
+
 // ---------------------------------------------------------------------------------------------
 // The command line
 
@@ -927,7 +955,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: la-ethics-capture.ts <fixtures|check-sum|check-links> ...');
+    throw new CaptureUsageError(
+      'usage: la-ethics-capture.ts <fixtures|check-sum|check-links|expenditure-fields> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -953,6 +983,7 @@ const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Pro
   fixtures: captureFixtures,
   'check-sum': checkSum,
   'check-links': checkLinks,
+  'expenditure-fields': expenditureFields,
 };
 
 /** Runs one mode; 2 on a usage error, a refused capture, or when the bucket is the pipeline's home. */

@@ -9,6 +9,7 @@ import type {
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
+import type { RepostFlow } from '@/features/post';
 import type {
   BlockFlow,
   Href,
@@ -54,11 +55,13 @@ export type OfficeReadyData = {
   menu: ItemMenu; // SCR-office-slug: onShare set, every other member null; a declaration is reported from its row
   report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }
   block: BlockFlow; // SCR-office-slug
+  repostFlow: RepostFlow | null; // SCR-office-slug: the office-share dialog; null when logged out
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;
 };
 
 /** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */
-export type OfficeSocialKey = 'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
+export type OfficeSocialKey =
+  'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;

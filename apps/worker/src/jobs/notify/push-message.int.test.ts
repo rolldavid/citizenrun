@@ -388,3 +388,69 @@ describe('J-notify.push for a message', () => {
     expect(JSON.stringify(ticketRows)).not.toContain(phrase);
   });
 });
+
+// TEST-notify-rules' message rows: a message in an active conversation is pushed unless muted and
+// never makes a notifications row or an email; a request makes the requests badge only.
+describe('TEST-notify-rules messages', () => {
+  async function notificationRows(): Promise<number> {
+    const [row] = await getTestDb().execute<{ n: number }>(
+      sql`select count(*)::int as n from notifications`,
+      'objects',
+    );
+    return row?.n ?? 0;
+  }
+
+  /** Runs the job through the capture client, as a deployment with no Expo token does. */
+  async function captured(payload: JobPayload<'notify.push'>) {
+    const capture = createCapturePushClient();
+    const result = await runJob(notifyPush, payload, {
+      clock: new FakeClock(DAY),
+      push: capture,
+      env: { EXPO_ACCESS_TOKEN: undefined },
+    });
+    expect(result.outcome, String(result.error)).toBe('completed');
+    return capture;
+  }
+
+  it('message in an active conversation', async () => {
+    const fixture = await scene();
+    const capture = await captured(payloadOf(fixture));
+    expect(capture.held.map((message) => message.to)).toEqual([fixture.device.token]);
+    expect(capture.held[0]?.title).toBe(`@${handleOf(fixture.sender)}`);
+    expect(await notificationRows()).toBe(0);
+    expect(await peekQueue('notify.email')).toEqual([]);
+
+    // Muted, none.
+    const muted = await scene();
+    await insertConversationMember(getTestDb(), {
+      conversationId: muted.conversationId,
+      userId: muted.recipient.id,
+      muted: true,
+    });
+    expect((await captured(payloadOf(muted))).held).toEqual([]);
+    expect(await notificationRows()).toBe(0);
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('message request', async () => {
+    const fixture = await scene({ status: 'request' });
+    expect((await sent(payloadOf(fixture))).messages).toEqual([]);
+    expect((await captured(payloadOf(fixture))).held).toEqual([]);
+    expect(await notificationRows()).toBe(0);
+    expect(await peekQueue('notify.email')).toEqual([]);
+    // The requests badge counts it, and the messages badge does not (L-unread-count's statement).
+    const [badges] = await getTestDb().execute<{ messages: number; requests: number }>(
+      sql`select count(*) filter (where c.status = 'active')::int as messages,
+                 count(*) filter (where c.status = 'request')::int as requests
+          from conversation_members cm
+          join conversations c on c.id = cm.conversation_id
+          where cm.user_id = ${fixture.recipient.id}::uuid
+            and (c.status = 'active' or (c.status = 'request' and c.requested_by <> cm.user_id))
+            and c.last_message_id is not null
+            and c.last_sender_id <> cm.user_id
+            and c.last_message_id > coalesce(cm.last_read_id, '00000000-0000-0000-0000-000000000000'::uuid)`,
+      'objects',
+    );
+    expect(badges).toEqual({ messages: 0, requests: 1 });
+  });
+});

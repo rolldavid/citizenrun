@@ -128,7 +128,8 @@ function bump(counts: Record<string, number>, name: string, by = 1): void {
  * counted `pay_varies:<register>` and gives no pay. A single paid row is the pay only when it equals
  * the same unit and office's amount of the year before: from the register's own records of that
  * year when they agree, else from `previousYear` (keyed by `payGroupKey`). A group with neither pay
- * nor both benefits gives no row. Rows are sorted by unit, office, title fragment and year.
+ * nor both benefits is omitted unless its verified annual observations supersede an older
+ * amount in this read. Rows are sorted by unit, office, title fragment and year.
  */
 export function groupRegister(
   records: readonly MatchedRecord[],
@@ -176,6 +177,10 @@ export function groupRegister(
 
   const rows: PayRegisterRow[] = [];
   const keys = [...groups.keys()].sort(byteOrder);
+  // A prior run or an absent row does not establish coverage. Only a
+  // successfully read group for the same unit, type and title can supersede
+  // a rate. The fixed-width year sorts last in payGroupKey.
+  const lastAnnual = new Map<string, { year: number; count: number; positions: Set<string> }>();
   for (const key of keys) {
     const group = groups.get(key);
     if (group === undefined) continue;
@@ -213,8 +218,38 @@ export function groupRegister(
     const health = contribution(sorted.map((record) => record.health_cents));
     const retirement = contribution(sorted.map((record) => record.retirement_cents));
     const benefits = health !== null && retirement !== null ? { health, retirement } : null;
-    if (pay.kind !== 'pay' && benefits === null) {
-      continue;
+    const scope = payGroupKey(
+      group.jurisdictionKey,
+      group.map.office_type_id,
+      group.map.title_contains,
+      0,
+    );
+    if (pay.kind === 'pay') {
+      if (
+        pay.pay.period === 'year' &&
+        pay.pay.kind === 'salary' &&
+        sorted.every((r) => r.annual_observed === true)
+      ) {
+        lastAnnual.set(scope, {
+          year: group.year,
+          count: sorted.length,
+          positions: new Set(sorted.map((r) => normalizePosition(r.position))),
+        });
+      } else lastAnnual.delete(scope);
+    } else if (benefits === null) {
+      const prior = lastAnnual.get(scope);
+      if (
+        !prior ||
+        prior.year >= group.year ||
+        prior.count > sorted.length ||
+        group.year > Number(opts.checkedAt.slice(0, 4)) ||
+        !sorted.every(
+          (r) => r.annual_observed === true && prior.positions.has(normalizePosition(r.position)),
+        ) ||
+        new Set(sorted.map((r) => normalizePosition(r.position))).size !== prior.positions.size
+      )
+        continue;
+      bump(counts, 'register_no_current_rate:' + opts.register);
     }
     rows.push(
       PayRegisterRowSchema.parse({
@@ -231,7 +266,9 @@ export function groupRegister(
         quote:
           pay.kind === 'pay'
             ? pay.quote
-            : `${position}, ${String(group.year)}: employer health and retirement contributions reported`,
+            : benefits !== null
+              ? `${position}, ${String(group.year)}: employer health and retirement contributions reported`
+              : `${position}, ${String(group.year)}: no single annual pay rate established`,
         checked_at: opts.checkedAt,
       }),
     );

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:01:32.577539+00",
+      "2025-01-06 07:50:47.721243+00",
+      "{}",
+      "ocd-vote/2bd06803-a051-429d-9f99-11529c80153b",
+      "",
+      "ADOPTION",
+      "{passage}",
+      "2023-11-07T06:00:00+00:00",
+      "pass",
+      "ocd-bill/8dfda775-7635-405f-b2cb-0454726551b8",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "sv0149-SJR81"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e2b77e6f-c2bb-470b-a3c5-06267ffa425b",
+        "yes",
+        "31",
+        "ocd-vote/2bd06803-a051-429d-9f99-11529c80153b"
+      ],
+      [
+        "b6883ac2-e3de-4f16-931c-b0236b09edc0",
+        "no",
+        "0",
+        "ocd-vote/2bd06803-a051-429d-9f99-11529c80153b"
+      ],
+      [
+        "0538ce14-d4b0-4c01-88cf-9bc3d96b37b1",
+        "not voting",
+        "2",
+        "ocd-vote/2bd06803-a051-429d-9f99-11529c80153b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-10-30 16:34:22.206202+00",
+      "2023-11-13 16:37:49.938282+00",
+      "{\"status\": \"Status: S - Enrolled\"}",
+      "ocd-bill/8dfda775-7635-405f-b2cb-0454726551b8",
+      "SJR 81",
+      "Relating to: commemorating November 7, 2023, as Victims of Communism Memorial Day.",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-10-30T05:00:00+00:00",
+      "2023-11-13T06:00:00+00:00",
+      "Report correctly enrolled",
+      "2023-11-07T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2d8a8f01-1ad7-49b7-882e-aa1ecb1a27a1",
+        "Enrolled Joint Resolution",
+        "",
+        "ocd-bill/8dfda775-7635-405f-b2cb-0454726551b8",
+        "{}",
+        ""
+      ],
+      [
+        "4ae37e49-55ea-4273-98f3-e484748cf1a6",
+        "Joint Resolution Text",
+        "",
+        "ocd-bill/8dfda775-7635-405f-b2cb-0454726551b8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-10 04:47:55.456955+00",
+      "2023-03-10 04:47:55.456975+00",
+      "{}",
+      "ocd-vote/98a57b2a-ba4d-4885-a25e-3941fe56c862",
+      "",
+      "Conference Committee Report adopted",
+      "{}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/78251"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f0326c91-a41b-4b83-9bf7-17821db2ac17",
+        "yes",
+        "28",
+        "ocd-vote/98a57b2a-ba4d-4885-a25e-3941fe56c862"
+      ],
+      [
+        "d1d3423e-3f62-4cbd-a342-4ac47556782d",
+        "no",
+        "5",
+        "ocd-vote/98a57b2a-ba4d-4885-a25e-3941fe56c862"
+      ],
+      [
+        "3bb2da79-4c6c-44ed-a09f-8da037325c39",
+        "excused",
+        "2",
+        "ocd-vote/98a57b2a-ba4d-4885-a25e-3941fe56c862"
+      ],
+      [
+        "5b73f929-e8b7-412c-89e3-33dce76db10e",
+        "absent",
+        "0",
+        "ocd-vote/98a57b2a-ba4d-4885-a25e-3941fe56c862"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 06:20:28.88594+00",
+      "2023-04-26 01:45:24.408301+00",
+      "{}",
+      "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+      "SB 134",
+      "revise membership of the Medical Marijuana Oversight Committee.",
+      "{bill}",
+      "{\"Legislative Oversight\",\"Medical Cannabis\"}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-26",
+      "2023-03-27",
+      "Signed by the Governor on 2023-03-27 S.J. 494",
+      "2023-03-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1a74c682-9a0e-4eda-9f58-d2cc993babb6",
+        "Introduced",
+        "2023-01-25",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "e3281ec2-64bf-4937-8132-d7570a054fd1",
+        "Senate Judiciary Engrossed",
+        "2023-02-14",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "66670dec-6de5-489f-82aa-98ed939b7aad",
+        "House Health and Human Services Engrossed",
+        "2023-03-02",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "3c38ead5-0ef0-4477-9ef1-016c151e8874",
+        "Conference Committee Engrossed",
+        "2023-03-09",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "5e1f9971-5ad9-4319-ad21-ca098d707862",
+        "Enrolled",
+        "2023-03-09",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "2d006ea8-2291-4f55-b5f1-dd7951ab39e0",
+        "134D",
+        "",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "e12576b7-1ee0-46ac-8fdd-50dda91464cc",
+        "134H",
+        "",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "32dfb3f3-4906-41bd-887b-f6ba696e799f",
+        "134M",
+        "",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ],
+      [
+        "07a199a3-01a0-4f14-a7f2-9ec22bc398cb",
+        "134O",
+        "",
+        "ocd-bill/f57a24c6-71e2-4348-b4f9-bcc880b9abbe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

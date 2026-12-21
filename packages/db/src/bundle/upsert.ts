@@ -32,6 +32,7 @@ export type UpsertContext = {
   now: Date;
   files: ReadonlySet<FullFile>;
   photos: ReadonlyMap<string, PhotoPlacement>;
+  progress?: (step: string, counts?: Record<string, number>) => void;
 };
 
 /** The longest merged_into chain a staged person may follow (T-people). */
@@ -947,8 +948,8 @@ async function committeeMembershipsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
-async function officeSearchStep(tx: Tx, bound: Bound): Promise<void> {
-  const { b, now } = bound;
+async function officeSearchStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<void> {
+  const { b } = bound;
   // index: bundle_changes_bundle; offices_jurisdiction; offices_district
   const officeIds = await ids(
     tx,
@@ -962,14 +963,14 @@ async function officeSearchStep(tx: Tx, bound: Bound): Promise<void> {
         where c.bundle_id = ${b} and c.table_name = 'districts' and c.op = 'update'
         order by 1`,
   );
+  let written = 0;
+  ctx.progress?.('search_started', { targets: officeIds.length });
   for (const piece of chunk(officeIds, ID_CHUNK)) {
-    await refreshOfficeSearch(tx, piece);
-    // The search write is a write of the load: updated_at is the load's time (T-offices).
-    await run(
-      tx,
-      sql`update offices set updated_at = ${now} where id = any(${sql.param(piece)}::uuid[])`,
-    );
+    // L-office-search is part of this load. Bind the same clock in the vector update
+    // instead of sending a second UPDATE that rewrites every matching office again.
+    written += await refreshOfficeSearch(tx, piece, ctx.now);
   }
+  ctx.progress?.('search_complete', { targets: officeIds.length, written });
 }
 
 async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
@@ -1036,6 +1037,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('offices')) {
     await officesStep(tx, bound);
+    ctx.progress?.('offices_complete');
   }
   if (has('office_powers')) {
     await officePowersStep(tx, bound);
@@ -1048,6 +1050,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('filing_tracks')) {
     await filingTracksStep(tx, bound);
+    ctx.progress?.('filing_tracks_complete');
   }
   await headlineStep(tx, bound);
   if (has('results')) {
@@ -1064,6 +1067,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('people')) {
     await peopleStep(tx, bound, ctx);
+    ctx.progress?.('people_complete');
   }
   if (has('person_aliases')) {
     await personAliasesStep(tx, bound);
@@ -1073,6 +1077,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('officeholders')) {
     await officeholdersStep(tx, bound);
+    ctx.progress?.('officeholders_complete');
   }
   if (has('power_phrases')) {
     await powersStep(tx, bound);
@@ -1091,7 +1096,8 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await committeeMembershipsStep(tx, bound);
   }
   // Results and phrases never feed offices.search (D-292).
-  await officeSearchStep(tx, bound);
+  ctx.progress?.('memberships_complete');
+  await officeSearchStep(tx, bound, ctx);
   await staleDistrictsStep(tx, bound);
   return { pendingLinks };
 }

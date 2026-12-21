@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { color } from '@/ui/tokens';
 
 import { Link } from './link';
 import type { LinkProps } from './link';
@@ -23,10 +24,18 @@ const STATE_NAMES = [
   'external',
   'refusedHttp',
   'refusedProtocolRelative',
+  'onBrand',
 ] as const;
 
 /** The states whose address the link accepts. */
-const ACCEPTED = ['inline', 'inlineHovered', 'inlineFocused', 'bare', 'external'] as const;
+const ACCEPTED = [
+  'inline',
+  'inlineHovered',
+  'inlineFocused',
+  'bare',
+  'external',
+  'onBrand',
+] as const;
 const REFUSED = ['refusedHttp', 'refusedProtocolRelative'] as const;
 
 const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
@@ -146,7 +155,7 @@ describe('Link', () => {
     expect(warnings).not.toHaveBeenCalled();
   });
 
-  it('the fixtures hold the seven states', () => {
+  it('the fixtures hold the eight states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(STATES[state].label, state).toBe('Filing rules');
@@ -157,8 +166,10 @@ describe('Link', () => {
     });
     expect(STATES.refusedHttp).toMatchObject({ href: 'http://example.test', external: true });
     expect(STATES.refusedProtocolRelative.href).toBe('//example.test/x');
+    expect(STATES.onBrand).toMatchObject({ tone: 'inverse', children: 'Filing rules' });
     expect(PREVIEW).toEqual({ inlineHovered: { hovered: true }, inlineFocused: { focused: true } });
-    expect(GROUND).toEqual({});
+    // The link on the brand color is shown on it.
+    expect(GROUND).toEqual({ onBrand: 'brand' });
   });
 
   it('has a label and a role', () => {
@@ -304,6 +315,33 @@ describe('Link', () => {
       expect(underlineOf(drawState(state)).style.borderBottomColor, state).toBe(written('#2747F5'));
       expect(underlineOf(drawState(state, { theme: 'dark' })).style.borderBottomColor, state).toBe(
         written('#9CACFF'),
+      );
+    }
+  });
+
+  it('onBrand tone uses onBrand', () => {
+    for (const theme of ['light', 'dark'] as const) {
+      const on = written(color[theme].onBrand);
+      // Standing alone: the words and the underline, at the weights of any underlined link.
+      const anchor = drawState('onBrand', { theme });
+      const underline = underlineOf(anchor);
+      expect(underline.style.borderBottomColor, theme).toBe(on);
+      expect(underline.style.borderBottomWidth, theme).toBe('1px');
+      expect(screen.getByText('Filing rules').style.color, theme).toBe(on);
+      expect(
+        underlineOf(drawState('onBrand', { theme }, { hovered: true })).style.borderBottomWidth,
+        theme,
+      ).toBe('2px');
+      // In a line of text, as a message holds it.
+      const { link } = drawInSentence({ tone: 'inverse', children: 'Terms' }, { theme });
+      expect(link.style.textDecorationColor, theme).toBe(on);
+      expect(link.style.color, theme).toBe(on);
+      // Any other link keeps linkText, and the color of the line it stands in.
+      const plain = drawInSentence({ children: 'Terms' }, { theme }).link;
+      expect(plain.style.textDecorationColor, theme).toBe(written(color[theme].linkText));
+      expect(plain.style.color, theme).toBe('');
+      expect(underlineOf(draw({ tone: 'default' }, { theme })).style.borderBottomColor, theme).toBe(
+        written(color[theme].linkText),
       );
     }
   });

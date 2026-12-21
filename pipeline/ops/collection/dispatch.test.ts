@@ -5,7 +5,7 @@ import { bit, prepare } from './engine.ts';
 import type { Observation } from './feedback.ts';
 import { buildLedger, officeSteps, publishLedger } from './office-ledger.ts';
 import { discoveryUnits } from './discovery.ts';
-import { DispatchSchema, dispatchFor, dispatchKey } from './dispatch.ts';
+import { DispatchSchema, dispatchFor, dispatchHealth, dispatchKey } from './dispatch.ts';
 
 const version = '20261221T014337Z-full',
   day = '2026-12-21';
@@ -134,5 +134,28 @@ describe('complete office routing', () => {
       'census:100003',
       'census:100001',
     ]);
+  });
+
+  it('reports no-reader backlogs and starved overdue routes via dispatchHealth (ENG-07)', () => {
+    const plan = sample(new Map([['office-a', office('census:100001', day)]]));
+    const queue = dispatchFor(plan);
+    const o = { unit: 'census:100001', type: 'city-council', due: day };
+    queue.note(o, 'sourcedRoster', 'roster-page', '2026-11-21', false, true, true);
+    queue.note(o, 'pay', 'unassigned-method', '2026-12-01', false, true, false);
+    queue.note(o, 'contact', 'body-page', day, false, true, false);
+    const { dispatch } = queue.finish(10);
+    const health = dispatchHealth(dispatch, { staleDays: 14 });
+    expect(health.noReaderDue).toBe(1);
+    expect(health.noReaderOverdue).toBe(1);
+    expect(health.oldestMissed).toBe('2026-11-21');
+    expect(health.starvedRoutes.map((r) => [r.method, r.ageDays])).toEqual([
+      ['roster-page', 30],
+      ['unassigned-method', 20],
+    ]);
+    expect(health.byLane['source-review']).toMatchObject({
+      due: 1,
+      overdue: 1,
+      oldest: '2026-12-01',
+    });
   });
 });

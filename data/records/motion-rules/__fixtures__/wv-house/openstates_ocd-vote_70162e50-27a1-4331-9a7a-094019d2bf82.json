@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:46:40.625881+00",
+      "2024-05-01 06:46:40.625904+00",
+      "{}",
+      "ocd-vote/70162e50-27a1-4331-9a7a-094019d2bf82",
+      "",
+      "H HHR AM #1",
+      "{passage}",
+      "2024-01-22",
+      "fail",
+      "ocd-bill/88762385-4130-4d58-ad70-29d9c925f279",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 4432 in 2024#2024-01-22#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00017.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7d9e9518-ad3b-4140-96e7-b5975a2ce497",
+        "yes",
+        "31",
+        "ocd-vote/70162e50-27a1-4331-9a7a-094019d2bf82"
+      ],
+      [
+        "20091f7e-135c-445a-a63a-916def5d5145",
+        "no",
+        "65",
+        "ocd-vote/70162e50-27a1-4331-9a7a-094019d2bf82"
+      ],
+      [
+        "8a5f1b86-7064-4fec-85e0-29bf931896e5",
+        "excused",
+        "0",
+        "ocd-vote/70162e50-27a1-4331-9a7a-094019d2bf82"
+      ],
+      [
+        "10c205a3-31ac-4304-b587-d67bf6faa51b",
+        "not voting",
+        "3",
+        "ocd-vote/70162e50-27a1-4331-9a7a-094019d2bf82"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-11 00:14:22.329326+00",
+      "2024-03-01 01:42:43.202229+00",
+      "{}",
+      "ocd-bill/88762385-4130-4d58-ad70-29d9c925f279",
+      "HB 4432",
+      "Relating to midlevel practitioners",
+      "{bill}",
+      "{Health}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-10",
+      "2024-01-24",
+      "To Health and Human Resources",
+      "2024-01-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "246f61e6-8f03-4b09-a167-a103e506d672",
+        "Introduced Version",
+        "",
+        "ocd-bill/88762385-4130-4d58-ad70-29d9c925f279",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

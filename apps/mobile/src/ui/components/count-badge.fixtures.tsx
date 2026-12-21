@@ -11,6 +11,8 @@ export const STATES = {
   // Draws nothing.
   zero: { count: 0 },
   row: { count: 14, size: 'row' },
+  // Named for a test: the one badge that carries an id.
+  withTestID: { count: 3, testID: 'gallery.count-badge-with-test-id' },
 } as const satisfies Readonly<Record<string, CountBadgeProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};

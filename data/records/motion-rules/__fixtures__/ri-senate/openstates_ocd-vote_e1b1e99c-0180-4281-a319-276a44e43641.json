@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 07:15:14.543393+00",
+      "2023-06-16 07:15:14.543411+00",
+      "{}",
+      "ocd-vote/e1b1e99c-0180-4281-a319-276a44e43641",
+      "",
+      "RECONSIDERATION",
+      "{passage}",
+      "2023-06-16",
+      "pass",
+      "ocd-bill/29c1f716-0d08-41ce-87fa-b5c9edc24356",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20676"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c86dd8f1-561b-46d3-bc8d-2f5409909680",
+        "yes",
+        "59",
+        "ocd-vote/e1b1e99c-0180-4281-a319-276a44e43641"
+      ],
+      [
+        "f9668f82-8cb1-4f58-9a2e-e4f98fcc33dd",
+        "no",
+        "0",
+        "ocd-vote/e1b1e99c-0180-4281-a319-276a44e43641"
+      ],
+      [
+        "38a744b1-7506-4ca2-919b-079cf9baad3b",
+        "other",
+        "16",
+        "ocd-vote/e1b1e99c-0180-4281-a319-276a44e43641"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-03 00:44:29.764679+00",
+      "2023-07-01 05:11:34.561588+00",
+      "{}",
+      "ocd-bill/29c1f716-0d08-41ce-87fa-b5c9edc24356",
+      "SB 111",
+      "AN ACT RELATING TO THE RATIFICATION OF THE HOME RULE CHARTER OF RICHMOND (Validates and ratifies amendments to the Home Rule Charter of the town of Richmond, which amendments were adopted and approved by the electors of the Town of Richmond on November 4, 2008 and November 8, 2022.)",
+      "{bill}",
+      "{Charter,\"Cities & Towns\",Richmond}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-01",
+      "2023-06-27",
+      "06/27/2023 Effective without Governor's signature",
+      "2023-06-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "06f421cb-c801-47a1-9345-c7030ce10352",
+        "111",
+        "",
+        "ocd-bill/29c1f716-0d08-41ce-87fa-b5c9edc24356",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

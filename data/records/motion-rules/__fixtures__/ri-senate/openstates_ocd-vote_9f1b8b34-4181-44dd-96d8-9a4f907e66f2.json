@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-16 20:46:49.196465+00",
+      "2023-03-21 22:47:30.135218+00",
+      "{}",
+      "ocd-vote/9f1b8b34-4181-44dd-96d8-9a4f907e66f2",
+      "",
+      "RHODE ISLAND",
+      "{passage}",
+      "2023-03-16",
+      "pass",
+      "ocd-bill/fc77c4d7-9d04-4ad4-ae0f-f21cfe8e79a3",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15203"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a8598144-5054-4a72-8969-e04953e18b05",
+        "yes",
+        "35",
+        "ocd-vote/9f1b8b34-4181-44dd-96d8-9a4f907e66f2"
+      ],
+      [
+        "4f985052-f4c1-40b5-8cc8-9876825121a7",
+        "no",
+        "0",
+        "ocd-vote/9f1b8b34-4181-44dd-96d8-9a4f907e66f2"
+      ],
+      [
+        "92c96f2e-8b72-4434-bd7e-2d66d42ea8e5",
+        "other",
+        "3",
+        "ocd-vote/9f1b8b34-4181-44dd-96d8-9a4f907e66f2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-17 18:44:08.350998+00",
+      "2023-06-13 21:01:53.509225+00",
+      "{}",
+      "ocd-bill/fc77c4d7-9d04-4ad4-ae0f-f21cfe8e79a3",
+      "SB 442",
+      "AN ACT RELATING TO EDUCATION -- COMMUNITY COLLEGE OF RHODE ISLAND (Names the Newport campus of the community college of Rhode Island the M. Teresa Paiva Weed campus.)",
+      "{bill}",
+      "{\"Cities & Towns\",Education,\"Higher Education\",Newport}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-16",
+      "2023-06-13",
+      "06/13/2023 Meeting postponed  (06/13/2023)",
+      "2023-03-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "002a0e91-e3c0-41f1-b0c4-5c2290dfed47",
+        "442",
+        "",
+        "ocd-bill/fc77c4d7-9d04-4ad4-ae0f-f21cfe8e79a3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

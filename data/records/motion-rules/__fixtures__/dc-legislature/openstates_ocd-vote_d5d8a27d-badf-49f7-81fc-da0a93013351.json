@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-04 06:15:30.555331+00",
+      "2025-06-05 06:16:12.390104+00",
+      "{}",
+      "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351",
+      "B26-0040-Final Reading -Approved",
+      "Final Reading",
+      "{reading-3}",
+      "2025-06-03T04:00:00+00:00",
+      "pass",
+      "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "557e3db2-3c98-4c66-b843-481dece8c2de",
+        "yes",
+        "10",
+        "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351"
+      ],
+      [
+        "b607c93b-f81a-4165-a8ba-1941e1365d77",
+        "no",
+        "1",
+        "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351"
+      ],
+      [
+        "9bc1bfb3-cde6-4312-9450-93b70963ba85",
+        "absent",
+        "1",
+        "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351"
+      ],
+      [
+        "4d9306bb-63dc-4c98-8e04-30220375f806",
+        "abstain",
+        "0",
+        "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351"
+      ],
+      [
+        "26348959-d47c-467c-829b-8f969ff176c1",
+        "other",
+        "0",
+        "ocd-vote/d5d8a27d-badf-49f7-81fc-da0a93013351"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-18 02:03:34.464852+00",
+      "2026-10-28 00:48:42.256588+00",
+      "{\"lawNumber\": \"L26-0022\"}",
+      "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+      "B 26-0040",
+      "1333 M Street, SE Tax Abatement Amendment Act of 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-01-10T05:00:00+00:00",
+      "2025-09-12T04:00:00+00:00",
+      "Law L26-0022, Effective from Aug 16, 2025 Published in DC Register Vol 72 and Page 009561",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "82f36f39-8d77-48c8-a6aa-b3c716245543",
+        "Introduction",
+        "",
+        "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+        "{}",
+        ""
+      ],
+      [
+        "48b09879-ae08-4cc3-b5e2-8509c0c0c8d1",
+        "Engrossment",
+        "",
+        "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+        "{}",
+        ""
+      ],
+      [
+        "5aeb09d0-1d4e-466e-95ca-4a7fb34c0390",
+        "Enrollment",
+        "",
+        "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+        "{}",
+        ""
+      ],
+      [
+        "bcd2a022-58a0-4162-a5c0-7b75805142cd",
+        "Signed Act",
+        "",
+        "ocd-bill/eecca4d2-bbee-4c20-a89d-60a79aef1ce6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-16 02:00:48.668665+00",
+      "2023-02-16 02:00:48.66868+00",
+      "{}",
+      "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d",
+      "",
+      "S Concur:Passed 21-10-0-0-0",
+      "{}",
+      "2023-02-15T17:27:41+00:00",
+      "pass",
+      "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "16647d8e-128e-4d03-b1c2-841f4ae78680",
+        "yes",
+        "21",
+        "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d"
+      ],
+      [
+        "2b5ec881-b8dd-4db8-a540-402fdf824525",
+        "no",
+        "10",
+        "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d"
+      ],
+      [
+        "031cf04e-952a-4e03-bd9b-b813847dea02",
+        "absent",
+        "0",
+        "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d"
+      ],
+      [
+        "d23a820f-2024-4ade-abd4-395bc6839dd3",
+        "excused",
+        "0",
+        "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d"
+      ],
+      [
+        "d55c7494-edee-445b-8ca0-e7f723370635",
+        "other",
+        "0",
+        "ocd-vote/ff6219c4-3821-4beb-ba51-6ebea63f519d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-10 00:03:05.653054+00",
+      "2023-02-28 20:10:01.809692+00",
+      "{\"chapter\": \"CH0043\", \"wy_bill_id\": 10849, \"effective_date\": \"2023-04-01\", \"wy_enrolled_number\": \"SEA0025\"}",
+      "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+      "SF 41",
+      "Skill based amusement games-authorized locations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-09T18:20:41+00:00",
+      "2023-02-18T17:43:50+00:00",
+      "Assigned Chapter Number 43",
+      "2023-02-14T18:16:49+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bcd13497-76c1-4483-8e6b-8cb78fdc302f",
+        "Introduced",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{}",
+        ""
+      ],
+      [
+        "f7c8a5d2-5654-47c5-8b77-5dc680660933",
+        "Enrolled",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{}",
+        ""
+      ],
+      [
+        "53f0438d-c39c-4f02-b646-bbcbd99cf3fd",
+        "Amendment SF0041H2001 (2nd reading) - Representative Larsen, L (Corrected, Adopted)",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"SF0041H2001\"}",
+        ""
+      ],
+      [
+        "1557192f-146d-454e-90f1-3a0c34871de0",
+        "Amendment SF0041H2002 (2nd reading) - Representative Davis (Adopted)",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"SF0041H2002\"}",
+        ""
+      ],
+      [
+        "68d2607e-f877-4e61-8609-0cf560d59044",
+        "Amendment SF0041HS001 (Standing Committee) - House Revenue Committee (Adopted)",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{\"sponsor\": \"House Revenue Committee\", \"amendmentNumber\": \"SF0041HS001\"}",
+        ""
+      ],
+      [
+        "76c33708-b182-4b35-a8bf-932afb684b9c",
+        "Amendment SF0041SS001 (Standing Committee) - Senate Travel, Recreation, Wildlife and Cultural R (Adopted)",
+        "",
+        "ocd-bill/ee7a9777-ea75-4ead-b966-e72763778fc1",
+        "{\"sponsor\": \"Senate Travel, Recreation, Wildlife and Cultural R\", \"amendmentNumber\": \"SF0041SS001\"}",
+        ""
+      ]
+    ]
+  }
+}

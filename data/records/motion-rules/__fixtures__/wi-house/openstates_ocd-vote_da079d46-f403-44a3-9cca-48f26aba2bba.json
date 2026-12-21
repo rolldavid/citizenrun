@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-14 06:27:04.500888+00",
+      "2026-11-30 15:57:31.93656+00",
+      "{}",
+      "ocd-vote/da079d46-f403-44a3-9cca-48f26aba2bba",
+      "av0301",
+      "SUSPEND RULES",
+      "{}",
+      "2026-05-13T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e17dfde5-45b5-4555-bb1a-adadb9aada54",
+      null,
+      "e1d5e657-8ce5-4a41-baa4-1cc180b81a44",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "av0301-AB1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7afc99a6-7c2f-4e7d-9082-29f7a9b5efbd",
+        "yes",
+        "53",
+        "ocd-vote/da079d46-f403-44a3-9cca-48f26aba2bba"
+      ],
+      [
+        "3936af64-656a-4d8f-bc46-a77dc4182f1a",
+        "no",
+        "41",
+        "ocd-vote/da079d46-f403-44a3-9cca-48f26aba2bba"
+      ],
+      [
+        "7072c913-1f08-41e2-9362-b21854ca17ba",
+        "not voting",
+        "5",
+        "ocd-vote/da079d46-f403-44a3-9cca-48f26aba2bba"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-13 19:34:22.847313+00",
+      "2026-11-26 03:59:59.157333+00",
+      "{\"status\": \"Status: S - Refused concurrence\"}",
+      "ocd-bill/e17dfde5-45b5-4555-bb1a-adadb9aada54",
+      "AB 1",
+      "Relating to: an income tax subtraction for qualified tips and for qualified overtime compensation; state aid for school districts; surplus refund payments; increasing funding for special education and school age parents programs; state aid to technical colleges and the technical college district revenue limit; and making an appropriation. (FE)",
+      "{bill}",
+      "{\"Administration, Department of — Budget and fiscal issues\",\"Administrative code\",\"Children — Special educational needs\",\"Governor — Legislation by request of\",\"Hours of labor\",Housing,\"Income tax — Deduction\",\"Income tax — Return\",\"Legislature — Tax Exemptions, Joint Survey Committee on\",\"Revenue, Department of\",\"School — State aid\",\"Special session, 2026 — May\",\"Technical college\",\"Wage — Minimum\"}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e1d5e657-8ce5-4a41-baa4-1cc180b81a44",
+      "2026-05-12T05:00:00+00:00",
+      "2026-05-27T05:00:00+00:00",
+      "Fiscal estimate received",
+      "2026-05-13T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7e119d54-bf31-4951-9526-7f9b5629ba2a",
+        "Bill Text",
+        "",
+        "ocd-bill/e17dfde5-45b5-4555-bb1a-adadb9aada54",
+        "{}",
+        ""
+      ],
+      [
+        "f2b467f1-0408-46e6-8ab7-96bb478dab03",
+        "Assembly Amendment 1",
+        "",
+        "ocd-bill/e17dfde5-45b5-4555-bb1a-adadb9aada54",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

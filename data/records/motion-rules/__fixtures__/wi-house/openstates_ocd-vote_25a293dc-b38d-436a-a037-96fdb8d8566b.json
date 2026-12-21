@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-11-15 20:02:07.921224+00",
+      "2025-01-06 07:47:06.873942+00",
+      "{}",
+      "ocd-vote/25a293dc-b38d-436a-a037-96fdb8d8566b",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-03-14T05:00:00+00:00",
+      "pass",
+      "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+      null,
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "0",
+      "av0010-AB53"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8b28f7fb-898f-4ccc-8c58-6f24e5187ecf",
+        "yes",
+        "61",
+        "ocd-vote/25a293dc-b38d-436a-a037-96fdb8d8566b"
+      ],
+      [
+        "36c8ea37-4e8d-4d93-a780-a0fc32656158",
+        "no",
+        "35",
+        "ocd-vote/25a293dc-b38d-436a-a037-96fdb8d8566b"
+      ],
+      [
+        "e38223c4-845b-4352-9201-b305ba8aceb2",
+        "not voting",
+        "3",
+        "ocd-vote/25a293dc-b38d-436a-a037-96fdb8d8566b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 00:59:07.836158+00",
+      "2024-05-02 07:35:53.932174+00",
+      "{\"status\": \"Status: S - Education\"}",
+      "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+      "AB 53",
+      "Relating to: reporting certain crimes and other incidents that occur on school property or school transportation and granting rule-making authority. (FE)",
+      "{bill}",
+      "{}",
+      "ocd-organization/2d0dada5-8153-44aa-b436-c92a90db0a9e",
+      "e20f7f50-8d74-4bd7-baae-bed16e79935b",
+      "2023-02-20T06:00:00+00:00",
+      "2024-04-15T05:00:00+00:00",
+      "Failed to concur in pursuant to Senate Joint Resolution 1",
+      "2023-03-14T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "93f91a06-a3fa-4997-ae91-3fbd3ebed8d9",
+        "Bill Text",
+        "",
+        "ocd-bill/f6f31ab1-9fcc-4ff4-889c-736a510dc659",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -229,6 +229,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   donor_categories: { none: 'replaced by each money bundle load' },
   money_category_breakdowns: { none: 'replaced by each money bundle load' },
   money_win_benchmarks: { none: 'replaced by each money bundle load' },
+  money_spending_lines: { none: 'replaced by each money bundle load' },
+  money_spending_payees: { none: 'replaced by each money bundle load' },
   money_person_cycles: { none: 'replaced by each money bundle load' },
   money_comparisons: { none: 'replaced by each money bundle load' },
   entity_topic_links: { none: 'replaced by each money bundle load' },
@@ -998,6 +1000,60 @@ describe('J-cleanup.retention', () => {
     expect(await storedMessages()).toEqual(afterFirst);
     expect(await uploadDeletedAt(blocked.uploadId)).toEqual(uploadAfterFirst);
     expect(afterFirst.get(removed.id)?.body).toBeNull();
+  });
+
+  it('a removed message under an open report keeps its body', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb());
+    const removed = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -16 * DAY_MS)),
+      deletedAt: shift(now, -15 * DAY_MS),
+    });
+    await insertReport(getTestDb(), {
+      reporterId: conversation.userB,
+      targetType: 'message',
+      targetId: removed.id,
+    });
+    expect(removed.body).not.toBeNull();
+
+    await runScope('nightly', clock);
+
+    expect((await storedMessages()).get(removed.id)).toEqual({
+      body: removed.body,
+      mediaKey: null,
+      hasMedia: false,
+    });
+    expect(ruleRows()['N28']).toBe(0);
+  });
+
+  it('a removed body is cleared after 14 days, not before', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const conversation = await insertConversation(getTestDb(), { status: 'active' });
+    const cleared = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -15 * DAY_MS)),
+      deletedAt: shift(now, -14 * DAY_MS - HOUR_MS),
+    });
+    const kept = await insertMessage(getTestDb(), {
+      conversationId: conversation.id,
+      senderId: conversation.userA,
+      id: idAt(shift(now, -15 * DAY_MS + MINUTE_MS)),
+      deletedAt: shift(now, -13 * DAY_MS - 23 * HOUR_MS),
+    });
+    expect(cleared.body).not.toBeNull();
+    expect(kept.body).not.toBeNull();
+
+    await runScope('nightly', clock);
+
+    const stored = await storedMessages();
+    expect(stored.get(cleared.id)).toEqual({ body: null, mediaKey: null, hasMedia: false });
+    expect(stored.get(kept.id)).toEqual({ body: kept.body, mediaKey: null, hasMedia: false });
+    expect(ruleRows()['N28']).toBe(1);
   });
 
   it(RULE_CASES.H9, async () => {

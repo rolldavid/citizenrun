@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-24 18:08:06.907917+00",
+      "2025-08-28 12:12:18.64847+00",
+      "{}",
+      "ocd-vote/de7f1a90-1b45-420a-bb21-dad240184991",
+      "",
+      "Motion to withdraw from Rules carried.",
+      "{}",
+      "2025-06-23T22:54:57+00:00",
+      "pass",
+      "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a9d8c063-59e8-47d6-9e6c-f0db65161981",
+        "yes",
+        "44",
+        "ocd-vote/de7f1a90-1b45-420a-bb21-dad240184991"
+      ],
+      [
+        "904a6f5f-80cf-409e-bc85-9ea809467180",
+        "no",
+        "1",
+        "ocd-vote/de7f1a90-1b45-420a-bb21-dad240184991"
+      ],
+      [
+        "d74eafbc-87e7-40fb-a1d7-33c7559bc553",
+        "absent",
+        "15",
+        "ocd-vote/de7f1a90-1b45-420a-bb21-dad240184991"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:37:36.046932+00",
+      "2025-09-25 13:35:15.106424+00",
+      "{}",
+      "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+      "SB 83",
+      "Relating to wildfire; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T17:07:30+00:00",
+      "2025-08-08T15:10:01+00:00",
+      "Effective date, July 24, 2025.",
+      "2025-06-26T16:37:09+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1f1c5bc3-bbf6-4ca2-9483-680bf07bc25c",
+        "A-Engrossed",
+        "",
+        "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+        "{}",
+        ""
+      ],
+      [
+        "cc048319-df89-488b-8bbf-b767f6272cec",
+        "Enrolled",
+        "",
+        "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+        "{}",
+        ""
+      ],
+      [
+        "dc50dd77-fc25-45b3-b856-7a622f00163a",
+        "Introduced",
+        "",
+        "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+        "{}",
+        ""
+      ],
+      [
+        "36b67234-7f65-4014-aa59-e0cc0ef4e7a0",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+        "{}",
+        ""
+      ],
+      [
+        "9edbfe76-05dd-4cff-aaa6-9eb7fc73a0a7",
+        "SNRW Amendment -9",
+        "",
+        "ocd-bill/11fdab16-ff9f-45c2-a613-963e4ce605e1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

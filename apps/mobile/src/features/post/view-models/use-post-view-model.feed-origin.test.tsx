@@ -200,6 +200,27 @@ describe('the post page opened from a feed item', () => {
     expect(events).toEqual(['share']);
   });
 
+  it('a repost from a page opened from the feed reports repost with the origin', async () => {
+    const repostPath = `${POST_PATH}/repost`;
+    const hook = await loaded({
+      fromFeed: true,
+      extra: [{ method: 'POST', path: repostPath, reply: json(201, POST) }],
+    });
+    act(() => {
+      dataOf(hook.result.current).entry.onToggleRepost?.();
+    });
+    expect(dataOf(hook.result.current).repost?.open).toBe(true);
+    act(() => {
+      dataOf(hook.result.current).repost?.onConfirm(null);
+    });
+    expect(events).toEqual([]);
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).repostFlow.target).toBeNull();
+    });
+    expect(events).toEqual(['repost']);
+    expect(stub.requests.filter((request) => request.path === repostPath)).toHaveLength(1);
+  });
+
   it('reports nothing when the page was not opened from the feed', async () => {
     const hook = await loaded({
       fromFeed: false,

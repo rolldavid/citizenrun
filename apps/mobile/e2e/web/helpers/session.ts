@@ -17,6 +17,25 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../../..');
 /** A seed user and the one client address its requests send (TC-26). */
 export type SeedUser = { handle: string; email: string; address: string };
 
+/** The handle every numbered seed account has: `seed_user_` and two digits. */
+const SEED_HANDLE = /^seed_user_(\d{2})$/;
+
+/**
+ * A numbered seed account: its fixture address, and the client address `198.51.100.<NN>` its
+ * number gives, one for each person (TC-26).
+ */
+export function seedUser(handle: string): SeedUser {
+  const match = SEED_HANDLE.exec(handle);
+  if (match?.[1] === undefined) {
+    throw new Error(`${handle} is not a numbered seed account`);
+  }
+  return {
+    handle,
+    email: `${handle}@example.test`,
+    address: `198.51.100.${String(Number(match[1]))}`,
+  };
+}
+
 /** Where the user's session is saved. */
 export function stateFileOf(user: SeedUser): string {
   return resolve(MOBILE_DIR, `e2e/.auth/${user.handle}.json`);

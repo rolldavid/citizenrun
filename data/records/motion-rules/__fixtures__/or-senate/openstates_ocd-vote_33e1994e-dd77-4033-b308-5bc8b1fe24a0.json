@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-24 21:24:10.775421+00",
+      "2025-08-28 12:13:56.913656+00",
+      "{}",
+      "ocd-vote/33e1994e-dd77-4033-b308-5bc8b1fe24a0",
+      "",
+      "Third reading.  Carried by Pham.  Bill failed.",
+      "{}",
+      "2025-06-24T18:14:00+00:00",
+      "fail",
+      "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b576a68e-786a-4ba8-88d0-13f8ab15f32a",
+        "yes",
+        "14",
+        "ocd-vote/33e1994e-dd77-4033-b308-5bc8b1fe24a0"
+      ],
+      [
+        "9a498ff3-e1ac-4cd0-a21c-8971c94066b4",
+        "no",
+        "15",
+        "ocd-vote/33e1994e-dd77-4033-b308-5bc8b1fe24a0"
+      ],
+      [
+        "55d9942d-6360-4f54-9e9e-b047faf0aa2f",
+        "absent",
+        "1",
+        "ocd-vote/33e1994e-dd77-4033-b308-5bc8b1fe24a0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:40:31.627925+00",
+      "2025-09-25 13:18:27.704138+00",
+      "{}",
+      "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+      "SB 686",
+      "Relating to civic information.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T17:07:30+00:00",
+      "2025-06-28T06:15:00+00:00",
+      "In committee upon adjournment.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98bb2533-42b1-4486-b181-9780619c15e5",
+        "A-Engrossed",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "32a3cdc0-ea03-4b5d-831c-f3245eba637e",
+        "B-Engrossed",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "82928e27-6df9-4dd7-90e1-bf5b29c45c2b",
+        "Introduced",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "e9162998-fa06-4539-8a75-3e6c37451164",
+        "Minority Report A-Engrossed",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "214aab74-66d3-4e11-af98-0b528fdf51ee",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "76f81735-ec47-453e-87ca-26618d8e16f3",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "3b258e9f-bffa-475c-a2ae-032081c5bc92",
+        "Senate Minority Amendments to Introduced",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "c776c18f-7c67-407c-8b0b-e1591102b4d4",
+        "SRULES Amendment -3",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ],
+      [
+        "42113225-c0e8-4f5a-b678-7cc4ee0df961",
+        "SRULES Amendment -A9",
+        "",
+        "ocd-bill/1a7195c4-af9c-45dd-9cd8-56d3908fe21d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

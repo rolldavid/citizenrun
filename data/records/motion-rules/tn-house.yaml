@@ -1,0 +1,62 @@
+# DATA-records-motion-rules
+# The source writes each roll call as the body that took it, a colon, the action, its date and its
+# result: "HOUSE HEALTH SUBCOMMITTEE: Rec for pass if am by s/c ref. to Health Committee 1/31/2023"
+# or "FLOOR VOTE: REGULAR CALENDAR AS AMENDED PASSAGE ON THIRD CONSIDERATION 4/21/2023 Passed".
+# A floor text names the calendar, then the motion put, then the stage of the measure it was put on,
+# so a motion on an amendment, the previous question or a referral carries the words of the stage
+# after it and is read before the stage alone. Passage of the Consent Calendar passes every bill on
+# it on third and final consideration and adopts every resolution on it (House Rule 50); a tabled
+# measure needs two thirds to be taken from the table (House Rule 37).
+body: tn-house
+version: '2026.1'
+rules:
+  - id: tn-house-committee-or-subcommittee
+    match: { question_pattern: '^[^:]*COMMITTEE[^:]*:.*$' }
+    kind: committee
+  - id: tn-house-amendment
+    match: { question_pattern: '^FLOOR VOTE: .*(?<!SENATE )\bAMENDMENT ?#.*$' }
+    kind: amendment
+  - id: tn-house-table-measure
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:(?:CONSENT|REGULAR|MESSAGE|APPROPRIATIONS) (?:CALENDAR|CALENAR|CALEDAR|CAL\.)(?: \d+)? )?LAY ON THE TABLE (?:AS AMENDED )?(?:PASSAGE ON THIRD CONSIDERATION|MOTION TO ADOPT) \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: killing
+  - id: tn-house-previous-question-referral-and-other-motions
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: .*\b(?:PREVIOUS QUESTION|RE-?REFER TO COMMITTEE|REFER TO COMMITTEE|MOTION TO DEFER|MOTION TO SUSPEND THE RULES|MOTION TO RECALL(?: FROM SENATE)?|(?:MOTION TO )?HOLD ON (?:THE )?DESK|MOTION TO ADJOURN|TO PLACE ON NEXT AVAILABLE CALENDAR|MOTION TO ADOPT MINORITY CONFERENCE COMMITTEE REPORT)\b.*$',
+      }
+    kind: procedure
+  - id: tn-house-motion-not-given
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:(?:REGULAR CALENDAR(?: \d+)?|UNFIN\w* BUSINESS) )?(?:MOTION(?: AS AMENDED PASSAGE ON THIRD CONSIDERATION)? )?\d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: procedure
+  - id: tn-house-third-consideration
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:(?:CONSENT|REGULAR|MESSAGE|APPROPRIATIONS) (?:CALENDAR|CALENAR|CALEDAR|CAL\.)(?: \d+)? )?(?:AS AMENDED )?PASSAGE ON THIRD CONSIDERATION \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+  - id: tn-house-adopt-or-concur-resolution
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:(?:(?:CONSENT|REGULAR|MESSAGE|APPROPRIATIONS) CALENDAR(?: \d+)?|UNFIN\w* BUSINESS|WELCOMING AND HONORING) )?(?:AS AMENDED )?MOTION TO (?:ADOPT|CONCUR)(?: AS AMENDED)? \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+        measure_types: [resolution, joint_resolution, concurrent_resolution],
+      }
+    kind: passage
+  - id: tn-house-concur-in-senate-amendments
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:MESSAGE CALENDAR )?(?:[0-9#,&]+ |AND )*CONCUR IN SENATE AMENDMENTS?(?: [0-9#&]+| AND)* \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+  - id: tn-house-conference-committee-report
+    match:
+      {
+        question_pattern: '^FLOOR VOTE: (?:MESSAGE CALENDAR(?: \d+)? )?(?:MOTION TO ADOPT )?CONFERENCE COMMITTEE REPORT(?: \d+)? \d{1,2}/\d{1,2}/\d{4} (?:Passed|Failed)(?: \(\d+\))?$',
+      }
+    kind: passage
+default: unknown

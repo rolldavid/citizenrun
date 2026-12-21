@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-01 01:44:16.765254+00",
+      "2023-03-01 01:44:16.765271+00",
+      "{}",
+      "ocd-vote/bef7fbab-057a-4180-a119-682cf10962b2",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-02-28",
+      "pass",
+      "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "0",
+      "https://sdlegislature.gov/api/Votes/77771"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8967a763-ee0b-466e-aecf-984b0b21c174",
+        "yes",
+        "63",
+        "ocd-vote/bef7fbab-057a-4180-a119-682cf10962b2"
+      ],
+      [
+        "c185b472-d970-4b9a-a207-d1bd07d90f0d",
+        "no",
+        "7",
+        "ocd-vote/bef7fbab-057a-4180-a119-682cf10962b2"
+      ],
+      [
+        "61bfa885-74ca-4646-90ee-87982c6720cd",
+        "excused",
+        "0",
+        "ocd-vote/bef7fbab-057a-4180-a119-682cf10962b2"
+      ],
+      [
+        "a5140331-f209-4a5a-a728-a2fd91ad7451",
+        "absent",
+        "0",
+        "ocd-vote/bef7fbab-057a-4180-a119-682cf10962b2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 06:12:07.738981+00",
+      "2023-04-19 16:43:55.80071+00",
+      "{}",
+      "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+      "HB 1090",
+      "modify protections for agricultural operations from nuisance claims.",
+      "{bill}",
+      "{\"Code Commission\",\"Judicial Remedies\",Liability}",
+      "ocd-organization/2432bd5a-3c3f-4784-b1f5-c6134171162b",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-19",
+      "2023-03-27",
+      "Signed by the Governor on 2023-03-27 H.J. 544",
+      "2023-03-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f093654f-81c1-42ef-8966-be47cf52cdc9",
+        "Introduced",
+        "2023-01-18",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ],
+      [
+        "738f8035-6f05-4c5e-bb5a-03a884f92b41",
+        "House Agriculture and Natural Resources Engrossed",
+        "2023-01-24",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ],
+      [
+        "dff5a75a-b315-4c39-9078-f14f2917eec0",
+        "Senate Engrossed",
+        "2023-02-27",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ],
+      [
+        "7eeffb62-68a9-46dd-8d36-a4edcf2c538d",
+        "Enrolled",
+        "2023-03-01",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ],
+      [
+        "5342adaf-9c9d-492f-8b4c-5b656164c952",
+        "1090A",
+        "",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ],
+      [
+        "c1045fd7-00e5-49dd-a764-7ef663ce2203",
+        "1090D",
+        "",
+        "ocd-bill/6b73fd36-4cea-44f7-b098-c7137548618f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

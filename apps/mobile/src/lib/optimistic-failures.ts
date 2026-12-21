@@ -1,7 +1,15 @@
 import type { ErrorCode } from '@citizenrun/shared';
 
 export type OptimisticAction =
-  'follow' | 'unfollow' | 'bookmark' | 'unbookmark' | 'like' | 'unlike' | 'run';
+  | 'follow'
+  | 'unfollow'
+  | 'bookmark'
+  | 'unbookmark'
+  | 'like'
+  | 'unlike'
+  | 'run'
+  | 'repost' // E-POST-07
+  | 'unrepost'; // E-POST-08
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;

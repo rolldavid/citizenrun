@@ -13,7 +13,7 @@ import {
 import type { DataBucket } from '../../lib/bucket.ts';
 import { bit, fields } from './engine.ts';
 import type { Plan } from './engine.ts';
-import { dispatchFor, DispatchSchema, dispatchKey } from './dispatch.ts';
+import { dispatchFor, dispatchHealth, DispatchSchema, dispatchKey } from './dispatch.ts';
 import { isBodyTarget } from './discovery.ts';
 import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
@@ -445,6 +445,7 @@ export async function publishLedger(
     const due = linkLosses.get(row.unit);
     if (!due || (row.due && row.due < due)) linkLosses.set(row.unit, row.due);
   }
+  const health = dispatchHealth(dispatch);
   return {
     linkLosses,
     order,
@@ -452,6 +453,7 @@ export async function publishLedger(
     roster,
     refresh,
     scores,
+    health,
     offices: book.offices.length,
     paths: book.fields.length,
     losses,

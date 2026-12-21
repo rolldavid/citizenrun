@@ -1,0 +1,134 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-13 00:08:45.544789+00",
+      "2024-11-30 08:56:25.345265+00",
+      "{}",
+      "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c",
+      "",
+      "S Failed Introduction 18-13-0-0-0",
+      "{}",
+      "2024-02-12T23:27:48+00:00",
+      "pass",
+      "ocd-bill/8af54fee-08d6-45a2-8e5f-f80dd611eed2",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "bccbdb4e-5798-4e67-8039-5af143844904",
+        "yes",
+        "18",
+        "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c"
+      ],
+      [
+        "6fabc3c3-74ea-4467-994a-398c796881b6",
+        "no",
+        "13",
+        "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c"
+      ],
+      [
+        "613d1fa0-0e71-4dba-827c-016a40cc166f",
+        "absent",
+        "0",
+        "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c"
+      ],
+      [
+        "ff40fa1c-491d-49c7-b130-e5f9d2ffbbdf",
+        "excused",
+        "0",
+        "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c"
+      ],
+      [
+        "120b28ba-7de2-4ccf-8d89-335980ea6df3",
+        "other",
+        "0",
+        "ocd-vote/5ec500f9-e87c-4c9d-82d6-4507e28ad93c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-03 02:03:58.780865+00",
+      "2024-02-13 00:07:22.181969+00",
+      "{\"wy_bill_id\": 11935, \"effective_date\": \"2024-03-01\"}",
+      "ocd-bill/8af54fee-08d6-45a2-8e5f-f80dd611eed2",
+      "SF 71",
+      "Salaries and allowances for judges-amendments.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2024-02-03T01:09:12+00:00",
+      "2024-02-12T23:27:48+00:00",
+      "S Failed Introduction 18-13-0-0-0",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1015f863-338d-435e-b9ac-956abfc8933e",
+        "Introduced",
+        "",
+        "ocd-bill/8af54fee-08d6-45a2-8e5f-f80dd611eed2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

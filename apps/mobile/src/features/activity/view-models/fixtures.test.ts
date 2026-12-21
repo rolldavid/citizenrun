@@ -24,6 +24,7 @@ const READY = [
   activityFixtures.activitySocial,
   activityFixtures.activityFollowBack,
   activityFixtures.activityAccountNotices,
+  activityFixtures.activityReposts,
 ];
 
 describe('the activity fixtures', () => {
@@ -46,6 +47,7 @@ describe('the activity fixtures', () => {
         'activitySocial',
         'activityFollowBack',
         'activityAccountNotices',
+        'activityReposts',
       ].sort(),
     );
   });
@@ -177,5 +179,35 @@ describe('the activity fixtures', () => {
       '/activity',
       '/profile',
     ]);
+  });
+
+  it('draws grouped and single reposts beside a like', () => {
+    const today = localDateTimeIn('America/New_York', new Date()).date;
+    const reposts = dataOf(activityFixtures.activityReposts);
+    expect(reposts.days).toHaveLength(2);
+    expect(reposts.days[0]?.date).toBe(today);
+    const [grouped] = reposts.days[0]?.rows ?? [];
+    expect(reposts.days[0]?.rows).toHaveLength(1);
+    expect(grouped?.notification).toMatchObject({
+      type: 'repost',
+      count: 3,
+      actorCount: 3,
+      read: false,
+    });
+    expect(grouped?.notification.actors.map((actor) => actor.handle)).toEqual([
+      'test_ames',
+      'test_bell',
+      'test_cruz',
+    ]);
+    const yesterday = reposts.days[1]?.rows ?? [];
+    expect(yesterday.map((row) => row.notification.type)).toEqual(['repost', 'like']);
+    expect(yesterday[0]?.notification).toMatchObject({ actorCount: 1, read: true });
+    for (const row of [...(reposts.days[0]?.rows ?? []), ...yesterday]) {
+      const n = row.notification;
+      if (n.type !== 'repost' && n.type !== 'like') throw new Error(n.type);
+      // A repost row opens the original post.
+      expect(row.href).toBe(`/p/${n.post.id}`);
+      expect(row.action).toBeNull();
+    }
   });
 });

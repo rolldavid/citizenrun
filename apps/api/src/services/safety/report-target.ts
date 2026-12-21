@@ -141,14 +141,18 @@ async function resolveDeclaration(
   return { type: 'declaration', id: row.id };
 }
 
-/** Resolves a report target the reporter may see; throws 404 not_found, 422 cannot_report_self, or 400 for a type not accepted yet. */
+/** The target types of the public items; message and conversation reports follow L-report-context. */
+export type PublicReportTargetType = Exclude<ReportInput['targetType'], 'message' | 'conversation'>;
+
+/** Resolves a report target the reporter may see; throws 404 not_found or 422 cannot_report_self. */
 export function resolveReportTarget(
   db: Db | Tx,
   reporterId: string,
-  input: { targetType: ReportInput['targetType']; targetId: string },
+  input: { targetType: PublicReportTargetType; targetId: string },
 ): Promise<ResolvedTarget> {
   const { targetType, targetId } = input;
-  // ReportInputSchema accepts only the types handled here; any other type is 400 there.
+  // ReportInputSchema accepts only the types handled here and the two message types; any other
+  // type is 400 there.
   switch (targetType) {
     case 'post':
       return resolvePost(db, reporterId, targetId);

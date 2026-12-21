@@ -962,15 +962,18 @@
   strip_words: [county]
   district_from: none
   title: 'Treasurer'
+# Arizona elects one Recorder per county (Ariz. Const. art. XII, § 3).
+# Require the Recorder title even if only the Superior Court Clerk is indexed.
 - state: AZ
   source: medsl
   office_pattern: '^(?<unit>.+) COUNTY RECORDER$'
-  office_type_id: county-clerk
+  office_type_id: county-row-other
   unit_kind: county
   unit_from: unit
   strip_words: [county]
   district_from: none
   title: 'Recorder'
+  match_title: true
 - state: AZ
   source: medsl
   office_pattern: '^(?!STATE )(?<unit>.+?)(?: COUNTY)? (?:SCHOOL SUPERINTENDENT|SUPERINTENDENT OF SCHOOLS)$'
@@ -1285,6 +1288,17 @@
   title: 'Commissioner'
 
 # --- IN (MEDSL: the place column holds the county, or the office string names it) ---
+- state: IN
+  source: medsl
+  office_pattern: '^(?<unit>[A-Z]+(?: [A-Z]+){0,2}) TOWNSHIP TRUSTEE(?:, (?<county_name>[A-Z]+(?: [A-Z]+)?) COUNTY)?$'
+  office_type_id: township-officer
+  unit_kind: township
+  unit_from: unit
+  strip_words: [township]
+  district_from: none
+  title: 'Trustee'
+  match_title: true
+  note: '2022 general only. Require the active township and county code, county name and any printed county to agree. IC 36-6-4-2. No board seats.'
 - state: IN
   source: medsl
   office_pattern: '^(?:.+ )?COUNTY COMMISSIONER$'

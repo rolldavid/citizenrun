@@ -156,6 +156,7 @@ import {
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import { withNycPrecincts } from './base/nyc-precincts.ts';
+import { readTexasLayer } from './base/tx-precincts.ts';
 import { readWashingtonLayer } from './base/wa-precincts.ts';
 import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
@@ -551,7 +552,8 @@ function vtdCounties(vtds: readonly VtdFeature[], incomplete: ReadonlySet<string
  * PIPE-precincts in stage 1: for a state of data/precinct-rollout.yaml, its actual 2020 voting
  * districts as exact districts (population by the block assignment join), their geometry rows
  * (PIPE-geometry), then the VEST 2020 comparison over the districts that have one. Null for a state
- * outside the rollout, and for one the VTD20 folder lists no file for. A voting district left
+ * outside the rollout (except the Texas preview), or without a VTD20 file or official map.
+ * A voting district left
  * without a valid shape holds the state's: no districts, a passing check that names them.
  */
 export async function votingDistrictLayer(
@@ -566,6 +568,12 @@ export async function votingDistrictLayer(
   },
   opts: VotingDistrictOptions = {},
 ): Promise<VotingDistrictLayer | null> {
+  // Stage the reviewed Texas map with the production mask before enabling seats.
+  // S04 and the bundle keep the county form until the separate rollout decision.
+  if (state === 'TX') {
+    if (input.stateFips !== '48') throw Error('Inconsistent Texas map state');
+    return readTexasLayer(ctx, input.mask);
+  }
   if (!input.rollout.has(state)) return null;
   // The county map has its own codes, no TIGER block join or VEST comparison.
   if (state === 'OR' && input.stateFips === '41') return readOregonLayers(ctx, input.mask);

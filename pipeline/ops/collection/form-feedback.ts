@@ -32,6 +32,7 @@ import {
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
 import { readManifest, verifiedRows, manifestDigestNow } from '../office-coverage/report/reader.ts';
 import type { Observation } from './feedback.ts';
+import { formWatchLines } from './form-watch.ts';
 import { bit } from './engine.ts';
 
 const count = z.int().nonnegative();
@@ -395,6 +396,7 @@ export async function publishFormReport(
       '. Publications losing matches ' +
       String(rows.filter((r) => r.movement === 'lost').length) +
       '.',
+    ...formWatchLines(report.day),
   ].join('\n');
 }
 

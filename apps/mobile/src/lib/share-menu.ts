@@ -1,8 +1,10 @@
 import { assertNever } from '@citizenrun/shared';
+import type { SharedItem } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { captureFeedReporter } from '@/lib/navigation';
+import { captureFeedReporter, navigateTo } from '@/lib/navigation';
 import type { FeedOrigin } from '@/lib/navigation';
+import { setPendingShare } from '@/lib/share-handoff';
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
 import type { PreparedShare, ShareOutcome, ShareRequest } from '@/platform/share';
@@ -13,11 +15,24 @@ export type ShareMenuFlags = {
   downloadSupported: boolean;
 };
 
+/** 06b's milestone 7 share-menu items, after the module's items, in this order. */
+export type ShareMenuExtraId = 'repost' | 'shareToFollowers' | 'sendInMessage';
+export type ShareMenuExtras = {
+  onRepost: (() => void) | null; // a post the viewer may repost: opens the repost dialog
+  onShareToFollowers: (() => void) | null; // an office: opens the same dialog for E-POST-09
+  sendInMessage: SharedItem | null; // a signed-in viewer: the item handed to the recipient picker
+};
+
 /** What an opener may pass with its request. */
 export type ShareMenuOpenOptions = {
   /** The feed item the share started from, or the one the page was opened from. */
   feedOrigin?: FeedOrigin | null;
+  /** The extra items of the opening; none when absent. */
+  extras?: ShareMenuExtras;
 };
+
+/** The path "Send in a message" opens: the recipient picker in sharing mode. */
+const SEND_IN_MESSAGE_PATH = '/messages?share=1';
 
 export const SHARE_IMAGE_WAIT_MS = 1_000; // share menu: how long it waits for an office image before opening
 
@@ -35,6 +50,15 @@ export function shareMenuItemIds(
   return items;
 }
 
+/** The extra items to show, in 06b's order. */
+export function shareMenuExtraIds(extras: ShareMenuExtras): readonly ShareMenuExtraId[] {
+  const ids: ShareMenuExtraId[] = [];
+  if (extras.onRepost !== null) ids.push('repost');
+  if (extras.onShareToFollowers !== null) ids.push('shareToFollowers');
+  if (extras.sendInMessage !== null) ids.push('sendInMessage');
+  return ids;
+}
+
 /** The module's capability flags, read from the module, never from a platform name. */
 function moduleFlags(): ShareMenuFlags {
   return {
@@ -44,10 +68,14 @@ function moduleFlags(): ShareMenuFlags {
   };
 }
 
-type Menu = { open: boolean; items: readonly ShareMenuItemId[] };
+type Menu = {
+  open: boolean;
+  items: readonly ShareMenuItemId[];
+  extras: ShareMenuExtras | null;
+};
 type Phase = 'closed' | 'opening' | 'open';
 
-const CLOSED: Menu = { open: false, items: [] };
+const CLOSED: Menu = { open: false, items: [], extras: null };
 
 /** The link request of a share: an office's page link travels beside its image. */
 function linkRequestOf(request: ShareRequest): ShareRequest {
@@ -118,7 +146,11 @@ export function useShareMenu(): {
       const current = (): boolean => opening.current === ticket && mounted.current;
       const show = (madeImage: PreparedShare | null): void => {
         phase.current = 'open';
-        setMenu({ open: true, items: shareMenuItemIds(madeImage, flags) });
+        setMenu({
+          open: true,
+          items: shareMenuItemIds(madeImage, flags),
+          extras: options?.extras ?? null,
+        });
       };
 
       void share.prepare(linkRequestOf(request)).then(
@@ -237,9 +269,47 @@ export function useShareMenu(): {
     };
   }, [releaseHeld]);
 
+  // The extra items close the menu first, so one overlay is open at a time; none reports a share event.
+  const extraItems = useMemo<ShareMenuViewModel['extraItems']>(() => {
+    const extras = menu.extras;
+    if (extras === null) return [];
+    const run = (id: ShareMenuExtraId): void => {
+      if (phase.current !== 'open') return;
+      close();
+      switch (id) {
+        case 'repost':
+          extras.onRepost?.();
+          return;
+        case 'shareToFollowers':
+          extras.onShareToFollowers?.();
+          return;
+        case 'sendInMessage':
+          if (extras.sendInMessage === null) return;
+          setPendingShare(extras.sendInMessage);
+          navigateTo(SEND_IN_MESSAGE_PATH);
+          return;
+        default:
+          assertNever(id);
+      }
+    };
+    return shareMenuExtraIds(extras).map((id) => ({
+      id,
+      onSelect: () => {
+        run(id);
+      },
+    }));
+  }, [menu.extras, close]);
+
   const vm = useMemo<ShareMenuViewModel>(
-    () => ({ open: menu.open, items: menu.items, notice, onSelect, onClose: close }),
-    [menu, notice, onSelect, close],
+    () => ({
+      open: menu.open,
+      items: menu.items,
+      extraItems,
+      notice,
+      onSelect,
+      onClose: close,
+    }),
+    [menu, extraItems, notice, onSelect, close],
   );
   return { vm, open };
 }

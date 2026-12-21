@@ -1,0 +1,28 @@
+# DATA-records-daily (Oregon). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025 Regular Session, the 2025 Special Session and the
+# 2026 Regular Session, the active one, read 2026-12-20. Own source: the Legislature's OData API,
+# linked from its Oregon Legislative Data page, whose MeasureVotes give each floor roll call's
+# measure, date and time, motion text and each member's vote, read 2026-12-20.
+state: OR
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:or/government'
+  sessions:
+    - id: '2025R1'
+      name: '2025 Regular Session'
+      start: 2025-01-21
+      end: 2025-06-30
+    - id: '2025S1'
+      name: '2025 Special Session'
+      start: 2025-08-29
+      end: 2025-09-05
+    - id: '2026R1'
+      name: '2026 Regular Session'
+      start: 2026-02-02
+      end: 2026-03-09
+own_source:
+  host: api.oregonlegislature.gov
+  listing_url: 'https://api.oregonlegislature.gov/odata/odataservice.svc/MeasureVotes'
+  format: json
+  parser: null
+  reason: "no parser yet: the API's MeasureVotes, filtered by session and date and read as JSON, give every floor roll call with its measure, Pacific date and time, motion text and each member's vote, with no key"
+chambers: [or-house, or-senate]

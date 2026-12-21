@@ -1,6 +1,8 @@
 // PIPE-templates step 3: every cited quote checked against the text of its page, fetched once per
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
+import { citationText } from '../collect/citation-pages.ts';
+import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
@@ -14,6 +16,13 @@ import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { HI_SAVED_AT, isHawaiiReport, readHawaiiSalaryPages } from '../pay/hawaii-salaries.ts';
 import { MO_SALARY_ISSUE, savedSalaryText } from '../pay/saved-salary.ts';
+import {
+  MA_COMPTROLLER_HOST,
+  MA_SENATE_AGGREGATE,
+  MA_SENATE_QUOTE,
+  MA_SENATE_PERIOD,
+  verifiedSenateAggregate,
+} from '../pay/massachusetts-senate.ts';
 import type { CitedNode } from './cited.ts';
 
 export type QuoteReason =
@@ -95,7 +104,7 @@ async function pageText(
       };
     case 'application/pdf': {
       try {
-        const pdf = await extractPdfText(body);
+        const pdf = await extractPdfText(body, result.finalUrl);
         return pdf.hasTextLayer
           ? { kind: 'text', text: pdf.text }
           : { kind: 'none', reason: 'no_text_layer' };
@@ -156,6 +165,9 @@ export async function groundCited(
     readonly state: string | null;
     readonly previous: PreviousMarks | null;
     readonly rulePaths?: ReadonlySet<string>;
+    // Identity-bound evidence for this invocation. Generic carried marks or
+    // earlier serialized template receipts can never populate this map.
+    readonly browserRules?: Map<GroundItem, GroundedMark>;
     /** A policy refusal, redirect, missing page or unreadable response never qualifies. */
     readonly outages?: Set<string>;
   },
@@ -170,6 +182,10 @@ export async function groundCited(
     }
   }
   const marks: Record<string, GroundedMark> = {};
+  const transport =
+    ctx.isCi && opts.rulePaths && opts.outages
+      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
+      : null;
   const report =
     opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
       ? await readHawaiiSalaryPages(ctx)
@@ -187,6 +203,25 @@ export async function groundCited(
       }
       continue;
     }
+    // The payroll portal is allowed here only for one aggregate. Never
+    // request raw rows, follow redirects or carry an old check on failure.
+    const senate = hostOf(url) === MA_COMPTROLLER_HOST;
+    const day = ctx.now.toISOString().slice(0, 10);
+    if (
+      senate &&
+      (opts.state !== 'MA' ||
+        url !== MA_SENATE_AGGREGATE ||
+        day < MA_SENATE_PERIOD.from ||
+        day > MA_SENATE_PERIOD.through ||
+        !group.every(
+          ({ path, node }) => path === 'legislature.0.pay' && node.quote === MA_SENATE_QUOTE,
+        ))
+    ) {
+      for (const { path } of group)
+        marks[path] = { grounded: false, checked_at: null, text_sha256: null, reason: 'refused' };
+      continue;
+    }
+    if (!senate && transport?.retain(url, group, marks)) continue;
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     const request = { redirected: false };
@@ -194,9 +229,13 @@ export async function groundCited(
       result = await ctx.fetcher.fetch({
         url,
         // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
-        class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
+        class: senate
+          ? 'api'
+          : (RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl'),
         method: 'GET',
-        ...(rulesOnly || (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
+        ...(transport ||
+        rulesOnly ||
+        (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
           ? {
               followRedirect: (next: string) => {
                 request.redirected = true;
@@ -204,6 +243,8 @@ export async function groundCited(
               },
             }
           : {}),
+        ...(senate ? { followRedirect: () => false } : {}),
+        ...(opts.state === 'NV' ? { checkCitation: true as const } : {}),
         ...(opts.state === null ? {} : { state: opts.state }),
       });
     } catch (error) {
@@ -213,6 +254,30 @@ export async function groundCited(
       }
       result = { kind: 'disallowed', reason: 'blocked_host' };
     }
+    if (senate) {
+      const raw =
+        result.kind === 'ok' &&
+        result.status === 200 &&
+        result.finalUrl === url &&
+        mediaType(result.contentType) === 'text/csv' &&
+        result.bytes <= 1024
+          ? await ctx.bucket.getBytes(result.cacheKey)
+          : null;
+      const text = raw && raw.byteLength <= 1024 ? new TextDecoder().decode(raw) : '';
+      if (verifiedSenateAggregate(text, day)) {
+        await markText(ctx, marks, group, text, ctx.now.toISOString());
+      } else {
+        for (const { path } of group)
+          marks[path] = {
+            grounded: false,
+            checked_at: null,
+            text_sha256: null,
+            reason: result.kind === 'ok' ? 'not_found' : refusalReason(result),
+          };
+      }
+      continue;
+    }
+    transport?.observe(url, result, request.redirected);
     if (
       !request.redirected &&
       result.kind === 'error' &&
@@ -225,6 +290,7 @@ export async function groundCited(
     }
     let page: PageText;
     let checkedAt = ctx.now.toISOString();
+    let localDirect = false;
     if (result.kind === 'ok') {
       page = await pageText(ctx, result);
     } else {
@@ -232,7 +298,7 @@ export async function groundCited(
       if (
         result.kind === 'disallowed' &&
         result.reason === 'local_only' &&
-        url === MO_SALARY_ISSUE
+        (url === MO_SALARY_ISSUE || result.localBrowser)
       ) {
         const earlier = Object.values(opts.previous ?? {}).filter(
           (mark) => mark.source_url === url,
@@ -247,10 +313,13 @@ export async function groundCited(
         );
         const saved = unreadable
           ? null
-          : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
+          : result.localBrowser && opts.state === 'NV'
+            ? await citationText(ctx, opts.state, url, lastRead ?? null)
+            : await savedSalaryText(ctx, opts.state, url, lastRead ?? null);
         if (saved) {
           page = { kind: 'text', text: saved.text };
           checkedAt = saved.savedAt;
+          localDirect = opts.state === 'NV' && result.localBrowser === true;
         }
       }
     }
@@ -259,7 +328,23 @@ export async function groundCited(
         result.kind === 'ok' &&
         result.status === 200 &&
         result.finalUrl.split('#')[0] === url.split('#')[0];
-      await markText(ctx, marks, group, page.text, checkedAt, opts.rulePaths, direct);
+      await markText(
+        ctx,
+        marks,
+        group,
+        page.text,
+        checkedAt,
+        opts.rulePaths,
+        direct || localDirect,
+      );
+      if (localDirect && opts.browserRules) {
+        for (const item of group) {
+          const mark = marks[item.path];
+          if (opts.rulePaths?.has(item.path) && mark?.grounded && mark.reason === 'grounded') {
+            opts.browserRules.set(item, mark);
+          }
+        }
+      }
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {
@@ -305,6 +390,9 @@ export async function groundCited(
       result: result.kind,
       quotes: group.length,
     });
+  }
+  for (const counts of transport?.report() ?? []) {
+    ctx.log.info('templates.transport', { state: opts.state, ...counts });
   }
   return marks;
 }

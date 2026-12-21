@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-27 00:06:09.891607+00",
+      "2023-05-23 04:08:09.364304+00",
+      "{}",
+      "ocd-vote/328406bb-818c-42c7-8b0d-afccd53f854f",
+      "",
+      "Taken from 04-26 Calendar and made Special Order of Business on 05-01 Calendar. Ayes, 28; Excused, 2--Gorsek, Prozanski.",
+      "{}",
+      "2023-04-26T19:32:00+00:00",
+      "pass",
+      "ocd-bill/b0f6cd67-5189-4f1b-9257-2a633842fb68",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "177e4f35-eeb3-44a9-a0b1-021a8a5ccad4",
+        "yes",
+        "28",
+        "ocd-vote/328406bb-818c-42c7-8b0d-afccd53f854f"
+      ],
+      [
+        "69b6cb30-d6e8-4a77-bd6a-271e034ea970",
+        "no",
+        "0",
+        "ocd-vote/328406bb-818c-42c7-8b0d-afccd53f854f"
+      ],
+      [
+        "836b5a4a-f685-47df-87e0-7b38e8b6fcc4",
+        "absent",
+        "2",
+        "ocd-vote/328406bb-818c-42c7-8b0d-afccd53f854f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:54.773607+00",
+      "2023-05-09 18:07:07.238948+00",
+      "{}",
+      "ocd-bill/b0f6cd67-5189-4f1b-9257-2a633842fb68",
+      "HCR 10",
+      "Recognizing and honoring John and Shirley Vandermosten for their leadership and service to people of Oregon.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:10:20+00:00",
+      "2023-05-09T17:48:27+00:00",
+      "Filed with Secretary of State.",
+      "2023-05-05T19:35:47+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cd84d99a-48cd-427c-b3b1-6afa74cc2224",
+        "Enrolled",
+        "",
+        "ocd-bill/b0f6cd67-5189-4f1b-9257-2a633842fb68",
+        "{}",
+        ""
+      ],
+      [
+        "7b3f0036-52df-436a-a1fd-949d7ce4372e",
+        "Introduced",
+        "",
+        "ocd-bill/b0f6cd67-5189-4f1b-9257-2a633842fb68",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

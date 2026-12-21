@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-13 00:08:44.029316+00",
+      "2024-03-26 00:11:37.103434+00",
+      "{}",
+      "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5",
+      "",
+      "H Introduced and Referred to H01 - Judiciary 46-15-1-0-0",
+      "{}",
+      "2024-02-12T22:15:14+00:00",
+      "pass",
+      "ocd-bill/5417f607-b69f-4281-bde3-a40a4b019b44",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1ae50207-23a3-4898-af00-ac50eeb9e68c",
+        "yes",
+        "46",
+        "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5"
+      ],
+      [
+        "d44df9b3-ff21-4d07-9899-61c3d0e627da",
+        "no",
+        "15",
+        "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5"
+      ],
+      [
+        "ccada1e5-7a56-4eed-af6e-4565c5f652e6",
+        "absent",
+        "0",
+        "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5"
+      ],
+      [
+        "ffcf278e-d84c-49e1-a28c-1250b51160ed",
+        "excused",
+        "1",
+        "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5"
+      ],
+      [
+        "fc7d6c4c-cfbf-4ee3-aba5-892b4d0ae37e",
+        "other",
+        "0",
+        "ocd-vote/58f1abba-2535-401c-85dc-9806893652b5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-21 18:01:28.50845+00",
+      "2024-03-06 06:20:10.84059+00",
+      "{\"chapter\": \"CH0010\", \"wy_bill_id\": 11767, \"effective_date\": \"2024-07-01\", \"wy_enrolled_number\": \"HEA0007\"}",
+      "ocd-bill/5417f607-b69f-4281-bde3-a40a4b019b44",
+      "HB 26",
+      "Emergency protective services-effective period.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2023-12-21T17:56:05+00:00",
+      "2024-03-05T02:55:31+00:00",
+      "Assigned Chapter Number 10",
+      "2024-02-28T17:18:56+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a96e3b9e-38a5-4da1-a868-1a34f662af1d",
+        "Introduced",
+        "",
+        "ocd-bill/5417f607-b69f-4281-bde3-a40a4b019b44",
+        "{}",
+        ""
+      ],
+      [
+        "9299593c-80d6-4b88-8c82-3ce5307299de",
+        "Enrolled",
+        "",
+        "ocd-bill/5417f607-b69f-4281-bde3-a40a4b019b44",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

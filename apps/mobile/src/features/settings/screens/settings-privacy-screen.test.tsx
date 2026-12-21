@@ -30,6 +30,29 @@ const FIXTURES: Readonly<Record<string, SettingsPrivacyViewModel>> = fixtures;
 
 const INTRO = 'Your issues, your districts and your private runs are never shown on your profile.';
 
+/** "Who can message me": each choice and the sentence under it, in the order drawn. */
+const MESSAGE_OPTIONS = [
+  { label: 'Everyone', helper: "People you don't follow go to your requests." },
+  { label: 'People I follow', helper: 'Only people you follow can start a conversation.' },
+  {
+    label: 'No one',
+    helper: 'Nobody can start a conversation. Conversations you already have stay open.',
+  },
+] as const;
+
+/** True when `second` stands after `first` in the page. */
+function follows(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** The ids of the options a group shows as chosen. */
+function checkedIn(groupId: string): (string | null)[] {
+  return within(screen.getByTestId(groupId))
+    .getAllByRole('radio')
+    .filter((option) => option.getAttribute('aria-checked') === 'true')
+    .map((option) => option.getAttribute('data-testid'));
+}
+
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: SettingsPrivacyViewModel): HTMLElement {
   cleanup();
@@ -44,7 +67,7 @@ function draw(vm: SettingsPrivacyViewModel): HTMLElement {
 
 describe('SettingsPrivacyScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(10);
+    expect(Object.keys(FIXTURES)).toHaveLength(13);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -65,7 +88,12 @@ describe('SettingsPrivacyScreenView', () => {
       expect(within(root).getAllByRole('switch')).toEqual([
         screen.getByTestId('settings.privacy-personalize'),
       ]);
-      expect(within(root).getAllByRole('radiogroup')).toHaveLength(1);
+      // Two choices of a few: who can message the viewer, then who can tag them.
+      expect(
+        within(root)
+          .getAllByRole('radiogroup')
+          .map((group) => group.getAttribute('data-testid')),
+      ).toEqual(['settings.dm-policy', 'settings.privacy-tags']);
       expect(screen.queryByTestId('settings.privacy-ai')).toBeNull();
       expect(root.textContent).not.toMatch(/\bAI\b|Anthropic|automated/i);
     }
@@ -205,6 +233,126 @@ describe('SettingsPrivacyScreenView', () => {
       );
     });
     expect(screen.getAllByTestId('toast')).toHaveLength(1);
+  });
+
+  it('the message group has three options in order with their helpers', () => {
+    draw(fixtures.privacyAll);
+    const group = screen.getByRole('radiogroup', { name: 'Who can message me' });
+    expect(group.getAttribute('data-testid')).toBe('settings.dm-policy');
+    expect(within(group).getByText('Who can message me')).toBeTruthy();
+    const options = within(group).getAllByRole('radio');
+    expect(options).toHaveLength(MESSAGE_OPTIONS.length);
+    for (const [index, { label, helper }] of MESSAGE_OPTIONS.entries()) {
+      const option = options[index] as HTMLElement;
+      expect(option.getAttribute('aria-label'), label).toBe(label);
+      // The choice, then under it what it means for a new conversation.
+      const words = within(option).getByText(label);
+      const meaning = within(option).getByText(helper);
+      expect(follows(words, meaning), label).toBe(true);
+      expect(option.textContent, label).toBe(label + helper);
+    }
+  });
+
+  it('privacyAll selects Everyone, privacyDmFollowing selects People I follow', () => {
+    draw(fixtures.privacyAll);
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
+    draw(fixtures.privacyDmFollowing);
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-following']);
+    // The other policy of the profile keeps its own value.
+    expect(checkedIn('settings.privacy-tags')).toEqual([
+      `settings.privacy-tags-${fixtures.privacyDmFollowing.data.me.tagPolicy}`,
+    ]);
+    const { me } = fixtures.privacyAll.data;
+    draw({
+      ...fixtures.privacyAll,
+      data: { ...fixtures.privacyAll.data, me: { ...me, dmPolicy: 'none' } },
+    });
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-none']);
+  });
+
+  it("choosing No one calls onSetDmPolicy('none')", () => {
+    const onSetDmPolicy = vi.fn();
+    const onSetTagPolicy = vi.fn();
+    draw({
+      ...fixtures.privacyAll,
+      data: { ...fixtures.privacyAll.data, onSetDmPolicy, onSetTagPolicy },
+    });
+    fireEvent.click(screen.getByTestId('settings.dm-policy-none'));
+    expect(onSetDmPolicy).toHaveBeenCalledExactlyOnceWith('none');
+    // Not optimistic: the profile still says everyone.
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
+    fireEvent.click(screen.getByTestId('settings.dm-policy-following'));
+    expect(onSetDmPolicy).toHaveBeenLastCalledWith('following');
+    // The choice already made asks for nothing, and nothing here is about tags.
+    fireEvent.click(screen.getByTestId('settings.dm-policy-everyone'));
+    expect(onSetDmPolicy).toHaveBeenCalledTimes(2);
+    expect(onSetTagPolicy).not.toHaveBeenCalled();
+  });
+
+  it('ids settings.dm-policy-everyone, -following, -none', () => {
+    draw(fixtures.privacyAll);
+    const group = screen.getByTestId('settings.dm-policy');
+    expect(
+      within(group)
+        .getAllByRole('radio')
+        .map((option) => option.getAttribute('data-testid')),
+    ).toEqual([
+      'settings.dm-policy-everyone',
+      'settings.dm-policy-following',
+      'settings.dm-policy-none',
+    ]);
+  });
+
+  it('privacyDmSaving draws the group as the tag group draws its saving state', () => {
+    const onSetDmPolicy = vi.fn();
+    draw({
+      ...fixtures.privacyDmSaving,
+      data: { ...fixtures.privacyDmSaving.data, onSetDmPolicy },
+    });
+    const busy = screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]');
+    expect(busy).not.toBeNull();
+    // Only the group whose choice is on its way is busy.
+    expect(busy?.contains(screen.getByTestId('settings.privacy-tags'))).toBe(false);
+    expect(screen.getByTestId('settings.privacy-tags').closest('[aria-busy="true"]')).toBeNull();
+    // It keeps the profile's value and takes no other choice meanwhile.
+    expect(checkedIn('settings.dm-policy')).toEqual(['settings.dm-policy-everyone']);
+    fireEvent.click(screen.getByTestId('settings.dm-policy-following'));
+    fireEvent.click(screen.getByTestId('settings.dm-policy-none'));
+    expect(onSetDmPolicy).not.toHaveBeenCalled();
+    // The two groups wait in the same way: the same box round each, busy for its own choice alone.
+    const waiting = busy as HTMLElement;
+    draw(fixtures.privacyTagsSaving);
+    const tags = screen.getByTestId('settings.privacy-tags').closest('[aria-busy="true"]');
+    expect(tags).not.toBeNull();
+    expect((tags as HTMLElement).className).toBe(waiting.className);
+    expect((tags as HTMLElement).style.cssText).toBe(waiting.style.cssText);
+    expect(screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]')).toBeNull();
+    // At rest it is not busy.
+    draw(fixtures.privacyAll);
+    expect(screen.getByTestId('settings.dm-policy').closest('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('with no connection who can message me cannot be changed', () => {
+    const onSetDmPolicy = vi.fn();
+    draw({
+      ...fixtures.privacyStale,
+      data: { ...fixtures.privacyStale.data, onSetDmPolicy },
+    });
+    fireEvent.click(screen.getByTestId('settings.dm-policy-following'));
+    fireEvent.click(screen.getByTestId('settings.dm-policy-none'));
+    expect(onSetDmPolicy).not.toHaveBeenCalled();
+  });
+
+  it('the group stands between the personalize switch and the tag group', () => {
+    for (const vm of [fixtures.privacyAll, fixtures.privacyDmFollowing, fixtures.privacyDmSaving]) {
+      draw(vm);
+      const personalize = screen.getByTestId('settings.privacy-personalize');
+      const messages = screen.getByTestId('settings.dm-policy');
+      const tags = screen.getByTestId('settings.privacy-tags');
+      expect(follows(screen.getByText(INTRO), personalize)).toBe(true);
+      expect(follows(personalize, messages)).toBe(true);
+      expect(follows(messages, tags)).toBe(true);
+    }
   });
 
   it('generic states', () => {

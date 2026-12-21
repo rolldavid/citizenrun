@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 07:14:00.773974+00",
+      "2023-06-16 07:14:00.773991+00",
+      "{}",
+      "ocd-vote/6ba07573-b410-444f-a676-b62fd98aa2a0",
+      "",
+      "PASSAGE OF AMENDMENT",
+      "{passage}",
+      "2023-06-15",
+      "pass",
+      "ocd-bill/e3626d63-0014-4d22-b9d7-a353f332488c",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "0",
+      "https://webserver.rilegislature.gov/HVotes/votereport.asp?id=20624"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d5266e56-939d-4469-8b43-82b110e79ca0",
+        "yes",
+        "58",
+        "ocd-vote/6ba07573-b410-444f-a676-b62fd98aa2a0"
+      ],
+      [
+        "8a0090cf-a853-4ff6-af99-2683cfec0cce",
+        "no",
+        "11",
+        "ocd-vote/6ba07573-b410-444f-a676-b62fd98aa2a0"
+      ],
+      [
+        "88fec0b0-4a58-4f7e-99e3-62b0f018fc7f",
+        "other",
+        "6",
+        "ocd-vote/6ba07573-b410-444f-a676-b62fd98aa2a0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 12:38:06.852467+00",
+      "2023-06-16 07:12:37.753644+00",
+      "{}",
+      "ocd-bill/e3626d63-0014-4d22-b9d7-a353f332488c",
+      "HB 5033",
+      "AN ACT RELATING TO PUBLIC UTILITIES AND CARRIERS -- NET METERING (Prohibits utility companies from limiting eligibility of net metering site based on prior consumption and requires excess energy not consumed to be credited to consumer. Also amends definition of excess renewable net-metering credit.)",
+      "{bill}",
+      "{\"Consumer Affairs\",\"Corporations, LLC and Partnerships\",Electricity,Energy,\"Public Utilities\"}",
+      "ocd-organization/ba73a081-69ab-42c3-bf47-7620fec808cf",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-01-11",
+      "2023-06-15",
+      "06/15/2023 House passed Sub A as amended (floor amendment)",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8c11265b-8deb-4d3c-8a27-21ebf60a1774",
+        "5033  SUB A as amended",
+        "",
+        "ocd-bill/e3626d63-0014-4d22-b9d7-a353f332488c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

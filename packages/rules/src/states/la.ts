@@ -180,7 +180,7 @@ const ODD_FALL_GENERAL = cite(
 const FALL_PROHIBITED = cite(
   'R.S. 18:402(A)(1), (2) and (4)',
   URL_18_402,
-  'If the date of any fall election falls on any of the above-named days, the election shall be held on the same weekday of the preceding week.',
+  "A. Prohibited election days. (1) No election of any kind shall be held in this state on any of the days of Rosh Hashanah, Yom Kippur, Sukkot, Shemini Atzeret, Simchat Torah, the first two days and the last two days of Passover, Shavuot, Tish'a B'Av, the two days preceding Labor Day, the three days preceding Easter, or the three days following Thanksgiving Day. If the date of any fall election falls on any of the above-named days, the election shall be held on the same day of the preceding week. If the date of any spring election falls on any of the above-named days, the election shall be held on the same day of the following week. (2) If the date for the fall primary election is advanced in accordance with the provisions of Paragraph (1) of this Subsection, the general election shall be advanced the same number of weeks as the primary election. (3) If the date for the spring primary election is postponed in accordance with the provisions of Paragraph (1) of this Subsection, the spring general election and, if applicable, the second party primary election held at the same time shall be postponed the same number of weeks as the primary election. (4) If the date for the fall general election is advanced in accordance with the provisions of Paragraph (1) of this Subsection, the fall primary election and, if applicable, the general election for party primary office held at the same time shall be advanced the same number of weeks as the fall general election.",
   NEW_CODE_FROM,
 );
 const ANY_PROHIBITED = cite(
@@ -340,10 +340,12 @@ const WHERE_LOCAL = cite(
   'Local and municipal candidates shall qualify for a primary election with the clerk of court for the parish in which the candidate is registered to vote.',
   '2023-10-14',
 );
+const OTHER_STATE_RATES =
+  'three thousand five hundred dollars for United States senator; one thousand five hundred dollars for United States representative; four hundred fifty dollars for justice of the supreme court, judge of a court of appeal, and member of the public service commission; and six hundred dollars for all other state candidates.';
 const FEE_STATE = cite(
   'R.S. 18:464(B)(1)',
   URL_18_464,
-  'For state candidates -- two thousand five hundred dollars for governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, and commissioner of insurance; three thousand five hundred dollars for United States senator; one thousand five hundred dollars for United States representative; four hundred fifty dollars for justice of the supreme court, judge of a court of appeal, and member of the public service commission; and six hundred dollars for all other state candidates.',
+  `For state candidates -- two thousand five hundred dollars for governor, lieutenant governor, secretary of state, attorney general, treasurer, commissioner of agriculture, and commissioner of insurance; ${OTHER_STATE_RATES}`,
   '2023-10-14',
 );
 const FEE_LOCAL = cite(
@@ -370,18 +372,32 @@ const FEE_ADDITIONAL = cite(
   'All candidates other than candidates for membership on the state central committee or parish executive committee of a political party, in addition to the qualifying fees established pursuant to Paragraphs (1) through (4) of this Subsection, shall pay an additional qualifying fee of twenty-five dollars.',
   '2023-10-14',
 );
-/** A fee of Paragraph (1), (2) or (3) with the additional fee of Paragraph (5) it always carries. */
-function withAdditionalFee(paragraph: Citation): Citation {
+// The source check matches one continuous passage. Include all paragraphs
+// from the applicable rate through (5), including the committee exception.
+// The six named executive rates would exceed FieldMetaRow's 2,000-character
+// limit, so their older two-excerpt evidence cannot be automatically refreshed.
+const MUNICIPAL_THROUGH_EXTRA = `${FEE_MUNICIPAL.quote} (4) ${FEE_COMMITTEE.quote} (5) ${FEE_ADDITIONAL.quote}`;
+const LOCAL_THROUGH_EXTRA = `${FEE_LOCAL.quote} (3) ${MUNICIPAL_THROUGH_EXTRA}`;
+function withAdditionalFee(paragraph: Citation, quote: string): Citation {
   return cite(
-    `${paragraph.citation} and (B)(5)`,
+    `${paragraph.citation} and (B)(5). Qualifying fee and $25 sign fee only. Check additional party charges under (C) and (D).`,
     URL_18_464,
-    `${paragraph.quote} ${FEE_ADDITIONAL.quote}`,
+    quote,
     paragraph.validFrom,
   );
 }
-const FEE_STATE_TOTAL = withAdditionalFee(FEE_STATE);
-const FEE_LOCAL_TOTAL = withAdditionalFee(FEE_LOCAL);
-const FEE_MUNICIPAL_TOTAL = withAdditionalFee(FEE_MUNICIPAL);
+const FEE_LOCAL_TOTAL = withAdditionalFee(FEE_LOCAL, LOCAL_THROUGH_EXTRA);
+const FEE_MUNICIPAL_TOTAL = withAdditionalFee(FEE_MUNICIPAL, MUNICIPAL_THROUGH_EXTRA);
+const FEE_STATE_TOTAL = cite(
+  `${FEE_STATE.citation} and (B)(5)`,
+  URL_18_464,
+  `${FEE_STATE.quote} ${FEE_ADDITIONAL.quote}`,
+  FEE_STATE.validFrom,
+);
+const FEE_STATE_REST = withAdditionalFee(
+  FEE_STATE,
+  `${OTHER_STATE_RATES} (2) ${LOCAL_THROUGH_EXTRA}`,
+);
 const PETITION_COUNTS = cite(
   'R.S. 18:465(C)',
   URL_18_465,
@@ -1149,7 +1165,27 @@ const PETITION_SIGNATURES: Readonly<Record<string, number>> = {
 const SUPREME_COURT_SIGNATURES = 1_000;
 const COURT_OF_APPEAL_SIGNATURES = 500;
 
-function feeFor(office: OfficeRef): Computed<FeeRule> | null {
+// La. Const. art. V § 29 and R.S. 18:452(2). The Secretary's chart
+// lists the parish coroner with sheriff, assessor and clerk on pp. 2 & 4.
+// https://www.sos.la.gov/media/0d3adgtr/candidate-qualifying-fees.pdf
+function parishCoroner(office: OfficeRef): boolean {
+  if (
+    office.state !== 'LA' ||
+    office.trackSet !== T_QUAL ||
+    office.schedule !== S_GUB ||
+    office.officeTypeId !== 'county-row-other'
+  )
+    return false;
+  if (office.templateKey === 'coroner')
+    return office.jurisdictionKind === 'county' && /^22\d{3}$/.test(office.countyGeoid ?? '');
+  return (
+    office.jurisdictionKind === 'city' &&
+    ((office.templateKey === 'ebr-coroner' && office.countyGeoid === '22033') ||
+      (office.templateKey === 'lafayette-coroner' && office.countyGeoid === '22055'))
+  );
+}
+
+function feeFor(office: OfficeRef, year: number): Computed<FeeRule> | null {
   if (MUNICIPAL_TYPES.has(office.officeTypeId)) {
     const population = office.population;
     if (population === null) {
@@ -1163,13 +1199,15 @@ function feeFor(office: OfficeRef): Computed<FeeRule> | null {
           citation: FEE_MUNICIPAL_TOTAL,
         };
   }
-  const dollars = FEE_DOLLARS[office.officeTypeId];
+  const dollars = year >= 2027 && parishCoroner(office) ? 225 : FEE_DOLLARS[office.officeTypeId];
   return dollars === undefined
     ? null
     : {
         value: { kind: 'fixed', cents: dollars * 100 + ADDITIONAL_FEE_CENTS },
         citation: STATE_CANDIDATE_TYPES.has(office.officeTypeId)
-          ? FEE_STATE_TOTAL
+          ? dollars === 2500
+            ? FEE_STATE_TOTAL
+            : FEE_STATE_REST
           : FEE_LOCAL_TOTAL,
       };
 }
@@ -1202,7 +1240,8 @@ function signaturesFor(office: OfficeRef, contestYear: number): Computed<Signatu
       office.schedule === S_PARTY_CONG ? SUPREME_COURT_SIGNATURES : COURT_OF_APPEAL_SIGNATURES;
     return { value: { kind: 'fixed', count }, citation: PETITION_COUNTS };
   }
-  const count = PETITION_SIGNATURES[office.officeTypeId];
+  const count =
+    contestYear >= 2027 && parishCoroner(office) ? 400 : PETITION_SIGNATURES[office.officeTypeId];
   return count === undefined
     ? null
     : { value: { kind: 'fixed', count }, citation: PETITION_COUNTS };
@@ -1231,7 +1270,7 @@ function track(
     closesTime: period.closesTime,
     petitionOpens: null,
     petitionDue: null,
-    fee: feeFor(office),
+    fee: feeFor(office, contestYear),
     signatures: null,
     alternatives: signatures === null ? [] : [{ kind: 'petition_in_lieu_of_fee', signatures }],
     whereToFile: whereToFile(office),

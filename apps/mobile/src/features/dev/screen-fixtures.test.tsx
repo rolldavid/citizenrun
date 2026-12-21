@@ -6,6 +6,7 @@ import type { JSX, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { loadOnDemandPages } from '@/conventions/testing/render-registry';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadOfficeFundingPointer } from '@/features/office';
@@ -409,6 +410,8 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   await loadOfficeFundingPointer();
+  // What draws a loaded post, person, office and account loads on demand as well.
+  await loadOnDemandPages();
 });
 
 afterEach(() => {

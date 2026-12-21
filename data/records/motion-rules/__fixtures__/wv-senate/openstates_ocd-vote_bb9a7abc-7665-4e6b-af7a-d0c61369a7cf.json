@@ -1,0 +1,178 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-28 04:39:57.142425+00",
+      "2026-10-28 04:39:57.142446+00",
+      "{}",
+      "ocd-vote/bb9a7abc-7665-4e6b-af7a-d0c61369a7cf",
+      "",
+      "Senate concurred in House amendments and passed bill",
+      "{passage}",
+      "2026-03-13",
+      "pass",
+      "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+      null,
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "0",
+      "https://www.wvlegislature.gov/legisdocs/2026/RS/votes/senate/03-13-0600.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f0b7d344-94d8-42ce-ba2e-013f7bcd7fb1",
+        "yes",
+        "25",
+        "ocd-vote/bb9a7abc-7665-4e6b-af7a-d0c61369a7cf"
+      ],
+      [
+        "aa9559bd-25da-4c28-b304-1149c5aac68e",
+        "no",
+        "8",
+        "ocd-vote/bb9a7abc-7665-4e6b-af7a-d0c61369a7cf"
+      ],
+      [
+        "99c3d86c-bfec-447a-9cdf-c0cfdeff2ba2",
+        "absent",
+        "1",
+        "ocd-vote/bb9a7abc-7665-4e6b-af7a-d0c61369a7cf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 06:02:04.090112+00",
+      "2026-10-31 04:31:45.025414+00",
+      "{}",
+      "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+      "SB 641",
+      "Relating generally to aboveground storage tanks",
+      "{bill}",
+      "{Energy}",
+      "ocd-organization/660bc141-f4cb-4d98-b334-b12b637776ba",
+      "2bb0903c-0565-42b8-80fb-5b31efd56ab4",
+      "2026-01-28",
+      "2026-06-25",
+      "Chapter 145, Acts, Regular Session, 2026",
+      "2026-03-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b3df0c7b-4644-46fb-9d91-317d1d66775c",
+        "Enrolled Committee Substitute",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        ""
+      ],
+      [
+        "9b6d7e75-b0c3-4d35-8086-d7a5cb5ba828",
+        "Engrossed Committee Substitute",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        ""
+      ],
+      [
+        "1eb8846c-e862-43f0-859b-ed6829849bf0",
+        "Committee Substitute",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        ""
+      ],
+      [
+        "3538a1cc-f15c-4caf-94c1-a6b5e98a513e",
+        "Introduced Version",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        ""
+      ],
+      [
+        "ce1dd340-bdbf-495b-ae0b-5db06d22ca6d",
+        "sb641 hfat anderson 3-12 adopted.htm",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        "amendment"
+      ],
+      [
+        "13c6e1bb-1cda-4771-8952-15c98590f8a8",
+        "sb641 sfa rose 3-3 adopted.htm",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ac937d63-e7b8-4e15-a8b2-08cd7489bf7a",
+        "sb641 sfat rose 3-4 adopted.htm",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0409040a-0023-4c81-a7c6-9f6da4b55cfb",
+        "sb641 h epw am _1 adopted.htm",
+        "",
+        "ocd-bill/62e09dbd-9a5b-4ab1-bdc4-c995208d2507",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

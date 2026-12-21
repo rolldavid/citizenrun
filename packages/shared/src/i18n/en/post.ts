@@ -71,6 +71,12 @@ export const post = {
     body: 'Its likes, comments and reposts go with it.',
     confirm: 'Delete',
   },
+  repost: {
+    action: 'Repost',
+    title: 'Repost to your followers?',
+    noteLabel: 'Add a line (optional)',
+    confirm: 'Repost',
+  },
   deleteComment: {
     title: 'Delete this comment?',
     body: 'Its replies go with it.',

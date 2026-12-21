@@ -25,23 +25,35 @@ export function iasbUrl(district: string) {
 
 export function iasbKey(s: string) {
   // Keep qualifiers, district numbers and letter suffixes.
-  return s
-    .toLowerCase()
-    .replace(/(\d)-([a-z])$/, '$1$2')
-    .replace(/\.(?!\d)|['#]/g, '')
-    .replace(/[-\s]+/g, ' ')
-    .trim()
-    .replace(/\btwp\b/g, 'township')
-    .replace(/\bco\b/g, 'county')
-    .replace(/\bcons\b/g, 'consolidated')
-    .replace(/\bmt\b/g, 'mount')
-    .replace(/\bschool district\b/g, 'sd')
-    .replace(/\bcommunity consolidated sd\b/g, 'ccsd')
-    .replace(/\bcommunity unit sd\b/g, 'cusd')
-    .replace(/\bcommunity high sd\b/g, 'chsd')
-    .replace(/\belementary sd\b/g, 'esd')
-    .replace(/\bhigh sd\b/g, 'hsd')
-    .replace(/\btownship hsd\b/g, 'thsd');
+  return (
+    s
+      .toLowerCase()
+      // Illinois half districts appear as 154-5 in CCD and 154.5 or 154 1/2
+      // in the menu. Keep the fraction distinct from both 154 and 1545.
+      .replace(/\b((?:esd|sd|school district) \d+)(?:-5| 1\/2)$/, '$1.5')
+      .replace(/(\d)-([a-z])$/, '$1$2')
+      .replace(/\b([a-z]+)\/([a-z]+)\b/g, '$1 $2')
+      .replace(/(\d), /g, '$1 ')
+      .replace(/\.(?!\d)|['#]/g, '')
+      .replace(/[-\s]+/g, ' ')
+      .trim()
+      .replace(/\btwp\b/g, 'township')
+      .replace(/\bco\b/g, 'county')
+      .replace(/\bcons\b/g, 'consolidated')
+      .replace(/\bmt\b/g, 'mount')
+      .replace(/\belem\b/g, 'elementary')
+      .replace(/\bschool district\b/g, 'sd')
+      .replace(/\bcommunity consolidated sd\b/g, 'ccsd')
+      .replace(/\bcommunity unit sd\b/g, 'cusd')
+      .replace(/\bcommunity high sd\b/g, 'chsd')
+      .replace(/\belementary sd\b/g, 'esd')
+      .replace(/\bhigh sd\b/g, 'hsd')
+      .replace(/\btownship hsd\b/g, 'thsd')
+      .replace(/\b(?:community unit district|cud|cu) (?=\d)/g, 'cusd ')
+      .replace(/\b(?:unit sd|unit district|ud) (?=\d)/g, 'usd ')
+      .replace(/\bconsolidated sd\b/g, 'csd')
+      .replace(/\bdistrict (?=\d+[a-z]?$)/g, 'sd ')
+  );
 }
 
 function visiblePage(html: string) {

@@ -91,7 +91,7 @@ describe('the workflow facts', () => {
     ]);
     expect(holders('corpus-law-ledger')).toEqual([
       'pipeline-crawl.yml#collect',
-      'pipeline-local.yml#local-bodies',
+      'pipeline-local.yml#charters',
     ]);
     expect(holders('pipeline-results-state')).toEqual([
       'pipeline-ops.yml#results-rekey',
@@ -146,27 +146,27 @@ describe('the conflict matrix', () => {
     ).toBe('dispatcher');
   });
 
-  it('keeps one Corpus Law ledger writer: the local matrix is serial and skips the collect day', () => {
-    expect(pair('corpus-law-ledger', 'pipeline-local.yml#local-bodies').protection).toBe(
-      'planned_serial',
-    );
+  it('keeps the charter ledger out of the roster matrix and skips the collect day', () => {
+    expect(fact('pipeline-local.yml', 'charters').maxParallel).toBeNull();
+    expect(fact('pipeline-local.yml', 'local-bodies').needs).toContain('charters');
+    expect(pair('corpus-law-ledger', 'pipeline-local.yml#charters').protection).toBe('run_group');
     expect(pair('corpus-law-ledger', 'pipeline-crawl.yml#collect').protection).toBe('one_shard');
     const across = pair(
       'corpus-law-ledger',
       'pipeline-crawl.yml#collect',
-      'pipeline-local.yml#local-bodies',
+      'pipeline-local.yml#charters',
     );
     expect(across).toMatchObject({ verdict: 'dispatcher', overlap: null });
     // Were the matrix four wide with the key, two of its jobs would write the ledger at once.
     const wide = facts.map((entry) =>
-      entry.workflow === 'pipeline-local.yml' && entry.job === 'local-bodies'
+      entry.workflow === 'pipeline-local.yml' && entry.job === 'charters'
         ? { ...entry, workflow: 'pipeline-wide.yml', maxParallel: 4 }
         : entry,
     );
     const widened = conflictMatrix(wide).pairs.find(
       (entry) =>
         entry.resource === 'corpus-law-ledger' &&
-        entry.a === 'pipeline-wide.yml#local-bodies' &&
+        entry.a === 'pipeline-wide.yml#charters' &&
         entry.b === entry.a,
     );
     expect(widened?.protection).toBe('matrix_parallel');

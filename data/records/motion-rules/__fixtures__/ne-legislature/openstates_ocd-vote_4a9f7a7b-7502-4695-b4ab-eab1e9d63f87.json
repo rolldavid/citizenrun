@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-29 20:39:22.842568+00",
+      "2024-03-18 21:26:33.433998+00",
+      "{}",
+      "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87",
+      "",
+      "Enrollment and Review ER13 adopted",
+      "{passage}",
+      "2023-03-29T05:00:00+00:00",
+      "fail",
+      "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "8734"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "81446bd8-39a4-4109-b14e-bed89f96be03",
+        "yes",
+        "47",
+        "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87"
+      ],
+      [
+        "f218116d-8ba8-4d7a-9a36-7d93e92d04e2",
+        "no",
+        "0",
+        "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87"
+      ],
+      [
+        "c300fc23-7323-4d12-9262-4a84b61221a7",
+        "excused",
+        "1",
+        "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87"
+      ],
+      [
+        "4610a5bb-993c-47ab-90ef-54b059e05846",
+        "absent",
+        "0",
+        "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87"
+      ],
+      [
+        "f716fe4c-f479-42a2-8a49-4c15ae6ba7d0",
+        "abstain",
+        "1",
+        "ocd-vote/4a9f7a7b-7502-4695-b4ab-eab1e9d63f87"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 01:14:47.771881+00",
+      "2024-05-02 15:36:01.575108+00",
+      "{\"NE_REF_COM\": \"General Affairs Committee\", \"NE_REF_DATE\": \"January 30, 2023\"}",
+      "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+      "LB 376",
+      "Change provisions of the Nebraska Liquor Control Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2023-01-12",
+      "2023-06-01",
+      "Provisions/portions of LB259 amended into LB376 by AM336",
+      "2023-04-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8a211f59-6f2b-465b-9d45-c102421ab837",
+        "Introduced",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "8ab91fcb-b48a-4d8a-8663-2b21738827b7",
+        "Final Reading",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "9b89e8b4-1f88-4f42-8bcd-fc98e8324e8f",
+        "Slip Law",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "fca9e75a-ba3a-4f7b-855b-263b0d8cf92f",
+        "Enrollment and Review ER13",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "a1c9f574-3ae4-49fd-8757-8e82cbfab67e",
+        "Lowe AM571",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "b93ffd99-394f-4f74-b5d9-b349c219191c",
+        "General Affairs AM615",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "1ece3199-90c1-4257-9b4b-36edd90eaf98",
+        "General Affairs AM614",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "e0ac2189-fa5f-4eb2-a682-20e75a4eaf27",
+        "Lowe AM472",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "ee79e1c5-5e67-4e58-9cbf-e2ffa65b09ca",
+        "General Affairs AM613",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "69784e66-d339-411f-9c0d-7edbf3321cea",
+        "General Affairs AM612",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ],
+      [
+        "fce99a5d-f35a-4a56-9e94-ab8883f604ee",
+        "General Affairs AM611",
+        "",
+        "ocd-bill/dc028395-f0c8-4a4b-b59d-b219ea099ff5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

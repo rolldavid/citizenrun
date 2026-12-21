@@ -1,0 +1,150 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-19 04:08:09.036853+00",
+      "2023-02-15 02:11:21.568132+00",
+      "{}",
+      "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc",
+      "",
+      "H 3rd Reading:Passed 56-5-1-0-0",
+      "{}",
+      "2023-01-18T18:13:00+00:00",
+      "pass",
+      "ocd-bill/94bd2955-459f-4f14-8446-11b4d47f9da8",
+      null,
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a7025882-6dc4-4600-8107-7419b48463e1",
+        "yes",
+        "56",
+        "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc"
+      ],
+      [
+        "0f94d993-37d2-492c-89e6-b0c179119e83",
+        "no",
+        "5",
+        "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc"
+      ],
+      [
+        "78bcdf63-d257-4f1d-8848-7937e1aafcb3",
+        "absent",
+        "0",
+        "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc"
+      ],
+      [
+        "dd07ac15-8e63-4ccf-97a3-4a52d41eb950",
+        "excused",
+        "1",
+        "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc"
+      ],
+      [
+        "b2a242a0-8b87-4389-aa1c-d7947ff11d72",
+        "other",
+        "0",
+        "ocd-vote/43c746dd-efc3-4081-894c-814ac2009bbc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-12 16:03:57.795835+00",
+      "2023-02-28 20:10:11.513421+00",
+      "{\"chapter\": \"CH0091\", \"wy_bill_id\": 10810, \"effective_date\": \"2023-07-01\", \"wy_enrolled_number\": \"HEA0051\"}",
+      "ocd-bill/94bd2955-459f-4f14-8446-11b4d47f9da8",
+      "HB 42",
+      "Off-road recreational vehicle operation.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "b197882d-8f0c-4662-bf63-8b92095d3c10",
+      "2022-12-12T15:12:52+00:00",
+      "2023-02-24T15:18:26+00:00",
+      "Assigned Chapter Number 91",
+      "2023-02-21T18:10:39+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eddef00c-7026-47c0-82ec-1108207ee21f",
+        "Introduced",
+        "",
+        "ocd-bill/94bd2955-459f-4f14-8446-11b4d47f9da8",
+        "{}",
+        ""
+      ],
+      [
+        "fc1c3c16-fcc9-4323-ac89-f556b741b669",
+        "Enrolled",
+        "",
+        "ocd-bill/94bd2955-459f-4f14-8446-11b4d47f9da8",
+        "{}",
+        ""
+      ],
+      [
+        "4c838498-5106-46e5-8e72-13d01d018b39",
+        "Amendment HB0042HS001 (Standing Committee) - House Minerals, Business and Economic Development  (Adopted)",
+        "",
+        "ocd-bill/94bd2955-459f-4f14-8446-11b4d47f9da8",
+        "{\"sponsor\": \"House Minerals, Business and Economic Development \", \"amendmentNumber\": \"HB0042HS001\"}",
+        ""
+      ]
+    ]
+  }
+}

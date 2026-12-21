@@ -22,6 +22,11 @@ export type LinkProps = {
   /** Default 'inline': underlined. 'bare': no underline, for wrapping a row or a card. */
   variant?: 'inline' | 'bare';
   /**
+   * Default 'default': the underline in linkText. 'inverse': the words and the underline in onBrand,
+   * for a link that stands on the brand color.
+   */
+  tone?: 'default' | 'inverse';
+  /**
    * Default false. True on an outside link a person wrote (a caption, a comment, a bio, a profile's
    * link): the web's anchor says so in its `rel` (L-links).
    */
@@ -80,6 +85,7 @@ type RunLinkProps = {
   href: string;
   external: boolean;
   userContent: boolean;
+  inverse: boolean;
   /** The accessible name; empty where the words are the name. */
   name: string;
   testID: string;
@@ -94,6 +100,7 @@ function RunLink({
   href,
   external,
   userContent,
+  inverse,
   name,
   testID,
   children,
@@ -106,7 +113,9 @@ function RunLink({
   const thick = isHovered || preview.hovered === true || focused;
   const style: TextStyle & WebRunStyle = {
     textDecorationLine: 'underline',
-    textDecorationColor: theme.color.linkText,
+    textDecorationColor: inverse ? theme.color.onBrand : theme.color.linkText,
+    // On the brand color the words are drawn in the color that reads there, as the underline is.
+    ...(inverse ? { color: theme.color.onBrand } : {}),
     textDecorationThickness: thick ? rule.underlineHover : rule.underline,
     textUnderlineOffset: UNDERLINE_OFFSET,
     whiteSpace: 'normal',
@@ -147,15 +156,16 @@ function RunLink({
 
 /**
  * C-Link: a link in running text, or a row that navigates; the web gets a real anchor. A refused
- * address draws the children as plain content and opens nothing. The underline is never a color
- * other than linkText. Inside a C-Text the underlined link is text in that line; anywhere else it
- * is a box as wide as its words. An outside link a person wrote carries the user-content `rel`
- * on the web (L-links), and is always text.
+ * address draws the children as plain content and opens nothing. The underline is linkText, or
+ * onBrand for a link that stands on the brand color, and never another color. Inside a C-Text the
+ * underlined link is text in that line; anywhere else it is a box as wide as its words. An outside
+ * link a person wrote carries the user-content `rel` on the web (L-links), and is always text.
  */
 export function Link({
   href,
   external = false,
   variant = 'inline',
+  tone = 'default',
   userContent = false,
   label,
   testID,
@@ -164,13 +174,23 @@ export function Link({
   const theme = useTheme();
   const { t } = useTranslation('common');
   const inRun = useInTextRun() && variant === 'inline';
+  const inverse = tone === 'inverse';
   if (__DEV__ && external && userContent && variant === 'bare') {
     throw new Error('A link a person wrote is an underlined link in text, never a bare one.');
   }
   const words =
     typeof children === 'string' || typeof children === 'number' ? String(children) : null;
   // In a line of text, plain words take the type of that line.
-  const content = words === null ? children : inRun ? words : <Text role="body">{words}</Text>;
+  const content =
+    words === null ? (
+      children
+    ) : inRun ? (
+      words
+    ) : (
+      <Text role="body" {...(inverse ? { tone: 'onBrand' } : {})}>
+        {words}
+      </Text>
+    );
   const accepted = acceptedHref(href, external);
 
   if (accepted === null) {
@@ -193,6 +213,7 @@ export function Link({
         href={accepted}
         external={external}
         userContent={written}
+        inverse={inverse}
         name={accessibleName}
         testID={testID}
       >
@@ -224,7 +245,7 @@ export function Link({
                 style={{
                   alignSelf: 'flex-start',
                   borderBottomWidth: thick ? rule.underlineHover : rule.underline,
-                  borderBottomColor: theme.color.linkText,
+                  borderBottomColor: inverse ? theme.color.onBrand : theme.color.linkText,
                   // The room the thicker underline takes, so nothing moves when it thickens.
                   marginBottom: thick ? 0 : rule.underlineHover - rule.underline,
                 }}

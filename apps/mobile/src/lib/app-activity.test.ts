@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { queryClientFake } from '@/test/platform/query-client';
 
-import { useAppFocused } from './app-activity';
+import { isAppOnline, useAppFocused } from './app-activity';
 
 afterEach(() => {
   cleanup();
@@ -25,5 +25,15 @@ describe('useAppFocused', () => {
       queryClientFake.setFocused(false);
     });
     expect(hook.result.current).toBe(false);
+  });
+});
+
+describe('isAppOnline', () => {
+  it('reads the online manager at the moment it is called', () => {
+    expect(isAppOnline()).toBe(true);
+    queryClientFake.setOnline(false);
+    expect(isAppOnline()).toBe(false);
+    queryClientFake.setOnline(true);
+    expect(isAppOnline()).toBe(true);
   });
 });

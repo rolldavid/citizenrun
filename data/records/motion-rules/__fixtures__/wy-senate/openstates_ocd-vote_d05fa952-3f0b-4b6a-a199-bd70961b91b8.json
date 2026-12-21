@@ -1,0 +1,1638 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 04:12:33.442+00",
+      "2024-11-30 08:55:47.453772+00",
+      "{}",
+      "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8",
+      "",
+      "S JCC:Motion to overrule the decision of the president pursuant to SR8-6 failed 15-15-1-0-0",
+      "{}",
+      "2024-03-05T02:25:00+00:00",
+      "fail",
+      "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+      null,
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "ocd-organization/6e0e804b-be2d-408b-9dc4-d8e3739915bd",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a3283ddc-3804-4d01-9c86-b02faf32a06c",
+        "yes",
+        "15",
+        "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8"
+      ],
+      [
+        "56b592ba-46ce-4a17-bc0a-8b04388f5462",
+        "no",
+        "15",
+        "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8"
+      ],
+      [
+        "f7970f64-90b2-4d4b-81bc-04cedfb1a05f",
+        "absent",
+        "0",
+        "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8"
+      ],
+      [
+        "ab8a84a6-3404-4162-b264-b219fbf308fd",
+        "excused",
+        "1",
+        "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8"
+      ],
+      [
+        "9110ddff-a165-4155-8a27-aba2892b5159",
+        "other",
+        "0",
+        "ocd-vote/d05fa952-3f0b-4b6a-a199-bd70961b91b8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-02-09 22:04:45.849174+00",
+      "2024-03-29 21:25:26.137968+00",
+      "{\"chapter\": \"CH0118\", \"wy_bill_id\": 12061, \"effective_date\": \"2024-07-01\", \"wy_enrolled_number\": \"HEA0050\"}",
+      "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+      "HB 1",
+      "General government appropriations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/683ca907-05d4-4c84-8d7b-f04f73e295ad",
+      "72ae8d7a-9334-4136-9cc6-a88efa38d2f1",
+      "2024-02-09T18:57:17+00:00",
+      "2024-03-22T19:07:49+00:00",
+      "Assigned Chapter Number 118",
+      "2024-02-22T23:33:22+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "07ae3cc6-ecd9-4998-b169-3723c98e64e6",
+        "Introduced",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{}",
+        ""
+      ],
+      [
+        "f2d18d0b-f7a5-4667-9d37-21f044c63bbf",
+        "Enrolled",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{}",
+        ""
+      ],
+      [
+        "f5b6278c-82a2-490e-b168-438cda73c73a",
+        "Governor's Line Item Veto Message",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{}",
+        ""
+      ],
+      [
+        "040cd98f-1eb7-4bfa-8434-5978077a55b5",
+        "Chaptered Law with Final Veto Actions",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{}",
+        ""
+      ],
+      [
+        "091adc41-5cfd-4752-b607-63eef33c836f",
+        "Amendment HB0001H2001 (2nd reading) - Representative Brown (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2001\"}",
+        ""
+      ],
+      [
+        "0a78cb3e-d8ff-465c-841b-96bb472ad527",
+        "Amendment HB0001H2001.01 (2nd reading) - Representative Brown (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2001.01\"}",
+        ""
+      ],
+      [
+        "c5c41618-1933-49db-8a01-3e3b10ef3d4f",
+        "Amendment HB0001H2001.02 (2nd reading) - Representative Brown (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2001.02\"}",
+        ""
+      ],
+      [
+        "1e0cc093-ebcf-410e-8d99-ee894ae7d275",
+        "Amendment HB0001H2002 (2nd reading) - Representative Niemiec (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Niemiec\", \"amendmentNumber\": \"HB0001H2002\"}",
+        ""
+      ],
+      [
+        "01d7eb29-a7ff-4365-8eab-ba728f81e187",
+        "Amendment HB0001H2003 (2nd reading) - Representative Harshman (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H2003\"}",
+        ""
+      ],
+      [
+        "086106c9-2892-45c8-aee9-8f59dbe624fd",
+        "Amendment HB0001H2004 (2nd reading) - Representative Zwonitzer, Dn (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H2004\"}",
+        ""
+      ],
+      [
+        "6a2cb083-f230-48f8-819a-476989b8f299",
+        "Amendment HB0001H2005 (2nd reading) - Representative Zwonitzer, Dn (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H2005\"}",
+        ""
+      ],
+      [
+        "d45be086-28d8-4b2e-942e-04a5db63cd12",
+        "Amendment HB0001H2006 (2nd reading) - Representative Knapp (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H2006\"}",
+        ""
+      ],
+      [
+        "bbac7158-8bc7-4417-a12f-947e5519691b",
+        "Amendment HB0001H2007 (2nd reading) - Representative O'Hearn (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative O'Hearn\", \"amendmentNumber\": \"HB0001H2007\"}",
+        ""
+      ],
+      [
+        "0a5130ad-3270-4e4b-96be-4d82580c968b",
+        "Amendment HB0001H2008 (2nd reading) - Representative Sommers (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Sommers\", \"amendmentNumber\": \"HB0001H2008\"}",
+        ""
+      ],
+      [
+        "553d6afe-8e2d-4d5c-aa2f-dcd552bd4535",
+        "Amendment HB0001H2009 (2nd reading) - Representative Provenza (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Provenza\", \"amendmentNumber\": \"HB0001H2009\"}",
+        ""
+      ],
+      [
+        "abbe5283-8e8b-44f5-8f31-7e6f3734372e",
+        "Amendment HB0001H2010 (2nd reading) - Representative Heiner (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H2010\"}",
+        ""
+      ],
+      [
+        "7017e6d7-fee8-481e-876e-c8a42ae81b78",
+        "Amendment HB0001H2011 (2nd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H2011\"}",
+        ""
+      ],
+      [
+        "68dd60b6-f9b8-48e0-99bc-9c2c18fcea10",
+        "Amendment HB0001H2012 (2nd reading) - Representative Newsome (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Newsome\", \"amendmentNumber\": \"HB0001H2012\"}",
+        ""
+      ],
+      [
+        "55d1b0d2-d320-4ac0-bc22-bdf8c7240543",
+        "Amendment HB0001H2013 (2nd reading) - Representative Davis (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0001H2013\"}",
+        ""
+      ],
+      [
+        "6a34ea1e-ebbc-4c9d-8924-58f40c480414",
+        "Amendment HB0001H2014 (2nd reading) - Representative Davis (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0001H2014\"}",
+        ""
+      ],
+      [
+        "8cc8b9bd-ce6a-4ac2-bd4f-f07eb046d27e",
+        "Amendment HB0001H2015 (2nd reading) - Representative Crago (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Crago\", \"amendmentNumber\": \"HB0001H2015\"}",
+        ""
+      ],
+      [
+        "7e48a5d7-a951-4884-92e1-c1038ddbf5d4",
+        "Amendment HB0001H2016 (2nd reading) - Representative Northrup (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0001H2016\"}",
+        ""
+      ],
+      [
+        "524c3ab8-d961-4a86-9bdb-ea1c99adfae3",
+        "Amendment HB0001H2017 (2nd reading) - Representative Provenza (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Provenza\", \"amendmentNumber\": \"HB0001H2017\"}",
+        ""
+      ],
+      [
+        "c108d369-6daf-4e05-9355-2733191c1fd7",
+        "Amendment HB0001H2018 (2nd reading) - Representative Brown (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2018\"}",
+        ""
+      ],
+      [
+        "8b432e04-6808-46cb-bc84-c13aa35e039e",
+        "Amendment HB0001H2019 (2nd reading) - Representative Zwonitzer, Dn (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H2019\"}",
+        ""
+      ],
+      [
+        "ffd3c145-6af5-409b-93d9-3d56defc06a8",
+        "Amendment HB0001H2020 (2nd reading) - Representative Rodriguez-Williams (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Rodriguez-Williams\", \"amendmentNumber\": \"HB0001H2020\"}",
+        ""
+      ],
+      [
+        "dcd4803f-ac25-4bfb-a591-582438e1bb4d",
+        "Amendment HB0001H2020.01 (2nd reading) - Representative Rodriguez-Williams (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Rodriguez-Williams\", \"amendmentNumber\": \"HB0001H2020.01\"}",
+        ""
+      ],
+      [
+        "c0bc8846-d1e2-4153-acb0-92c043d3d515",
+        "Amendment HB0001H2020.02 (2nd reading) - Representative Rodriguez-Williams (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Rodriguez-Williams\", \"amendmentNumber\": \"HB0001H2020.02\"}",
+        ""
+      ],
+      [
+        "5d7de32a-8c61-4ff1-86f2-12af99dc188f",
+        "Amendment HB0001H2021 (2nd reading) - Representative Provenza (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Provenza\", \"amendmentNumber\": \"HB0001H2021\"}",
+        ""
+      ],
+      [
+        "7f888731-b41d-4d9d-b94b-71030530ad28",
+        "Amendment HB0001H2022 (2nd reading) - Representative Davis (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0001H2022\"}",
+        ""
+      ],
+      [
+        "677258d3-7060-4719-9352-975d1626e596",
+        "Amendment HB0001H2023 (2nd reading) - Representative Locke (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Locke\", \"amendmentNumber\": \"HB0001H2023\"}",
+        ""
+      ],
+      [
+        "ce925737-0511-40c5-9adf-b0f4b89fa13f",
+        "Amendment HB0001H2024 (2nd reading) - Representative Walters (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Walters\", \"amendmentNumber\": \"HB0001H2024\"}",
+        ""
+      ],
+      [
+        "73e71505-d6c0-4423-a9ba-25154f0f2735",
+        "Amendment HB0001H2025 (2nd reading) - Representative Harshman (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H2025\"}",
+        ""
+      ],
+      [
+        "0647d22a-1858-4cb6-bc35-d8dfd3b450bc",
+        "Amendment HB0001H2026 (2nd reading) - Representative Davis (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0001H2026\"}",
+        ""
+      ],
+      [
+        "5c929f1d-411e-4f40-b898-55ad05c18530",
+        "Amendment HB0001H2027 (2nd reading) - Representative Brown (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2027\"}",
+        ""
+      ],
+      [
+        "18ec74d7-4488-42e1-84ad-90ef6fb06b9b",
+        "Amendment HB0001H2028 (2nd reading) - Representative Harshman (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H2028\"}",
+        ""
+      ],
+      [
+        "5cba3379-e269-42c9-a71a-982afd6f06ba",
+        "Amendment HB0001H2029 (2nd reading) - Representative Newsome (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Newsome\", \"amendmentNumber\": \"HB0001H2029\"}",
+        ""
+      ],
+      [
+        "21d5bd23-ae79-4216-b6ef-0f50391aca38",
+        "Amendment HB0001H2030 (2nd reading) - Representative Zwonitzer, Dn (Corrected, Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H2030\"}",
+        ""
+      ],
+      [
+        "7a11d2eb-bf20-469e-97fb-4495c034108c",
+        "Amendment HB0001H2031 (2nd reading) - Representative Chestek (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"HB0001H2031\"}",
+        ""
+      ],
+      [
+        "816189f8-97eb-4d44-8562-2ee97afcda3e",
+        "Amendment HB0001H2032 (2nd reading) - Representative Zwonitzer, Dn (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H2032\"}",
+        ""
+      ],
+      [
+        "705f380d-e0a8-4f22-9304-e1f724dfb2cb",
+        "Amendment HB0001H2033 (2nd reading) - Representative Western (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H2033\"}",
+        ""
+      ],
+      [
+        "c206e31f-21d3-4ad3-8fef-858d9a58aa10",
+        "Amendment HB0001H2034 (2nd reading) - Representative Larsen, L (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"HB0001H2034\"}",
+        ""
+      ],
+      [
+        "e0fb6027-9061-4c05-9316-370b8a7c2aad",
+        "Amendment HB0001H2035 (2nd reading) - Representative Larsen, L (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"HB0001H2035\"}",
+        ""
+      ],
+      [
+        "a36937b2-f1b3-411a-af74-856a24f13c67",
+        "Amendment HB0001H2036 (2nd reading) - Representative Northrup (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0001H2036\"}",
+        ""
+      ],
+      [
+        "cfa1a7c8-5af4-4a2e-83cc-9a7cf7253db0",
+        "Amendment HB0001H2037 (2nd reading) - Representative Heiner (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H2037\"}",
+        ""
+      ],
+      [
+        "afd695b6-3820-4d5a-8513-dfbba049966a",
+        "Amendment HB0001H2038 (2nd reading) - Representative Brown (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2038\"}",
+        ""
+      ],
+      [
+        "1150770e-ed14-421f-8159-f1a33db4f340",
+        "Amendment HB0001H2039 (2nd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H2039\"}",
+        ""
+      ],
+      [
+        "7004ac22-ee01-44e0-a24a-5846039414aa",
+        "Amendment HB0001H2040 (2nd reading) - Representative Heiner (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H2040\"}",
+        ""
+      ],
+      [
+        "66b0c182-c62f-4066-821c-0f00c62d8e48",
+        "Amendment HB0001H2041 (2nd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H2041\"}",
+        ""
+      ],
+      [
+        "71ebde60-10db-4b2d-a78f-42fd06b41f8d",
+        "Amendment HB0001H2042 (2nd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H2042\"}",
+        ""
+      ],
+      [
+        "8c393e8d-17f7-4831-9c5c-8c4102990805",
+        "Amendment HB0001H2043 (2nd reading) - Representative Washut (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"HB0001H2043\"}",
+        ""
+      ],
+      [
+        "a1226733-162a-4764-8faf-2e8d501b9220",
+        "Amendment HB0001H2044 (2nd reading) - Representative Henderson (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Henderson\", \"amendmentNumber\": \"HB0001H2044\"}",
+        ""
+      ],
+      [
+        "ed120a51-ebfe-4ade-9423-e05ab3b3825b",
+        "Amendment HB0001H2045 (2nd reading) - Representative Berger (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Berger\", \"amendmentNumber\": \"HB0001H2045\"}",
+        ""
+      ],
+      [
+        "0b992562-cf93-44ba-8f94-8c6a14ef0600",
+        "Amendment HB0001H2046 (2nd reading) - Representative Northrup (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0001H2046\"}",
+        ""
+      ],
+      [
+        "dbf57a2d-ec5c-4903-82f8-7c706e95d7ef",
+        "Amendment HB0001H2047 (2nd reading) - Representative Brown (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Brown\", \"amendmentNumber\": \"HB0001H2047\"}",
+        ""
+      ],
+      [
+        "efacfd47-3a28-4155-ae8f-0dc893b4ea7e",
+        "Amendment HB0001H2048 (2nd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H2048\"}",
+        ""
+      ],
+      [
+        "67ed4d26-bb77-4839-8295-0c638672a66c",
+        "Amendment HB0001H2049 (2nd reading) - Representative Angelos (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Angelos\", \"amendmentNumber\": \"HB0001H2049\"}",
+        ""
+      ],
+      [
+        "cfa21c28-b291-44f3-9b5a-d05b11effdf8",
+        "Amendment HB0001H2050 (2nd reading) - Representative Washut (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"HB0001H2050\"}",
+        ""
+      ],
+      [
+        "457e4bc8-20c7-4548-9424-86f591002760",
+        "Amendment HB0001H2051 (2nd reading) - Representative Neiman (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0001H2051\"}",
+        ""
+      ],
+      [
+        "a71bd97a-cbb3-4a9c-8fa2-39de6292c58d",
+        "Amendment HB0001H2051.01 (2nd reading) - Representative Neiman (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0001H2051.01\"}",
+        ""
+      ],
+      [
+        "80e590f8-5495-45f1-bcf0-fc891e269f99",
+        "Amendment HB0001H2051.02 (2nd reading) - Representative Neiman (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0001H2051.02\"}",
+        ""
+      ],
+      [
+        "118087e4-8bde-47a8-b680-7ffde0692b52",
+        "Amendment HB0001H2052 (2nd reading) - Representative Styvar (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Styvar\", \"amendmentNumber\": \"HB0001H2052\"}",
+        ""
+      ],
+      [
+        "91df55a6-8ac7-42d2-8228-15f1a7a28e2e",
+        "Amendment HB0001H2053 (2nd reading) - Representative Penn (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Penn\", \"amendmentNumber\": \"HB0001H2053\"}",
+        ""
+      ],
+      [
+        "38017de0-de17-43da-b654-2edc5fdc8408",
+        "Amendment HB0001H2054 (2nd reading) - Representative Knapp (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H2054\"}",
+        ""
+      ],
+      [
+        "bc5a934a-7026-47ac-939f-d5b5d1d19c67",
+        "Amendment HB0001H2054.01 (2nd reading) - Representative Knapp (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H2054.01\"}",
+        ""
+      ],
+      [
+        "6c120762-dd07-4900-81c1-fba302e3d216",
+        "Amendment HB0001H2054.02 (2nd reading) - Representative Knapp (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H2054.02\"}",
+        ""
+      ],
+      [
+        "6c71889a-02d7-4e62-a504-73e3368a3c0b",
+        "Amendment HB0001H2055 (2nd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H2055\"}",
+        ""
+      ],
+      [
+        "c2e05b75-36dc-4488-86b6-37a5ce118921",
+        "Amendment HB0001H2056 (2nd reading) - Representative Haroldson (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H2056\"}",
+        ""
+      ],
+      [
+        "6fecd05f-157a-47d3-92b1-54e6d05c5fe5",
+        "Amendment HB0001H2057 (2nd reading) - Representative Allemand (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Allemand\", \"amendmentNumber\": \"HB0001H2057\"}",
+        ""
+      ],
+      [
+        "59bbc69e-6611-47d7-83e7-b1f76c6c0f65",
+        "Amendment HB0001H2058 (2nd reading) - Representative Allemand (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Allemand\", \"amendmentNumber\": \"HB0001H2058\"}",
+        ""
+      ],
+      [
+        "eb01c720-d73f-462f-92dd-55e7ca11480f",
+        "Amendment HB0001H2059 (2nd reading) - Representative Ward (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H2059\"}",
+        ""
+      ],
+      [
+        "6e053af0-2e64-476c-94ec-83be0fd8d6d5",
+        "Amendment HB0001H2060 (2nd reading) - Representative Ward (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H2060\"}",
+        ""
+      ],
+      [
+        "fcbf1e88-d518-4052-9067-bf1d58b90ba2",
+        "Amendment HB0001H2061 (2nd reading) - Representative Ward (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H2061\"}",
+        ""
+      ],
+      [
+        "07b42f6d-9c79-436c-97ae-00b93a701d21",
+        "Amendment HB0001H2062 (2nd reading) - Representative Ward (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H2062\"}",
+        ""
+      ],
+      [
+        "07bbe510-3d9c-4ae0-bad8-c9ddad565d60",
+        "Amendment HB0001H2063 (2nd reading) - Representative Penn (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Penn\", \"amendmentNumber\": \"HB0001H2063\"}",
+        ""
+      ],
+      [
+        "3baa0b12-5829-4bb7-9966-64f2317f1e20",
+        "Amendment HB0001H2064 (2nd reading) - Representative Penn (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Penn\", \"amendmentNumber\": \"HB0001H2064\"}",
+        ""
+      ],
+      [
+        "7be4f563-229e-432b-9508-8a861516694b",
+        "Amendment HB0001H2065 (2nd reading) - Representative Haroldson (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H2065\"}",
+        ""
+      ],
+      [
+        "1d155cb1-c74f-4609-bb91-5cdfd359edbf",
+        "Amendment HB0001H2066 (2nd reading) - Representative Burkhart (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Burkhart\", \"amendmentNumber\": \"HB0001H2066\"}",
+        ""
+      ],
+      [
+        "16a0f92a-a1c0-4591-b071-3ba6bc9cf7ed",
+        "Amendment HB0001H2067 (2nd reading) - Representative Smith (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Smith\", \"amendmentNumber\": \"HB0001H2067\"}",
+        ""
+      ],
+      [
+        "001b88fe-1786-480a-af88-0367cf49d81f",
+        "Amendment HB0001H2068 (2nd reading) - Representative Ward (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H2068\"}",
+        ""
+      ],
+      [
+        "ceaa4986-47fc-4f62-a106-bdb46e79f080",
+        "Amendment HB0001H2069 (2nd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H2069\"}",
+        ""
+      ],
+      [
+        "409d55fd-9cc9-461f-969f-54f77fb0c5d9",
+        "Amendment HB0001H2070 (2nd reading) - Representative Knapp (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H2070\"}",
+        ""
+      ],
+      [
+        "22489c47-99cd-449c-9574-5f9f067af068",
+        "Amendment HB0001H2071 (2nd reading) - Representative Bear (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Bear\", \"amendmentNumber\": \"HB0001H2071\"}",
+        ""
+      ],
+      [
+        "494196dc-1164-494b-bf13-87c2a3aa44f7",
+        "Amendment HB0001H2072 (2nd reading) - Representative Neiman (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Neiman\", \"amendmentNumber\": \"HB0001H2072\"}",
+        ""
+      ],
+      [
+        "1a261acb-16cf-45dd-8f51-95c754e28314",
+        "Amendment HB0001H2073 (2nd reading) - Representative Berger (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Berger\", \"amendmentNumber\": \"HB0001H2073\"}",
+        ""
+      ],
+      [
+        "dd788a4c-b34f-49b3-beaf-27384bd2019f",
+        "Amendment HB0001H2074 (2nd reading) - Representative Burkhart (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Burkhart\", \"amendmentNumber\": \"HB0001H2074\"}",
+        ""
+      ],
+      [
+        "172884cb-7718-40f3-9d94-a408b0db15a7",
+        "Amendment HB0001H2075 (2nd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H2075\"}",
+        ""
+      ],
+      [
+        "7223482c-7359-4af7-a565-87c5bdf7ab2d",
+        "Amendment HB0001H2076 (2nd reading) - Representative Locke (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Locke\", \"amendmentNumber\": \"HB0001H2076\"}",
+        ""
+      ],
+      [
+        "0c5e9c43-e250-49b9-8e7a-82cb90ea5429",
+        "Amendment HB0001H2077 (2nd reading) - Representative Jennings (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Jennings\", \"amendmentNumber\": \"HB0001H2077\"}",
+        ""
+      ],
+      [
+        "7605945e-95b3-4da1-9c9f-7ea512641053",
+        "Amendment HB0001H2078 (2nd reading) - Representative Western (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H2078\"}",
+        ""
+      ],
+      [
+        "10f041ae-12f7-4302-b8a4-13c01914a1bb",
+        "Amendment HB0001H2079 (2nd reading) - Representative Burkhart (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Burkhart\", \"amendmentNumber\": \"HB0001H2079\"}",
+        ""
+      ],
+      [
+        "8e88d08e-3c51-4731-9f35-4b190a424529",
+        "Amendment HB0001H2080 (2nd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H2080\"}",
+        ""
+      ],
+      [
+        "cfb1bac7-7c33-4c0d-b102-90cb3d4e6cb1",
+        "Amendment HB0001H3001 (3rd reading) - Representative Niemiec (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Niemiec\", \"amendmentNumber\": \"HB0001H3001\"}",
+        ""
+      ],
+      [
+        "e8950691-3c9f-4c53-9eea-1110228ae9b8",
+        "Amendment HB0001H3002 (3rd reading) - Representative Zwonitzer, Dv (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dv\", \"amendmentNumber\": \"HB0001H3002\"}",
+        ""
+      ],
+      [
+        "91fc0ab4-0737-44b9-876d-433c827ff273",
+        "Amendment HB0001H3003 (3rd reading) - Representative Olsen (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Olsen\", \"amendmentNumber\": \"HB0001H3003\"}",
+        ""
+      ],
+      [
+        "9224be78-a1c8-48a2-9630-49a508eecab8",
+        "Amendment HB0001H3004 (3rd reading) - Representative Nicholas (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3004\"}",
+        ""
+      ],
+      [
+        "99fa7e72-f341-4860-a1ce-c9b18ac1428d",
+        "Amendment HB0001H3005 (3rd reading) - Representative Harshman (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3005\"}",
+        ""
+      ],
+      [
+        "3f7d7174-8f41-4741-9176-84023944a501",
+        "Amendment HB0001H3006 (3rd reading) - Representative Byron (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Byron\", \"amendmentNumber\": \"HB0001H3006\"}",
+        ""
+      ],
+      [
+        "1269ca05-eee8-4a12-aef9-30a5bf67a3b3",
+        "Amendment HB0001H3007 (3rd reading) - Representative Heiner (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H3007\"}",
+        ""
+      ],
+      [
+        "a692b020-2296-46ae-a6bb-5d2895ea1442",
+        "Amendment HB0001H3008 (3rd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3008\"}",
+        ""
+      ],
+      [
+        "8f6931b0-df60-42b0-ba4d-a171c14be984",
+        "Amendment HB0001H3009 (3rd reading) - Representative Northrup (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0001H3009\"}",
+        ""
+      ],
+      [
+        "e04adf02-7495-44a7-b1f1-1d527b272996",
+        "Amendment HB0001H3010 (3rd reading) - Representative Crago (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Crago\", \"amendmentNumber\": \"HB0001H3010\"}",
+        ""
+      ],
+      [
+        "b344933a-ca35-4e02-8823-15f0597f127b",
+        "Amendment HB0001H3011 (3rd reading) - Representative Crago (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Crago\", \"amendmentNumber\": \"HB0001H3011\"}",
+        ""
+      ],
+      [
+        "2df43b4b-02ac-4982-9734-38c6f506a063",
+        "Amendment HB0001H3012 (3rd reading) - Representative Byron (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Byron\", \"amendmentNumber\": \"HB0001H3012\"}",
+        ""
+      ],
+      [
+        "a830e384-2295-4921-90ac-e4b16033c367",
+        "Amendment HB0001H3013 (3rd reading) - Representative Chestek (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Chestek\", \"amendmentNumber\": \"HB0001H3013\"}",
+        ""
+      ],
+      [
+        "a3dcda7b-9493-4633-acf5-884521320327",
+        "Amendment HB0001H3014 (3rd reading) - Representative Locke (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Locke\", \"amendmentNumber\": \"HB0001H3014\"}",
+        ""
+      ],
+      [
+        "b4712818-5c8d-489b-82e7-7c3e4e76d30c",
+        "Amendment HB0001H3015 (3rd reading) - Representative O'Hearn (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative O'Hearn\", \"amendmentNumber\": \"HB0001H3015\"}",
+        ""
+      ],
+      [
+        "f4c1de54-2f23-4b5b-87aa-d079e4196d1f",
+        "Amendment HB0001H3016 (3rd reading) - Representative Allemand (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Allemand\", \"amendmentNumber\": \"HB0001H3016\"}",
+        ""
+      ],
+      [
+        "389b6454-593c-4aff-9e91-dcb24a4f76b3",
+        "Amendment HB0001H3017 (3rd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3017\"}",
+        ""
+      ],
+      [
+        "c4dcead9-fdfc-41be-a9b3-eb97b92bd507",
+        "Amendment HB0001H3018 (3rd reading) - Representative Zwonitzer, Dn (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H3018\"}",
+        ""
+      ],
+      [
+        "25bb7963-bdec-41d5-a245-57e43d1bcfc6",
+        "Amendment HB0001H3019 (3rd reading) - Representative Ward (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H3019\"}",
+        ""
+      ],
+      [
+        "8c378d66-5dd9-4ca4-8687-6ac10d2ae3fe",
+        "Amendment HB0001H3019.01 (3rd reading) - Representative Ward (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H3019.01\"}",
+        ""
+      ],
+      [
+        "a0070ef9-708d-47b8-b5b0-134d081066f6",
+        "Amendment HB0001H3019.02 (3rd reading) - Representative Ward (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Ward\", \"amendmentNumber\": \"HB0001H3019.02\"}",
+        ""
+      ],
+      [
+        "af7400a6-8224-40d8-9c0a-54db919e9345",
+        "Amendment HB0001H3020 (3rd reading) - Representative Heiner (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H3020\"}",
+        ""
+      ],
+      [
+        "44f3f93d-f4fd-412a-8afc-61825e5bab0b",
+        "Amendment HB0001H3021 (3rd reading) - Representative Stith (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Stith\", \"amendmentNumber\": \"HB0001H3021\"}",
+        ""
+      ],
+      [
+        "fca36f2c-44f4-49d9-bb26-d00bdb08c527",
+        "Amendment HB0001H3022 (3rd reading) - Representative Smith (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Smith\", \"amendmentNumber\": \"HB0001H3022\"}",
+        ""
+      ],
+      [
+        "b02b4b82-0043-4b02-871c-72525a37486b",
+        "Amendment HB0001H3023 (3rd reading) - Representative Newsome (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Newsome\", \"amendmentNumber\": \"HB0001H3023\"}",
+        ""
+      ],
+      [
+        "44eb6ece-8ef2-4433-8cb2-ce029c949d2d",
+        "Amendment HB0001H3024 (3rd reading) - Representative Olsen (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Olsen\", \"amendmentNumber\": \"HB0001H3024\"}",
+        ""
+      ],
+      [
+        "8554d87f-88d4-44fe-b980-7000004dca1c",
+        "Amendment HB0001H3025 (3rd reading) - Representative Northrup (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Northrup\", \"amendmentNumber\": \"HB0001H3025\"}",
+        ""
+      ],
+      [
+        "4859103d-0fa6-4eaa-9c15-18b1649b9019",
+        "Amendment HB0001H3026 (3rd reading) - Representative Harshman (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3026\"}",
+        ""
+      ],
+      [
+        "0e7195ed-1743-4f43-b7ea-2ebff3712a5a",
+        "Amendment HB0001H3027 (3rd reading) - Representative Zwonitzer, Dv (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dv\", \"amendmentNumber\": \"HB0001H3027\"}",
+        ""
+      ],
+      [
+        "62d5cd8f-8020-4171-9991-e33dfe0b6916",
+        "Amendment HB0001H3028 (3rd reading) - Representative Zwonitzer, Dv (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dv\", \"amendmentNumber\": \"HB0001H3028\"}",
+        ""
+      ],
+      [
+        "7f2eb000-85f6-4594-8d94-bba5e8229b4c",
+        "Amendment HB0001H3029 (3rd reading) - Representative Walters (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Walters\", \"amendmentNumber\": \"HB0001H3029\"}",
+        ""
+      ],
+      [
+        "273119d7-e930-465e-b066-361f0160361d",
+        "Amendment HB0001H3030 (3rd reading) - Representative Nicholas (Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3030\"}",
+        ""
+      ],
+      [
+        "6a626349-741b-4bc1-87a5-a9f0fcd2b7ea",
+        "Amendment HB0001H3031 (3rd reading) - Representative Western (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H3031\"}",
+        ""
+      ],
+      [
+        "447c953f-6dc0-43fd-8f6a-801b5d58ac0c",
+        "Amendment HB0001H3032 (3rd reading) - Representative Clouston (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Clouston\", \"amendmentNumber\": \"HB0001H3032\"}",
+        ""
+      ],
+      [
+        "33821c19-d50b-46e2-bf72-8112cb53c348",
+        "Amendment HB0001H3033 (3rd reading) - Representative Crago (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Crago\", \"amendmentNumber\": \"HB0001H3033\"}",
+        ""
+      ],
+      [
+        "304cefcd-7b6f-4203-a29f-77e71bd388d8",
+        "Amendment HB0001H3034 (3rd reading) - Representative Locke (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Locke\", \"amendmentNumber\": \"HB0001H3034\"}",
+        ""
+      ],
+      [
+        "483d6ef6-bef0-4952-a86d-d19a3e8f04ca",
+        "Amendment HB0001H3035 (3rd reading) - Representative Zwonitzer, Dn (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H3035\"}",
+        ""
+      ],
+      [
+        "bdd2fe0b-0bbc-44f3-9bd2-01ee42fd346b",
+        "Amendment HB0001H3036 (3rd reading) - Representative Larsen, L (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"HB0001H3036\"}",
+        ""
+      ],
+      [
+        "df15dc46-044e-49a2-9b32-1f5a2b1e7dda",
+        "Amendment HB0001H3037 (3rd reading) - Representative Heiner (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Heiner\", \"amendmentNumber\": \"HB0001H3037\"}",
+        ""
+      ],
+      [
+        "2bfee095-8e78-434c-b608-97bc0ed2e22a",
+        "Amendment HB0001H3038 (3rd reading) - Representative Pendergraft (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Pendergraft\", \"amendmentNumber\": \"HB0001H3038\"}",
+        ""
+      ],
+      [
+        "04d31e78-19ad-4d98-a49f-59a6dcb20a57",
+        "Amendment HB0001H3039 (3rd reading) - Representative Berger (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Berger\", \"amendmentNumber\": \"HB0001H3039\"}",
+        ""
+      ],
+      [
+        "3376a4e0-a190-4ef1-8171-25b7c70c7577",
+        "Amendment HB0001H3040 (3rd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3040\"}",
+        ""
+      ],
+      [
+        "3e193d73-7b8e-4888-a46a-0f893a0fff1e",
+        "Amendment HB0001H3041 (3rd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3041\"}",
+        ""
+      ],
+      [
+        "74fa47fd-5f18-48d0-a6bb-14e915af3dcd",
+        "Amendment HB0001H3042 (3rd reading) - Representative Harshman (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3042\"}",
+        ""
+      ],
+      [
+        "ebb40b10-8c4f-42a9-a895-9b0ab03161f2",
+        "Amendment HB0001H3043 (3rd reading) - Representative Berger (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Berger\", \"amendmentNumber\": \"HB0001H3043\"}",
+        ""
+      ],
+      [
+        "f11c4a51-2f86-4f96-957b-eb8ef8b09054",
+        "Amendment HB0001H3044 (3rd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3044\"}",
+        ""
+      ],
+      [
+        "500f3ca2-4e5f-4387-98cf-f9a2baf4db9f",
+        "Amendment HB0001H3045 (3rd reading) - Representative Larson, JT (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Larson, JT\", \"amendmentNumber\": \"HB0001H3045\"}",
+        ""
+      ],
+      [
+        "f57d1a2f-af02-43de-97f5-240fdee84583",
+        "Amendment HB0001H3046 (3rd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3046\"}",
+        ""
+      ],
+      [
+        "85f68cf2-95ca-41b5-9b6d-97f0e28f74d3",
+        "Amendment HB0001H3047 (3rd reading) - Representative Western (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H3047\"}",
+        ""
+      ],
+      [
+        "6fc41968-10a3-4c09-9217-b4038385195b",
+        "Amendment HB0001H3047.01 (3rd reading) - Representative Western (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H3047.01\"}",
+        ""
+      ],
+      [
+        "72be960b-75d9-4f0f-937c-37087db68797",
+        "Amendment HB0001H3047.02 (3rd reading) - Representative Western (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H3047.02\"}",
+        ""
+      ],
+      [
+        "b42edb30-32af-444d-8d88-1b1f7a21868b",
+        "Amendment HB0001H3048 (3rd reading) - Representative Harshman (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3048\"}",
+        ""
+      ],
+      [
+        "0a10da6c-4701-4a8f-ac3e-6ef444f73c32",
+        "Amendment HB0001H3049 (3rd reading) - Representative Haroldson (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H3049\"}",
+        ""
+      ],
+      [
+        "e4ffe15f-8706-4f78-9184-f72fb9485b4d",
+        "Amendment HB0001H3050 (3rd reading) - Representative Sommers (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Sommers\", \"amendmentNumber\": \"HB0001H3050\"}",
+        ""
+      ],
+      [
+        "c1a2c144-4af5-450b-8aab-9eb9d55e0e47",
+        "Amendment HB0001H3051 (3rd reading) - Representative Wylie (Corrected, Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Wylie\", \"amendmentNumber\": \"HB0001H3051\"}",
+        ""
+      ],
+      [
+        "ea7455b3-2359-40ad-b1ee-fbb2bcf1017a",
+        "Amendment HB0001H3052 (3rd reading) - Representative Harshman (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3052\"}",
+        ""
+      ],
+      [
+        "e0540f25-3033-4f13-aff7-b56f6f14a309",
+        "Amendment HB0001H3053 (3rd reading) - Representative Jennings (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Jennings\", \"amendmentNumber\": \"HB0001H3053\"}",
+        ""
+      ],
+      [
+        "874b75e0-d4da-47ad-b067-9fd8630a1dd0",
+        "Amendment HB0001H3054 (3rd reading) - Representative Smith (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Smith\", \"amendmentNumber\": \"HB0001H3054\"}",
+        ""
+      ],
+      [
+        "2ff267e1-14dc-4cbf-96e6-b6cd8b0c40b6",
+        "Amendment HB0001H3055 (3rd reading) - Representative Larsen, L (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Larsen, L\", \"amendmentNumber\": \"HB0001H3055\"}",
+        ""
+      ],
+      [
+        "70766c09-febb-4c1d-8aa2-14838a752a91",
+        "Amendment HB0001H3056 (3rd reading) - Representative Harshman (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Harshman\", \"amendmentNumber\": \"HB0001H3056\"}",
+        ""
+      ],
+      [
+        "7c48c9bb-9579-4357-9f38-e1b7e6987d4d",
+        "Amendment HB0001H3057 (3rd reading) - Representative Storer (Divided)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Storer\", \"amendmentNumber\": \"HB0001H3057\"}",
+        ""
+      ],
+      [
+        "3f396d3c-7942-4cc6-a317-67edfea31890",
+        "Amendment HB0001H3057.01 (3rd reading) - Representative Storer (Corrected, Corrected, Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Storer\", \"amendmentNumber\": \"HB0001H3057.01\"}",
+        ""
+      ],
+      [
+        "ede6ef1e-5ae1-4188-8d7b-c9f54c67d5d2",
+        "Amendment HB0001H3057.02 (3rd reading) - Representative Storer (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Storer\", \"amendmentNumber\": \"HB0001H3057.02\"}",
+        ""
+      ],
+      [
+        "3b6f8310-f8a7-41a1-a5d7-7588438105e3",
+        "Amendment HB0001H3058 (3rd reading) - Representative Knapp (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Knapp\", \"amendmentNumber\": \"HB0001H3058\"}",
+        ""
+      ],
+      [
+        "eb6bc955-621a-4381-888a-930d344e35fb",
+        "Amendment HB0001H3059 (3rd reading) - Representative Slagle (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Slagle\", \"amendmentNumber\": \"HB0001H3059\"}",
+        ""
+      ],
+      [
+        "966e91cf-645a-41fe-a41a-1855374e4a14",
+        "Amendment HB0001H3060 (3rd reading) - Representative Bear (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Bear\", \"amendmentNumber\": \"HB0001H3060\"}",
+        ""
+      ],
+      [
+        "40bcaf67-05ca-43c1-b61f-830f194a091a",
+        "Amendment HB0001H3061 (3rd reading) - Representative Crago (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Crago\", \"amendmentNumber\": \"HB0001H3061\"}",
+        ""
+      ],
+      [
+        "e24a3517-1c49-4f2e-b489-59a222636266",
+        "Amendment HB0001H3062 (3rd reading) - Representative Bear (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Bear\", \"amendmentNumber\": \"HB0001H3062\"}",
+        ""
+      ],
+      [
+        "8917ef31-b5a1-4610-b48f-cf9775098a17",
+        "Amendment HB0001H3063 (3rd reading) - Representative Bear (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Bear\", \"amendmentNumber\": \"HB0001H3063\"}",
+        ""
+      ],
+      [
+        "176f8887-b301-4986-828c-0f2ecbc17031",
+        "Amendment HB0001H3064 (3rd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3064\"}",
+        ""
+      ],
+      [
+        "b2d22cec-ab32-4d58-8a66-b2a450604688",
+        "Amendment HB0001H3065 (3rd reading) - Representative Western (Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Western\", \"amendmentNumber\": \"HB0001H3065\"}",
+        ""
+      ],
+      [
+        "a5e73338-a819-4b1f-a326-a50f56591fe9",
+        "Amendment HB0001H3066 (3rd reading) - Representative Slagle (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Slagle\", \"amendmentNumber\": \"HB0001H3066\"}",
+        ""
+      ],
+      [
+        "2eab310b-bb16-4f33-99fd-dfe938560bd4",
+        "Amendment HB0001H3067 (3rd reading) - Representative Bear (Corrected, Corrected, Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Bear\", \"amendmentNumber\": \"HB0001H3067\"}",
+        ""
+      ],
+      [
+        "aad57a37-aa60-4fde-8b00-b479bd6cf1e3",
+        "Amendment HB0001H3068 (3rd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3068\"}",
+        ""
+      ],
+      [
+        "9e222b2b-3026-4996-b796-d6faecc1f5cc",
+        "Amendment HB0001H3069 (3rd reading) - Representative Provenza (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Provenza\", \"amendmentNumber\": \"HB0001H3069\"}",
+        ""
+      ],
+      [
+        "0dc157b8-b9e1-4394-b4e5-052260e54268",
+        "Amendment HB0001H3070 (3rd reading) - Representative Zwonitzer, Dn (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Zwonitzer, Dn\", \"amendmentNumber\": \"HB0001H3070\"}",
+        ""
+      ],
+      [
+        "e02c8873-470e-443a-be02-cc1d5d76cca8",
+        "Amendment HB0001H3071 (3rd reading) - Representative Hornok (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3071\"}",
+        ""
+      ],
+      [
+        "d741ab12-993e-4809-b3b7-4ab5bb7b1a51",
+        "Amendment HB0001H3072 (3rd reading) - Representative Hornok (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Hornok\", \"amendmentNumber\": \"HB0001H3072\"}",
+        ""
+      ],
+      [
+        "e1e76223-c2f5-44c0-9b01-39b7cf06c91c",
+        "Amendment HB0001H3073 (3rd reading) - Representative Washut (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Washut\", \"amendmentNumber\": \"HB0001H3073\"}",
+        ""
+      ],
+      [
+        "1d34110c-e2b3-4f4a-ab8c-82c7b7ad993e",
+        "Amendment HB0001H3074 (3rd reading) - Representative Davis (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Davis\", \"amendmentNumber\": \"HB0001H3074\"}",
+        ""
+      ],
+      [
+        "0c4076b4-c825-4763-98f4-b47b67af2d4f",
+        "Amendment HB0001H3075 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3075\"}",
+        ""
+      ],
+      [
+        "2891402f-1a04-4b33-8e0b-a1e8151bcc12",
+        "Amendment HB0001H3076 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3076\"}",
+        ""
+      ],
+      [
+        "f7294a04-78c5-4570-8001-9dc75b671b85",
+        "Amendment HB0001H3077 (3rd reading) - Representative Haroldson (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H3077\"}",
+        ""
+      ],
+      [
+        "fd9769f0-32cf-4b67-aa6d-03a1e85d88c4",
+        "Amendment HB0001H3078 (3rd reading) - Representative Haroldson (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H3078\"}",
+        ""
+      ],
+      [
+        "f80bd78f-0713-4728-a5a0-50e9c6316a15",
+        "Amendment HB0001H3079 (3rd reading) - Representative Haroldson (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Haroldson\", \"amendmentNumber\": \"HB0001H3079\"}",
+        ""
+      ],
+      [
+        "60608243-d719-4e74-a1c9-ec6eec7150a0",
+        "Amendment HB0001H3080 (3rd reading) - Representative Jennings (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Jennings\", \"amendmentNumber\": \"HB0001H3080\"}",
+        ""
+      ],
+      [
+        "b2bf3861-fb5b-4958-ad22-7020cbb168d1",
+        "Amendment HB0001H3081 (3rd reading) - Representative Conrad (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Conrad\", \"amendmentNumber\": \"HB0001H3081\"}",
+        ""
+      ],
+      [
+        "c50a1c9c-31ca-461d-9e4f-7b1cb0f56f09",
+        "Amendment HB0001H3082 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3082\"}",
+        ""
+      ],
+      [
+        "0d13dbdb-c97e-4d20-b24b-62678b36597a",
+        "Amendment HB0001H3083 (3rd reading) - Representative Nicholas (Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3083\"}",
+        ""
+      ],
+      [
+        "b394a9d7-7b6a-47cb-ba7f-e4772b6fc278",
+        "Amendment HB0001H3084 (3rd reading) - Representative Nicholas (Failed)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3084\"}",
+        ""
+      ],
+      [
+        "b75bd293-7b2d-4627-b224-58ddbc07e1e6",
+        "Amendment HB0001H3085 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3085\"}",
+        ""
+      ],
+      [
+        "a5009205-badf-4d6e-b0c6-1df28ba6f340",
+        "Amendment HB0001H3086 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3086\"}",
+        ""
+      ],
+      [
+        "0df44f5e-4db0-43cc-a8e7-8dd94371b652",
+        "Amendment HB0001H3087 (3rd reading) - Representative Nicholas (Corrected, Withdrawn)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3087\"}",
+        ""
+      ],
+      [
+        "7cffcff1-60ea-4564-a40b-d10e255c9e43",
+        "Amendment HB0001H3088 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3088\"}",
+        ""
+      ],
+      [
+        "ed5f69c8-2c53-4e7d-aacf-6e25bfd977dc",
+        "Amendment HB0001H3089 (3rd reading) - Representative Nicholas (Adopted)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"Representative Nicholas\", \"amendmentNumber\": \"HB0001H3089\"}",
+        ""
+      ],
+      [
+        "2232fe33-cc5d-4c14-a933-067103eeed7d",
+        "Amendment HB0001JC001 (Conference Committee)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"HB0001JC001\"}",
+        ""
+      ],
+      [
+        "3ce2ae12-44b9-46e5-8bd6-6c23c7693fde",
+        "Amendment HB0001JC002 (Conference Committee)",
+        "",
+        "ocd-bill/75d99a1e-f9ae-480b-a2ea-2f816c02e568",
+        "{\"sponsor\": \"\", \"amendmentNumber\": \"HB0001JC002\"}",
+        ""
+      ]
+    ]
+  }
+}

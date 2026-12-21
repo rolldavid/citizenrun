@@ -23,6 +23,7 @@ const NESTED_PHRASE: Readonly<Record<'record' | 'funding', readonly RegExp[]>> =
     /^committeeKind\.[a-z]+(?:_[a-z]+)*$/,
     /^electionIn\.[a-z]+$/,
     /^electionYear\.[a-z]+$/,
+    /^purpose\.[a-z]+(?:_[a-z]+)*$/,
     /^windowOne$/,
     /^windowRange$/,
   ],

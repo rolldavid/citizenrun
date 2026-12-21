@@ -7,8 +7,11 @@
 // The clearance runs before any session opens: the source's terms must be recorded and free of a
 // conflict, and robots.txt is read and recorded for each path (D-982). No agency is contacted
 // (D-415 row 5). An individual's row is never named: its name column is not read, and its money
-// leaves the adapter only as one total per filer and class (INV-75). The export's bytes are parsed
-// in memory and never stored (INV-86).
+// leaves the adapter only as one total per filer and class (INV-75). The expenditure side of the same
+// search is exported once per window and chamber in the same way (PIPE-money-state step 4b): a
+// row's purpose text goes to the run's purpose lookup only, and the export files no payee entity,
+// so every payee is an individual whose name and ZIP code go to the run's in-memory count only. The
+// export's bytes are parsed in memory and never stored (INV-86).
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import { IsoDateSchema } from '@citizenrun/shared';
@@ -39,6 +42,7 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
   StateFiler,
   StateMoneyAdapter,
   StateWindow,
@@ -64,6 +68,12 @@ export function ncFilerPageUrl(sboeId: string, orgGroupId: number): string {
 }
 
 export const NC_OFFICE_CHECKBOX = { house: '#chkOffice_NSHS', senate: '#chkOffice_NCSN' } as const;
+/** The search's two sides: every receipt type, or every expenditure type. */
+export const NC_SIDE_CHECKBOX = {
+  receipts: '#chkReceiptAll',
+  expenditures: '#chkExpenditureAll',
+} as const;
+export type NcSide = keyof typeof NC_SIDE_CHECKBOX;
 /** The search page's own labels of the two offices. */
 export const NC_OFFICE_TEXT = { house: 'N.C. House', senate: 'N.C. Senate' } as const;
 
@@ -340,15 +350,20 @@ function formDate(iso: string): string {
   return `${iso.slice(5, 7)}/${iso.slice(8, 10)}/${iso.slice(0, 4)}`;
 }
 
-/** The search: all receipts, candidate committees, all parties, the one office and the window. */
+/**
+ * The search: all receipts (or all expenditures), candidate committees, all parties, the chamber's
+ * office and the window.
+ * A Council of State office is searched in a chamber's place the same way.
+ */
 export function formStepsFor(
   window: { from: string; to: string },
   office: NcExportOffice,
   today: string,
+  side: NcSide = 'receipts',
 ): FormStep[] {
   const end = window.to < today ? window.to : today;
   return [
-    { kind: 'check', selector: '#chkReceiptAll' },
+    { kind: 'check', selector: NC_SIDE_CHECKBOX[side] },
     { kind: 'check', selector: '#chkCommittee_CNC' },
     { kind: 'check', selector: '#chkPartyAll' },
     {
@@ -540,8 +555,10 @@ export function parseNcExport(
  * An original report's rows are dropped when the same committee filed an amendment of that
  * report (a name ending ` (Amendment)`); without an amendment both stay.
  */
-export function dropSupersededOriginals(rows: readonly NcRow[]): {
-  kept: NcRow[];
+export function dropSupersededOriginals<T extends Pick<NcRow, 'filerId' | 'reportName'>>(
+  rows: readonly T[],
+): {
+  kept: T[];
   dropped: number;
 } {
   const amended = new Set<string>();
@@ -551,7 +568,7 @@ export function dropSupersededOriginals(rows: readonly NcRow[]): {
       amended.add(JSON.stringify([row.filerId, base]));
     }
   }
-  const kept: NcRow[] = [];
+  const kept: T[] = [];
   let dropped = 0;
   for (const row of rows) {
     if (
@@ -564,6 +581,86 @@ export function dropSupersededOriginals(rows: readonly NcRow[]): {
     kept.push(row);
   }
   return { kept, dropped };
+}
+
+/** The expenditure export's columns read where its header holds them, beside NC_COLUMNS. */
+export const NC_EXPENDITURE_COLUMNS = { purpose: 'Purpose', zip: 'Zip Code' } as const;
+
+/** One expenditure of an export; `date` and `amountCents` are null when they do not parse. */
+export type NcExpenditure = {
+  readonly filerId: string;
+  readonly reportName: string;
+  readonly date: string | null;
+  readonly amountCents: number | null;
+  readonly payeeName: string | null;
+  readonly payeeZip: string | null;
+  readonly purposeText: string | null;
+};
+
+/**
+ * One expenditure export as rows. The columns of NC_COLUMNS are read, the payee's name and ZIP code
+ * for the run's in-memory count only and the purpose text for its purpose lookup only; no address,
+ * profession, employer or committee address column is read. A row whose committee id or report
+ * name does not read is dropped (`row_invalid`); one whose date or amount does not parse is kept
+ * with them null, so the run withholds its filer's second source.
+ */
+export function parseNcExpenditures(bytes: Uint8Array): {
+  header: string[];
+  rows: NcExpenditure[];
+  dropped: Record<string, number>;
+} {
+  const text = new TextDecoder('utf-8').decode(bytes);
+  let header: string[] = [];
+  const dropped: Record<string, number> = {};
+  const records = parse<Record<string, string | undefined>>(text, {
+    columns: (names: string[]) => {
+      header = names.map((name) => name.trim());
+      return header;
+    },
+    bom: true,
+    skip_empty_lines: true,
+    relax_column_count: true,
+    skip_records_with_error: true,
+    on_skip: () => {
+      bump(dropped, 'csv_error');
+      return undefined;
+    },
+  });
+  const col = resolveColumns(header);
+  const present = new Set(header);
+  const optional = (record: Record<string, string | undefined>, column: string): string | null => {
+    if (!present.has(column)) return null;
+    const value = (record[column] ?? '').trim();
+    return value === '' ? null : value;
+  };
+  const rows: NcExpenditure[] = [];
+  for (const record of records) {
+    const filerId = (record[col.committeeId] ?? '').trim();
+    const reportName = (record[col.report] ?? '').trim();
+    if (!COMMITTEE_ID.test(filerId) || reportName === '') {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    let amountCents: number | null;
+    try {
+      amountCents = parseCents(cleanAmount(record[col.amount] ?? ''));
+    } catch (error) {
+      if (!(error instanceof AmountFormatError)) {
+        throw error;
+      }
+      amountCents = null;
+    }
+    rows.push({
+      filerId,
+      reportName,
+      date: parseSourceDate(record[col.date] ?? ''),
+      amountCents,
+      payeeName: optional(record, col.name),
+      payeeZip: optional(record, NC_EXPENDITURE_COLUMNS.zip),
+      purposeText: optional(record, NC_EXPENDITURE_COLUMNS.purpose),
+    });
+  }
+  return { header, rows, dropped };
 }
 
 /** The JSON object that starts at `start` (a `{`), read by counting braces outside strings. */
@@ -760,6 +857,7 @@ type OfficeExport = {
 
 /** The office texts in export order: a committee in two exports takes the first on a tie. */
 const OFFICE_ORDER: readonly string[] = NC_EXPORT_OFFICES.map(ncOfficeText);
+const CHAMBER_ORDER: readonly Chamber[] = ['house', 'senate'];
 const NAMED: ReadonlySet<ContributorCategory | undefined> = new Set<
   ContributorCategory | undefined
 >(['organisation', 'party_caucus', undefined]);
@@ -800,6 +898,30 @@ export function makeNcSbeCfAdapter(
     }
   };
 
+  /** One export of the search's side for a window and office. */
+  const exportBytes = async (
+    ctx: RunContext,
+    session: FormSession,
+    window: { from: string; to: string },
+    office: NcExportOffice,
+    side: NcSide,
+  ): Promise<Uint8Array> => {
+    try {
+      const { bytes } = await session.exportAfterForm({
+        pageUrl: NC_SEARCH_PAGE,
+        state: NC_STATE,
+        steps: formStepsFor(window, office, ctx.today, side),
+        exportSelector: '#btnExportResults',
+        exportVisibleTimeoutMs: NC_EXPORT_VISIBLE_TIMEOUT_MS,
+        downloadTimeoutMs: NC_DOWNLOAD_TIMEOUT_MS,
+        maxBytes: NC_EXPORT_MAX_BYTES,
+      });
+      return bytes;
+    } catch (error) {
+      throw adapterError(error);
+    }
+  };
+
   /** One export per office of NC_EXPORT_OFFICES for a window, superseded originals dropped. */
   const exportWindow = async (
     ctx: RunContext,
@@ -809,20 +931,7 @@ export function makeNcSbeCfAdapter(
   ): Promise<OfficeExport[]> => {
     const out: OfficeExport[] = [];
     for (const office of NC_EXPORT_OFFICES) {
-      let bytes: Uint8Array;
-      try {
-        ({ bytes } = await session.exportAfterForm({
-          pageUrl: NC_SEARCH_PAGE,
-          state: NC_STATE,
-          steps: formStepsFor(window, office, ctx.today),
-          exportSelector: '#btnExportResults',
-          exportVisibleTimeoutMs: NC_EXPORT_VISIBLE_TIMEOUT_MS,
-          downloadTimeoutMs: NC_DOWNLOAD_TIMEOUT_MS,
-          maxBytes: NC_EXPORT_MAX_BYTES,
-        }));
-      } catch (error) {
-        throw adapterError(error);
-      }
+      const bytes = await exportBytes(ctx, session, window, office, 'receipts');
       const parsed = parseNcExport(bytes, { classifier, recorded: entry.fields ?? null });
       checkHeader(ctx, entry, parsed.header);
       for (const [reason, count] of Object.entries(parsed.dropped)) {
@@ -1042,6 +1151,68 @@ export function makeNcSbeCfAdapter(
         });
       }
       yield* sums.rows();
+    },
+
+    async *expenditures(ctx, window: StateWindow) {
+      if (window.rule !== 'two_year_dated') {
+        throw new NcWindowUnsupported(window.rule);
+      }
+      today ??= ctx.today;
+      const entry = await ncClearance(ctx, sources);
+      const rows = await withSession(ctx, async (session) => {
+        const out: NcExpenditure[] = [];
+        const counts: { chamber: Chamber; rows: number }[] = [];
+        for (const chamber of CHAMBER_ORDER) {
+          const bytes = await exportBytes(ctx, session, window, chamber, 'expenditures');
+          const parsed = parseNcExpenditures(bytes);
+          checkHeader(ctx, entry, parsed.header);
+          for (const [reason, count] of Object.entries(parsed.dropped)) {
+            bump(dropped, reason, count);
+            rowsRead += count;
+          }
+          rowsRead += parsed.rows.length;
+          const { kept, dropped: superseded } = dropSupersededOriginals(parsed.rows);
+          duplicatesRemoved += superseded;
+          out.push(...kept);
+          counts.push({ chamber, rows: kept.length });
+        }
+        ctx.log.info('nc_sbe_cf.exports', {
+          datasetId: NC_DATASET_ID,
+          side: 'expenditures',
+          exports: counts.length,
+          rows: counts,
+        });
+        return out;
+      });
+      if (groupIds === null) {
+        rememberGroupIds(await readCache(ctx));
+      }
+      const groups = groupIds ?? new Map<string, number | null>();
+      const wanted = new Set(window.filerIds);
+      for (const row of rows) {
+        if (!wanted.has(row.filerId)) continue;
+        const reportId = ncReportId(groups.get(row.filerId) ?? null, row.reportName);
+        const payee = {
+          purposeCode: null,
+          purposeText: row.purposeText,
+          payeeName: row.payeeName,
+          payeeEntityCode: null,
+          payeeZip: row.payeeZip,
+        };
+        if (row.date === null || row.amountCents === null) {
+          bump(dropped, 'expenditure_row_invalid');
+          yield { filerId: row.filerId, reportId, date: '', amountCents: 0, ...payee };
+          continue;
+        }
+        if (row.date < window.from || row.date > window.to) continue;
+        yield {
+          filerId: row.filerId,
+          reportId,
+          date: row.date,
+          amountCents: row.amountCents,
+          ...payee,
+        } satisfies StateExpenditureRow;
+      }
     },
 
     report(): AdapterReport {

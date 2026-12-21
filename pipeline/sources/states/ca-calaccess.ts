@@ -13,9 +13,18 @@
 // counts the transfer and the rows do not. No row carries a per-report link: every California row
 // links to the scope's `state_site_url` (D-583). Only the columns named below are ever read from a
 // row (INV-75, INV-86).
+//
+// The same stream reads the filers' own expenditures (PIPE-money-state step 4b): each filing's
+// Schedule E payments in the expenditures table, by the expenditure code the Form 460 lists, at the
+// filing's latest amendment, memo entries dropped. Schedule E has no date column, so a payment
+// filed without a date is dated by its statement's period end. A payment's description goes only
+// to the run's purpose lookup; a payee's name and ZIP code go only to the run's payee test, which
+// keeps an organisation's name (by the payee's entity code as filed) and counts an individual only
+// by a hash (A1b). Form 460 line 6, payments made (Schedule E line 4), is the second source.
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { joinNameColumns } from '../../filings/name-parts.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -42,6 +51,8 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateSummaryRow,
@@ -57,6 +68,8 @@ export const CA_COVER_MEMBER = 'CalAccess/DATA/CVR_CAMPAIGN_DISCLOSURE_CD.TSV';
 export const CA_RECEIPTS_MEMBER = 'CalAccess/DATA/RCPT_CD.TSV';
 /** The summary pages: one row per summary line, keyed by filing and amendment. */
 export const CA_SUMMARY_MEMBER = 'CalAccess/DATA/SMRY_CD.TSV';
+/** The expenditures: one row per schedule line, keyed by filing and amendment. */
+export const CA_EXPENSE_MEMBER = 'CalAccess/DATA/EXPN_CD.TSV';
 /** The export measured 1,612,168,355 bytes on 2026-12-20. */
 export const CA_ZIP_MAX_BYTES = 3_000_000_000;
 
@@ -150,6 +163,85 @@ export const CA_TEXT_COLUMNS = {
   employer: 'CTRIB_EMP',
   occupation: 'CTRIB_OCC',
 } as const;
+/** The expenditures schedule read: Form 460 Schedule E, payments made. */
+export const CA_EXPENSE_SCHEDULE = 'E';
+/** The summary line of the spending lines' second source: Form 460 line 6, payments made (Schedule E line 4). */
+export const CA_SUMMARY_PAYMENTS = { form: 'F460', line: '6' } as const;
+/**
+ * The columns of an expenditures row the adapter reads. `EXPN_DSCR` goes only to the run's purpose
+ * lookup; the payee's names and ZIP code only to the run's payee test (A1b). The payee's city and
+ * state, and the agent's, treasurer's and candidate's columns, are never read.
+ */
+export const CA_EXPENSE_COLUMNS = [
+  'FILING_ID',
+  'AMEND_ID',
+  'FORM_TYPE',
+  'ENTITY_CD',
+  'PAYEE_NAML',
+  'PAYEE_NAMF',
+  'PAYEE_ZIP4',
+  'EXPN_DATE',
+  'AMOUNT',
+  'EXPN_CODE',
+  'EXPN_DSCR',
+  'MEMO_CODE',
+] as const;
+
+/**
+ * The expenditure codes Form 460 Schedule E lists (the export's documentation, CAL format 2.01) and
+ * the purpose each states, by code only (FEC categories by their own descriptions: postage, ballot
+ * access fees, petition drives, legal and accounting among administrative costs; phone banks and
+ * candidate appearances among campaign events). A code whose label spans more than one purpose, or
+ * none of them (consultants, independent expenditures, member communications, voter registration,
+ * information technology), places nothing: its rows count under `not_categorised` unless the
+ * reviewed purpose map places their description. Any other code, `MON` among them, is not
+ * Schedule E's, and the run counts it.
+ */
+export const CA_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  CMP: 'materials',
+  CNS: 'not_categorised',
+  CTB: 'contributions',
+  CVC: 'donations',
+  FIL: 'administrative',
+  FND: 'fundraising',
+  IND: 'not_categorised',
+  LEG: 'administrative',
+  LIT: 'materials',
+  MBR: 'not_categorised',
+  MTG: 'events',
+  OFC: 'administrative',
+  PET: 'administrative',
+  PHO: 'events',
+  POL: 'polling',
+  POS: 'administrative',
+  PRO: 'administrative',
+  PRT: 'advertising',
+  RAD: 'advertising',
+  RFD: 'refunds',
+  SAL: 'administrative',
+  TEL: 'advertising',
+  TRC: 'travel',
+  TRS: 'travel',
+  TSF: 'transfers',
+  VOT: 'not_categorised',
+  WEB: 'not_categorised',
+};
+
+/**
+ * The payee entity codes of the expenditures table (CAL format 2.01): committees, recipient
+ * committees, small contributor committees, political parties and others (a business or an
+ * organisation) are organisations; an individual is a person. Any other code counts as an
+ * individual.
+ */
+export const CA_PAYEE_ENTITY_CLASSES: Readonly<Record<string, 'organisation' | 'individual'>> = {
+  COM: 'organisation',
+  IND: 'individual',
+  OTH: 'organisation',
+  PTY: 'organisation',
+  RCP: 'organisation',
+  SCC: 'organisation',
+};
+
 export const CA_SUMMARY_COLUMNS = [
   'FILING_ID',
   'AMEND_ID',
@@ -280,6 +372,8 @@ export const caCalaccessProfile: StateAdapterProfile = {
   nameFormat: 'last_first',
   stateNameTokens: ['CALIFORNIA', 'CALIF', 'CAL', 'CA'],
   datasets: [CA_DATASET_ID],
+  purposeClasses: CA_PURPOSE_CLASSES,
+  payeeEntityClasses: CA_PAYEE_ENTITY_CLASSES,
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -883,6 +977,225 @@ export function caSummariesOf(
 }
 
 // ---------------------------------------------------------------------------------------------
+// Expenditures and the payments line (PIPE-money-state step 4b)
+
+export type CaExpenseOutcome =
+  | {
+      kind: 'row';
+      filingId: string;
+      amend: number;
+      row: StateExpenditureRow;
+      /** True when the row's date or amount cannot be read. */
+      unreadable: boolean;
+    }
+  | { kind: 'drop'; filingId: string; amend: number; reason: string }
+  | { kind: 'invalid' }
+  | { kind: 'skip' };
+
+/**
+ * The payee of an expenditures row as the run's payee test reads it. A row whose entity code is an
+ * organisation's is named by its last-name column, unless a first name is filed on it: then it is
+ * a person's row and yields no entity code, so it can never be named. Every other row yields the
+ * person's name and ZIP code, which the run only hashes for its distinct count (A1b).
+ */
+function caPayee(
+  record: readonly string[],
+  cols: Columns,
+): Pick<StateExpenditureRow, 'payeeName' | 'payeeEntityCode' | 'payeeZip'> {
+  const code = optional(record, cols.at('ENTITY_CD'));
+  const first = optional(record, cols.at('PAYEE_NAMF'));
+  const last = optional(record, cols.at('PAYEE_NAML'));
+  const zip = optional(record, cols.at('PAYEE_ZIP4'));
+  const personal = [first, last].filter((part): part is string => part !== null).join(' ');
+  const organisation =
+    code !== null &&
+    Object.hasOwn(CA_PAYEE_ENTITY_CLASSES, code) &&
+    CA_PAYEE_ENTITY_CLASSES[code] === 'organisation';
+  if (organisation && first === null) {
+    return { payeeName: last, payeeEntityCode: code, payeeZip: zip };
+  }
+  return {
+    payeeName: personal === '' ? null : personal,
+    payeeEntityCode: organisation ? null : code,
+    payeeZip: zip,
+  };
+}
+
+/**
+ * One expenditures row of a wanted filing: another schedule's row and a memo entry are dropped; a
+ * Schedule E payment is a row with its code, its description (for the purpose lookup only) and its
+ * payee (for the payee test only), dated as filed or, when filed without a date, by its filing's
+ * period end. A row whose date or amount still cannot be read is yielded marked unreadable (its
+ * date empty, or its amount not a number). The amendment rule and the window are applied by the
+ * caller.
+ */
+export function parseCaExpense(
+  record: readonly string[],
+  cols: Columns,
+  filings: ReadonlyMap<string, CaFiling>,
+): CaExpenseOutcome {
+  const filingId = cell(record, cols.at('FILING_ID'));
+  const filing = filings.get(filingId);
+  if (filing === undefined) {
+    return { kind: 'skip' };
+  }
+  const amendText = cell(record, cols.at('AMEND_ID'));
+  if (!AMEND_ID.test(amendText)) {
+    return { kind: 'invalid' };
+  }
+  const amend = Number.parseInt(amendText, 10);
+  if (cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_EXPENSE_SCHEDULE) {
+    return { kind: 'drop', filingId, amend, reason: 'expense_schedule_other' };
+  }
+  if (cell(record, cols.at('MEMO_CODE')) !== '') {
+    return { kind: 'drop', filingId, amend, reason: 'expense_memo' };
+  }
+  const dateText = cell(record, cols.at('EXPN_DATE'));
+  const date = dateText === '' ? filing.thru : parseCaDate(dateText);
+  const amountCents = centsOf(cell(record, cols.at('AMOUNT')));
+  return {
+    kind: 'row',
+    filingId,
+    amend,
+    unreadable: date === null || amountCents === null,
+    row: {
+      filerId: filing.filerId,
+      reportId: filingId,
+      date: date ?? '',
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: optional(record, cols.at('EXPN_CODE')),
+      purposeText: optional(record, cols.at('EXPN_DSCR')),
+      ...caPayee(record, cols),
+    },
+  };
+}
+
+/** One filing's Form 460 payments line (line 6), or null for any other summary line. */
+export type CaPaymentsLine = {
+  readonly filingId: string;
+  readonly amend: number;
+  readonly cents: number | null;
+};
+
+export function parseCaPaymentsLine(
+  record: readonly string[],
+  cols: Columns,
+  filings: ReadonlyMap<string, CaFiling>,
+): CaPaymentsLine | null {
+  const filingId = cell(record, cols.at('FILING_ID'));
+  if (
+    !filings.has(filingId) ||
+    cell(record, cols.at('FORM_TYPE')).toUpperCase() !== CA_SUMMARY_PAYMENTS.form ||
+    cell(record, cols.at('LINE_ITEM')) !== CA_SUMMARY_PAYMENTS.line
+  ) {
+    return null;
+  }
+  const amendText = cell(record, cols.at('AMEND_ID'));
+  if (!AMEND_ID.test(amendText)) {
+    return null;
+  }
+  return {
+    filingId,
+    amend: Number.parseInt(amendText, 10),
+    cents: centsOf(cell(record, cols.at('AMOUNT_A'))),
+  };
+}
+
+/** A window's expenditures and their filings' payments lines, with the reasons rows were left out. */
+export type CaSpending = {
+  readonly rows: StateExpenditureRow[];
+  readonly totals: StateExpenditureTotal[];
+  readonly dropped: Record<string, number>;
+  readonly superseded: number;
+  readonly unreadable: number;
+  /** Filers whose payments lines were not offered, since they would not count the rows read. */
+  readonly withheld: number;
+};
+
+function inWindowDate(date: string | null, window: StateWindow): boolean {
+  return date !== null && date >= window.from && date <= window.to;
+}
+
+/**
+ * The window's spending from a stream's expenditures and payments lines: each filing's rows at its
+ * latest amendment (every other amendment's counted as superseded), dated in the window; and per
+ * filer, each filing ending in the window with its payments line at the latest amendment (not a
+ * number when the line is missing or unreadable on a filing whose rows were read, so the run offers
+ * none). A filer's lines are offered only when they count the same payments as the rows read: no
+ * row read lies on a filing ending outside the window, and no filing summed holds a row dated
+ * outside it.
+ */
+export function caSpendingOf(
+  outcomes: readonly Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[],
+  lines: readonly CaPaymentsLine[],
+  filings: ReadonlyMap<string, CaFiling>,
+  window: StateWindow,
+  latest: (filingId: string) => number,
+): CaSpending {
+  const rows: StateExpenditureRow[] = [];
+  const dropped: Record<string, number> = {};
+  let superseded = 0;
+  let unreadable = 0;
+  const kept = new Set<string>();
+  const datedOutside = new Set<string>();
+  for (const outcome of outcomes) {
+    if (outcome.amend < latest(outcome.filingId)) {
+      superseded += 1;
+      continue;
+    }
+    if (outcome.kind === 'drop') {
+      bump(dropped, outcome.reason);
+      continue;
+    }
+    if (outcome.row.date !== '' && !inWindowDate(outcome.row.date, window)) {
+      datedOutside.add(outcome.filingId);
+      continue;
+    }
+    if (outcome.unreadable) unreadable += 1;
+    kept.add(outcome.filingId);
+    rows.push(outcome.row);
+  }
+  const payments = new Map<string, number | null>();
+  for (const line of lines) {
+    if (line.amend === latest(line.filingId)) {
+      payments.set(line.filingId, line.cents);
+    }
+  }
+  const wanted = new Set(window.filerIds);
+  const byFiler = new Map<string, string[]>();
+  for (const [filingId, filing] of filings) {
+    if (!wanted.has(filing.filerId)) continue;
+    const list = byFiler.get(filing.filerId) ?? [];
+    list.push(filingId);
+    byFiler.set(filing.filerId, list);
+  }
+  const totals: StateExpenditureTotal[] = [];
+  let withheld = 0;
+  for (const filerId of [...byFiler.keys()].sort(idOrder)) {
+    const list = (byFiler.get(filerId) ?? []).sort(idOrder);
+    const summed = list.filter((id) => inWindowDate(filings.get(id)?.thru ?? null, window));
+    const mismatched =
+      list.some((id) => kept.has(id) && !inWindowDate(filings.get(id)?.thru ?? null, window)) ||
+      summed.some((id) => datedOutside.has(id));
+    if (mismatched) {
+      withheld += 1;
+      continue;
+    }
+    for (const filingId of summed) {
+      const line = payments.get(filingId);
+      if (line === undefined && !kept.has(filingId)) continue;
+      totals.push({
+        filerId,
+        reportId: filingId,
+        periodTo: filings.get(filingId)?.thru ?? '',
+        totalCents: line ?? Number.NaN,
+      });
+    }
+  }
+  return { rows, totals, dropped, superseded, unreadable, withheld };
+}
+
+// ---------------------------------------------------------------------------------------------
 // Streaming the zip
 
 /** Each line of a tab-separated member split on tabs, header first. */
@@ -982,7 +1295,18 @@ export type CaAdapterDeps = {
   readonly classifier?: StateClassifier;
 };
 
-type CaCalaccessAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type CaCalaccessAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures' | 'expenditureTotals'>> & {
+    report(): AdapterReport;
+  };
+
+/** What one stream gave of a window's spending, kept until both its rows and totals are served. */
+type SpendRead = {
+  readonly rows: StateExpenditureRow[];
+  readonly totals: StateExpenditureTotal[];
+  rowsServed: boolean;
+  totalsServed: boolean;
+};
 
 /** A member reader of one pass: it reads the member and returns the column its header lacked, or null. */
 type MemberReader = (open: () => Readable) => Promise<string | null>;
@@ -1010,6 +1334,8 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
   let covers: { filers: StateFiler[]; index: Map<string, CaFiling> } | null = null;
   /** The summaries a contributions pass read with the receipts, by window. */
   const summaryCache = new Map<string, StateSummaryRow[]>();
+  /** The expenditures and payments lines a contributions pass read with the receipts, by window. */
+  const spendCache = new Map<string, SpendRead>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
     entry ??= loadRegister().then((all) => all.find((item) => item.id === CA_DATASET_ID) ?? null);
@@ -1159,6 +1485,65 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     return covers;
   };
 
+  /** The reader of the expenditures member: each wanted filing's rows, and the amendments seen. */
+  const expenseReader =
+    (
+      filings: ReadonlyMap<string, CaFiling>,
+      counts: TsvCounts,
+      into: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[],
+      see: (filingId: string, amend: number) => void,
+    ): MemberReader =>
+    async (open) => {
+      let cols: Columns | null = null;
+      return readMember(
+        open(),
+        counts,
+        (header) => {
+          cols = columnsOf(header, CA_EXPENSE_COLUMNS);
+          return cols.missing;
+        },
+        (record) => {
+          if (cols === null) {
+            return;
+          }
+          const outcome = parseCaExpense(record, cols, filings);
+          if (outcome.kind === 'skip') {
+            return;
+          }
+          if (outcome.kind === 'invalid') {
+            bump(dropped, 'expense_row_invalid');
+            return;
+          }
+          see(outcome.filingId, outcome.amend);
+          into.push(outcome);
+        },
+      );
+    };
+
+  /** Ends a stream's spending read: its counts reported and the window's read kept for serving. */
+  const keepSpending = (ctx: RunContext, window: StateWindow, spending: CaSpending): SpendRead => {
+    for (const [reason, count] of Object.entries(spending.dropped)) {
+      bump(dropped, reason, count);
+    }
+    bump(dropped, 'expense_superseded', spending.superseded);
+    ctx.log.info('ca_calaccess.expenditures', {
+      dataset: CA_DATASET_ID,
+      cycle: window.cycle,
+      rows_kept: spending.rows.length,
+      rows_unreadable: spending.unreadable,
+      totals: spending.totals.length,
+      totals_withheld: spending.withheld,
+    });
+    const read: SpendRead = {
+      rows: spending.rows,
+      totals: spending.totals,
+      rowsServed: false,
+      totalsServed: false,
+    };
+    spendCache.set(windowKey(window), read);
+    return read;
+  };
+
   /** The receipts of the window's filings, and their summaries in the same stream. */
   const readWindow = async (
     ctx: RunContext,
@@ -1167,6 +1552,7 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     const { index } = await readCovers(ctx);
     await checkRecorded(ctx, CA_RECEIPTS_MEMBER, CA_RECEIPT_COLUMNS);
     await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
+    await checkRecorded(ctx, CA_EXPENSE_MEMBER, CA_EXPENSE_COLUMNS);
     const recorded = await recordedColumns(CA_RECEIPTS_MEMBER);
     const wanted = new Set(window.filerIds);
     const filings = new Map<string, CaFiling>();
@@ -1186,10 +1572,19 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
         seenAmend.set(filingId, amend);
       }
     };
+    const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
+    const payments: CaPaymentsLine[] = [];
+    const spendAmend = new Map<string, number>();
+    const seeSpend = (filingId: string, amend: number): void => {
+      if (amend > (spendAmend.get(filingId) ?? -1)) {
+        spendAmend.set(filingId, amend);
+      }
+    };
     let rows = 0;
     const { entries } = await stream(
       ctx,
       new Map<string, MemberReader>([
+        [CA_EXPENSE_MEMBER, expenseReader(filings, counts, expenses, seeSpend)],
         [
           CA_RECEIPTS_MEMBER,
           async (open) => {
@@ -1252,6 +1647,11 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
                   see(line.filingId, line.amend);
                   lines.push(line);
                 }
+                const paid = parseCaPaymentsLine(record, cols, filings);
+                if (paid !== null) {
+                  seeSpend(paid.filingId, paid.amend);
+                  payments.push(paid);
+                }
               },
             );
           },
@@ -1261,6 +1661,13 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     bump(dropped, 'malformed_line', counts.malformed);
     const latest = (filingId: string): number =>
       Math.max(filings.get(filingId)?.amend ?? -1, seenAmend.get(filingId) ?? -1);
+    keepSpending(
+      ctx,
+      window,
+      caSpendingOf(expenses, payments, filings, window, (filingId) =>
+        Math.max(filings.get(filingId)?.amend ?? -1, spendAmend.get(filingId) ?? -1),
+      ),
+    );
     const named: StateContributionRow[] = [];
     const sums = new IndividualSums(tally, idOrder);
     for (const outcome of pending) {
@@ -1407,6 +1814,85 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
     return summaries.rows;
   };
 
+  /**
+   * The window's expenditures and payments lines alone, when no contributions pass read them: one
+   * more stream of the expenditures and summary members.
+   */
+  const readSpending = async (ctx: RunContext, window: StateWindow): Promise<SpendRead> => {
+    const { index } = await readCovers(ctx);
+    await checkRecorded(ctx, CA_SUMMARY_MEMBER, CA_SUMMARY_COLUMNS);
+    await checkRecorded(ctx, CA_EXPENSE_MEMBER, CA_EXPENSE_COLUMNS);
+    const wanted = new Set(window.filerIds);
+    const filings = new Map<string, CaFiling>();
+    for (const [filingId, filing] of index) {
+      if (wanted.has(filing.filerId)) {
+        filings.set(filingId, filing);
+      }
+    }
+    const counts: TsvCounts = { malformed: 0 };
+    const expenses: Exclude<CaExpenseOutcome, { kind: 'invalid' } | { kind: 'skip' }>[] = [];
+    const payments: CaPaymentsLine[] = [];
+    const spendAmend = new Map<string, number>();
+    const seeSpend = (filingId: string, amend: number): void => {
+      if (amend > (spendAmend.get(filingId) ?? -1)) {
+        spendAmend.set(filingId, amend);
+      }
+    };
+    await stream(
+      ctx,
+      new Map<string, MemberReader>([
+        [CA_EXPENSE_MEMBER, expenseReader(filings, counts, expenses, seeSpend)],
+        [
+          CA_SUMMARY_MEMBER,
+          async (open) => {
+            let cols: Columns | null = null;
+            return readMember(
+              open(),
+              counts,
+              (header) => {
+                cols = columnsOf(header, CA_SUMMARY_COLUMNS);
+                return cols.missing;
+              },
+              (record) => {
+                if (cols === null) {
+                  return;
+                }
+                const paid = parseCaPaymentsLine(record, cols, filings);
+                if (paid !== null) {
+                  seeSpend(paid.filingId, paid.amend);
+                  payments.push(paid);
+                }
+              },
+            );
+          },
+        ],
+      ]),
+    );
+    bump(dropped, 'malformed_line', counts.malformed);
+    return keepSpending(
+      ctx,
+      window,
+      caSpendingOf(expenses, payments, filings, window, (filingId) =>
+        Math.max(filings.get(filingId)?.amend ?? -1, spendAmend.get(filingId) ?? -1),
+      ),
+    );
+  };
+
+  /** The window's spending read: the one a contributions pass kept, else one more stream. */
+  const spendingOf = async (ctx: RunContext, window: StateWindow): Promise<SpendRead> => {
+    if (window.rule !== 'two_year_dated') {
+      throw new CaCalaccessError('window_rule_unsupported');
+    }
+    return spendCache.get(windowKey(window)) ?? (await readSpending(ctx, window));
+  };
+
+  /** Forgets a window's spending once both its rows and its totals have been served. */
+  const release = (window: StateWindow, read: SpendRead): void => {
+    if (read.rowsServed && read.totalsServed) {
+      spendCache.delete(windowKey(window));
+    }
+  };
+
   const adapter: CaCalaccessAdapter = {
     id: 'ca-calaccess',
     state: 'CA',
@@ -1436,6 +1922,20 @@ export function makeCaCalaccessAdapter(deps: CaAdapterDeps = {}): CaCalaccessAda
         return;
       }
       yield* await readSummaries(ctx, window);
+    },
+
+    async *expenditures(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.rowsServed = true;
+      release(window, read);
+      yield* read.rows;
+    },
+
+    async *expenditureTotals(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.totalsServed = true;
+      release(window, read);
+      yield* read.totals;
     },
 
     report() {

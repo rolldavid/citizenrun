@@ -1,0 +1,166 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-12 19:17:14.154873+00",
+      "2024-03-18 21:27:10.825367+00",
+      "{}",
+      "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2",
+      "",
+      "Hunt MO1212 failed",
+      "{passage}",
+      "2024-03-12T05:00:00+00:00",
+      "fail",
+      "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+      null,
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "0",
+      "10299"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5ea0bd8-758c-4503-bab6-e80f57a56aa4",
+        "yes",
+        "27",
+        "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2"
+      ],
+      [
+        "b8cba880-1329-4710-8e20-e38681fd2f6e",
+        "no",
+        "20",
+        "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2"
+      ],
+      [
+        "0b7e6dec-b0ca-467c-976e-c786882c0c23",
+        "excused",
+        "2",
+        "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2"
+      ],
+      [
+        "59272948-fe84-4cd2-9a05-856684a062da",
+        "absent",
+        "0",
+        "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2"
+      ],
+      [
+        "005f4207-a2bd-4563-b693-4d217d962593",
+        "abstain",
+        "0",
+        "ocd-vote/726af4a2-9ded-44f7-8ee8-d7fa646ccbb2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 01:12:35.257149+00",
+      "2024-06-04 23:28:22.325914+00",
+      "{\"NE_REF_COM\": \"Judiciary Committee\", \"NE_REF_DATE\": \"February 09, 2023\", \"NE_PRIORITIZER\": \"Senator Hunt\"}",
+      "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+      "LB 307",
+      "Authorize syringe services programs in municipalities and counties and provide exceptions to penalties related to drug paraphernalia under the Uniform Controlled Substances Act",
+      "{bill}",
+      "{}",
+      "ocd-organization/a0563aa3-1ab5-4e1e-afd1-643aca03b3b8",
+      "1e9beb0b-016d-4031-a2d6-0a6e3af01e89",
+      "2023-01-11",
+      "2024-03-12",
+      "Hunt MO1212 pending",
+      "2024-02-29",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d5500890-e2e0-42fe-a831-7252a8dd06e7",
+        "Introduced",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "acf87c3c-3c1a-495f-9ea2-4fd43a5f427f",
+        "Final Reading",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "ad552df6-9c33-4c92-8162-680f958ff93e",
+        "Arch AM2380",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "d7e8b626-e676-4993-b029-ec2c45ed32dc",
+        "Enrollment and Review ER45",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ],
+      [
+        "02687796-9157-4156-b76e-80dad6de4e2d",
+        "Judiciary AM381",
+        "",
+        "ocd-bill/8fb57873-f3b1-4f80-a58e-dbdbf1c3260f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-17 19:06:24.262827+00",
+      "2026-03-17 19:06:24.262861+00",
+      "{}",
+      "ocd-vote/ed905934-6c42-467c-8d50-2d1380efee08",
+      "",
+      "Assembly Substitute Amendment 1 nonconcurred in, Ayes 33, Noes 0",
+      "{}",
+      "2026-03-17T05:00:00+00:00",
+      "pass",
+      "ocd-bill/3b9c8816-0f46-481d-af7e-d35e15f5eac6",
+      null,
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "0",
+      "SB179-ASA1-SB179"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a8b815f7-0347-4b65-96c3-1e6952eecd1d",
+        "yes",
+        "33",
+        "ocd-vote/ed905934-6c42-467c-8d50-2d1380efee08"
+      ],
+      [
+        "f286c683-3d28-46db-bd0a-fe393defed2f",
+        "no",
+        "0",
+        "ocd-vote/ed905934-6c42-467c-8d50-2d1380efee08"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-03 18:14:37.957747+00",
+      "2026-11-26 03:52:32.328141+00",
+      "{\"status\": \"Status: A - Received\"}",
+      "ocd-bill/3b9c8816-0f46-481d-af7e-d35e15f5eac6",
+      "SB 179",
+      "Relating to: applying the motor vehicle fuel tax supplier’s administrative allowance to diesel fuel, a motor vehicle fuel tax refund for evaporation losses, and making an appropriation. (FE)",
+      "{bill}",
+      "{Fuel,\"Gasoline — Taxation\",\"Revenue, Department of\"}",
+      "ocd-organization/c8a757e6-378e-468c-a526-e81ca083124b",
+      "055c38dd-ffa2-4b92-b019-d8b584d51933",
+      "2025-04-03T05:00:00+00:00",
+      "2026-03-23T05:00:00+00:00",
+      "Failed to concur in pursuant to Senate Joint Resolution 1",
+      "2026-02-19T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9ca413b5-6657-46c2-89a2-80027daa1243",
+        "Bill Text",
+        "",
+        "ocd-bill/3b9c8816-0f46-481d-af7e-d35e15f5eac6",
+        "{}",
+        ""
+      ],
+      [
+        "dbcb7814-e1f4-4b59-87ac-e787443e1c0d",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/3b9c8816-0f46-481d-af7e-d35e15f5eac6",
+        "{}",
+        "amendment"
+      ],
+      [
+        "77f1bf60-7219-4dff-9ce6-e937ed53bb3d",
+        "Assembly Substitute Amendment 1",
+        "",
+        "ocd-bill/3b9c8816-0f46-481d-af7e-d35e15f5eac6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

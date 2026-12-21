@@ -1,0 +1,152 @@
+import { describe, expect, it } from 'vitest';
+
+import { messageIdTime } from './thread.build';
+import * as threadFixtures from './thread.fixtures';
+import type { ThreadViewModel } from './thread.types';
+
+const NAMES = [
+  'threadLoading',
+  'threadActive',
+  'threadNew',
+  'threadNewActive',
+  'threadRequestIncoming',
+  'threadRequestOutgoing',
+  'threadAwaitingReply',
+  'threadBlocked',
+  'threadPaused',
+  'threadSuspended',
+  'threadPending',
+  'threadFailed',
+  'threadPhotoProcessing',
+  'threadPhotoBlocked',
+  'threadPhoto',
+  'threadRemoved',
+  'threadCollapsed',
+  'threadRevealed',
+  'threadSharedKinds',
+  'threadSharedUnavailable',
+  'threadSharing',
+  'threadAttachment',
+  'threadAttachmentUploading',
+  'threadAttachmentFailed',
+  'threadLinks',
+  'threadMuted',
+  'threadOlderLoading',
+  'threadOlderFailed',
+  'threadLongText',
+  'threadNotFound',
+  'threadError',
+  'threadOffline',
+  'threadStale',
+];
+
+// Every key of the API's shapes is present, null where nothing is known.
+const CONVERSATION_KEYS = [
+  'id',
+  'other',
+  'state',
+  'muted',
+  'unread',
+  'lastReadId',
+  'otherLastReadId',
+  'canSend',
+  'requestMessagesLeft',
+  'linksClickable',
+  'unverifiedCandidate',
+  'lastMessage',
+  'createdAt',
+];
+const MESSAGE_KEYS = [
+  'id',
+  'conversationId',
+  'senderId',
+  'isOwn',
+  'status',
+  'collapsed',
+  'removed',
+  'body',
+  'photo',
+  'shared',
+  'createdAt',
+];
+
+function all(): [string, ThreadViewModel][] {
+  return Object.entries(threadFixtures);
+}
+
+function dataOf(vm: ThreadViewModel) {
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+
+describe('the thread fixtures', () => {
+  it('exports exactly the named fixtures', () => {
+    expect(Object.keys(threadFixtures).sort()).toEqual([...NAMES].sort());
+  });
+
+  it('hold every key of the API shapes, each message id holding its time', () => {
+    for (const [, vm] of all()) {
+      if (vm.status !== 'ready') continue;
+      const { conversation, messages, zone } = vm.data;
+      expect(zone).toBe('America/New_York');
+      if (conversation !== null) {
+        expect(Object.keys(conversation).sort()).toEqual([...CONVERSATION_KEYS].sort());
+      }
+      for (const item of messages.items) {
+        expect(Object.keys(item.message).sort()).toEqual([...MESSAGE_KEYS].sort());
+        expect(messageIdTime(item.message.id)).toBe(item.message.createdAt);
+        expect(item.message.createdAt.startsWith('2026-11-16T')).toBe(true);
+      }
+    }
+  });
+
+  it('the reference thread: two stamps and "Seen" under the last message', () => {
+    const data = dataOf(threadFixtures.threadActive);
+    const items = data.messages.items;
+    expect(items).toHaveLength(6);
+    const [first, second] = items;
+    const gap =
+      Date.parse(second?.message.createdAt ?? '') - Date.parse(first?.message.createdAt ?? '');
+    expect(gap).toBeGreaterThan(30 * 60_000);
+    expect(data.seenMessageId).toBe(items[5]?.message.id);
+    expect(items[3]?.message.shared?.type).toBe('office');
+    expect(items[3]?.sharedHref).toBe('/office/zz-city-of-alder-city-council-ward-3');
+    expect(items.every((item) => item.enter === null)).toBe(true);
+  });
+
+  it('the screen states', () => {
+    expect(dataOf(threadFixtures.threadNew)).toMatchObject({
+      conversation: null,
+      startMode: 'request',
+      composer: { mode: 'open', canAttachPhoto: false, linksAllowed: false },
+    });
+    expect(dataOf(threadFixtures.threadRequestIncoming).composer.mode).toBe('request');
+    expect(dataOf(threadFixtures.threadAwaitingReply).composer.closedReason).toBe('awaiting_reply');
+    expect(dataOf(threadFixtures.threadBlocked).composer.closedReason).toBe('not_allowed');
+    expect(dataOf(threadFixtures.threadPaused).composer).toMatchObject({
+      closedReason: 'dms_paused',
+      pausedMessage: null,
+    });
+    expect(dataOf(threadFixtures.threadPending).messages.items.at(-1)?.local).toBe('pending');
+    expect(
+      dataOf(threadFixtures.threadFailed)
+        .messages.items.slice(-2)
+        .map((item) => item.failureCode),
+    ).toEqual(['awaiting_reply', null]);
+    expect(dataOf(threadFixtures.threadCollapsed).messages.items[0]?.onReveal).not.toBeNull();
+    expect(dataOf(threadFixtures.threadRevealed).messages.items[0]).toMatchObject({
+      revealed: true,
+      onReveal: null,
+    });
+    expect(dataOf(threadFixtures.threadAttachmentFailed).toast).toEqual({
+      seq: 1,
+      kind: 'upload',
+      copy: 'failed',
+    });
+    const long = dataOf(threadFixtures.threadLongText);
+    expect(Array.from(long.messages.items[0]?.message.body ?? '')).toHaveLength(2_000);
+    expect(long.other.user.name).toHaveLength(60);
+    expect(long.other.user.handle).toHaveLength(30);
+    expect(threadFixtures.threadStale).toMatchObject({ status: 'ready', stale: true });
+  });
+});

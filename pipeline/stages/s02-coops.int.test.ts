@@ -20,6 +20,7 @@ import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
 import type { Position } from '../lib/wkb.ts';
 import { writeXlsx } from '../lib/xlsx.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
+import { CoopSiteLeadSchema } from '../sources/coop-sites.ts';
 import { EIA_URL } from '../sources/eia861.ts';
 import { coopsSample } from '../sources/eia861.fixtures.ts';
 import { eoBmfUrl } from '../sources/irs-eobmf.ts';
@@ -27,7 +28,7 @@ import { irsBatchZip } from '../sources/irs990.fixtures.ts';
 import { batchUrl, indexUrl } from '../sources/irs990.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
-import { makeS02Coops } from './s02-coops.ts';
+import { AnnualDirectorSchema, makeS02Coops } from './s02-coops.ts';
 import { OfficeRefRowSchema } from './shared/office-ref.ts';
 
 const SAVED = '202640159349301609_public.xml';
@@ -302,6 +303,8 @@ describe('stage 2, co-ops', () => {
       'office_powers',
       'people',
       'officeholders',
+      'coop_sites',
+      'annual_directors',
       'office_refs',
       'facts',
     ]);
@@ -334,6 +337,11 @@ describe('stage 2, co-ops', () => {
     expect(
       (await rows(bucket, 'officeholders', BOfficeholderSchema)).every((h) => h.since === null),
     ).toBe(true);
+
+    // The synthetic ZZ index uses a different EIN than this real return.
+    // Both private files must exist, but neither may borrow the return's provenance.
+    expect(await rows(bucket, 'coop_sites', CoopSiteLeadSchema)).toEqual([]);
+    expect(await rows(bucket, 'annual_directors', AnnualDirectorSchema)).toEqual([]);
 
     // The batch was fetched once and deleted; only the matched return is kept beside the index.
     expect(fetcher.requests.filter((r) => r.url === batchUrl(2026, BATCH))).toHaveLength(1);

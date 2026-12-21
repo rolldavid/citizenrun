@@ -38,6 +38,22 @@ describe('the evaluators', () => {
     });
   });
 
+  it('applies a statutory minimum only after resolving the salary-based fee', () => {
+    const fee = { kind: 'percent_of_annual_pay', percent: 4, minimumCents: 10_000 } as const;
+    expect(evaluateFee(fee, office(0))).toBe(10_000);
+    expect(evaluateFee(fee, office(200_000))).toBe(10_000);
+    expect(evaluateFee(fee, office(250_000))).toBe(10_000);
+    expect(evaluateFee(fee, office(9_000_000))).toBe(360_000);
+    for (const pay of [null, -1, 0.5, Number.NaN, Number.MAX_SAFE_INTEGER]) {
+      expect(evaluateFee(fee, office(pay))).toBeNull();
+    }
+    for (const minimumCents of [-1, 500.5, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(evaluateFee({ ...fee, minimumCents }, office(500_000))).toBeNull();
+    }
+    expect(evaluateFee({ ...fee, percent: 0 }, office(500_000))).toBeNull();
+    expect(evaluateFee({ ...fee, percent: Number.NaN }, office(500_000))).toBeNull();
+  });
+
   it('signatures', async () => {
     await eachZone(() => {
       const inputs = { office: office(null) };

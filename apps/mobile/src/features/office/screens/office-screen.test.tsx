@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
+import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { postGridHeight } from '@/features/office/components/office-posts';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -189,6 +190,11 @@ function layOutPosts(width: number): HTMLElement {
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
+
+// What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadOfficePage();
+});
 
 describe('OfficeScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */
@@ -1174,6 +1180,73 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeReportSending);
     fireEvent.click(screen.getByTestId('office.report-open'));
     expect(screen.getByTestId('office.report-send').getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('officeShareDialog renders the overlay titled for an office', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const onConfirm = vi.fn();
+      const flow = dataOf(fixtures.officeShareDialog).repostFlow;
+      if (flow === null) throw new Error('the fixture has no share dialog');
+      draw(readyWith({ repostFlow: { ...flow, onConfirm } }));
+      const dialog = screen.getByRole('dialog', { name: 'Share this office with your followers?' });
+      expect(dialog).toBe(screen.getByTestId('post.repost-dialog'));
+      expect(within(dialog).getByLabelText('Add a line (optional)')).toBe(
+        screen.getByTestId('post.repost-note'),
+      );
+      expect(
+        within(dialog)
+          .getAllByRole('button')
+          .map((button) => button.textContent),
+      ).toEqual(['Cancel', 'Share']);
+      fireEvent.click(screen.getByTestId('post.repost-confirm'));
+      expect(onConfirm).toHaveBeenCalledWith(null);
+      // Closed, the page draws no dialog.
+      draw(fixtures.officeReady);
+      expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('officeShareMenu shows Share with your followers and Send in a message', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const onFollowers = vi.fn();
+      const menu = dataOf(fixtures.officeShareMenu).shareMenu;
+      draw(
+        readyWith({
+          shareMenu: {
+            ...menu,
+            extraItems: menu.extraItems.map((item) =>
+              item.id === 'shareToFollowers' ? { ...item, onSelect: onFollowers } : item,
+            ),
+          },
+        }),
+      );
+      // The device's own rows first, then the two an office adds.
+      expect(screen.getAllByRole('menuitem').map(nameOf)).toEqual([
+        'Share image',
+        'Share link',
+        'Copy link',
+        'Download image',
+        'Share with your followers',
+        'Send in a message',
+      ]);
+      expect(screen.queryByTestId('safety.share-menu-repost')).toBeNull();
+      expect(screen.getByTestId('safety.share-menu-send-in-message')).toBeTruthy();
+      fireEvent.click(screen.getByTestId('safety.share-menu-share-to-followers'));
+      expect(onFollowers).toHaveBeenCalledTimes(1);
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('officeLoggedOut renders no overlay', () => {
+    setViewport(...COMPACT);
+    expect(dataOf(fixtures.officeSignedOut).repostFlow).toBeNull();
+    draw(fixtures.officeSignedOut);
+    expect(screen.queryByTestId('post.repost-dialog')).toBeNull();
+    expect(screen.queryByTestId('post.repost-note')).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('signed out has no report button', () => {

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-21 04:05:32.985421+00",
+      "2023-05-23 04:07:34.714193+00",
+      "{}",
+      "ocd-vote/aca9f55c-9242-4f4f-a8a9-dc78f3b333ff",
+      "",
+      "Motion to withdraw from committee on Judiciary failed.",
+      "{}",
+      "2023-04-20T20:11:00+00:00",
+      "fail",
+      "ocd-bill/47d00033-39c3-4d3d-9637-53a637cfd5aa",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c6910725-c783-46dd-adfb-de4714fa35f5",
+        "yes",
+        "12",
+        "ocd-vote/aca9f55c-9242-4f4f-a8a9-dc78f3b333ff"
+      ],
+      [
+        "c7d5285b-1491-42e3-88d1-7c3a8e2102a3",
+        "no",
+        "15",
+        "ocd-vote/aca9f55c-9242-4f4f-a8a9-dc78f3b333ff"
+      ],
+      [
+        "d4d40391-1ece-4615-b944-5dd3bc1f2c78",
+        "absent",
+        "3",
+        "ocd-vote/aca9f55c-9242-4f4f-a8a9-dc78f3b333ff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-22 06:02:45.816759+00",
+      "2023-06-30 00:04:26.427708+00",
+      "{}",
+      "ocd-bill/47d00033-39c3-4d3d-9637-53a637cfd5aa",
+      "SB 1010",
+      "Relating to use of marijuana tax revenues for law enforcement purposes.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-22T18:32:27+00:00",
+      "2023-06-25T23:30:00+00:00",
+      "In committee upon adjournment.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2d4b6697-326b-4952-8ee4-48ef9abf9c9a",
+        "Introduced",
+        "",
+        "ocd-bill/47d00033-39c3-4d3d-9637-53a637cfd5aa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

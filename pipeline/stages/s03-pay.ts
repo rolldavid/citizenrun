@@ -1,13 +1,15 @@
 // Stage 3b (PIPE-pay): each pay register's records grouped into per-unit pay rows, and each statute
 // pay file entry grounded against its page with change detection (D-945). PIPE-expand joins both
 // files to the offices (D-942). No row, log line or file holds a person's name (D-084, D-116).
+import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { decodeHtml } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
-import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { isReadSource, loadSources } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
@@ -23,11 +25,22 @@ import {
   payDir,
 } from '../pay/data-files.ts';
 import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import {
+  NE_BASE,
+  NE_COURTS,
+  NE_DISTRICT_ROLES,
+  requiresDistrictRoles,
+} from '../pay/nebraska-salary.ts';
+import { riIssues, RI_TITLE, RI_LIMIT } from '../pay/rhode-island.ts';
+import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
+import { AR_REGISTER } from '../pay/arkansas-county.ts';
+import { nhProof } from '../sources/pay/nh-nhac.ts';
 import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
+import { citationText } from '../collect/citation-pages.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
@@ -35,11 +48,13 @@ import { schoolRegisterEvidence, schoolRegisterQuote } from '../pay/school-regis
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
+  citedParts,
   PayRegisterRowSchema,
   StatutePageRowSchema,
   StatutePayRowSchema,
 } from '../pay/schema.ts';
 import type {
+  CitedPart,
   PayRegisterRow,
   StatuteMark,
   StatutePageRow,
@@ -82,6 +97,8 @@ export type S03PayDeps = {
 };
 
 export type S03PayModule = StageModule & {
+  /** Before expansion check only new or edited citations. Never refresh registers here. */
+  repair: StageModule['run'];
   /** PIPE-pay step 1 (`--fetch`): every register that may be read, once for the run. */
   fetchRegisters(ctx: RunContext): Promise<Readonly<Record<string, RegisterEdition | null>>>;
   /** The counters of the state's last run in this process, for the command's dry-run line. */
@@ -191,6 +208,8 @@ async function registerRows(
       jurisdiction_key: key,
       position: record.position,
       rate: record.rate,
+      // A secondary school name match authorizes a stated rate only.
+      annual_observed: agency === null && record.annual_observed === true,
       // The extra district-name proof permits a stated position rate only.
       // Keep missing rates in the group, so mixed rows still veto a salary.
       paid_cents: agency === null ? record.paid_cents : null,
@@ -215,7 +234,8 @@ async function registerRows(
   if (countySurveys.has(id)) {
     if (grouped.rows.length !== matched.length || matched.length === 0)
       throw new Error('Incomplete county salary join');
-    const proof = id === IA_ISAC_REGISTER ? iowaProof : arkansasProof;
+    const proof =
+      id === IA_ISAC_REGISTER ? iowaProof : id === AR_REGISTER ? arkansasProof : nhProof;
     return {
       rows: grouped.rows.map((row) => proof(row, units)),
       counts: { ...counts, ...grouped.counts },
@@ -240,6 +260,7 @@ function mediaType(contentType: string | null): string {
 async function pageText(
   ctx: RunContext,
   result: Extract<FetchResult, { kind: 'ok' }>,
+  schedule: boolean,
 ): Promise<PageText> {
   const body = await ctx.bucket.getBytes(result.cacheKey);
   if (body === null) {
@@ -248,7 +269,15 @@ async function pageText(
   switch (mediaType(result.contentType)) {
     case 'text/html':
     case 'application/xhtml+xml':
-      return { kind: 'text', text: extractHtmlText(new TextDecoder('utf-8').decode(body)) };
+      // Follow the declared encoding for exact schedule proofs. Mississippi
+      // uses Windows-1252 spaces even in the effective date. Leave the
+      // existing text digests of unrelated statute pages untouched.
+      return {
+        kind: 'text',
+        text: extractHtmlText(
+          schedule ? decodeHtml(body, result.contentType) : new TextDecoder('utf-8').decode(body),
+        ),
+      };
     case 'application/pdf': {
       try {
         const pdf = await extractPdfText(body);
@@ -273,25 +302,35 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
     return null;
   }
   const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(sha));
-  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+  if (bytes === null) return null;
+  const text = gunzipSync(bytes).toString('utf8');
+  return textSha256(text) === sha ? text : null;
 }
 
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of an entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
+function priorMark(rows: readonly StatutePayRow[], entries: readonly StatutePayEntry[]) {
+  // A condition, eligibility limit or effective date may change even
+  // when the quoted rate stays the same. Review all parts together.
+  const schedules = new Map(
+    entries.filter((row) => row.service_schedule).map((row) => [row.key, row.service_schedule]),
   );
+  const previousRows = new Map(rows.map((row) => [row.key, row]));
+  /** The earlier mark of a part when the earlier entry cited the same page and quote. */
+  return (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
+    const row = previousRows.get(key);
+    if (
+      row === undefined ||
+      (schedules.has(key) && !isDeepStrictEqual(row.service_schedule, schedules.get(key)))
+    )
+      return null;
+    const old = citedParts(row).find(([name]) => name === part)?.[1];
+    if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
+      return null;
+    }
+    return row.grounded[part] ?? null;
+  };
 }
+
+class RepairDeferred extends Error {}
 
 export type StatuteGrounding = {
   readonly rows: readonly StatutePayRow[];
@@ -314,6 +353,7 @@ export async function groundStatutes(
   state: string,
   entries: readonly StatutePayEntry[],
   previous: { readonly rows: readonly StatutePayRow[]; readonly pages: readonly StatutePageRow[] },
+  repairOnly?: { readonly urls: ReadonlySet<string>; readonly until: number },
 ): Promise<StatuteGrounding> {
   const now = ctx.now.toISOString();
   const counts: Record<string, number> = {
@@ -327,19 +367,10 @@ export async function groundStatutes(
     statute_benefits_partial: 0,
   };
   const review: string[] = [];
-  const previousRows = new Map(previous.rows.map((row) => [row.key, row]));
+  const earlier = priorMark(previous.rows, entries);
   const previousPages = new Map(previous.pages.map((page) => [page.url, page]));
-  /** The earlier mark of a part when the earlier entry cited the same page and quote. */
-  const earlier = (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
-    const row = previousRows.get(key);
-    if (row === undefined) return null;
-    const old = citedParts(row).find(([name]) => name === part)?.[1];
-    if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
-      return null;
-    }
-    return row.grounded[part] ?? null;
-  };
 
+  const scheduleKeys = new Set(entries.filter((row) => row.service_schedule).map((row) => row.key));
   const byUrl = new Map<string, { key: string; part: StatutePart; node: CitedPart }[]>();
   for (const entry of entries) {
     const health = entry.benefits?.health ?? null;
@@ -365,8 +396,24 @@ export async function groundStatutes(
   for (const url of [...byUrl.keys()].sort(byteOrder)) {
     const parts = byUrl.get(url) ?? [];
     const before = previousPages.get(url) ?? null;
+    if (repairOnly !== undefined && !repairOnly.urls.has(url)) {
+      // Never advance the check time of an unrequested page or any part it supplied.
+      for (const { key, part, node } of parts) {
+        const mark = earlier(key, part, node);
+        if (mark === null) throw new Error('Missing prior statute mark');
+        setMark(key, part, mark);
+      }
+      if (before !== null) pages.push(before);
+      continue;
+    }
+    if (repairOnly && Date.now() >= repairOnly.until) throw new RepairDeferred();
+    // A previous network failure on a new quote has no usable answer.
+    // A conditional 304 alone would turn it into a permanent unsupported mark.
+    const retry = parts.some(
+      ({ key, part, node }) => earlier(key, part, node)?.reason === 'unreachable',
+    );
     const validators =
-      before !== null && (before.etag !== null || before.last_modified !== null)
+      !retry && before !== null && (before.etag !== null || before.last_modified !== null)
         ? { conditional: { etag: before.etag, lastModified: before.last_modified } }
         : {};
     const result = await ctx.fetcher.fetch({
@@ -374,6 +421,7 @@ export async function groundStatutes(
       class: 'crawl',
       method: 'GET',
       state,
+      ...(state === 'NV' ? { checkCitation: true as const } : {}),
       ...validators,
     });
     bump(counts, 'statute_pages');
@@ -389,7 +437,11 @@ export async function groundStatutes(
           : { ...before, checked_at: now },
       );
     } else if (result.kind === 'ok') {
-      const page = await pageText(ctx, result);
+      const page = await pageText(
+        ctx,
+        result,
+        parts.some(({ key }) => scheduleKeys.has(key)),
+      );
       if (page.kind === 'text') {
         const sha = await storeText(ctx.bucket, page.text);
         text = page.text;
@@ -407,13 +459,15 @@ export async function groundStatutes(
       }
     } else {
       const saved =
-        (result.kind === 'disallowed' && result.reason === 'local_only') ||
-        ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
-          result.kind === 'error' &&
-          result.reason === 'network' &&
-          result.status === null)
-          ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
-          : null;
+        result.kind === 'disallowed' && result.reason === 'local_only' && result.localBrowser
+          ? await citationText(ctx, state, url, before?.checked_at ?? null)
+          : (result.kind === 'disallowed' && result.reason === 'local_only') ||
+              ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
+                result.kind === 'error' &&
+                result.reason === 'network' &&
+                result.status === null)
+            ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
+            : null;
       if (saved === null) {
         readable = false;
         if (before !== null) pages.push(before);
@@ -448,7 +502,7 @@ export async function groundStatutes(
       bump(counts, 'statute_unchanged');
     }
     let keys: ReturnType<typeof textKeys> | null = null;
-    const ground = async (quote: string): Promise<boolean | null> => {
+    const ground = async (quote: string, schedule: boolean): Promise<boolean | null> => {
       if (keys === null) {
         const source = text ?? (await cachedText(ctx, before?.text_sha256 ?? null));
         if (source === null) return null;
@@ -462,13 +516,33 @@ export async function groundStatutes(
           return false;
         keys = textKeys(source);
       }
+      if (
+        url === NE_COURTS &&
+        (!isQuoteGrounded(NE_BASE, keys) ||
+          (requiresDistrictRoles(quote) && !isQuoteGrounded(NE_DISTRICT_ROLES, keys)))
+      )
+        return false;
+      if (
+        url === PA_EXECUTIVES &&
+        (!isQuoteGrounded(PA_COLUMNS, keys) || !isQuoteGrounded(PA_ISSUE, keys))
+      )
+        return false;
+      const ri = riIssues.get(url);
+      if (ri) {
+        for (const fragment of [RI_TITLE, RI_LIMIT, '* Effective ' + ri.effective, quote]) {
+          if (!keys.tight.includes(tightKey(fragment))) return false;
+        }
+      }
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;
+      // Do not let a punctuation-insensitive match change a monetary
+      // amount or convert a discretionary ceiling to an entitlement.
+      if (schedule) return keys.tight.includes(tightKey(quote));
       return isQuoteGrounded(quote, keys);
     };
     let regrounded = false;
     for (const { key, part, node } of parts) {
       const mark = earlier(key, part, node);
-      if (unchanged && mark !== null) {
+      if (unchanged && mark !== null && mark.reason !== 'unreachable') {
         // D-945: an unchanged page is not re-grounded; the check is today's.
         setMark(key, part, {
           grounded: mark.grounded,
@@ -478,7 +552,7 @@ export async function groundStatutes(
         continue;
       }
       regrounded = true;
-      const grounded = await ground(node.quote);
+      const grounded = await ground(node.quote, scheduleKeys.has(key));
       if (grounded === null) {
         setMark(key, part, { grounded: false, checked_at: now, reason: 'unreachable' });
         continue;
@@ -553,6 +627,111 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       .then((sources) => deps.registers.filter((entry) => mayRead(entry, sources)));
     return readable;
   };
+
+  // Leave most of the preflight job timeout for setup, in-flight requests and promotion.
+  // One process owns the budget for all planned states.
+  let repairUntil: number | undefined;
+  let remainingPages = 16;
+  async function repair(
+    ctx: RunContext,
+    state: string,
+    opts: Parameters<StageModule['run']>[2],
+  ): Promise<StageResult> {
+    repairUntil ??= Date.now() + 240_000;
+    const counts: Record<string, number> = {};
+    const skip = (reason?: string): StageResult => {
+      if (reason) counts[reason] = 1;
+      lastCounts.set(state, counts);
+      return { skipped: true, checks: [], files: [], datasets: {} };
+    };
+    statuteFiles ??= loadStatutePayFiles(deps.statutesDir, deps.dataDir);
+    const file = (await statuteFiles).get(state);
+    if (!file?.entries.length) return skip();
+    const snapshot = await readStageMeta(ctx.bucket, 's03-pay', state);
+    // Never turn a missing or unfamiliar stage into an empty register.
+    if (
+      snapshot === null ||
+      snapshot.state !== state ||
+      snapshot.stage !== 's03-pay' ||
+      !isDeepStrictEqual(snapshot.files.map((f) => f.name).sort(), Object.values(PAY_FILES).sort())
+    )
+      return skip('repair_incomplete');
+    const stored = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.statute,
+      StatutePayRowSchema,
+      snapshot,
+    );
+    if (!stored || stored.some((r) => r.state !== state)) return skip('repair_incomplete');
+    const earlier = priorMark(stored, file.entries);
+    const urls = new Set<string>();
+    for (const entry of file.entries) {
+      for (const [part, node] of citedParts(entry)) {
+        const mark = earlier(entry.key, part, node);
+        if (!mark) {
+          urls.add(node.source_url);
+          bump(counts, 'repair_missing');
+        } else if (!mark.grounded) bump(counts, 'statute_quote_ungrounded');
+        else if (mark.reason === 'carried') bump(counts, 'repair_carried');
+      }
+    }
+    if (urls.size === 0) return skip();
+    if (urls.size > remainingPages || Date.now() >= repairUntil) return skip('repair_deferred');
+    const pages = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.pages,
+      StatutePageRowSchema,
+      snapshot,
+    );
+    const coverage = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.coverage,
+      CoverageRowSchema,
+      snapshot,
+    );
+    const register = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.register,
+      PayRegisterRowSchema,
+      snapshot,
+    );
+    if (!pages || !coverage || !register) return skip('repair_incomplete');
+    // Keep all register counters, edition receipts and row dates verbatim.
+    for (const row of coverage)
+      if (!row.name.startsWith('statute_') && !row.name.startsWith('repair_'))
+        counts[row.name] = row.value;
+    remainingPages -= urls.size;
+    let grounding: StatuteGrounding;
+    try {
+      grounding = await groundStatutes(
+        ctx,
+        state,
+        file.entries,
+        { rows: stored, pages },
+        { urls, until: repairUntil },
+      );
+    } catch (error) {
+      if (error instanceof RepairDeferred) return skip('repair_deferred');
+      throw error;
+    }
+    const result = await output(ctx, state, opts, counts, register, grounding, snapshot.datasets);
+    const registerFile = (f: { name: string }) => f.name === PAY_FILES.register;
+    if (!isDeepStrictEqual(snapshot.files.find(registerFile), result.files.find(registerFile)))
+      return skip('repair_incomplete');
+    // Both hosted writers also share the same job lock. If a separate writer
+    // finished during this check, discard our parts under runner rule 4.
+    if (!isDeepStrictEqual(snapshot, await readStageMeta(ctx.bucket, 's03-pay', state)))
+      return skip('repair_raced');
+    return result;
+  }
 
   async function run(
     ctx: RunContext,
@@ -641,6 +820,25 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       rows: previousStatute,
       pages: previousPages,
     });
+    return output(
+      ctx,
+      state,
+      opts,
+      counts,
+      registerOut.sort(compareRegisterRows),
+      grounding,
+      datasets,
+    );
+  }
+  async function output(
+    ctx: RunContext,
+    state: string,
+    opts: Parameters<StageModule['run']>[2],
+    counts: Record<string, number>,
+    registerOut: readonly PayRegisterRow[],
+    grounding: StatuteGrounding,
+    datasets: StageResult['datasets'],
+  ): Promise<StageResult> {
     Object.assign(counts, grounding.counts);
 
     // Write (step 6).
@@ -648,7 +846,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
       .sort((a, b) => byteOrder(a.name, b.name));
     const files = [
-      await opts.out.writeRows(PAY_FILES.register, registerOut.sort(compareRegisterRows)),
+      await opts.out.writeRows(PAY_FILES.register, registerOut),
       await opts.out.writeRows(PAY_FILES.statute, grounding.rows),
       await opts.out.writeRows(PAY_FILES.pages, grounding.pages),
       await opts.out.writeRows(PAY_FILES.coverage, coverage),
@@ -686,6 +884,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       return Promise.resolve(PIPELINE_STATES.map((row) => row.code));
     },
     run,
+    repair,
     async fetchRegisters(ctx) {
       const out: Record<string, RegisterEdition | null> = {};
       fetchRequested.add(ctx);

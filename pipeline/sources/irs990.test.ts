@@ -147,6 +147,36 @@ describe('parseCoopReturn', () => {
     ]);
   });
 
+  it('ties a reporting period to the return header and the ordinal of a named director', () => {
+    const xml =
+      '<Return><ReturnHeader><Filer><EIN>990000001</EIN></Filer><ReturnTypeCd>990</ReturnTypeCd><TaxPeriodBeginDt>2024-07-01</TaxPeriodBeginDt><TaxPeriodEndDt>2025-06-30</TaxPeriodEndDt></ReturnHeader><ReturnData><IRS990><Form990PartVIISectionAGrp><PersonNm>Fixture Officer</PersonNm></Form990PartVIISectionAGrp><Form990PartVIISectionAGrp><PersonNm>Fixture Director</PersonNm><IndividualTrusteeOrDirectorInd>X</IndividualTrusteeOrDirectorInd></Form990PartVIISectionAGrp></IRS990></ReturnData></Return>';
+    const parse = (s: string) => {
+      const r = parseCoopReturn(s);
+      if (r === 'not_990') throw new Error('fixture');
+      return r;
+    };
+    expect(parse(xml).period).toEqual({ begin: '2024-07-01', end: '2025-06-30', ein: '990000001' });
+    expect(parse(xml).directors[0]?.partVII).toBe(2);
+    for (const broken of [
+      xml.replace('2024-07-01', '2024-02-30'),
+      xml.replace('2024-07-01', '2025-07-01'),
+      xml.replace('2024-07-01', '2021-07-01'),
+      xml.replace('990000001', '123'),
+      xml.replace('</ReturnHeader>', '<TaxPeriodEndDt>2025-06-30</TaxPeriodEndDt></ReturnHeader>'),
+    ]) {
+      expect(parse(broken).period).toBeUndefined();
+      expect(parse(broken).directors).toHaveLength(1);
+    }
+    expect(
+      parse(
+        xml.replace(
+          'Fixture Director</PersonNm>',
+          'Fixture Director</PersonNm><FormerOfcrDirectorTrusteeInd>X</FormerOfcrDirectorTrusteeInd>',
+        ),
+      ).directors[0]?.partVII,
+    ).toBeUndefined();
+  });
+
   it('a namespace prefix and a board that does not elect are read', () => {
     const xml = `<efile:Return xmlns:efile="http://www.irs.gov/efile"><efile:ReturnData><efile:IRS990>
 <efile:Organization501cInd organization501cTypeTxt="3">X</efile:Organization501cInd>

@@ -1,0 +1,64 @@
+# DATA-records-motion-rules
+body: or-senate
+version: '2026.1'
+rules:
+  - id: or-senate-committee-report
+    match: { question_pattern: '^Heard(?: and Reported Out(?: with Amendments)?)?$' }
+    kind: committee
+  - id: or-senate-minority-report
+    match:
+      question_pattern: '^(?:Rules suspended\. )?Motion to substitute Minority Report for Committee Report (?:carried|failed)\.$'
+    kind: amendment
+  - id: or-senate-suspend-rules-to-amend
+    match:
+      question_pattern: '^Motion to suspend the rules to amend the measure on the floor with .+ amendments (?:carried|failed)\.$'
+    kind: amendment
+  - id: or-senate-lay-on-the-table
+    match:
+      question_pattern: '^Motion to lay (?:the )?(?:bill|measure|resolution)(?:, together with .+,)? on the table (?:carried|failed)\.$'
+    kind: killing
+  - id: or-senate-withdraw-from-committee
+    match: { question_pattern: '^Motion to withdraw from committee on .+ (?:carried|failed)\.$' }
+    kind: procedure
+  - id: or-senate-refer-to-committee
+    match:
+      { question_pattern: '^Motion to (?:re-?)?refer to Committee on .+ (?:carried|failed)\.$' }
+    kind: procedure
+  - id: or-senate-reconsider
+    match:
+      question_pattern: '^(?:.+ moved for immediate reconsideration\. )?Motion to reconsider (?:carried|failed)\.$'
+    kind: procedure
+  - id: or-senate-calendar-change
+    match:
+      question_pattern: '^(?:Rules suspended\. )?(?:Third reading\. )?(?:Taken from .+ Calendar|Motion to (?:take from|postpone|postone) .+ Calendar)\b.*$'
+    kind: procedure
+  - id: or-senate-special-order
+    match: { question_pattern: '^Made (?:a )?Special Order of Business(?: by voice vote)?\.$' }
+    kind: procedure
+  - id: or-senate-refuse-to-concur
+    match: { question_pattern: '^Senate refused to concur in House amendments\.$' }
+    kind: procedure
+  - id: or-senate-third-or-final-reading
+    match:
+      question_pattern: '^(?:Rules suspended\. )?(?:Made (?:a )?special order of business(?: by voice vote)?\. )?(?:Special Order of Business[.,] )?(?:Third reading|Final reading)\. Carried by .+\. (?:Passed|Adopted|Bill failed)\.$'
+    kind: passage
+  - id: or-senate-read-final-time
+    match:
+      question_pattern: '^Under (?:the .+|Special Order of Business), ?read final time\. Carried by .+\. Adopted\.$'
+    kind: passage
+  - id: or-senate-passed-after-intervening-motion
+    match: { question_pattern: '^Carried by .+\. Passed\.$' }
+    kind: passage
+  - id: or-senate-concur-and-repass
+    match:
+      question_pattern: '^(?:Rules suspended\. )?Senate concurred in House amendments and (?:repassed bill|readopted Resolution)\.$'
+    kind: passage
+  - id: or-senate-conference-report-and-repassage
+    match:
+      question_pattern: '^(?:Rules suspended\. )?Senate (?:adopted|failed to adopt) Conference Committee Report and repass(?:ed)? bill\.$'
+    kind: passage
+  - id: or-senate-veto-override
+    match:
+      question_pattern: "^Motion to repass bill notwithstanding Governor's veto (?:carried|failed)\\b.*$"
+    kind: passage
+default: unknown

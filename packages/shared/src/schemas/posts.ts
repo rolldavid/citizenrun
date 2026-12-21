@@ -157,3 +157,42 @@ export const UnlikePostResponseSchema = z
   .meta({ id: 'UnlikePostResponse' });
 
 export type UnlikePostResponse = z.infer<typeof UnlikePostResponseSchema>;
+
+/** The path of `POST /v1/posts/:id/repost` (E-POST-07): a post, or a repost of it. */
+export const RepostPostParamsSchema = z.object(PostIdParams).meta({ id: 'RepostPostParams' });
+
+export type RepostPostParams = z.infer<typeof RepostPostParamsSchema>;
+
+/** The path of `DELETE /v1/posts/:id/repost` (E-POST-08): the original, or any repost of it. */
+export const UnrepostPostParamsSchema = z.object(PostIdParams).meta({ id: 'UnrepostPostParams' });
+
+export type UnrepostPostParams = z.infer<typeof UnrepostPostParamsSchema>;
+
+/** The path of `POST /v1/offices/:id/share` (E-POST-09). */
+export const ShareOfficeParamsSchema = z.object(PostIdParams).meta({ id: 'ShareOfficeParams' });
+
+export type ShareOfficeParams = z.infer<typeof ShareOfficeParamsSchema>;
+
+/** A repost's or a share's optional note: NFC-normalised and trimmed, empty means null, at most 280 code points. */
+export const RepostNoteSchema = optionalText(LIMITS.repostNoteChars);
+
+/** The body of `POST /v1/posts/:id/repost` (E-POST-07). */
+export const RepostPostBodySchema = z
+  .object({ note: RepostNoteSchema })
+  .meta({ id: 'RepostPostBody' });
+
+export type RepostPostBody = z.infer<typeof RepostPostBodySchema>;
+
+/** The body of `POST /v1/offices/:id/share` (E-POST-09), as E-POST-07's. */
+export const ShareOfficeBodySchema = z
+  .object({ note: RepostNoteSchema })
+  .meta({ id: 'ShareOfficeBody' });
+
+export type ShareOfficeBody = z.infer<typeof ShareOfficeBodySchema>;
+
+/** The answer of E-POST-08: the original's repost count after the change. */
+export const UnrepostPostResponseSchema = z
+  .object({ reposted: z.literal(false), repostCount: Count })
+  .meta({ id: 'UnrepostPostResponse' });
+
+export type UnrepostPostResponse = z.infer<typeof UnrepostPostResponseSchema>;

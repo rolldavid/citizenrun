@@ -3,6 +3,9 @@ import type { DeviceLocation, PermissionState } from '@/platform/location/types'
 import { runFeedLocationFlow } from './feed-location-flow';
 import { toastForLocation } from '../view-models/home-location';
 
+// The builder reaches the post feature's index, which draws screens a node test cannot load.
+vi.mock('@/features/post', () => ({ canRepost: () => false }));
+
 function setup(permission: PermissionState) {
   const location = {
     supported: true,

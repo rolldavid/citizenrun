@@ -16,7 +16,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse';
-import { createLogger } from '@citizenrun/shared';
+import { ORGANISATION_WORDS, createLogger } from '@citizenrun/shared';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { defaultCliDeps } from '../../cli.ts';
 import { loadEnv } from '../../env.ts';
@@ -56,35 +56,6 @@ const FIXTURE_SEATS: readonly (readonly [string, string])[] = [
   ['STATEREP', '2'],
   ['STATESEN', '1'],
 ];
-
-/** The words that mark a name as an organisation's; a row whose name holds none is never kept by name. */
-export const ORGANISATION_WORDS: ReadonlySet<string> = new Set([
-  'INC',
-  'LLC',
-  'LLP',
-  'PAC',
-  'ASSN',
-  'ASSOCIATION',
-  'COMMITTEE',
-  'UNION',
-  'COUNCIL',
-  'CORP',
-  'CORPORATION',
-  'COMPANY',
-  'FUND',
-  'PARTY',
-  'CAUCUS',
-  'TRIBE',
-  'NATION',
-  'GROUP',
-  'FOUNDATION',
-  'CLUB',
-  'LEAGUE',
-  'SOCIETY',
-  'BANK',
-  'CREDIT',
-  'CAMPAIGN',
-]);
 
 /** The legal-form words dropped when two spellings of one organisation are compared. */
 const FORM_WORDS: ReadonlySet<string> = new Set([

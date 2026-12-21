@@ -1,6 +1,7 @@
 // The state funding adapter contract and the per-state profile the run reads (PIPE-money-state).
 // Types only: the run itself tests no state code (INV-76); every per-state difference is data of
 // the state's own adapter entry.
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import type { FundingFiles } from '../../lib/data-files.ts';
 import type { RunContext, StageResult, StateCode } from '../../lib/runner.ts';
 import type { CategoryResult, ContributorHash, ContributorText } from '../categories/classify.ts';
@@ -105,6 +106,36 @@ export type StateSummaryRow = {
   readonly unitemisedCents: number | null;
 };
 
+/**
+ * One itemised expenditure of a campaign filer (PIPE-money-state step 4b). `purposeText` is read
+ * only by the run's purpose lookup and dropped; `payeeName` and `payeeEntityCode` go to the payee
+ * test, and a name is kept only for an organisation; `payeeZip` is used only for the in-memory
+ * count of distinct individuals.
+ */
+export type StateExpenditureRow = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD. */
+  readonly date: string;
+  readonly amountCents: number;
+  /** The state's own expenditure code, as filed. */
+  readonly purposeCode: string | null;
+  readonly purposeText: string | null;
+  readonly payeeName: string | null;
+  /** The state's own payee entity code, as filed. */
+  readonly payeeEntityCode: string | null;
+  readonly payeeZip: string | null;
+};
+
+/** One report's own figure for its expenditures (the spending lines' second source, D-944). */
+export type StateExpenditureTotal = {
+  readonly filerId: string;
+  readonly reportId: string;
+  /** YYYY-MM-DD, the end of the report's covered period. */
+  readonly periodTo: string;
+  readonly totalCents: number;
+};
+
 export interface StateMoneyAdapter {
   readonly id: StateAdapterId;
   readonly state: StateCode;
@@ -113,6 +144,10 @@ export interface StateMoneyAdapter {
   spending?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
   /** The report summaries of the window's filers, each report's latest amendment only (D-944). */
   summaries?(ctx: RunContext, window: StateWindow): AsyncIterable<StateSummaryRow>;
+  /** The itemised expenditures of the window's filers (PIPE-money-state step 4b). */
+  expenditures?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureRow>;
+  /** The reports' own expenditure totals of the window's filers, each report's latest amendment last. */
+  expenditureTotals?(ctx: RunContext, window: StateWindow): AsyncIterable<StateExpenditureTotal>;
 }
 
 /**
@@ -170,6 +205,10 @@ export type StateAdapterProfile = {
   readonly stateNameTokens: readonly string[];
   /** The data/sources.yaml ids the adapter reads. */
   readonly datasets: readonly string[];
+  /** The state's own expenditure codes and their purposes, by code only; any other code has none. */
+  readonly purposeClasses?: Readonly<Record<string, SpendingPurpose>>;
+  /** The state's own payee entity codes; absent, every payee counts as an individual. */
+  readonly payeeEntityClasses?: Readonly<Record<string, 'organisation' | 'individual'>>;
 };
 
 export type StateAdapterEntry = {

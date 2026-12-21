@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 06:50:47.937737+00",
+      "2024-05-01 06:50:47.937759+00",
+      "{}",
+      "ocd-vote/87124931-438a-4ec1-91af-8d07edab0b3f",
+      "",
+      "MOVE TO SPECIAL CALENDAR",
+      "{passage}",
+      "2024-02-28",
+      "fail",
+      "ocd-bill/9b71f6ef-7bbe-4c6c-84f9-3425aa68501c",
+      null,
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "0",
+      "HB 5331 in 2024#2024-02-28#https://www.wvlegislature.gov/legisdocs/2024/RS/votes/house/00399.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f34d3bc5-bc8b-4daf-b07b-a16aa46db015",
+        "yes",
+        "12",
+        "ocd-vote/87124931-438a-4ec1-91af-8d07edab0b3f"
+      ],
+      [
+        "f441c024-06e0-4d3c-ac49-838c48cfdbfe",
+        "no",
+        "77",
+        "ocd-vote/87124931-438a-4ec1-91af-8d07edab0b3f"
+      ],
+      [
+        "d2b83417-ca3f-4c51-8471-b882f2629de4",
+        "excused",
+        "0",
+        "ocd-vote/87124931-438a-4ec1-91af-8d07edab0b3f"
+      ],
+      [
+        "99a08f92-4740-4f64-9bd6-ca1b299c2245",
+        "not voting",
+        "11",
+        "ocd-vote/87124931-438a-4ec1-91af-8d07edab0b3f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-29 17:26:38.580702+00",
+      "2024-03-01 01:47:41.914534+00",
+      "{}",
+      "ocd-bill/9b71f6ef-7bbe-4c6c-84f9-3425aa68501c",
+      "HB 5331",
+      "Relating to boating safety education certificate",
+      "{bill}",
+      "{\"Natural Resources\"}",
+      "ocd-organization/3fcd7789-fa25-4d8b-a4b9-7c0d1d0f8bc4",
+      "b2b86c3c-a6de-4cd7-ae7f-f922de6d90c5",
+      "2024-01-29",
+      "2024-02-28",
+      "On 3rd reading, House Calendar",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8d736b7d-e9fe-4b50-801d-ecf4bc3eb5a6",
+        "Committee Substitute",
+        "",
+        "ocd-bill/9b71f6ef-7bbe-4c6c-84f9-3425aa68501c",
+        "{}",
+        ""
+      ],
+      [
+        "87e25350-d075-41f1-a6b5-35b9bd67b04c",
+        "Introduced Version",
+        "",
+        "ocd-bill/9b71f6ef-7bbe-4c6c-84f9-3425aa68501c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

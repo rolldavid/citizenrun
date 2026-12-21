@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-12 01:26:49.853482+00",
+      "2024-05-12 01:26:49.853547+00",
+      "{}",
+      "ocd-vote/36de5cc8-63c5-415e-af5f-ebd9caa6a7dd",
+      "",
+      "3rd Reading",
+      "{passage}",
+      "2024-05-09",
+      "pass",
+      "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+      null,
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "ocd-organization/705ec497-4b18-4a39-a0e0-ce114a2f3c78",
+      "0",
+      "https://www.scstatehouse.gov/votehistory.php?KEY=24881"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dfcf4d28-b35b-471b-a963-92d255541a07",
+        "yes",
+        "40",
+        "ocd-vote/36de5cc8-63c5-415e-af5f-ebd9caa6a7dd"
+      ],
+      [
+        "48b39a1e-8a07-450f-b7ca-d27db64f3347",
+        "no",
+        "1",
+        "ocd-vote/36de5cc8-63c5-415e-af5f-ebd9caa6a7dd"
+      ],
+      [
+        "6daadb82-850e-4fc3-90ae-1580f61e55ba",
+        "other",
+        "5",
+        "ocd-vote/36de5cc8-63c5-415e-af5f-ebd9caa6a7dd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-02 20:39:07.117068+00",
+      "2024-07-17 15:17:27.787711+00",
+      "{}",
+      "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+      "H 3865",
+      "Law enforcement and judicial privacy protection",
+      "{bill}",
+      "{}",
+      "ocd-organization/11144d16-6b61-4e2a-94fe-6f9c24e36193",
+      "a5d83464-9daa-4dd4-aac4-71a7053fd852",
+      "2023-02-02",
+      "2024-07-17",
+      "Act No. 220",
+      "2024-05-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b95226c7-c21b-42ff-936a-06526636acb6",
+        "02/02/2023",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "33001821-91dd-41fc-9bcb-9b0d130a44b7",
+        "03/29/2023",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "23ae1e35-4f9a-4ac0-83d6-8a362470fee9",
+        "04/10/2024",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "0f2d2f99-c9ff-4308-91e1-ced09802ac6f",
+        "04/25/2024",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "d2a064fa-7fed-4960-a7f2-ac2fdecf7bc7",
+        "05/09/2024",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "535b3798-7b8e-474c-bccc-b9f3592d7965",
+        "06/26/2024",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ],
+      [
+        "293f151e-fd42-4018-bca2-5c250e176ae1",
+        "Filed",
+        "",
+        "ocd-bill/0afadb1c-74f4-45e0-8321-08c1fed587f4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

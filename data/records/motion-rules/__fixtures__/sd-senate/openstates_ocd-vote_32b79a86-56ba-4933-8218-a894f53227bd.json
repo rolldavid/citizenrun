@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-01 01:42:00.835504+00",
+      "2023-03-01 01:42:00.835522+00",
+      "{}",
+      "ocd-vote/32b79a86-56ba-4933-8218-a894f53227bd",
+      "",
+      "Concurred in amendments",
+      "{amendment}",
+      "2023-02-28",
+      "pass",
+      "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+      null,
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "0",
+      "https://sdlegislature.gov/api/Votes/77778"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f58df4a2-8510-4fd8-bd28-e135a6e84e6c",
+        "yes",
+        "33",
+        "ocd-vote/32b79a86-56ba-4933-8218-a894f53227bd"
+      ],
+      [
+        "daf70d24-e4df-4d5b-b203-dc99cc791fd9",
+        "no",
+        "2",
+        "ocd-vote/32b79a86-56ba-4933-8218-a894f53227bd"
+      ],
+      [
+        "8982ad2d-1db2-42ae-8318-b73897d346c0",
+        "excused",
+        "0",
+        "ocd-vote/32b79a86-56ba-4933-8218-a894f53227bd"
+      ],
+      [
+        "4e6e9a49-7ef9-4fee-b4fd-2e5c81061ae1",
+        "absent",
+        "0",
+        "ocd-vote/32b79a86-56ba-4933-8218-a894f53227bd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-04 16:25:44.165365+00",
+      "2023-04-19 16:43:45.735623+00",
+      "{}",
+      "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+      "SB 8",
+      "revise provisions relating to addiction and prevention services professionals.",
+      "{bill}",
+      "{\"Boards and Commissions\",\"Executive/Judiciary Request\",Fees,\"Professions and Occupations\"}",
+      "ocd-organization/5a7260e0-bd1e-4f37-949f-ebb386e8bacc",
+      "127d32c2-0ba5-4306-a919-e909159879e5",
+      "2023-01-10",
+      "2023-03-09",
+      "Signed by the Governor on 2023-03-09 S.J. 475",
+      "2023-03-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7f269543-26e5-4382-bf61-7dafa0ea579d",
+        "8A",
+        "",
+        "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+        "{}",
+        ""
+      ],
+      [
+        "a8b33cf5-eb5f-4da4-b5cc-cfd02ba918ab",
+        "Introduced",
+        "2023-01-03",
+        "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+        "{}",
+        ""
+      ],
+      [
+        "4bc0c75a-accb-46d3-96f3-3495dc0863e0",
+        "House Health and Human Services Engrossed",
+        "2023-02-21",
+        "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+        "{}",
+        ""
+      ],
+      [
+        "5582eb39-fd38-443e-954f-fb766c211dfe",
+        "Enrolled",
+        "2023-03-01",
+        "ocd-bill/29a33662-62a5-41d4-b6db-1937e88428cd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,13 +1,15 @@
 // The `wa-pdc` capture tool, run by hand on the owner's machine:
 //   pnpm --filter @citizenrun/pipeline exec tsx sources/states/wa-pdc-capture.ts <mode> ...
-// Modes: `fixtures --out <dir> [--only statewide]` (the adapter's saved samples; with `--only
-// statewide` the statewide files alone), `check-links [--reports <n,n,n>]`
-// (the two report link forms' statuses) and `check-sum --spelling "<s>" --committees <id,id>
-// --year <yyyy>` (one organisation's filed dollars and rows). Test and capture code only: no
+// Modes: `fixtures --out <dir>` (the adapter's saved samples), `expenditure-fixtures --out <dir>
+// --committees <id,id> --year <yyyy>` (the expenditure and campaign summary samples),
+// `check-links [--reports <n,n,n>]` (the two report link forms' statuses) and `check-sum
+// --spelling "<s>" --committees <id,id> --year <yyyy>` (one organisation's filed dollars and
+// rows). Test and capture code only: no
 // command imports it. Every request goes through the pipeline's fetcher (`stream`), with the
 // project's user agent and every rule of the crawl policy. A full-row response is redacted in
 // memory and only the redacted copy is written; unredacted bytes never reach the disk. The tool
 // never uses the pipeline's home bucket.
+// `fixtures --only statewide` writes the statewide files alone.
 import { createHash } from 'node:crypto';
 import { existsSync, realpathSync, rmSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -24,18 +26,24 @@ import type { RunContext } from '../../lib/runner.ts';
 import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import { writeFixture } from '../../testing/money-fixtures.ts';
 import {
+  EXPENDITURE_SELECT,
   FILER_SELECT,
   IE_SELECT,
   ORG_SELECT,
+  SUMMARY_SELECT,
   WA_PDC_CONTRIBUTIONS,
+  WA_PDC_EXPENDITURES,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_NOT_ITEMISED_LABEL,
+  WA_PDC_SUMMARY,
   WA_RESPONSE_MAX_BYTES,
   WA_STATEWIDE_OFFICES,
   buildSoqlUrl,
   waFilerWhere,
   waPdcReportUrl,
 } from './wa-pdc.ts';
+import type { WaDatasetId } from './wa-pdc.ts';
 
 /** The pipeline's home bucket, which this tool never uses. */
 const HOME_BUCKET = 'data';
@@ -130,6 +138,19 @@ export const WA_FIXTURE_NAMES = [
 /** The statewide campaign the fixture keeps: every candidate committee of one office and year. */
 const STATEWIDE_CAPTURE = { office: 'GOVERNOR', year: 2024 } as const;
 const OFFICES_MAX = 1000;
+
+/** The fixture files `expenditure-fixtures` writes, each with its sidecar. */
+export const WA_EXPENDITURE_FIXTURE_NAMES = [
+  'metadata-expenditures.json',
+  'metadata-summary.json',
+  'expenditure-codes.json',
+  'expenditures.json',
+  'expenditures-full.json',
+  'summary.json',
+] as const;
+
+type FixtureName =
+  (typeof WA_FIXTURE_NAMES)[number] | (typeof WA_EXPENDITURE_FIXTURE_NAMES)[number];
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -428,7 +449,7 @@ type Written = { name: string };
 async function write(
   ctx: RunContext,
   out: string,
-  name: (typeof WA_FIXTURE_NAMES)[number],
+  name: FixtureName,
   bytes: Buffer,
   raw: Raw,
   transformations: string[] | null,
@@ -445,8 +466,12 @@ async function write(
 async function captureMetadata(
   ctx: RunContext,
   out: string,
-  datasetId: 'kv7h-kjye' | '67cp-h962',
-  name: 'metadata-contributions.json' | 'metadata-ie.json',
+  datasetId: WaDatasetId,
+  name:
+    | 'metadata-contributions.json'
+    | 'metadata-ie.json'
+    | 'metadata-expenditures.json'
+    | 'metadata-summary.json',
 ): Promise<Written> {
   const raw = await streamRaw(ctx, WA_PDC_METADATA(datasetId));
   const json = JSON.parse(raw.bytes.toString('utf8')) as { columns?: unknown };
@@ -907,6 +932,182 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
 }
 
 // ---------------------------------------------------------------------------------------------
+// The expenditure-fixtures mode
+
+const EXPENDITURES_MAX = 20;
+const EXPENDITURES_FULL_MAX = 8;
+
+/**
+ * Rows of every kind the adapter's cases need first (a negative correction, an in-kind row, an
+ * itemised row with no code, a non-itemised row, a code filed with a trailing space), then one row
+ * per further code, up to `max`, in the answer's order.
+ */
+function pickExpenditureRows(
+  rows: readonly Row[],
+  max: number,
+): { kept: Row[]; missing: string[] } {
+  const raw = (row: Row, key: string): string | null =>
+    typeof row[key] === 'string' ? row[key] : null;
+  const wanted: readonly (readonly [string, (row: Row) => boolean])[] = [
+    ['a negative correction', (row) => (textOf(row, 'amount') ?? '').startsWith('-')],
+    ['an in-kind row', (row) => textOf(row, 'code') === 'Inkind contribution'],
+    [
+      'an itemised row with no code',
+      (row) =>
+        textOf(row, 'itemized_or_non_itemized') === 'Itemized' && textOf(row, 'code') === null,
+    ],
+    ['a non-itemised row', (row) => textOf(row, 'itemized_or_non_itemized') === 'Non-itemized'],
+    [
+      'a small-expenses total flagged itemised',
+      (row) =>
+        textOf(row, 'itemized_or_non_itemized') === 'Itemized' &&
+        WA_NOT_ITEMISED_LABEL.test(textOf(row, 'recipient_name') ?? ''),
+    ],
+    ['a code with a trailing space', (row) => (raw(row, 'code') ?? '').endsWith(' ')],
+  ];
+  const chosen = new Set<Row>();
+  const missing: string[] = [];
+  for (const [label, test] of wanted) {
+    const row = rows.find((candidate) => !chosen.has(candidate) && test(candidate));
+    if (row === undefined) missing.push(label);
+    else if (chosen.size < max) chosen.add(row);
+  }
+  const codes = new Set([...chosen].map((row) => textOf(row, 'code')));
+  for (const row of rows) {
+    if (chosen.size >= max) break;
+    const code = textOf(row, 'code');
+    if (!codes.has(code)) {
+      codes.add(code);
+      chosen.add(row);
+    }
+  }
+  return { kept: rows.filter((row) => chosen.has(row)), missing };
+}
+
+/** The name tokens of a payee that may be a person's: never the non-itemised label or a code's word. */
+function payeeTokens(row: Row, codeWords: ReadonlySet<string>): string[] {
+  const name = textOf(row, 'recipient_name');
+  if (name === null || WA_NOT_ITEMISED_LABEL.test(name)) return [];
+  return nameTokens(name).filter(
+    (token) => !ORGANISATION_WORDS.has(token) && !codeWords.has(token),
+  );
+}
+
+/** Every recipient name became Fixture Person, whether a person's or a vendor's (none is typed). */
+function expenditureDecide(column: string, row: Row): Choice {
+  if (column === 'id') return 'keep';
+  if (column === 'recipient_name') {
+    return WA_NOT_ITEMISED_LABEL.test(textOf(row, column) ?? '') ? 'keep' : 'person';
+  }
+  if (column === 'payee' || column === 'creditor') return 'person';
+  if (column.startsWith('recipient_')) return 'fixture';
+  if (column === 'description' || column === 'row_checksum') return 'fixture';
+  return 'keep';
+}
+
+async function captureExpenditureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void> {
+  const out = resolve(need(args, 'out'));
+  const committees = need(args, 'committees')
+    .split(',')
+    .filter((id) => id !== '');
+  const year = need(args, 'year');
+  if (!/^[0-9]{4}$/u.test(year)) {
+    throw new CaptureUsageError('--year is four digits');
+  }
+  const ids = committeeList(committees);
+  await mkdir(out, { recursive: true });
+  const written: Written[] = [];
+
+  written.push(await captureMetadata(ctx, out, 'tijg-9zyp', 'metadata-expenditures.json'));
+  written.push(await captureMetadata(ctx, out, '3h9x-7bvm', 'metadata-summary.json'));
+
+  // The legislative campaigns' expenditure codes since the state money floor, unchanged.
+  const codes = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: 'code,itemized_or_non_itemized,count(id) AS row_count',
+      $where: `election_year >= ${String(STATE_MONEY_FIRST_YEAR)} AND type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR')`,
+      $group: 'code,itemized_or_non_itemized',
+      $order: 'code,itemized_or_non_itemized',
+    }),
+  );
+  written.push(await write(ctx, out, 'expenditure-codes.json', codes.bytes, codes, null));
+  const codeWords = new Set(rowsOf(codes).flatMap((row) => upperTokens(textOf(row, 'code') ?? '')));
+
+  // The adapter's own query for the committees, cut and redacted.
+  const expenditures = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: EXPENDITURE_SELECT.join(','),
+      $where: `election_year=${year} AND committee_id in(${ids})`,
+      $order: 'id,origin',
+      $limit: String(FETCH_ROWS),
+      $offset: '0',
+    }),
+  );
+  const expenditureRows = rowsOf(expenditures);
+  const picked = redactWithRetry({
+    name: 'expenditures.json',
+    rows: expenditureRows,
+    pick: (rows) => {
+      const choice = pickExpenditureRows(rows, EXPENDITURES_MAX);
+      for (const lack of choice.missing) fail(`expenditures.json: no ${lack} among the rows`);
+      return choice.kept;
+    },
+    decide: expenditureDecide,
+    tokensOf: (row) => payeeTokens(row, codeWords),
+  });
+  written.push(
+    await write(ctx, out, 'expenditures.json', picked.bytes, expenditures, [
+      `cut to ${String(picked.kept)} of ${String(expenditureRows.length)} rows: committees ${committees.join(', ')}, election year ${year}, rows of every kind and code first`,
+      'ids replaced by FIXTURE-<n>',
+      ...redactedLines(picked.redaction),
+      'every recipient_name but the non-itemised label became Fixture Person; description became Fixture',
+    ]),
+  );
+
+  // Every column of a few rows of the first committee, cut and redacted.
+  const full = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_EXPENDITURES, {
+      $select: '*',
+      $where: `election_year=${year} AND committee_id='${committees[0] ?? ''}'`,
+      $order: 'id,origin',
+      $limit: '2000',
+    }),
+  );
+  const fullOut = redactWithRetry({
+    name: 'expenditures-full.json',
+    rows: rowsOf(full),
+    pick: (rows) => pickExpenditureRows(rows, EXPENDITURES_FULL_MAX).kept,
+    decide: expenditureDecide,
+    tokensOf: (row) => payeeTokens(row, codeWords),
+  });
+  written.push(
+    await write(ctx, out, 'expenditures-full.json', fullOut.bytes, full, [
+      `cut to ${String(fullOut.kept)} rows of committee ${committees[0] ?? ''}, election year ${year}: rows of every kind first`,
+      'ids replaced by FIXTURE-<n>',
+      ...redactedLines(fullOut.redaction),
+      'every recipient_name but the non-itemised label, the payee and the creditor became Fixture Person',
+    ]),
+  );
+
+  // The campaign summaries of the committees, unchanged: no contact column is requested.
+  const summary = await streamRaw(
+    ctx,
+    buildSoqlUrl(WA_PDC_SUMMARY, {
+      $select: SUMMARY_SELECT.join(','),
+      $where: `election_year=${year} AND filer_type='CA' AND committee_id in(${committees.join(',')})`,
+      $order: 'id',
+      $limit: String(FETCH_ROWS),
+      $offset: '0',
+    }),
+  );
+  written.push(await write(ctx, out, 'summary.json', summary.bytes, summary, null));
+  print(`written ${String(written.length)}`);
+}
+
+// ---------------------------------------------------------------------------------------------
 // check-links and check-sum
 
 /** The latest even year at or before today. */
@@ -986,7 +1187,9 @@ export type CaptureArgs = { mode: string; flags: ReadonlyMap<string, string> };
 export function parseCaptureArgs(argv: readonly string[]): CaptureArgs {
   const [mode, ...rest] = argv;
   if (mode === undefined) {
-    throw new CaptureUsageError('usage: wa-pdc-capture.ts <fixtures|check-links|check-sum> ...');
+    throw new CaptureUsageError(
+      'usage: wa-pdc-capture.ts <fixtures|expenditure-fixtures|check-links|check-sum> ...',
+    );
   }
   const flags = new Map<string, string>();
   for (let i = 0; i < rest.length; i += 2) {
@@ -1010,6 +1213,7 @@ function need(args: CaptureArgs, name: string): string {
 
 const MODES: Readonly<Record<string, (ctx: RunContext, args: CaptureArgs) => Promise<void>>> = {
   fixtures: captureFixtures,
+  'expenditure-fixtures': captureExpenditureFixtures,
   'check-links': checkLinks,
   'check-sum': checkSum,
 };

@@ -427,7 +427,13 @@ legislature:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
       quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
       citation: 'Utah Code 20A-9-403(1)(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 30100
+      period: 'day'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Legislative Compensation Commission, 2026 report, p. 7. Authorized legislative days only. The general session is paid as a 45-day lump sum. Excludes leadership pay, expenses and the proposed 2027 increase.'
     schedule: 'ut_legislature'
     track_set: 'ut_qpp'
     powers: []
@@ -492,7 +498,13 @@ legislature:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
       quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
       citation: 'Utah Code 20A-9-403(1)(b)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 30100
+      period: 'day'
+      source_url: 'https://le.utah.gov/interim/2026/pdf/00000488.pdf'
+      quote: 'Utah’s state legislators receive a daily salary of $301 per day for all authorized legislative days'
+      citation: 'Utah Legislative Compensation Commission, 2026 report, p. 7. Authorized legislative days only. The general session is paid as a 45-day lump sum. Excludes leadership pay, expenses and the proposed 2027 increase.'
     schedule: 'ut_legislature'
     track_set: 'ut_qpp'
     powers: []

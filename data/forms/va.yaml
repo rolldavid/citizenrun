@@ -1,9 +1,15 @@
 # Virginia's official candidate forms (PIPE-forms, D-334): the Department of Elections' own files. The candidate
 # campaign committee's statement of organization is filed only online and has no form file.
+# https://www.elections.virginia.gov/candidatepac-info/candidate-forms/
+# links these January 2027 revisions for all offices except President.
+# ELECT-501 now covers federal, statewide, legislative and local candidates.
+# Use the letter-size petition and avoid listing the legal-size alternative twice.
 - id: va-certificate-of-candidate-qualification
   kind: declaration
-  title: Certificate of Candidate Qualification (SBE 501)
+  title: Certificate of Candidate Qualification (ELECT 501)
   office_types: &offices
+    - us-senate
+    - us-house
     - governor
     - attorney-general
     - statewide-executive-other
@@ -21,7 +27,8 @@
     - soil-water-conservation-board
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.elections.virginia.gov/media/formswarehouse/campaign-finance/2018/candidates/SBE_501_4-rev7-18.pdf
+  source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-access-documents/ELECT-501-Certificate-of-Candidate-Qualification-(Rev-1-2027).pdf
+  reviewed_sha256: ce3a12a8968d6cbda11721c4e8401c1130f8f9e9b710b5b5a4e3132e9d42c145
   field_map: null
 - id: va-declaration-of-candidacy
   kind: declaration
@@ -29,21 +36,25 @@
   office_types: *offices
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.elections.virginia.gov/media/formswarehouse/ballot-access-candidate-qualification/sbe-505-520-declaration-of-candidacy/ELECT-505-520-Declaration-of-Candidacy-(Rev-7-1-24).pdf
+  source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-access-documents/ELECT-505-520-Declaration-of-Candidacy-(Rev-1-2027).pdf
+  reviewed_sha256: 5af20af016ccac76b9b9b1f4e2c8c787251a011e8deecd8d412b0e2f92abeb57
   field_map: null
 - id: va-petition-of-qualified-voters
   kind: petition
-  title: Petition of Qualified Voters (SBE 506/521), letter size
+  title: Petition of Qualified Voters (ELECT 506/521), letter size
   office_types: *offices
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.elections.virginia.gov/media/formswarehouse/ballot-access-candidate-qualification/sbe-506-521-petition-of-qualified-voters/ELECT-506-521-Petition-of-Qualified-Voters-letter-size-(rev-5-8-24).pdf
+  source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2027-candidate-access-documents/ELECT-506-521-Petition-of-Qualified-Voters---letter-size-(Rev-1-2027).pdf
+  reviewed_sha256: 0157d7dc62fd69ddd9c32e9fdbbf913ffffedad54c0d0002966f9b1086db7b8d
   field_map: null
+# ELECT-522(C), "Who uses this form?", lists these four primary races only.
+# Virginia's statewide-executive-other is the Lieutenant Governor.
 - id: va-statement-of-petition-signatures-primary
   kind: other
   title: Statement of Petition Signatures for Primary Candidates (ELECT 522(C))
-  office_types: *offices
+  office_types: [us-senate, governor, statewide-executive-other, attorney-general]
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line: ['party:democratic', 'party:republican']
   source_url: https://www.elections.virginia.gov/media/candidatesandpacs/ELECT-522(C)-Statement-of-Petition-Signatures-for-Primary-Candidates-rev-2-16-21-(fillable).pdf
   field_map: null

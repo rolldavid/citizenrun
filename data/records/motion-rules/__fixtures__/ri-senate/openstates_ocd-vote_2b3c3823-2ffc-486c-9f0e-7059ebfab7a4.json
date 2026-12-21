@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-15 03:07:36.795524+00",
+      "2023-06-15 03:07:36.795541+00",
+      "{}",
+      "ocd-vote/2b3c3823-2ffc-486c-9f0e-7059ebfab7a4",
+      "",
+      "Passage",
+      "{passage}",
+      "2023-06-14",
+      "pass",
+      "ocd-bill/b7937df4-b346-4e65-8212-33669bf71028",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15628"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c6d099e3-6b6c-487d-b212-ee42a81167f4",
+        "yes",
+        "35",
+        "ocd-vote/2b3c3823-2ffc-486c-9f0e-7059ebfab7a4"
+      ],
+      [
+        "95f0b0f9-766b-4742-bb56-b5d542e9c0ca",
+        "no",
+        "1",
+        "ocd-vote/2b3c3823-2ffc-486c-9f0e-7059ebfab7a4"
+      ],
+      [
+        "2e860631-c35f-49b9-8b62-6f66db64326a",
+        "other",
+        "2",
+        "ocd-vote/2b3c3823-2ffc-486c-9f0e-7059ebfab7a4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-17 18:44:14.760883+00",
+      "2023-06-15 03:03:34.558301+00",
+      "{}",
+      "ocd-bill/b7937df4-b346-4e65-8212-33669bf71028",
+      "SB 304",
+      "AN ACT RELATING TO MOTOR AND OTHER VEHICLES -- MISCELLANEOUS RULES (Adds grass/grass clippings to the items prohibited from being deposited or blown onto a highway or roadway.)",
+      "{bill}",
+      "{Environment,Highways,Litter,\"Motor Vehicles\",Roads}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-02-16",
+      "2023-06-14",
+      "06/14/2023 Senate read and passed",
+      "2023-06-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e5dcef36-55f8-41a5-9616-09a18deb75ff",
+        "304",
+        "",
+        "ocd-bill/b7937df4-b346-4e65-8212-33669bf71028",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

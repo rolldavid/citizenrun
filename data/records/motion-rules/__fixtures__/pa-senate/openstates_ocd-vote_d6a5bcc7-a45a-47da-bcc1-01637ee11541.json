@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-03 04:05:00.936611+00",
+      "2024-12-03 04:05:00.936637+00",
+      "{}",
+      "ocd-vote/d6a5bcc7-a45a-47da-bcc1-01637ee11541",
+      "",
+      "Committee vote (State Government): Adopt Amendment",
+      "{}",
+      "2023-01-09T05:00:00+00:00",
+      "pass",
+      "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+      null,
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "0",
+      "https://www.palegis.us/senate/committees/roll-call-votes/vote-list/vote-summary?committeecode=41&rollcallid=7&sessYr=2023&sessInd=0#SB 1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4e68840d-7617-4569-964a-a6bd53e26441",
+        "yes",
+        "8",
+        "ocd-vote/d6a5bcc7-a45a-47da-bcc1-01637ee11541"
+      ],
+      [
+        "81b2d889-9ec5-4f8e-a63f-a271fd6a8d47",
+        "no",
+        "3",
+        "ocd-vote/d6a5bcc7-a45a-47da-bcc1-01637ee11541"
+      ],
+      [
+        "e7bace2e-dbe6-4ed6-8a93-1c0d1356b565",
+        "other",
+        "0",
+        "ocd-vote/d6a5bcc7-a45a-47da-bcc1-01637ee11541"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-07 08:03:57.14821+00",
+      "2024-12-03 04:04:53.871071+00",
+      "{}",
+      "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+      "SB 1",
+      "A Joint Resolution proposing an amendment to the Constitution of the Commonwealth of Pennsylvania, further providing for courts to be open and suits against the Commonwealth.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9443a886-8032-4502-b99d-551735ec9606",
+      "9ac6a49b-d8b6-48fe-aa32-6fbe396a26e8",
+      "2023-01-06T05:00:00+00:00",
+      "2023-06-05T04:00:00+00:00",
+      "Referred to Rules & Executive Nominations",
+      "2023-05-22T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a6b7e9cc-4b6d-4d64-be97-f4953546d824",
+        "Printer's No. PN0385",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "c886ed13-310f-4718-882d-c16374c26f94",
+        "House Amendment A00142",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "2452dafe-ffae-4fda-a268-366573229a8c",
+        "House Amendment A00143",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "eaa1d35e-6269-4bfe-bb45-565570d62365",
+        "Printer's No. PN0026",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "18ad86b4-59cf-42e7-8805-a35107a31d3b",
+        "Senate Amendment A00016",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "b9efe585-64f5-4d50-800b-b1a86dd352c7",
+        "Senate Amendment A00017",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "480b6374-3f2e-4627-ad3a-adcac62e3f37",
+        "Senate Amendment A00018",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "370aa374-1399-4e16-ab03-e2ba264ea7f3",
+        "Printer's No. PN0022",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "50627576-292e-4271-a35e-3188e684ee99",
+        "Senate Amendment A00013",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "c909e9e7-76d7-4b32-9646-a3f928a5465c",
+        "Printer's No. PN0014",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ],
+      [
+        "8fe8ef7d-93e3-447a-b705-5fcef412e741",
+        "Senate Amendment A00004",
+        "",
+        "ocd-bill/3fe67fef-0291-4675-9012-de1b410f0df1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

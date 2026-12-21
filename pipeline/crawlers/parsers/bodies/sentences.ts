@@ -4,6 +4,7 @@
 // findings format (7.2) with the sentence, or the part of it, that states it as its quote; the page
 // parser grounds every one (PIPE-grounding). A sentence that could be read two ways is not read.
 // Never a computed or converted value: a monthly amount gives no annual pay. Pure.
+import { excludesBodyRate, excludesLocalRate } from '../../../pay/local-rate.ts';
 import { writtenDate } from './terms.ts';
 
 /** The fields the readers give, in the findings formats of 7.2. */
@@ -326,7 +327,13 @@ export function readSentences(
         if (clauseAmounts.length === 0) continue;
         const targets = targetOf(clause, opts.compensationPage);
         const period = periodOf(clause);
-        if (clauseAmounts.length > 1 || targets === null || period === 'several') {
+        if (
+          clauseAmounts.length > 1 ||
+          targets === null ||
+          period === 'several' ||
+          excludesLocalRate(clause) ||
+          excludesBodyRate(clause)
+        ) {
           skip('pay_ambiguous');
           continue;
         }

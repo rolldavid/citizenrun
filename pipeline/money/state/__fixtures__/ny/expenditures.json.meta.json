@@ -1,0 +1,12 @@
+{
+  "url": "https://data.ny.gov/resource/e9ss-239a.json?%24select=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Cr_itemized%2Cpurpose_code_desc%2Ctrans_explntn%2Cflng_ent_name%2Cflng_ent_first_name%2Cflng_ent_last_name%2Cflng_ent_zip%2Corg_amt%2Csched_date&%24where=filer_id+in%2820710%29+AND+filing_sched_abbrev+in%28%27F%27%2C%27H%27%2C%27J%27%29+AND+sched_date+between+%272023-01-01T00%3A00%3A00.000%27+and+%272024-12-31T23%3A59%3A59.999%27&%24order=%3Aid&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T08:11:14.057Z",
+  "sha256": "dd4e823b9a358e1dc509101b39277d61c1533ba3c69ac4625fa245d214d4db20",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "1f36bdddf3ad21b367467d4b1b5e3d57e4b9aeda45c73c08a2c360487531c730",
+  "transformations": [
+    "cut to 20 of 170 payment rows of filer 20710, 2023-01-01 to 2024-12-31: each schedule, purpose code and itemised flag first",
+    "redacted: flng_ent_name, flng_ent_first_name, flng_ent_last_name, flng_ent_zip, trans_explntn replaced by fixture values",
+    "ids, schedules, codes, dates and amounts are as filed"
+  ]
+}

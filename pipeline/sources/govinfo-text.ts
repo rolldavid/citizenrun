@@ -7,7 +7,7 @@ import { storeText } from '../crawlers/text-store.ts';
 import type { RunContext } from '../lib/runner.ts';
 
 /** An omnibus bill's XML passes the 20 MB page default. */
-const BILL_TEXT_MAX_BYTES = 50_000_000;
+export const BILL_TEXT_MAX_BYTES = 50_000_000;
 
 export function billTextUrl(
   congress: number,
@@ -264,7 +264,45 @@ export async function loadBillText(
   if (bytes === null) {
     throw new BillTextUnavailable(result.status);
   }
+  if (!billXmlShape(bytes, p)) throw new BillTextUnavailable(result.status);
+  const loaded = await cachedBillText(ctx, bytes, url, result.sha256);
+  if (loaded.text.trim() === '') throw new BillTextUnavailable(result.status);
+  return loaded;
+}
+
+/** Single-document reads and official BILLS archive members share the same text and provenance. */
+export async function cachedBillText(
+  ctx: RunContext,
+  bytes: Uint8Array,
+  url: string,
+  rawSha256: string,
+): Promise<BillText> {
   const converted = billXmlToText(Buffer.from(bytes).toString('utf8'));
   const sha = await storeText(ctx.bucket, converted.text);
-  return { ...converted, textSha256: sha, url, rawSha256: result.sha256 };
+  return { ...converted, textSha256: sha, url, rawSha256 };
+}
+
+/** Apply identical shape checks to individual files. A rejected zip member
+ * must not become verified merely by requesting the same malformed XML again. */
+export function billXmlShape(
+  bytes: Uint8Array,
+  request: { type: CongressMeasureType; code: string },
+): boolean {
+  const raw = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const prefix = raw.subarray(0, 32_768).toString('utf8');
+  const root = /<([a-z][a-z0-9:-]*)(?:\s|>)/iu.exec(prefix)?.[1];
+  const expected = request.type === 'hr' || request.type === 's' ? 'bill' : 'resolution';
+  // GPO encodes engrossed House and Senate amendments as their own XML
+  // document type. Accept that root only for a specifically selected EAH/EAS.
+  const amendment = root === 'amendment-doc' && /^(?:eah|eas)$/u.test(request.code);
+  if (root === undefined || (root !== expected && !amendment)) return false;
+  if (
+    !raw
+      .subarray(-1024)
+      .toString('utf8')
+      .trimEnd()
+      .endsWith('</' + root + '>')
+  )
+    return false;
+  return true;
 }

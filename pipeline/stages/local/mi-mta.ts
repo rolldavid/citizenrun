@@ -6,6 +6,7 @@ import {
   mtaDay,
   mtaGroup,
   mtaProfile,
+  mtaPrimary,
   mtaRoles,
   mtaFact,
   type MtaRole,
@@ -144,7 +145,7 @@ export function mtaSeats(
     const names = new Set<string>(),
       byRole = new Map<MtaRole, DirectoryHolder[]>();
     for (const r of rows) {
-      const role = mtaRoles.find((t) => t === r.office_title);
+      const role = r.office_title && mtaPrimary(r.office_title);
       const [heading = '', name = '', title = ''] = r.quote.split(' … ');
       const proof = mtaFact(target, heading, name, title);
       const key = nameKey(r.first, r.last);
@@ -152,7 +153,7 @@ export function mtaSeats(
         !key ||
         names.has(key) ||
         !role ||
-        role !== title ||
+        r.office_title !== title ||
         !proof ||
         proof.quote !== r.quote ||
         r.name !== proof.holder.full ||

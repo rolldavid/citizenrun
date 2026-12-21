@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-14 20:27:50.478284+00",
+      "2024-10-19 01:55:27.801508+00",
+      "{}",
+      "ocd-vote/74400ce6-1798-487f-bc89-9fe1e9c213b1",
+      "",
+      "FLOOR VOTE: REGULAR CALENDAR    MOTION TO CONCUR  3/16/2023  Passed",
+      "{passage}",
+      "2023-03-16",
+      "pass",
+      "ocd-bill/56035336-fc87-4565-a8fa-24947b38f2dc",
+      null,
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "ocd-organization/47760e16-8071-49dd-bd9f-354198c8b653",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fa594ccf-7211-4b7c-bbc7-12f38f6326cc",
+        "yes",
+        "66",
+        "ocd-vote/74400ce6-1798-487f-bc89-9fe1e9c213b1"
+      ],
+      [
+        "220ea387-06e0-42ff-873d-31db34f3c3f4",
+        "no",
+        "15",
+        "ocd-vote/74400ce6-1798-487f-bc89-9fe1e9c213b1"
+      ],
+      [
+        "d0d11da6-8875-41d1-be8c-e42f8bc98465",
+        "not voting",
+        "5",
+        "ocd-vote/74400ce6-1798-487f-bc89-9fe1e9c213b1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 00:19:56.471665+00",
+      "2023-04-26 01:07:44.514096+00",
+      "{}",
+      "ocd-bill/56035336-fc87-4565-a8fa-24947b38f2dc",
+      "SJR 146",
+      "General Assembly, Confirmation of Appointment - Michael Carter Sr., Public Charter School Commission -",
+      "{\"joint resolution\"}",
+      "{\"Confirmation of Appointment\",\"General Assembly\"}",
+      "ocd-organization/d4c442c8-d4d7-4ea9-a3fd-b856b2904d8b",
+      "632fb497-6511-4ef3-aab1-83e371c2d9cd",
+      "2023-01-30",
+      "2023-03-22",
+      "Signed by Governor.",
+      "2023-03-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "22afce19-e675-455a-8676-fdb4ddb60dc6",
+        "Current Version",
+        "",
+        "ocd-bill/56035336-fc87-4565-a8fa-24947b38f2dc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

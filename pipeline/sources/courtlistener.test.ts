@@ -498,6 +498,33 @@ describe('placing a judge by court and seat', () => {
     ).toEqual([]);
   });
 
+  it('withholds an entire judicial office cohort when distinct judges exceed seats', () => {
+    const court: JudicialOffice = {
+      slug: 'co-judge-of-the-colorado-court-of-appeals',
+      officeTypeId: 'state-appellate-judge',
+      title: 'Judge of the Colorado Court of Appeals',
+      label: null,
+      seats: 2,
+    };
+    const entries = ['1', '2', '3'].map((personRef) => ({
+      judge: judge({
+        state: 'CO',
+        court: 'Colorado Court of Appeals',
+        personRef,
+        name: `Judge ${personRef}`,
+      }),
+      second: null,
+    }));
+    const over = placeJudges(entries, new Map([['CO', [court]]]));
+    expect(over.placed).toEqual([]);
+    expect(over.skipped.map((s) => s.reason)).toEqual(['over_seats', 'over_seats', 'over_seats']);
+    expect(over.counts).toMatchObject({ placed: 0, over_seats: 3 });
+
+    const exact = placeJudges(entries.slice(0, 2), new Map([['CO', [court]]]));
+    expect(exact.placed).toHaveLength(2);
+    expect(exact.counts).toMatchObject({ placed: 2, over_seats: 0 });
+  });
+
   it('does not assign ordinary judges to a presiding post or change whole-court coverage', () => {
     const presiding: JudicialOffice = {
       slug: 'zz-fixture-presiding',

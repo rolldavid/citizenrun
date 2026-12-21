@@ -1,0 +1,23 @@
+# DATA-records-motion-rules
+# The source writes most House roll calls with the tally alone: "Roll Call Results Passed -- Needed
+# 72 of 144 to Pass -- Yeas = 98, Nays = 46", or "Which was agreed to on a Roll Call ...". The
+# question put (third reading, passage, an amendment, concurrence) is in the House Journal and the
+# measure's status beside the roll call, not in the text, so a roll call whose question the text does
+# not give is procedure: never passage. A vote on passage notwithstanding the Governor's refusal to
+# approve names the veto (Vermont Constitution, Chapter II, Section 11).
+body: vt-house
+version: '2026.1'
+rules:
+  - id: vt-house-question-not-given
+    match:
+      {
+        question_pattern: '^(?:Roll Call Results|Which was (?:agreed|disagreed) to on a Roll Call) (?:Passed|Failed) -- Needed \d+ of \d+ to Pass -- Yeas = \d+, Nays = \d+$',
+      }
+    kind: procedure
+  - id: vt-house-veto-override
+    match:
+      {
+        question_pattern: '^Veto of the Governor (?:overridden|overriden|sustained) by a vote of Yeas = \d+, Nays = \d+$',
+      }
+    kind: passage
+default: unknown

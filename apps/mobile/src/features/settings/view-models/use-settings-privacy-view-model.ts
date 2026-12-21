@@ -6,7 +6,7 @@ import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
 
-import { updatePersonalize, updateTagPolicy } from '../data/profile-requests';
+import { updateDmPolicy, updatePersonalize, updateTagPolicy } from '../data/profile-requests';
 
 import type { SettingsPrivacyViewModel } from './settings-privacy.types';
 
@@ -56,9 +56,17 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     save('personalize', () => updatePersonalize(on));
   };
 
+  const onSetDmPolicy = (p: Me['dmPolicy']): void => {
+    if (!online || busy.current || me === null || p === me.dmPolicy) return;
+    save('dmPolicy', () => updateDmPolicy(p));
+  };
+
   const view = viewStateOf<PrivacyData | null>(
     [source],
-    () => (me === null ? null : { me, saving, errorCode, onSetTagPolicy, onSetPersonalize }),
+    () =>
+      me === null
+        ? null
+        : { me, saving, errorCode, onSetTagPolicy, onSetPersonalize, onSetDmPolicy },
     online,
   );
   if (view.status !== 'ready') {

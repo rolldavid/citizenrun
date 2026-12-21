@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-30 20:55:27.083982+00",
+      "2023-05-30 20:55:27.084+00",
+      "{}",
+      "ocd-vote/b8f386d5-b114-4fec-851b-09916c701404",
+      "",
+      "RECOMMIT",
+      "{passage}",
+      "2023-05-30",
+      "pass",
+      "ocd-bill/b4563fc8-8104-4f6b-83fa-df3ec582ed91",
+      null,
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "0",
+      "https://webserver.rilegislature.gov/SVotes/votereport.asp?id=15363"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2f0876ae-011d-4430-b6a6-cbddd37f806f",
+        "yes",
+        "33",
+        "ocd-vote/b8f386d5-b114-4fec-851b-09916c701404"
+      ],
+      [
+        "de82b216-f05c-4ac7-bf86-478a47fa3120",
+        "no",
+        "1",
+        "ocd-vote/b8f386d5-b114-4fec-851b-09916c701404"
+      ],
+      [
+        "09c45aa6-1493-4d8f-9698-d5aeaf0d15c8",
+        "other",
+        "4",
+        "ocd-vote/b8f386d5-b114-4fec-851b-09916c701404"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-08 18:45:07.389337+00",
+      "2023-06-28 05:08:50.821871+00",
+      "{}",
+      "ocd-bill/b4563fc8-8104-4f6b-83fa-df3ec582ed91",
+      "SB 563",
+      "AN ACT RELATING TO INSURANCE -- INSURANCE COVERAGE FOR PREVENTION OF HIV INFECTION (Requires coverage for the treatment of pre-exposure prophylaxis (PrEP) for the prevention of HIV and post-exposure prophylaxis (PEP) for treatment of HIV infection, commencing January 1, 2024.)",
+      "{bill}",
+      "{\"Health & Safety\",\"Health Care Affordability\",\"Health Insurance\",Insurance,\"Prescription drugs\"}",
+      "ocd-organization/bea6e1af-6d6b-4a81-8040-499daf785244",
+      "d89162da-05a1-4cad-8ebd-48f13d10798e",
+      "2023-03-07",
+      "2023-06-22",
+      "06/22/2023 Signed by Governor",
+      "2023-06-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "19af838b-585e-4b3e-ba0f-fe5c87259086",
+        "563  SUB A as amended",
+        "",
+        "ocd-bill/b4563fc8-8104-4f6b-83fa-df3ec582ed91",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

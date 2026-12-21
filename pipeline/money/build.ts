@@ -35,6 +35,9 @@ import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/r
 import { HOUSE_LDA_DATASET, HOUSE_LDA_FORMAT, refreshHouseLda } from '../sources/house-lda.ts';
 import type { HouseLdaFormat, HouseLdaRead } from '../sources/house-lda.ts';
 import { RawRunReportSchema } from './raw.ts';
+import { ownSpendingOnlyBuild, writeOwnSpending } from './build-own-spending.ts';
+import { previousOwnSpending, runOwnSpending } from './own-spending.ts';
+import type { OwnSpendingBuild } from './own-spending.ts';
 import {
   FUNDING_STAGE,
   MONEY_SCOPE,
@@ -73,10 +76,16 @@ import {
   makeCoverageEnd,
 } from './coverage.ts';
 import { buildComparisons } from './comparisons.ts';
+import { committeeMaster, selectGivingRows } from './committee-master.ts';
 import { buildDirectRows, byteOrder, throughOf } from './direct.ts';
 import type { SourceRow } from './direct.ts';
 import { firstDueDate } from './due-dates.ts';
-import { buildEntities, connectedOrgResolver, gatherEntityEvidence } from './entities.ts';
+import {
+  buildEntities,
+  connectedOrgResolver,
+  gatherEntityEvidence,
+  safeTransferNames,
+} from './entities.ts';
 import type { DisplayNameFinding, EntityBuild, ReceiptsMix } from './entities.ts';
 import { runForm3lStep } from './form3l.ts';
 import type { Form3lRunReport } from './form3l.ts';
@@ -92,10 +101,14 @@ import {
   loadLegislators,
   writeStageRows,
 } from './inputs.ts';
-import { federalCycles, filedCandidatesOf } from './links.ts';
+import { federalCycles, filedCandidatesOf, readBulkRows } from './links.ts';
+import { CnRowSchema } from './types.ts';
+import { loadPublishedPeopleKeys } from '../records/inputs.ts';
+import { windowLinks } from './window-links.ts';
 import { cycleOfDate } from './period.ts';
 import { REPORT_NAMES, REPORT_SCHEMAS, buildReports, reportFileName } from './reports.ts';
 import type { HeldSpenderQueueItem, ReportName } from './reports.ts';
+import { spendingSnapshot } from './spending-snapshot.ts';
 import { buildSpendingRows } from './spending.ts';
 import type { SpenderFacts, SpendingBuild } from './spending.ts';
 import { buildWindows } from './windows.ts';
@@ -146,6 +159,8 @@ import { appendAll } from '../lib/arrays.ts';
 
 export type BuildOptions = {
   readonly spendingOnly: boolean;
+  /** `--own-spending-only`: rebuild the own-spending files alone and copy the rest (D-945). */
+  readonly ownSpendingOnly?: boolean;
   /** The House Clerk files' layout; HOUSE_LDA_FORMAT when absent (only a fixture build sets it). */
   readonly houseLdaFormat?: HouseLdaFormat | null;
 };
@@ -1810,11 +1825,54 @@ async function rawRunReport(ctx: RunContext): Promise<z.infer<typeof RawRunRepor
 
 async function fullBuild(
   ctx: RunContext,
-  shared: Shared,
+  snapshot: Shared,
   topicFiles: TopicStepInput['files'],
   houseLdaFormat: HouseLdaFormat | null,
 ): Promise<Outputs> {
-  const { files, cycles, currentCycle, bulk, linkOut, idx, now } = shared;
+  const { files, cycles, currentCycle, bulk, now } = snapshot;
+  const legislators = await loadLegislators(ctx);
+  if (
+    !legislators.length &&
+    snapshot.linkOut.links.some((l) => l.method === 'congress_legislators')
+  ) {
+    throw new MissingInput(
+      'congress-legislators',
+      'no complete current membership for federal links',
+    );
+  }
+  const holders = federalHolders(snapshot.holders, snapshot.offices);
+  const eligible = await windowLinks(
+    {
+      cycles,
+      currentCycle,
+      legislators,
+      officeholders: holders,
+      filedCandidates: snapshot.filed,
+      elections: snapshot.elections,
+      ccl: bulk.ccl,
+      links: snapshot.linkOut.links,
+      checked: snapshot.linkOut.checked,
+      unregistered: snapshot.linkOut.unregistered,
+    },
+    async () => {
+      const candidates = await readBulkRows(ctx, 'fec-cn', currentCycle, CnRowSchema);
+      if (candidates === null)
+        throw new MissingInput('s07-money-bulk', 'current candidate master unavailable');
+      const published = await loadPublishedPeopleKeys(ctx);
+      if (published === null)
+        throw new MissingInput('full', 'cannot verify historical member keys');
+      return {
+        people: published.keys,
+        candidates,
+        cm: bulk.cmRows,
+        today: ctx.today,
+        decisions: files.links,
+      };
+    },
+  );
+  const linkOut = { ...snapshot.linkOut, links: eligible.links };
+  const idx = eligible.heldLinks === 0 ? snapshot.idx : indexLinks(linkOut.links);
+  const shared = { ...snapshot, linkOut, idx };
   const raw = await loadRawOutputs(ctx, cycles);
   await withRawHeaders(ctx, shared, raw);
   const conduitOut = await loadConduitOutputs(ctx, cycles);
@@ -1863,7 +1921,9 @@ async function fullBuild(
     now,
   });
   const spending = spendingOf(shared, ctx);
-  const base = keepRows([...rawRows, ...direct.rows, ...spending.rows], idx, platforms);
+  const masterOf = committeeMaster(bulk.cm, currentCycle);
+  const giving = selectGivingRows(rawRows, direct.rows, bulk.cm, masterOf);
+  const base = keepRows([...giving.rows, ...spending.rows], idx, platforms);
 
   // Form 3L (step 8): after the statuses and the earmarked rows, before the entities, so each
   // bundler gets its entity and a filer row for the period (money_gate_01).
@@ -1910,12 +1970,6 @@ async function fullBuild(
       }),
     );
   }
-  const masterOf = (id: string): CmRow | undefined =>
-    bulk.cm.get(`${String(currentCycle)}|${id}`) ??
-    [...cycles]
-      .sort((a, b) => b - a)
-      .map((cycle) => bulk.cm.get(`${String(cycle)}|${id}`))
-      .find((row) => row !== undefined);
   const rowCommittees = [
     ...new Set(kept.rows.map((row) => row.committee_id).filter((id): id is string => id !== null)),
   ].sort();
@@ -1933,9 +1987,7 @@ async function fullBuild(
   const evidence = await gatherEntityEvidence(ctx, {
     needForm1: topicDomain.filter((id) => {
       const row = masterOf(id);
-      return (
-        row !== undefined && row.connectedOrgName === null && !CANDIDATE_TYPES.has(row.type ?? '')
-      );
+      return row !== null && row.connectedOrgName === null && !CANDIDATE_TYPES.has(row.type ?? '');
     }),
     groups: files.groups,
     platforms: files.platforms,
@@ -1956,7 +2008,7 @@ async function fullBuild(
   const topicCommittees = new Map<string, TopicCommittee>();
   for (const id of topicDomain) {
     const master = masterOf(id);
-    if (master === undefined) {
+    if (master === null) {
       continue;
     }
     const connected = connectedOf(master);
@@ -2046,14 +2098,14 @@ async function fullBuild(
   const receipts = kept.rows.filter((row) => entityKeys.has(row.entity_key));
   const dropped: Record<string, number> = {
     ...kept.dropped,
+    ...giving.dropped,
     entity_missing: kept.rows.length - receipts.length,
   };
 
   // People.
-  const legislators = await loadLegislators(ctx);
   const certified = await loadCertifiedSenateResults(ctx, shared.offices);
-  const holders = federalHolders(shared.holders, shared.offices);
   const windows = windowsOf(shared, {
+    statutoryCandidates: eligible.statutoryCandidates,
     legislators,
     holders,
     certified: new Set(certified.filter((r) => r.kind === 'general').map((r) => r.office_key)),
@@ -2164,6 +2216,7 @@ async function fullBuild(
       win_benchmark_winner_unknown: benchmarks.report.counts.winner_unknown,
       win_benchmark_money_missing: benchmarks.report.counts.money_missing,
       finance_links: linkOut.links.length,
+      statutory_candidate_windows: eligible.statutoryCandidates.size,
       filing_facts: finalFacts.facts.length,
       unreconciled_filers: unreconciled,
       race_pending: windows.racePending.length,
@@ -2174,12 +2227,15 @@ async function fullBuild(
     },
     dropped: {
       ...dropped,
+      links_without_window: eligible.heldLinks,
+      person_cycles_without_window: eligible.heldCycles,
       ...Object.fromEntries(
         Object.entries(spending.dropped).map(([k, v]) => [`spending_${snake(k)}`, v]),
       ),
       file_numbers_capped: capped,
       file_numbers_without_fact: factBuild.unknown.length,
       entities_missing: entityBuild.missing.length,
+      transfer_recipient_name_held: entityBuild.withheldTransferNames,
     },
     headers_read: shared.headersRead,
     headers_pending: shared.headersPending.length,
@@ -2224,6 +2280,7 @@ function snake(text: string): string {
 function windowsOf(
   shared: Shared,
   extra: {
+    statutoryCandidates: ReadonlySet<string>;
     legislators: Awaited<ReturnType<typeof loadLegislators>>;
     holders: ReturnType<typeof federalHolders>;
     certified: ReadonlySet<string>;
@@ -2234,6 +2291,7 @@ function windowsOf(
     cycles: shared.cycles,
     currentCycle: shared.currentCycle,
     today: shared.now.slice(0, 10),
+    statutoryCandidates: extra.statutoryCandidates,
     legislators: extra.legislators,
     officeholders: extra.holders,
     filedCandidates: shared.filed,
@@ -2280,8 +2338,21 @@ async function readPrevious(ctx: RunContext): Promise<Previous> {
 }
 
 async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
-  const { files, cycles, currentCycle, idx, now } = shared;
+  const { files, cycles, currentCycle, now } = shared;
   const prev = await readPrevious(ctx);
+  const prevScope = (prev.money_scopes as BMoneyScope[])[0];
+  if (prevScope === undefined) {
+    throw new MissingInput(FUNDING_STAGE, 'money_scopes has no row');
+  }
+  const financeLinks = prev.finance_filer_links as BFinanceFilerLink[];
+  const { idx, deferredCandidateCycles } = spendingSnapshot(prevScope, financeLinks, {
+    cycles,
+    currentCycle,
+    links: shared.linkOut.links,
+  });
+  if (deferredCandidateCycles > 0) {
+    ctx.log.info('money.spending_links_deferred', { deferredCandidateCycles });
+  }
   const raw = await loadRawOutputs(ctx, cycles).catch((error: unknown) => {
     if (error instanceof MissingInput) {
       const empty: RawOutputs = { rows: [], checks: new Map<string, RawCheckLine>() };
@@ -2291,7 +2362,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
   });
   const line23 = line23Facts(shared, raw, ctx);
   const platforms = platformCommittees(files);
-  const spending = spendingOf(shared, ctx);
+  const spending = spendingOf({ ...shared, idx }, ctx);
   const kept = keepRows(spending.rows, idx, platforms);
 
   const prevEntities = prev.donor_entities as BDonorEntity[];
@@ -2385,7 +2456,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     ...(prev.money_comparisons as BMoneyComparison[]).filter((row) => !isSpendingAll(row)),
     ...buildComparisons({
       rows: receipts,
-      links: shared.linkOut.links,
+      links: financeLinks,
       currentOfficeholders: federalHolders(shared.holders, shared.offices).map((h) => ({
         personKey: h.personKey,
         officeType: h.officeType,
@@ -2396,10 +2467,6 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
   ];
 
   // The scope's spending dates.
-  const prevScope = (prev.money_scopes as BMoneyScope[])[0];
-  if (prevScope === undefined) {
-    throw new MissingInput(FUNDING_STAGE, 'money_scopes has no row');
-  }
   const scope = BMoneyScopeSchema.parse({
     ...prevScope,
     periods: prevScope.periods.map((p) => ({
@@ -2442,6 +2509,8 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
       : { name: report.name, json: prev.reports.get(report.name) ?? report.json },
   );
 
+  // A daily run can inherit an earlier stage which was never publishable.
+  const transfers = safeTransferNames(prev.entity_links as BEntityLink[]);
   const report: BuildRunReport = {
     version: 1,
     run_id: ctx.runId,
@@ -2460,6 +2529,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     dropped: {
       ...kept.dropped,
       entity_missing: kept.rows.length - spendingRows.length,
+      transfer_recipient_name_held: transfers.withheldTransferNames,
       ...Object.fromEntries(
         Object.entries(spending.dropped).map(([k, v]) => [`spending_${snake(k)}`, v]),
       ),
@@ -2479,10 +2549,10 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     entities: bySourceKey(entities),
     names: bySourceKey([...prevNames, ...fresh.names.filter((n) => newKeys.has(n.entity_key))]),
     groups: prev.entity_groups as BEntityGroup[],
-    entityLinks: prev.entity_links as BEntityLink[],
+    entityLinks: transfers.links,
     scope,
     filers: bySourceKey(filers),
-    financeLinks: prev.finance_filer_links as BFinanceFilerLink[],
+    financeLinks,
     receipts: bySourceKey(receipts),
     personCycles: prev.money_person_cycles as BMoneyPersonCycle[],
     comparisons: bySourceKey(comparisons),
@@ -2628,7 +2698,11 @@ async function build(
       `the current cycle ${String(currentCycle)} is not in scopes.yaml's federal cycles`,
     );
   }
+  if (opts.ownSpendingOnly === true) {
+    return ownSpendingOnlyBuild(ctx, out, scopeCycles);
+  }
   let outputs: Outputs;
+  let loadedCycles: number[] = [];
   let datasets: StageResult['datasets'];
   const periodChecks: StageResult['checks'][number][] = [];
   try {
@@ -2644,6 +2718,7 @@ async function build(
       });
     }
     const cycles = periods.cycles;
+    loadedCycles = cycles;
     const shared = await readShared(ctx, files, cycles, currentCycle);
     const loaded = new Set(cycles);
     datasets = Object.fromEntries(
@@ -2671,7 +2746,38 @@ async function build(
     ctx.log.error('money.display_name_scan', { findings: findings.length });
     return failed('display_name_scan', findings.map((f) => `${f.rule}:${f.entity}`).join(', '));
   }
-  const files_ = await writeOutputs(out, outputs);
+  // PIPE-money-own-spending: rebuilt by a full build, copied by `--spending-only` (D-942 O-O). A
+  // copy keeps only the lines of this build's own campaign links, as money_gate_18 resolves them.
+  let own: { build: OwnSpendingBuild | null; checks: StageResult['checks'][number][] };
+  if (opts.spendingOnly) {
+    own = { build: await previousOwnSpending(ctx, outputs.financeLinks), checks: [] };
+  } else {
+    try {
+      own = await runOwnSpending(ctx, {
+        links: outputs.financeLinks,
+        cycles: loadedCycles,
+        mode: 'full',
+      });
+    } catch (error) {
+      // The rest of the build stands: the last good own-spending files are kept and the check says why.
+      const errorClass = error instanceof Error ? error.name : 'UnknownError';
+      ctx.log.error('money.own_spending_failed', { errorClass });
+      own = {
+        build: await previousOwnSpending(ctx, outputs.financeLinks),
+        checks: [
+          {
+            name: 'own_spending',
+            passed: false,
+            detail: `kept the last good files: ${errorClass}`,
+          },
+        ],
+      };
+    }
+  }
+  const files_ = [
+    ...(await writeOutputs(out, outputs)),
+    ...(own.build === null ? [] : await writeOwnSpending(out, own.build)),
+  ];
   ctx.log.info('money.build_done', {
     mode: outputs.report.mode,
     receipts: outputs.receipts.length,
@@ -2693,6 +2799,7 @@ async function build(
       },
       ...periodChecks,
       ...outputs.checks,
+      ...own.checks,
     ],
     datasets,
   };

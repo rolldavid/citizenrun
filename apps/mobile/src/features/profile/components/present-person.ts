@@ -1,5 +1,5 @@
 import { partyLabel } from '@citizenrun/shared';
-import type { ErrorCode, PersonDetail, TFunction } from '@citizenrun/shared';
+import type { PersonDetail, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -9,20 +9,7 @@ import type { ProfileHeaderProps } from '@/ui/components/profile-header';
 import { Tag } from '@/ui/components/tag';
 import { sourceDomain } from '@/ui/present';
 
-/** The ids of SCR-c-slug's parts. A seat's row adds its office's slug to `seat`. */
-export const PERSON_TEST_IDS = {
-  screen: 'person.screen',
-  loading: 'person.loading',
-  header: 'person.header',
-  retiredNotice: 'person.notice-retired',
-  notFoundAction: 'person.not-found-action',
-  retry: 'person.screen-retry',
-  seat: 'person.seat',
-  fundingEntry: 'person.funding-entry',
-  more: 'person.more',
-  menu: 'person.menu',
-  postGrid: 'person.post-grid',
-} as const;
+import { PERSON_TEST_IDS } from './person-test-ids';
 
 /** The year of a calendar date, as its first four characters; no date is built. */
 function yearOf(date: string): string {
@@ -104,12 +91,4 @@ export function presentSeatRow(item: PersonReadyData['seats'][number], t: TFunct
     href: item.officeHref,
     testID: `${PERSON_TEST_IDS.seat}-${seat.office.slug}`,
   };
-}
-
-/**
- * The sentence of an error code. The one code whose sentence holds a date this page does not have
- * reads the generic sentence.
- */
-export function errorSentence(code: ErrorCode, t: TFunction): string {
-  return code === 'handle_change_too_soon' ? t('errors:generic') : t(`errors:${code}`);
 }
