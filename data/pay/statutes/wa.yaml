@@ -184,7 +184,7 @@ entries:
       population_max: null
     service_basis:
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.14.010
-      quote: "Each member of an elected board of fire commissioners shall each receive one hundred four dollars per day or portion thereof, not to exceed nine thousand nine hundred eighty-four dollars per year, for time spent in actual attendance at official meetings of the board or in performance of other services or duties on behalf of the district, except that a commissioner of a district which has an operating budget of $10,000,000 or more may receive not more than 144 per diem payments at the per diem rate specified by the office of financial management, adjusted for inflation per subsection (4) of this section. Members serving in an ex officio capacity on a board of fire commissioners may not receive compensation, but shall receive necessary expenses in accordance with (b) of this subsection. (b) Each member of a board of fire commissioners shall receive necessary expenses incurred in attending meetings of the board or when otherwise engaged in district business, and shall be entitled to receive the same insurance available to all firefighters of the district: PROVIDED, That the premiums for such insurance, except liability insurance, shall be paid by the individual commissioners who elect to receive it. (c) Any commissioner may waive all or any portion of his or her compensation payable under this section as to any month or months during his or her term of office, by a written waiver filed with the secretary as provided in this section."
+      quote: 'Each member of an elected board of fire commissioners shall each receive one hundred four dollars per day or portion thereof, not to exceed nine thousand nine hundred eighty-four dollars per year, for time spent in actual attendance at official meetings of the board or in performance of other services or duties on behalf of the district, except that a commissioner of a district which has an operating budget of $10,000,000 or more may receive not more than 144 per diem payments at the per diem rate specified by the office of financial management, adjusted for inflation per subsection (4) of this section. Members serving in an ex officio capacity on a board of fire commissioners may not receive compensation, but shall receive necessary expenses in accordance with (b) of this subsection. (b) Each member of a board of fire commissioners shall receive necessary expenses incurred in attending meetings of the board or when otherwise engaged in district business, and shall be entitled to receive the same insurance available to all firefighters of the district: PROVIDED, That the premiums for such insurance, except liability insurance, shall be paid by the individual commissioners who elect to receive it. (c) Any commissioner may waive all or any portion of his or her compensation payable under this section as to any month or months during his or her term of office, by a written waiver filed with the secretary as provided in this section.'
       citation: RCW 52.14.010
     pay:
       kind: stipend
@@ -203,7 +203,8 @@ entries:
     applies_to:
       jurisdiction_kind: special_district
       template_key_pattern: '^water-sewer-commissioner$'
-      special_district_functions: ['91 - WATER SUPPLY UTILITY', '98 - SEWERAGE AND WATER SUPPLY', '80 - SEWERAGE']
+      special_district_functions:
+        ['91 - WATER SUPPLY UTILITY', '98 - SEWERAGE AND WATER SUPPLY', '80 - SEWERAGE']
       name_pattern: '\b(?:water|water-sewer|sewer) district\b'
       population_min: null
       population_max: null
