@@ -27,6 +27,8 @@ function titleOf(type: ReportTarget['type'], t: TFunction): string {
       return t('safety:report.title.person');
     case 'declaration':
       return t('safety:report.title.declaration');
+    case 'candidacy':
+      return t('safety:report.title.candidacy');
     default:
       return assertNever(type);
   }

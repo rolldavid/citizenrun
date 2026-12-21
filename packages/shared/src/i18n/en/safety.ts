@@ -31,6 +31,7 @@ export const safety = {
       conversation: 'Report this conversation',
       person: 'Report this profile',
       declaration: 'Report this listing',
+      candidacy: 'Report this filing match',
     },
     messagesNote: 'The messages around this one are included so a moderator can review it.',
     detailLabel: 'Add details (optional)',

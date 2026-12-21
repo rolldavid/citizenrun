@@ -50,6 +50,7 @@ const BELL: UserProfile = {
   running: [],
   isSelf: false,
   canMessage: false,
+  help: null,
 };
 
 // Nine photos and one clip, newest first; eight more posts are on the next page.
