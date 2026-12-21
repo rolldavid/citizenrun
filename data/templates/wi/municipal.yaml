@@ -44,6 +44,11 @@ government_types:
           quote: Except as otherwise specially provided the regular term of elective officers shall be 2 years.
           citation: Wis. Stat. 62.09(5)(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: 'The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 62.09(5)(a)'
         schedule: wi_muni_city
         track_set: wi_muni_papers
         partisan:
@@ -51,7 +56,27 @@ government_types:
           source_url: https://docs.legis.wisconsin.gov/statutes/statutes/5/ii/60
           quote: No party designation shall appear on the official ballot for city offices.
           citation: Wis. Stat. 5.60(3)(am)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: 'The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.'
+            citation: 'Wis. Stat. 62.09(8)(c)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: 'The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.'
+            citation: 'Wis. Stat. 62.09(8)(c)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: 'Except in cities that have adopted s. 62.13 (6), the mayor shall be the head of the fire and police departments, and where there is no board of police and fire commissioners shall appoint all police officers'
+            citation: 'Wis. Stat. 62.09(8)(d)'
+          - power: poll-worker-appointments
+            relevance: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
+            quote: 'Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).'
+            citation: 'Wis. Stat. 7.30(4)(a)'
         pay:
           local: true
         pay_range: null
@@ -91,6 +116,11 @@ government_types:
           quote: Except as otherwise specially provided the regular term of elective officers shall be 2 years.
           citation: Wis. Stat. 62.09(5)(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: 'The regular term of office of mayor and alderperson shall commence on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 62.09(5)(a)'
         schedule: wi_muni_city
         track_set: wi_muni_papers
         partisan:
@@ -143,10 +173,30 @@ government_types:
           quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
+            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
+            citation: 'Wis. Stat. 61.35'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/24
+            quote: 'The president shall have charge of the village jail, which the president shall conduct in the manner provided in s. 62.09 (13) (c); but the president may delegate this duty to the constable or any police officer of the village.'
+            citation: 'Wis. Stat. 61.24'
+          - power: poll-worker-appointments
+            relevance: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
+            quote: 'Except in cities where there is a board of election commissioners, the mayor, president or board chairperson of each municipality shall nominate to the governing body no later than their last regular meeting in December of each odd-numbered year the necessary election officials for each polling place and any election officials required under s. 7.52 (1) (b).'
+            citation: 'Wis. Stat. 7.30(4)(a)'
         pay:
           local: true
         pay_range: null
@@ -180,10 +230,20 @@ government_types:
           quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/15
+            quote: 'Each municipal clerk has charge and supervision of elections and registration in the municipality.'
+            citation: 'Wis. Stat. 7.15(1)'
         pay:
           local: true
         pay_range: null
@@ -217,10 +277,20 @@ government_types:
           quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/26
+            quote: 'Except as provided in s. 66.0608 (3m), deposit upon receipt the funds of the village in the name of the village in the public depository designated by the board.'
+            citation: 'Wis. Stat. 61.26(3)'
         pay:
           local: true
         pay_range: null
@@ -254,6 +324,11 @@ government_types:
           quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
           citation: Wis. Stat. 61.23(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular terms of other officers shall commence on May 1 succeeding their election unless otherwise provided by ordinance or statute.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_officers
         track_set: wi_muni_caucus
         partisan: null
@@ -303,10 +378,45 @@ government_types:
           quote: Villages shall have 6 trustees, except as provided otherwise in sub. (3), whose term of office shall be 2 years, 3 of whom shall be elected each year.
           citation: Wis. Stat. 61.20(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
+            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
+            citation: 'Wis. Stat. 61.35'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/101/ii/65
+            quote: 'Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.'
+            citation: 'Wis. Stat. 101.65(1)(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/34
+            quote: 'The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.'
+            citation: 'Wis. Stat. 61.34(4)'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/46
+            quote: 'such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.'
+            citation: 'Wis. Stat. 61.46(2)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
+            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
+            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
+            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
+            citation: 'Wis. Stat. 34.05(1)'
         pay:
           local: true
         pay_range: null
@@ -352,10 +462,45 @@ government_types:
           quote: One trustee shall be elected each year for a term of 2 years.
           citation: Wis. Stat. 61.20(3)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: 'The regular term of office of village president and trustees shall commence on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 61.23(2)'
         schedule: wi_muni_village_trustees
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/35
+            quote: 'Section 62.23 applies to villages, and the powers and duties conferred and imposed by s. 62.23 upon mayors, councils and specified city officials are hereby conferred upon presidents, village boards, and village officials performing duties similar to the duties of such specified city officials, respectively.'
+            citation: 'Wis. Stat. 61.35'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/101/ii/65
+            quote: 'Subject to sub. (1c), exercise jurisdiction over the construction and inspection of new dwellings by passage of ordinances. Except as provided by s. 101.651, a county ordinance shall apply in any city, village, or town that has not enacted those ordinances.'
+            citation: 'Wis. Stat. 101.65(1)(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/34
+            quote: 'The village board may levy and provide for the collection of taxes and special assessments; may refund any tax or special assessment paid, or any part thereof, when satisfied that the same was unjust or illegal; and generally may manage the village finances.'
+            citation: 'Wis. Stat. 61.34(4)'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/46
+            quote: 'such highway tax shall be kept as a separate fund, and shall be expended under the direction of the village board in the improvement of the streets, highways and bridges in said village.'
+            citation: 'Wis. Stat. 61.46(2)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
+            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
+            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
+            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
+            citation: 'Wis. Stat. 34.05(1)'
         pay:
           local: true
         pay_range: null
@@ -401,10 +546,45 @@ government_types:
           quote: Every elected town officer shall hold the office for 2 years.
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/viii/61
+            quote: 'Subject to subs. (3) and (3m), if a town is located in a county which has not enacted a county zoning ordinance under s. 59.69, the town board, by ordinance, may:'
+            citation: 'Wis. Stat. 60.61(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/viii/61
+            quote: 'A town board may enact and enforce building code ordinances under ss. 62.17, 101.65, 101.76 and 101.86.'
+            citation: 'Wis. Stat. 60.61(1m)(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/iii/10
+            quote: 'Authorize the town board to raise money, including levying taxes, to pay for expenses of the town.'
+            citation: 'Wis. Stat. 60.10(2)(a)'
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/82/i/03
+            quote: 'The town board shall direct when and where all highway funds shall be expended.'
+            citation: 'Wis. Stat. 82.03(4)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/30
+            quote: 'upon submission of the lists of names as provided under subd. 2. a. or b., the governing body shall appoint each first choice nominee for so long as positions to be filled from that list are available.'
+            citation: 'Wis. Stat. 7.30(4)(b)2.c.'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/34/05
+            quote: 'The governing board of each public depositor shall, by resolution, designate one or more public depositories, organized and doing business under the laws of this state or federal law and located in this state, in which the treasurer of the governing board shall deposit all public moneys received by him or her'
+            citation: 'Wis. Stat. 34.05(1)'
         pay:
           local: true
         pay_range: null
@@ -435,10 +615,20 @@ government_types:
           quote: Every elected town officer shall hold the office for 2 years.
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/7/i/15
+            quote: 'Each municipal clerk has charge and supervision of elections and registration in the municipality.'
+            citation: 'Wis. Stat. 7.15(1)'
         pay:
           local: true
         pay_range: null
@@ -469,10 +659,20 @@ government_types:
           quote: Every elected town officer shall hold the office for 2 years.
           citation: Wis. Stat. 60.30(4)(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 4, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 0 }
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: 'The regular term of elected town officers, other than the town assessor, commences on the 3rd Tuesday of April in the year of their election.'
+          citation: 'Wis. Stat. 60.30(4)(b)'
         schedule: wi_muni_town
         track_set: wi_muni_caucus
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/34
+            quote: 'Deposit as soon as practicable the funds of the town in the name of the town in the public depository designated by the town board.'
+            citation: 'Wis. Stat. 60.34(2)(a)'
         pay:
           local: true
         pay_range: null

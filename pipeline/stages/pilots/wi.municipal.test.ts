@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { wiMunicipalPart } from '@citizenrun/rules/states/wi/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -240,5 +243,270 @@ describe('Wisconsin municipal family', () => {
     // Only the common council each city districts stands as a placeholder.
     expect(placeholderCount(run, 'city')).toBe(1);
     expect(placeholderCount(run, 'township')).toBe(0);
+  });
+});
+
+// The statute pass (D-942): each city, village and town entry carries the powers its section of the
+// Wisconsin Statutes grants, with the granting sentence, and the day its term begins (62.09(5)(a),
+// 61.23(2), 60.30(4)(b)); the town clerk and treasurer are township officers (O-K) whose pay each
+// town sets. Run on the merged template with the registered module, over this family's saved
+// units. Expected values are written by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const STATUTES = 'https://docs.legis.wisconsin.gov/statutes/statutes/';
+const MERGED = join(repoRoot(), 'data', 'templates', 'wi');
+
+// 61.35 gives the village board the council's powers under 62.23; 61.34(4) the levy; 61.46(2) the
+// highway fund; 101.65(1)(a) the dwelling code, shared with the county; 7.30(4)(b)2.c. the poll
+// workers the parties and the president nominate; 34.05(1) the depository the treasurer uses.
+const VILLAGE_BOARD: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 3],
+  ['local-transport-funding', 3],
+  ['poll-worker-appointments', 2],
+  ['public-fund-investment', 2],
+];
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  // 62.09(8)(c): the veto over every act of the council; (8)(d): head of the police department;
+  // 7.30(4)(a): nominates the poll workers the council appoints.
+  'wi-muni-city-mayor': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['poll-worker-appointments', 1],
+  ],
+  // 61.35: the mayor's part of 62.23 (appointing the plan commission); 61.24: the village jail.
+  'wi-muni-village-president': [
+    ['zoning-land-use', 1],
+    ['police-jail-budget', 2],
+    ['poll-worker-appointments', 1],
+  ],
+  'wi-muni-village-clerk': [['election-administration', 2]],
+  'wi-muni-village-treasurer': [['public-fund-investment', 2]],
+  'wi-muni-village-trustees': VILLAGE_BOARD,
+  'wi-muni-village-trustees-small': VILLAGE_BOARD,
+  // 60.61(2), (1m)(a): zoning where the county has none, and building codes; 60.10(2)(a): the levy
+  // when the town meeting authorizes it; 82.03(4): the highway funds.
+  'wi-muni-town-board': [
+    ['zoning-land-use', 2],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['local-transport-funding', 3],
+    ['poll-worker-appointments', 2],
+    ['public-fund-investment', 2],
+  ],
+  // 7.15(1): the municipal clerk (5.02(10): the town and village clerk among them).
+  'wi-muni-town-clerk': [['election-administration', 2]],
+  // 60.34(2)(a): deposits in the depository the town board designates.
+  'wi-muni-town-treasurer': [['public-fund-investment', 2]],
+};
+
+/** The third Tuesday of April in the election year (62.09(5)(a), 61.23(2), 60.30(4)(b)). */
+const THIRD_TUESDAY_OF_APRIL = {
+  month: 4,
+  day: null,
+  nth_weekday: { n: 3, weekday: 'tue' },
+  year_offset: 0,
+};
+/** 61.23(2): the other village officers' terms begin on May 1 after their election. */
+const MAY_FIRST = { month: 5, day: 1, nth_weekday: null, year_offset: 0 };
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Wisconsin statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wiRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.startsWith('Wis. Stat. '), `${o.key} ${p.power}`).toBe(true);
+          expect(p.source_url.startsWith(STATUTES), p.source_url).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // The common council each city districts is a placeholder, and the expand stage gives a
+    // placeholder office no powers; the constable's duties match no power id.
+    expect(entry('wi-muni-city-alderpersons').powers).toEqual([]);
+    expect(entry('wi-muni-village-constable').powers).toEqual([]);
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [WEST_ALLIS, 'West Allis city Mayor', 'wi-muni-city-mayor'],
+      [SHOREWOOD, 'Shorewood village President', 'wi-muni-village-president'],
+      [SHOREWOOD, 'Shorewood village Clerk', 'wi-muni-village-clerk'],
+      [SHOREWOOD, 'Shorewood village Treasurer', 'wi-muni-village-treasurer'],
+      [SHOREWOOD, 'Shorewood village Board of Trustees', 'wi-muni-village-trustees'],
+      [ROCK_SPRINGS, 'Rock Springs village Board of Trustees', 'wi-muni-village-trustees'],
+      [LA_VALLE, 'La Valle village Board of Trustees', 'wi-muni-village-trustees-small'],
+      [BARABOO_TOWN, 'Baraboo town Board Supervisor', 'wi-muni-town-board'],
+      [BARABOO_TOWN, 'Baraboo town Clerk', 'wi-muni-town-clerk'],
+      [BARABOO_TOWN, 'Baraboo town Treasurer', 'wi-muni-town-treasurer'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // The quotes the expansion carries are the statute's own words.
+    expect(
+      powerRows(BARABOO_TOWN, 'Baraboo town Board Supervisor').find(
+        ([power]) => power === 'local-transport-funding',
+      ),
+    ).toEqual([
+      'local-transport-funding',
+      3,
+      'The town board shall direct when and where all highway funds shall be expended.',
+      `${STATUTES}82/i/03`,
+    ]);
+    expect(powerRows(BARABOO_TOWN, 'Baraboo town Clerk')).toEqual([
+      [
+        'election-administration',
+        2,
+        'Each municipal clerk has charge and supervision of elections and registration in the municipality.',
+        `${STATUTES}7/i/15`,
+      ],
+    ]);
+    expect(
+      powerRows(WEST_ALLIS, 'West Allis city Mayor').find(([power]) => power === 'zoning-land-use'),
+    ).toEqual([
+      'zoning-land-use',
+      2,
+      'The mayor shall have the veto power as to all acts of the council, except such as to which it is expressly or by necessary implication otherwise provided.',
+      `${STATUTES}62/i/09`,
+    ]);
+    // The placeholder council has no rows.
+    expect(powerRows(WEST_ALLIS, 'West Allis city Common Council')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The village constable: no power id names a constable's duties, so the entry has no list
+    // and the office keeps the city officer's national default with no quote.
+    expect(powerRows(SHOREWOOD, 'Shorewood village Constable')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const cases: [string, unknown, string, string][] = [
+      ['wi-muni-city-mayor', THIRD_TUESDAY_OF_APRIL, '62/i/09', 'Wis. Stat. 62.09(5)(a)'],
+      ['wi-muni-city-alderpersons', THIRD_TUESDAY_OF_APRIL, '62/i/09', 'Wis. Stat. 62.09(5)(a)'],
+      ['wi-muni-village-president', THIRD_TUESDAY_OF_APRIL, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-village-trustees', THIRD_TUESDAY_OF_APRIL, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-village-trustees-small', THIRD_TUESDAY_OF_APRIL, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-village-clerk', MAY_FIRST, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-village-treasurer', MAY_FIRST, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-village-constable', MAY_FIRST, '61/23', 'Wis. Stat. 61.23(2)'],
+      ['wi-muni-town-board', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
+      ['wi-muni-town-clerk', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
+      ['wi-muni-town-treasurer', THIRD_TUESDAY_OF_APRIL, '60/v/30', 'Wis. Stat. 60.30(4)(b)'],
+    ];
+    for (const [key, rule, page, citation] of cases) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        `${STATUTES}${page}`,
+        citation,
+      ]);
+    }
+    // The April 2027 spring election seats a town board on Tuesday 20 April 2027 and a village
+    // clerk on 1 May 2027; the April 2026 election seats a mayor on Tuesday 21 April 2026.
+    const town = entry('wi-muni-town-board').term_start?.value;
+    expect(town === undefined ? null : termStartDate(town, 2027)).toBe('2027-04-20');
+    const clerk = entry('wi-muni-village-clerk').term_start?.value;
+    expect(clerk === undefined ? null : termStartDate(clerk, 2027)).toBe('2027-05-01');
+    const mayor = entry('wi-muni-city-mayor').term_start?.value;
+    expect(mayor === undefined ? null : termStartDate(mayor, 2026)).toBe('2026-04-21');
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['wi-muni-town-clerk', 'wi-muni-town-treasurer']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        'wi_muni_town',
+        'wi_muni_caucus',
+        null,
+      ]);
+    }
+    // 60.30(1)(a): the clerk and treasurer are written; the assessor, elected only where its
+    // election is required, and the constables, in the number each town meeting sets, are not.
+    expect(
+      officesOf(merged, BARABOO_TOWN)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['Baraboo town Clerk', 1, false],
+      ['Baraboo town Treasurer', 1, false],
+    ]);
+    // 60.32(1)(a): the town meeting sets the pay of elective town offices, with no cap, so no
+    // amount and no maximum is stored.
+    for (const key of ['wi-muni-town-board', 'wi-muni-town-clerk', 'wi-muni-town-treasurer']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    for (const title of ['Baraboo town Clerk', 'Baraboo town Treasurer']) {
+      const o = mergedOffice(BARABOO_TOWN, title);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
+    }
   });
 });
