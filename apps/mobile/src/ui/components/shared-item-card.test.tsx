@@ -120,6 +120,17 @@ function boxOf(card: HTMLElement): HTMLElement {
   return box;
 }
 
+/** The round avatar a card of a person draws over its link, beside the link in its frame. */
+function avatarOver(card: HTMLElement): HTMLElement {
+  const avatar = [...(card.parentElement?.querySelectorAll<HTMLElement>('*') ?? [])].find(
+    (part) => part.style.borderRadius === `${String(radius.full)}px`,
+  );
+  if (avatar === undefined) {
+    throw new Error('the card draws no avatar');
+  }
+  return avatar;
+}
+
 /** The chevrons drawn in a card. */
 function chevrons(card: HTMLElement): Element[] {
   return [...card.querySelectorAll('path')].filter(
@@ -307,12 +318,19 @@ describe('SharedItemCard', () => {
     expect(chevrons(box)).toHaveLength(1);
 
     // A post with no photo leads with its author's avatar, round and 48 across.
-    const plain = boxOf(draw(STATES.postNoPhoto));
-    expect(plain.querySelector('[data-photo]')).toBeNull();
-    const avatar = [...plain.querySelectorAll<HTMLElement>('*')].find(
-      (part) => part.style.borderRadius === `${String(radius.full)}px`,
-    );
-    expect(avatar?.style.width).toBe(`${String(size.avatar.md)}px`);
+    const plain = draw(STATES.postNoPhoto);
+    expect(boxOf(plain).querySelector('[data-photo]')).toBeNull();
+    expect(avatarOver(plain).style.width).toBe(`${String(size.avatar.md)}px`);
+  });
+
+  it("cuts a post's caption at two lines and no other line", () => {
+    const caption = "A caption of a person's own words, as long as they wrote it.";
+    const post = draw({ ...STATES.post, lines: [caption] });
+    expect(within(post).getByText(caption).style.cssText).toContain('line-clamp: 2');
+    // An office's lines are facts: they wrap and nothing is cut.
+    for (const line of STATES.office.lines) {
+      expect(within(draw(STATES.office)).getByText(line).style.cssText).not.toContain('line-clamp');
+    }
   });
 
   it('user', () => {
@@ -322,17 +340,26 @@ describe('SharedItemCard', () => {
     expect(card.getAttribute('href')).toBe('/u/renee.castillo');
     expect(card.getAttribute('aria-label')).toBe('Renee Castillo. @renee.castillo');
     // A round avatar leads; the name is the title and the handle the one line under it.
-    const avatar = [...box.querySelectorAll<HTMLElement>('*')].find(
-      (part) => part.style.borderRadius === `${String(radius.full)}px`,
-    );
-    expect(avatar?.style.width).toBe(`${String(size.avatar.md)}px`);
-    expect(avatar?.style.height).toBe(`${String(size.avatar.md)}px`);
+    const avatar = avatarOver(card);
+    expect(avatar.style.width).toBe(`${String(size.avatar.md)}px`);
+    expect(avatar.style.height).toBe(`${String(size.avatar.md)}px`);
     expect(within(box).getByText('Renee Castillo').style.fontFamily).toBe(
       typography.label.style.fontFamily,
     );
     expect(within(box).getByText('@renee.castillo').style.color).toBe(
       written(color.light.textSecondary),
     );
+    // The avatar prints initials, so it stands over the link and not in it: the link keeps its
+    // room, and its name holds every word it shows.
+    expect(avatar.textContent).toBe('RC');
+    expect(card.contains(avatar)).toBe(false);
+    expect(within(card).queryByText('RC')).toBeNull();
+    const over = avatar.closest<HTMLElement>('[aria-hidden="true"][style*="position: absolute"]');
+    expect(over?.style.left).toBe(`${String(space.x3)}px`);
+    expect(over?.parentElement).toBe(card.parentElement);
+    const room = box.firstElementChild;
+    expect(room instanceof HTMLElement && room.style.width).toBe(`${String(size.avatar.md)}px`);
+    expect(room?.textContent).toBe('');
     expect(chevrons(box)).toHaveLength(1);
   });
 
