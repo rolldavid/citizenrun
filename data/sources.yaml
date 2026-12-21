@@ -11217,6 +11217,23 @@
   mode_checked_on: 2026-12-09
   mirror: wayback
 
+- id: ok-house-legislative-pay
+  kind: crawl_host
+  name: 'Oklahoma House of Representatives legislative compensation notice'
+  publisher: 'Oklahoma House of Representatives'
+  url: https://www.okhouse.gov/posts/news-20251210_1
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public Oklahoma House news release. Quote the approved base amount and link the official legislative compensation order. No separate terms located.'
+  licence_spdx: null
+  attribution: 'Oklahoma House of Representatives'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  notes: 'The December 10, 2025 release gives the approved legislative base separately from leadership stipends. The order at https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf states the annual compensation starts on the fifteenth day after the succeeding general election. Its amount is not machine-readable. Use the House text for the amount. The official election calendar lists November 3, 2026. Both texts checked through PIPE.'
+  hosts: [www.okhouse.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ok-sbe
   kind: adapter
   name: 'Candidate List Book'

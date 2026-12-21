@@ -72,6 +72,13 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
     { from: '2025-07-01', through: '2027-06-30' },
   ],
+  // Oklahoma Board on Legislative Compensation, order of November 2025,
+  // paragraph (a). The fifteenth day after the next general election is
+  // November 18, 2026. Recheck for the corresponding 2028 transition.
+  [
+    'https://www.okhouse.gov/posts/news-20251210_1',
+    { from: '2026-11-18', through: '2028-11-21', series: 'ok-legislature' },
+  ],
   // SDCL 2-4-2 (https://sdlegislature.gov/api/Statutes/2-4-2.html). The board
   // resets the regular session salary every January 1. Require a grounded
   // vote in each chamber even when this is the first reported year.
