@@ -48,7 +48,47 @@ statewide:
       source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
       quote: 'The name of any person shall not be printed upon the ballot of any party for a primary unless he or she is a registered member of that party'
       citation: 'RSA 655:14'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/LI/490-F/490-F-mrg.htm'
+        quote: 'Once converted to a full-time judicial vacancy, the governor may nominate and the council may confirm any qualified person pursuant to part 2, article 46 of the New Hampshire constitution.'
+        citation: 'RSA 490-F:7, III'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/XXXVII/400-A/400-A-3.htm'
+        quote: 'The commissioner shall be appointed by the governor with advice and consent of the council.'
+        citation: 'RSA 400-A:3'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/XXIII/273/273-1.htm'
+        quote: 'There shall be a department of labor under the executive direction of a labor commissioner who shall be appointed by the governor, with the advice and consent of the council.'
+        citation: 'RSA 273:1'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/VI/100-A/100-A-14.htm'
+        quote: 'The governor and council shall appoint 4 trustees, to be known as nonmember trustees, who shall be qualified persons with investment and/or financial experience as provided in this paragraph and not be members of the system, and who shall serve for a term of 3 years and until their successors are appointed and qualified.'
+        citation: 'RSA 100-A:14, I'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/6/6-mrg.htm'
+        quote: 'All funds over which the state has exclusive control, aside from such sums of money as the treasurer may deem necessary to hold or deposit for meeting current expenses, shall be invested by the treasurer, with the approval of the governor and council'
+        citation: 'RSA 6:8, I'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/I/21-N/21-N-10.htm'
+        quote: 'The governor and council shall appoint the members of the board.'
+        citation: 'RSA 21-N:10, III'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'After any bill or joint resolution has been enrolled and approved, as provided by RSA 14:8, and signed by the speaker of the house, or his designee, and by the president of the senate, or his designee, it shall be presented by the secretary of state to the governor for his approval'
+        citation: 'RSA 14:9'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/XXXIV/363/363-mrg.htm'
+        quote: 'In each odd numbered year, the governor, with the advice and consent of the council following a public hearing before the council, shall appoint one commissioner to take office on July 1 of that year.'
+        citation: 'RSA 363:3'
     pay:
       kind: 'salary'
       amount_cents: 16502700
@@ -101,7 +141,27 @@ legislature:
     pay: null
     schedule: 'nh_state'
     track_set: 'nh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'All bills and resolutions which have passed both branches of the legislature shall be forwarded to the office of legislative services to be there enrolled and prepared for submission to the governor.'
+        citation: 'RSA 14:8'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'All bills and resolutions which have passed both branches of the legislature shall be forwarded to the office of legislative services to be there enrolled and prepared for submission to the governor.'
+        citation: 'RSA 14:8'
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'At such assembly, the senate and the house shall take the oath of office, elect the secretary of state, the state treasurer and such other officers and employees, adopt such organizational procedures and rules and perform such other organizational business as they deem necessary.'
+        citation: 'RSA 14:2-b'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'At such assembly, the senate and the house shall take the oath of office, elect the secretary of state, the state treasurer and such other officers and employees, adopt such organizational procedures and rules and perform such other organizational business as they deem necessary.'
+        citation: 'RSA 14:2-b'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -113,7 +173,22 @@ legislature:
         source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
         quote: 'III. (For use by candidate for state senate): I, ________________ , candidate for the office of senator from the __________ district, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that my domicile is in senatorial district no. _______________ at the present time, that I will be at least 30 years of age on the day of said election'
         citation: 'RSA 655:29, III'
-    job_restrictions: []
+      - kind: 'residency'
+        value: 'remains an inhabitant of the senatorial district while in office'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'To hold the office of state senator, a person must be qualified as provided in Part 2, Article 29 of the state constitution: the person must be of the age of 30 years, and shall have been an inhabitant of this state for 7 years immediately preceding the election, and at the time thereof shall be an inhabitant of the district for which he or she shall be chosen. Should such person, after election, cease to be an inhabitant of the district for which he or she was chosen, he or she shall be disqualified to hold said position and a vacancy shall be declared therein.'
+        citation: 'RSA 655:7 (N.H. Const. pt. 2, art. 29)'
+      - kind: 'other'
+        value: 'not a convicted felon who has not yet received a final discharge from sentencing'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'III. (For use by candidate for state senate): I, ________________ , candidate for the office of senator from the __________ district, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that my domicile is in senatorial district no. _______________ at the present time, that I will be at least 30 years of age on the day of said election, that I am not a candidate for incompatible offices as defined in RSA 655:10, that I am not a federal employee, and that I am not a convicted felon who has not yet received a final discharge from sentencing.'
+        citation: 'RSA 655:29, III'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'not a federal employee'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'III. (For use by candidate for state senate): I, ________________ , candidate for the office of senator from the __________ district, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 7 years immediately preceding the election for which I am a candidate, that my domicile is in senatorial district no. _______________ at the present time, that I will be at least 30 years of age on the day of said election, that I am not a candidate for incompatible offices as defined in RSA 655:10, that I am not a federal employee, and that I am not a convicted felon who has not yet received a final discharge from sentencing.'
+        citation: 'RSA 655:29, III'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -260,7 +335,27 @@ legislature:
     pay: null
     schedule: 'nh_state'
     track_set: 'nh_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'All bills and resolutions which have passed both branches of the legislature shall be forwarded to the office of legislative services to be there enrolled and prepared for submission to the governor.'
+        citation: 'RSA 14:8'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'All bills and resolutions which have passed both branches of the legislature shall be forwarded to the office of legislative services to be there enrolled and prepared for submission to the governor.'
+        citation: 'RSA 14:8'
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'At such assembly, the senate and the house shall take the oath of office, elect the secretary of state, the state treasurer and such other officers and employees, adopt such organizational procedures and rules and perform such other organizational business as they deem necessary.'
+        citation: 'RSA 14:2-b'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://gc.nh.gov/rsa/html/I/14/14-mrg.htm'
+        quote: 'At such assembly, the senate and the house shall take the oath of office, elect the secretary of state, the state treasurer and such other officers and employees, adopt such organizational procedures and rules and perform such other organizational business as they deem necessary.'
+        citation: 'RSA 14:2-b'
     eligibility:
       - kind: 'min_age'
         value: '18'
@@ -272,7 +367,22 @@ legislature:
         source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
         quote: 'IV. (For use by candidate for state representative): I, _______________ , candidate for the office of representative from district no. __________ of __________ county, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 2 years immediately preceding the election for which I am a candidate, that I am now domiciled in district no. ____________ of ___________ county, the district I seek to represent, that I will be at least 18 years of age on the day of said election'
         citation: 'RSA 655:29, IV'
-    job_restrictions: []
+      - kind: 'residency'
+        value: 'remains an inhabitant of the town, ward, place or district while in office'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'To hold the office of state representative, a person must be at least 18 years of age and must be qualified as provided in Part 2, Article 14 of the state constitution: for 2 years, at least, next preceding the election shall have been an inhabitant of this state; and shall be, at the time of the election, an inhabitant of the town, ward, place, or district he or she may be chosen to represent, and shall cease to represent such town, ward, place, or district immediately on his or her ceasing to be qualified as aforesaid.'
+        citation: 'RSA 655:8 (N.H. Const. pt. 2, art. 14)'
+      - kind: 'other'
+        value: 'not a convicted felon who has not yet received a final discharge from sentencing'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'IV. (For use by candidate for state representative): I, _______________ , candidate for the office of representative from district no. __________ of __________ county, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 2 years immediately preceding the election for which I am a candidate, that I am now domiciled in district no. ____________ of ___________ county, the district I seek to represent, that I will be at least 18 years of age on the day of said election, that I am not a candidate for incompatible offices as defined in RSA 655:10, that I am not a federal employee, and that I am not a convicted felon who has not yet received a final discharge from sentencing.'
+        citation: 'RSA 655:29, IV'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'not a federal employee'
+        source_url: 'https://gc.nh.gov/rsa/html/LXIII/655/655-mrg.htm'
+        quote: 'IV. (For use by candidate for state representative): I, _______________ , candidate for the office of representative from district no. __________ of __________ county, hereby swear (or affirm) that I have been domiciled in the state of New Hampshire for at least 2 years immediately preceding the election for which I am a candidate, that I am now domiciled in district no. ____________ of ___________ county, the district I seek to represent, that I will be at least 18 years of age on the day of said election, that I am not a candidate for incompatible offices as defined in RSA 655:10, that I am not a federal employee, and that I am not a convicted felon who has not yet received a final discharge from sentencing.'
+        citation: 'RSA 655:29, IV'
 federal:
   us_house:
     partisan:
