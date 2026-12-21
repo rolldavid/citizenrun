@@ -4,6 +4,8 @@
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
@@ -182,6 +184,23 @@ function entryPayEvidence(
     ctx.out.grounded[payPath]?.grounded !== true
   )
     return null;
+  if (pay.source_url === VT_SALARIES) {
+    if (ctx.state !== 'VT' || pay.kind !== 'salary' || pay.period !== 'year') return null;
+    const rate = vermontExecutive(
+      pay,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+      ctx.out.grounded[payPath]?.grounded === true,
+    );
+    if (!rate) return null;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation: rate.citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
   return citedEvidence(ctx.out, payPath, pay, stated);
 }
 

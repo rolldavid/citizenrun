@@ -62,9 +62,11 @@ on:
 permissions:
   contents: read
 
+# Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
   group: pipeline-ops
   cancel-in-progress: false
+  queue: max
 
 jobs:
   ops:

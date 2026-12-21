@@ -27,6 +27,8 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statute } from './statutes.ts';
+import type { FloridaSection } from './statutes.ts';
 
 /** The general election of each even year (s. 100.031). */
 export const FL_DISTRICT_GENERAL = 'fl_district_general';
@@ -44,11 +46,7 @@ const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
 const SERVED_FROM: IsoDate = '2022-01-01';
 
-function statute(section: string): string {
-  return `https://www.flsenate.gov/Laws/Statutes/2025/${section}`;
-}
-
-function cite(citation: string, section: string, quote: string): Citation {
+function cite(citation: string, section: FloridaSection, quote: string): Citation {
   return {
     citation,
     sourceUrl: statute(section),

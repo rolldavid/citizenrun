@@ -18,9 +18,11 @@ on:
 permissions:
   contents: read
 
+# Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
   group: pipeline-bundle
   cancel-in-progress: false
+  queue: max
 
 # A full bundle's stages 3 to 5 and PIPE-derived fan out over a matrix (D-1006): the plan groups the
 # states whose templates name a common host into one job, so each host keeps its two-second spacing
