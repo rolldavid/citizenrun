@@ -59,6 +59,7 @@ const COPIED: Readonly<Record<string, string>> = {
 
 const NEVER: readonly string[] = [
   'bundles/index/loader.json',
+  'bundles/index/load-status.json',
   'field-reports/2026-11-16/fixture-export.ndjson.gz',
   'ai-ledger/2026-11/worker.json',
   'pipeline-state/field-reports/processed.json',

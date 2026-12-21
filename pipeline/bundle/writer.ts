@@ -1,6 +1,7 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
+import { adviseOnShrink, currentLoads } from './load-status.ts';
 import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
@@ -535,6 +536,8 @@ export async function runBundle(
 
   // 2. The deployed loader's revision.
   const loader = await readLoader(ctx, deps.writerRevision);
+  const accepted =
+    opts.kind === 'full' && !opts.dryRun ? await currentLoads(ctx.bucket, ctx.now) : null;
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
@@ -1130,6 +1133,7 @@ export async function runBundle(
       coverage_path: `../../${bucketKeys.coverage(fullVersion)}`,
       attribution_path: ATTRIBUTION_FILE,
     });
+    if (!opts.dryRun) adviseOnShrink(ctx, accepted, manifest.files);
     await write(
       bucketKeys.bundleFile(fullVersion, ATTRIBUTION_FILE),
       text(renderBundleAttribution(manifest, sources, hosts, usedRegisterDatasets(rows, sources))),

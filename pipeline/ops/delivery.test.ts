@@ -1,4 +1,9 @@
-import { FilingMatchReceiptSchema, filingMatchReceiptKey } from '@citizenrun/shared';
+import {
+  BUNDLE_LOAD_STATUS_KEY,
+  BundleLoadStatusSchema,
+  FilingMatchReceiptSchema,
+  filingMatchReceiptKey,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_VERSION } from '../bundle/__fixtures__/coverage-report/zz-stats.fixtures.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -29,6 +34,52 @@ const receipt = {
 };
 
 describe('daily data delivery', () => {
+  it('names the serving version and failed gate after publication and rejects stale confirmations', async () => {
+    const bucket = createMemoryBucket();
+    await writeCoverageAndSaves(bucket);
+    const attempt = {
+      kind: 'full' as const,
+      latest: FIXTURE_VERSION,
+      status: 'rejected' as const,
+      failed_gate: 'shrink:office_powers',
+      active: {
+        version: '20261101T000000Z-full',
+        loaded_at: '2026-11-01T04:01:00.000Z',
+        rows: { office_powers: 454268 },
+      },
+    };
+    const loads = { checked_at: now, loads: [attempt] };
+    await bucket.putJson(BUNDLE_LOAD_STATUS_KEY, loads, BundleLoadStatusSchema);
+    const report = await deliverySummary(bucket, snapshot);
+    expect(report.warnings).toContain(
+      'full publication ' +
+        FIXTURE_VERSION +
+        ' · rejected · shrink:office_powers · active 20261101T000000Z-full',
+    );
+    expect(report.markdown).toContain('Active in app · 20261101T000000Z-full');
+    const stale = await deliverySummary(bucket, {
+      ...snapshot,
+      generated_at: '2026-12-10T10:30:01.000Z',
+    });
+    expect(stale.markdown).toContain('Database acceptance unconfirmed');
+    expect(stale.markdown).not.toContain('Active in app');
+    const accepted = {
+      ...attempt,
+      status: 'loaded' as const,
+      failed_gate: null,
+      active: { ...attempt.active, version: FIXTURE_VERSION },
+    };
+    await bucket.putJson(
+      BUNDLE_LOAD_STATUS_KEY,
+      { checked_at: now, loads: [accepted] },
+      BundleLoadStatusSchema,
+    );
+    const live = await deliverySummary(bucket, snapshot);
+    expect(live.markdown).toContain('Active in app · ' + FIXTURE_VERSION);
+    expect(live.warnings.some((w) => w.includes(FIXTURE_VERSION))).toBe(false);
+    expect(live.warnings).toContain('full bundle lacks a matching worker receipt');
+  });
+
   it('separates unknown publications and missing worker evidence from measured zeros', async () => {
     const bucket = createMemoryBucket();
     await writeCoverageAndSaves(bucket);
