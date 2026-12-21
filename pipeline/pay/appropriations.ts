@@ -262,6 +262,49 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
 ]);
 
+// Daily salaries do not establish an annual amount or a fee basis. Match
+// the exact source and chamber state. Recheck the Wyoming statute next
+// cycle. Utah's report labels the higher 2027 amount as a recommendation.
+const DAILY_MEMBER_RATES = new Map<
+  string,
+  { state: string; cents: number; from: string; through: string; phrase: string }
+>([
+  [
+    'https://wyoleg.gov/statutes/compress/title28.pdf',
+    {
+      state: 'WY',
+      cents: 15_000,
+      phrase: '($150.00) per day as salary',
+      from: '2026-01-01',
+      through: '2027-12-31',
+    },
+  ],
+  [
+    'https://le.utah.gov/interim/2026/pdf/00000488.pdf',
+    {
+      state: 'UT',
+      cents: 30_100,
+      phrase: 'daily salary of $301 per day for all authorized legislative days',
+      from: '2026-01-01',
+      through: '2026-12-31',
+    },
+  ],
+]);
+
+export function matchesLegislativePeriod(
+  state: string,
+  pay: { period: string; amount_cents: number; source_url: string; quote: string },
+): boolean {
+  const rate = DAILY_MEMBER_RATES.get(pay.source_url);
+  if (!rate) return pay.period !== 'day';
+  return (
+    pay.period === 'day' &&
+    rate.state === state &&
+    pay.amount_cents === rate.cents &&
+    pay.quote.includes(rate.phrase)
+  );
+}
+
 /** A future salary needs a separately dated source that starts after the first ends. */
 export function followsPaySchedule(current: string, next: string): boolean {
   const a = SCHEDULES.get(current);
@@ -293,6 +336,14 @@ export function payInForce(
   // The statute-specific ceiling uses a separate pay_max proof.
   if (source === 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406') return false;
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
+  const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
+  if (daily) {
+    return (
+      (officeType === 'state-house' || officeType === 'state-senate') &&
+      daily.from <= today &&
+      today <= daily.through
+    );
+  }
   if (source === GA_FY27) {
     if (officeType === 'district-attorney') {
       if (today < '2027-01-01') return false;
@@ -350,7 +401,10 @@ export function payForRules(
   source: string | null | undefined,
 ): number | null {
   return source &&
-    (SCHEDULES.has(source) || OHIO_COUNTY_PAY.has(source) || floridaFiscalPay(source))
+    (DAILY_MEMBER_RATES.has(source) ||
+      SCHEDULES.has(source) ||
+      OHIO_COUNTY_PAY.has(source) ||
+      floridaFiscalPay(source))
     ? null
     : cents;
 }
