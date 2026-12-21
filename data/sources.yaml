@@ -12062,6 +12062,74 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wv-sos-county-register
+  kind: crawl_host
+  name: 'County Elected Official Directory'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://apps.sos.wv.gov/Elections/Officials/'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public holder facts in the annual register required by W. Va. Code § 5-2-4. The state legal notices do not restrict these public office facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Read only the 2025 county tables by office for assessor, sheriff and prosecuting attorney. Do not request individual profiles. Require an exact county, office and name in the relevant current directory. No assignments from the annual register alone.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-tax-assessors
+  kind: crawl_host
+  name: 'County Assessors'
+  publisher: 'West Virginia Tax Division'
+  url: 'https://tax.wv.gov/Business/PropertyTax/Pages/PropertyTaxCountyAssessors.aspx'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public office names from a state department. No restriction on reading these facts found in the state legal notices.'
+  licence_spdx: null
+  attribution: 'West Virginia Tax Division'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Read only the county heading, name and matching assessor label. Require matching evidence from wv-sos-county-register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-sa-sheriffs
+  kind: crawl_host
+  name: 'WV Sheriffs'
+  publisher: 'West Virginia Sheriffs’ Association'
+  url: 'https://www.wvsheriff.org/?page_id=21'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public office facts from the statewide association. No terms link found on the roster.'
+  licence_spdx: null
+  attribution: 'West Virginia Sheriffs’ Association'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Use only the county sheriff line of each entry for the published 2025 through 2028 term. Require a match in wv-sos-county-register. Never attribute the term dates to an individual.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wv-pai-prosecutors
+  kind: crawl_host
+  name: 'Prosecutors'
+  publisher: 'West Virginia Prosecuting Attorneys Institute'
+  url: 'https://pai.wv.gov/prosecutors'
+  terms_url: https://www.wv.gov/policies/legal-notices
+  terms_read_on: 2026-12-21
+  basis: 'Public office names from the state institute. No restriction on reading public office facts found in the state legal notices.'
+  licence_spdx: null
+  attribution: 'West Virginia Prosecuting Attorneys Institute'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WV
+  notes: 'Follow only the 55 current linked county pages, serially. Require a single named elected prosecutor and agreement with wv-sos-county-register. No contact information or assistant names.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wv-county-courts
   kind: crawl_host
   name: 'Court Information by County'

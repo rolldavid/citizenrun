@@ -133,6 +133,12 @@ import { kyCourtSeats } from './local/ky-courts.ts';
 import { ohSeats } from './local/oh-courts.ts';
 import { CO_COURTS, coPeriod, readCoCourts } from '../sources/state-local-rosters/co-courts.ts';
 import { coSeats } from './local/co-courts.ts';
+import {
+  wvOffices,
+  wvOfficeDay,
+  isWvOffice,
+  readWvOfficers,
+} from '../sources/state-local-rosters/wv-officers.ts';
 import { WV_COURTS, wvPeriod, readWvCourts } from '../sources/state-local-rosters/wv-courts.ts';
 import { wvSeats } from './local/wv-courts.ts';
 import { paPleasSeats } from './local/pa-common-pleas.ts';
@@ -1630,6 +1636,7 @@ export function placeDirectoryRows(input: {
     // old rows, even on subsequent days that only re-match a cache without fetching.
     if (
       checkedAt === undefined ||
+      (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
         (status !== 'ok' ||
           original !== undefined ||
@@ -3358,6 +3365,9 @@ async function runRosters(
           coPeriod(ctx.today) &&
           stored?.payload.outcomes[CO_COURTS.key] === undefined) ||
         (state === 'WV' &&
+          wvOfficeDay(ctx.today) &&
+          wvOffices.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'WV' &&
           wvPeriod(ctx.today) &&
           stored?.payload.outcomes[WV_COURTS.key] === undefined) ||
         (state === 'PA' &&
@@ -4367,6 +4377,7 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       !reads.some((r) => r.directory === kySources[2].key && r.kind === 'refused')
     )
       appendAll(reads, await readConservation(ctx, skip));
+    if (state === 'WV') appendAll(reads, await readWvOfficers(ctx, skip));
     if (state === 'IA' && league.length) appendAll(reads, await readIaGroups(ctx, league, skip));
     if (state === 'SC' && league.length) appendAll(reads, await readMascGroups(ctx, league, skip));
     if (state === 'MI' && michigan.length)
