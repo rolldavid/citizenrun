@@ -396,6 +396,8 @@ describe('ThreadScreenView', () => {
     expect(profile.getAttribute('href')).toBe('/u/dana.okafor');
     expect(profile.getAttribute('aria-label')).toBe('Dana Okafor. @dana.okafor');
     expect(within(profile).getByText('@dana.okafor')).toBeTruthy();
+    // The link holds the words of its name and no others: the avatar's initials lie over it.
+    expect(profile.textContent).toBe('Dana Okafor@dana.okafor');
     // A thread opens at its newest message, and its top is where older ones load.
     expect(flash.state.handed).toMatchObject({
       maintainVisibleContentPosition: { startRenderingFromBottom: true },
