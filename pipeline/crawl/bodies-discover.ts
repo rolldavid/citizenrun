@@ -212,12 +212,13 @@ function isBodyUnitKind(kind: string): kind is BodyUnitKind {
 
 /** Office types a special district's governing board can hold, by its function or name. */
 const SPECIAL_DISTRICT_TYPES: readonly (readonly [RegExp, string])[] = [
+  [/\bsoil\b|\bresource\s+conservation\b/i, 'soil-water-conservation-board'],
   [/\bfire\b/i, 'fire-district-board'],
   [/\b(?:water|sewer|sanitat\w*|irrigat\w*|drainage|flood|reclamation)\b/i, 'water-district-board'],
   [/\b(?:hospital|health)\b/i, 'hospital-district-board'],
   [/\b(?:transit|transportation)\b/i, 'transit-board'],
   [/\b(?:electric\w*|power)\b/i, 'public-power-board'],
-  [/\b(?:soil|conservation)\b/i, 'soil-water-conservation-board'],
+  [/\bconservation\b/i, 'soil-water-conservation-board'],
 ];
 
 /** The office types of the unit's governing body. */

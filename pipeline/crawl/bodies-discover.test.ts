@@ -334,6 +334,16 @@ describe('planBodyUnits', () => {
     expect(bodyOfficeTypeIds('special_district', 'Fixture Mosquito District', null)).toEqual([
       'special-district-other',
     ]);
+    expect(
+      bodyOfficeTypeIds('special_district', 'Fixture County Soil and Water Conservation District', {
+        web_address: null,
+        function_name: 'Natural Resources',
+        school_level_description: null,
+      }),
+    ).toEqual(['soil-water-conservation-board']);
+    expect(
+      bodyOfficeTypeIds('special_district', 'Fixture Valley Water Conservation District', null),
+    ).toEqual(['water-district-board']);
   });
 });
 

@@ -42,7 +42,7 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import { canonicalJson } from '../../lib/confidence.ts';
 import type { Fact } from '../../lib/facts.ts';
-import { checkHours, checkPay } from '../../lib/plausibility.ts';
+import { checkHours, checkPay, checkSeats } from '../../lib/plausibility.ts';
 import type { RunContext, StageId } from '../../lib/runner.ts';
 import { loadStoredBodies } from '../../crawl/stored-bodies.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -53,6 +53,59 @@ export const BODY_FACTS_ORIGIN: StageId = 's09-local';
 
 /** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
 const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
+
+/**
+ * Mutually disjoint governing-board families used ONLY when a discovered body's heuristic
+ * `office_type_ids` matches zero offices on its unit, while the unit's offices hold governing
+ * boards of exactly one type in the same family (e.g., a Soil and Water Conservation District
+ * discovered as `water-district-board` whose unit holds `soil-water-conservation-board`, or a
+ * Community Services / Municipal Utility District discovered under a different special-district
+ * board type). Never crosses families and never matches non-governing row/officer/judicial types.
+ */
+const GOVERNING_BOARD_FAMILIES: readonly ReadonlySet<string>[] = [
+  new Set([
+    'water-district-board',
+    'soil-water-conservation-board',
+    'hospital-district-board',
+    'transit-board',
+    'public-power-board',
+    'fire-district-board',
+    'special-district-other',
+  ]),
+  new Set(['school-board', 'community-college-board']),
+  new Set(['city-council', 'township-board', 'county-commission']),
+];
+
+/**
+ * The unit's offices for a discovered governing body: exact match on `body.office_type_ids` first,
+ * else the unit's governing-board offices when every requested type belongs to one board family
+ * and the unit holds offices of exactly one type in that same family.
+ */
+export function resolveBodyOffices(
+  body: Pick<GoverningBodyRow, 'office_type_ids'>,
+  unitOffices: readonly BodyOffice[],
+): { readonly offices: readonly BodyOffice[]; readonly resolved: boolean } {
+  const types = new Set(body.office_type_ids);
+  const exact = unitOffices
+    .filter((o) => types.has(o.officeTypeId))
+    .sort((a, b) => byString(a.slug, b.slug));
+  if (exact.length > 0) return { offices: exact, resolved: false };
+  if (unitOffices.length === 0 || body.office_type_ids.length === 0) {
+    return { offices: [], resolved: false };
+  }
+  const family = GOVERNING_BOARD_FAMILIES.find((group) =>
+    body.office_type_ids.every((id) => group.has(id)),
+  );
+  if (family === undefined) return { offices: [], resolved: false };
+  const candidates = unitOffices
+    .filter((o) => family.has(o.officeTypeId))
+    .sort((a, b) => byString(a.slug, b.slug));
+  const candidateTypes = new Set(candidates.map((o) => o.officeTypeId));
+  if (candidateTypes.size === 1) {
+    return { offices: candidates, resolved: true };
+  }
+  return { offices: [], resolved: false };
+}
 
 /** `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, as precise as the page writes it. */
 const WrittenDateSchema = z
@@ -478,11 +531,10 @@ export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
   for (const body of [...input.bodies].sort((a, b) => byString(a.unit_key, b.unit_key))) {
     bump('bodies');
     const unitOffices = officesByUnit.get(body.unit_key) ?? [];
-    const types = new Set(body.office_type_ids);
-    const bodyOffices = unitOffices
-      .filter((o) => types.has(o.officeTypeId))
-      .sort((a, b) => byString(a.slug, b.slug));
+    const matched = resolveBodyOffices(body, unitOffices);
+    const bodyOffices = matched.offices;
     const mayorOffices = unitOffices.filter((o) => o.officeTypeId === ROLE_OFFICE_TYPES.mayor);
+    if (matched.resolved) bump('bodies_office_type_resolved');
     if (bodyOffices.length === 0) bump('bodies_no_offices');
 
     const pages = [...body.pages].sort(
@@ -783,6 +835,18 @@ function addFindings(
     if (finding.field === 'hours_per_week' && typeof finding.value === 'number') {
       if (checkHours(finding.value) !== null) {
         bump('hours_implausible');
+        continue;
+      }
+    }
+    if (finding.field === 'body_size' && typeof finding.value === 'number') {
+      if (checkSeats({ seats: null, body_size: finding.value, seats_up_next: null }) !== null) {
+        bump('body_size_implausible');
+        continue;
+      }
+    }
+    if (finding.field === 'term_years' && typeof finding.value === 'number') {
+      if (finding.value < 1 || finding.value > 10) {
+        bump('term_years_implausible');
         continue;
       }
     }
