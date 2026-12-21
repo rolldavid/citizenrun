@@ -38668,3 +38668,621 @@
   hosts: [www.sdaco.org]
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-nyccfb-cf
+  kind: dataset
+  name: 'NYC Campaign Finance Board data library: contributions by election'
+  publisher: 'New York City Campaign Finance Board'
+  url: https://www.nyccfb.info/datalibrary/2025_Contributions.csv
+  terms_url: https://www.nyccfb.info/follow-the-money/data-library/
+  terms_read_on: 2026-12-21
+  basis: 'The Board offers the data library as "bulk files of campaign finance data for candidates for New York City office, which are available for download in machine-readable formats", for "further research and analysis". The site has no terms of use; its privacy policy (https://www.nyccfb.info/privacy) places no limit on reading or reuse.'
+  licence_spdx: null
+  attribution: 'New York City Campaign Finance Board'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NY
+  url_template: https://www.nyccfb.info/DataLibrary/{yyyy}_Contributions.csv
+  robots_decisions:
+    - {
+        url: 'https://www.nyccfb.info/datalibrary/2025_Contributions.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://www.nyccfb.info/follow-the-money/data-library/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
+  hosts: [www.nyccfb.info]
+  notes: 'Read through the fetcher host lock on 2026-12-21. robots.txt answered 404. The data library page (last revised Feb 06, 2026) lists one contributions, expenditures, intermediaries, payments and financial analysis CSV per citywide election (2001 to 2025; 2003 council only), off-year specials, the column keys (Key-Contribution.csv) and CFB-Data.zip. 2025_Contributions.csv: 49,716,094 bytes, ETag and Last-Modified (Fri, 16 Jan 2026 16:21:40 GMT); the header (fields) was read by a range request, first line only. ELECTION is the cycle (latest_campaign); OFFICECD the office (1 Mayor, 2 Public Advocate, 3 Comptroller, 4 Borough President, 5 City Council, 6 Undeclared; 11 to 55 the 2021 Program A codes; IS independent spender); RECIPID the candidate; no council district or borough of the office (ny-nyccfb-cf-summary BORO_DIST carries it). C_CODE is the class as filed: CAN, CORP, EMPO (labor union), FAM, IND, LLC, OTHR, PART, PCOMC, PCOMP, PCOMZ, SPO, UNKN. SCHEDULE: ABC monetary, D in-kind, G transfers in, K loans forgiven, M receipt adjustments, N outstanding liabilities, ICONT, IEXPF, IDISC, IREF. Street columns are blank for IND, CAN, FAM and SPO. The INT* intermediary columns name a person and are never read; MATCHAMNT and PREVAMNT are not read (no matching-funds figure). One file per election holds the latest data the Board loads; the Board revises the library irregularly, so a daily conditional request usually answers not modified. Search page: https://www.nyccfb.info/FTMSearch/Home/FTMSearch (200). Disclosure deadlines: https://www.nyccfb.info/candidate-services/disclosure-deadlines/2029/ (200). The candidate list (https://www.nyccfb.info/reports/candidate-list) is a script app.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - ELECTION
+    - OFFICECD
+    - RECIPID
+    - CANCLASS
+    - RECIPNAME
+    - COMMITTEE
+    - FILING
+    - SCHEDULE
+    - PAGENO
+    - SEQUENCENO
+    - REFNO
+    - DATE
+    - REFUNDDATE
+    - NAME
+    - C_CODE
+    - STRNO
+    - STRNAME
+    - APARTMENT
+    - BOROUGHCD
+    - CITY
+    - STATE
+    - ZIP
+    - OCCUPATION
+    - EMPNAME
+    - EMPSTRNO
+    - EMPSTRNAME
+    - EMPCITY
+    - EMPSTATE
+    - AMNT
+    - MATCHAMNT
+    - PREVAMNT
+    - PAY_METHOD
+    - INTERMNO
+    - INTERMNAME
+    - INTSTRNO
+    - INTSTRNM
+    - INTAPTNO
+    - INTCITY
+    - INTST
+    - INTZIP
+    - INTEMPNAME
+    - INTEMPSTNO
+    - INTEMPSTNM
+    - INTEMPCITY
+    - INTEMPST
+    - INTOCCUPA
+    - PURPOSECD
+    - EXEMPTCD
+    - ADJTYPECD
+    - RR_IND
+    - SEG_IND
+    - INT_C_CODE
+
+- id: ny-nyccfb-cf-summary
+  kind: dataset
+  name: 'NYC Campaign Finance Board data library: financial analysis by election'
+  publisher: 'New York City Campaign Finance Board'
+  url: https://www.nyccfb.info/datalibrary/EC2025_FinancialAnalysis.csv
+  terms_url: https://www.nyccfb.info/follow-the-money/data-library/
+  terms_read_on: 2026-12-21
+  basis: 'The Board offers the data library as "bulk files of campaign finance data for candidates for New York City office, which are available for download in machine-readable formats", for "further research and analysis". The site has no terms of use; its privacy policy (https://www.nyccfb.info/privacy) places no limit on reading or reuse.'
+  licence_spdx: null
+  attribution: 'New York City Campaign Finance Board'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NY
+  url_template: https://www.nyccfb.info/DataLibrary/EC{yyyy}_FinancialAnalysis.csv
+  robots_decisions:
+    - {
+        url: 'https://www.nyccfb.info/datalibrary/EC2025_FinancialAnalysis.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-21 }
+  hosts: [www.nyccfb.info]
+  notes: 'Read through the fetcher host lock on 2026-12-21: 38,897 bytes, ETag and Last-Modified (Fri, 16 Jan 2026 21:24:19 GMT); the header (fields) read by a range request, first line only, with Key-Financial_Analysis.csv. One row per candidate and election: el_cycle, from_stmt and to_stmt (the disclosure statements included), office (the OFFICECD codes), cand_id (the RECIPID of ny-nyccfb-cf), boro_dist (the borough code, or the council district number, of the office), cntns_no and net_cntns (net contribution amount over the statements), and counts and amounts of intermediated, small and maximum contributions. It is a whole-campaign total, not a per-report summary; whether net_cntns can stand as the second source is for the adapter to check against the contributions file. match_amt and pubfnd_pmt (public funds) are not read. Earlier elections have their own file names (EC2017_FinancialAnalysis_2017_stmt16.csv and others on the library page), so url_template fits 2021 to 2025.'
+  fetch_class: dataset
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - el_cycle
+    - from_stmt
+    - to_stmt
+    - office
+    - cand_name
+    - cand_id
+    - boro_dist
+    - termnd
+    - incumbent
+    - cntrs_no
+    - cntns_no
+    - net_cntns
+    - match_amt
+    - i_no
+    - i_cntns_no
+    - i_amt
+    - sml_no
+    - sml_amt
+    - pubfnd_pmt
+    - net_expnd
+    - cand_class_cd
+    - max_no
+    - max_amt
+    - limit
+    - outstanding_bills
+
+- id: ca-laethics-cf
+  kind: dataset
+  name: 'Los Angeles City Campaign Contributions (and Misc Increases to Cash), m6g2-gc6c'
+  publisher: 'Los Angeles City Ethics Commission'
+  url: https://data.lacity.org/resource/m6g2-gc6c.json
+  terms_url: https://data.lacity.org/d/m6g2-gc6c
+  terms_read_on: 2026-12-21
+  basis: "Creative Commons 1.0 Universal (Public Domain Dedication), the dataset licence on data.lacity.org. The City disclaimer (https://disclaimer.lacity.gov/disclaimer.htm) limits the City's liability and places no limit on automated reading."
+  licence_spdx: CC0-1.0
+  attribution: 'Los Angeles City Ethics Commission'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.lacity.org/resource/m6g2-gc6c.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://ethics.lacity.gov/data/campaigns/contributions/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-21,
+      }
+  hosts: [data.lacity.org]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-21: the metadata https://data.lacity.org/api/views/m6g2-gc6c.json (licence CC0 1.0, provenance official, refresh Daily, rowsUpdatedAt 2026-12-21T14:42:49Z, Data Owner Ethics Commission) gives the 30 columns of fields. Form 460 schedules A (monetary, itemised and unitemised), B (loans), C (non-monetary) and I (misc. increases to cash, "should not be totaled with contribution records"), as con_type labels; B and I are not contributions. No contributor class column: there is no entity code, so every row is unclassified unless the adapter finds a filed class (con_desc is free text). seat_desc names the office (Mayor, City Attorney, City Controller, "City Council Member - District N", "LAUSD Board Member - District N"); dist_num the district; election_date the campaign''s election (latest_campaign; 2020 to 2026 elections all present by aggregate counts). The int_* intermediary columns and memo (it names intermediaries) are never read. Aggregate queries that name no contributor were used to read these values. robots.txt allows /resource/ and /api/views/. The Commission''s own search page https://ethics.lacity.gov/data/campaigns/contributions/ (200; robots.txt of ethics.lacity.gov says Disallow: / for every agent, recorded under D-982) is the linked search page; br3a-db9a (ca-laethics-statements) gives each statement''s link.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - con_date
+    - con_name
+    - con_city_nm
+    - con_state_nm
+    - con_zip_cd
+    - con_occp
+    - con_empr
+    - cmt_nm
+    - cmt_id
+    - cmt_type
+    - cand_name
+    - seat_desc
+    - dist_num
+    - con_type
+    - con_desc
+    - con_amount
+    - con_amount_pd_forgiven
+    - form
+    - schedule
+    - per_beg_date
+    - per_end_date
+    - election_date
+    - election_desc
+    - int_name
+    - int_city_nm
+    - int_state_nm
+    - int_zip_cd
+    - int_occp
+    - int_empr
+    - memo
+
+- id: ca-laethics-statements
+  kind: dataset
+  name: 'Los Angeles City Campaign Statements Filed, br3a-db9a'
+  publisher: 'Los Angeles City Ethics Commission'
+  url: https://data.lacity.org/resource/br3a-db9a.json
+  terms_url: https://data.lacity.org/d/br3a-db9a
+  terms_read_on: 2026-12-21
+  basis: "The dataset page names no licence; data.lacity.org publishes the Commission's data as open data and the City disclaimer (https://disclaimer.lacity.gov/disclaimer.htm) limits the City's liability and places no limit on automated reading."
+  licence_spdx: null
+  attribution: 'Los Angeles City Ethics Commission'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.lacity.org/resource/br3a-db9a.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  hosts: [data.lacity.org]
+  notes: "Socrata SoQL. Read through the fetcher host lock on 2026-12-21: the metadata https://data.lacity.org/api/views/br3a-db9a.json (provenance official, rowsUpdatedAt 2026-12-21T14:00:44Z) gives the 11 columns of fields: one row per Form 460 statement with the candidate, committee id, filing type, period, election and stmt_link, the statement's own page (the per-report link). It carries no totals, so the Commission publishes no report summary as open data and ca-laethics-cf has no second source."
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - cand_name
+    - cmt_type_desc
+    - cmt_name
+    - cmt_id
+    - filing_type_desc
+    - period_from_date
+    - period_to_date
+    - stmt_link
+    - election_desc
+    - primary_general_flg
+    - election_date
+
+- id: ca-sfethics-cf
+  kind: dataset
+  name: 'San Francisco Campaign Finance - Transactions, pitq-e56w'
+  publisher: 'San Francisco Ethics Commission'
+  url: https://data.sf.gov/resource/pitq-e56w.json
+  terms_url: https://www.sf.gov/reports--april-2017--datasf-terms-use
+  terms_read_on: 2026-12-21
+  basis: 'Open Data Commons Public Domain Dedication and License (the dataset licence). DataSF Terms of Use (2017): Data is made available under the PDDL v1.0; users "will not take any measures to re-identify the Data or to contact individuals whose information is represented by the Data". Individuals are kept only as totals.'
+  licence_spdx: PDDL-1.0
+  attribution: 'San Francisco Ethics Commission'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.sf.gov/resource/pitq-e56w.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  hosts: [data.sf.gov]
+  notes: 'Socrata SoQL. data.sfgov.org now redirects to data.sf.gov. Read through the fetcher host lock on 2026-12-21: the metadata https://data.sf.gov/api/views/pitq-e56w.json (PDDL, Publishing Department Ethics Commission, publishing frequency Daily, rowsUpdatedAt 2026-12-19T08:20:29Z) gives the 104 columns of fields. Transactions of FPPC Forms 460, 461, 496, 497 and 450, every schedule, the most recent version of each filing only ("the data from that filing completely replaces the original"). form_type A (monetary, 496,512 rows), C (non-monetary), I (misc. increases), F497P1 (late contributions received), and the unitemised lines F460ALine2 and F460CLine2; B1, B2, D, E, F, G, H are not contributions. entity_code is the class as filed: IND, COM, OTH, PTY, SCC (and 10 rows blank) on schedule A. The office, district and election-date columns are empty on schedule A rows (office_description appears only on D, 496, 497P2 and 465 rows, for the candidate supported), and San Francisco Campaign Filers (ca-sfethics-filers) carries no office either: no office or district of the recipient is published, and the window is two_year_dated. transaction_first_name, transaction_last_name, the address, occupation and employer columns are read only inside the adapter; the treasurer_*, intermediary_* and lender columns are never read. Aggregate queries that name no contributor were used to read these values. robots.txt allows /resource/ and /api/views/. Search page: https://sfethics.org/disclosures/campaign-finance-disclosure/campaign-finance-disclosure-data (200); the NetFile search it links is refused (ca-netfile-cf).'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - filing_id_number
+    - filing_date
+    - start_date
+    - end_date
+    - fppc_id
+    - filer_name
+    - filer_type
+    - calculated_amount
+    - calculated_date
+    - form_type
+    - transaction_id
+    - transaction_first_name
+    - transaction_last_name
+    - transaction_amount_1
+    - transaction_amount_2
+    - transaction_date
+    - transaction_date_1
+    - transaction_description
+    - transaction_city
+    - transaction_state
+    - transaction_zip
+    - transaction_name_title
+    - transaction_name_suffix
+    - transaction_occupation
+    - transaction_employer
+    - transaction_self
+    - transaction_check_number
+    - transaction_code
+    - treasurer_first_name
+    - treasurer_last_name
+    - treasurer_name_title
+    - treasurer_name_suffix
+    - treasurer_city
+    - treasurer_state
+    - treasurer_zip
+    - intermediary_committee_id
+    - intermediary_first_name
+    - intermediary_last_name
+    - intermediary_name_title
+    - intermediary_name_suffix
+    - intermediary_employer
+    - intermediary_occupation
+    - intermediary_selfemployed
+    - intermediary_city
+    - intermediary_state
+    - intermediary_zip
+    - lender_name
+    - interest_rate
+    - loan_amount_1
+    - loan_amount_2
+    - loan_amount_3
+    - loan_amount_4
+    - loan_amount_5
+    - loan_amount_6
+    - loan_amount_7
+    - loan_amount_8
+    - loan_date_1
+    - loan_date_2
+    - loan_rate
+    - amount_type
+    - amount_incurred
+    - amount_paid
+    - beginning_balance
+    - ending_balance
+    - office_sought_held
+    - office_code
+    - office_description
+    - jurisdiction_code
+    - jurisdiction_description
+    - support_oppose_code
+    - ballot_jurisdiction
+    - ballot_name
+    - ballot_number
+    - candidate_first_name
+    - candidate_last_name
+    - candidate_name_suffix
+    - candidate_name_title
+    - district_number
+    - election_date
+    - cal_transaction_type
+    - transaction_type
+    - record_type
+    - entity_code
+    - external_id
+    - committee_id
+    - memo_code
+    - memo_reference_number
+    - g_from_ef
+    - back_reference_id
+    - cross_reference_match
+    - cross_reference_schedule
+    - sequence_id
+    - is_itemized
+    - district_1222
+    - element_nid
+    - filing_activity_nid
+    - filing_nid
+    - filer_nid
+    - filing_type
+    - filing_version
+    - data_as_of
+    - data_loaded_at
+
+- id: ca-sfethics-cf-summary
+  kind: dataset
+  name: 'San Francisco Campaign Finance - Summary Totals, 9ggq-m8hp'
+  publisher: 'San Francisco Ethics Commission'
+  url: https://data.sf.gov/resource/9ggq-m8hp.json
+  terms_url: https://www.sf.gov/reports--april-2017--datasf-terms-use
+  terms_read_on: 2026-12-21
+  basis: 'Open Data Commons Public Domain Dedication and License (the dataset licence). DataSF Terms of Use (2017): Data is made available under the PDDL v1.0; users "will not take any measures to re-identify the Data or to contact individuals whose information is represented by the Data". Individuals are kept only as totals.'
+  licence_spdx: PDDL-1.0
+  attribution: 'San Francisco Ethics Commission'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.sf.gov/resource/9ggq-m8hp.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  hosts: [data.sf.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-21: the metadata https://data.sf.gov/api/views/9ggq-m8hp.json (PDDL, publishing frequency Daily, rowsUpdatedAt 2026-12-19T08:20:34Z) gives the 79 columns of fields. One row per electronically filed Form 450, 460, 461 or 465 (the current version of each filing), whose line_<n>_col_a and col_b columns "correspond to the figures reported on the summary page" of the form (column A the period, column B the calendar year to date), with the schedule A to I subtotal lines. The second source for ca-sfethics-cf: the adapter names the summary line it reads for contributions received (Form 460 summary line 1, monetary contributions) in its constants, never loans or other receipts, and checks it with its capture tool. filing_id_number joins to the transactions.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - form_type
+    - filing_id_number
+    - filing_date
+    - start_date
+    - end_date
+    - filing_type
+    - filer_name
+    - fppc_id
+    - filer_type
+    - sync_flag
+    - filer_nid
+    - filing_nid
+    - filing_activity_nid
+    - data_as_of
+    - data_loaded_at
+    - line_1_col_a
+    - line_1_col_b
+    - line_2_col_a
+    - line_2_col_b
+    - line_3_col_a
+    - line_3_col_b
+    - line_4_col_a
+    - line_4_col_b
+    - line_5_col_a
+    - line_5_col_b
+    - line_6_col_a
+    - line_6_col_b
+    - line_7_col_a
+    - line_7_col_b
+    - line_8_col_a
+    - line_8_col_b
+    - line_9_col_a
+    - line_9_col_b
+    - line_10_col_a
+    - line_10_col_b
+    - line_11_col_a
+    - line_11_col_b
+    - line_12_col_a
+    - line_13_col_a
+    - line_14_col_a
+    - line_15_col_a
+    - line_16_col_a
+    - line_17_col_a
+    - line_18_col_a
+    - line_19_col_a
+    - line_20_col_a
+    - line_20_col_b
+    - line_21_col_a
+    - line_21_col_b
+    - line_22a_col_a
+    - line_22b_col_a
+    - line_22c_col_a
+    - schedulea_line_1
+    - schedulea_line_2
+    - schedulea_line_3
+    - scheduleb1_line_1
+    - scheduleb1_line_2
+    - scheduleb1_line_3
+    - schedulec_line_1
+    - schedulec_line_2
+    - schedulec_line_3
+    - scheduled_line_1
+    - scheduled_line_2
+    - scheduled_line_3
+    - schedulee_line_1
+    - schedulee_line_2
+    - schedulee_line_3
+    - schedulee_line_4
+    - schedulef_line_1
+    - schedulef_line_2
+    - schedulef_line_3
+    - scheduleh_line_1
+    - scheduleh_line_2
+    - scheduleh_line_3
+    - schedulei_line_1
+    - schedulei_line_2
+    - schedulei_line_3
+    - schedulei_line_4
+
+- id: ca-sfethics-filers
+  kind: dataset
+  name: 'San Francisco Campaign Finance - San Francisco Campaign Filers, 4c8t-ngau'
+  publisher: 'San Francisco Ethics Commission'
+  url: https://data.sf.gov/resource/4c8t-ngau.json
+  terms_url: https://www.sf.gov/reports--april-2017--datasf-terms-use
+  terms_read_on: 2026-12-21
+  basis: 'Open Data Commons Public Domain Dedication and License (the dataset licence). DataSF Terms of Use (2017): Data is made available under the PDDL v1.0; users "will not take any measures to re-identify the Data or to contact individuals whose information is represented by the Data". Individuals are kept only as totals.'
+  licence_spdx: PDDL-1.0
+  attribution: 'San Francisco Ethics Commission'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://data.sf.gov/resource/4c8t-ngau.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  hosts: [data.sf.gov]
+  notes: 'Socrata SoQL. Read through the fetcher host lock on 2026-12-21: the metadata https://data.sf.gov/api/views/4c8t-ngau.json (PDDL, publishing frequency Daily, rowsUpdatedAt 2026-12-21T08:05:25Z) gives the 12 columns of fields: every active and terminated committee and filer, replaced nightly, with filer_type (by aggregate count: Candidate or Officeholder 1,831, Primarily Formed Candidate 95, 470 [Officeholder] 14, and non-candidate types), candidate_name, status and is_terminated; filer_nid joins to the transactions. It carries no office, district or election year. The city, state and zip of the committee are never read.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - filer_nid
+    - fppc_id
+    - filer_name
+    - filer_type
+    - status
+    - is_terminated
+    - city
+    - state
+    - zip
+    - candidate_name
+    - data_as_of
+    - data_loaded_at
+
+- id: dc-ocf-cf
+  kind: dataset
+  name: 'District of Columbia Campaign Financial Contributions (OCF - Contributions Table)'
+  publisher: 'District of Columbia Office of Campaign Finance'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Service_WebMercator/MapServer/34
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-21
+  basis: 'Creative Commons Attribution 4.0 International (the item licence on DC Open Data, read through the Hub search API). The District terms say "The data located on DC Open Data has its own terms and conditions" and place no limit on automated reading.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Office of Campaign Finance'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Public_Service_WebMercator/MapServer/34/query',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+    - {
+        url: 'https://efiling.ocf.dc.gov/ActiveCandidates',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-21,
+      }
+  hosts: [maps2.dcgis.dc.gov]
+  notes: 'ArcGIS REST table, the API that DC Open Data item 84d0702e81954f918551c2f7c4355382 "Campaign Financial Contributions" names (Office of Campaign Finance; modified 2026-12-21). Read through the fetcher host lock on 2026-12-21: the layer metadata (?f=json; maxRecordCount 1000, capabilities Map, Query, Data, advanced queries) gives the 20 fields; robots.txt of maps2.dcgis.dc.gov answered 404. "All contributions and expenditures reported from 2003, through the current reporting period", updated daily (latest receipt 2026-12-10 by a statistics query). ELECTIONYEAR on each row (latest_campaign; 2026: 7,865 rows). CONTRIBUTORTYPE is the class as filed: Individual (264,205), Corporation, Limited Liability Company, Candidate, Labor, Labor Sponsored PAC, Corporate Sponsored PAC, PAC, Other PAC or Committee, Committee, PCC, Partnership, Sole Proprietorship, Organization, Democratic, Republican, Working Families, Statehood Green Party, Elected Official, Senator, Representative, Explorer, Other, and 3,083 blank. CONTRIBUTIONTYPE: Check, Credit Card, Cash, Money Order, Cashier Check, Other, InKind, Personal Property. The table names COMMITTEENAME and CANDIDATENAME but no office or office ward: WARD is the contributor address''s ward. The office comes from OCF''s public Active Candidates search (https://efiling.ocf.dc.gov/ActiveCandidates, a form; robots.txt of efiling.ocf.dc.gov carries content signals and no rule). ADDRESS, FULLADDRESS, ADDRESS_ID, coordinates and EMPLOYERADDRESS are never requested. Report summaries are a search form only (https://efiling.ocf.dc.gov/ReportSummaries): no second source. Statistics queries that name no contributor read these values.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    {
+      none: "Read by money-state once the scope's donor table is reviewed: the weekly (37 10 * * 1), daily (17 12 * * *) and filing-deadline (47 */6 * * *) jobs of pipeline-money.yml (D-945).",
+    }
+  credit: false
+  fields:
+    - COMMITTEENAME
+    - CANDIDATENAME
+    - ELECTIONYEAR
+    - CONTRIBUTORNAME
+    - CONTRIBUTORTYPE
+    - CONTRIBUTIONTYPE
+    - ADDRESS
+    - FULLADDRESS
+    - WARD
+    - EMPLOYER
+    - EMPLOYERADDRESS
+    - AMOUNT
+    - DATEOFRECEIPT
+    - ADDRESS_ID
+    - XCOORD
+    - YCOORD
+    - LATITUDE
+    - LONGITUDE
+    - GIS_LAST_MOD_DTTM
+    - OBJECTID
+
+- id: ca-netfile-cf
+  kind: adapter
+  name: 'NetFile public campaign finance portal and data interface (California agencies)'
+  publisher: 'NetFile, Inc., for each filing agency'
+  url: https://public.netfile.com/pub2/
+  terms_url: null
+  terms_read_on: null
+  basis: "Not read: every NetFile host answered the fetcher a challenge or a 403 on 2026-12-21, so no agency's data is read (D-087)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: CA
+  adapter: none
+  reason: blocked
+  hosts: [public.netfile.com, www.netfile.com, netfile.com]
+  notes: 'refused on 2026-12-21: robots.txt of public.netfile.com, www.netfile.com and netfile.com (200, Cloudflare managed) allows every path for every agent with Content-Signal search=yes, ai-train=no, use=reference; then https://public.netfile.com/pub2/ (the agencies'' public portal, for example ?aid=sfo) and https://www.netfile.com/ answered 403 with cf-mitigated: challenge ("Just a moment..."), and the public data interface https://netfile.com/Connect2/api/ answered 403 "Access is denied". No terms page could be read and no agency was read; nothing more was tried. No CA-NF scope is recorded. A NetFile agency that publishes its own open data elsewhere (Oakland on data.oaklandca.gov) is a later repeat. Waits for an owner hand run (OI-local-fetches).'

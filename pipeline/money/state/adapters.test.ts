@@ -55,15 +55,20 @@ import type { StateAdapterEntry, StateScopeEntry, StateWindowRule } from './type
 // The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
 const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA', 'NY', 'PA'];
 
-// The states with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
-// none. Each such entry says `statewide: true` with no adapter to list a statewide filer.
+// The scopes with a data/funding/scopes.yaml entry and no registered adapter, ascending; [] when
+// none. A state entry among them says `statewide: true` with no adapter to list a statewide filer;
+// a local scope's entry lists its jurisdictions under `local`.
 const STATES_AWAITING_ADAPTER: readonly string[] = [
   'AK',
+  'CA-LAC',
+  'CA-SF',
   'CT',
+  'DC',
   'GA',
   'ID',
   'MD',
   'MT',
+  'NY-NYC',
   'OR',
   'TN',
   'WV',

@@ -11,6 +11,8 @@
   totals_as_filed: false
   state_site_url: https://www.pdc.wa.gov/political-disclosure-reporting-data
   statewide: true
+  local:
+    jurisdictions: all
 - scope: TX
   topic_lines_live: false
   window_rule: two_year_dated
@@ -75,6 +77,15 @@
   totals_as_filed: false
   state_site_url: https://seec.ct.gov/Portal/eCRIS/eCrisSearch
   statewide: true
+- scope: DC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [maps2.dcgis.dc.gov, opendata.dc.gov, efiling.ocf.dc.gov]
+  totals_as_filed: false
+  state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
+  local:
+    jurisdictions: [census:124214]
 - scope: GA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -211,3 +222,30 @@
   totals_as_filed: false
   state_site_url: https://www.wycampaignfinance.gov/WYCFWebApplication/GSF_SystemConfiguration/SearchContributions.aspx
   statewide: true
+- scope: CA-LAC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [data.lacity.org, ethics.lacity.gov]
+  totals_as_filed: false
+  state_site_url: https://ethics.lacity.gov/data/campaigns/contributions/
+  local:
+    jurisdictions: [census:161174, census:101250]
+- scope: CA-SF
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [data.sf.gov, sfethics.org]
+  totals_as_filed: false
+  state_site_url: https://sfethics.org/disclosures/campaign-finance-disclosure/campaign-finance-disclosure-data
+  local:
+    jurisdictions: [census:161258]
+- scope: NY-NYC
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [www.nyccfb.info]
+  totals_as_filed: false
+  state_site_url: https://www.nyccfb.info/FTMSearch/Home/FTMSearch
+  local:
+    jurisdictions: [census:194805]
