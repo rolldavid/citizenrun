@@ -422,7 +422,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/353.06'
+        quote: "The executive director shall from time to time certify to the State Board of Investment for investment such portions of the funds of the association as in the director's judgment may not be required for immediate use."
+        citation: 'Minn. Stat. 353.06'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -461,7 +466,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
+        quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
+        citation: 'Minn. Stat. 352.061'
     pay: null
     pay_range: null
     benefits: null
@@ -494,7 +504,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
+        quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
+        citation: 'Minn. Stat. 352.061'
     pay: null
     pay_range: null
     benefits: null
@@ -527,7 +542,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
+        quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
+        citation: 'Minn. Stat. 352.061'
     pay: null
     pay_range: null
     benefits: null
@@ -560,7 +580,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/352.061'
+        quote: 'The director shall, from time to time, certify to the State Board of Investment any portions of the state employees retirement fund that in the judgment of the director are not required for immediate use.'
+        citation: 'Minn. Stat. 352.061'
     pay: null
     pay_range: null
     benefits: null
@@ -598,7 +623,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/354.07'
+        quote: 'It shall be the duty of the board from time to time to certify to the state board of investment for investment as much of the funds in its hands as shall not be needed for current purposes.'
+        citation: 'Minn. Stat. 354.07, subd. 4'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -642,7 +672,12 @@ statewide:
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/354.07'
+        quote: 'It shall be the duty of the board from time to time to certify to the state board of investment for investment as much of the funds in its hands as shall not be needed for current purposes.'
+        citation: 'Minn. Stat. 354.07, subd. 4'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -687,7 +722,17 @@ legislature:
       citation: 'Minn. Const. art. IV, sec. 9; Minn. Stat. 15A.0825; Legislative Salary Council report of March 5, 2025'
     schedule: 'mn_senate'
     track_set: 'mn_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The legislature consists of the senate and house of representatives.'
+        citation: 'Minn. Const. art. IV, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The legislature consists of the senate and house of representatives.'
+        citation: 'Minn. Const. art. IV, sec. 1'
     eligibility:
       - kind: 'registered_voter'
         value: 'a qualified voter of Minnesota'
@@ -738,7 +783,17 @@ legislature:
       citation: 'Minn. Const. art. IV, sec. 9; Minn. Stat. 15A.0825; Legislative Salary Council report of March 5, 2025'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The legislature consists of the senate and house of representatives.'
+        citation: 'Minn. Const. art. IV, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'The legislature consists of the senate and house of representatives.'
+        citation: 'Minn. Const. art. IV, sec. 1'
     eligibility:
       - kind: 'registered_voter'
         value: 'a qualified voter of Minnesota'

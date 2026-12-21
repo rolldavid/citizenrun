@@ -429,7 +429,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61060
+            quote: '(f) To appoint employees, to define their qualifications and duties, and to provide a schedule of compensation for performance of their duties.'
+            citation: Cal. Government Code § 61060(f)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61121
+            quote: 'A district may levy special taxes pursuant to: (a) Article 3.5 (commencing with Section 50075) of Chapter 1 of Part 1 of Division 1 of Title 5. The special taxes shall be applied uniformly to all taxpayers or all real property within the district, except that unimproved property may be taxed at a lower rate than improved property.'
+            citation: Cal. Government Code § 61121(a)
         pay:
           local: true
         pay_range: null
@@ -559,7 +569,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6697
+            quote: 'District taxes may be assessed, levied, and collected for any or all of the following purposes: (a) To pay the principal and interest of the bonds issued by the district. (b) To raise money for any of the purposes stated in Sections 6512 and 6660 hereof. (c) To pay any lawful claims against the district. (d) To pay the running expenses of the district.'
+            citation: Cal. Health and Safety Code § 6697
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=6517
+            quote: 'It may employ and pay necessary agents and assistants.'
+            citation: Cal. Health and Safety Code § 6517
         pay:
           local: true
         pay_range: null

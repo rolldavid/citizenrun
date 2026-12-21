@@ -139,11 +139,11 @@ export function resultRoutes(
   return out;
 }
 
-export async function reportResults(
+export async function publishResultReport(
   bucket: DataBucket,
   version: string,
   states: readonly string[],
-) {
+): Promise<{ readonly rows: readonly ResultRoute[]; readonly lines: readonly string[] }> {
   const previous = await bucket.getJson(RESULT_REPORT, ResultReportSchema);
   if (previous && previous.version > version) throw Error('Superseded report');
   const rows: ResultRoute[] = [];
@@ -151,7 +151,7 @@ export async function reportResults(
     const meta = await readStageMeta(bucket, 's07-results', state);
     rows.push(...resultRoutes(state, meta, previous?.rows ?? []));
   }
-  if (!rows.length) return [];
+  if (!rows.length) return { rows: [], lines: [] };
   rows.sort(
     (a, b) =>
       Number(b.mapped === 0) - Number(a.mapped === 0) ||
@@ -172,7 +172,7 @@ export async function reportResults(
     { noChoice: 0, map: 0, office: 0, turnout: 0, duplicate: 0 },
   );
   const empty = rows.filter((r) => r.contests > 0 && !r.mapped);
-  return [
+  const lines = [
     '',
     '### Result placement before publication',
     '',
@@ -220,4 +220,14 @@ export async function reportResults(
           ' |',
       ),
   ];
+  return { rows, lines };
+}
+
+export async function reportResults(
+  bucket: DataBucket,
+  version: string,
+  states: readonly string[],
+) {
+  const { lines } = await publishResultReport(bucket, version, states);
+  return [...lines];
 }

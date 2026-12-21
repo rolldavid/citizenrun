@@ -15,6 +15,7 @@ import {
   retentionOffices,
   retentionRuleOf,
   senateClassForYear,
+  stripStateTitleKey,
   titleKey,
 } from './s07-results-map.ts';
 import type { MapContext, MapOffice } from './s07-results-map.ts';
@@ -218,6 +219,87 @@ describe('legislative and statewide rows', () => {
     expect(
       resolveOffice(row({ dataverse: 'STATE', office: 'COURT OF APPEALS JUDGE' }), context()),
     ).toEqual({ unmapped: 'office_string' });
+  });
+
+  it('a multi-office non-judicial statewide type strips state-name decoration only when unique', () => {
+    expect(stripStateTitleKey('Lieutenant Governor of Alabama', 'AL')).toBe('LIEUTENANT GOVERNOR');
+    expect(stripStateTitleKey('Minnesota State Auditor', 'MN')).toBe('STATE AUDITOR');
+    expect(stripStateTitleKey('Clerk of the Montana Supreme Court', 'MT')).toBe(
+      'CLERK OF THE SUPREME COURT',
+    );
+    expect(stripStateTitleKey('New Mexico State Auditor', 'NM')).toBe('STATE AUDITOR');
+
+    const alabama = context({
+      state: 'AL',
+      stateFips: '01',
+      statewideByType: new Map([
+        [
+          'statewide-executive-other',
+          [
+            { slug: 'al-lt-gov', title: 'Lieutenant Governor of Alabama' },
+            { slug: 'al-auditor', title: 'State Auditor of Alabama' },
+          ],
+        ],
+        [
+          'state-appellate-judge',
+          [
+            {
+              slug: 'al-chief-justice',
+              title: 'Chief Justice of the Supreme Court of Alabama',
+            },
+            {
+              slug: 'al-associate-justice',
+              title: 'Associate Justice of the Supreme Court of Alabama',
+            },
+          ],
+        ],
+      ]),
+      officeMap: new Map([
+        ['LIEUTENANT GOVERNOR', 'statewide-executive-other'],
+        ['STATE AUDITOR', 'statewide-executive-other'],
+        ['ASSOCIATE JUSTICE OF THE SUPREME COURT', 'state-appellate-judge'],
+      ]),
+    });
+    expect(
+      resolveOffice(row({ dataverse: 'STATE', office: 'LIEUTENANT GOVERNOR' }), alabama),
+    ).toEqual({
+      slug: 'al-lt-gov',
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE AUDITOR' }), alabama)).toEqual({
+      slug: 'al-auditor',
+    });
+    // Multi-seat appellate judicial types never strip the state name to avoid collapsing seats.
+    expect(
+      resolveOffice(
+        row({ dataverse: 'STATE', office: 'ASSOCIATE JUSTICE OF THE SUPREME COURT' }),
+        alabama,
+      ),
+    ).toEqual({ unmapped: 'statewide_ambiguous' });
+
+    const montana = context({
+      state: 'MT',
+      stateFips: '30',
+      statewideByType: new Map([
+        [
+          'statewide-executive-other',
+          [
+            { slug: 'mt-lt-gov', title: 'Lieutenant Governor of Montana' },
+            { slug: 'mt-auditor', title: 'Montana State Auditor' },
+            { slug: 'mt-clerk', title: 'Clerk of the Montana Supreme Court' },
+          ],
+        ],
+      ]),
+      officeMap: new Map([
+        ['STATE AUDITOR', 'statewide-executive-other'],
+        ['CLERK OF THE SUPREME COURT', 'statewide-executive-other'],
+      ]),
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE AUDITOR' }), montana)).toEqual({
+      slug: 'mt-auditor',
+    });
+    expect(
+      resolveOffice(row({ dataverse: 'STATE', office: 'CLERK OF THE SUPREME COURT' }), montana),
+    ).toEqual({ slug: 'mt-clerk' });
   });
 });
 
@@ -477,5 +559,31 @@ describe('lettered and named districts (label rules)', () => {
         context(),
       ),
     ).toEqual({ slug: 'zz-state-senator-7' });
+  });
+
+  it('resolves non-judicial statewide offices whose MEDSL string carries a leading STATE prefix', () => {
+    const caCtx = context({
+      state: 'CA',
+      stateFips: '06',
+      officeMap: new Map([
+        ['STATE CONTROLLER', 'state-treasurer'],
+        ['STATE TREASURER', 'state-treasurer'],
+      ]),
+      statewideByType: new Map([
+        [
+          'state-treasurer',
+          [
+            { slug: 'ca-controller', title: 'Controller' },
+            { slug: 'ca-treasurer', title: 'Treasurer' },
+          ],
+        ],
+      ]),
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE CONTROLLER' }), caCtx)).toEqual({
+      slug: 'ca-controller',
+    });
+    expect(resolveOffice(row({ dataverse: 'STATE', office: 'STATE TREASURER' }), caCtx)).toEqual({
+      slug: 'ca-treasurer',
+    });
   });
 });

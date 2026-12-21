@@ -61,12 +61,14 @@ describe('South Carolina Democratic county chairs', () => {
       page(
         good +
           card('Second', 'Lee Sample', 'NAME: Lee Sample', 'Chair') +
-          card('Third', 'Pat "Sam" Fixture', 'Pat “Sam” Fixture'),
+          card('Third', 'Pat "Sam" Fixture', 'Pat “Sam” Fixture') +
+          card('Fourth', 'Pat “O’Brien” Fixture, Jr.', 'Pat "O\'Brien" Fixture, Jr.') +
+          card('Fifth', 'Pat ‘Sam’ Fixture', "Name: Pat 'Sam' Fixture"),
       ),
       day,
     );
     if (read.kind !== 'ok') throw Error('unread fixture');
-    expect(read.rows).toHaveLength(3);
+    expect(read.rows).toHaveLength(5);
     expect(read.rows[0]).toMatchObject({
       unit: { kind: null, state: 'SC', name: row.unit_name, county: 'Fixture County' },
       holder: { full: 'Alex Example', last: 'Example' },
@@ -88,12 +90,13 @@ describe('South Carolina Democratic county chairs', () => {
           card('Third', 'Vacant Position') +
           card('Fourth', 'Lee Sample', 'Lee Sample', 'State Committee Member') +
           card('Fifth', 'Interim Alex Sample') +
-          card('Sixth', 'Alex Example and Lee Sample'),
+          card('Sixth', 'Alex Example and Lee Sample') +
+          card('Seventh', 'Alex Example, Lee Sample'),
       ),
       day,
     );
     if (read.kind !== 'ok') throw Error('unread fixture');
-    expect(read.counts).toMatchObject({ rows: 1, holders: 1, unread: 5 });
+    expect(read.counts).toMatchObject({ rows: 1, holders: 1, unread: 6 });
   });
   it('reads several grid sections and stops at the end of the reviewed year', () => {
     const html = page(good + '</div><div class="grid-columns">' + card('Other', 'Lee Example'));

@@ -41,6 +41,8 @@ export function iasbKey(s: string) {
       .replace(/\bco\b/g, 'county')
       .replace(/\bcons\b/g, 'consolidated')
       .replace(/\bmt\b/g, 'mount')
+      .replace(/\bst\b/g, 'saint')
+      .replace(/ & /g, ' and ')
       .replace(/\belem\b/g, 'elementary')
       .replace(/\bschool district\b/g, 'sd')
       .replace(/\bcommunity consolidated sd\b/g, 'ccsd')

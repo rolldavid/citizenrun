@@ -210,6 +210,8 @@ describe('Idaho counties family rules', () => {
     expect(independent.petitionDue?.value).toBe('2024-03-15');
     expect(independent.signatures?.value).toEqual({ kind: 'fixed', count: 5 });
     expect(independent.signatures?.citation.citation).toBe('Idaho Code § 34-708(2)(d)');
+    expect(independent.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+    expect(independent.alternatives[0]?.signatures.value).toEqual({ kind: 'fixed', count: 5 });
     expect(independent.closesOn.citation.citation).toBe('Idaho Code § 34-708(2)');
     // 34-717(1) before ch. 113 set the general election's day as September 7, which the 2024
     // calendar publishes as September 6: not modelled.
@@ -232,6 +234,9 @@ describe('Idaho counties family rules', () => {
     expect(general.closesOn.value).toBe('2026-03-20');
     expect(general.closesOn.citation.citation).toBe('Idaho Code § 34-702A(3)');
     expect(primary.fee).toBeNull();
+    expect(primary.signatures?.value).toEqual({ kind: 'none' });
+    expect(primary.withdrawalDeadline?.value).toBe('2026-03-20');
+    expect(general.withdrawalDeadline?.value).toBe('2026-09-04');
     expect(tracksOf(ASSESSOR, PRIMARY_2026).map((t) => t.track)).toEqual([
       'party_primary',
       'write_in',

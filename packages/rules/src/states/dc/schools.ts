@@ -95,6 +95,22 @@ const PETITION_SIGNATURES = cite(
   '1-1001.08',
   'signed by at least 200 qualified electors who are duly registered under § 1-1001.07, who reside in the school district or ward from which the candidate seeks election, or in the case of a candidate running at large, signed by at least 1,000 of the qualified electors in the District of Columbia registered under such § 1-1001.07.',
 );
+/** D.C. Code § 1-1001.08(q): 5:00 p.m. filing hour for any petition under this subchapter. */
+const FILED_BY_HOUR = cite(
+  'D.C. Code § 1-1001.08(q)',
+  '1-1001.08',
+  'Any petition required to be filed under this subchapter by a particular date must be filed no later than 5:00 p.m. on such date.',
+);
+const CALENDAR_2026 =
+  'https://dcboe.org/getmedia/3a7e75bc-4a1b-4aa6-9fc3-f30163beb2b5/2026-Primary-Election-Calendar-Version-01262026.pdf';
+const WITHDRAWAL: Citation = {
+  citation: '3 DCMR § 603.4',
+  sourceUrl: CALENDAR_2026,
+  quote:
+    'Last day for candidates to submit affidavits withdrawing their nominations so that their names are not printed on the official election ballot [3 DCMR § 603.4 (54 days before the election)].',
+  validFrom: FROM,
+  validTo: null,
+};
 
 /** D.C. Code § 1-1021.01: a date that falls on a weekend or a legal holiday moves to the next business day. */
 export const TIMELINESS = cite(
@@ -106,6 +122,7 @@ export const TIMELINESS = cite(
 const CIRCULATE_DAYS = 144;
 const FIRST_FILING_DAYS = 115;
 const FILING_DEADLINE_DAYS = 90;
+const WITHDRAWAL_DAYS = 54;
 const WARD_SIGNATURES = 200;
 const AT_LARGE_SIGNATURES = 1000;
 
@@ -196,23 +213,21 @@ function nonpartisanTracks(
   // business day (D.C. Code § 1-1021.01).
   const firstFiling = daysBefore(contest.date, FIRST_FILING_DAYS);
   const opensOn = roll(firstFiling, 'next_business_day', calendarAround(firstFiling, holidays));
+  const closes = computed(closesOn, PETITION_DUE);
   return [
     {
       track: 'nonpartisan',
       opensOn: computed(opensOn, PETITION_WINDOW),
-      closesOn: computed(closesOn, PETITION_DUE),
-      // The section states no hour (LR-2).
-      closesTime: null,
+      closesOn: closes,
+      closesTime: computed('17:00', FILED_BY_HOUR),
       petitionOpens: computed(daysBefore(contest.date, CIRCULATE_DAYS), PETITION_WINDOW),
-      // The petition is the filing paper: it is due on the filing deadline itself.
-      petitionDue: null,
+      petitionDue: closes,
       // No section read sets or waives a filing fee.
       fee: null,
       signatures: signaturesFor(office),
       alternatives: [],
       whereToFile: computed('District of Columbia Board of Elections', PETITION_DUE),
-      // No withdrawal section was read.
-      withdrawalDeadline: null,
+      withdrawalDeadline: computed(daysBefore(contest.date, WITHDRAWAL_DAYS), WITHDRAWAL),
     },
   ];
 }

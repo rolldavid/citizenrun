@@ -210,6 +210,13 @@ const DECLARATION_ONLY = cite(
   null,
   'MCA 13-10-201(3)',
 );
+const INDIGENT_PETITION = cite(
+  '13-10-203',
+  '(2) from a candidate for nomination, a statement that the candidate is unable to pay the filing fee and a written petition for nomination as a candidate that meets the following requirements: ... (b) the petition contains signatures numbering 5% or more of the total vote cast for the successful candidate for the same office at the last general election;',
+  SERVED_FROM,
+  null,
+  'MCA 13-10-203(2)(b)',
+);
 
 // 13-10-202(2) as the 2023 edition and the code since print it. The 2021 text that governed the
 // 2022 contests was not read, so no fee is given for them (not known yet).
@@ -228,6 +235,8 @@ type IndependentRule = {
   readonly deadline: Citation;
   readonly petitions: Citation;
   readonly whereToFile: Citation;
+  readonly percent: number;
+  readonly signatures: Citation;
 };
 
 // 13-10-503: the petition, declaration and fee are filed before the scheduled primary; the
@@ -251,6 +260,12 @@ const INDEPENDENT: readonly Versioned<IndependentRule>[] = [
         '13-10-503',
         '(1) A petition for nomination, the affidavits of circulation required by 13-27-302, and the required filing fee must be filed with the same officer with whom other nominations for the office sought are filed.',
         'MCA 13-10-503(1) (2023)',
+      ),
+      percent: 5,
+      signatures: cite2023(
+        '13-10-502',
+        '(2) The number of signatures must be 5% or more of the total vote cast for the successful candidate for the same office at the last general election.',
+        'MCA 13-10-502(2) (2023)',
       ),
     },
   },
@@ -278,6 +293,14 @@ const INDEPENDENT: readonly Versioned<IndependentRule>[] = [
         HB_207_FROM,
         null,
         'MCA 13-10-503(1)(a)',
+      ),
+      percent: 4,
+      signatures: cite(
+        '13-10-502',
+        '(b) For legislative districts and other races not included in subsection (2)(a), the number of signatures must be 4% or more of the total vote cast for the successful candidate for the same office at the last general election.',
+        HB_207_FROM,
+        null,
+        'MCA 13-10-502(2)(b)',
       ),
     },
   },
@@ -376,6 +399,7 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
   const rule = selectVersion(DECLARATION, contest.date);
   const primary = primaryDate(year);
   const closes = computed(daysBefore(primary, rule.closesDaysBefore), rule.window);
+  const filingFee = fee(office, contest.date);
   return {
     track: 'party_primary',
     opensOn: computed(daysBefore(primary, rule.opensDaysBefore), rule.window),
@@ -383,9 +407,20 @@ function partyTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     closesTime: computed(FIVE_PM, rule.window),
     petitionOpens: null,
     petitionDue: null,
-    fee: fee(office, contest.date),
+    fee: filingFee,
     signatures: computed({ kind: 'none' } as const, DECLARATION_ONLY),
-    alternatives: [],
+    alternatives:
+      filingFee === null
+        ? []
+        : [
+            {
+              kind: 'petition_in_lieu_of_fee',
+              signatures: computed(
+                { kind: 'percent_of_votes', percent: 5, base: 'last_same_office' } as const,
+                INDIGENT_PETITION,
+              ),
+            },
+          ],
     whereToFile: computed(COUNTY_ADMINISTRATOR, rule.whereToFile),
     withdrawalDeadline: computed(closes.value, WITHDRAWAL),
   };
@@ -409,9 +444,10 @@ function independentTrack(
     petitionOpens: null,
     petitionDue: computed(roll(weekBefore, 'next_business_day', holidays(year)), rule.petitions),
     fee: fee(office, contest.date),
-    // 13-10-502 counts a share of the votes cast for the successful candidate, which no
-    // SignatureRule base expresses: not known yet.
-    signatures: null,
+    signatures: computed(
+      { kind: 'percent_of_votes', percent: rule.percent, base: 'last_same_office' } as const,
+      rule.signatures,
+    ),
     alternatives: [],
     whereToFile: computed(COUNTY_ADMINISTRATOR, rule.whereToFile),
     withdrawalDeadline: null,
@@ -432,7 +468,7 @@ function writeInTrack(office: OfficeRef, contest: ContestRef): TrackOut | null {
     petitionOpens: null,
     petitionDue: null,
     fee: fee(office, contest.date),
-    signatures: null,
+    signatures: computed({ kind: 'none' } as const, WRITE_IN),
     alternatives: [],
     whereToFile: computed(COUNTY_ADMINISTRATOR, WRITE_IN_FILED_WITH),
     withdrawalDeadline: null,

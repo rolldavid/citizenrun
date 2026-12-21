@@ -100,6 +100,23 @@ it('uses only exact county and title matches and leaves contact data and term da
   expect(txConfirmed(combined, index, current(), today)).toHaveLength(1);
   expect(txConfirmed(personnel, [], current(), today)).toHaveLength(1);
   expect(txConfirmed(personnel, index, [judge, judge, clerk], today)).toHaveLength(2);
+  const suffixedPersonnel = personnel.map((r) =>
+    r.role === 'District Clerk' ? { ...r, holder: txCourtName('Riley Fixture Jr.') } : r,
+  );
+  const suffixedIndex = txClerkNames([
+    [
+      line(54, 725, 'Example, Avery'),
+      line(156, 725, 'Co Clk, Anderson'),
+      line(342, 516, 'Fixture, Riley, JR.'),
+      line(444, 516, 'Dist Clk, Anderson'),
+    ],
+  ]);
+  expect(txConfirmed(suffixedPersonnel, suffixedIndex, current(), today)).toHaveLength(3);
+  const badIndex = txClerkNames([
+    [line(342, 516, 'Fixture, Riley, Deputy'), line(444, 516, 'Dist Clk, Anderson')],
+  ]);
+  expect(badIndex[0]?.holder).toBeNull();
+  expect(txConfirmed(personnel, suffixedIndex, current(), today)).toHaveLength(2);
 });
 it('rejects incomplete pages, joint roles, missing headers and ambiguous names', () => {
   const joint = html('District & County Clerk', 'Avery Example');

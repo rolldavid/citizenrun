@@ -37,14 +37,6 @@
   totals_as_filed: false
   state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch
   statewide: true
-- scope: AK
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [aws.state.ak.us]
-  totals_as_filed: false
-  state_site_url: https://aws.state.ak.us/ApocReports/CampaignDisclosure/CDIncome.aspx
-  statewide: true
 - scope: AR
   topic_lines_live: false
   window_rule: two_year_dated
@@ -69,14 +61,6 @@
   totals_as_filed: false
   state_site_url: https://powersearch.sos.ca.gov/
   statewide: true
-- scope: CT
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [seec.ct.gov]
-  totals_as_filed: false
-  state_site_url: https://seec.ct.gov/Portal/eCRIS/eCrisSearch
-  statewide: true
 - scope: DC
   topic_lines_live: false
   window_rule: latest_campaign
@@ -86,14 +70,6 @@
   state_site_url: https://efiling.ocf.dc.gov/ContributionExpenditure
   local:
     jurisdictions: [census:124214]
-- scope: GA
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [peachfile.ethics.ga.gov]
-  totals_as_filed: false
-  state_site_url: https://peachfile.ethics.ga.gov/
-  statewide: true
 - scope: IA
   topic_lines_live: false
   window_rule: two_year_dated
@@ -101,14 +77,6 @@
   official_hosts: [data.iowa.gov, webapp.iecdb.iowa.gov]
   totals_as_filed: false
   state_site_url: https://webapp.iecdb.iowa.gov/publicReports/searchable-database
-  statewide: true
-- scope: ID
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [sunshine.voteidaho.gov]
-  totals_as_filed: false
-  state_site_url: https://sunshine.voteidaho.gov/public/cf/downloads
   statewide: true
 - scope: KS
   topic_lines_live: false
@@ -134,14 +102,6 @@
   totals_as_filed: false
   state_site_url: https://www.ocpf.us/Reports/SearchItems
   statewide: true
-- scope: MD
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [campaignfinance.maryland.gov]
-  totals_as_filed: false
-  state_site_url: https://campaignfinance.maryland.gov/
-  statewide: true
 - scope: MN
   topic_lines_live: false
   window_rule: two_year_dated
@@ -150,14 +110,6 @@
   totals_as_filed: false
   state_site_url: https://cfb.mn.gov/reports-and-data/viewers/campaign-finance/candidates/
   statewide: true
-- scope: MT
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [cers-ext.mt.gov]
-  totals_as_filed: false
-  state_site_url: https://cers-ext.mt.gov/CampaignTracker/dashboard
-  statewide: true
 - scope: ND
   topic_lines_live: false
   window_rule: two_year_dated
@@ -165,22 +117,6 @@
   official_hosts: [cfrs.sos.nd.gov, cf.sos.nd.gov]
   totals_as_filed: false
   state_site_url: https://cfrs.sos.nd.gov/public/home
-  statewide: true
-- scope: OR
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [secure.sos.state.or.us]
-  totals_as_filed: false
-  state_site_url: https://secure.sos.state.or.us/orestar/gotoPublicTransactionSearch.do
-  statewide: true
-- scope: TN
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [apps.tn.gov]
-  totals_as_filed: false
-  state_site_url: https://apps.tn.gov/tncamp/public/cesearch.htm
   statewide: true
 - scope: UT
   topic_lines_live: false
@@ -205,14 +141,6 @@
   official_hosts: [campaignfinance.wi.gov]
   totals_as_filed: false
   state_site_url: https://campaignfinance.wi.gov/browse-data/transactions
-  statewide: true
-- scope: WV
-  topic_lines_live: false
-  window_rule: two_year_dated
-  topics_matched_on: null
-  official_hosts: [cfrs.wvsos.gov]
-  totals_as_filed: false
-  state_site_url: https://cfrs.wvsos.gov/public/home
   statewide: true
 - scope: WY
   topic_lines_live: false

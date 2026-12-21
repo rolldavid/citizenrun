@@ -105,7 +105,12 @@ government_types:
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-15.htm
+            quote: 'Not less than 68 days before the date of the consolidated and nonpartisan elections, each local election official with whom certificates of nomination or nominating petitions have been filed shall certify to each election authority having jurisdiction over any of the territory of his political subdivision the names of all candidates entitled to be printed on the ballot for offices of that political subdivision to be voted upon at such election and direct the election authority to place upon the official ballot for such election the names of such candidates in the same manner and in the same order as shown upon the certification.'
+            citation: '10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official'
         pay:
           local: true
         pay_range: null
@@ -148,7 +153,12 @@ government_types:
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-35-50.htm
+            quote: '(c) The municipal treasurer may enter into agreements of any definite or indefinite term regarding the deposit, redeposit, investment, reinvestment, or withdrawal of municipal funds.'
+            citation: '65 ILCS 5/3.1-35-50(c)'
         pay:
           local: true
         pay_range: null
@@ -460,7 +470,12 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-15.htm
+            quote: 'Not less than 68 days before the date of the consolidated and nonpartisan elections, each local election official with whom certificates of nomination or nominating petitions have been filed shall certify to each election authority having jurisdiction over any of the territory of his political subdivision the names of all candidates entitled to be printed on the ballot for offices of that political subdivision to be voted upon at such election and direct the election authority to place upon the official ballot for such election the names of such candidates in the same manner and in the same order as shown upon the certification.'
+            citation: '10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official'
         pay:
           local: true
         pay_range: null
@@ -565,7 +580,12 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-15.htm
+            quote: 'Not less than 68 days before the date of the consolidated and nonpartisan elections, each local election official with whom certificates of nomination or nominating petitions have been filed shall certify to each election authority having jurisdiction over any of the territory of his political subdivision the names of all candidates entitled to be printed on the ballot for offices of that political subdivision to be voted upon at such election and direct the election authority to place upon the official ballot for such election the names of such candidates in the same manner and in the same order as shown upon the certification.'
+            citation: '10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official'
         pay:
           local: true
         pay_range: null
@@ -610,7 +630,12 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-35-50.htm
+            quote: '(c) The municipal treasurer may enter into agreements of any definite or indefinite term regarding the deposit, redeposit, investment, reinvestment, or withdrawal of municipal funds.'
+            citation: '65 ILCS 5/3.1-35-50(c)'
         pay:
           local: true
         pay_range: null
@@ -2158,7 +2183,12 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/001000050K10-15.htm
+            quote: 'Not less than 68 days before the date of the consolidated and nonpartisan elections, each local election official with whom certificates of nomination or nominating petitions have been filed shall certify to each election authority having jurisdiction over any of the territory of his political subdivision the names of all candidates entitled to be printed on the ballot for offices of that political subdivision to be voted upon at such election and direct the election authority to place upon the official ballot for such election the names of such candidates in the same manner and in the same order as shown upon the certification.'
+            citation: '10 ILCS 5/10-15 and 5/1-3(10), municipal clerk as local election official'
         pay:
           local: true
         pay_range: null

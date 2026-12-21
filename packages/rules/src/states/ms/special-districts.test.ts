@@ -205,7 +205,7 @@ describe('MS special-district rules', () => {
     expect(partyTrack?.closesTime?.citation.quote).toContain('Qualifying Deadline, 5:00 p.m.');
     expect(partyTrack?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
     expect(partyTrack?.fee?.citation.quote).toContain('qualifying fee in the amount of $100.00');
-    expect(partyTrack?.signatures).toBeNull();
+    expect(partyTrack?.signatures?.value).toEqual({ kind: 'none' });
     expect(partyTrack?.petitionDue).toBeNull();
     expect(partyTrack?.whereToFile?.value).toBe(
       'the circuit clerk of the county of the candidate’s residence',

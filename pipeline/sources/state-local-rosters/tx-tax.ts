@@ -90,9 +90,14 @@ export function taxRow(
   if (region.length !== 1 || title.length !== 1 || updated.length !== 1 || officer.length !== 1)
     return null;
   const parts = [region, title, updated, officer].map((n) => words(n.text()));
+  const norm = (s: string) =>
+    words(s)
+      .replaceAll('’', "'")
+      .replace(/,?\s+(jr|sr|ii|iii|iv|v)\.?$/iu, ' $1')
+      .toLowerCase();
   const url = taxUrl(county),
     fact = taxFact(parts, county, url, day);
-  if (!fact || fact.holder.full.toLowerCase() !== secretaryName.toLowerCase()) return null;
+  if (!fact || norm(fact.holder.full) !== norm(secretaryName)) return null;
   const row = directoryRow({
     directory,
     unit: { state: 'TX', kind: 'county', name: county, county: null },

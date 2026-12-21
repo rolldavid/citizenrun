@@ -388,8 +388,9 @@ export async function statePlan(
     rows: attempts,
     withoutWikidata,
     capacity,
+    localDiagnostics,
   } = state === 'US'
-    ? { rows: [], withoutWikidata: false, capacity: [] }
+    ? { rows: [], withoutWikidata: false, capacity: [], localDiagnostics: {} }
     : await collectAttempts(bucket, state);
   if (withoutWikidata) ctx.log.warn('collection.wikidata_unavailable', { state });
   const eligible = quarantinePlacements(previous?.receipts ?? [], attempts, proofs);
@@ -423,6 +424,7 @@ export async function statePlan(
     ...prepare({ state, version, day, offices, previous, receipts, pending, access, capacity }),
     withoutWikidata,
     disputed: eligible.disputed,
+    localDiagnostics,
   };
 }
 

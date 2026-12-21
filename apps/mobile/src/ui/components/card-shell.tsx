@@ -12,6 +12,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { DoubleTapHeart } from './double-tap-heart';
 import { IconButton } from './icon-button';
+import { OverTarget, printsInitials } from './list-row';
 import { MediaBoxContext } from './media-tap-layer';
 import { Pressable } from './pressable';
 import { RepostHeader } from './repost-header';
@@ -204,6 +205,11 @@ export function CardShell({
       {header.title}
     </Text>
   );
+  // An avatar that prints initials stands over the header's link, which keeps its room: the
+  // link's name then holds every word in it.
+  const initialed =
+    header.titleHref !== undefined && printsInitials(header.leading) ? header.leading : null;
+  const initialSide = initialed === null ? 0 : size.avatar[initialed.props.size];
   const drawnBox = (): JSX.Element => {
     if (box.kind === 'media') {
       return (
@@ -320,13 +326,18 @@ export function CardShell({
               testID={`${testID}-header`}
             >
               <View style={HEADER_LINK}>
-                {header.leading}
+                {initialed === null ? (
+                  header.leading
+                ) : (
+                  <View style={{ width: initialSide, height: initialSide }} />
+                )}
                 <View style={WORDS}>
                   {title}
                   {header.subtitle}
                 </View>
               </View>
             </Pressable>
+            {initialed === null ? null : <OverTarget left={space.x2}>{initialed}</OverTarget>}
           </View>
         )}
         {header.onOpenMenu === null ? null : (

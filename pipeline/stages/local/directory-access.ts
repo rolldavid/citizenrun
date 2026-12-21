@@ -19,6 +19,7 @@ export function classifyAccess(status: string) {
 const recovery = new Map([
   ['pa-dced-local-officials', { state: 'PA', revision: 3, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
+  ['ca-roster', { state: 'CA', revision: 1, local: true }],
 ]);
 // The statewide workbook contains separately updated terms for each trustee.
 // Version one retained only boards for which every term was current. The
@@ -70,12 +71,15 @@ export function directorySchedule(
     }
     // Only a verified new revision or a different, reviewed fetch environment
     // can retry an unsuccessful read ahead of the usual cadence. A refusal,
-    // failed terms check, or host deferral never qualifies.
+    // failed terms check, or host deferral never qualifies. An earlier ca-roster
+    // reader could record `ok` with zero rows when both section PDFs failed.
+    const emptyRecoveredOk =
+      key === 'ca-roster' && status === 'ok' && !payload.rows.some((row) => row.directory === key);
     if (
       check &&
       checked <= now.toISOString() &&
       ((check.revision > (last?.revision ?? 0) &&
-        ['fetch_error', 'failed', 'format', 'not_found'].includes(status)) ||
+        (['fetch_error', 'failed', 'format', 'not_found'].includes(status) || emptyRecoveredOk)) ||
         (!cloud &&
           recovery.get(key)?.local === true &&
           last?.cloud !== false &&

@@ -1,7 +1,7 @@
 // The Arkansas adapter (`ar-sos`, PIPE-money-state) on the cut, redacted copy of the portal's
 // contributions and loans file under __fixtures__/ar: the candidates' committees as filers with no
-// office, the classes as filed, the dropped transaction types, the superseded filings, the header
-// check, the form session's exports, the join on full names and the receipt links. No case
+// office, the classes as filed, the dropped transaction types, the superseded transactions, the
+// header check, the form session's exports, the join on full names and the receipt links. No case
 // fetches: a fake form session serves each filing year's file from the saved one.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -116,21 +116,41 @@ function classOf(row: Row): string {
   return filed === '' ? AR_UNCLASSIFIED : filed;
 }
 
-/** The rows the adapter keeps: candidates' contributions in the period, of each report's latest filing. */
+function isContribution(row: Row): boolean {
+  return isCandidate(row) && col(row, 'Transaction Type') === 'Contribution';
+}
+
+/**
+ * The rows the adapter keeps: candidates' contributions in the period, each on its transaction's
+ * latest filing (a row with no transaction id always).
+ */
 function kept(row: Row): boolean {
-  if (!isCandidate(row) || col(row, 'Transaction Type') !== 'Contribution') return false;
+  if (!isContribution(row)) return false;
   const date = parseArDate(col(row, 'Transaction Date'));
   if (date === null || date < PERIOD.from || date > PERIOD.to) return false;
+  const id = col(row, 'Transaction ID');
+  if (id === '') return true;
   const latest = CONTRIBUTIONS.rows
     .filter(
       (other) =>
+        isContribution(other) &&
         col(other, 'Filing Entity ID') === col(row, 'Filing Entity ID') &&
-        col(other, 'Report Name') === col(row, 'Report Name'),
+        col(other, 'Transaction ID') === id,
     )
     .map((other) => parseArDate(col(other, 'Report Filed Date')) ?? '')
     .sort()
     .at(-1);
   return parseArDate(col(row, 'Report Filed Date')) === latest;
+}
+
+/** How many filings the capture's reports filed more than once were filed on, by report. */
+function reportsFiledTwice(): number[] {
+  const reports = new Map<string, Set<string>>();
+  for (const row of CONTRIBUTIONS.rows.filter(isContribution)) {
+    const key = `${col(row, 'Filing Entity ID')}\u0000${col(row, 'Report Name')}`;
+    reports.set(key, (reports.get(key) ?? new Set<string>()).add(col(row, 'Report Filed Date')));
+  }
+  return [...reports.values()].map((filed) => filed.size).filter((size) => size > 1);
 }
 
 function centsOf(row: Row): number {
@@ -362,20 +382,44 @@ describe('the ar-sos parsers', () => {
     expect(arSosProfile.classes[AR_UNCLASSIFIED]).toBe('unclassified');
   });
 
-  it("a report's superseded amendment adds no row", async () => {
+  it("the capture's report filed twice keeps both filings' rows, whose transactions differ", async () => {
+    expect(reportsFiledTwice()).toEqual([2]);
     const latestRows = CONTRIBUTIONS.rows.filter((row) => kept(row));
-    const supersededRows = CONTRIBUTIONS.rows.filter(
+    const inPeriod = CONTRIBUTIONS.rows.filter(
       (row) =>
-        isCandidate(row) &&
-        col(row, 'Transaction Type') === 'Contribution' &&
-        !kept(row) &&
-        (parseArDate(col(row, 'Transaction Date')) ?? '') >= PERIOD.from,
+        isContribution(row) &&
+        (parseArDate(col(row, 'Transaction Date')) ?? '') >= PERIOD.from &&
+        (parseArDate(col(row, 'Transaction Date')) ?? '') <= PERIOD.to,
     );
+    expect(latestRows).toEqual(inPeriod);
     const { rows, report } = await run();
     const total = rows.reduce((sum, row) => sum + row.amountCents, 0);
-    expect(total).toBe(latestRows.reduce((sum, row) => sum + centsOf(row), 0));
-    expect(report.duplicatesRemoved).toBe(supersededRows.length);
-    // A report filed again: the earlier filing's row leaves no trace once a later one exists.
+    expect(total).toBe(inPeriod.reduce((sum, row) => sum + centsOf(row), 0));
+    expect(report.duplicatesRemoved).toBe(0);
+  });
+
+  it("a later filing that adds a row to a report keeps every row of the report's earlier filing", async () => {
+    const template = rowWhere(
+      (row) => kept(row) && arSosProfile.classes[classOf(row)] === 'organisation',
+      "organisation's contribution",
+    );
+    const added = {
+      ...template,
+      'Transaction ID': 'FIXTURE-ADDED',
+      'Report Filed Date': '12/20/2026',
+      'Transaction Amount': '$1.00',
+      Amended: 'Y',
+    };
+    const table = { header: CONTRIBUTIONS.header, rows: [template, added] };
+    const again = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(table) } });
+    expect(again.rows.map((row) => row.amountCents).sort((a, b) => a - b)).toEqual([
+      100,
+      centsOf(template),
+    ]);
+    expect(again.report.duplicatesRemoved).toBe(0);
+  });
+
+  it('a later filing that restates a transaction counts only its latest row; a row with no transaction id is never dropped', async () => {
     const template = rowWhere(
       (row) => kept(row) && arSosProfile.classes[classOf(row)] === 'organisation',
       "organisation's contribution",
@@ -385,6 +429,16 @@ describe('the ar-sos parsers', () => {
     const again = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(table) } });
     expect(again.rows.map((row) => row.amountCents)).toEqual([100]);
     expect(again.report.duplicatesRemoved).toBe(1);
+    const unnumbered = {
+      header: CONTRIBUTIONS.header,
+      rows: [template, later].map((row) => ({ ...row, 'Transaction ID': '' })),
+    };
+    const both = await run({ answers: { [FIXTURE_YEAR]: encodeCsv(unnumbered) } });
+    expect(both.rows.map((row) => row.amountCents).sort((a, b) => a - b)).toEqual([
+      100,
+      centsOf(template),
+    ]);
+    expect(both.report.duplicatesRemoved).toBe(0);
   });
 
   it('loans and returned contributions are dropped and counted, and rows of other filer types add no row', async () => {

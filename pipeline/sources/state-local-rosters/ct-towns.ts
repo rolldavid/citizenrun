@@ -56,7 +56,8 @@ export function ctOfficer(book: CtBook, town: string, name: string, tag: string,
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||
-    /,|\b(?:deputy|vacant|vacancy|interim|acting|associate|assistant|unknown|election|registrar|clerk|elect|pending|former|resigned|deceased|office|tbd|open|unfilled|unavailable)\b/i.test(
+    (name.includes(',') && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
+    /\b(?:deputy|vacant|vacancy|interim|acting|associate|assistant|unknown|election|registrar|clerk|elect|pending|former|resigned|deceased|office|tbd|open|unfilled|unavailable)\b/i.test(
       name,
     )
   )

@@ -14,22 +14,27 @@ import { createLogger, looksPersonal } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { SourceEntrySchema } from '../../lib/data-files.ts';
+import { SourceEntrySchema, loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   ND_CANDIDATES_URL,
+  ND_CANDIDATE_KEYS,
   ND_CONTRIBUTION_CATEGORIES,
+  ND_CONTRIBUTION_COLUMNS,
   ND_CONTRIBUTION_TYPE,
+  ND_COUNT_COLUMNS,
   ND_DATASET_ID,
+  ND_DOWNLOAD_KEYS,
   ND_DOWNLOAD_LIST_URL,
   ND_FILE_HOST,
   ND_HOME_PAGE,
   ND_NOT_CONTRIBUTION_CATEGORIES,
   ND_OFFICES,
   ND_PAGE_SIZE,
+  ND_TEXT_COLUMNS,
   ND_UNCLASSIFIED,
   NdFieldsChanged,
   NdSosError,
@@ -475,6 +480,60 @@ describe('the nd-sos parsers', () => {
     expect(report.rowsDropped).toContainEqual({ reason: 'entity_unnamed', count: 2 });
   });
 
+  it("another candidate's row is never named or classified and keeps its class, whatever its name", async () => {
+    const row = rowWhere(
+      (r) => kept(r) && r['ContributorPayeeType'] === 'Candidate',
+      "another candidate's row",
+    );
+    const classifier = recordingClassifier({ 'Candidate, Fixture': 'Z9000' });
+    const { rows: out, report } = await run({
+      fetcher: fakeFetcher({
+        contributions: only([
+          { ...row, ContributorPayeeName: 'Candidate, Fixture' },
+          {
+            ...row,
+            ContributorPayeeName: 'Fixture Candidate Committee',
+            TransactionDate: '2026-03-10',
+          },
+        ]),
+      }),
+      deps: { classifier },
+    });
+    expect(classifier.texts).toEqual([]);
+    expect(out).toHaveLength(2);
+    for (const r of out) {
+      expect(r).toMatchObject({
+        contributorClass: 'Candidate',
+        organisationName: null,
+        industryKey: null,
+      });
+    }
+    expect(ndSosProfile.classes['Candidate']).toBe('organisation');
+    expect(JSON.stringify({ out, report })).not.toContain('Candidate, Fixture');
+    expect(report.rowsDropped).toContainEqual({ reason: 'entity_unnamed', count: 2 });
+  });
+
+  it("a committee's or business's name with a person's LAST, FIRST shape is withheld and never classified; an organisation word keeps it named", async () => {
+    const row = rowWhere(
+      (r) => kept(r) && r['ContributorPayeeType'] === 'Business or Organization',
+      "a business's row",
+    );
+    const classifier = recordingClassifier();
+    const { rows: out } = await run({
+      fetcher: fakeFetcher({
+        contributions: only([
+          { ...row, ContributorPayeeName: 'Person, Fixture' },
+          { ...row, ContributorPayeeName: 'Fixture, Builders PAC', TransactionDate: '2026-03-10' },
+        ]),
+      }),
+      deps: { classifier },
+    });
+    expect(out.map((r) => r.organisationName).sort()).toEqual(['Fixture, Builders PAC', null]);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Fixture, Builders PAC', connectedOrg: null },
+    ]);
+  });
+
   it("the file's amounts, dates and the list's filers are read exactly", () => {
     expect(cleanAmount('500.0000')).toBe('500.00');
     expect(cleanAmount('1,000.5000')).toBe('1000.50');
@@ -638,6 +697,22 @@ describe('the nd-sos repeats and the totals check', () => {
     expect(sums.rows.map((r) => r.amountCents)).toEqual([centsOf(individual)]);
   });
 
+  it("two other candidates' equal gifts on one day stay two when one is listed again on a later report", async () => {
+    const row = rowWhere(
+      (r) => kept(r) && r['ContributorPayeeType'] === 'Candidate',
+      "another candidate's row",
+    );
+    const first = { ...row, ContributorPayeeName: 'Candidate, Fixture' };
+    const second = { ...row, ContributorPayeeName: 'Candidate, Other' };
+    const { rows: out, report } = await run({
+      fetcher: fakeFetcher({
+        contributions: only([first, second, { ...first, FiledDate: '2026-12-01' }]),
+      }),
+    });
+    expect(out.map((r) => r.amountCents)).toEqual([centsOf(row), centsOf(row)]);
+    expect(report.duplicatesRemoved).toBe(1);
+  });
+
   it('with no summary the adapter has no summaries and the run stores no_second_source', async () => {
     const { adapter, rows } = await run();
     expect('summaries' in adapter).toBe(false);
@@ -730,6 +805,39 @@ describe('the nd-sos requests and the source', () => {
       );
       expect(fetcher.asked).toEqual([]);
     }
+  });
+
+  it("the register entry names every host the adapter requests, the service's POST paths, every column and key it reads, and no browser mode", async () => {
+    const entry = (await loadSources()).find((source) => source.id === ND_DATASET_ID);
+    expect(entry).toBeDefined();
+    const fetcher = fakeFetcher();
+    await run({ fetcher });
+    const hosts = [...new Set(fetcher.asked.map((asked) => new URL(asked.url).hostname))].sort();
+    expect(hosts).toEqual([new URL(ND_CANDIDATES_URL).hostname, ND_FILE_HOST].sort());
+    for (const host of hosts) {
+      expect(entry?.hosts, host).toContain(host);
+    }
+    expect(entry?.mode).toBe('http');
+    expect(entry?.mode_reason).toBeUndefined();
+    const posted = fetcher.asked.filter((asked) => asked.method === 'POST');
+    expect(posted.length).toBeGreaterThan(0);
+    for (const asked of posted) {
+      const path = new URL(asked.url).pathname.replace(/\/\d+$/u, '/<id>');
+      expect(entry?.notes, path).toContain(path);
+    }
+    expect(entry?.notes).toContain('POST');
+    const recorded = new Set(entry?.fields ?? []);
+    const read = [
+      ...ND_CONTRIBUTION_COLUMNS,
+      ND_TEXT_COLUMNS.employer,
+      ND_COUNT_COLUMNS.name,
+      ND_COUNT_COLUMNS.address,
+      ...[...ND_DOWNLOAD_KEYS, ...ND_CANDIDATE_KEYS].map((key) => `responseData.data[].${key}`),
+      'responseData.totalRecords',
+      'responseData.fileUrl',
+    ];
+    expect(read.filter((field) => !recorded.has(field))).toEqual([]);
+    expect(HEADER.filter((column) => !recorded.has(column))).toEqual([]);
   });
 
   it('a window whose rule is not two_year_dated is refused', async () => {

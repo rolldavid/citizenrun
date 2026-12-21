@@ -417,6 +417,28 @@ describe('WA rules module', () => {
         }),
       );
       expect(council.fee).toBeNull();
+      const exec = only(
+        waRules.filingTracks({
+          office: office({ templateKey: 'county-executive', officeTypeId: 'county-executive' }),
+          contest,
+        }),
+      );
+      expect(exec.fee?.value).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+      for (const officeTypeId of [
+        'school-board',
+        'fire-district-board',
+        'water-district-board',
+        'hospital-district-board',
+      ] as const) {
+        const board = only(
+          waRules.filingTracks({
+            office: office({ templateKey: officeTypeId, officeTypeId }),
+            contest,
+          }),
+        );
+        expect(board.fee?.value, officeTypeId).toEqual({ kind: 'none' });
+        expect(board.fee?.citation.citation, officeTypeId).toBe('RCW 29A.24.091');
+      }
     });
   });
 

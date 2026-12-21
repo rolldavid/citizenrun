@@ -40,6 +40,28 @@ function unique<T>(rows: readonly T[], key: (row: T) => string) {
   return map;
 }
 
+function iaUnitKey(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bst\b/gu, 'saint')
+    .replace(/\bmt\b/gu, 'mount');
+}
+
+function iaSchoolName(name: string) {
+  if (/ School District$/iu.test(name))
+    return name.replace(/\bComm\.?\s+School District$/iu, 'Community School District');
+  if (/\b(?:C\.?S\.?D\.?|Comm\.?\s+Schools?|Community Schools?)$/iu.test(name))
+    return name.replace(
+      /\b(?:C\.?S\.?D\.?|Comm\.?\s+Schools?|Community Schools?)$/iu,
+      'Community School District',
+    );
+  return name + ' Community School District';
+}
+
 export function iowaCountyConflicts(
   current: readonly { office_key: string; until: string | null }[],
   vacancies: readonly { office_key: string }[],
@@ -71,7 +93,7 @@ export function iowaSeats(input: {
   if (!input.refs || !input.records) return placements;
   const units = unique(
     input.units.filter((u) => u.state === 'IA'),
-    (u) => u.kind + '|' + u.name,
+    (u) => u.kind + '|' + iaUnitKey(u.name),
   );
   const refs = unique(input.refs, (r) => r.jurisdiction_key + '|' + r.office_type_id);
   const soilByCounty = unique(
@@ -150,14 +172,9 @@ export function iowaSeats(input: {
           ].join(' … ')
       )
         continue;
-      expected =
-        source.kind === 'city'
-          ? row.unit_name + ' city'
-          : row.unit_name.endsWith(' School District')
-            ? row.unit_name
-            : row.unit_name + ' Community School District';
+      expected = source.kind === 'city' ? row.unit_name + ' city' : iaSchoolName(row.unit_name);
     }
-    const unit = units.get(row.unit_kind + '|' + expected);
+    const unit = units.get(row.unit_kind + '|' + iaUnitKey(expected));
     if (!unit || unit.census_active === false) continue;
     const ref = refs.get(unit.source_key + '|' + target.type);
     if (

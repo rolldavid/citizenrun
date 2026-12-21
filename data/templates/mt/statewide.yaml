@@ -874,7 +874,17 @@ legislature:
     pay: null
     schedule: 'mt_legislature'
     track_set: 'mt_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0010/0000-0050-0010-0010.html'
+        quote: 'The legislative power is vested in a legislature consisting of a senate and a house of representatives.'
+        citation: 'Mont. Const. art. V, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0010/0000-0050-0010-0010.html'
+        quote: 'The legislative power is vested in a legislature consisting of a senate and a house of representatives.'
+        citation: 'Mont. Const. art. V, § 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of Montana for at least one year before the general election'
@@ -923,7 +933,17 @@ legislature:
     pay: null
     schedule: 'mt_legislature'
     track_set: 'mt_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0010/0000-0050-0010-0010.html'
+        quote: 'The legislative power is vested in a legislature consisting of a senate and a house of representatives.'
+        citation: 'Mont. Const. art. V, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0050/part_0010/section_0010/0000-0050-0010-0010.html'
+        quote: 'The legislative power is vested in a legislature consisting of a senate and a house of representatives.'
+        citation: 'Mont. Const. art. V, § 1'
     eligibility:
       - kind: 'residency'
         value: 'resident of Montana for at least one year before the general election'

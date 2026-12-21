@@ -165,6 +165,8 @@ describe('MO school and education rules', () => {
     expect(declaration?.fee).toBeNull();
     expect(declaration?.signatures).toBeNull();
     expect(declaration?.whereToFile).toBeNull();
+    expect(declaration?.withdrawalDeadline?.value).toBe('2026-02-10');
+    expect(declaration?.withdrawalDeadline?.citation.citation).toBe('RSMo 115.127.6');
     // The 2027 election, Tuesday 6 April, falls under the 2026 text: the sixteenth Tuesday before
     // it, 15 December 2026, to the thirteenth, 5 January 2027.
     const [later] = tracks(SCHOOL_BOARD, { date: '2027-04-06', kind: 'general', party: null });

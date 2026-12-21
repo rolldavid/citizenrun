@@ -138,6 +138,48 @@ describe('Kansas township registers', () => {
     expect(change('Taylor Sample', 'Acting Officer')).toHaveLength(2);
     expect(change('Taylor Sample', 'omit@example.org')).toHaveLength(2);
     expect(parseKsTownships(butler, [pdf()], '2027-01-01').kind).toBe('format');
+    const suffixed = change('Taylor Sample', 'Taylor Sample, Jr.');
+    expect(suffixed).toHaveLength(3);
+    expect(suffixed[0]).toMatchObject({ name: 'Taylor Sample, Jr.', suffix: 'jr' });
+    expect(change('Taylor Sample', 'Sample, Taylor')).toHaveLength(2);
+    expect(change('Taylor Sample', 'Taylor Sample, Esq.')).toHaveLength(2);
+    const mtInput = fixture(
+      pdf().map((r) => (r.str === 'Fixture Township' ? { ...r, str: 'Mt. Pleasant Township' } : r)),
+    );
+    const mtBaseUnit = mtInput.units[0],
+      mtBaseRef = mtInput.refs[0],
+      mtBaseRecord = mtInput.records.get('ks-sample-0');
+    if (!mtBaseUnit || !mtBaseRef || !mtBaseRecord) throw new Error('Missing KS fixture');
+    const mtUnit = { ...mtBaseUnit, name: 'Mount Pleasant township' };
+    const mtRecords = new Map(
+      [...mtInput.records].map(([k, v]) => [
+        k,
+        { ...v, title: v.title.replace('Fixture township', mtUnit.name) },
+      ]),
+    );
+    expect(
+      placeDirectoryRows({ ...mtInput, units: [mtUnit], records: mtRecords }).holdings,
+    ).toHaveLength(3);
+    const collideUnit = { ...mtUnit, source_key: 'census:990002', name: 'Mt. Pleasant township' };
+    const collideRef = {
+      ...mtBaseRef,
+      slug: 'ks-collide-0',
+      jurisdiction_key: collideUnit.source_key,
+    };
+    mtRecords.set(collideRef.slug, {
+      ...mtBaseRecord,
+      slug: collideRef.slug,
+      jurisdiction_key: collideUnit.source_key,
+      title: 'Mt. Pleasant township Trustee',
+    });
+    expect(
+      placeDirectoryRows({
+        ...mtInput,
+        units: [mtUnit, collideUnit],
+        refs: [...mtInput.refs, collideRef],
+        records: mtRecords,
+      }).holdings,
+    ).toHaveLength(2);
   });
   it('keeps Miami township roles and revision separate from mixed-board rows and service dates', () => {
     const page = [

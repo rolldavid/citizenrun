@@ -603,7 +603,7 @@ describe('CardShell', () => {
     expect(link.getAttribute('role')).toBe('link');
     expect(link.getAttribute('href')).toBe(AUTHOR_PAGE);
     expect(link.getAttribute('aria-label')).toMatch(/^Dana Okafor @dana\.okafor/);
-    // The leading element and both lines are in it.
+    // The leading element's room and both lines are in it.
     const header = headerOf(card);
     const avatar = header.querySelector<HTMLElement>(
       `[style*="width: ${String(size.avatar.sm)}px"]`,
@@ -611,6 +611,14 @@ describe('CardShell', () => {
     expect(avatar !== null && link.contains(avatar)).toBe(true);
     expect(within(link).getByText('Dana Okafor')).toBeTruthy();
     expect(within(link).getByText('@dana.okafor')).toBeTruthy();
+    // An avatar that prints initials stands over the link and not in it, unseen by a screen
+    // reader and taking no press: every word the link shows is in its name.
+    const initials = within(header).getByText('DO');
+    expect(link.contains(initials)).toBe(false);
+    expect(avatar?.textContent).toBe('');
+    const over = initials.closest<HTMLElement>('[aria-hidden="true"][style*="position: absolute"]');
+    expect(over?.style.left).toBe(`${String(space.x2)}px`);
+    expect(over?.parentElement).toBe(link.parentElement);
     // A target as high as the smallest one, which leaves the header as high as it was.
     const row = link.firstElementChild;
     expect(row instanceof HTMLElement && row.style.minHeight).toBe(`${String(size.target)}px`);

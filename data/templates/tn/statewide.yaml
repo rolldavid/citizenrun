@@ -111,7 +111,17 @@ legislature:
     pay: null
     schedule: 'tn_senate'
     track_set: 'tn_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+        quote: 'The Legislative authority of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives, both dependent on the people.'
+        citation: 'Tenn. Const. art. II, § 3'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+        quote: 'The Legislative authority of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives, both dependent on the people.'
+        citation: 'Tenn. Const. art. II, § 3'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -181,7 +191,17 @@ legislature:
     pay: null
     schedule: 'tn_state_federal'
     track_set: 'tn_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+        quote: 'The Legislative authority of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives, both dependent on the people.'
+        citation: 'Tenn. Const. art. II, § 3'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+        quote: 'The Legislative authority of this State shall be vested in a General Assembly, which shall consist of a Senate and House of Representatives, both dependent on the people.'
+        citation: 'Tenn. Const. art. II, § 3'
     eligibility:
       - kind: 'min_age'
         value: '21'

@@ -478,18 +478,24 @@ describe('Maryland statute pass, county', () => {
     expect(defaults.get('county-commission')?.get('public-health-programs')).toBe(3);
     expect(council.find((r) => r.power_id === 'public-health-programs')?.relevance).toBe(2);
     expect(council.every((r) => r.quote !== null)).toBe(true);
-    // The treasurer and the sheriff have no statute rows: their type's defaults stay, unquoted.
-    for (const [title, type] of [
-      ['Calvert County Treasurer', 'county-treasurer'],
-      ['Sheriff of Calvert County', 'sheriff'],
+    // The treasurer and the sheriff carry their statutory powers with quotes.
+    for (const [title, powerId, relevance] of [
+      ['Calvert County Treasurer', 'public-fund-investment', 2],
+      ['Sheriff of Calvert County', 'jail-and-patrol', 3],
     ] as const) {
-      expect(entryOf(CALVERT, title).powers, title).toEqual([]);
-      const own = [...(defaults.get(type) ?? new Map<string, number>())].sort(byPower);
-      expect(own.length, title).toBeGreaterThan(0);
       expect(
-        powerRows(CALVERT, title).map((r) => [r.power_id, r.relevance, r.quote]),
+        entryOf(CALVERT, title).powers.map((p) => [p.power, p.relevance]),
         title,
-      ).toEqual(own.map(([id, relevance]) => [id, relevance, null]));
+      ).toEqual([[powerId, relevance]]);
+      const rows = powerRows(CALVERT, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance]),
+        title,
+      ).toEqual([[powerId, relevance]]);
+      expect(
+        rows.every((r) => r.quote !== null && r.source_url !== null),
+        title,
+      ).toBe(true);
     }
     // The clerk is a county row office: no national default and no statute power, so no rows.
     expect(defaults.get('county-row-other')).toBeUndefined();

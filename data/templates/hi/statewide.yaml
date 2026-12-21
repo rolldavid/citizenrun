@@ -677,7 +677,13 @@ statewide:
         source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0110.htm'
         quote: 'The board of trustees shall be trustees of the several funds of the system and may invest and reinvest such funds as authorized by this part and by law from time to time provided.'
         citation: 'HRS § 88-110'
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0026.htm'
+      quote: 'The trustees shall serve without compensation but they shall be reimbursed from the expense fund for all necessary expenses and for any loss of salary or wages they may suffer through serving the board of trustees.'
+      citation: 'HRS § 88-26'
     pay_range: null
     benefits: null
     eligibility:
@@ -816,7 +822,17 @@ legislature:
       citation: 'Haw. Const. art. XVI, § 3.5, Commission on Salaries 2025 report, figure 3, annual member salary for calendar year 2027'
     schedule: 'hi_primary_general'
     track_set: 'hi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
     eligibility:
       - kind: 'residency'
         value: 'a resident of Hawaii for at least three years'

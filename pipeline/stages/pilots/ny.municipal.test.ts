@@ -562,6 +562,13 @@ const BUFFALO_COUNCIL: readonly PowerRow[] = [
 ];
 const SYRACUSE_LEVY: readonly PowerRow[] = [['property-tax-levy', 3]];
 
+const VILLAGE_BOARD: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['police-jail-budget', 2],
+  ['tax-abatements', 2],
+];
+
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'nyc-mayor': [['zoning-land-use', 2]],
   // The wave's own rows, from Charter §§ 93 and 94.
@@ -573,7 +580,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['zoning-land-use', 2],
     ['property-tax-levy', 3],
   ],
-  'village-trustees': [['zoning-land-use', 3]],
+  'village-mayor': VILLAGE_BOARD,
+  'village-trustees': VILLAGE_BOARD,
   'buffalo-comptroller': [['public-fund-investment', 3]],
   ...Object.fromEntries(BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, BUFFALO_COUNCIL])),
   'syracuse-council-president': SYRACUSE_LEVY,
@@ -659,11 +667,10 @@ describe('New York statute pass, municipal', () => {
       }
     }
     expect(found).toEqual(STATUTE_POWERS);
-    // The public advocate, the village mayor and the mayors and officers of the
-    // charter cities hold no power an id names in the sections read; the placeholders get none.
+    // The public advocate and the mayors and officers of the charter cities hold no power an id
+    // names in the sections read; the placeholders get none.
     for (const key of [
       'nyc-public-advocate',
-      'village-mayor',
       'buffalo-mayor',
       'rochester-mayor',
       'syracuse-mayor',
@@ -681,6 +688,7 @@ describe('New York statute pass, municipal', () => {
     const cases: [string, string, string][] = [
       [NEW_YORK_CITY, 'New York city Mayor', 'nyc-mayor'],
       [NEW_YORK_CITY, 'New York city Council Member, District 7', 'nyc-council'],
+      [DRYDEN_VILLAGE, 'Dryden village Mayor', 'village-mayor'],
       [DRYDEN_VILLAGE, 'Dryden village Trustee', 'village-trustees'],
       [DRYDEN_TOWN, 'Dryden town Supervisor', 'town-supervisor'],
       [DRYDEN_TOWN, 'Dryden town Clerk', 'town-clerk'],
@@ -726,11 +734,14 @@ describe('New York statute pass, municipal', () => {
     ]);
     expect(entry('town-clerk').powers[0]?.citation).toContain('special town elections');
     expect(
-      powerRows(DRYDEN_VILLAGE, 'Dryden village Mayor').map((row) => [row[0], row[1], row[2]]),
+      powerRows(DRYDEN_VILLAGE, 'Dryden village Mayor').find(
+        ([power]) => power === 'property-tax-levy',
+      ),
     ).toEqual([
-      ['public-employee-bargaining', 2, null],
-      ['rent-tenant-rules', 3, null],
-      ['zoning-land-use', 3, null],
+      'property-tax-levy',
+      3,
+      'On or before the fifteenth day of May or such other date as may be applicable pursuant to section 5-510 or section 17-1729 of the village law, the board of trustees shall levy the tax for the ensuing fiscal year.',
+      `${SENATE_PDF}RPT1420/`,
     ]);
     // A placeholder office gets no power rows.
     expect(powerRows(ITHACA, 'Ithaca city Council')).toEqual([]);

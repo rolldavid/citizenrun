@@ -216,6 +216,11 @@ const PETITION_FILED_WITH = cite(
   CODE_T7C11,
   'The petition must be certified to the State Election Commission in the case of national, state, circuit, and multicounty district offices;',
 );
+const WITHDRAWAL = cite(
+  'S.C. Code § 7-13-390',
+  CODE_T7C13,
+  'After the proper officer, board of voter registration and elections or other authority has been notified of the nomination, as hereinbefore specified, of any candidate for office, he shall not withdraw such nomination unless upon the written request of the candidate so nominated made at least thirty days before the day of election.',
+);
 const PRIMARY_CANVASS = cite(
   'S.C. Code § 7-17-510',
   CODE_T7C17,
@@ -405,6 +410,7 @@ function petitionTrack(office: OfficeRef, c: ContestRef): TrackOut {
     whereToFile: legislative
       ? null
       : { value: 'The State Election Commission', citation: PETITION_FILED_WITH },
+    withdrawalDeadline: { value: addDays(c.date, -30), citation: WITHDRAWAL },
   };
 }
 

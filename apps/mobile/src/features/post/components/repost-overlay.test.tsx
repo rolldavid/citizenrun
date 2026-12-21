@@ -260,4 +260,31 @@ describe('RepostOverlay', () => {
     // The field takes the focus as the dialog opens.
     expect(document.activeElement).toBe(note());
   });
+
+  it('gives the focus back to what opened it', () => {
+    cleanup();
+    const view = renderWithProviders(
+      <>
+        <button type="button" data-testid="probe.opener" />
+        <Page flow={CLOSED} />
+      </>,
+    );
+    const opener = screen.getByTestId('probe.opener');
+    opener.focus();
+    const show = (flow: Partial<RepostFlow>): void => {
+      view.rerender(
+        <>
+          <button type="button" data-testid="probe.opener" />
+          <Page flow={{ ...CLOSED, ...flow }} />
+        </>,
+      );
+      settle();
+    };
+    show({ target: POST });
+    // The line has the focus while the dialog stands.
+    expect(document.activeElement).toBe(note());
+    show({ target: null });
+    expect(screen.queryByTestId(DIALOG)).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
 });

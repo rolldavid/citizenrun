@@ -95,9 +95,14 @@ function member(row: DirectoryHolder, plan: Plan, day: string) {
     return null;
   const identity = nameKey(row.first, row.last);
   if (!identity) return null;
-  let tail = row.quote.slice(row.name.length + 2).replace(/^(?:Ph\.D\.|Ed\.D\.), /, '');
+  let tail = row.quote
+    .slice(row.name.length + 2)
+    .replace(
+      /^(?:(?:Esq|Ph\.D|M\.D|Ed\.D|D\.Min|D\.C|D\.D\.S|D\.V\.M|R\.N|J\.D|CPA|P\.E)\.?, )+/u,
+      '',
+    );
   const role =
-    /^(President|Vice-President|Chair|Vice-Chair),? \(chosen by Board in [A-Z][a-z]+\.?, [12]-year term\),? /.exec(
+    /^(President|Vice[- ]President|Chair(?:man|woman|person)?|Vice[- ]Chair(?:man|woman|person)?),? \(chosen by Board in [A-Z][a-z]+\.?, [12]-year term\),? /.exec(
       tail,
     );
   if (role) tail = tail.slice(role[0].length);

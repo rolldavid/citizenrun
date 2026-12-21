@@ -156,6 +156,17 @@ describe('Ohio Judicial Conference directory', () => {
     expect(
       parse([['Hon. Casey Sample', 'Warren Co. Common Pleas Court', 'Warren County', 'CP1']]),
     ).toEqual([]);
+    const vanWert = parse([
+      ['Hon. Casey Sample, V', 'Van Wert Co. Common Pleas Court', 'Van Wert County', 'CP1'],
+      ['Hon. Jamie Test, JR.', 'Third District Court of Appeals', 'Van Wert County', 'CA'],
+    ]);
+    expect(vanWert?.map((r) => [r.unit.name, r.holder?.full, r.holder?.suffix])).toEqual([
+      ['Van Wert County', 'Casey Sample, V', 'v'],
+      ['Van Wert County', 'Jamie Test, JR.', 'jr'],
+    ]);
+    expect(
+      parse([['Hon. Casey Sample', 'Van Wert Co. Common Pleas Court', 'Van Wert', 'CP1']]),
+    ).toEqual([]);
   });
   it('joins only whole exact groups and confirms a repeat without additional seats', () => {
     const input = fixture(),

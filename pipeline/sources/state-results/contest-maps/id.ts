@@ -8,6 +8,7 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/id-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 /** One family of contest names: its test over the normalised name and the office text it becomes (null: not placed). */
 export type IdResultsContestRule = {
@@ -99,7 +100,7 @@ export const ID_RESULTS_CONTEST_RULES: readonly IdResultsContestRule[] = [
   },
   {
     id: 'county-clerk',
-    test: rx('clerk of the district court'),
+    test: rx('(?:clerk of the district court|county clerk)'),
     officeText: (_m, county) => (county === null ? null : `County Clerk, ${county}`),
   },
 ];
@@ -122,5 +123,10 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (found === null) return null;
   const officeText = found.rule.officeText(found.match, countyOf(row.jurisdiction_text));
   if (officeText === null) return null;
-  return resolveFilingOffice({ ...row, office_text: officeText, district_text: null }, parse);
+  const placed = resolveFilingOffice(
+    { ...row, office_text: officeText, district_text: null },
+    parse,
+  );
+  if (placed !== null || found.rule.id !== 'us-senate') return placed;
+  return senateSeatOfYear(row, parse);
 }

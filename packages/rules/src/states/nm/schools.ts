@@ -29,11 +29,13 @@ import type {
 } from '../../types.ts';
 import {
   COUNTY_CLERK_OFFICER,
+  GENERAL_WITHDRAWAL,
   GENERAL_WRITE_IN,
   INDEPENDENT_DAY,
   LAWS_2023_FROM,
   OTHER_FILING_DAY,
   OTHER_SIGNATURES,
+  PRIMARY_WITHDRAWAL,
   PRIMARY_WRITE_IN,
   partisanContests,
   twentyThirdDayAfterPrimary,
@@ -226,7 +228,8 @@ const PEC_WHERE = computed(
  * carry no signature rule (the earlier text was not read).
  */
 function pecPartyPrimary(contest: ContestRef): TrackOut {
-  const date = nthWeekdayOfMonth(yearOf(contest.date), 3, TUESDAY, 2);
+  const year = yearOf(contest.date);
+  const date = nthWeekdayOfMonth(year, 3, TUESDAY, 2);
   const day = computed(date, OTHER_FILING_DAY);
   return {
     track: 'party_primary',
@@ -245,7 +248,7 @@ function pecPartyPrimary(contest: ContestRef): TrackOut {
           ),
     alternatives: [],
     whereToFile: PEC_WHERE,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), PRIMARY_WITHDRAWAL),
   };
 }
 
@@ -258,18 +261,23 @@ function pecWriteIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
     ? nthWeekdayOfMonth(year, 3, TUESDAY, 3)
     : twentyThirdDayAfterPrimary(year, holidays);
   const day = computed(date, citation);
+  const generalPetition = !primary && contest.date >= LAWS_2023_FROM;
   return {
     track: 'write_in',
     opensOn: day,
     closesOn: day,
     closesTime: computed(PEC_CLOSE, citation),
     petitionOpens: null,
-    petitionDue: null,
+    petitionDue: generalPetition ? day : null,
     fee: null,
-    signatures: null,
+    signatures: generalPetition
+      ? computed({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' }, citation)
+      : null,
     alternatives: [],
     whereToFile: PEC_WHERE,
-    withdrawalDeadline: null,
+    withdrawalDeadline: primary
+      ? computed(nthWeekdayOfMonth(year, 4, TUESDAY, 1), PRIMARY_WITHDRAWAL)
+      : computed(daysBefore(contest.date, 70), GENERAL_WITHDRAWAL),
   };
 }
 
@@ -291,7 +299,7 @@ function pecIndependent(contest: ContestRef, holidays: StateHolidays): TrackOut 
     signatures: null,
     alternatives: [],
     whereToFile: PEC_WHERE,
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(daysBefore(contest.date, 70), GENERAL_WITHDRAWAL),
   };
 }
 

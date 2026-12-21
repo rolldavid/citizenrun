@@ -143,13 +143,22 @@ export function aimSeats(input: Input): RosterHolding[] {
     counties.set(code, county.name);
     codes.set(county.name, code);
   }
-  const targets = new Map<string, OfficeRefRow | null>();
+  const unitKey = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[’']/gu, '')
+      .replace(/\bst\.?\s+/gu, 'saint ')
+      .replace(/\bmt\.?\s+/gu, 'mount ')
+      .replace(/[-.]/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+  const targets = new Map<string, { ref: OfficeRefRow; unitName: string } | null>();
   for (const r of input.refs) {
     const u = units.get(r.jurisdiction_key),
       county = r.county_geoid && counties.get(r.county_geoid);
     if (!u || u.kind !== 'city' || !county || !r.template_key) continue;
-    const id = [u.name, county, r.template_key].join('|');
-    targets.set(id, targets.has(id) ? null : r);
+    const id = [unitKey(u.name), unitKey(county), r.template_key].join('|');
+    targets.set(id, targets.has(id) ? null : { ref: r, unitName: u.name });
   }
   const out: RosterHolding[] = [],
     seen = new Set<string>(),
@@ -159,19 +168,19 @@ export function aimSeats(input: Input): RosterHolding[] {
     const fact = proof(row, day);
     if (!fact?.identity || ids.has(fact.identity)) return [];
     ids.add(fact.identity);
-    const id = [fact.unitName, fact.county, fact.template].join('|');
+    const id = [unitKey(fact.unitName), unitKey(fact.county), fact.template].join('|');
     if (seen.has(id)) return [];
     seen.add(id);
-    const ref = targets.get(id);
+    const target = targets.get(id);
     if (
-      !ref ||
-      input.blocked.has(ref.slug) ||
-      !exact(ref, input.records.get(ref.slug), fact.unitName)
+      !target ||
+      input.blocked.has(target.ref.slug) ||
+      !exact(target.ref, input.records.get(target.ref.slug), target.unitName)
     )
       continue;
     out.push({
       kind: 'directory',
-      officeKey: ref.slug,
+      officeKey: target.ref.slug,
       name: fact.name,
       first: row.first,
       middle: row.middle,

@@ -418,7 +418,7 @@ function ymdStatuteTracks(contestRef: ContestRef, holidays: StateHolidays): read
         petitionOpens: null,
         petitionDue: null,
         fee: noFee,
-        signatures: null,
+        signatures: computed<SignatureRule>({ kind: 'none' }, YMD_PARTY_GUIDE_2026),
         alternatives: [],
         whereToFile: computed(
           'the circuit clerk of the county of the candidate’s residence',
@@ -478,7 +478,7 @@ function ymdTracks(contestRef: ContestRef, holidays: StateHolidays): readonly Tr
         petitionOpens: null,
         petitionDue: null,
         fee: cycle.party.fee,
-        signatures: null,
+        signatures: computed<SignatureRule>({ kind: 'none' }, YMD_PARTY_2024),
         alternatives: [],
         whereToFile: cycle.party.whereToFile,
         withdrawalDeadline: null,

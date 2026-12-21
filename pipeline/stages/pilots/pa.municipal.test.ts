@@ -497,11 +497,14 @@ const PHILADELPHIA_COUNCIL: readonly PowerRow[] = [
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'borough-mayor': BOROUGH_MAYOR,
   'borough-council': BOROUGH_COUNCIL,
+  'borough-tax-collector': [['public-fund-investment', 1]],
   'city-mayor': CITY_MAYOR,
   'city-council': CITY_COUNCIL,
+  'city-treasurer': [['public-fund-investment', 2]],
   'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
   'philadelphia-council-district': PHILADELPHIA_COUNCIL,
   'township-supervisors': SUPERVISORS,
+  'township-tax-collector': [['public-fund-investment', 1]],
   'township-auditors': [['public-employee-bargaining', 1]],
 };
 const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
@@ -596,9 +599,12 @@ describe('Pennsylvania statute pass, municipal', () => {
     const cases: [string, string, string][] = [
       [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor', 'borough-mayor'],
       [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council', 'borough-council'],
+      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Tax Collector', 'borough-tax-collector'],
       [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
       [MCKEESPORT, 'McKeesport city Council', 'city-council'],
+      [MCKEESPORT, 'McKeesport city Treasurer', 'city-treasurer'],
       [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
+      [KILBUCK, 'Kilbuck township Tax Collector', 'township-tax-collector'],
       [KILBUCK, 'Kilbuck township Auditor', 'township-auditors'],
       [PHILADELPHIA, 'Philadelphia city Council Member at Large', 'philadelphia-council-at-large'],
       [
@@ -716,9 +722,17 @@ describe('Pennsylvania statute pass, municipal', () => {
       ['Kilbuck township Auditor', 3, false, 'tiger:cousub:4200339624'],
       ['Kilbuck township Tax Collector', 1, false, 'tiger:cousub:4200339624'],
     ]);
-    // Collecting tax does not confer levy authority. Under § 901(a), the auditors
-    // set pay for supervisors in their capacity as township employees.
-    expect(powerRows(KILBUCK, 'Kilbuck township Tax Collector')).toEqual([]);
+    // Collecting tax does not confer levy authority, though Local Tax Collection Law § 5.2
+    // governs the official municipal deposit account (72 P.S. § 5511.5b). Under § 901(a), the
+    // auditors set pay for supervisors in their capacity as township employees.
+    expect(powerRows(KILBUCK, 'Kilbuck township Tax Collector')).toEqual([
+      [
+        'public-fund-investment',
+        1,
+        expect.stringContaining('No payment of taxes shall be deposited'),
+        'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1945/0/0394..HTM',
+      ],
+    ]);
     expect(powerRows(KILBUCK, 'Kilbuck township Auditor')).toEqual([
       [
         'public-employee-bargaining',

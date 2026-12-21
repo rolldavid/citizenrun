@@ -37,18 +37,62 @@ export const ROLE_TYPE: Readonly<Record<Exclude<RecordRole, 'seat'>, string>> = 
 
 /** A body that can be a client's main body (DATA-records-legistar-clients). */
 const MAIN_BODY_NAME =
-  /\b(?:council|commission|board of supervisors|commissioners|aldermen|trustees|selectmen|legislature|assembly)\b/i;
+  /\b(?:council|commission|board of supervisors|commissioners|alder(?:men|persons?)|trustees|select(?:men| ?board)|legislature|assembly)\b/i;
+
+const SEAT_KIND_ALIASES: Readonly<Record<string, string>> = {
+  dist: 'District',
+  pct: 'Precinct',
+  pos: 'Position',
+};
+const ORDINAL_NUMBERS: Readonly<Record<string, string>> = {
+  '1st': '1',
+  '2nd': '2',
+  '3rd': '3',
+  '4th': '4',
+  '5th': '5',
+  '6th': '6',
+  '7th': '7',
+  '8th': '8',
+  '9th': '9',
+  '10th': '10',
+  '11th': '11',
+  '12th': '12',
+  first: '1',
+  second: '2',
+  third: '3',
+  fourth: '4',
+  fifth: '5',
+  sixth: '6',
+  seventh: '7',
+  eighth: '8',
+  ninth: '9',
+  tenth: '10',
+  eleventh: '11',
+  twelfth: '12',
+};
 
 /** The label a record's title or member type names (PIPE-local-bodies step 3). */
-const LABEL = /^(?:.*\b)?(District|Ward|Position|Seat)\s+([0-9A-Z]{1,4})\b/;
+const LABEL =
+  /(?:^|\b)(District|Dist\.?|Ward|Position|Pos\.?|Seat|Place|Precinct|Pct\.?|Zone|Area|Division|Subdistrict|Post|Region|Group)\s*(?:No\.?|Number|#|[:–—-])?\s*([0-9A-Z]{1,4})\b/i;
+const ORDINAL_LABEL =
+  /(?:^|\b)(1st|2nd|3rd|4th|5th|6th|7th|8th|9th|10th|11th|12th|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\s+(District|Dist\.?|Ward|Position|Pos\.?|Seat|Place|Precinct|Pct\.?|Zone|Area|Division|Subdistrict|Post|Region|Group)\b/i;
 
 /** A member type that names no member of the body (clerks, staff, non-voting seats). */
 const NON_MEMBER = /\b(?:clerk|staff|non-voting)\b/i;
+
+const MAYOR_TITLES: ReadonlySet<string> = new Set([
+  'mayor',
+  'city mayor',
+  'town mayor',
+  'village mayor',
+]);
 
 const COUNTY_EXECUTIVE_TITLES: ReadonlySet<string> = new Set([
   'county executive',
   'county mayor',
   'county judge',
+  'county judge executive',
+  'county judgeexecutive',
 ]);
 
 /** Lower case, punctuation removed, spaces collapsed. */
@@ -87,7 +131,7 @@ export function recordRole(
   jurisdictionKind: JurisdictionKind,
 ): RecordRole {
   const title = fold(record.title ?? '');
-  if (jurisdictionKind === 'city' && title === 'mayor') {
+  if (jurisdictionKind === 'city' && MAYOR_TITLES.has(title)) {
     return 'mayor';
   }
   if (jurisdictionKind === 'county' && COUNTY_EXECUTIVE_TITLES.has(title)) {
@@ -96,12 +140,41 @@ export function recordRole(
   return 'seat';
 }
 
+function canonicalSeatKind(raw: string): string {
+  const clean = raw.toLowerCase().replace(/\.$/u, '');
+  return SEAT_KIND_ALIASES[clean] ?? clean.charAt(0).toUpperCase() + clean.slice(1);
+}
+
+function canonicalSeatId(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\d+[A-Za-z]?$/u.test(trimmed)) {
+    return trimmed.replace(/^0+(?=\d)/u, '').toUpperCase();
+  }
+  return trimmed.toUpperCase();
+}
+
 /** `District 3`, `Ward 2`, `Position 8`, `Seat A`: read from the title, else the member type. */
 export function seatLabel(record: Pick<StoredRecord, 'title' | 'memberType'>): string | null {
   for (const text of [record.title, record.memberType]) {
-    const found = LABEL.exec(text ?? '');
+    if (!text) continue;
+    const found = LABEL.exec(text);
     if (found?.[1] !== undefined && found[2] !== undefined) {
-      return `${found[1]} ${found[2]}`;
+      const id = found[2];
+      // Reject ordinary English words after a seat kind (`Ward Member`, `District Office`).
+      if (
+        /^\d{1,3}[A-Za-z]?$/u.test(id) ||
+        /^[A-Z]$/u.test(id) ||
+        /^(?:II|III|IV|VI|VII|VIII)$/u.test(id)
+      ) {
+        return `${canonicalSeatKind(found[1])} ${canonicalSeatId(id)}`;
+      }
+    }
+    const ordinal = ORDINAL_LABEL.exec(text);
+    if (ordinal?.[1] !== undefined && ordinal[2] !== undefined) {
+      const num = ORDINAL_NUMBERS[ordinal[1].toLowerCase()];
+      if (num !== undefined) {
+        return `${canonicalSeatKind(ordinal[2])} ${num}`;
+      }
     }
   }
   return null;

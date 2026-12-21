@@ -95,6 +95,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - North Dakota Secretary of State: https://resultsnd.sos.nd.gov/
 - South Carolina State Election Commission: https://www.enr-scvotes.org/
+- Texas Legislative Council, Capitol Data Portal, Comprehensive Election Datasets, CC BY: https://data.capitol.texas.gov/
 - Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
@@ -136,28 +137,21 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- NYS Office of Information Technology Services: https://data.ny.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
 - Marion County GIS and Elections (open data, provided as is): https://services1.arcgis.com/
 - Lane County GIS, election precincts (provided as is, official county publications take precedence): https://lcgispubags.lanecountyor.gov/
 - Multnomah County Elections: https://services5.arcgis.com/
 - U.S. Fire Administration, National Fire Department Registry: https://apps.usfa.fema.gov/
 - Minnesota Campaign Finance and Public Disclosure Board: https://cfb.mn.gov/
 - Iowa Ethics and Campaign Disclosure Board: https://data.iowa.gov/
-- Alaska Public Offices Commission: https://aws.state.ak.us/
 - Arizona Secretary of State: https://seethemoney.az.gov/
 - Arkansas Secretary of State: https://ethics-disclosures.sos.arkansas.gov/
-- Connecticut State Elections Enforcement Commission: https://seec.ct.gov/
-- Georgia Government Transparency and Campaign Finance Commission: https://peachfile.ethics.ga.gov/
-- Idaho Secretary of State: https://sunshine.voteidaho.gov/
 - Kansas Secretary of State: https://www.kssos.org/
 - Kentucky Registry of Election Finance: https://secure.kentucky.gov/
-- Maryland State Board of Elections: https://campaignfinance.maryland.gov/
-- Montana Commissioner of Political Practices: https://cers-ext.mt.gov/
 - North Dakota Secretary of State: https://cfrs.sos.nd.gov/
-- Oregon Secretary of State: https://secure.sos.state.or.us/
-- Tennessee Registry of Election Finance: https://apps.tn.gov/
 - Utah Lieutenant Governor: https://disclosures.utah.gov/
 - Vermont Secretary of State: https://campaignfinance.vermont.gov/
-- West Virginia Secretary of State: https://cfrs.wvsos.gov/
 - Wisconsin Ethics Commission: https://campaignfinance.wi.gov/
 - Wyoming Secretary of State: https://www.wycampaignfinance.gov/
 - Alabama Secretary of State: https://fcpa.alabamavotes.gov/

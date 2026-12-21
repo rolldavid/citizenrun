@@ -87,13 +87,26 @@ import {
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
 import { forecastReport, runForecast } from './extract/forecast.ts';
+import {
+  FIELD_REPORT_STATUSES,
+  FieldReportStateError,
+  runFieldReports,
+} from './extract/field-reports.ts';
+import type { FieldReportRunResult } from './extract/field-reports.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type { PipelineEnv } from './env.ts';
 import { parseArgs, UsageError } from './lib/args.ts';
 import type { ParsedArgs } from './lib/args.ts';
-import { bucketKeys, createDataBucket, dataBucketConfig } from './lib/bucket.ts';
+import {
+  BucketDeleteError,
+  BucketJsonError,
+  BucketMissingError,
+  bucketKeys,
+  createDataBucket,
+  dataBucketConfig,
+} from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
 import {
   hasMarker,
@@ -3033,6 +3046,55 @@ const secondPassCommand: Command = {
       throw error;
     }
     for (const line of secondPassLines(result)) {
+      console.log(line);
+    }
+    return 0;
+  },
+};
+
+const FIELD_REPORTS_USAGE = 'field-reports [--dry-run]';
+
+/** What `field-reports` prints: one line per status with its count, in the statuses' order. */
+function fieldReportsLines(result: FieldReportRunResult): string[] {
+  return FIELD_REPORT_STATUSES.map((status) => `${status} ${String(result.byStatus[status])}`);
+}
+
+/**
+ * `field-reports` (PIPE-field-report-loop): reads the worker's new exports, applies the host rule,
+ * fetches admitted links through PIPE-fetch, queues their pass A entries and turns findings into
+ * evidence. Prints the counts per status; exit 1 when the state file is invalid or the bucket
+ * fails, 2 on a usage error.
+ */
+const fieldReportsCommand: Command = {
+  name: 'field-reports',
+  usage: FIELD_REPORTS_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states !== null) {
+      console.error(`usage: pnpm run pipeline ${FIELD_REPORTS_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let result: FieldReportRunResult;
+    try {
+      result = await runFieldReports(ctx, { dryRun: args.dryRun });
+    } catch (error) {
+      if (
+        error instanceof FieldReportStateError ||
+        error instanceof BucketJsonError ||
+        error instanceof BucketMissingError ||
+        error instanceof BucketDeleteError
+      ) {
+        // The error's class and the object's key: never a value.
+        const key = 'objectKey' in error ? ` ${error.objectKey}` : '';
+        console.error(`field-reports: ${error.name}${key}`);
+        return 1;
+      }
+      throw error;
+    }
+    for (const line of fieldReportsLines(result)) {
       console.log(line);
     }
     return 0;
@@ -6176,6 +6238,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     templatesRegroundCommand,
     localCyclesCommand,
     secondPassCommand,
+    fieldReportsCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,

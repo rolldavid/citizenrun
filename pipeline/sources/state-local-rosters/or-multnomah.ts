@@ -96,16 +96,34 @@ export function multnomahMember(
   )
     return null;
   const parts = raw.split(', ');
-  const [last, given] = parts;
+  const suffixPattern = /^(?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI)$/u;
+  let display: string | null = null;
+  let expectsSuffix = false;
+  if (parts.length === 2 && parts[0] && parts[1]) {
+    display = parts[1] + ' ' + parts[0];
+  } else if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+    if (suffixPattern.test(parts[2]) && !suffixPattern.test(parts[1])) {
+      display = parts[1] + ' ' + parts[0] + ', ' + parts[2];
+      expectsSuffix = true;
+    } else if (suffixPattern.test(parts[1]) && !suffixPattern.test(parts[2])) {
+      display = parts[2] + ' ' + parts[0] + ', ' + parts[1];
+      expectsSuffix = true;
+    }
+  }
   if (
-    parts.length !== 2 ||
-    !last ||
-    !given ||
+    !display ||
     /\b(?:write.in|vacant|vacancy|pending|unknown|resigned|candidate|removed)\b/iu.test(raw)
   )
     return null;
-  const holder = holderName(given + ' ' + last);
-  if (!holder || holder.full !== given + ' ' + last || !nameKey(holder.first, holder.last))
+  const holder = holderName(display);
+  if (
+    !holder ||
+    !holder.first ||
+    !holder.last ||
+    holder.full !== display ||
+    (expectsSuffix && holder.suffix === null) ||
+    !nameKey(holder.first, holder.last)
+  )
     return null;
   const file = multnomahReports[p];
   const row = directoryRow({
@@ -184,7 +202,7 @@ export function multnomahPages(pages: readonly (readonly PdfItem[])[], p: Party,
       const group = groups.get(code) ?? [];
       group.push(
         names.length === 1 && names[0] && current
-          ? multnomahMember(p, code, names[0].str, a.str, day)
+          ? multnomahMember(p, code, words(names[0].str), a.str, day)
           : null,
       );
       groups.set(code, group);

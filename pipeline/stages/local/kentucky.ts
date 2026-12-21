@@ -18,8 +18,10 @@ export function kentuckySeats(input: {
   if (!input.refs || !input.records || !kyPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const unit of input.units) {
-    if (unit.state === 'KY' && unit.kind === 'county' && unit.census_active === true)
-      units.set(unit.name, units.has(unit.name) ? null : unit.source_key);
+    if (unit.state === 'KY' && unit.kind === 'county' && unit.census_active === true) {
+      const key = unit.name.toLowerCase();
+      units.set(key, units.has(key) ? null : unit.source_key);
+    }
   }
   const refs = new Map<string, OfficeRefRow | null>();
   for (const ref of input.refs) {
@@ -64,7 +66,7 @@ export function kentuckySeats(input: {
       h.suffix !== row.suffix
     )
       continue;
-    const unit = units.get(fact.county);
+    const unit = units.get(fact.county.toLowerCase());
     if (!unit) continue;
     const ref = refs.get(unit + '|' + source.template);
     const boundary = 'tiger:county:' + fact.fips;
@@ -81,7 +83,7 @@ export function kentuckySeats(input: {
     if (
       office &&
       !office.placeholder &&
-      office.title === fact.county.replace(/County$/u, source.title) &&
+      office.title.toLowerCase() === fact.county.replace(/County$/u, source.title).toLowerCase() &&
       office.district_key === boundary
     )
       result.set(row, { unit, slug: ref.slug });

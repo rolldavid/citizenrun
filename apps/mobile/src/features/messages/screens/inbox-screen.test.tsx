@@ -9,6 +9,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
+import { radius } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/inbox.fixtures';
 import type { InboxReady, InboxViewModel } from '../view-models/inbox.types';
@@ -463,6 +464,14 @@ describe('InboxScreenView and RequestsScreenView', () => {
     ]);
     // A row is a button, never a link: a pick runs a lookup first.
     expect(accounts.map((row) => row.getAttribute('role'))).toEqual(['button', 'button', 'button']);
+    // Inside the sheet a row stands on the sheet's own surface: no card, no shadow, no corner.
+    for (const row of accounts) {
+      const drawn = [row, ...row.querySelectorAll<HTMLElement>('*')];
+      expect(drawn.filter((part) => part.style.boxShadow !== '')).toHaveLength(0);
+      expect(
+        drawn.filter((part) => part.style.borderRadius === `${String(radius.row)}px`),
+      ).toHaveLength(0);
+    }
     expect(sheet.querySelectorAll('a')).toHaveLength(0);
     fireEvent.click(accounts[1] as HTMLElement);
     expect(onPick).toHaveBeenCalledTimes(1);

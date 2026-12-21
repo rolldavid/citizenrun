@@ -13,20 +13,23 @@ import { createLogger, looksPersonal } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { SourceEntrySchema } from '../../lib/data-files.ts';
+import { SourceEntrySchema, loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   KY_CONTRIBUTION_MODES,
+  KY_COUNT_COLUMNS,
   KY_DATASET_ID,
   KY_ELECTION_DATES_URL,
+  KY_EXPORT_COLUMNS,
   KY_EXPORT_URL,
   KY_NOT_CONTRIBUTION_MODES,
   KY_NOT_CONTRIBUTION_TYPES,
   KY_OFFICES,
   KY_SEARCH_PAGE,
+  KY_TEXT_COLUMNS,
   KY_UNCLASSIFIED,
   KyFieldsChanged,
   KyKrefError,
@@ -894,6 +897,18 @@ describe('the ky-kref entry, the saved files and the contributor classifier', ()
         contributorsCapped: 1,
       }),
     ]);
+  });
+
+  it('every column the adapter reads is in the fields data/sources.yaml records for its dataset, in the export header as captured', async () => {
+    const entry = (await loadSources()).find((source) => source.id === KY_DATASET_ID);
+    expect(entry?.fields).toEqual(HEADER);
+    const recorded = new Set(entry?.fields ?? []);
+    const read = [
+      ...KY_EXPORT_COLUMNS,
+      ...Object.values(KY_TEXT_COLUMNS),
+      ...Object.values(KY_COUNT_COLUMNS),
+    ];
+    expect(read.filter((column) => !recorded.has(column))).toEqual([]);
   });
 
   it('without a recorded field list no individual text reaches the classifier', async () => {

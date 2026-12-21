@@ -113,6 +113,8 @@ describe('Illinois township registers', () => {
       expect(parseAdamsTownships(changed, 'Trustees', today)?.rows ?? []).toHaveLength(0);
     }
     expect(rows('Trustees', people.slice(1))).toHaveLength(0);
+    expect(rows('Trustees', ['Taylor Sample, Jr.', ...people.slice(1)])).toHaveLength(4);
+    expect(rows('Trustees', ['Sample, Taylor', ...people.slice(1)])).toHaveLength(0);
     expect(rows('Assessors', ['Rory Tester'])).toHaveLength(0);
     expect(parseAdamsTownships(page, 'Trustees', '2029-01-01')).toBeNull();
   });
@@ -173,6 +175,47 @@ it('keeps both Wade townships separate and never treats a Jasper election year a
       placeDirectoryRows({ ...f, rows: stored.filter((_, j) => i !== j), units, records }).holdings,
     ).toHaveLength(0);
   }
+  const stRow = illinoisTownOfficer(
+    illinoisTownships[2],
+    'St. Rose',
+    'Clerk',
+    'Terry Fixture',
+    today,
+  );
+  const stHolder = stRow && directoryHolderOf(stRow);
+  if (!stHolder) throw Error('missing st rose fixture');
+  const stF = fixture(illinoisTownships[2].fips);
+  const stUnits = stF.units.map((u) => ({ ...u, name: 'Saint Rose township' }));
+  const stRecords = new Map(
+    [...stF.records].map(([k, r]) => [
+      k,
+      { ...r, title: r.title.replace('Fixture township', 'Saint Rose township') },
+    ]),
+  );
+  expect(
+    placeDirectoryRows({ ...stF, rows: [stHolder], units: stUnits, records: stRecords }).holdings,
+  ).toHaveLength(1);
+  const steRow = illinoisTownOfficer(
+    illinoisTownships[3],
+    'Ste. Marie',
+    'Clerk',
+    'Alex Example',
+    today,
+  );
+  const steHolder = steRow && directoryHolderOf(steRow);
+  if (!steHolder) throw Error('missing ste marie fixture');
+  const steF = fixture(illinoisTownships[3].fips);
+  const steUnits = steF.units.map((u) => ({ ...u, name: 'Sainte Marie township' }));
+  const steRecords = new Map(
+    [...steF.records].map(([k, r]) => [
+      k,
+      { ...r, title: r.title.replace('Fixture township', 'Sainte Marie township') },
+    ]),
+  );
+  expect(
+    placeDirectoryRows({ ...steF, rows: [steHolder], units: steUnits, records: steRecords })
+      .holdings,
+  ).toHaveLength(1);
 });
 
 const sangamon = illinoisTownships[1];
@@ -227,6 +270,19 @@ describe('Sangamon clerk township registers', () => {
         rows: placements.map((r) => ({ ...r, term_start: null })),
       }).holdings,
     ).toHaveLength(0);
+    const middleRow = illinoisTownOfficer(
+      sangamon,
+      'Fixture',
+      'Clerk',
+      'Sam A. Sample, Jr.',
+      today,
+    );
+    expect(middleRow?.holder).toMatchObject({
+      first: 'Sam',
+      middle: 'A.',
+      last: 'Sample',
+      suffix: 'jr',
+    });
   });
   it('holds competing terms, missing or extra trustees, notes and malformed headings', () => {
     const page = clerkTable();

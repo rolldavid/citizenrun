@@ -10,6 +10,16 @@ import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
 
+const unitKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[’']/gu, '')
+    .replace(/\bst\.?\s+/gu, 'saint ')
+    .replace(/\bmt\.?\s+/gu, 'mount ')
+    .replace(/[-.]/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+
 // Join the printed town only to an active township with an exact matching
 // CT county subdivision, template and capacity. No consolidated cities.
 export function ctHoldings(input: {
@@ -29,8 +39,11 @@ export function ctHoldings(input: {
   )
     return [];
   const towns = new Map<string, BJurisdiction | null>();
-  for (const u of input.units)
-    if (u.state === 'CT' && u.kind === 'township') towns.set(u.name, towns.has(u.name) ? null : u);
+  for (const u of input.units) {
+    if (u.state !== 'CT' || u.kind !== 'township') continue;
+    const key = unitKey(u.name);
+    towns.set(key, towns.has(key) ? null : u);
+  }
   const out: RosterHolding[] = [];
   for (const book of ctBooks) {
     const at = read.payload.attempted_at?.[book.key] ?? read.read_at;
@@ -55,7 +68,7 @@ export function ctHoldings(input: {
     const registrar = size === 2;
     const title = registrar ? 'Registrar of voters' : 'Town clerk';
     for (const [town, rows] of groups) {
-      const u = towns.get(town + ' town');
+      const u = towns.get(unitKey(town + ' town'));
       if (
         !u?.census_active ||
         rows.length !== size ||

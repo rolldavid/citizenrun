@@ -31,20 +31,10 @@ const AT = '@';
 // search goes, and give way in a short window.
 const SHEET_BODY: ViewStyle = { flex: 1, minHeight: 0 };
 const DIALOG_BODY: ViewStyle = { height: size.listRowMin * 6, flexShrink: 1, minHeight: 0 };
-// The accounts scroll under the field. They stand a step wider than it, so a row card's shadow is
-// not cut at the sides, and each row keeps that step itself.
-const ACCOUNTS: ViewStyle = {
-  flex: 1,
-  minHeight: 0,
-  marginTop: space.x3,
-  marginHorizontal: -space.x1,
-};
-const ROWS: ViewStyle = {
-  gap: space.x2,
-  paddingHorizontal: space.x1,
-  paddingTop: space.x1,
-  paddingBottom: space.x4,
-};
+// The accounts scroll under the field. Each stands on the sheet's own surface, with no card of its
+// own and no line between two.
+const ACCOUNTS: ViewStyle = { flex: 1, minHeight: 0, marginTop: space.x3 };
+const ROWS: ViewStyle = { paddingBottom: space.x4 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
 
@@ -66,7 +56,6 @@ function PickerAccount({
     <RowNameContext.Provider value={row.name === null ? written : `${row.name}. ${written}`}>
       <ListRow
         size="regular"
-        form="floating"
         // The name is printed beside it.
         leading={
           <Avatar

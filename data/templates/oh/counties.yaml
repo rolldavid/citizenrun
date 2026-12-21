@@ -557,7 +557,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5543.01'
+            quote: "(1) Construction, reconstruction, improvement, maintenance, and repair of all bridges and highways within the engineer's county, under the jurisdiction of the board of county commissioners, except for those county roads the board places on nonmaintained status pursuant to section 5541.05 of the Revised Code;"
+            citation: 'R.C. 5543.01(A)(1)'
         pay: null
         pay_range: null
         benefits: null

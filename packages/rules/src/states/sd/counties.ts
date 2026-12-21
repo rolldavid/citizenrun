@@ -174,6 +174,11 @@ const INDEPENDENT_FILES_WITH = cite(
   'may be nominated by filing a certificate of nomination with the secretary of state or county auditor',
   '2022-01-01',
 );
+const INDEPENDENT_WITHDRAWAL = cite(
+  '12-6-55',
+  'The request shall be filed with the officer with whom the nominating petition was filed pursuant to § 12-6-4, not later than the first Tuesday in August at 5:00 p.m. before the next election.',
+  '2022-01-01',
+);
 
 // 12-1-17: a period's last day on a weekend or legal holiday runs to 5 p.m. of the next day.
 const CANVASS = cite(
@@ -272,7 +277,7 @@ function independentTrack(year: number): TrackOut {
     ),
     alternatives: [],
     whereToFile: computed('the county auditor', INDEPENDENT_FILES_WITH),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(nthWeekdayOfMonth(year, 8, TUESDAY, 1), INDEPENDENT_WITHDRAWAL),
   };
 }
 

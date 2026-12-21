@@ -190,6 +190,8 @@ describe('ID special-district rules', () => {
     expect(petition?.whereToFile?.value).toBe('the county clerk');
     expect(writeIn?.closesOn.value).toBe('2029-09-07');
     expect(writeIn?.closesTime?.value).toBe('17:00');
+    expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
+    expect(writeIn?.withdrawalDeadline?.value).toBe('2029-09-07');
     // 2023-11-07, before chapter 113: no opening, the ninth Friday (8 September), the write-in on
     // the eighth (15 September), withdrawal 46 days before (22 September).
     const [old, oldWriteIn] = rules.filingTracks({ office: FIRE, contest: election('2023-11-07') });

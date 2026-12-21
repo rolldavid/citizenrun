@@ -260,13 +260,12 @@ describe('Massachusetts party part', () => {
       citation: SIGNATURES_NEEDED,
     });
     expect(track?.whereToFile?.value).toBe('the Secretary of the Commonwealth, Elections Division');
-    // No first day, fee or withdrawal day was read for these papers.
-    expect([track?.opensOn, track?.petitionOpens, track?.fee, track?.withdrawalDeadline]).toEqual([
-      null,
-      null,
-      null,
-      null,
-    ]);
+    expect(track?.fee?.value).toEqual({ kind: 'none' });
+    expect(track?.fee?.citation.quote).toContain('no filing fees');
+    expect(track?.withdrawalDeadline?.value).toBe('2023-11-24');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('M.G.L. c. 55B, § 5');
+    // No first day to circulate or file was read for these papers.
+    expect([track?.opensOn, track?.petitionOpens]).toEqual([null, null]);
   });
 
   it('the 2028 papers are due in November 2027', () => {

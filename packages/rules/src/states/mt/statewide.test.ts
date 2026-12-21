@@ -163,10 +163,20 @@ describe('MT statewide part', () => {
       expect(party?.closesOn.citation.citation).toBe('MCA 13-10-201(7)');
       expect(party?.whereToFile?.value).toBe('the Secretary of State');
       expect(party?.fee?.value).toEqual({ kind: 'fixed', cents: 1500 });
+      expect(party?.signatures?.value).toEqual({ kind: 'none' });
+      expect(party?.withdrawalDeadline?.value).toBe('2026-03-04');
+      expect(party?.alternatives).toHaveLength(1);
+      expect(party?.alternatives[0]?.kind).toBe('petition_in_lieu_of_fee');
+      expect(party?.alternatives[0]?.signatures.value).toEqual({
+        kind: 'percent_of_votes',
+        percent: 5,
+        base: 'last_same_office',
+      });
       // 13-10-211 (1): a write-in declares by 5 p.m. on the 90th day before the election.
       const writeIn = tracks.find((t) => t.track === 'write_in');
       expect(writeIn?.closesOn.value).toBe('2026-03-04');
       expect(writeIn?.closesTime?.value).toBe('17:00');
+      expect(writeIn?.signatures?.value).toEqual({ kind: 'none' });
       // The governor's fee is 1% of the salary (13-10-202 (4)).
       const [governorTrack] = rules.filingTracks({
         office: governor,

@@ -30,7 +30,7 @@ function readyWith(
 
 export const privacyM1 = readyWith() satisfies SettingsPrivacyViewModel;
 
-// "Who can tag me" set to the people the viewer follows (R-132)
+// "Who can tag me" set to the people the viewer follows
 export const privacyTags = readyWith({
   me: { tagPolicy: 'following' },
 }) satisfies SettingsPrivacyViewModel;
@@ -56,7 +56,7 @@ export const privacyPersonalizeSaving = readyWith({
   saving: 'personalize',
 }) satisfies SettingsPrivacyViewModel;
 
-// Every control through milestone 7; anyone can start a conversation
+// Every control, with anyone able to start a conversation
 export const privacyAll = readyWith({
   me: { dmPolicy: 'everyone' },
 }) satisfies SettingsPrivacyViewModel;

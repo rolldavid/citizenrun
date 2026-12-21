@@ -51,6 +51,11 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { Assembled, AssembledRows, AssembledState, OriginIndex } from './assemble.ts';
 import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
+import { fieldReportFacts, fieldReportNotices } from './field-report-resolutions.ts';
+import type { MergedValue } from './field-report-resolutions.ts';
+import { readFieldReportState } from '../extract/field-reports.ts';
+import type { FieldReportState } from '../extract/field-reports.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { appendAll } from '../lib/arrays.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -999,5 +1004,62 @@ export function applyPrecinctRamp(
       admitted: rollout.filter((state) => admitted.has(state)),
       held,
     },
+  };
+}
+
+/** The correction loop's evidence for the merge, by the state of each report's office. */
+export type FieldReportMerge = {
+  /** The loop's state file; null when absent. */
+  readonly state: FieldReportState | null;
+  readonly facts: ReadonlyMap<string, readonly Fact[]>;
+  readonly notices: ReadonlyMap<string, readonly NoticeRow[]>;
+};
+
+/**
+ * Reads `pipeline-state/field-reports/processed.json` (PIPE-field-report-loop "Into the bundle")
+ * and splits its facts and notices by the state whose rows hold each report's office; a report on
+ * an office no state holds adds nothing. An invalid file throws FieldReportStateError.
+ */
+export async function readFieldReportMerge(
+  bucket: DataBucket,
+  states: readonly Pick<AssembledState, 'state' | 'rows'>[],
+): Promise<FieldReportMerge> {
+  const state = await readFieldReportState(bucket);
+  const facts = new Map<string, readonly Fact[]>();
+  const notices = new Map<string, readonly NoticeRow[]>();
+  if (state === null) return { state, facts, notices };
+  const officeState = new Map<string, string>();
+  for (const assembled of states) {
+    for (const office of assembled.rows.offices) officeState.set(office.slug, assembled.state);
+  }
+  const byState = new Map<string, FieldReportState['reports']>();
+  for (const [id, record] of Object.entries(state.reports)) {
+    const st = officeState.get(record.office_slug);
+    if (st === undefined) continue;
+    const reports = byState.get(st) ?? {};
+    reports[id] = record;
+    byState.set(st, reports);
+  }
+  for (const [st, reports] of byState) {
+    const part: FieldReportState = { ...state, reports };
+    facts.set(st, fieldReportFacts(part));
+    notices.set(st, fieldReportNotices(part));
+  }
+  return { state, facts, notices };
+}
+
+/** The merged value of a row's column over the merged offices, elections and filing tracks. */
+export function mergedValueOf(
+  rows: Pick<AssembledRows, 'offices' | 'elections' | 'filing_tracks'>,
+): MergedValue {
+  const tables = {
+    offices: new Map(rows.offices.map((row) => [row.source_key, row])),
+    elections: new Map(rows.elections.map((row) => [row.source_key, row])),
+    filing_tracks: new Map(rows.filing_tracks.map((row) => [row.source_key, row])),
+  };
+  return (table, key, column) => {
+    const row = tables[table].get(key) as Readonly<Record<string, unknown>> | undefined;
+    if (row === undefined) return undefined;
+    return row[column] ?? null;
   };
 }

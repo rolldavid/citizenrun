@@ -211,8 +211,10 @@ describe('Tennessee party part', () => {
     expect(after?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
     expect(after?.fee?.value).toEqual({ kind: 'none' });
     expect(after?.whereToFile?.value).toContain('county election commission');
-    expect(after?.petitionOpens).toBeNull();
-    expect(after?.petitionDue).toBeNull();
+    expect(after?.petitionOpens?.value).toBe('2030-01-11');
+    expect(after?.petitionOpens?.citation.citation).toBe('Tenn. Code Ann. 2-5-102(b)(5)');
+    expect(after?.petitionDue?.value).toBe('2030-03-12');
+    expect(after?.petitionDue?.citation.citation).toBe('Tenn. Code Ann. 2-5-101(a)(1)');
   });
 
   it('only a party primary has a track, and no primary has a certification day', () => {

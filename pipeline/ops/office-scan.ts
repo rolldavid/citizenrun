@@ -27,7 +27,7 @@ import type { HolderSignals } from './collection/holder-signals.ts';
 import { combineRefresh, refreshCounts, refreshLine } from './collection/refresh.ts';
 import type { Evidence } from './collection/refresh.ts';
 import { publishLedger } from './collection/office-ledger.ts';
-import { reportResults } from './collection/contest-feedback.ts';
+import { publishResultReport } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { calendarClaims, type CalendarClaims } from '../templates/calendar-evidence.ts';
@@ -35,7 +35,22 @@ import { payClaim, type PayClaim } from '../pay/evidence.ts';
 import { payFeedback } from './collection/pay-feedback.ts';
 import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
+import {
+  DEFAULT_NATIONAL_DISPATCH_BUDGET,
+  allocateDispatchBudget,
+  dispatchDemands,
+  orderWorkBySchedule,
+  summarizeBudgetedDispatch,
+} from './collection/dispatch.ts';
+import type { Dispatch } from './collection/dispatch.ts';
+import { outcomes } from './collection/feedback.ts';
 import type { Observation } from './collection/feedback.ts';
+import {
+  createGapDiagnosticsAccumulator,
+  renderGapDiagnosticsMarkdown,
+} from './collection/gap-diagnostics.ts';
+import { recoveryProbeCandidates, yieldDiagnostics } from './collection/learning.ts';
+import type { Outcome } from './collection/learning.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
@@ -583,7 +598,15 @@ export function typeBreakdown(types: ReadonlyMap<string, Counts>): string {
   ].join('\n');
 }
 
-export async function publishPriorities(ctx: RunContext, version: string, day: string) {
+export async function publishPriorities(
+  ctx: RunContext,
+  version: string,
+  day: string,
+  opts: {
+    readonly dispatchBudget?: number;
+    readonly parserUpdatedOn?: string | Readonly<Record<string, string>>;
+  } = {},
+) {
   const { bucket } = ctx;
   const assignments = holderSignals(day);
   const {
@@ -636,6 +659,11 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
   let verifiedReceipts = 0;
   let rejectedReceipts = 0;
   let zeroYieldReceipts = 0;
+  const allOutcomes: Outcome[] = [];
+  const allDispatches: Dispatch[] = [];
+  const partyRoutes = new Set<string>();
+  const untriedUnitsByRoute = new Map<string, number>();
+  const gapAcc = createGapDiagnosticsAccumulator();
   const starvedByRoute = new Map<
     string,
     { lane: string; method: string; field: string; overdue: number; oldest: string; scopes: number }
@@ -700,16 +728,35 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
+        gapAcc.addParserDiagnostics(code, feedback.localDiagnostics);
         for (const r of feedback.plan.receipts) {
           if (r.rejected) rejectedReceipts++;
           else if (r.outcome === 'zero_yield') zeroYieldReceipts++;
           else verifiedReceipts++;
         }
+        const stateOutcomes = outcomes(code, feedback.plan.receipts);
+        allOutcomes.push(...stateOutcomes);
+        const stateRecovery = recoveryProbeCandidates(stateOutcomes, {
+          day,
+          ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+        });
+        const stateRecoveryProbes = new Map(
+          stateRecovery.candidates.map((c) => [c.method, c.probeUnits]),
+        );
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
         if (feedback.withoutWikidata) withoutWikidata.push(code);
         scores = feedback.scores;
         try {
-          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity);
+          const ledger = await publishLedger(bucket, feedback.plan, offices, feedback.capacity, {
+            recoveryProbes: stateRecoveryProbes,
+          });
+          allDispatches.push(ledger.dispatch);
+          for (const key of ledger.partyRoutes) partyRoutes.add(key);
+          for (const [routeKey, count] of ledger.untriedByRoute) {
+            const fullKey = `${code}|${routeKey}`;
+            untriedUnitsByRoute.set(fullKey, (untriedUnitsByRoute.get(fullKey) ?? 0) + count);
+          }
+          gapAcc.add(ledger.dispatch, feedback.plan);
           noReaderDue += ledger.health.noReaderDue;
           noReaderOverdue += ledger.health.noReaderOverdue;
           if (
@@ -750,9 +797,12 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
           scores = ranked;
-        } catch {
+        } catch (error) {
           incomplete.push(code);
-          ctx.log.warn('collection.office_ledger_unavailable', { state: code });
+          ctx.log.warn('collection.office_ledger_unavailable', {
+            state: code,
+            errorClass: error instanceof Error ? error.name.slice(0, 100) : 'UnknownError',
+          });
         }
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
@@ -783,11 +833,36 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
-  if (!unavailable.length && !incomplete.length && !missing.length && order.length) {
+  const recovery = recoveryProbeCandidates(allOutcomes, {
+    day,
+    ...(opts.parserUpdatedOn !== undefined ? { parserUpdatedOn: opts.parserUpdatedOn } : {}),
+  });
+  const recoveryProbeByMethod = new Map(
+    recovery.candidates.map((c) => [`${c.state}|${c.method}`, c.probeUnits]),
+  );
+  const coolingDownMethods = new Set(recovery.coolingDown.map((c) => `${c.state}|${c.method}`));
+  const demands = dispatchDemands(allDispatches, {
+    scopeFor: ({ state, lane, method, field }) => {
+      if (state === 'US') return 'federal';
+      if (partyRoutes.has(`${state}|${lane}|${method}|${field}`)) return 'party';
+      if (lane === 'pipeline-local') return 'local';
+      return 'state';
+    },
+    untriedUnitsByRoute,
+    recoveryProbeByMethod,
+  });
+  const nationalSchedule = allocateDispatchBudget(demands, {
+    day,
+    budget: opts.dispatchBudget ?? DEFAULT_NATIONAL_DISPATCH_BUDGET,
+    coolingDownMethods,
+  });
+  const dispatchMetrics = summarizeBudgetedDispatch(nationalSchedule);
+  const prioritizedOrder = orderWorkBySchedule(order, nationalSchedule);
+  if (!unavailable.length && !incomplete.length && !missing.length && prioritizedOrder.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)
-        await bucket.putJson(ORDER_KEY, { version, day, rows: order }, OrderSchema);
+        await bucket.putJson(ORDER_KEY, { version, day, rows: prioritizedOrder }, OrderSchema);
     } catch {
       ctx.log.warn('collection.order_unavailable');
       lines.push('', 'Workflow order unavailable. Existing jobs keep their default order.');
@@ -864,7 +939,35 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
         a.method.localeCompare(b.method),
     )
     .slice(0, 10);
-  ctx.log.info('collection.engine_health', {
+  let resultsLines: readonly string[] = [];
+  try {
+    const activePointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
+    if (activePointer?.version === version) {
+      const resultsReport = await publishResultReport(
+        bucket,
+        version,
+        PIPELINE_STATES.map((s) => s.code),
+      );
+      gapAcc.addResultRoutes(resultsReport.rows);
+      resultsLines = resultsReport.lines;
+    }
+  } catch {
+    ctx.log.warn('collection.results_unavailable');
+    resultsLines = [
+      '',
+      'Result placement measurements unavailable. Check the source stage metadata.',
+    ];
+  }
+  const diagnostics = yieldDiagnostics(allOutcomes, { topHotspots: 10 });
+  const gapReport = gapAcc.finish({
+    topBottlenecks: 15,
+    topNoReaderFields: 15,
+    topParserReasons: 15,
+    topResultsStates: 15,
+  });
+  const totalCost =
+    Math.round(diagnostics.byMethod.reduce((sum, row) => sum + row.totalCost, 0) * 10_000) / 10_000;
+  const engineHealth = {
     version,
     day,
     noReaderDue,
@@ -873,8 +976,44 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     verifiedReceipts,
     rejectedReceipts,
     zeroYieldReceipts,
+    totalCost,
     starvedRoutes: starvedByRoute.size,
-  });
+    dispatchBudget: dispatchMetrics.budget,
+    allocatedTotal: dispatchMetrics.allocatedTotal,
+    protectedAllocated: dispatchMetrics.protectedAllocated,
+    starvedAllocated: dispatchMetrics.starvedAllocated,
+    untriedAllocated: dispatchMetrics.untriedAllocated,
+    recoveryProbeAllocated: dispatchMetrics.recoveryProbeAllocated,
+    recoveryProbeCandidateCount: recovery.candidates.length,
+    coolingDownMethodCount: recovery.coolingDown.length,
+    deferredDemands: dispatchMetrics.deferredDemands,
+    demotedMethodCount: diagnostics.demotedMethods.length,
+    demotedMethods: diagnostics.demotedMethods,
+    gapSummary: {
+      totalMissing: gapReport.totalMissing,
+      totalOverdue: gapReport.totalOverdue,
+      totalLost: gapReport.totalLost,
+      readerMissing: gapReport.readerMissing,
+      noReaderMissing: gapReport.noReaderMissing,
+      noReaderFields: gapReport.noReaderByField.length,
+      bottlenecks: gapReport.topBottlenecks.length,
+      publicBottlenecks: gapReport.topPublicBottlenecks.length,
+      partyBottlenecks: gapReport.topPartyBottlenecks.length,
+      parserFailureCount: gapReport.parserFailures.totalCount,
+      parserFailureReasons: gapReport.parserFailures.topReasons.length,
+      resultsUnmappedContests: gapReport.resultsBacklog.totalUnmapped,
+      resultsBacklogStates: gapReport.resultsBacklog.statesWithBacklog,
+    },
+    noReaderByField: gapReport.noReaderByField,
+    topGapBottlenecks: gapReport.topBottlenecks,
+    topPublicGapBottlenecks: gapReport.topPublicBottlenecks,
+    topPartyGapBottlenecks: gapReport.topPartyBottlenecks,
+    parserFailures: gapReport.parserFailures,
+    resultsBacklog: gapReport.resultsBacklog,
+    methodYield: diagnostics.byMethod,
+    topZeroYieldHotspots: diagnostics.topZeroYieldHotspots,
+  };
+  ctx.log.info('collection.engine_health', engineHealth);
   lines.push(
     '',
     '### Engine health and starvation',
@@ -885,12 +1024,40 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       String(rejectedReceipts) +
       ' rejected, ' +
       String(zeroYieldReceipts) +
-      ' zero-yield. Due checks without an automated reader (`source-review`): ' +
+      ' zero-yield (total measured cost: ' +
+      String(totalCost) +
+      '). Due checks without an automated reader (`source-review`): ' +
       String(noReaderDue) +
       ' (' +
       String(noReaderOverdue) +
       ' overdue).' +
       (oldestMissed === null ? '' : ' Oldest missed check: ' + oldestMissed + '.'),
+    'National dispatch budget: ' +
+      String(dispatchMetrics.allocatedTotal) +
+      '/' +
+      String(dispatchMetrics.budget) +
+      ' allocated (' +
+      String(dispatchMetrics.starvedAllocated) +
+      ' starved-oldest, ' +
+      String(dispatchMetrics.protectedAllocated) +
+      ' protected local/party, ' +
+      String(dispatchMetrics.untriedAllocated) +
+      ' untried-discovery, ' +
+      String(dispatchMetrics.recoveryProbeAllocated) +
+      ' parser-recovery, ' +
+      String(dispatchMetrics.deferredDemands) +
+      ' deferred routes).',
+    'Gap-closure backlog: ' +
+      String(gapReport.totalMissing) +
+      ' missing checks (' +
+      String(gapReport.readerMissing) +
+      ' with automated reader, ' +
+      String(gapReport.noReaderMissing) +
+      ' without reader), ' +
+      String(gapReport.totalOverdue) +
+      ' overdue, ' +
+      String(gapReport.totalLost) +
+      ' regressions.',
   );
   if (topStarved.length) {
     lines.push(
@@ -903,6 +1070,46 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
       ),
     );
   }
+  if (diagnostics.byMethod.length) {
+    lines.push(
+      '',
+      '#### Method yield efficiency',
+      '',
+      '| Method | Verified | Zero-yield | Rejected | Total cost | Yield / cost |',
+      '|---|---:|---:|---:|---:|---:|',
+      ...diagnostics.byMethod.map(
+        (r) =>
+          `| ${r.method} | ${String(r.verified)} | ${String(r.zeroYield)} | ${String(r.rejected)} | ${String(r.totalCost)} | ${r.yieldPerCost === null ? '—' : r.yieldPerCost.toFixed(2)} |`,
+      ),
+    );
+  }
+  if (diagnostics.topZeroYieldHotspots.length) {
+    lines.push(
+      '',
+      '#### Top zero-yield repair targets',
+      '',
+      '| State | Method | Zero-yield | Verified | Rejected | Total cost | Zero-yield rate |',
+      '|---|---|---:|---:|---:|---:|---:|',
+      ...diagnostics.topZeroYieldHotspots.map(
+        (h) =>
+          `| ${h.state} | ${h.method} | ${String(h.zeroYield)} | ${String(h.verified)} | ${String(h.rejected)} | ${String(h.totalCost)} | ${(h.zeroYieldRate * 100).toFixed(1)}% |`,
+      ),
+    );
+  }
+  if (diagnostics.demotedMethods.length) {
+    lines.push(
+      '',
+      '#### Demoted and decaying methods',
+      '',
+      '| State | Method | Status | Reason | Consecutive zero-yield | Verified | Yield / cost | Trend ratio |',
+      '|---|---|---|---|---:|---:|---:|---:|',
+      ...diagnostics.demotedMethods.map(
+        (m) =>
+          `| ${m.state} | ${m.method} | ${m.status} | ${m.reason} | ${String(m.consecutiveZeroYield)} | ${String(m.verified)} | ${m.yieldPerCost === null ? '—' : m.yieldPerCost.toFixed(2)} | ${m.yieldPerCostRatio === null ? '—' : m.yieldPerCostRatio.toFixed(2)} |`,
+      ),
+    );
+  }
+  lines.push(...renderGapDiagnosticsMarkdown(gapReport));
   lines.push(
     '',
     '### Collection decisions',
@@ -913,20 +1120,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...reports,
   );
-  try {
-    const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
-    if (pointer?.version === version)
-      lines.push(
-        ...(await reportResults(
-          bucket,
-          version,
-          PIPELINE_STATES.map((s) => s.code),
-        )),
-      );
-  } catch {
-    ctx.log.warn('collection.results_unavailable');
-    lines.push('', 'Result placement measurements unavailable. Check the source stage metadata.');
-  }
+  lines.push(...resultsLines);
   if (disputes.length)
     lines.push(
       '',
@@ -964,5 +1158,5 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     ctx.log.warn('collection.forms_unavailable');
     lines.push('', 'Filing form reconciliation unavailable. The last verified report is retained.');
   }
-  return { markdown: lines.join('\n') + '\n', missing, unavailable };
+  return { markdown: lines.join('\n') + '\n', missing, unavailable, engineHealth };
 }

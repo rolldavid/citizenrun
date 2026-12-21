@@ -1428,7 +1428,57 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
           quote: 'LOS ALAMOS COUNTY ONE MAGISTRATE JUDGE ONE MUNICIPAL JUDGE ONE COUNTY SHERJFF ONE COUNTY ASSESSOR FOUR COUNTY COUNCILORS'
           citation: '2026 General Election Proclamation (offices for which the Democratic and Republican parties nominate candidates at the primary), Los Alamos County'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null

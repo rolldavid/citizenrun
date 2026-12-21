@@ -489,5 +489,36 @@ describe('keptFindings', () => {
       ]);
       expect(kept.dropped).toEqual({ value_not_in_quote: 1 });
     });
+
+    it('drops vacancy, non-person and personal-data holder_name findings while keeping valid holders', () => {
+      const text = [
+        'Mayor: Ann Fixture',
+        'Seat 2: Vacant Seat',
+        'Contact: Bea Fixture 555-010-0199',
+        'Office: City Council',
+      ].join('\n');
+      const kept = keptFindings(
+        passA([
+          { field: 'o2.holder_name', value: 'Ann Fixture', quote: 'Mayor: Ann Fixture' },
+          { field: 'o1.holder_name', value: 'Vacant Seat', quote: 'Seat 2: Vacant Seat' },
+          {
+            field: 'o1.holder_name',
+            value: 'Bea Fixture 555-010-0199',
+            quote: 'Contact: Bea Fixture 555-010-0199',
+          },
+          { field: 'o1.holder_name', value: 'City Council', quote: 'Office: City Council' },
+        ]),
+        'A',
+        text,
+        context([officeRef('fixture-council'), officeRef('fixture-mayor', { seats: 1 })]),
+      );
+      expect(kept.findings.map((f) => [f.ref, f.field, f.value])).toEqual([
+        ['o2', 'holder_name', 'Ann Fixture'],
+      ]);
+      expect(kept.dropped).toEqual({
+        'implausible:holder_name': 2,
+        personal_data_dropped: 1,
+      });
+    });
   });
 });

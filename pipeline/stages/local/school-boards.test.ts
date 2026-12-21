@@ -111,6 +111,47 @@ describe('complete school boards on the district site', () => {
     expect(schoolBoardOffice('MO', ref, target, unit)).toBe(false);
     expect(read(page, {}, [bodyOfficeOf(target)])).toHaveLength(0);
     expect(read(page, {}, [entry, { ...entry, slug: 'il-sample-second' }])).toHaveLength(0);
+
+    // National unnumbered district-wide boards across states and CISA .gov sources.
+    for (const [st, fips, seats, templateKey, suffix] of [
+      ['CA', '06', 5, 'school-board', 'Governing Board Member'],
+      ['NJ', '34', 9, 'board-of-education', 'Board of Education'],
+      ['MN', '27', 6, 'school-board', 'School Board'],
+      ['WA', '53', 5, 'school-director', 'Director'],
+      ['AZ', '04', 3, 'governing-board', 'Governing Board'],
+    ] as const) {
+      const u = jurisdiction(`census:8800${fips}`, {
+        state: st,
+        kind: 'school_district',
+        name: `Fixture ${st} District`,
+        census_active: true,
+      });
+      const o = office(`${st.toLowerCase()}-fixture-school-board`, {
+        title: `${u.name} ${suffix}`,
+        office_type_id: 'school-board',
+        jurisdiction_key: u.source_key,
+        district_key: `tiger:unsd:${fips}00123`,
+        seats,
+        body_size: seats,
+      });
+      const r = officeRef(o.slug, {
+        jurisdiction_kind: 'school_district',
+        jurisdiction_key: u.source_key,
+        district_key: o.district_key,
+        office_type_id: 'school-board',
+        template_key: templateKey,
+        seats,
+        body_size: seats,
+        template_seats: seats,
+      });
+      expect(schoolBoardOffice(st, r, o, u)).toBe(true);
+      expect(schoolBoardOffice(st, { ...r, template_key: 'trustee-area-1' }, o, u)).toBe(false);
+      expect(schoolBoardOffice(st, r, { ...o, title: `${u.name} ${suffix} Seat 1` }, u)).toBe(
+        false,
+      );
+    }
+    const dotgovHtml = page.replace('<h2>Board Members</h2>', '<h2>Governing Board Members</h2>');
+    expect(read(dotgovHtml, {}, [entry], { ...body, found_via: 'dotgov' })).toHaveLength(7);
   });
   it('reads standalone, inline and mixed titled and untitled names with grounded proof', () => {
     for (const html of [

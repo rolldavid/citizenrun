@@ -24,7 +24,7 @@ const format = z.strictObject({
   updated: z
     .string()
     .regex(
-      /^The Elected Official Information was last updated: \d\d?\/\d\d?\/\d\d (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M$/u,
+      /^The Elected Official Information was last updated: \d\d?\/\d\d?\/(?:20)?\d\d (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M$/u,
     ),
   cards: z
     .array(
@@ -112,7 +112,7 @@ export function projectOhioReport(board: Board, bytes: Uint8Array, captured: Dat
   const action = $('form').attr('action');
   if (action === board.url) $('form').attr('action', './cnm.aspx');
   const updated =
-    /The Elected Official Information was last updated: \d\d?\/\d\d?\/\d\d (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M/u.exec(
+    /The Elected Official Information was last updated: \d\d?\/\d\d?\/(?:20)?\d\d (?:0?[1-9]|1[0-2]):[0-5]\d:[0-5]\d [AP]M/u.exec(
       words($('body').text()),
     )?.[0];
   const cards: CommitteeProof[] = [];

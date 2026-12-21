@@ -85,6 +85,15 @@ function drawOnPhone(element: ReactElement): HTMLElement {
 }
 
 /** The bar itself: the one row the component draws. */
+/** The box an icon button stands in: its target, and what is drawn over it. */
+function boxOf(button: HTMLElement): HTMLElement {
+  const box = button.parentElement;
+  if (box === null) {
+    throw new Error('the button stands in no box');
+  }
+  return box;
+}
+
 function barOf(container: HTMLElement): HTMLElement {
   const bar = container.querySelector<HTMLElement>(
     '[style*="min-height"][style*="flex-direction"]',
@@ -199,7 +208,7 @@ describe('AppBar', () => {
     expect(screen.getByRole('button', { name: 'Messages, 1 unread' })).toBeDefined();
     draw(<AppBar variant="home" unreadMessages={120} onOpenMessages={onOpenMessages} />);
     expect(
-      within(screen.getByRole('button', { name: 'Messages, 120 unread' })).getByText('99+'),
+      within(boxOf(screen.getByRole('button', { name: 'Messages, 120 unread' }))).getByText('99+'),
     ).toBeDefined();
   });
 
@@ -288,8 +297,11 @@ describe('AppBar', () => {
     setViewport(...COMPACT);
     drawState('homeUnreadCapped');
     const button = screen.getByRole('button', { name: 'Messages, 100 unread' });
-    expect(within(button).getByText('99+')).toBeDefined();
-    expect(within(button).queryByText('100')).toBeNull();
+    // "99+" stands over the button and not in it: the button's name says another figure, and so
+    // the button itself shows none.
+    expect(within(boxOf(button)).getByText('99+')).toBeDefined();
+    expect(within(boxOf(button)).queryByText('100')).toBeNull();
+    expect(button.textContent).toBe('');
     // At the cap itself the count is written out.
     draw(<AppBar variant="home" unreadMessages={99} onOpenMessages={() => undefined} />);
     expect(

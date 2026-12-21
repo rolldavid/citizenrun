@@ -350,6 +350,11 @@ const FEE_JP = cite(
   `${NRS}293.html`,
   'Justice of the peace................................................................................................. 100',
 );
+const DECLARATION = cite(
+  'NRS 293.177(1)',
+  `${NRS}293.html`,
+  'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193 not earlier than:',
+);
 const FIVE_PM = '17:00';
 const SECRETARY_OF_STATE = 'the Secretary of State';
 const COUNTY_CLERK = 'the county clerk';
@@ -452,7 +457,7 @@ function declaration(office: OfficeRef, primary: IsoDate, holidays: StateHoliday
     petitionOpens: null,
     petitionDue: null,
     fee: filingFee(office),
-    signatures: null,
+    signatures: computed({ kind: 'none' }, DECLARATION),
     alternatives: [],
     whereToFile: filingOffice(office),
     withdrawalDeadline: computed(withdrawalDay(closes.value, calendar), WITHDRAWAL),
@@ -521,11 +526,6 @@ const JP_QUALIFICATIONS = cite(
   'NRS 4.010(1)',
   `${NRS}004.html`,
   '1. A person may not be a candidate for or be eligible to the office of justice of the peace unless the person is a qualified elector, is registered to vote in the township and has never been removed or retired from any judicial office by the Commission on Judicial Discipline.',
-);
-const DECLARATION = cite(
-  'NRS 293.177(1)',
-  `${NRS}293.html`,
-  'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193 not earlier than:',
 );
 const FEE_PAID = cite(
   'NRS 293.193(1)',

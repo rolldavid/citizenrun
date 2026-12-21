@@ -214,11 +214,11 @@ describe('Tennessee counties family rules', () => {
   it('the write-in certificate is due by noon fifty days before the August election', () => {
     // 2-7-133, worked by hand: 50 days before Thursday 6 August 2026 is Wednesday 17 June 2026, and
     // before Thursday 1 August 2024 Wednesday 12 June 2024.
-    const cases: readonly [string, string][] = [
-      ['2026-08-06', '2026-06-17'],
-      ['2024-08-01', '2024-06-12'],
+    const cases: readonly [string, string, string][] = [
+      ['2026-08-06', '2026-06-17', '2026-08-01'],
+      ['2024-08-01', '2024-06-12', '2024-07-27'],
     ];
-    for (const [august, due] of cases) {
+    for (const [august, due, withdraw] of cases) {
       const writeIn = trackOf(
         GREENE_MAYOR,
         { date: august, kind: 'general', party: null },
@@ -228,11 +228,11 @@ describe('Tennessee counties family rules', () => {
       expect(writeIn.closesTime?.value).toBe('12:00');
       expect(writeIn.closesOn.citation.citation).toBe('Tenn. Code Ann. 2-7-133');
       expect([
-        writeIn.fee,
-        writeIn.signatures,
-        writeIn.whereToFile,
-        writeIn.withdrawalDeadline,
-      ]).toEqual([null, null, null, null]);
+        writeIn.fee?.value,
+        writeIn.signatures?.value,
+        writeIn.whereToFile?.value,
+        writeIn.withdrawalDeadline?.value,
+      ]).toEqual([{ kind: 'none' }, { kind: 'none' }, 'the county election commission', withdraw]);
     }
     // The county legislative body's August election takes it too.
     expect(
@@ -276,13 +276,26 @@ describe('Tennessee counties family rules', () => {
       'party_primary',
     );
     expect(march.closesOn.value).toBe('2027-12-09');
+    expect(march.petitionOpens?.value).toBe('2027-10-10');
+    expect(march.petitionOpens?.citation.citation).toBe('Tenn. Code Ann. 2-5-102(b)(5)');
+    expect(march.whereToFile?.value).toBe('the county election commission');
+    expect(march.whereToFile?.citation.citation).toBe('Tenn. Code Ann. 2-5-104(a)');
     expect(march.petitionDue?.value).toBe('2027-12-09');
     expect(march.petitionDue?.citation.quote).toContain(
       'including any duplicate nominating petitions',
     );
     const general: ContestRef = { date: '2028-08-03', kind: 'general', party: null };
-    expect(trackOf(GREENE_MAYOR, general, 'independent').petitionDue?.value).toBe('2027-12-09');
-    expect(trackOf(GREENE_MAYOR, general, 'write_in').petitionDue).toBeNull();
+    const ind = trackOf(GREENE_MAYOR, general, 'independent');
+    expect(ind.petitionDue?.value).toBe('2027-12-09');
+    expect(ind.petitionOpens?.value).toBe('2027-10-10');
+    expect(ind.whereToFile?.value).toBe('the county election commission');
+    const writeIn = trackOf(GREENE_MAYOR, general, 'write_in');
+    expect(writeIn.petitionDue).toBeNull();
+    expect(writeIn.fee?.value).toEqual({ kind: 'none' });
+    expect(writeIn.signatures?.value).toEqual({ kind: 'none' });
+    expect(writeIn.whereToFile?.value).toBe('the county election commission');
+    expect(writeIn.withdrawalDeadline?.value).toBe('2028-07-29');
+    expect(writeIn.withdrawalDeadline?.citation.citation).toBe('Tenn. Code Ann. 2-7-133(i)(1)');
     expect(rules.contests({ office: mayor, year: 2027 })).toEqual([]);
   });
 

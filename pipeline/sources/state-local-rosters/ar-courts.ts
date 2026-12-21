@@ -34,7 +34,7 @@ export function circuitJudge(
     !arCounties.some((c) => c.name === county) ||
     !/^[A-Z][A-Za-z-]+(?: North| East| South| West)? Judicial Circuit$/.test(circuit) ||
     !/^Division (?:[1-9]|1[0-7])$/.test(division) ||
-    !/^[\p{L} .’'"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    !/^[\p{L} .’'"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV|V))?$/iu.test(full) ||
     // A leading honorific belongs to the label, never to a person's name.
     /^(?:the )?hon(?:orable)?\b/i.test(full) ||
     /\b(?:pro tem|senior|magistrate|special|assigned|emeritus|administrative|alternate|retir\w*|deceased|tbd|staff|candidate|assistant|nominee|bailiff|counsel)\b/iu.test(

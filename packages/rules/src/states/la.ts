@@ -48,7 +48,9 @@ const URL_18_467 = RS(81598);
 const URL_18_468 = RS(81600);
 const URL_18_464 = RS(81595);
 const URL_18_465 = RS(81596);
+const URL_18_461 = RS(81592);
 const URL_18_462 = RS(81593);
+const URL_18_446 = RS(81583);
 const URL_18_410_8 = RS(1341866);
 const URL_18_574 = RS(81651);
 const URL_18_1280_21 = RS(81288);
@@ -433,6 +435,18 @@ const INDEPENDENT_PETITION = cite(
   URL_18_410_8,
   'Any person who desires to become a candidate in a general election for a party primary office and who is not registered as being affiliated with a major political party shall file his notice of candidacy, which shall be accompanied by a nominating petition as provided in R.S. 18:465, with the appropriate qualifying official during the qualifying period established for the party primary election.',
   NEW_CODE_FROM,
+);
+const PETITION_NO_FEE = cite(
+  'R.S. 18:461(A)(1)',
+  URL_18_461,
+  'A candidate whose notice of candidacy is accompanied by a nominating petition shall not be required to pay any qualifying fee or any additional fee.',
+  '2023-10-14',
+);
+const WHERE_COMMITTEE_LOCAL = cite(
+  'R.S. 18:446(A)',
+  URL_18_446,
+  'However, a person who desires to become a candidate for membership on a political party committee shall qualify for a primary election by filing the required qualification papers in the manner provided in Part IV of this Chapter for persons who desire to become local candidates.',
+  '2023-10-14',
 );
 const PROMULGATION = cite(
   'R.S. 18:574(E)',
@@ -1332,7 +1346,7 @@ function partyPrimaryTracks(office: OfficeRef, contest: ContestRef): readonly Tr
           citation: PETITION_WINDOW,
         },
         petitionDue: { value: daysBefore(period.closes.value, 30), citation: PETITION_DUE },
-        fee: null,
+        fee: { value: { kind: 'none' }, citation: PETITION_NO_FEE },
         signatures:
           signatures === null ? null : { value: signatures.value, citation: INDEPENDENT_PETITION },
         alternatives: [],
@@ -1366,7 +1380,10 @@ function committeeTracks(contest: ContestRef): readonly TrackOut[] {
           signatures: { value: { kind: 'fixed', count: 400 }, citation: PETITION_COMMITTEE },
         },
       ],
-      whereToFile: null,
+      whereToFile: {
+        value: 'the clerk of court for the parish in which the candidate is registered to vote',
+        citation: WHERE_COMMITTEE_LOCAL,
+      },
       withdrawalDeadline: null,
     },
   ];

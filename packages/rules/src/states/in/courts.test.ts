@@ -155,6 +155,16 @@ describe('Indiana courts part', () => {
       '2026-02-13',
       'the Indiana Election Division',
     ]);
+    const generalTracks = rules.filingTracks({
+      office: circuit,
+      contest: { date: '2026-11-03', kind: 'general', party: null },
+    });
+    const independent = generalTracks.find((t) => t.track === 'independent');
+    const writeIn = generalTracks.find((t) => t.track === 'write_in');
+    expect(independent?.petitionOpens?.value).toBe('2026-01-07');
+    expect(independent?.petitionOpens?.citation.citation).toBe('IC 3-8-6-10');
+    expect(writeIn?.opensOn?.value).toBe('2026-01-07');
+    expect(writeIn?.opensOn?.citation.citation).toBe('IC 3-8-2-2.5; IC 3-8-2-4');
     // Each calendar is the source of two files: its contests and tracks, and its retention
     // statements.
     expect(IN_COURTS_FIXTURES.map((f) => f.source.sha256)).toEqual([
@@ -379,7 +389,7 @@ describe('Indiana courts part', () => {
     const tracks = rules.filingTracks({ office: allen, contest: general('2026-11-03') });
     expect(tracks.map((t) => [t.track, t.opensOn?.value ?? null, t.closesOn.value])).toEqual([
       ['nonpartisan', '2026-01-07', '2026-02-06'],
-      ['write_in', null, '2026-07-06'],
+      ['write_in', '2026-01-07', '2026-07-06'],
     ]);
     expect(tracks[0]?.whereToFile?.citation.quote).toContain('(CAN-41)');
   });

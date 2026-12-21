@@ -123,7 +123,12 @@ export function parseTexasDemocraticChairs(html: string, today: string): Directo
     if (cells.length !== 4 || cells.slice(0, 2).find('a,br,script,style,[hidden]').length !== 0)
       return invalid;
     const printed = words(cells.eq(0).text());
-    const county = printed === 'LaSalle County' ? 'La Salle County' : printed;
+    const county =
+      printed === 'LaSalle County'
+        ? 'La Salle County'
+        : printed === 'De Witt County'
+          ? 'DeWitt County'
+          : printed;
     const key = county.toLowerCase();
     if (!COUNTY.test(county) || seen.has(key)) return invalid;
     seen.add(key);

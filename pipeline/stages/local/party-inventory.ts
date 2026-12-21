@@ -145,8 +145,8 @@ export function compareWaSchedule(
       (value, i) => (i === 5 ? '' : norm(value)),
     );
     const m =
-      /^(?:precinct committee officer *- *(democratic|republican)|(democrat|republican) precinct committee officer)$/u.exec(
-        office.replaceAll('–', '-'),
+      /^(?:precinct committee officer *- *(democratic|republican)|(democrat(?:ic)?|republican) precinct committee officer)$/u.exec(
+        office.replace(/[–—\u2011]/gu, '-'),
       );
     if (!m) continue;
     counts.source_rows++;
