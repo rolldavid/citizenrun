@@ -1862,7 +1862,7 @@
   stage_target: listed
   window_from: 2017-01-10
   minutes_url: null
-  official_hosts: [wyoleg.gov]
+  official_hosts: [wyoleg.gov, api.wyoleg.gov, lso.wyoleg.gov]
   sort: 3450
 - key: wy-senate
   name: Wyoming Senate
@@ -1880,5 +1880,5 @@
   stage_target: listed
   window_from: 2017-01-10
   minutes_url: null
-  official_hosts: [wyoleg.gov]
+  official_hosts: [wyoleg.gov, api.wyoleg.gov, lso.wyoleg.gov]
   sort: 3460
