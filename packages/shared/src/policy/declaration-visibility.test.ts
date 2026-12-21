@@ -63,6 +63,16 @@ describe('L-declaration-visibility', () => {
     expect(isListedPublicly(BASE, open, { ...DECLARER, blockedWithViewer: true }, NOW)).toBe(false);
   });
 
+  it('an approved claim takes the declaration off the list', () => {
+    // Every other condition is met: public, open, unhidden, inside the window, active declarer.
+    const open = election('2027-03-06');
+    expect(isListedPublicly(BASE, open, DECLARER, NOW)).toBe(true);
+    const matched = { ...BASE, candidacyId: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f61' };
+    expect(isListedPublicly(matched, open, DECLARER, NOW)).toBe(false);
+    expect(isListedPublicly(matched, election(null), DECLARER, NOW)).toBe(false);
+    expect(isListedPublicly(matched, null, DECLARER, NOW)).toBe(false);
+  });
+
   it('owner-only fields', () => {
     expect(DECLARATION_OWNER_ONLY_FIELDS).toEqual(['ballotLine', 'planState', 'nameInAlerts']);
     const publicKeys = Object.keys(PublicDeclarationViewSchema.shape);

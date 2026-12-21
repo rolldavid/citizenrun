@@ -1,8 +1,11 @@
-import { people } from '@citizenrun/db';
+import { claims, people, users } from '@citizenrun/db';
 import {
+  insertBlock,
   insertCandidacy,
+  insertClaim,
   insertElection,
   insertFollow,
+  insertHelpOffer,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -19,9 +22,11 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
+import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { civicReadContextOf, loadPersonSummaries } from '../../services/civic/loaders.ts';
+import { candidateIn, memberOf, switchToolsOff } from '../../services/people/testing/candidates.ts';
 import {
   insertCoveredCycle,
   insertFederalScope,
@@ -40,15 +45,18 @@ import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/r
 // E-PPL-01: TEST-api-PPL's cases for GET /v1/people/:idOrSlug, on factory rows of ZZ.
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // civic_read: 600 a minute per signed-in user.
 const CIVIC_PER_MINUTE = 600;
 const UNKNOWN_ID = '00000000-0000-7000-8000-00000000ffff';
+// The claims address of the test environment (D-798).
+const CLAIMS_EMAIL = 'claims@example.test';
 
 let testApp: TestApp;
 
 beforeEach(async () => {
-  testApp = await createTestApp();
+  testApp = await createTestApp({ env: { CLAIMS_EMAIL } });
   // Early in a minute, so a burst of requests shares one window.
   const now = testApp.deps.clock.now();
   testApp.deps.clock.set(
@@ -347,8 +355,7 @@ describe('GET /v1/people/:idOrSlug', () => {
     const detail = await detailOf(person.slug);
     expect(detail.followerCount).toBe(2);
     expect(detail.claimed).toBe(true);
-    // The owner's account arrives with claims; until then it is not sent.
-    expect(detail.claimedBy).toBeNull();
+    expect(detail.claimedBy?.id).toBe(owner.id);
     const auth = await signIn(db, one, 'bearer');
     expect((await detailOf(person.slug, { auth })).viewer.following).toBe(true);
   });
@@ -388,16 +395,14 @@ describe('GET /v1/people/:idOrSlug', () => {
     expect(detail.photoCredit).toBeNull();
   });
 
-  it('claim and tool keys have their empty forms', async () => {
-    const owner = await insertUser(testApp.deps.db);
+  it('an unclaimed profile has the unclaimed forms of the candidate keys', async () => {
     const { person } = await holder({
-      claimedBy: owner.id,
       website: 'https://example.test/fixture-site',
       donateUrl: 'https://example.test/fixture-donate',
       volunteerUrl: 'https://example.test/fixture-volunteer',
       origin: { created_by: 'filing' },
     });
-    const auth = await signIn(testApp.deps.db, owner, 'bearer');
+    const { auth } = await viewerAuth();
     for (const options of [{}, { auth }]) {
       const detail = await detailOf(person.slug, options);
       expect(detail).toMatchObject({
@@ -408,11 +413,313 @@ describe('GET /v1/people/:idOrSlug', () => {
         volunteerUrl: null,
         pendingLinks: null,
         claimedBy: null,
+        // A seat but no candidacy: nothing to claim.
         tools: { claims: false, links: false, help: false },
         help: null,
         viewer: { isOwner: false, claimStatus: null, photoPending: false, pendingClaim: null },
       });
     }
+  });
+
+  it('the claimant sees their pending claim and nobody else does', async () => {
+    const { db } = testApp.deps;
+    const person = await candidateIn(testApp);
+    const claimant = await memberOf(testApp);
+    const claim = await insertClaim(db, {
+      userId: claimant.user.id,
+      personId: person.id,
+      code: 'K7QM-2XRP',
+      senderEmail: 'press@campaign.example.test',
+    });
+    const mine = await detailOf(person.slug, { auth: claimant.auth });
+    expect(mine.viewer.claimStatus).toBe('pending');
+    expect(mine.viewer.pendingClaim).toEqual({
+      code: 'K7QM-2XRP',
+      senderEmail: 'press@campaign.example.test',
+      sendTo: CLAIMS_EMAIL,
+    });
+    const other = await memberOf(testApp);
+    const theirs = await detailOf(person.slug, { auth: other.auth });
+    expect(theirs.viewer.pendingClaim).toBeNull();
+    expect(theirs.viewer.claimStatus).toBeNull();
+    const loggedOut = await detailOf(person.slug);
+    expect(loggedOut.viewer.pendingClaim).toBeNull();
+    for (const response of [theirs, loggedOut]) {
+      expect(JSON.stringify(response)).not.toContain('K7QM-2XRP');
+    }
+    await db
+      .update(claims)
+      .set({ status: 'approved', decidedAt: testApp.deps.clock.now() })
+      .where(eq(claims.id, claim.id));
+    const decided = await detailOf(person.slug, { auth: claimant.auth });
+    expect(decided.viewer.pendingClaim).toBeNull();
+    expect(decided.viewer.claimStatus).toBe('approved');
+  });
+
+  it('pendingClaim is null while the claims address is unset', async () => {
+    const off = await createTestApp({ env: { CLAIMS_EMAIL: undefined } });
+    const person = await candidateIn(off);
+    const claimant = await memberOf(off);
+    await insertClaim(off.deps.db, { userId: claimant.user.id, personId: person.id });
+    const response = await off.request.get(`/v1/people/${person.slug}`, { auth: claimant.auth });
+    const detail = PersonDetailSchema.parse(await response.json());
+    expect(detail.viewer.claimStatus).toBe('pending');
+    expect(detail.viewer.pendingClaim).toBeNull();
+  });
+
+  it('a claimed profile with stored links sends Donate and Volunteer in NC, WA and DC', async () => {
+    for (const state of ['NC', 'WA', 'DC']) {
+      const owner = await memberOf(testApp);
+      const person = await candidateIn(testApp, state, {
+        claimedBy: owner.user.id,
+        donateUrl: `https://example.test/fixture-donate-${state}`,
+        volunteerUrl: `https://example.test/fixture-volunteer-${state}`,
+      });
+      const detail = await detailOf(person.slug);
+      expect(detail.donateUrl, state).toBe(`https://example.test/fixture-donate-${state}`);
+      expect(detail.volunteerUrl, state).toBe(`https://example.test/fixture-volunteer-${state}`);
+      expect(detail.tools.links, state).toBe(true);
+      expect(detail.claimedBy?.id, state).toBe(owner.user.id);
+    }
+  });
+
+  it('an unclaimed candidate has tools.claims true', async () => {
+    for (const state of ['NC', 'WA', 'DC']) {
+      const person = await candidateIn(testApp, state, {
+        donateUrl: 'https://example.test/fixture-donate',
+      });
+      const detail = await detailOf(person.slug);
+      expect(detail.tools, state).toEqual({ claims: true, links: false, help: false });
+      // Unclaimed: the stored link is not sent.
+      expect(detail.donateUrl, state).toBeNull();
+    }
+    // An approved claim closes the tool.
+    const owner = await memberOf(testApp);
+    const claimed = await candidateIn(testApp, 'ZZ', { claimedBy: owner.user.id });
+    await insertClaim(testApp.deps.db, {
+      userId: owner.user.id,
+      personId: claimed.id,
+      status: 'approved',
+    });
+    expect((await detailOf(claimed.slug)).tools.claims).toBe(false);
+  });
+
+  it('Donate and Volunteer are null when the state is switched off, even when stored', async () => {
+    const owner = await memberOf(testApp);
+    const person = await candidateIn(testApp, 'NC', {
+      claimedBy: owner.user.id,
+      donateUrl: 'https://example.test/fixture-donate',
+      volunteerUrl: 'https://example.test/fixture-volunteer',
+    });
+    expect((await detailOf(person.slug)).donateUrl).toBe('https://example.test/fixture-donate');
+    const restore = await switchToolsOff(testApp, 'NC');
+    try {
+      for (const options of [{}, { auth: owner.auth }]) {
+        const detail = await detailOf(person.slug, options);
+        expect(detail.donateUrl).toBeNull();
+        expect(detail.volunteerUrl).toBeNull();
+        expect(detail.tools).toEqual({ claims: false, links: false, help: false });
+        expect(detail.help).toBeNull();
+      }
+    } finally {
+      await restore();
+    }
+  });
+
+  it('pendingLinks are shown to the owner only and are null for others, an admin among them, and logged out', async () => {
+    const { db } = testApp.deps;
+    const owner = await memberOf(testApp);
+    const requestedAt = '2027-03-01T12:00:00.000Z';
+    const person = await candidateIn(testApp, 'ZZ', {
+      claimedBy: owner.user.id,
+      pendingLinks: {
+        website: 'https://example.test/fixture-site',
+        donate_url: 'https://example.test/fixture-donate',
+        volunteer_url: null,
+        requested_at: requestedAt,
+      },
+    });
+    expect((await detailOf(person.slug, { auth: owner.auth })).pendingLinks).toEqual({
+      website: 'https://example.test/fixture-site',
+      donateUrl: 'https://example.test/fixture-donate',
+      volunteerUrl: null,
+      requestedAt,
+    });
+    const other = await memberOf(testApp);
+    const admin = await memberOf(testApp, {
+      overrides: { role: 'admin', email: 'admin@example.test' },
+    });
+    for (const options of [{}, { auth: other.auth }, { auth: admin.auth }]) {
+      expect((await detailOf(person.slug, options)).pendingLinks).toBeNull();
+    }
+    // With no pending set the owner gets null too.
+    await db.update(people).set({ pendingLinks: null }).where(eq(people.id, person.id));
+    expect((await detailOf(person.slug, { auth: owner.auth })).pendingLinks).toBeNull();
+  });
+
+  it('a blocked viewer sees the public record with claimedBy and help null', async () => {
+    const { db } = testApp.deps;
+    const owner = await memberOf(testApp);
+    const person = await candidateIn(testApp, 'ZZ', { claimedBy: owner.user.id });
+    const blocked = await memberOf(testApp);
+    await insertBlock(db, { blockerId: owner.user.id, blockedId: blocked.user.id });
+    const blocker = await memberOf(testApp);
+    await insertBlock(db, { blockerId: blocker.user.id, blockedId: owner.user.id });
+    const other = await memberOf(testApp);
+    const visible = await detailOf(person.slug, { auth: other.auth });
+    expect(visible.claimedBy?.id).toBe(owner.user.id);
+    expect(visible.help).toEqual({ available: true, offered: false });
+    expect(visible.tools.help).toBe(true);
+    for (const viewer of [blocked, blocker]) {
+      const detail = await detailOf(person.slug, { auth: viewer.auth });
+      expect(detail.id).toBe(person.id);
+      expect(detail.candidacies).toHaveLength(1);
+      expect(detail.claimed).toBe(true);
+      expect(detail.claimedBy).toBeNull();
+      expect(detail.help).toBeNull();
+      expect(detail.tools.help).toBe(false);
+    }
+  });
+
+  it('photoSource is owner for an owner override, public_record for a bundle photo and null with none', async () => {
+    const { person: owned } = await holder({
+      photoKey:
+        'people/0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60/0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f61/320.jpg',
+      photoWidth: 320,
+      photoHeight: 320,
+      overrides: { photo_key: { role: 'owner', at: '2027-03-01T12:00:00.000Z' } },
+    });
+    const { person: bundle } = await holder({
+      photoKey: civicPhotoKey('f'.repeat(64)),
+      photoWidth: 320,
+      photoHeight: 400,
+    });
+    const { person: none } = await holder();
+    expect((await detailOf(owned.slug)).photoSource).toBe('owner');
+    expect((await detailOf(bundle.slug)).photoSource).toBe('public_record');
+    expect((await detailOf(none.slug)).photoSource).toBeNull();
+  });
+
+  it("claimStatus is the viewer's newest claim and null logged out", async () => {
+    const { db } = testApp.deps;
+    const person = await candidateIn(testApp);
+    const claimant = await memberOf(testApp);
+    const now = testApp.deps.clock.now().getTime();
+    await insertClaim(db, {
+      userId: claimant.user.id,
+      personId: person.id,
+      status: 'rejected',
+      createdAt: new Date(now - 20 * DAY_MS),
+    });
+    await insertClaim(db, {
+      userId: claimant.user.id,
+      personId: person.id,
+      status: 'revoked',
+      createdAt: new Date(now - 10 * DAY_MS),
+    });
+    expect((await detailOf(person.slug, { auth: claimant.auth })).viewer.claimStatus).toBe(
+      'revoked',
+    );
+    expect((await detailOf(person.slug)).viewer.claimStatus).toBeNull();
+    // Another person's claim is not this one's.
+    const elsewhere = await candidateIn(testApp);
+    expect((await detailOf(elsewhere.slug, { auth: claimant.auth })).viewer.claimStatus).toBeNull();
+  });
+
+  it('photoPending is true for the owner only', async () => {
+    const owner = await memberOf(testApp);
+    const person = await candidateIn(testApp, 'ZZ', {
+      claimedBy: owner.user.id,
+      photoPendingKey:
+        'people/0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60/0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f62/320.jpg',
+    });
+    const mine = await detailOf(person.slug, { auth: owner.auth });
+    expect(mine.viewer.isOwner).toBe(true);
+    expect(mine.viewer.photoPending).toBe(true);
+    const other = await memberOf(testApp);
+    for (const options of [{}, { auth: other.auth }]) {
+      const detail = await detailOf(person.slug, options);
+      expect(detail.viewer.isOwner).toBe(false);
+      expect(detail.viewer.photoPending).toBe(false);
+    }
+  });
+
+  it("viewer.following is true for a follow of the owner's user", async () => {
+    const owner = await memberOf(testApp);
+    const person = await candidateIn(testApp, 'ZZ', { claimedBy: owner.user.id });
+    const follower = await memberOf(testApp);
+    await insertFollow(testApp.deps.db, {
+      followerId: follower.user.id,
+      targetType: 'user',
+      targetId: owner.user.id,
+    });
+    const detail = await detailOf(person.slug, { auth: follower.auth });
+    expect(detail.viewer.following).toBe(true);
+    expect(detail.followerCount).toBe(1);
+    expect(detail.claimedBy?.viewer.following).toBe(true);
+  });
+
+  it('help is null when unclaimed, for the owner and when the owner turned offers off', async () => {
+    const viewer = await memberOf(testApp);
+    const unclaimed = await candidateIn(testApp);
+    expect((await detailOf(unclaimed.slug, { auth: viewer.auth })).help).toBeNull();
+
+    const owner = await memberOf(testApp);
+    const person = await candidateIn(testApp, 'ZZ', { claimedBy: owner.user.id });
+    expect((await detailOf(person.slug, { auth: viewer.auth })).help).toEqual({
+      available: true,
+      offered: false,
+    });
+    expect((await detailOf(person.slug)).help).toEqual({ available: true, offered: false });
+    await insertHelpOffer(testApp.deps.db, {
+      userId: viewer.user.id,
+      candidateUserId: owner.user.id,
+    });
+    expect((await detailOf(person.slug, { auth: viewer.auth })).help).toEqual({
+      available: true,
+      offered: true,
+    });
+    const own = await detailOf(person.slug, { auth: owner.auth });
+    expect(own.help).toBeNull();
+    expect(own.tools.help).toBe(false);
+
+    await testApp.deps.db
+      .update(users)
+      .set({ acceptsHelp: false })
+      .where(eq(users.id, owner.user.id));
+    const off = await detailOf(person.slug, { auth: viewer.auth });
+    expect(off.help).toBeNull();
+    expect(off.tools.help).toBe(false);
+  });
+
+  it('no response contains photo_pending_key or a marker in pending_links for a logged-out or cross-user viewer', async () => {
+    const owner = await memberOf(testApp);
+    const secret = marker();
+    const pendingKey = `people/0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5f60/${secret}/320.jpg`;
+    const person = await candidateIn(testApp, 'ZZ', {
+      claimedBy: owner.user.id,
+      photoPendingKey: pendingKey,
+      pendingLinks: {
+        website: `https://example.test/${secret}`,
+        donate_url: null,
+        volunteer_url: null,
+        requested_at: '2027-03-01T12:00:00.000Z',
+      },
+    });
+    const other = await memberOf(testApp);
+    const admin = await memberOf(testApp, {
+      overrides: { role: 'admin', email: 'admin@example.test' },
+    });
+    for (const options of [{}, { auth: other.auth }, { auth: admin.auth }]) {
+      const text = await (await get(person.slug, options)).text();
+      expect(text).not.toContain(secret);
+      expect(text).not.toContain('photo_pending_key');
+      expect(text).not.toContain('photoPendingKey');
+    }
+    // The owner is sent the pending links, never the pending photo key.
+    const mine = await (await get(person.slug, { auth: owner.auth })).text();
+    expect(mine).toContain(`https://example.test/${secret}`);
+    expect(mine).not.toContain(pendingKey);
   });
 
   it('the loader gives the same summary as the page', async () => {

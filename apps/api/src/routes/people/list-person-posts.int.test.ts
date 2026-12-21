@@ -164,7 +164,7 @@ describe('GET /v1/people/:id/posts', () => {
     expect(await idsOf(person.id, { auth: asNewcomer.auth })).toEqual([shown.id]);
   });
 
-  it('own is empty and all equals tagged in this milestone', async () => {
+  it('for an unclaimed person own is empty and all equals tagged', async () => {
     const { db } = testApp.deps;
     const person = await insertPerson(db);
     const ids: string[] = [];
@@ -257,5 +257,137 @@ describe('GET /v1/people/:id/posts', () => {
     await expectEnvelope(refused, 'rate_limited');
     expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
     expect((await list(person.id, { ip: '203.0.113.62' })).status).toBe(200);
+  });
+});
+
+describe("GET /v1/people/:id/posts, a claimed person's own posts", () => {
+  /** A person claimed by a new user (an established account unless told otherwise). */
+  async function claimedPerson(ownerOverrides: Parameters<typeof insertUser>[1] = {}) {
+    const { db } = testApp.deps;
+    const owner = await insertUser(db, ownerOverrides);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    return { owner, person };
+  }
+
+  it("own lists the claimed owner's posts newest first", async () => {
+    const { db } = testApp.deps;
+    const { owner, person } = await claimedPerson();
+    const ids: string[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      ids.push((await insertPost(db, { authorId: owner.id })).id);
+    }
+    // Someone else's post and the owner's held post are not listed.
+    await insertPost(db);
+    await insertPost(db, { authorId: owner.id, status: 'held' });
+    const tagged = await taggedPost(person.id);
+    const { auth } = await signedIn();
+    for (const options of [{}, { auth }]) {
+      expect(await idsOf(person.id, { ...options, query: { kind: 'own' } })).toEqual(
+        sortedDesc(ids),
+      );
+      expect(await idsOf(person.id, { ...options, query: { kind: 'tagged' } })).toEqual([
+        tagged.id,
+      ]);
+      expect(await idsOf(person.id, { ...options, query: { kind: 'all' } })).toEqual(
+        sortedDesc([...ids, tagged.id]),
+      );
+    }
+  });
+
+  it('own is empty for an unclaimed person', async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db);
+    await taggedPost(person.id);
+    expect(await pageOf(person.id, { query: { kind: 'own' } })).toEqual({
+      items: [],
+      nextCursor: null,
+    });
+  });
+
+  it('all has no duplicate when the owner tags their own profile', async () => {
+    const { db } = testApp.deps;
+    const { owner, person } = await claimedPerson();
+    const selfTagged = await taggedPost(person.id, { authorId: owner.id });
+    const plain = await insertPost(db, { authorId: owner.id });
+    const other = await taggedPost(person.id);
+    const all = await idsOf(person.id, { query: { kind: 'all' } });
+    expect(all).toEqual(sortedDesc([selfTagged.id, plain.id, other.id]));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("a blocked pair sees none of the owner's posts", async () => {
+    const { db } = testApp.deps;
+    const { owner, person } = await claimedPerson();
+    const own = await insertPost(db, { authorId: owner.id });
+    const blocked = await insertUser(db);
+    const blocker = await insertUser(db);
+    await insertBlock(db, { blockerId: owner.id, blockedId: blocked.id });
+    await insertBlock(db, { blockerId: blocker.id, blockedId: owner.id });
+    for (const viewer of [blocked, blocker]) {
+      const { auth } = await signedIn(viewer);
+      for (const kind of ['own', 'all']) {
+        expect(await idsOf(person.id, { auth, query: { kind } })).toEqual([]);
+      }
+    }
+    expect(await idsOf(person.id, { query: { kind: 'own' } })).toEqual([own.id]);
+    // A suspended owner's posts are hidden from everyone.
+    const { owner: suspended, person: held } = await claimedPerson({
+      status: 'suspended',
+      suspendedAt: testApp.deps.clock.now(),
+      suspendedReason: 'other',
+    });
+    await insertPost(db, { authorId: suspended.id });
+    expect(await idsOf(held.id, { query: { kind: 'own' } })).toEqual([]);
+  });
+
+  it('an own post by an owner under 7 days old is listed', async () => {
+    const { db } = testApp.deps;
+    const { owner, person } = await claimedPerson({ newAccount: true });
+    const own = await insertPost(db, { authorId: owner.id });
+    // The same post tagging the person is not in the tagged list (establishedAuthor).
+    await insertPostTag(db, { postId: own.id, targetType: 'person', targetId: person.id });
+    expect(await idsOf(person.id, { query: { kind: 'own' } })).toEqual([own.id]);
+    expect(await idsOf(person.id, { query: { kind: 'tagged' } })).toEqual([]);
+    expect(await idsOf(person.id, { query: { kind: 'all' } })).toEqual([own.id]);
+  });
+
+  it('pages with cursors', async () => {
+    const { db } = testApp.deps;
+    const { owner, person } = await claimedPerson();
+    const ids: string[] = [];
+    for (let index = 0; index < 30; index += 1) {
+      // Every third post tags the person too; the rest are own posts or tagged by others.
+      if (index % 3 === 0) {
+        ids.push((await taggedPost(person.id, { authorId: owner.id })).id);
+      } else if (index % 3 === 1) {
+        ids.push((await insertPost(db, { authorId: owner.id })).id);
+      } else {
+        ids.push((await taggedPost(person.id)).id);
+      }
+    }
+    for (const [kind, expected] of [
+      ['all', sortedDesc(ids)],
+      ['own', sortedDesc(ids.filter((_, index) => index % 3 !== 2))],
+    ] as const) {
+      const seen: string[] = [];
+      let cursor: string | null = null;
+      let pages = 0;
+      do {
+        const query: Record<string, string> = { kind, limit: '12' };
+        if (cursor !== null) {
+          query['cursor'] = cursor;
+        }
+        const page = await pageOf(person.id, { query });
+        seen.push(...page.items.map((item) => item.id));
+        cursor = page.nextCursor;
+        pages += 1;
+      } while (cursor !== null && pages < 10);
+      expect(seen, kind).toEqual(expected);
+    }
+    const tampered = Buffer.from(JSON.stringify({ id: 'x' })).toString('base64url');
+    await expectEnvelope(
+      await list(person.id, { query: { kind: 'own', cursor: tampered } }),
+      'invalid_cursor',
+    );
   });
 });

@@ -80,10 +80,24 @@ describe('CreateUploadBody', () => {
     ]);
   });
 
-  it('person_photo is not yet a purpose', () => {
-    expect(
-      fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose: 'person_photo' })),
-    ).toEqual([{ path: 'purpose', code: 'invalid_value', params: undefined }]);
+  it('person_photo accepts a photo and refuses a video', () => {
+    const photo = { ...AVATAR, purpose: 'person_photo' };
+    expect(CreateUploadBodySchema.parse(photo)).toEqual(photo);
+    const video = {
+      kind: 'video',
+      purpose: 'person_photo',
+      contentType: 'video/mp4',
+      size: 500_000,
+    };
+    expect(fieldIssues(CreateUploadBodySchema.safeParse(video))).toEqual([
+      { path: 'kind', code: 'custom', params: { code: 'not_allowed' } },
+    ]);
+  });
+
+  it('an unknown purpose fails', () => {
+    expect(fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose: 'banner' }))).toEqual(
+      [{ path: 'purpose', code: 'invalid_value', params: undefined }],
+    );
   });
 
   it('size 0 fails', () => {

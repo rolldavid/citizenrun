@@ -1707,8 +1707,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
   funding: FundingPointerSchema,
   /** The person's positions on the viewer's issues ("On your issues"); null while the Record section does not show. */
   positions: PersonPositionsSchema,
-  // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
-  claimedBy: z.null(),
+  /** The claimed owner through visibleUser: null when unclaimed, the owner is not active, or the pair block each other. */
+  claimedBy: UserSummarySchema.nullable(),
   followerCount: z.number().int().min(0),
   tools: z.object({ claims: z.boolean(), links: z.boolean(), help: z.boolean() }),
   help: z.object({ available: z.boolean(), offered: z.boolean() }).nullable(),
