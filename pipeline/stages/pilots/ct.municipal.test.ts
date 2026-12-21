@@ -675,10 +675,10 @@ describe('Connecticut statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // A council's list replaces the type's twelve defaults: building codes are the State Building
-    // Code's, utility rates the Public Utilities Regulatory Authority's, and the charters and
-    // chapters read grant no local wage standard, health program, street funding or local campaign
-    // finance rule; none is carried. The rent rule falls to 1 (the council creates the fair rent
+    // A council's list replaces the type's twelve defaults: the municipal powers of § 7-148 and the
+    // two charters grant no building code, utility rate, local wage standard or local campaign
+    // finance rule a quote could show, and no health program or street funding beyond the budget
+    // itself; none is carried. The rent rule falls to 1 (the council creates the fair rent
     // commission, § 7-148b(b)) and abatements to 2 (the Mayor's veto).
     expect([...(defaults.get('city-council') ?? new Map<string, number>())]).toEqual([
       ['zoning-land-use', 3],
