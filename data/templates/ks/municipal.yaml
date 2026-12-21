@@ -102,7 +102,47 @@ government_types:
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_018_0001.html
+            quote: 'Each year the governing body of any city, the trustees of any township, the board of education of any school district and the governing bodies of all other taxing subdivisions shall certify, on or before October 1, to the proper county clerk the amount of ad valorem tax to be levied.'
+            citation: 'K.S.A. 79-1801'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0053.html
+            quote: 'The governing body of any city, by adoption of an ordinance, and the board of county commissioners of any county, by adoption of a resolution, may provide for the adoption or amendment of zoning regulations in the manner provided by this act. The governing body may divide the territory subject to its jurisdiction into districts of such number, shape, area and of such different classes, according to the use of land and buildings and the intensity of such use, as may be deemed suited to carry out the purposes of this act.'
+            citation: 'K.S.A. 12-753(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0067.html
+            quote: 'The governing body of any city located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-767'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/kanconst/093_011_0013.html
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0005.html
+            quote: 'Whenever it shall be determined that the public health and sanitation of any city or county may be best promoted by the creation of a joint board of health for any two or more cities, counties or city and county the governing bodies of such municipalities may so declare by resolution and may, by agreement with each other, establish a joint board of health with the same powers, duties, and limitations as are now or hereafter may be provided by law for the creation and conduct of boards of health to act severally in such municipalities.'
+            citation: 'K.S.A. 65-205'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0119.html
+            quote: 'The governing body of any city may provide, by ordinance, for a consolidated street and highway fund to which may be credited moneys received by the city from state payments under the provisions of K.S.A. 68-416 and 79-3425c, and amendments thereto. The ordinance creating such fund also may provide for annually budgeting the transfer of moneys in the general or other operating funds of the city budgeted for street and highway purposes to the consolidated street and highway fund. Moneys in such fund shall be used solely for street and highway purposes.'
+            citation: 'K.S.A. 12-1,119'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_043_0021.html
+            quote: 'The governing body of any public employer, other than the state and its agencies, by a majority vote of all the members may elect to bring such public employer under the provisions of this act, and upon such election the public employer and its employees shall be bound by its provisions from the date of such election.'
+            citation: 'K.S.A. 75-4321(c)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay: *id002
         pay_range: null
         benefits: null
@@ -172,7 +212,47 @@ government_types:
         schedule: ks_muni_local_cycle
         track_set: ks_muni_city_filing
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_018_0001.html
+            quote: 'Each year the governing body of any city, the trustees of any township, the board of education of any school district and the governing bodies of all other taxing subdivisions shall certify, on or before October 1, to the proper county clerk the amount of ad valorem tax to be levied.'
+            citation: 'K.S.A. 79-1801'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0053.html
+            quote: 'The governing body of any city, by adoption of an ordinance, and the board of county commissioners of any county, by adoption of a resolution, may provide for the adoption or amendment of zoning regulations in the manner provided by this act. The governing body may divide the territory subject to its jurisdiction into districts of such number, shape, area and of such different classes, according to the use of land and buildings and the intensity of such use, as may be deemed suited to carry out the purposes of this act.'
+            citation: 'K.S.A. 12-753(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0067.html
+            quote: 'The governing body of any city located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-767'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/kanconst/093_011_0013.html
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0005.html
+            quote: 'Whenever it shall be determined that the public health and sanitation of any city or county may be best promoted by the creation of a joint board of health for any two or more cities, counties or city and county the governing bodies of such municipalities may so declare by resolution and may, by agreement with each other, establish a joint board of health with the same powers, duties, and limitations as are now or hereafter may be provided by law for the creation and conduct of boards of health to act severally in such municipalities.'
+            citation: 'K.S.A. 65-205'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0119.html
+            quote: 'The governing body of any city may provide, by ordinance, for a consolidated street and highway fund to which may be credited moneys received by the city from state payments under the provisions of K.S.A. 68-416 and 79-3425c, and amendments thereto. The ordinance creating such fund also may provide for annually budgeting the transfer of moneys in the general or other operating funds of the city budgeted for street and highway purposes to the consolidated street and highway fund. Moneys in such fund shall be used solely for street and highway purposes.'
+            citation: 'K.S.A. 12-1,119'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_043_0021.html
+            quote: 'The governing body of any public employer, other than the state and its agencies, by a majority vote of all the members may elect to bring such public employer under the provisions of this act, and upon such election the public employer and its employees shall be bound by its provisions from the date of such election.'
+            citation: 'K.S.A. 75-4321(c)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay: *id002
         pay_range: null
         benefits: null
@@ -209,7 +289,47 @@ government_types:
         schedule: ks_muni_local_cycle
         track_set: ks_muni_city_filing
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_018_0001.html
+            quote: 'Each year the governing body of any city, the trustees of any township, the board of education of any school district and the governing bodies of all other taxing subdivisions shall certify, on or before October 1, to the proper county clerk the amount of ad valorem tax to be levied.'
+            citation: 'K.S.A. 79-1801'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0053.html
+            quote: 'The governing body of any city, by adoption of an ordinance, and the board of county commissioners of any county, by adoption of a resolution, may provide for the adoption or amendment of zoning regulations in the manner provided by this act. The governing body may divide the territory subject to its jurisdiction into districts of such number, shape, area and of such different classes, according to the use of land and buildings and the intensity of such use, as may be deemed suited to carry out the purposes of this act.'
+            citation: 'K.S.A. 12-753(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0067.html
+            quote: 'The governing body of any city located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-767'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/kanconst/093_011_0013.html
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0005.html
+            quote: 'Whenever it shall be determined that the public health and sanitation of any city or county may be best promoted by the creation of a joint board of health for any two or more cities, counties or city and county the governing bodies of such municipalities may so declare by resolution and may, by agreement with each other, establish a joint board of health with the same powers, duties, and limitations as are now or hereafter may be provided by law for the creation and conduct of boards of health to act severally in such municipalities.'
+            citation: 'K.S.A. 65-205'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0119.html
+            quote: 'The governing body of any city may provide, by ordinance, for a consolidated street and highway fund to which may be credited moneys received by the city from state payments under the provisions of K.S.A. 68-416 and 79-3425c, and amendments thereto. The ordinance creating such fund also may provide for annually budgeting the transfer of moneys in the general or other operating funds of the city budgeted for street and highway purposes to the consolidated street and highway fund. Moneys in such fund shall be used solely for street and highway purposes.'
+            citation: 'K.S.A. 12-1,119'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_043_0021.html
+            quote: 'The governing body of any public employer, other than the state and its agencies, by a majority vote of all the members may elect to bring such public employer under the provisions of this act, and upon such election the public employer and its employees shall be bound by its provisions from the date of such election.'
+            citation: 'K.S.A. 75-4321(c)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay: *id002
         pay_range: null
         benefits: null
@@ -302,7 +422,12 @@ government_types:
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0001.html
+            quote: 'the mayor shall appoint, by and with the consent of the council, a municipal judge of the municipal court, a city marshal-chief of police, city clerk, city attorney, and may appoint police officers and any other officers deemed necessary.'
+            citation: 'K.S.A. 14-201'
         pay: *id002
         pay_range: null
         benefits: null
@@ -418,7 +543,12 @@ government_types:
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_002_0004.html
+            quote: 'the mayor, with the consent of the council, may appoint, at the first regular meeting of the governing body in May of each year, the following city officers: A municipal judge of the municipal court, a clerk, a treasurer, a marshal-chief of police, law enforcement officers and such other officers as deemed necessary.'
+            citation: 'K.S.A. 15-204'
         pay: *id002
         pay_range: null
         benefits: null
@@ -464,7 +594,47 @@ government_types:
         schedule: ks_muni_city
         track_set: ks_muni_city_filing
         partisan: *id001
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch79/079_018_0001.html
+            quote: 'Each year the governing body of any city, the trustees of any township, the board of education of any school district and the governing bodies of all other taxing subdivisions shall certify, on or before October 1, to the proper county clerk the amount of ad valorem tax to be levied.'
+            citation: 'K.S.A. 79-1801'
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0053.html
+            quote: 'The governing body of any city, by adoption of an ordinance, and the board of county commissioners of any county, by adoption of a resolution, may provide for the adoption or amendment of zoning regulations in the manner provided by this act. The governing body may divide the territory subject to its jurisdiction into districts of such number, shape, area and of such different classes, according to the use of land and buildings and the intensity of such use, as may be deemed suited to carry out the purposes of this act.'
+            citation: 'K.S.A. 12-753(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_007_0067.html
+            quote: 'The governing body of any city located in an area designated as a flood plain shall not authorize, pursuant to its building codes, the construction, reconstruction or renovation of any building, facility or structure which does not comply with the minimum requirements of the national flood insurance act of 1968'
+            citation: 'K.S.A. 12-767'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/kanconst/093_011_0013.html
+            quote: 'The board of county commissioners of any county or the governing body of any city may, by resolution or ordinance, as the case requires, exempt from all ad valorem taxation all or any portion of the appraised valuation of:'
+            citation: 'Kan. Const. art. 11, § 13(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch65/065_002_0005.html
+            quote: 'Whenever it shall be determined that the public health and sanitation of any city or county may be best promoted by the creation of a joint board of health for any two or more cities, counties or city and county the governing bodies of such municipalities may so declare by resolution and may, by agreement with each other, establish a joint board of health with the same powers, duties, and limitations as are now or hereafter may be provided by law for the creation and conduct of boards of health to act severally in such municipalities.'
+            citation: 'K.S.A. 65-205'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0119.html
+            quote: 'The governing body of any city may provide, by ordinance, for a consolidated street and highway fund to which may be credited moneys received by the city from state payments under the provisions of K.S.A. 68-416 and 79-3425c, and amendments thereto. The ordinance creating such fund also may provide for annually budgeting the transfer of moneys in the general or other operating funds of the city budgeted for street and highway purposes to the consolidated street and highway fund. Moneys in such fund shall be used solely for street and highway purposes.'
+            citation: 'K.S.A. 12-1,119'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch75/075_043_0021.html
+            quote: 'The governing body of any public employer, other than the state and its agencies, by a majority vote of all the members may elect to bring such public employer under the provisions of this act, and upon such election the public employer and its employees shall be bound by its provisions from the date of such election.'
+            citation: 'K.S.A. 75-4321(c)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch12/012_016_0075.html
+            quote: "The governing body of any county, city, township, school district, area vocational-technical school, community college, firemen's relief association, community mental health center, community facility for people with intellectual disability or any other governmental entity, unit or subdivision in the state of Kansas having authority to receive, hold and expend public moneys or funds may invest any moneys that are not immediately required for the purposes for which the moneys were collected or received, and the investment of which is not subject to or regulated by any other statute."
+            citation: 'K.S.A. 12-1675(a)'
         pay: *id002
         pay_range: null
         benefits: null
@@ -523,7 +693,17 @@ government_types:
           source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html
           quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: K.S.A. 25-202(a)
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_003_0001.html
+            quote: 'superintend all the financial concerns of the township, and at the July session of the board of county commissioners, annually, with the advice and concurrence of the board of county commissioners shall levy a tax on the property in the township for township road and other purposes'
+            citation: 'K.S.A. 80-301(f)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_003_0001.html
+            quote: 'ensure all moneys belonging to the township are properly spent for road or other purposes'
+            citation: 'K.S.A. 80-301(b)'
         pay: *id002
         pay_range: null
         benefits: null
@@ -567,7 +747,12 @@ government_types:
         schedule: ks_muni_township_trustee
         track_set: ks_muni_township_filing
         partisan: *id008
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_004_0004.html
+            quote: 'In all townships the township treasurer shall deposit all public money coming into his or her hands in an official capacity in a bank which is a member of the federal deposit insurance corporation or a savings and loan association which is a member of the federal savings and loan insurance corporation within the county, the same to be designated by the township board.'
+            citation: 'K.S.A. 80-404'
         pay: *id002
         pay_range: null
         benefits: null
