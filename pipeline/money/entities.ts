@@ -23,6 +23,7 @@ import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import type { FecMapping } from '../sources/fec-raw/mapping.ts';
 import { readFiling } from '../sources/fec-raw/reader.ts';
 import { affiliatedCommitteeNames } from '../sources/fec/openfec.ts';
+import { committeeMaster } from './committee-master.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
 import { FilingLogEntrySchema } from './types.ts';
 import type {
@@ -299,21 +300,13 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
   const current = inputs.currentCycle;
   const loaded = [...inputs.cycles].sort((a, b) => a - b);
 
-  // Every cycle's committee-master row of each committee, newest first.
-  const cmOf = new Map<string, CmRow[]>();
+  const masterOf = committeeMaster(inputs.cm, current);
+  const spellingsOf = new Map<string, Set<string>>();
   for (const row of inputs.cm.values()) {
-    const list = cmOf.get(row.committeeId) ?? [];
-    list.push(row);
-    cmOf.set(row.committeeId, list);
+    const spellings = spellingsOf.get(row.committeeId) ?? new Set<string>();
+    spellings.add(row.name);
+    spellingsOf.set(row.committeeId, spellings);
   }
-  for (const list of cmOf.values()) {
-    list.sort((a, b) => b.cycle - a.cycle);
-  }
-  /** The current cycle's row, else the newest cycle's. */
-  const masterOf = (id: string): CmRow | null => {
-    const list = cmOf.get(id) ?? [];
-    return list.find((row) => row.cycle === current) ?? list[0] ?? null;
-  };
   const nameOf = (id: string, cycle: number): string | null =>
     inputs.cm.get(`${String(cycle)}|${id}`)?.name ?? masterOf(id)?.name ?? null;
 
@@ -604,7 +597,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
       }),
     );
     built.add(key);
-    const spellings = new Set((cmOf.get(id) ?? []).map((r) => r.name));
+    const spellings = spellingsOf.get(id) ?? [];
     for (const spelling of [...spellings].sort(byteOrder)) {
       names.push(
         BDonorEntityNameSchema.parse({

@@ -73,6 +73,7 @@ import {
   makeCoverageEnd,
 } from './coverage.ts';
 import { buildComparisons } from './comparisons.ts';
+import { committeeMaster, selectGivingRows } from './committee-master.ts';
 import { buildDirectRows, byteOrder, throughOf } from './direct.ts';
 import type { SourceRow } from './direct.ts';
 import { firstDueDate } from './due-dates.ts';
@@ -1863,7 +1864,9 @@ async function fullBuild(
     now,
   });
   const spending = spendingOf(shared, ctx);
-  const base = keepRows([...rawRows, ...direct.rows, ...spending.rows], idx, platforms);
+  const masterOf = committeeMaster(bulk.cm, currentCycle);
+  const giving = selectGivingRows(rawRows, direct.rows, bulk.cm, masterOf);
+  const base = keepRows([...giving.rows, ...spending.rows], idx, platforms);
 
   // Form 3L (step 8): after the statuses and the earmarked rows, before the entities, so each
   // bundler gets its entity and a filer row for the period (money_gate_01).
@@ -1910,12 +1913,6 @@ async function fullBuild(
       }),
     );
   }
-  const masterOf = (id: string): CmRow | undefined =>
-    bulk.cm.get(`${String(currentCycle)}|${id}`) ??
-    [...cycles]
-      .sort((a, b) => b - a)
-      .map((cycle) => bulk.cm.get(`${String(cycle)}|${id}`))
-      .find((row) => row !== undefined);
   const rowCommittees = [
     ...new Set(kept.rows.map((row) => row.committee_id).filter((id): id is string => id !== null)),
   ].sort();
@@ -1933,9 +1930,7 @@ async function fullBuild(
   const evidence = await gatherEntityEvidence(ctx, {
     needForm1: topicDomain.filter((id) => {
       const row = masterOf(id);
-      return (
-        row !== undefined && row.connectedOrgName === null && !CANDIDATE_TYPES.has(row.type ?? '')
-      );
+      return row !== null && row.connectedOrgName === null && !CANDIDATE_TYPES.has(row.type ?? '');
     }),
     groups: files.groups,
     platforms: files.platforms,
@@ -1956,7 +1951,7 @@ async function fullBuild(
   const topicCommittees = new Map<string, TopicCommittee>();
   for (const id of topicDomain) {
     const master = masterOf(id);
-    if (master === undefined) {
+    if (master === null) {
       continue;
     }
     const connected = connectedOf(master);
@@ -2046,6 +2041,7 @@ async function fullBuild(
   const receipts = kept.rows.filter((row) => entityKeys.has(row.entity_key));
   const dropped: Record<string, number> = {
     ...kept.dropped,
+    ...giving.dropped,
     entity_missing: kept.rows.length - receipts.length,
   };
 
