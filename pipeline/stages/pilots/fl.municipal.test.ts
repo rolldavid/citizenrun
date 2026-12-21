@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { flRules } from '@citizenrun/rules/states/fl';
 import {
   FL_MUNI_CHARTER,
   FL_MUNI_LOCAL_FILING,
@@ -17,11 +18,12 @@ import {
 } from '@citizenrun/rules/states/fl/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -221,14 +223,10 @@ describe('Florida municipal family', () => {
       ['orlando-mayor', 4, null],
       ['orlando-commission', 4, null],
     ]);
-    // Pay is each city's (set by its charter or ordinance); partisanship is not stated by a source read.
+    // Pay is each city's (set by its charter or ordinance); partisanship is not stated by a source
+    // read. The powers the statute pass quotes are asserted in its own block below.
     for (const o of offices) {
-      expect([o.key, o.pay, o.partisan, o.powers], o.key).toEqual([
-        o.key,
-        { local: true },
-        null,
-        [],
-      ]);
+      expect([o.key, o.pay, o.partisan], o.key).toEqual([o.key, { local: true }, null]);
     }
   });
 
@@ -341,6 +339,252 @@ describe('Florida municipal family', () => {
       for (const office of officesOf(run, key)) {
         expect(electionsOf(run, office.slug), office.title).toEqual([]);
       }
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units. Every council power is quoted from the Florida Statutes as the Florida Senate
+// publishes them; Orlando's term start from the City of Orlando's own election page, which names
+// the City Code section. Every expected value is written by hand from those texts.
+describe('Florida statute pass, municipal', () => {
+  const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'fl');
+  const STATUTES = 'https://www.flsenate.gov/Laws/Statutes/2026/';
+  const ORLANDO_ELECTIONS =
+    'https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information';
+
+  type PowerRow = readonly [power: string, relevance: number, citation: string];
+
+  /**
+   * A council's seven rows: plan amendments the governing body adopts and the state land planning
+   * agency reviews (s. 163.3184), the millage the governing body adopts (s. 200.065), abatements
+   * the voters must first authorize (s. 196.1995), local amendments of the state building code
+   * (s. 553.73), the police budget a state attorney may challenge (s. 166.241), the impasse the
+   * legislative body resolves after the chief executive bargains (s. 447.403) and the charges of a
+   * municipal utility, water among them (ss. 180.06(3), 180.13).
+   */
+  const COUNCIL: readonly PowerRow[] = [
+    ['zoning-land-use', 2, 's. 163.3184(3)(c)2., F.S.'],
+    ['property-tax-levy', 3, 's. 200.065(2)(c), F.S.'],
+    ['tax-abatements', 2, 's. 196.1995(1), F.S.'],
+    ['building-energy-codes', 2, 's. 553.73(4)(b), F.S.'],
+    ['police-jail-budget', 2, 's. 166.241(5)(a), F.S.'],
+    ['public-employee-bargaining', 2, 's. 447.403(4)(d), F.S.'],
+    ['water-supply-rates', 2, 's. 180.13(2), F.S.'],
+  ];
+  const SECTION_PAGE: Readonly<Record<string, string>> = {
+    'zoning-land-use': '163.3184',
+    'property-tax-levy': '200.065',
+    'tax-abatements': '196.1995',
+    'building-energy-codes': '553.73',
+    'police-jail-budget': '166.241',
+    'public-employee-bargaining': '447.403',
+    'water-supply-rates': '180.13',
+  };
+  const COUNCILS = [
+    'jacksonville-council-district',
+    'jacksonville-council-at-large',
+    'miami-commission',
+    'tampa-council-at-large',
+    'tampa-council-district-4',
+    'tampa-council-district-5',
+    'tampa-council-district-6',
+    'tampa-council-district-7',
+    'orlando-commission',
+  ] as const;
+  const MAYORS = ['jacksonville-mayor', 'miami-mayor', 'tampa-mayor', 'orlando-mayor'] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: flRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's municipal entry with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'city')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) {
+      throw new Error(`no municipal entry ${key}`);
+    }
+    return one;
+  }
+
+  /** The power rows of the merged run's office of this unit with this title, sorted by power. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  /** An entry's powers as the same rows, sorted by power. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const powersOf = (key: string): PowerRow[] =>
+    mergedEntry(key).powers.map((p): PowerRow => [p.power, p.relevance, p.citation]);
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.government_types.flatMap((t) => t.offices)) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const key of COUNCILS) {
+      expect(powersOf(key), key).toEqual(COUNCIL);
+      for (const power of mergedEntry(key).powers) {
+        expect(power.source_url, `${key} ${power.power}`).toBe(
+          `${STATUTES}${SECTION_PAGE[power.power] ?? ''}`,
+        );
+        expect(power.quote.trim(), `${key} ${power.power}`).not.toBe('');
+      }
+    }
+    // No general law read grants a mayor a power by name; each charter does, and none was read
+    // on a government host.
+    for (const key of MAYORS) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+    }
+
+    // Each council office of the saved units carries its entry's rows, quote and page.
+    for (const [unit, title, key] of [
+      [JACKSONVILLE, 'Jacksonville city City Council, District 3', 'jacksonville-council-district'],
+      [JACKSONVILLE, 'Jacksonville city City Council, At-Large', 'jacksonville-council-at-large'],
+      [MIAMI, 'Miami city City Commission, District 2', 'miami-commission'],
+      [TAMPA, 'Tampa city City Council, At-Large', 'tampa-council-at-large'],
+      [TAMPA, 'Tampa city City Council, District 5', 'tampa-council-district-5'],
+      [ORLANDO, 'Orlando city City Commissioner, District 4', 'orlando-commission'],
+    ] as const) {
+      const rows = powerRows(unit, title);
+      expect(rows, title).toEqual(entryRows(key));
+      expect(rows.length, title).toBe(COUNCIL.length);
+    }
+    expect(
+      powerRows(TAMPA, 'Tampa city City Council, District 6').find(
+        (r) => r[0] === 'water-supply-rates',
+      ),
+    ).toEqual([
+      'water-supply-rates',
+      2,
+      'The city council, or other legislative body of the municipality, by whatever name known, may establish just and equitable rates or charges to be paid to the municipality for the use of the utility by each person, firm or corporation whose premises are served thereby',
+      `${STATUTES}180.13`,
+    ]);
+    expect(
+      powerRows(MIAMI, 'Miami city City Commission, District 5').find(
+        (r) => r[0] === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'Prior to the conclusion of the hearing, the governing body of the taxing authority shall amend the tentative budget as it sees fit, adopt the amended tentative budget, recompute its proposed millage rate, and publicly announce the percent, if any, by which the recomputed proposed millage rate exceeds the rolled-back rate computed pursuant to subsection (1).',
+      `${STATUTES}200.065`,
+    ]);
+    // A placeholder council takes no power row until its city's charter is read (PIPE-expand
+    // step 3).
+    for (const [unit, name] of [
+      [BALDWIN, 'Baldwin town'],
+      [PLANT_CITY, 'Plant City city'],
+      [MIAMI_SHORES, 'Miami Shores village'],
+    ] as const) {
+      expect(powerRows(unit, name), name).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    const ids = (unit: string, title: string) => powerRows(unit, title).map((r) => r[0]);
+    const council = ids(JACKSONVILLE, 'Jacksonville city City Council, District 9');
+    // Not carried: rent controls, which no municipality may adopt (s. 166.043(2)); local wage and
+    // benefit standards (s. 218.077(2)(a)); contribution limits (s. 106.08(11)(a)); regulated
+    // utilities' rates, public health and street money, which no section read grants a council.
+    for (const dropped of [
+      'rent-tenant-rules',
+      'local-wage-labor-standards',
+      'local-campaign-finance',
+      'utility-rates',
+      'public-health-programs',
+      'local-transport-funding',
+    ]) {
+      expect(defaults.get('city-council')?.has(dropped), dropped).toBe(true);
+      expect(council, dropped).not.toContain(dropped);
+    }
+    // Added beyond the council's defaults: the utility charges the legislative body sets.
+    expect(defaults.get('city-council')?.has('water-supply-rates')).toBe(false);
+    expect(council).toContain('water-supply-rates');
+    // Carried at the statute's relevance: plan amendments go to the state land planning agency.
+    expect(defaults.get('city-council')?.get('zoning-land-use')).toBe(3);
+    expect(
+      powerRows(ORLANDO, 'Orlando city City Commissioner, District 1').find(
+        (r) => r[0] === 'zoning-land-use',
+      )?.[1],
+    ).toBe(2);
+    // The mayors' entries are empty, so each mayor keeps its type's defaults, unquoted.
+    const mayorDefaults = [...(defaults.get('mayor') ?? new Map<string, number>())]
+      .map(([power, relevance]) => [power, relevance, null, null] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+    expect(mayorDefaults.length).toBeGreaterThan(0);
+    for (const [unit, title] of [
+      [JACKSONVILLE, 'Jacksonville city Mayor'],
+      [MIAMI, 'Miami city Mayor'],
+      [TAMPA, 'Tampa city Mayor'],
+      [ORLANDO, 'Orlando city Mayor'],
+    ] as const) {
+      expect(powerRows(unit, title), title).toEqual(mayorDefaults);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Orlando City Code Sec. 2.01, as the city's election page states it: "Candidates take office
+    // (2nd Monday in January)", after the November election of an odd year (Sec. 21.02).
+    const secondMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    } as const;
+    for (const key of ['orlando-mayor', 'orlando-commission']) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url, start?.quote], key).toEqual([
+        secondMonday,
+        'Orlando City Code Sec. 2.01',
+        ORLANDO_ELECTIONS,
+        'Candidates take office (2nd Monday in January)',
+      ]);
+    }
+    // The page's own timeline: the election of November 2, 2027, and office from January 10, 2028.
+    expect(termStartDate(secondMonday, 2027)).toBe('2028-01-10');
+    expect(termStartDate(secondMonday, 2025)).toBe('2026-01-12');
+    // No rule read for the other cities: each charter sets its own day (s. 100.3605(2)).
+    for (const key of [
+      'jacksonville-mayor',
+      'jacksonville-council-district',
+      'jacksonville-council-at-large',
+      'miami-mayor',
+      'miami-commission',
+      'tampa-mayor',
+      'tampa-council-at-large',
+      'tampa-council-district-4',
+      'tampa-council-district-7',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
 });
