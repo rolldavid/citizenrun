@@ -33,6 +33,7 @@ export function illinoisTargets(input: Input) {
   const counties = new Map<string, string | null>();
   const targets = new Map<string, string | null>();
   const villagePresidents = new Set<string>();
+  const regularTownOffices = new Set<string>();
   for (const r of input.refs) {
     const county = r.county_geoid;
     if (!county || !/^17\d{3}$/.test(county) || r.origin !== 's04-expand') continue;
@@ -104,6 +105,21 @@ export function illinoisTargets(input: Input) {
     const allowed = township
       ? { 'township-board': 'Supervisor', 'township-officer': 'Clerk' }
       : { mayor: unit.name.endsWith(' village') ? 'President' : 'Mayor', 'city-officer': 'Clerk' };
+    if (
+      township &&
+      r.schedule === 'il_township' &&
+      r.track_set === 'il_township_caucus' &&
+      r.template_seats === 1 &&
+      r.stagger_group === null &&
+      !r.elected_in_part &&
+      r.term_years === 4 &&
+      o.term_years === 4 &&
+      o.slug === r.slug &&
+      o.source_key === r.slug &&
+      ((r.template_key === 'township-supervisor' && r.office_type_id === 'township-board') ||
+        (r.template_key === 'township-clerk' && r.office_type_id === 'township-officer'))
+    )
+      regularTownOffices.add(r.slug);
     const consolidated =
       unit.kind === 'city' &&
       o.slug === r.slug &&
@@ -145,6 +161,13 @@ export function illinoisTargets(input: Input) {
       ? (targets.get(county + '|' + (unit + ' ' + illinoisTitle(r.kind, r.title)).toLowerCase()) ??
         null)
       : null;
+    if (
+      office &&
+      r.kind === 'Township' &&
+      (r.role === 'CEO') !== (r.title === 'Supervisor') &&
+      !regularTownOffices.has(office)
+    )
+      return null;
     return office && r.kind === 'Village' && r.title === 'Mayor' && !villagePresidents.has(office)
       ? null
       : office;
@@ -248,7 +271,11 @@ export async function checkIllinois(
   const rows = illinoisOfficials(csv);
   // The public extract contains over 1,400 townships. An incomplete or
   // restructured report must not silently replace the prior batch.
-  if (!rows || rows.filter((r) => r.kind === 'Township' && r.role === 'CEO').length < 700)
+  if (
+    !rows ||
+    rows.filter((r) => r.kind === 'Township' && r.role === 'CEO' && r.title === 'Supervisor')
+      .length < 700
+  )
     return null;
   const prior = new Map(previous?.leads.map((l) => [l.office, l]));
   // Throttle by government code even if the current extract changes a name.

@@ -122,7 +122,12 @@ function model() {
 const filler = Array.from({ length: 700 }, (_, i) =>
   fields({ ...sample, unit: 'Other', code: '002/' + String(i).padStart(3, '0') + '/01' }),
 );
-function context(today = day, change: Partial<IllinoisOfficer> = {}, fail = false) {
+function context(
+  today = day,
+  change: Partial<IllinoisOfficer> = {},
+  fail = false,
+  cfo: Record<string, string> = paired,
+) {
   const requested: string[] = [];
   const fetcher: Fetcher = {
     ...fakeFetcher(createMemoryBucket(), {}),
@@ -131,7 +136,7 @@ function context(today = day, change: Partial<IllinoisOfficer> = {}, fail = fals
       expect(req.followRedirect?.('https://example.org/')).toBe(false);
       const directory = req.url === IL_UNITS;
       const content = directory
-        ? csv(fields({ ...sample, ...change }, paired), fields(other), ...filler)
+        ? csv(fields({ ...sample, ...change }, cfo), fields(other), ...filler)
         : req.url === fiscalUrl(sample)
           ? detail()
           : detail(other);
@@ -443,6 +448,79 @@ describe('Illinois local officers', () => {
     expect(lookup({ ...ref, body_size: 5 })(library)).toBeNull();
     expect(illinoisOfficials(csv(fields({ ...library, code: '001/002/12' })))).toEqual([]);
     expect(fiscalEvidence(detail(library), library)?.year).toBe('2026');
+  });
+  it('binds township office by the printed title, preserving one receipt if the fiscal columns repeat it', () => {
+    const repeated = { CFOFName: sample.first, CFOLName: sample.last, CFOTitle: 'Supervisor' };
+    expect(illinoisOfficials(csv(fields(sample, repeated)))).toEqual([sample]);
+    expect(illinoisOfficials(csv(fields(clerk, paired)))).toEqual([clerk]);
+    expect(illinoisOfficials(csv(fields(sample, { ...repeated, CFOFName: 'Different' })))).toEqual(
+      [],
+    );
+    expect(illinoisOfficials(csv(fields(sample, { ...repeated, CFOTitle: 'Clerk' })))).toEqual([]);
+    expect(illinoisOfficials(csv(fields(sample, { ...paired, CFOTitle: 'Acting Clerk' })))).toEqual(
+      [sample],
+    );
+    const finance: IllinoisOfficer = { ...sample, role: 'CFO' };
+    const m = model(),
+      base = m.refs[1],
+      old = m.records.get('il-fixture-supervisor');
+    if (!base || !old) throw Error('missing office');
+    const records = new Map([[old.slug, { ...old, term_years: 4 }]]);
+    const ref = officeRef(old.slug, {
+      ...base,
+      template_key: 'township-supervisor',
+      schedule: 'il_township',
+      track_set: 'il_township_caucus',
+      term_years: 4,
+      template_seats: 1,
+    });
+    const find = (r: typeof ref) =>
+      illinoisTargets({ ...m, records, refs: [...m.refs.slice(0, 1), r] });
+    expect(find(ref)(finance)).toBe(old.slug);
+    expect(find({ ...ref, template_key: 'township-clerk' })(finance)).toBeNull();
+    expect(find({ ...ref, term_years: 2 })(finance)).toBeNull();
+    expect(find({ ...ref, template_seats: 2 })(finance)).toBeNull();
+    expect(find({ ...ref, county_geoid: '17003' })(finance)).toBeNull();
+    expect(find({ ...ref, schedule: 'il_consolidated' })(finance)).toBeNull();
+  });
+  it('requires the exact FY2026 fiscal line for each alternate township role and never double charges a unit', async () => {
+    const ctx = context(day, { title: 'Clerk' }, false, { ...paired, CFOTitle: 'Supervisor' });
+    const find = (r: IllinoisOfficer) =>
+      r.code === sample.code ? (r.title === 'Clerk' ? 'il-clerk' : 'il-supervisor') : null;
+    const snapshot = await checkIllinois(ctx, find, null, 1);
+    if (!snapshot) throw Error('missing register');
+    expect(ctx.requested).toEqual([IL_UNITS, fiscalUrl(sample)]);
+    expect(snapshot.leads).toHaveLength(2);
+    expect(snapshot.leads.map((l) => [l.office, l.row.role, l.evidence?.year])).toEqual([
+      ['il-clerk', 'CEO', '2026'],
+      ['il-supervisor', 'CFO', '2026'],
+    ]);
+    const holdings = illinoisHoldings(snapshot, find, at, at, new Set());
+    expect(holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['il-clerk', 'Taylor Sample'],
+      ['il-supervisor', 'River Example'],
+    ]);
+    expect(illinoisHoldings(snapshot, find, at, at, new Set(['il-clerk']))).toHaveLength(1);
+    for (const lead of snapshot.leads) {
+      const swapped = {
+        ...lead.row,
+        role: lead.row.role === 'CEO' ? ('CFO' as const) : ('CEO' as const),
+      };
+      expect(fiscalEvidence(detail(), swapped)).toBeNull();
+      expect(
+        illinoisHoldings(
+          { ...snapshot, leads: [{ ...lead, row: swapped }] },
+          find,
+          at,
+          at,
+          new Set(),
+        ),
+      ).toHaveLength(0);
+    }
+    const next = context('2026-12-21');
+    const reversed = await checkIllinois(next, find, snapshot, 1);
+    expect(next.requested).toEqual([IL_UNITS]);
+    expect(reversed?.leads.every((l) => !l.evidence)).toBe(true);
   });
   it('paces and resumes, binding receipts to the officer, year, office and evidence time', async () => {
     const first = context();
