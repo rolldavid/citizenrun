@@ -11,6 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials } from './avatar';
+import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { Pressable } from './pressable';
@@ -81,8 +82,9 @@ const UNSEEN = {
  * message, at full contrast while unread, with a round brand dot at its end. A muted conversation
  * adds the mute icon after the age. The preview is always plain text: a link in it is never a link
  * here. The open thread's row is the brand color with its words in the color that reads on it, and
- * takes no hover or pressed fill. The row is one link whose name says who, what and when, and that
- * it is unread or muted. An avatar's initials are drawn over the row's target and never in it.
+ * takes no hover or pressed fill. The row is one link whose name says the words it shows, in the
+ * order it draws them: who, when and what, and that it is unread or muted. An avatar's initials
+ * are drawn over the row's target and never in it.
  */
 export function ConversationRow({
   person,
@@ -102,7 +104,9 @@ export function ConversationRow({
 
   const handle = AT + person.handle;
   const drawnPreview = preview ?? t('ui.message.removed');
-  const parts = { name: person.name ?? handle, preview: drawnPreview, time: ageLabel };
+  // The name says the words the row shows, in the order it draws them (D-874).
+  const who = person.name === null ? handle : `${person.name}. ${handle}`;
+  const parts = { name: who, preview: drawnPreview, time: ageLabel };
   const said = muted ? t('ui.conversation.labelMuted', parts) : t('ui.conversation.label', parts);
   const name = unread ? t('ui.row.unread', { label: said }) : said;
   // On the selected ground every word, the icon and the dot take the color that reads there.
@@ -162,12 +166,16 @@ export function ConversationRow({
                       </View>
                     )}
                   </View>
+                  {/* Each part stands in a box of its own: a space keeps its last word from
+                      running into the next part's first, so the row's text reads as its name. */}
+                  <WordSpace />
                   <View style={AGE}>
                     <Text role="caption" tone={quiet}>
                       {ageLabel}
                     </Text>
                     {muted ? <Icon name="mute" size="small" tone={quiet} /> : null}
                   </View>
+                  <WordSpace />
                 </View>
                 <View style={LINE}>
                   <View style={PREVIEW}>

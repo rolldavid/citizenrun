@@ -473,8 +473,8 @@ export const common = {
       report: 'Report',
     },
     conversation: {
-      label: '{{name}}. {{preview}}. {{time}}',
-      labelMuted: '{{name}}. Muted. {{preview}}. {{time}}',
+      label: '{{name}}. {{time}}. {{preview}}',
+      labelMuted: '{{name}}. {{time}}. {{preview}}. Muted',
     },
     tagPicker: { remove: 'Remove {{label}}' },
   },
