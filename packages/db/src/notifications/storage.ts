@@ -110,6 +110,12 @@ export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
 export const PostTargetSchema = z.object({ type: z.literal('post'), id: Id }).strict();
 export type PostTarget = z.infer<typeof PostTargetSchema>;
 
+/** A repost's original and the repost (03c section 4.4). */
+export const RepostTargetSchema = z
+  .object({ type: z.literal('post'), id: Id, repost_id: Id })
+  .strict();
+export type RepostTarget = z.infer<typeof RepostTargetSchema>;
+
 /** A top-level comment and its post. */
 export const CommentTargetSchema = z
   .object({ type: z.literal('comment'), id: Id, post_id: Id })
@@ -190,6 +196,7 @@ export type StoredNotificationType =
   | 'like'
   | 'comment'
   | 'reply'
+  | 'repost'
   | 'follow'
   | 'tag'
   | 'public_declaration'
@@ -222,6 +229,7 @@ export const TARGET_SCHEMAS = {
   like: PostTargetSchema,
   comment: CommentTargetSchema,
   reply: ReplyTargetSchema,
+  repost: RepostTargetSchema,
   follow: FollowTargetSchema,
   tag: PostTargetSchema,
   public_declaration: PublicDeclarationTargetSchema,
@@ -309,6 +317,29 @@ export function replyRow(input: {
     target,
     groupKey: `reply:${target.parent_id}`,
     dedupeKey: `reply:${target.parent_id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a live repost gives the original's author; the reposter is the actor, one group per original. */
+export function repostRow(input: {
+  originalId: string;
+  repostId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = RepostTargetSchema.parse({
+    type: 'post',
+    id: input.originalId,
+    repost_id: input.repostId,
+  });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'repost',
+    actorId,
+    target,
+    groupKey: `repost:${target.id}`,
+    dedupeKey: `repost:${target.id}:${actorId}:${dated(input.utcDate)}`,
     pinned: false,
   };
 }
