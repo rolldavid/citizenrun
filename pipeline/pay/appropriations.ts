@@ -1,5 +1,6 @@
 import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { vermontPayInForce } from './vermont-salary.ts';
+import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
@@ -383,6 +384,7 @@ export function payInForce(
   // every meeting. Never restore that amount from cached S03 or S04 outputs.
   // The statute-specific ceiling uses a separate pay_max proof.
   if (source === 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406') return false;
+  if (source === WA_ADJUSTMENT) return servicePeriod(today);
   if (source === FL_EDR_FY27) return countyCacheInForce(source, undefined, officeType, today);
   const daily = source ? DAILY_MEMBER_RATES.get(source) : undefined;
   if (daily) {

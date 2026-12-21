@@ -42,11 +42,13 @@ import { schoolRegisterEvidence, schoolRegisterQuote } from '../pay/school-regis
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
+  citedParts,
   PayRegisterRowSchema,
   StatutePageRowSchema,
   StatutePayRowSchema,
 } from '../pay/schema.ts';
 import type {
+  CitedPart,
   PayRegisterRow,
   StatuteMark,
   StatutePageRow,
@@ -287,23 +289,6 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
   if (bytes === null) return null;
   const text = gunzipSync(bytes).toString('utf8');
   return textSha256(text) === sha ? text : null;
-}
-
-type CitedPart = { readonly source_url: string; readonly quote: string };
-
-/** The cited parts of an entry, each with its page and quote. */
-function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
-  const parts: [StatutePart, CitedPart | null][] = [
-    ['pay', entry.pay],
-    ['pay_max', entry.pay_max],
-    ['benefits.health', entry.benefits?.health ?? null],
-    ['benefits.retirement', entry.benefits?.retirement ?? null],
-    ['full_time', entry.full_time],
-    ['hours_per_week', entry.hours_per_week],
-  ];
-  return parts.flatMap(([part, node]) =>
-    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
-  );
 }
 
 function priorMark(rows: readonly StatutePayRow[]) {
