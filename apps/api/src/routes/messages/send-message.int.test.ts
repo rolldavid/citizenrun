@@ -80,6 +80,12 @@ afterEach(async () => {
   await capture.stop();
 });
 
+/** Waits for the events of earlier requests, then forgets them. */
+async function settle(): Promise<void> {
+  await capture.flush();
+  capture.clear();
+}
+
 function now(): Date {
   return testApp.deps.clock.now();
 }
@@ -841,7 +847,7 @@ describe('request rules', () => {
 describe('events, jobs and read state', () => {
   it('events and jobs of a send', async () => {
     const { a, b, id } = await activePair();
-    capture.clear();
+    await settle();
     const sent = await expectSent(await send(id, a.auth, text()));
     await capture.flush();
     expect(capture.events).toEqual([
@@ -865,10 +871,8 @@ describe('events, jobs and read state', () => {
       (await queuedJobs(testApp.deps.db, 'notify.push')).map((job) => job.data),
     ).toContainEqual({ kind: 'message', messageId: muted.id, recipientId: b.id, sessionIds: null });
 
-    // Wait for the muted text's notifications before isolating the photo send.
-    // PostgreSQL can deliver them after the job becomes visible.
-    await capture.flush();
-    capture.clear();
+    // A photo: the sender only, and the media job only.
+    await settle();
     const photo = await expectSent(
       await send(id, a.auth, { id: messageId(), uploadKey: await photoUpload(a.auth) }),
     );
@@ -884,7 +888,7 @@ describe('events, jobs and read state', () => {
 
     // A hidden request message: request and unread to the recipient, nothing queued.
     const request = await requestPair();
-    capture.clear();
+    await settle();
     const hidden = await expectSent(
       await send(request.id, request.requester.auth, text(`Fixture ${FIXTURE_SLUR}`)),
     );

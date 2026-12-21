@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MockInstance } from 'vitest';
 
 import type * as NativeIndex from './index.native';
+import type * as WebIndex from './index.web';
 import type { Push, PushChannelId } from './types';
 
 type ExpoPermission = {
@@ -210,6 +211,103 @@ describe('push on phones: initialize', () => {
       throw new Error('fixture');
     });
     await expect(push.initialize(NAMES)).resolves.toBeUndefined();
+  });
+});
+
+describe('push on phones: the open-thread filter', () => {
+  const MESSAGE_DATA = { url: '/messages/c1', nid: null, t: 'message' };
+  const SHOWN: Behavior = {
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  };
+  const HIDDEN: Behavior = {
+    shouldShowBanner: false,
+    shouldShowList: false,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  };
+
+  it('the handler hides a notification the filter refuses', async () => {
+    push.setForegroundFilter(() => false);
+    await push.initialize(NAMES);
+    await expect(
+      capturedHandler().handleNotification({ request: { content: { data: MESSAGE_DATA } } }),
+    ).resolves.toEqual(HIDDEN);
+  });
+
+  it('the handler shows a notification the filter accepts', async () => {
+    push.setForegroundFilter(() => true);
+    await push.initialize(NAMES);
+    await expect(
+      capturedHandler().handleNotification({ request: { content: { data: MESSAGE_DATA } } }),
+    ).resolves.toEqual(SHOWN);
+  });
+
+  it("the filter receives the notification's data, and an empty object when data is null", async () => {
+    const received: unknown[] = [];
+    push.setForegroundFilter((data) => {
+      received.push(data);
+      return true;
+    });
+    await push.initialize(NAMES);
+    const handler = capturedHandler();
+    await handler.handleNotification({ request: { content: { data: MESSAGE_DATA } } });
+    // the library's type says data is a record; a payload without data arrives as null
+    const noData = { request: { content: { data: null } } } as unknown as Parameters<
+      Handler['handleNotification']
+    >[0];
+    await handler.handleNotification(noData);
+    await handler.handleNotification({ request: { content: {} } });
+    expect(received).toEqual([MESSAGE_DATA, {}, {}]);
+  });
+
+  it('a filter set after initialize applies to the next notification', async () => {
+    await push.initialize(NAMES);
+    const handler = capturedHandler();
+    const notification = { request: { content: { data: MESSAGE_DATA } } };
+    await expect(handler.handleNotification(notification)).resolves.toEqual(SHOWN);
+    push.setForegroundFilter((data) => data['url'] !== '/messages/c1');
+    await expect(handler.handleNotification(notification)).resolves.toEqual(HIDDEN);
+    await expect(
+      handler.handleNotification({ request: { content: { data: TAP_DATA } } }),
+    ).resolves.toEqual(SHOWN);
+    push.setForegroundFilter(() => true);
+    await expect(handler.handleNotification(notification)).resolves.toEqual(SHOWN);
+    expect(lib.setNotificationHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it('a filter that throws shows the notification', async () => {
+    push.setForegroundFilter(() => {
+      throw new Error('fixture filter failure');
+    });
+    await push.initialize(NAMES);
+    await expect(
+      capturedHandler().handleNotification({ request: { content: { data: MESSAGE_DATA } } }),
+    ).resolves.toEqual(SHOWN);
+  });
+
+  it('every notification shows before a filter is set', async () => {
+    await push.initialize(NAMES);
+    const handler = capturedHandler();
+    for (const data of [MESSAGE_DATA, TAP_DATA, {}]) {
+      await expect(handler.handleNotification({ request: { content: { data } } })).resolves.toEqual(
+        SHOWN,
+      );
+    }
+  });
+
+  it("the web's setForegroundFilter does nothing", async () => {
+    vi.resetModules();
+    const web = (await vi.importActual<typeof WebIndex>('./index.web')).push;
+    const filter = vi.fn(() => false);
+    expect(() => {
+      web.setForegroundFilter(filter);
+    }).not.toThrow();
+    await web.initialize(NAMES);
+    expect(filter).not.toHaveBeenCalled();
+    expect(lib.setNotificationHandler).not.toHaveBeenCalled();
   });
 });
 

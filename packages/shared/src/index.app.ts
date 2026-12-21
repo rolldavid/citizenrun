@@ -50,6 +50,9 @@ export * from './schemas/geo.ts';
 export * from './schemas/users.ts';
 export * from './schemas/run.ts';
 export * from './schemas/notifications.ts';
+// The live-update frames and their constants: the app's socket reads both.
+export * from './schemas/realtime.ts';
+export * from './realtime/index.ts';
 // The admin web build resolves this entry too and reads the admin action names.
 export * from './schemas/admin-actions.ts';
 export * from './http/mutator.ts';

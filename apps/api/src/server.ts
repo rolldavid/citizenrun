@@ -9,6 +9,8 @@ import { createDeps } from './deps.ts';
 import { loadEnv, logMissingOwnerInputs } from './env.ts';
 import type { ApiEnv } from './env.ts';
 import { API_HARD_STOP_MS, drainServer } from './lib/lifecycle.ts';
+import { startRealtime } from './realtime/runtime.ts';
+import { createWsServer, serveWebSocket } from './realtime/ws-route.ts';
 import {
   errorClassOf,
   installProcessErrorHandlers,
@@ -60,8 +62,20 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     }
     throw error;
   }
+  // The listener and the hub run before the server accepts anything (03d section 7.4). The listener
+  // is one client outside the pool, so the process holds exactly one LISTEN connection (D-138).
+  const realtime = await startRealtime({
+    db: runtime.db,
+    databaseUrl: env.DATABASE_URL,
+    logger,
+    now: () => runtime.clock.now(),
+    random: Math.random,
+  });
   // A running service strips undeclared response keys; the mailbox exists only locally (E-AUTH-11).
-  const app = createApp(runtime, { devMailbox: devMailboxEnabled(env) });
+  const app = createApp(
+    { ...runtime, realtime: { hub: realtime.hub } },
+    { devMailbox: devMailboxEnabled(env) },
+  );
   // The web export is read once, before serving (D-163); without one the API still runs.
   try {
     await webAssetsFor(runtime);
@@ -77,9 +91,17 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   runtime.modelCache.start();
   // Started means listening (D-807): the line is written once the port is bound, and a failed
   // bind ends in `api.start_failed`.
-  const server = serve({ fetch: app.fetch, port: env.PORT, hostname: '0.0.0.0' }, () => {
-    logger.info('api.started', { port: env.PORT });
-  });
+  const server = serve(
+    {
+      fetch: app.fetch,
+      port: env.PORT,
+      hostname: '0.0.0.0',
+      websocket: serveWebSocket(createWsServer()),
+    },
+    () => {
+      logger.info('api.started', { port: env.PORT });
+    },
+  );
   server.on(
     'error',
     serverErrorHandler(logger, (code) => {
@@ -95,6 +117,9 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
     stopping = true;
     logger.info('api.stopping', { signal });
     runtime.lifecycle.beginDrain();
+    // Sockets close with 1001 and upgrades answer 503 before the server closes, so the drain does
+    // not wait on upgraded connections (D-233).
+    await realtime.stop();
     await drainServer(server, { hardStopMs: API_HARD_STOP_MS, logger });
     runtime.modelCache.stop();
     await runtime.close();

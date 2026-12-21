@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useReauth } from '@/features/auth';
 import { readMeFromCache, useMe } from '@/features/system';
 import { clearRememberedNext, replaceWith } from '@/lib/navigation';
-import { setSessionPresence } from '@/lib/session-state';
+import { setSessionEnding, setSessionPresence } from '@/lib/session-state';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
 import { queryClient } from '@/platform/query-client';
@@ -36,6 +36,8 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
     busy.current = true;
     setStatus('deleting');
     setErrorCode(null);
+    // The server closes the live socket for this end (4401); this flow ends the session and leaves.
+    setSessionEnding(true);
     void deleteAccount().then((outcome) => {
       if (outcome.ok) {
         setKeptMe(readMeFromCache(queryClient.get()));
@@ -43,6 +45,7 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
         return;
       }
       busy.current = false;
+      setSessionEnding(false);
       const code = failureCode(outcome.failure);
       if (code === 'recent_sign_in_required') {
         setStatus('confirming');
@@ -63,6 +66,7 @@ export function useSettingsDeleteAccountViewModel(): SettingsDeleteViewModel {
       clearRememberedNext();
       await session.endLocal('account_deleted');
       replaceWith('/');
+      setSessionEnding(false);
     })();
   }, [status]);
 

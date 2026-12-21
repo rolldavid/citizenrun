@@ -16,6 +16,7 @@ import { secureHeaders } from './middleware/secure-headers.ts';
 import { sessionMiddleware } from './middleware/session.ts';
 import { requestVariables } from './middleware/variables.ts';
 import { documentFor } from './openapi.ts';
+import { registerWsRoute } from './realtime/ws-route.ts';
 import type { OpenApiDocument } from './openapi.ts';
 import { createRouter } from './router.ts';
 import type { ApiEnv as RouterEnv } from './router.ts';
@@ -48,6 +49,10 @@ export function createApp(deps: Deps, options: AppOptions = {}): OpenAPIHono<Rou
     in: 'cookie',
     name: SESSION_COOKIE_WIRE_NAME,
   });
+
+  // The socket upgrade answers before every middleware, so neither the security headers nor the /v1
+  // chain run on it (D-232); it is not an operation of the document (E-WS-01).
+  registerWsRoute(app, deps);
 
   const index = createRouteMetaIndex();
   app.use('*', requestVariables(deps));

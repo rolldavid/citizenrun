@@ -93,6 +93,17 @@ vi.mock('expo-file-system', () => {
   }
   return { File, Paths: { document: { uri: 'fixture-document-directory' } } };
 });
+// The web file's configured socket origin, settable per case; null unless a case sets it.
+const envState = vi.hoisted(() => ({ wsOrigin: null as string | null }));
+vi.mock('@/lib/env', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return {
+    ...actual,
+    get wsOrigin() {
+      return envState.wsOrigin;
+    },
+  };
+});
 vi.mock('@citizenrun/shared', async (importOriginal) => {
   const actual = await importOriginal<typeof shared>();
   return {
@@ -180,6 +191,7 @@ beforeEach(() => {
   fs.created = [];
   consoleSpies = CONSOLE_METHODS.map((method) => vi.spyOn(console, method));
   rn.Platform.OS = 'ios';
+  envState.wsOrigin = null;
   constants.expoConfig = {
     version: '1.4.0',
     hostUri: DEV_HOST_URI,
@@ -713,5 +725,115 @@ describe('session tokens', () => {
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+/** Every RecordingWebSocket constructed, oldest first. */
+const sockets: { readonly args: unknown[] }[] = [];
+
+/** Stands in for the global WebSocket: keeps its constructor's arguments and opens nothing. */
+class RecordingWebSocket {
+  readonly args: unknown[];
+  constructor(...args: unknown[]) {
+    this.args = args;
+    sockets.push(this);
+  }
+}
+
+/** The arguments of every construction, oldest first. */
+function constructions(): unknown[][] {
+  return sockets.map((socket) => socket.args);
+}
+
+describe('session realtime', () => {
+  beforeEach(() => {
+    sockets.length = 0;
+    vi.stubGlobal('WebSocket', RecordingWebSocket);
+  });
+
+  async function signedInPhone(apiOrigin: string): Promise<Loaded> {
+    constants.expoConfig = { version: '1.4.0', extra: { apiOrigin } };
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    return phone;
+  }
+
+  it('phones open the socket at the API origin with the bearer header', async () => {
+    const phone = await signedInPhone('https://api.example.test');
+    const socket = phone.session.openRealtimeSocket('ios/1.4.0');
+    expect(socket).toBeInstanceOf(RecordingWebSocket);
+    expect(constructions()).toEqual([
+      [
+        'wss://api.example.test/v1/ws',
+        [],
+        { headers: { Authorization: 'Bearer ' + TOKEN, 'X-OS-Client': 'ios/1.4.0' } },
+      ],
+    ]);
+  });
+
+  it('the token never appears in the socket URL', async () => {
+    const phone = await signedInPhone('https://api.example.test');
+    phone.session.openRealtimeSocket('android/1.4.0');
+    const [url] = constructions()[0] ?? [];
+    expect(typeof url).toBe('string');
+    expect(String(url)).not.toContain(TOKEN);
+    expect(String(url)).not.toContain('?');
+  });
+
+  it('an http API origin becomes ws', async () => {
+    const phone = await signedInPhone('http://192.168.1.20:8080');
+    phone.session.openRealtimeSocket('ios/1.4.0');
+    expect(constructions()[0]?.[0]).toBe('ws://192.168.1.20:8080/v1/ws');
+  });
+
+  it('without a token the socket carries only the client header', async () => {
+    constants.expoConfig = { version: '1.4.0', extra: { apiOrigin: 'https://api.example.test' } };
+    const phone = await load('native');
+    phone.session.openRealtimeSocket('ios/1.4.0');
+    expect(constructions()).toEqual([
+      ['wss://api.example.test/v1/ws', [], { headers: { 'X-OS-Client': 'ios/1.4.0' } }],
+    ]);
+
+    // After a session end the token in memory is gone, so the header goes too.
+    sockets.length = 0;
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    await phone.session.endLocal('logout');
+    phone.session.openRealtimeSocket('ios/1.4.0');
+    expect(constructions()).toEqual([
+      ['wss://api.example.test/v1/ws', [], { headers: { 'X-OS-Client': 'ios/1.4.0' } }],
+    ]);
+  });
+
+  it('a phone with no API origin throws session.no_origin', async () => {
+    constants.expoConfig = { version: '1.4.0' };
+    const phone = await load('native');
+    expect(thrown(() => phone.session.openRealtimeSocket('ios/1.4.0'))).toMatchObject({
+      name: 'PlatformError',
+      module: 'session',
+      code: 'session.no_origin',
+    });
+    expect(constructions()).toEqual([]);
+  });
+
+  it('the web opens the socket at the page origin with the client value', async () => {
+    vi.stubGlobal('window', { location: { origin: 'https://app.example.test' } });
+    const web = await load('web');
+    web.session.openRealtimeSocket('web/1.4.0');
+    expect(constructions()).toEqual([['wss://app.example.test/v1/ws?client=web%2F1.4.0']]);
+  });
+
+  it('an http page origin becomes ws on the web', async () => {
+    vi.stubGlobal('window', { location: { origin: 'http://localhost:8080' } });
+    const web = await load('web');
+    web.session.openRealtimeSocket('web');
+    expect(constructions()).toEqual([['ws://localhost:8080/v1/ws?client=web']]);
+  });
+
+  it('the configured socket origin wins on the web', async () => {
+    envState.wsOrigin = 'ws://localhost:8080';
+    vi.stubGlobal('window', { location: { origin: 'http://localhost:8081' } });
+    const web = await load('web');
+    web.session.openRealtimeSocket('web');
+    expect(constructions()).toEqual([['ws://localhost:8080/v1/ws?client=web']]);
   });
 });
