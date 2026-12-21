@@ -2,7 +2,8 @@
 // adapter. It streams the Department's "Full Campaign Finance Report Export", one zip a year of
 // comma-separated files, through the fetcher without storing it. The filer file lists one row per
 // report filed (its filer, year, report cycle, office and district); the filers whose reports name a
-// seat in the House or the Senate are the campaigns read. The contributions file gives each
+// seat in the House or the Senate, or one of the statewide offices of PA_STATEWIDE_OFFICES, are the
+// campaigns read. The contributions file gives each
 // report's itemised contributions with the report form's section: Schedule I Parts A and C
 // (contributions received from political committees) are organisations, named as filed; Parts B and
 // D (all other contributions) are individuals, summed in memory per filer, class and category: the
@@ -78,6 +79,24 @@ const RECORDED_FILER = /^filer_\d{4}\.txt$/u;
 export const PA_CHAMBER_OFFICES: Readonly<Record<string, Chamber>> = {
   STH: 'house',
   STS: 'senate',
+};
+/**
+ * The filer file's office codes of the statewide offices, as the Department's office code table
+ * names them, each with the office type the Pennsylvania templates give the office
+ * (STATE_SCOPE_STATEWIDE_TYPES): the Governor, the Lieutenant Governor, the Attorney General, the
+ * Auditor General, the State Treasurer, and the justices and judges of the Supreme, Superior and
+ * Commonwealth Courts. A judge of the Courts of Common Pleas or of a municipal or traffic court
+ * sits on a trial court, and Philadelphia's offices are a city's: none is listed.
+ */
+export const PA_STATEWIDE_OFFICES: Readonly<Record<string, string>> = {
+  GOV: 'governor',
+  LTG: 'statewide-executive-other',
+  ATT: 'attorney-general',
+  AUD: 'statewide-executive-other',
+  TRE: 'state-treasurer',
+  SPM: 'state-appellate-judge',
+  SPR: 'state-appellate-judge',
+  CCJ: 'state-appellate-judge',
 };
 /** The report cycles of the Department's reporting calendar, Cycle 1 to Cycle 7: one report a year each. */
 export const PA_REGULAR_CYCLES: readonly string[] = ['1', '2', '3', '4', '5', '6', '7'];
@@ -227,6 +246,13 @@ export const paDosProfile: StateAdapterProfile = {
     }
     const code = officeText.trim().toUpperCase();
     return Object.hasOwn(PA_CHAMBER_OFFICES, code) ? (PA_CHAMBER_OFFICES[code] ?? null) : null;
+  },
+  statewideOfficeOf(officeText): string | null {
+    if (officeText === null) {
+      return null;
+    }
+    const code = officeText.trim().toUpperCase();
+    return Object.hasOwn(PA_STATEWIDE_OFFICES, code) ? (PA_STATEWIDE_OFFICES[code] ?? null) : null;
   },
   termYears: null,
   duplicateRule: 'superseded_original',
@@ -410,10 +436,18 @@ function newerReport(a: PaReport, b: PaReport): boolean {
   return a.year !== b.year ? a.year > b.year : filedAfter(a, b);
 }
 
+/** True when a filer file's office code names a House or Senate seat or a statewide office. */
+export function paSeatOffice(office: string | null): boolean {
+  return (
+    office !== null &&
+    (Object.hasOwn(PA_CHAMBER_OFFICES, office) || Object.hasOwn(PA_STATEWIDE_OFFICES, office))
+  );
+}
+
 /**
- * The filers whose reports name a House or Senate seat: one per FILERID, its office and district
- * those of its newest report that names a seat, named by the filer name its reports carry most
- * (the newest on a tie). Ascending `filerId`.
+ * The filers whose reports name a House or Senate seat or a statewide office: one per FILERID, its
+ * office and district those of its newest report that names one, named by the filer name its
+ * reports carry most (the newest on a tie). Ascending `filerId`.
  */
 export function paFilersOf(reports: Iterable<PaReport>): {
   filers: StateFiler[];
@@ -432,7 +466,7 @@ export function paFilersOf(reports: Iterable<PaReport>): {
     let newest: { report: PaReport; name: string } | null = null;
     const names = new Map<string, number>();
     for (const report of list) {
-      if (report.office !== null && Object.hasOwn(PA_CHAMBER_OFFICES, report.office)) {
+      if (paSeatOffice(report.office)) {
         if (seat === null || newerReport(report, seat)) seat = report;
       }
       if (report.name !== null) {
