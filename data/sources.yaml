@@ -8972,7 +8972,7 @@
   attribution: The Florida Senate
   robots_checked_on: 2026-12-16
   ci_status: unknown
-  notes: "Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
+  notes: "Monthly records ingest also checks the Senate /Session/Bill/<yyyy>/<n>/ByVersion view for current enrolled text, explicit posting dates and exact BillText links. Checked 2026-12-21 for regular 2025 and 2026 bills. Keeps the original version notes, document date and receipt hash. Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
   hosts: [www.flsenate.gov]
   cadence: daily
   schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }

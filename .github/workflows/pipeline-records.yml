@@ -231,7 +231,7 @@ jobs:
         run: |
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          reader='(CA|CO|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT)'
+          reader='(CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT)'
           reviewed="^${reader}(,${reader})*$"
           if [[ "$SCOPE" =~ $reviewed && ",$SCOPE," == *",$STATE,"* ]]; then
             pnpm run pipeline records-openstates --scope "$STATE"

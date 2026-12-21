@@ -31,6 +31,7 @@ export function aliasDigest(
 const readerRevisions = {
   CA: 2,
   CO: 1,
+  FL: 1,
   GA: 1,
   IA: 1,
   MA: 2,

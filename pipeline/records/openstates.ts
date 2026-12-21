@@ -99,6 +99,7 @@ import type {
   RawVote,
 } from './openstates-build.ts';
 import { coloradoVersionDates } from './openstates-colorado.ts';
+import { floridaVersionEvidence } from './openstates-florida.ts';
 import { latestExecutiveOutput } from './executive-io.ts';
 import {
   DEFAULT_WINDOW_FROM,
@@ -249,6 +250,7 @@ type BuiltState = {
   readonly rates: Record<string, number>;
   readonly sourceHosts: readonly string[];
   readonly commit: CommitState;
+  readonly versionChecks: readonly Check[];
 };
 
 type StateOutcome =
@@ -1035,7 +1037,7 @@ function billText(method: RecordsMethod, bill: RawBill, raw: string | null): Bil
   };
 }
 
-function phaseTwo(
+async function phaseTwo(
   method: RecordsMethod,
   one: PhaseOne,
   bodies: readonly RecordsBodyEntry[],
@@ -1046,8 +1048,9 @@ function phaseTwo(
     readonly checkedAt: string;
     readonly today: string;
     readonly cursor: CommitState['cursor'];
+    readonly florida?: RunContext;
   },
-): BuiltState {
+): Promise<BuiltState> {
   const { state, counts } = one;
   const cacheTexts = new Map<string, string>();
   const hosts = new Set<string>();
@@ -1184,6 +1187,38 @@ function phaseTwo(
     versionsByMeasure.set(measureKey, version);
   }
 
+  const versionChecks: Check[] = [];
+  if (
+    state.state === 'FL' &&
+    ctx.florida &&
+    ['fl-house', 'fl-senate'].every((key) => bodyHosts.get(key)?.includes('www.flsenate.gov'))
+  ) {
+    const verified = await floridaVersionEvidence(ctx.florida, {
+      measures,
+      versions: versionsByMeasure,
+      bills: state.bills,
+      rolls: [...one.votes.rollCalls.values()].flat(),
+      counts,
+    });
+    for (const version of versions) {
+      const evidence = verified.get(version.measure_key);
+      if (!evidence) continue;
+      version.dated_versions = evidence.dates;
+      version.version_date = evidence.dates.at(-1)?.date ?? null;
+      version.source_url = evidence.url;
+      hosts.add(hostOf(evidence.url));
+      versionChecks.push({
+        name: 'fl_version_page',
+        passed: true,
+        detail: JSON.stringify({
+          version: version.source_key,
+          url: evidence.url,
+          sha256: evidence.sha256,
+        }),
+      });
+    }
+  }
+
   // Ties and decisions, per body.
   const rollCalls: RollCallRow[] = [];
   const versionMaps = new Map<string, readonly VersionMapRow[]>();
@@ -1252,6 +1287,7 @@ function phaseTwo(
     counts,
     rates,
     sourceHosts: sortedHosts.slice(0, SOURCE_HOSTS_MAX),
+    versionChecks,
     commit: {
       bodies: bodies.map((body) => body.key),
       versionMaps,
@@ -1460,7 +1496,8 @@ async function prepareRun(
   const people = await loadPublishedPeopleKeys(ctx);
   for (const [state, one] of ones) {
     try {
-      let built = phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+      let built = await phaseTwo(method, one, bodiesByState.get(state) ?? [], {
+        ...(state === 'FL' && transport === 'fetch' ? { florida: ctx } : {}),
         texts,
         extract: read.extract,
         peopleKeys: people?.keys ?? null,
@@ -1637,7 +1674,10 @@ export function createRecordsOpenstatesStage(
             sha256: files[i]?.sha256 ?? '',
           })),
         ],
-        checks: digest ? [{ name: ALIAS_CHECK, passed: true, detail: digest }] : [],
+        checks: [
+          ...built.versionChecks,
+          ...(digest ? [{ name: ALIAS_CHECK, passed: true, detail: digest }] : []),
+        ],
         datasets: {
           [DATASET]: { edition: month, downloaded_on: ctx.today, source_url: dumpUrl(month) },
         },
