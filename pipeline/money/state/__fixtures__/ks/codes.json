@@ -1,0 +1,74 @@
+{
+  "header": [
+    "Candidate's Name",
+    "Contributor's Name",
+    "Occupation and Industry",
+    "Date Received/Type",
+    "Amount",
+    "In-Kind Amount",
+    "In-Kind Description",
+    "Period Covered"
+  ],
+  "exports": {
+    "2017": {
+      "rows": 5946,
+      "bytes": 9594644,
+      "candidates": 29
+    },
+    "2018": {
+      "rows": 28210,
+      "bytes": 45891451,
+      "candidates": 42
+    },
+    "2019": {
+      "rows": 2518,
+      "bytes": 4053962,
+      "candidates": 10
+    },
+    "2020": {
+      "rows": 3429,
+      "bytes": 5530215,
+      "candidates": 6
+    },
+    "2021": {
+      "rows": 25331,
+      "bytes": 41179937,
+      "candidates": 20
+    },
+    "2022": {
+      "rows": 49643,
+      "bytes": 80918257,
+      "candidates": 21
+    },
+    "2023": {
+      "rows": 3920,
+      "bytes": 6317920,
+      "candidates": 10
+    },
+    "2024": {
+      "rows": 3928,
+      "bytes": 6331113,
+      "candidates": 7
+    },
+    "2025": {
+      "rows": 15253,
+      "bytes": 24755108,
+      "candidates": 23
+    },
+    "2026": {
+      "rows": 36537,
+      "bytes": 59510618,
+      "candidates": 23
+    }
+  },
+  "tenders": {
+    "": 2012,
+    "Cash": 1249,
+    "Check": 40569,
+    "Credit Card": 123664,
+    "E Funds": 6817,
+    "Loan": 123,
+    "Other": 170,
+    "Refund": 111
+  }
+}
