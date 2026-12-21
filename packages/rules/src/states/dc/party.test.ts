@@ -187,7 +187,11 @@ describe('District of Columbia party part', () => {
     const third = track(republican, { date: '2038-06-15', kind: 'primary', party: 'republican' });
     expect(third?.opensOn?.value).toBe('2038-02-22');
     expect(out?.whereToFile?.value).toBe('the District of Columbia Board of Elections');
-    expect([out?.fee, out?.signatures, out?.petitionDue]).toEqual([null, null, null]);
+    expect([out?.fee, out?.signatures, out?.petitionDue?.value]).toEqual([
+      null,
+      null,
+      '2030-03-20',
+    ]);
   });
 
   it('only a party primary has a track, and no primary has a certification day', () => {

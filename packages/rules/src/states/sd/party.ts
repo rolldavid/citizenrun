@@ -143,6 +143,21 @@ const PETITION_OFFICE: Citation = {
   quote:
     'With the auditor of the county in which the individual is a candidate, for all county offices.',
 };
+const WITHDRAWAL_BEFORE_2026_LAW: Citation = {
+  citation: 'SDCL 12-6-8.1 (before SL 2026, ch 35, § 6)',
+  sourceUrl: HB_1095_ENGROSSED,
+  quote: 'not later than two days after the last Tuesday in March at five p.m.',
+  validFrom: SERVED_FROM,
+  validTo: BEFORE_SL_2026_CH_35,
+};
+const WITHDRAWAL_AFTER_2026_LAW: Citation = {
+  citation: 'SDCL 12-6-8.1',
+  sourceUrl: `${STATUTES}12-6-8.1.html`,
+  quote:
+    'before five p.m. local time, on the first Thursday after the deadline for filing a nominating petition.',
+  validFrom: SL_2026_CH_35_FROM,
+  validTo: null,
+};
 
 /** Days from election day to the last day of the county canvass (12-20-36). */
 const CANVASS_DAYS = 6;
@@ -154,6 +169,7 @@ type PetitionRule = {
   readonly tuesday: 3 | -1;
   readonly deadline: Citation;
   readonly office: Citation;
+  readonly withdrawal: Citation;
 };
 
 const PETITION_RULES: readonly Versioned<PetitionRule>[] = [
@@ -164,12 +180,18 @@ const PETITION_RULES: readonly Versioned<PetitionRule>[] = [
       tuesday: -1,
       deadline: PETITION_DEADLINE_BEFORE_2026_LAW,
       office: PETITION_OFFICE_BEFORE_2026_LAW,
+      withdrawal: WITHDRAWAL_BEFORE_2026_LAW,
     },
   },
   {
     validFrom: SL_2026_CH_35_FROM,
     validTo: null,
-    rule: { tuesday: 3, deadline: PETITION_DEADLINE, office: PETITION_OFFICE },
+    rule: {
+      tuesday: 3,
+      deadline: PETITION_DEADLINE,
+      office: PETITION_OFFICE,
+      withdrawal: WITHDRAWAL_AFTER_2026_LAW,
+    },
   },
 ];
 
@@ -257,7 +279,7 @@ function petitionTrack(year: number, contestDate: IsoDate): TrackOut {
     signatures: null,
     alternatives: [],
     whereToFile: computed('the county auditor', rule.office),
-    withdrawalDeadline: null,
+    withdrawalDeadline: computed(addDays(close, 2), rule.withdrawal),
   };
 }
 

@@ -259,6 +259,8 @@ describe('South Dakota party part', () => {
     expect(precinct?.petitionOpens).toBeNull();
     expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.petitionDue?.value).toBe('2028-03-21');
+    expect(track?.withdrawalDeadline?.value).toBe('2028-03-23');
+    expect(track?.withdrawalDeadline?.citation.citation).toBe('SDCL 12-6-8.1');
     expect(track?.whereToFile?.value).toBe('the county auditor');
     expect(track?.whereToFile?.citation.citation).toBe('SDCL 12-6-4');
     // The lesser of one percent of the party's vote for governor and fifty (12-6-7): not a rule

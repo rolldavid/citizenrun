@@ -247,6 +247,16 @@ const PRIMARY_PETITION_WINDOW = code(
 const DIRECT_NOMINATION_TEXT =
   'A duly qualified candidate for the office of Delegate, Chairman of the Council, member of the Council, Mayor, or Attorney General, may, subject to the provisions of this subsection, be nominated directly as such a candidate for election for such office (including any such election to be held to fill a vacancy). Such person shall be nominated by petition: (A) Filed with the Board not less than 90 days before the date of such general election; and (B) In the case of a person who is a candidate for the office of member of the Council (other than the Chairman or an at-large member), signed by 500 voters who are duly registered under § 1-1001.07 in the ward from which the candidate seeks election; and in the case of a person who is a candidate for the office of Delegate, Chairman of the Council, at-large member of the Council, Mayor, or Attorney General, signed by duly registered voters equal in number to 11/2 per centum of the total number of registered voters in the District, as shown by the records of the Board as of 144 days before the date of such election, or by 3,000 persons duly registered under § 1-1001.07, whichever is less. No signatures on such a petition may be counted which have been made on such petition more than 144 days before the date of such election.';
 const DIRECT_NOMINATION = code('1-1001.08', '1-1001.08(j)(1)', DIRECT_NOMINATION_TEXT);
+const CALENDAR_2026 =
+  'https://dcboe.org/getmedia/3a7e75bc-4a1b-4aa6-9fc3-f30163beb2b5/2026-Primary-Election-Calendar-Version-01262026.pdf';
+const WITHDRAWAL: Citation = {
+  citation: '3 DCMR § 603.4',
+  sourceUrl: CALENDAR_2026,
+  quote:
+    'Last day for candidates to submit affidavits withdrawing their nominations so that their names are not printed on the official election ballot [3 DCMR § 603.4 (54 days before the election)].',
+  validFrom: SERVED_FROM,
+  validTo: null,
+};
 
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
@@ -296,6 +306,7 @@ function partyPrimary(office: OfficeRef, contest: ContestRef, holidays: StateHol
     signatures: isWard(office)
       ? computed({ kind: 'fixed', count: 250 }, WARD_PRIMARY_PETITION)
       : computed({ kind: 'fixed', count: 2000 }, PRIMARY_SIGNATURES),
+    withdrawalDeadline: rolled(daysBefore(contest.date, 54), holidays, WITHDRAWAL),
   });
 }
 
@@ -306,6 +317,7 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
     petitionOpens: computed(daysBefore(contest.date, 144), DIRECT_NOMINATION),
     petitionDue: closesOn,
     signatures: computed({ kind: 'fixed', count: isWard(office) ? 500 : 3000 }, DIRECT_NOMINATION),
+    withdrawalDeadline: rolled(daysBefore(contest.date, 54), holidays, WITHDRAWAL),
   });
 }
 

@@ -226,6 +226,11 @@ export const FILING_PERIOD = cite(
   NRS_293,
   'For all other candidates, the first Monday in March of the year in which the election is to be held and not later than 5 p.m. on the second Friday after the first Monday in March.',
 );
+export const NO_PETITION = cite(
+  'NRS 293.177(1)',
+  NRS_293,
+  'a name may not be printed on a ballot to be used at a primary election unless the person named has filed a declaration of candidacy with the appropriate filing officer and paid the filing fee required by NRS 293.193',
+);
 export const WITHDRAWAL = cite(
   'NRS 293.202(1)',
   NRS_293,
@@ -258,7 +263,14 @@ export const REGENTS_FEE_2026 = cite(
   'NO FEE—office has no compensation (NRS 293.193(2))',
   FEES_FROM,
 );
+/** State Board of Education members are compensated state officers (NRS 293.109, NRS 385.050). */
+export const STATE_BOARD_FEE = cite(
+  'NRS 293.193(1)',
+  NRS_293,
+  'Any state office, other than Governor or justice of the Supreme Court....... 200',
+);
 const TRUSTEE_FEE_CENTS = 3000;
+const STATE_BOARD_FEE_CENTS = 20_000;
 
 /** The first Monday in March of `year`: the filing period opens (NRS 293.177(1)(b)). */
 export function filingOpens(year: number): IsoDate {
@@ -284,6 +296,9 @@ export function withdrawalDeadline(lastDay: IsoDate, holidays: StateHolidays): I
 }
 
 function feeFor(office: OfficeRef, contestDate: IsoDate): TrackOut['fee'] {
+  if (office.officeTypeId === 'state-education-board') {
+    return computed({ kind: 'fixed', cents: STATE_BOARD_FEE_CENTS }, STATE_BOARD_FEE);
+  }
   if (contestDate < FEES_FROM) {
     return null;
   }
@@ -332,7 +347,7 @@ function filingTracksFor(
       petitionOpens: null,
       petitionDue: null,
       fee: feeFor(office, contest.date),
-      signatures: null,
+      signatures: computed({ kind: 'none' }, NO_PETITION),
       alternatives: [],
       whereToFile: whereToFile(office),
       withdrawalDeadline: computed(withdrawalDeadline(closes, holidays), WITHDRAWAL),

@@ -219,7 +219,7 @@ describe('Mississippi counties family rules', () => {
       );
       expect(party.fee?.citation.quote).not.toContain('Independent Candidates');
       expect(party.fee?.citation.quote).toContain('appropriate county party executive committee');
-      expect(party.signatures).toBeNull();
+      expect(party.signatures?.value).toEqual({ kind: 'none' });
     },
   );
 

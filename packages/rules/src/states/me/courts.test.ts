@@ -209,6 +209,8 @@ describe('Maine courts part', () => {
     });
     expect(primary?.signatures?.value).toEqual({ kind: 'range', min: 150, max: 200 });
     expect(primary?.signatures?.citation.citation).toBe('21-A M.R.S. §335(5)(D)');
+    expect(primary?.withdrawalDeadline?.value).toBe('2024-04-02');
+    expect(primary?.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. §371(4)');
     if (primary?.signatures != null) {
       expect(evaluateSignatures(primary.signatures.value, { office: york })).toBe(150);
     }
@@ -217,6 +219,8 @@ describe('Maine courts part', () => {
       contest: { date: '2024-11-05', kind: 'general', party: null },
     });
     expect(independent?.signatures?.value).toEqual({ kind: 'range', min: 300, max: 400 });
+    expect(independent?.withdrawalDeadline?.value).toBe('2024-08-27');
+    expect(independent?.withdrawalDeadline?.citation.citation).toBe('21-A M.R.S. §374-A(3)(A)');
     // Somerset County's own petitions: no section read states the count.
     const [nonpartisan] = rules.filingTracks({
       office: somerset,
@@ -264,6 +268,7 @@ describe('Maine courts part', () => {
     });
     expect(general2026[1]?.closesOn.value).toBe('2026-08-25');
     expect(general2026[1]?.closesOn.citation.citation).toBe('21-A M.R.S. §722-A(1)');
+    expect(general2026[1]?.signatures?.value).toEqual({ kind: 'none' });
   });
 
   it('elections follow the schedule', () => {

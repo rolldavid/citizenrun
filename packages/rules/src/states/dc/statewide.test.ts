@@ -321,6 +321,8 @@ describe('DC statewide part', () => {
       expect(ward.signatures?.value).toEqual({ kind: 'fixed', count: 250 });
       expect(ward.closesOn.citation.citation).toBe('D.C. Code § 1-1001.08(i)(2)');
       expect(ward.whereToFile?.value).toBe('District of Columbia Board of Elections');
+      expect(ward.withdrawalDeadline?.value).toBe('2026-04-23');
+      expect(ward.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
       const chair = byKind(
         rules.filingTracks({ office: CHAIR, contest: primary('2026-06-16', 'republican') }),
         'party_primary',
@@ -345,6 +347,8 @@ describe('DC statewide part', () => {
         closesTime: '17:00',
       });
       expect(ward.signatures?.value).toEqual({ kind: 'fixed', count: 500 });
+      expect(ward.withdrawalDeadline?.value).toBe('2026-09-10');
+      expect(ward.withdrawalDeadline?.citation.citation).toBe('3 DCMR § 603.4');
       const delegate = byKind(
         rules.filingTracks({ office: DELEGATE, contest: general('2026-11-03') }),
         'independent',

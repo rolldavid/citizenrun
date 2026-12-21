@@ -110,6 +110,15 @@ const WHERE = cite(
   'The nominating petition and supporting affidavits shall be filed in person at the Board’s office',
   IN_FORCE_2024,
 );
+const CALENDAR_2026 =
+  'https://dcboe.org/getmedia/3a7e75bc-4a1b-4aa6-9fc3-f30163beb2b5/2026-Primary-Election-Calendar-Version-01262026.pdf';
+const WITHDRAWAL_DAYS = 54;
+const WITHDRAWAL = cite(
+  '3 DCMR § 603.4',
+  CALENDAR_2026,
+  'Last day for candidates to submit affidavits withdrawing their nominations so that their names are not printed on the official election ballot [3 DCMR § 603.4 (54 days before the election)].',
+  '2022-01-01',
+);
 
 /** Whether the contest is the general election of an even-numbered year. */
 function isRegularGeneral(contest: ContestRef): boolean {
@@ -158,7 +167,10 @@ function filingTracks(input: {
         'District of Columbia Board of Elections',
         current ? WHERE : PRESENTED_TO_BOARD,
       ),
-      withdrawalDeadline: null,
+      withdrawalDeadline:
+        contest.date >= '2022-01-01'
+          ? computed(daysBefore(contest.date, WITHDRAWAL_DAYS), WITHDRAWAL)
+          : null,
     },
   ];
 }
