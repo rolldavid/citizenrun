@@ -638,6 +638,26 @@ describe('bundle row schemas', () => {
     expect(passes('offices', { ...daily, placeholder: true })).toBe(false);
   });
 
+  it('allows daily salaries only for state legislators, without any computed annual value', () => {
+    const salary = {
+      ...ROW_FIXTURES.offices,
+      pay_kind: 'salary',
+      pay_period: 'day',
+      pay_amount_cents: 15000,
+      pay_annual_cents: null,
+    };
+    for (const office_type_id of ['state-house', 'state-senate']) {
+      const member = { ...salary, office_type_id };
+      expect(passes('offices', member)).toBe(true);
+      expect(passes('offices', { ...member, pay_annual_cents: 15000 })).toBe(false);
+      expect(passes('offices', { ...member, pay_amount_cents: 0 })).toBe(false);
+      expect(passes('offices', { ...member, placeholder: true })).toBe(false);
+    }
+    for (const office_type_id of ['county-commission', 'governor', 'us-house']) {
+      expect(passes('offices', { ...salary, office_type_id })).toBe(false);
+    }
+  });
+
   it('a pay maximum needs its amount and its period', () => {
     const office = ROW_FIXTURES.offices;
     expect(passes('offices', { ...office, pay_max_cents: 10_000 })).toBe(false);

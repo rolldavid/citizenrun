@@ -234,11 +234,13 @@ export const BOfficeSchema = z
     (o) =>
       o.pay_period !== 'day' ||
       (!o.placeholder &&
-        o.pay_kind === 'stipend' &&
+        (o.pay_kind === 'stipend' ||
+          (o.pay_kind === 'salary' &&
+            (o.office_type_id === 'state-house' || o.office_type_id === 'state-senate'))) &&
         o.pay_amount_cents !== null &&
         o.pay_amount_cents > 0 &&
         o.pay_annual_cents === null),
-    'A service-day stipend has an amount and no annual equivalent',
+    'A daily stipend or state legislative salary has a positive amount and no annual equivalent',
   )
   .refine((o) => o.seats_up_next === null || o.body_size === null || o.seats_up_next <= o.body_size)
   .refine(
