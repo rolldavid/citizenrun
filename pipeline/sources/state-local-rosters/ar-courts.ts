@@ -1,0 +1,165 @@
+// The Judiciary repeats each circuit division in every county it serves.
+// Keep the county evidence separate until S09 validates the complete circuit.
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import { arCounties, arOfficer } from './ar.ts';
+import {
+  countsOf,
+  directoryRow,
+  failureOf,
+  readFailure,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
+
+export const AR_CIRCUITS = {
+  key: 'ar-court-circuit-judges',
+  url: 'https://arcourts.gov/directories/circuit-judges',
+};
+export function circuitPeriod(day: string) {
+  // Review the directory again after the 2026 election cycle changes over.
+  return day >= '2026-12-21' && day < '2027-01-01';
+}
+export function circuitJudge(
+  county: string,
+  circuit: string,
+  division: string,
+  full: string,
+  day: string,
+) {
+  if (
+    !circuitPeriod(day) ||
+    !arCounties.some((c) => c.name === county) ||
+    !/^[A-Z][A-Za-z-]+(?: North| East| South| West)? Judicial Circuit$/.test(circuit) ||
+    !/^Division (?:[1-9]|1[0-7])$/.test(division) ||
+    !/^[\p{L} .’'"-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    // A leading honorific belongs to the label, never to a person's name.
+    /^(?:the )?hon(?:orable)?\b/i.test(full) ||
+    /\b(?:pro tem|senior|magistrate|special|assigned|emeritus|administrative|alternate|retir\w*|deceased|tbd|staff|candidate|assistant|nominee|bailiff|counsel)\b/iu.test(
+      full,
+    )
+  )
+    return null;
+  const holder = arOfficer(full);
+  if (
+    !holder ||
+    (full.includes('"') && (!holder.nickname || !/^[^"]+ "[\p{L}.'’-]+" [^"]+$/u.test(full)))
+  )
+    return null;
+  const row = directoryRow({
+    directory: AR_CIRCUITS.key,
+    unit: { state: 'AR', kind: 'county', name: county, county: null },
+    officeTitle: 'Circuit Judge',
+    bodyName: circuit,
+    seat: division,
+    holder,
+    readOn: day,
+    sourceUrl: AR_CIRCUITS.url,
+    quote: ['Circuit Judges', county, 'Hon. ' + full, circuit, division].join(' … '),
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+export function circuitRows(html: string, day: string) {
+  const $ = load(html, { sourceCodeLocationInfo: true });
+  const tables = $('table'),
+    seen = new Set<string>(),
+    rows: DirectoryRow[] = [];
+  if (
+    !circuitPeriod(day) ||
+    $('h1').length !== 1 ||
+    words($('h1').text()) !== 'Circuit Judges' ||
+    /\b(?:archiv\w*|former|election|candidate\w*|past|historical|retired|20\d\d)\b/i.test(
+      $('title').text(),
+    ) ||
+    tables.length !== arCounties.length ||
+    $('a[href*="page="]').length
+  )
+    return null;
+  for (const table of tables.toArray()) {
+    const el = $(table),
+      header = el.children('caption'),
+      county = words(header.text());
+    if (
+      !table.sourceCodeLocation?.endTag ||
+      header.length !== 1 ||
+      seen.has(county) ||
+      !arCounties.some((c) => c.name === county) ||
+      el.closest('[hidden],[aria-hidden=true]').length ||
+      el.children('tbody').length !== 1 ||
+      el
+        .find('th')
+        .toArray()
+        .map((h) => words($(h).text()))
+        .join('|') !== 'Name|Address|City|Zip Code|Phone|Fax Number|Judicial Circuit|Division'
+    )
+      return null;
+    seen.add(county);
+    const entries = el.children('tbody').children('tr').toArray();
+    for (const tr of entries) {
+      const cells = $(tr).children('td');
+      if (
+        cells.length !== 8 ||
+        !cells.eq(0).hasClass('views-field-title') ||
+        !cells.eq(6).hasClass('views-field-field-judicial-circuit') ||
+        !cells.eq(7).hasClass('views-field-field-judicial-division')
+      )
+        return null;
+      const name = words(cells.eq(0).text());
+      if (
+        !name.startsWith('Hon. ') ||
+        $(tr).is('[hidden],[aria-hidden=true],.hidden') ||
+        $(tr).find('s,del,strike,[hidden],[aria-hidden=true],.hidden').length
+      )
+        return null;
+      const row = circuitJudge(
+        county,
+        words(cells.eq(6).text()),
+        words(cells.eq(7).text()),
+        name.slice(5),
+        day,
+      );
+      if (!row) return null;
+      rows.push(row);
+    }
+    if (!entries.length) return null;
+  }
+  return rows;
+}
+export async function readCircuitJudges(ctx: RunContext): Promise<DirectoryRead> {
+  const { key: directory, url } = AR_CIRCUITS;
+  if (!circuitPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  const chunks: Uint8Array[] = [];
+  const response = await ctx.fetcher.stream(
+    {
+      url,
+      state: 'AR',
+      class: 'adapter',
+      transientStream: true,
+      maxBytes: 1_500_000,
+      followRedirect: () => false,
+    },
+    async (body) => {
+      for await (const part of body) {
+        if (!(part instanceof Uint8Array)) return 'abort';
+        chunks.push(part);
+      }
+      return 'done';
+    },
+  );
+  if (response.kind !== 'streamed') return readFailure(directory, failureOf(url, response));
+  if (response.aborted || response.status !== 200 || response.finalUrl !== url)
+    return { kind: 'fetch_error', directory, url };
+  const rows = circuitRows(Buffer.concat(chunks).toString('utf8'), ctx.today);
+  if (!rows) return { kind: 'format', directory, url };
+  return {
+    kind: 'ok',
+    directory,
+    rows,
+    counts: countsOf(rows, 1, 0, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
+}

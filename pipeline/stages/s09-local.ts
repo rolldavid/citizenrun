@@ -137,6 +137,12 @@ import { WV_COURTS, wvPeriod, readWvCourts } from '../sources/state-local-roster
 import { wvSeats } from './local/wv-courts.ts';
 import { paPleasSeats } from './local/pa-common-pleas.ts';
 import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import {
+  AR_CIRCUITS,
+  circuitPeriod,
+  readCircuitJudges,
+} from '../sources/state-local-rosters/ar-courts.ts';
+import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, readArkansas } from '../sources/state-local-rosters/ar.ts';
 import { kySources, kyPeriod, readKentucky } from '../sources/state-local-rosters/ky.ts';
 import { kentuckySeats } from './local/kentucky.ts';
@@ -1594,6 +1600,7 @@ export function placeDirectoryRows(input: {
       row.directory === AK_COUNCILS.key ||
       row.directory === IN_AIM.key ||
       row.directory === KY_COURTS.key ||
+      row.directory === AR_CIRCUITS.key ||
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
@@ -3255,6 +3262,9 @@ async function runRosters(
           (stored?.payload.outcomes[GA_SHERIFFS.key] === undefined ||
             stored.payload.outcomes[GA_CLERKS.key] === undefined)) ||
         (state === 'AR' &&
+          circuitPeriod(ctx.today) &&
+          stored?.payload.outcomes[AR_CIRCUITS.key] === undefined) ||
+        (state === 'AR' &&
           arPeriod(ctx.today) &&
           arCounties.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'OK' &&
@@ -3716,12 +3726,14 @@ async function runRosters(
 
   const template = await readTemplateOutput(ctx, state);
   if (
-    (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY') &&
+    (state === 'WV' || state === 'CO' || state === 'OH' || state === 'KY' || state === 'AR') &&
     directories.read &&
     template?.state === state &&
     template.template.state === state
   ) {
-    const found = { WV: wvSeats, CO: coSeats, OH: ohSeats, KY: kyCourtSeats }[state]({
+    const found = { AR: arCircuitSeats, WV: wvSeats, CO: coSeats, OH: ohSeats, KY: kyCourtSeats }[
+      state
+    ]({
       read: directories.read,
       now: ctx.now,
       units,
@@ -4101,7 +4113,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...kySources.map((s): DirectoryReader => [s.key, (ctx) => readKentucky(ctx, s)]),
     [KY_COURTS.key, readKyCourts],
   ],
-  AR: arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
+  AR: [
+    [AR_CIRCUITS.key, readCircuitJudges],
+    ...arCounties.map((s): DirectoryReader => [s.key, (ctx) => readArkansas(ctx, s)]),
+  ],
   OK: okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   OH: [
     [OH_COURTS.key, readOhCourts],

@@ -31241,6 +31241,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ar-court-circuit-judges
+  kind: crawl_host
+  name: 'Circuit Judges'
+  publisher: 'Arkansas Judiciary'
+  url: https://arcourts.gov/directories/circuit-judges
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official statewide court directory. No site terms link found on this page.'
+  licence_spdx: null
+  attribution: 'Arkansas Judiciary'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: AR
+  notes: 'Use only current judges, county headings, judicial circuits and divisions. Cross-check every county in each circuit and exclude incomplete benches. Recheck before using the register for the next term.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ar-court-circuit-clerks
   kind: crawl_host
   name: 'Circuit Clerks'
