@@ -60,6 +60,10 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
       return about
         ? t('office:row.line.payMeeting_about', { place, amount })
         : t('office:row.line.payMeeting', { place, amount });
+    case 'day':
+      return about
+        ? t('office:row.line.payDay_about', { place, amount })
+        : t('office:row.line.payDay', { place, amount });
     default:
       return assertNever(office.payPeriod);
   }

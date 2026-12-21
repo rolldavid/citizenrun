@@ -1,0 +1,256 @@
+import { nameKey, type BOffice, type BJurisdiction } from '@citizenrun/shared';
+import { OH_COURTS, ohJudge, ohCourtPeriod } from '../../sources/state-local-rosters/oh-courts.ts';
+import type { RosterHolding } from '../s09-local.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DirectoryHolder, RosterRead, StoredDirectories } from './state.ts';
+
+type Input = {
+  read: RosterRead<StoredDirectories>;
+  now: Date;
+  refs: readonly OfficeRefRow[];
+  records: ReadonlyMap<string, BOffice>;
+  units: readonly BJurisdiction[];
+  areas: readonly { id: string; name: string; counties: readonly string[] }[];
+  blocked: ReadonlySet<string>;
+};
+
+function verified(row: DirectoryHolder, day: string) {
+  const fact = ohJudge(row.unit_name, row.office_title ?? '', row.role ?? '', row.name ?? '', day);
+  const p = fact?.holder;
+  if (
+    !p ||
+    row.unit_kind !== 'county' ||
+    row.source_url !== fact.sourceUrl ||
+    row.quote !== fact.quote ||
+    row.read_on !== day ||
+    row.first !== p.first ||
+    row.middle !== p.middle ||
+    row.last !== p.last ||
+    row.suffix !== p.suffix ||
+    row.term_start ||
+    row.term_end ||
+    row.term_years ||
+    row.as_of ||
+    row.saved_at ||
+    row.roster_party ||
+    row.body_name ||
+    row.body_page ||
+    row.body_size ||
+    row.seat ||
+    row.council_term ||
+    row.unit_site ||
+    row.meeting_schedule
+  )
+    return null;
+  return nameKey(p.first, p.last);
+}
+
+// The directory separates Common Pleas, Juvenile, Domestic Relations and Probate.
+// Never split Probate/Juvenile, Family Court or a combined division across offices.
+function target(r: OfficeRefRow, input: Input, counties: Map<string, string>) {
+  const o = input.records.get(r.slug);
+  if (
+    !o ||
+    o.placeholder ||
+    o.slug !== r.slug ||
+    o.source_key !== r.slug ||
+    o.jurisdiction_key !== r.jurisdiction_key ||
+    o.district_key !== r.district_key ||
+    o.office_type_id !== r.office_type_id ||
+    o.partisan !== r.partisan ||
+    o.term_years !== 6 ||
+    r.term_years !== 6 ||
+    r.seats < 1 ||
+    o.seats !== r.seats ||
+    o.body_size !== r.body_size ||
+    r.body_size !== r.seats ||
+    r.template_seats !== r.seats ||
+    r.stagger_group !== null ||
+    r.party !== null ||
+    r.origin !== 's04-expand'
+  )
+    return null;
+
+  if (r.office_type_id === 'state-appellate-judge') {
+    const ordinal = /^Judge of the ([A-Z][a-z]+) District Court of Appeals$/.exec(o.title)?.[1];
+    if (
+      !ordinal ||
+      r.jurisdiction_kind !== 'state' ||
+      r.jurisdiction_key !== 'state:OH' ||
+      r.partisan !== true ||
+      r.schedule !== 'oh_judicial' ||
+      r.track_set !== 'oh_court_appeals' ||
+      r.template_key !== ordinal.toLowerCase() + '-district-court-of-appeals-judge'
+    )
+      return null;
+    const id = ordinal.toLowerCase() + '-appellate-district',
+      areas = input.areas.filter((a) => a.id === id);
+    const area = areas[0];
+    if (
+      !area ||
+      areas.length !== 1 ||
+      r.district_key !== 'county_union:OH:' + id ||
+      area.name !== ordinal + ' Appellate District'
+    )
+      return null;
+    return {
+      court: ordinal + ' District Court of Appeals',
+      code: /^CA$/,
+      counties: area.counties.map((f) => counties.get(f)).filter((c): c is string => !!c),
+    };
+  }
+  if (r.office_type_id !== 'trial-judge' || r.partisan !== false || !r.county_geoid) return null;
+  const county = counties.get(r.county_geoid);
+  if (
+    !county ||
+    r.jurisdiction_kind !== 'county' ||
+    r.district_key !== 'tiger:county:' + r.county_geoid
+  )
+    return null;
+  const unit = input.units.filter((u) => u.source_key === r.jurisdiction_key);
+  if (
+    unit.length !== 1 ||
+    unit[0]?.name !== county ||
+    unit[0].kind !== 'county' ||
+    unit[0].state !== 'OH' ||
+    !unit[0].census_active
+  )
+    return null;
+  const base = county.replace(/ County$/, ' Co.');
+  const local = (name: string, code: RegExp) => ({ court: name, code, counties: [county] });
+  const template = r.template_key ?? '';
+  if (
+    r.schedule === 'oh_municipal_general' &&
+    r.track_set === 'oh_nonpartisan' &&
+    /^(?:county-)?municipal-court-judge-/.test(template) &&
+    o.title.endsWith(' Municipal Court Judge')
+  ) {
+    return local(
+      o.title.slice(0, -6).replace(/ County Municipal Court$/, ' Co. Municipal Court'),
+      /^MC$/,
+    );
+  }
+  if (
+    r.schedule === 'oh_court_county' &&
+    r.track_set === 'oh_nonpartisan' &&
+    template.startsWith('county-court-judge-') &&
+    o.title === county + ' County Court Judge'
+  )
+    return local(county + ' Court', /^CC$/);
+  if (r.schedule !== 'oh_judicial' || r.track_set !== 'oh_judicial') return null;
+  const title = county + ' Court of Common Pleas';
+  if (/^common-pleas-(?:general-)?judge-/.test(template)) {
+    if (o.title === title + ' Judge') return local(base + ' Common Pleas Court', /^CP[1-5]$/);
+    if (o.title === title + ', General Division Judge')
+      return local(base + ' Common Pleas Court', /^CP1$/);
+  }
+  if (/^probate-judge(?:-|$)/.test(template) && o.title === title + ', Probate Division Judge')
+    return local(base + ' Probate Court', /^P1$/);
+  if (
+    template.startsWith('common-pleas-domestic-relations-judge-') &&
+    o.title === title + ', Domestic Relations Division Judge'
+  )
+    return local(base + ' Domestic Relations Court', /^DR1$/);
+  if (
+    /^common-pleas-juvenile-(?:court-)?judge-/.test(template) &&
+    [title + ', Juvenile Division Judge', title + ', Juvenile Court Division Judge'].includes(
+      o.title,
+    )
+  )
+    return local(base + ' Juvenile Court', /^J1$/);
+  return null;
+}
+
+export function ohSeats(input: Input): RosterHolding[] {
+  const { read, now } = input,
+    { payload } = read,
+    key = OH_COURTS.key;
+  const at = payload.attempted_at?.[key] ?? read.read_at,
+    day = at.slice(0, 10);
+  if (
+    read.state !== 'OH' ||
+    read.source !== 'directories' ||
+    payload.outcomes[key] !== 'ok' ||
+    payload.retained_checks?.[key] !== undefined ||
+    !ohCourtPeriod(day) ||
+    !ohCourtPeriod(now.toISOString().slice(0, 10)) ||
+    !(Date.parse(at) <= Date.parse(read.read_at)) ||
+    Date.parse(read.read_at) > now.getTime() ||
+    now.getTime() - Date.parse(at) > 7 * 86400000
+  )
+    return [];
+  const counties = new Map<string, string>();
+  const units = new Map(
+    input.units
+      .filter((u) => u.state === 'OH' && u.kind === 'county' && u.census_active)
+      .map((u) => [u.source_key, u.name]),
+  );
+  for (const r of input.refs) {
+    const county = units.get(r.jurisdiction_key);
+    if (
+      r.jurisdiction_kind !== 'county' ||
+      !r.county_geoid ||
+      !/^39\d{3}$/.test(r.county_geoid) ||
+      !county ||
+      r.district_key !== 'tiger:county:' + r.county_geoid
+    )
+      continue;
+    if (counties.has(r.county_geoid) && counties.get(r.county_geoid) !== county) return [];
+    counties.set(r.county_geoid, county);
+  }
+  const byCourt = new Map<string, DirectoryHolder[]>(),
+    seen = new Set<string>(),
+    bad = new Set<string>();
+  for (const row of payload.rows) {
+    if (row.directory !== key || !row.office_title) continue;
+    const id = verified(row, day);
+    if (!id) bad.add(row.office_title);
+    else if (seen.has(id)) return [];
+    else seen.add(id);
+    const group = byCourt.get(row.office_title) ?? [];
+    group.push(row);
+    byCourt.set(row.office_title, group);
+  }
+  const targets = input.refs.flatMap((r) => {
+    const t = target(r, input, counties);
+    return t ? [{ r, t }] : [];
+  });
+  const out: RosterHolding[] = [];
+  for (const { r, t } of targets) {
+    const group = byCourt.get(t.court);
+    if (
+      !group ||
+      group.length !== r.seats ||
+      bad.has(t.court) ||
+      input.blocked.has(r.slug) ||
+      targets.filter((x) => x.t.court === t.court || x.r.slug === r.slug).length !== 1 ||
+      !group.every((row) => t.code.test(row.role ?? '') && t.counties.includes(row.unit_name))
+    )
+      continue;
+    for (const row of group) {
+      if (!row.name) continue;
+      out.push({
+        kind: 'directory',
+        officeKey: r.slug,
+        name: row.name,
+        first: row.first,
+        middle: row.middle,
+        last: row.last,
+        suffix: row.suffix,
+        seatLabel: null,
+        since: null,
+        termEnd: null,
+        sinceProof: null,
+        termEndProof: null,
+        website: null,
+        proof: {
+          source_url: row.source_url,
+          quote: row.quote,
+          confidence: 'medium',
+          checked_at: at,
+        },
+      });
+    }
+  }
+  return out;
+}

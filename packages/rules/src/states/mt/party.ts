@@ -342,6 +342,34 @@ const PARTY_CHOICE = cite(
   mca(13, 38, 2, 1),
   "(3) If a political party chooses to elect precinct committee representatives, the party may: (a) administer the election itself as provided in the party's rules; or (b) elect precinct committee representatives in a primary election, subject to 13-10-209 and subsection (4) of this section.",
 );
+// County administrators can provide the current prescribed blank. This is a
+// separate step from filing a precinct declaration with the county. The
+// electronic exception in subsection (3) is for Secretary of State filings.
+const REQUEST_BLANK = cite(
+  'MCA 13-10-201(6)(c) (obtaining the nomination form)',
+  mca(13, 10, 2, 1),
+  'The secretary of state and election administrator shall furnish declaration for nomination forms to individuals requesting them.',
+);
+const ACKNOWLEDGMENT = cite(
+  'MCA 13-10-201(3) (acknowledgment of a county filing)',
+  mca(13, 10, 2, 1),
+  'the declaration for nomination must be acknowledged by an officer empowered to acknowledge signatures or by the officer of the office at which the filing is made.',
+);
+
+const PRIMARY_PLAN: RunPlanTemplate = {
+  ...PARTY_OFFICE_PLAN.rule,
+  validFrom: '2026-12-20',
+  steps: [
+    step('check_eligibility', 'always', null, [], RESIDENT_VOTER),
+    step('choose_ballot_line', 'partisan', null, [], PARTY_CHOICE),
+    step('collect_signatures', 'signatures', 'petition_due', ['petition'], null),
+    step('prepare_declaration', 'always', 'closes_on', ['declaration'], REQUEST_BLANK),
+    step('pay_filing_fee', 'fee', 'closes_on', [], null),
+    step('file_paperwork', 'always', 'closes_on', [], ACKNOWLEDGMENT),
+    step('confirm_on_ballot', 'always', null, [], null),
+  ],
+};
+
 // Quote the method list only. The lead-in also names the Secretary of
 // State, who is not the recipient of a single-county precinct filing.
 const INTENT_DELIVERY = cite(
@@ -379,6 +407,7 @@ function runPlan(
   if (officeTypeId !== PARTY_OFFICE_TYPE) return null;
   if (track === 'write_in') return on >= WRITE_IN_PLAN.validFrom ? WRITE_IN_PLAN : null;
   if (track !== 'party_primary') return null;
+  if (on >= PRIMARY_PLAN.validFrom) return PRIMARY_PLAN;
   if (on < PARTY_OFFICE_PLAN.validFrom) {
     return null;
   }

@@ -32,8 +32,16 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 type StateName = keyof typeof STATES;
 
-const STATE_NAMES = ['choosing', 'chosen', 'withDetail', 'sending', 'error', 'sent'] as const;
-const FORMS = ['choosing', 'chosen', 'withDetail', 'sending', 'error'] as const;
+const STATE_NAMES = [
+  'choosing',
+  'chosen',
+  'withDetail',
+  'withNote',
+  'sending',
+  'error',
+  'sent',
+] as const;
+const FORMS = ['choosing', 'chosen', 'withDetail', 'withNote', 'sending', 'error'] as const;
 
 const ALL: Readonly<Record<StateName, ReportSheetProps>> = STATES;
 
@@ -139,7 +147,7 @@ describe('ReportSheet', () => {
     warnings.mockRestore();
   });
 
-  it('the fixtures hold the six states', () => {
+  it('the fixtures hold the seven states', () => {
     expect(Object.keys(STATES)).toEqual([...STATE_NAMES]);
     for (const state of STATE_NAMES) {
       expect(ALL[state].testID, state).toBe(`gallery.report-sheet-${kebab(state)}`);
@@ -166,6 +174,16 @@ describe('ReportSheet', () => {
     expect(STATES.choosing.links).toHaveLength(1);
     expect(STATES.chosen.reason).toBe('spam');
     expect(STATES.withDetail.detail).toHaveLength(980);
+    expect(STATES.withNote).toMatchObject({
+      title: 'Report this message',
+      note: 'The messages around this one are included so a moderator can review it.',
+      reason: null,
+    });
+    for (const state of STATE_NAMES) {
+      if (state !== 'withNote') {
+        expect('note' in ALL[state], state).toBe(false);
+      }
+    }
     expect(STATES.sending.busy).toBe(true);
     expect(STATES.error.error).toBe('You have sent a lot of reports today. Try again tomorrow.');
     expect(STATES.sent.sent).toEqual({
@@ -322,6 +340,39 @@ describe('ReportSheet', () => {
     expect(
       within(near).getByTestId('gallery.report-sheet-with-detail-detail').getAttribute('maxlength'),
     ).toBe('1000');
+  });
+
+  it('note renders under the heading', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      const fixture = STATES.withNote;
+      const frame = draw(fixture);
+      const inside = within(frame);
+      const note = inside.getByTestId(`${fixture.testID}-note`);
+      expect(note.textContent, String(viewport[0])).toBe(fixture.note);
+      // One quiet caption line, under the heading and before the reasons.
+      expect(note.style.color).toBe(written(color.light.textSecondary));
+      expect(note.style.fontSize).toBe(`${String(typography.caption.style.fontSize)}px`);
+      const heading = inside.getByRole('heading', { level: 2, name: fixture.title });
+      expect(follows(heading, note), String(viewport[0])).toBe(true);
+      expect(follows(note, inside.getByTestId(`${fixture.testID}-reason`))).toBe(true);
+      // It is said once.
+      expect(inside.getAllByText(fixture.note)).toHaveLength(1);
+    }
+    // After the report is sent the form is gone, and the note with it.
+    const sent = draw({ ...STATES.sent, note: STATES.withNote.note });
+    expect(within(sent).queryByText(STATES.withNote.note)).toBeNull();
+  });
+
+  it('no note, no line', () => {
+    setViewport(...COMPACT);
+    for (const props of [STATES.choosing, { ...STATES.choosing, note: null }]) {
+      const frame = draw(props);
+      expect(within(frame).queryByTestId(`${props.testID}-note`)).toBeNull();
+      // The reasons are the first thing of the form.
+      const form = within(frame).getByTestId(`${props.testID}-reason`).parentElement;
+      expect(form?.firstElementChild).toBe(within(frame).getByTestId(`${props.testID}-reason`));
+    }
   });
 
   it('links under the reasons', () => {

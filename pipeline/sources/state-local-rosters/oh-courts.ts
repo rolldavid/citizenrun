@@ -1,0 +1,171 @@
+// Ohio Judicial Conference's current directory and its 2026 change bulletin.
+// Read public role fields only. Keep the two reviewed projections together
+// during the election transition, and require review of any changed edition.
+import { createHash } from 'node:crypto';
+import { nameKey } from '@citizenrun/shared';
+import { load } from 'cheerio';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  countsOf,
+  directoryRow,
+  failureOf,
+  holderName,
+  readFailure,
+  rowCarriesContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+} from './types.ts';
+
+export const OH_COURTS = {
+  key: 'oh-judicial-conference',
+  url: 'https://www.ohiojudges.org/directory/ojc-directory/',
+  updates: 'https://www.ohiojudges.org/directory/2026-directory-updates/',
+};
+export const ohCourtPeriod = (day: string) => day >= '2026-12-21' && day < '2027-01-01';
+const reviewed = {
+  directory: '9f1824e0e796bda88eec4e4817c0c45839e68f7f6032c6375d34dd1cf60bc3d9',
+  changes: 'b3a79926e1015e3d3c872fc9df59731740d37a7b027ebd349591247eefcbfd28',
+};
+function digest(value: unknown) {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+// The December 9 and 15 updates describe transfers to other courts,
+// retirements and future terms. Hold every involved court as a unit.
+const transition = new Set([
+  'Warren County Court',
+  'Warren Co. Common Pleas Court',
+  'Vinton County Court',
+  'Vinton Co. Probate/Juvenile Court',
+]);
+
+export function ohJudge(county: string, court: string, code: string, full: string, day: string) {
+  if (
+    !ohCourtPeriod(day) ||
+    transition.has(court) ||
+    !/^[A-Za-z]+ County$/.test(county) ||
+    !/^[A-Za-z .-]+(?:Court|Court of Appeals)$/.test(court) ||
+    !/^(?:CA|MC|CC|CP[1-5]|J1|DR1|P1)$/.test(code)
+  )
+    return null;
+  const p = holderName(full);
+  if (
+    !p?.first ||
+    !p.last ||
+    p.full !== full ||
+    !nameKey(p.first, p.last) ||
+    !/^[\p{L} .’'-]+(?:, (?:Jr\.?|Sr\.?|II|III|IV))?$/u.test(full) ||
+    /\b(?:elect|vacan\w*|senior|retir\w*|deceased|assigned|temporary|interim|acting|former|magistrate|appointed|resigned|judge|chief|honorable|court|unknown|pending|contact|office|assistant|staff|tbd)\b/iu.test(
+      full,
+    )
+  )
+    return null;
+  const row = directoryRow({
+    directory: OH_COURTS.key,
+    unit: { state: 'OH', kind: 'county', name: county, county: null },
+    officeTitle: court,
+    role: code,
+    holder: p,
+    readOn: day,
+    sourceUrl: OH_COURTS.url,
+    quote: 'Hon. ' + full + ' … ' + court + ' … ' + county + ' … ' + code,
+  });
+  return rowCarriesContact(row) ? null : row;
+}
+
+export function ohCourtRows(html: string, updates: string, day: string, expected = reviewed) {
+  const $ = load(html),
+    u = load(updates);
+  const table = $('table'),
+    tr = table.find('tr').toArray();
+  const changes = u('p')
+    .toArray()
+    .map((e) => words(u(e).text()))
+    .filter(Boolean);
+  if (
+    !ohCourtPeriod(day) ||
+    table.length !== 1 ||
+    !tr.length ||
+    table.find('[hidden],[aria-hidden=true]').length ||
+    digest(changes) !== expected.changes
+  )
+    return null;
+  const [heading, ...body] = tr.map((e) => $(e).children('th,td').toArray());
+  if (
+    !heading ||
+    heading.map((h) => words($(h).text())).join('|') !==
+      'Judge Name|Court|Address|Phone & Fax|County|Jurisdiction'
+  )
+    return null;
+  const facts: string[][] = [];
+  for (const cells of body) {
+    if (cells.length !== 6) return null;
+    facts.push([0, 1, 4, 5].map((i) => words($(cells[i]).text())));
+  }
+  if (digest(facts) !== expected.directory) return null;
+  const excluded = new Set<string>(),
+    seen = new Map<string, string>(),
+    rows: DirectoryRow[] = [];
+  for (const [name = '', court = '', county = '', code = ''] of facts) {
+    const row = name.startsWith('Hon. ') ? ohJudge(county, court, code, name.slice(5), day) : null;
+    const id = row?.holder && nameKey(row.holder.first, row.holder.last);
+    if (!row || !id) {
+      excluded.add(court);
+      continue;
+    }
+    const prior = seen.get(id);
+    if (prior) {
+      excluded.add(prior);
+      excluded.add(court);
+    }
+    seen.set(id, court);
+    rows.push(row);
+  }
+  return rows.filter((r) => r.officeTitle && !excluded.has(r.officeTitle));
+}
+
+async function get(ctx: RunContext, url: string) {
+  const chunks: Uint8Array[] = [];
+  const response = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'OH',
+      maxBytes: 2_000_000,
+      transientStream: true,
+      followRedirect: () => false,
+    },
+    async (body) => {
+      for await (const c of body) {
+        if (!(c instanceof Uint8Array)) return 'abort';
+        chunks.push(c);
+      }
+      return 'done';
+    },
+  );
+  if (response.kind !== 'streamed') return failureOf(url, response);
+  if (response.aborted || response.status !== 200 || response.finalUrl !== url)
+    return { kind: 'fetch_error', url } as const;
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+export async function readOhCourts(ctx: RunContext): Promise<DirectoryRead> {
+  const { key: directory, url, updates } = OH_COURTS;
+  if (!ohCourtPeriod(ctx.today)) return { kind: 'not_found', directory, url };
+  const html = await get(ctx, url);
+  if (typeof html !== 'string') return readFailure(directory, html);
+  const changes = await get(ctx, updates);
+  if (typeof changes !== 'string') return readFailure(directory, changes);
+  const rows = ohCourtRows(html, changes, ctx.today);
+  if (!rows?.length) return { kind: 'format', directory, url };
+  return {
+    kind: 'ok',
+    directory,
+    rows,
+    counts: countsOf(rows, 2, 0, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
+  };
+}

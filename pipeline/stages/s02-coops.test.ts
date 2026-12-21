@@ -247,6 +247,74 @@ describe('the co-op core', () => {
     expect(capConfidence({ ...base, confidence: 'low' }, 'medium').confidence).toBe('low');
   });
 
+  it('keeps an exact website lead private, only when the index and XML period and EIN agree', async () => {
+    const name = 'Fixture Valley Electric Cooperative';
+    const ret = {
+      ...returnOf({ ...savedBoard, filer: { name, state: 'CO' }, website: 'fixture-valley.coop' }),
+      taxPeriod: '202506',
+    };
+    const from = async (value: CoopReturn) =>
+      buildCoops(input([{ ...(await empire({ kind: 'return', ret: value })), name }]));
+    const out = await from(ret);
+    expect(out.siteLeads).toMatchObject([
+      { jurisdiction_key: 'coop:5862', url: 'https://fixture-valley.coop/' },
+    ]);
+    expect(out.jurisdictions[0]?.website).toBeNull();
+    for (const mismatch of [
+      { ...ret, ein: '123456789' },
+      { ...ret, taxPeriod: '202505' },
+      { ...ret, taxPeriod: '' },
+    ])
+      expect((await from(mismatch)).siteLeads).toEqual([]);
+  });
+
+  it('records a fiscal-year roster independently from current service and the batch year', async () => {
+    const ret = { ...returnOf(savedBoard), taxPeriod: '202506' };
+    const from = async (value: CoopReturn) =>
+      buildCoops(input([await empire({ kind: 'return', ret: value })]));
+    const result = await from(ret);
+    expect(result.annualDirectors).toHaveLength(9);
+    expect(result.counts).toMatchObject({ annual_directors: 9, annual_unresolved: 0 });
+    expect(
+      result.annualDirectors.every(
+        (r) =>
+          r.period_begin === '2024-07-01' &&
+          r.period_end === '2025-06-30' &&
+          r.checked_at === ret.retrievedAt &&
+          r.source_url === result.offices[0]?.field_meta['seats']?.source_url,
+      ),
+    ).toBe(true);
+    expect(
+      result.annualDirectors.every((r) =>
+        result.officeholders.some(
+          (h) =>
+            h.person_key === r.person_key &&
+            h.office_key === r.office_key &&
+            h.since === null &&
+            h.until === null,
+        ),
+      ),
+    ).toBe(true);
+    for (const mismatch of [
+      returnOf(savedBoard),
+      { ...ret, taxPeriod: '202606' },
+      { ...ret, ein: '990000001' },
+      { ...ret, retrievedAt: '2025-01-01T00:00:00.000Z' },
+    ]) {
+      const legacy = await from(mismatch);
+      expect(legacy.annualDirectors).toHaveLength(0);
+      expect(legacy.officeholders).toHaveLength(9);
+    }
+    const duplicate = await from({
+      ...ret,
+      board: {
+        ...savedBoard,
+        directors: savedBoard.directors.slice(0, 1).concat(savedBoard.directors),
+      },
+    });
+    expect(duplicate.annualDirectors).toHaveLength(8);
+    expect(duplicate.officeholders).toHaveLength(9);
+  });
   it('two directors with one name key on one board are one person and one officeholder', async () => {
     const first = savedBoard.directors[0];
     if (first === undefined) throw new Error('director');

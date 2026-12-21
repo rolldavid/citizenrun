@@ -203,6 +203,18 @@ describe('pay sentences', () => {
     expect(pay(sentence)).toEqual(groups);
   });
 
+  it('separates a service limit from the pay, and keeps an independently stated rate', () => {
+    expect(pay('Council members serve no more than two terms and receive $900 per year.')).toEqual([
+      { target: 'members', pay_amount: 90000, pay_period: 'year', pay_annual: 90000 },
+    ]);
+    expect(
+      pay('Directors receive $50 per meeting; the Mayor may receive up to $65 per meeting.'),
+    ).toEqual([{ target: 'members', pay_amount: 5000, pay_period: 'meeting' }]);
+    expect(
+      pay('The salary for each council member is $500 per month, as authorized by ordinance.'),
+    ).toEqual([{ target: 'members', pay_amount: 50000, pay_period: 'month' }]);
+  });
+
   it('reads a sentence that names no one only on the body’s compensation page', () => {
     const sentence = 'Compensation is $750 per month.';
     expect(pay(sentence)).toEqual([]);
@@ -212,6 +224,25 @@ describe('pay sentences', () => {
   });
 
   it.each([
+    'Board member compensation is set by law at a maximum of $500 per month.',
+    'The maximum a member may earn in one month is $500.',
+    'Council members shall be paid not more than $100 per meeting.',
+    'Commissioners may receive compensation of $500 per month.',
+    'Members are eligible for an annual stipend of $500.',
+    'The city may pay board members up to $60 a meeting.',
+    'Council members are paid no more than $500 per month.',
+    'Trustees are paid $125 per meeting maximum.',
+    'Members are not paid the annual salary of $6,000.',
+    'The Council considered a motion to increase the Mayor’s pay to $6,000 per year.',
+    'Under the proposed ordinance Council Members receive $6,000 per year.',
+    'The City Council would receive $200 monthly.',
+    'The Law Director is a full-time position with an annual salary of $60,000.',
+    'The GM’s salary is set by the board of directors, and the annual salary is $90,000.',
+    'The Deputy Supervisor receives a salary of $5,000 per year.',
+    'Directors receive compensation of $120 per day for attendance at a meeting.',
+    'Meeting minutes show the Supervisor’s pay as $18 per hour.',
+    'The Council approved a stipend of $50 at the meeting.',
+    'A motion was made to offer the Supervisor an annual salary of $42,000.',
     'Members of the Board of Education serve without compensation.',
     "The City Manager's annual salary is $165,000.",
     'The filing fee for City Council candidates is $25.',

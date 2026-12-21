@@ -940,6 +940,18 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-conversation-row',
+    path: '/dev/gallery?only=conversation-row',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble',
+    path: '/dev/gallery?only=message-bubble',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-media-grid',
     path: '/dev/gallery?only=media-grid',
     auth: 'none',
@@ -1880,6 +1892,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-notification-row-x130',
     path: '/dev/gallery?only=notification-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-conversation-row-x130',
+    path: '/dev/gallery?only=conversation-row&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-message-bubble-x130',
+    path: '/dev/gallery?only=message-bubble&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -6356,6 +6380,197 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-report-sheet',
     path: '/dev/screens/office-slug/officeReportSheet',
+    auth: 'none',
+  },
+  // Messages: the inbox and Requests, in the app's shell with Messages active.
+  { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
+  { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
+  { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
+  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
+  {
+    id: 'messages-inbox-picker-sharing',
+    path: '/dev/screens/messages/inboxPickerSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-loading',
+    path: '/dev/screens/messages/inboxPickerLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-empty',
+    path: '/dev/screens/messages/inboxPickerEmpty',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
+  { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
+  { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
+  {
+    id: 'messages-requests-requests-loading',
+    path: '/dev/screens/messages-requests/requestsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-ready',
+    path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-empty',
+    path: '/dev/screens/messages-requests/requestsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-error',
+    path: '/dev/screens/messages-requests/requestsError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-offline',
+    path: '/dev/screens/messages-requests/requestsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-stale',
+    path: '/dev/screens/messages-requests/requestsStale',
+    auth: 'none',
+  },
+  // A thread, each state of it; on a wide screen beside the list of conversations.
+  {
+    id: 'messages-id-thread-loading',
+    path: '/dev/screens/messages-id/threadLoading',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-active', path: '/dev/screens/messages-id/threadActive', auth: 'none' },
+  { id: 'messages-id-thread-new', path: '/dev/screens/messages-id/threadNew', auth: 'none' },
+  {
+    id: 'messages-id-thread-new-active',
+    path: '/dev/screens/messages-id/threadNewActive',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-incoming',
+    path: '/dev/screens/messages-id/threadRequestIncoming',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-request-outgoing',
+    path: '/dev/screens/messages-id/threadRequestOutgoing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-awaiting-reply',
+    path: '/dev/screens/messages-id/threadAwaitingReply',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-blocked',
+    path: '/dev/screens/messages-id/threadBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-paused', path: '/dev/screens/messages-id/threadPaused', auth: 'none' },
+  {
+    id: 'messages-id-thread-suspended',
+    path: '/dev/screens/messages-id/threadSuspended',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-pending',
+    path: '/dev/screens/messages-id/threadPending',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-failed', path: '/dev/screens/messages-id/threadFailed', auth: 'none' },
+  {
+    id: 'messages-id-thread-photo-processing',
+    path: '/dev/screens/messages-id/threadPhotoProcessing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-photo-blocked',
+    path: '/dev/screens/messages-id/threadPhotoBlocked',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-photo', path: '/dev/screens/messages-id/threadPhoto', auth: 'none' },
+  {
+    id: 'messages-id-thread-removed',
+    path: '/dev/screens/messages-id/threadRemoved',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-collapsed',
+    path: '/dev/screens/messages-id/threadCollapsed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-revealed',
+    path: '/dev/screens/messages-id/threadRevealed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-kinds',
+    path: '/dev/screens/messages-id/threadSharedKinds',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-shared-unavailable',
+    path: '/dev/screens/messages-id/threadSharedUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-sharing',
+    path: '/dev/screens/messages-id/threadSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment',
+    path: '/dev/screens/messages-id/threadAttachment',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-uploading',
+    path: '/dev/screens/messages-id/threadAttachmentUploading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-attachment-failed',
+    path: '/dev/screens/messages-id/threadAttachmentFailed',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-links', path: '/dev/screens/messages-id/threadLinks', auth: 'none' },
+  { id: 'messages-id-thread-muted', path: '/dev/screens/messages-id/threadMuted', auth: 'none' },
+  {
+    id: 'messages-id-thread-older-loading',
+    path: '/dev/screens/messages-id/threadOlderLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-older-failed',
+    path: '/dev/screens/messages-id/threadOlderFailed',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-long-text',
+    path: '/dev/screens/messages-id/threadLongText',
+    auth: 'none',
+  },
+  {
+    id: 'messages-id-thread-not-found',
+    path: '/dev/screens/messages-id/threadNotFound',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-error', path: '/dev/screens/messages-id/threadError', auth: 'none' },
+  {
+    id: 'messages-id-thread-offline',
+    path: '/dev/screens/messages-id/threadOffline',
+    auth: 'none',
+  },
+  { id: 'messages-id-thread-stale', path: '/dev/screens/messages-id/threadStale', auth: 'none' },
+  // The two panes of a wide screen with a thread open.
+  {
+    id: 'messages-split-inbox-expanded',
+    path: '/dev/screens/messages-split/inboxExpanded',
     auth: 'none',
   },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },

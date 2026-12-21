@@ -49,7 +49,13 @@ import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/
 import { assignSlugs, loadSlugRegistry, officeIdentity } from '../lib/slug.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import type { SlugRegistry } from '../lib/slug.ts';
-import { hasSalarySeries, payForRules, payInForce } from '../pay/appropriations.ts';
+import {
+  hasSalarySeries,
+  matchesLegislativePeriod,
+  payForRules,
+  payInForce,
+} from '../pay/appropriations.ts';
+import { PAY_EVIDENCE_FILE, payReceipts, payStamps } from '../pay/evidence.ts';
 import { loadLegislators, parseLegislatorsCsv } from '../sources/congress.ts';
 import type { Legislator } from '../sources/congress.ts';
 import {
@@ -105,6 +111,7 @@ import { contestsInWindow, nextElecting } from './shared/contests.ts';
 import type { WindowContest } from './shared/contests.ts';
 import { computedEvidence } from './shared/evidence.ts';
 import { GeometryInputMissing, unionRow } from './shared/geometry-rows.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
@@ -304,6 +311,7 @@ function districtLabel(geoid: string): string {
 
 /** Pay columns from a template pay entry (T-offices); none for a county pay rule or a local value. */
 function payColumns(
+  state: string,
   today: string,
   out: TemplateOutput,
   base: string,
@@ -313,14 +321,23 @@ function payColumns(
   const useNext = next !== undefined && payInForce(next.source_url, today, chamber.office_type);
   const pay = useNext ? next : chamber.pay;
   const path = base + (useNext ? '.next_pay' : '.pay');
-  if (pay === null || !('kind' in pay) || !payInForce(pay.source_url, today, chamber.office_type)) {
+  if (
+    pay === null ||
+    !('kind' in pay) ||
+    (pay.period === 'day' && out.state !== state) ||
+    !matchesLegislativePeriod(state, pay) ||
+    !payInForce(pay.source_url, today, chamber.office_type)
+  ) {
     return { columns: NO_PAY, fieldMeta: {} };
   }
   // A new term needs independent proof. An unpaid chamber also requires an
   // explicit, verified statement: missing salary evidence cannot establish zero.
   const meta = citedMeta(out, path, pay);
   if (
-    (next !== undefined || hasSalarySeries(pay.source_url) || pay.kind === 'none') &&
+    (next !== undefined ||
+      hasSalarySeries(pay.source_url) ||
+      pay.kind === 'none' ||
+      pay.period === 'day') &&
     out.grounded[path]?.grounded !== true
   ) {
     return { columns: NO_PAY, fieldMeta: {} };
@@ -594,6 +611,7 @@ export function holderDates(
   source: HolderDateSource | null,
   rule: HolderDateRule | null,
   now: Date,
+  reviewed?: { readonly since: Evidence; readonly termEnd: readonly Evidence[] },
 ): HolderDates {
   const datasetOf = (value: string, quote: string): Evidence => ({
     kind: 'dataset',
@@ -606,6 +624,7 @@ export function holderDates(
   const fieldMeta: FieldMetaMap = {};
   const sinceEvidence =
     source === null || source.since === null ? [] : [datasetOf(source.since, source.sinceQuote)];
+  if (reviewed) sinceEvidence.push(reviewed.since);
   const since = resolve('since', sinceEvidence, now, { keepSources: true });
   if (since.meta !== null) {
     fieldMeta['since'] = since.meta;
@@ -616,6 +635,7 @@ export function holderDates(
       ? []
       : [datasetOf(source.termEnd, source.termEndQuote)]),
     ...(computed === null ? [] : [computed]),
+    ...(reviewed?.termEnd ?? []),
   ];
   const termEnd = resolve('term_end', termEndEvidence, now, { keepSources: true });
   const termEndValue = typeof termEnd.value === 'string' ? termEnd.value : null;
@@ -1025,7 +1045,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, entry.partisan);
     const termYears = citedValue(template, `${base}.term_years`, entry.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, entry.term_limit_terms);
-    const pay = payColumns(input.today, template, base, entry);
+    const pay = payColumns(input.state, input.today, template, base, entry);
     const fieldMeta: FieldMetaMap = { ...pay.fieldMeta };
     if (partisan.meta !== null) fieldMeta['partisan'] = partisan.meta;
     if (termYears.meta !== null) fieldMeta['term_years'] = termYears.meta;
@@ -1119,7 +1139,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     const partisan = citedValue(template, `${base}.partisan`, house.partisan);
     const termYears = citedValue(template, `${base}.term_years`, house.term_years);
     const termLimit = citedValue(template, `${base}.term_limit_terms`, house.term_limit_terms);
-    const pay = payColumns(input.today, template, base, house);
+    const pay = payColumns(input.state, input.today, template, base, house);
     const powers = chamberPowers(template, base, house, input.relevanceDefaults);
     for (const { key, item, index, components } of floterials) {
       const countPath = `${base}.floterial_districts.${String(index)}.count`;
@@ -1804,6 +1824,7 @@ export function makeS02Known(deps: {
         throw new KnownInputMissing(`stage 1 has no complete output for ${state}`);
       }
       const stateFips = stateDistrict.source_key.slice('tiger:state:'.length);
+      const payInputs = await payStamps(ctx.bucket, state, true);
       const template = await readTemplateOutput(ctx, state);
 
       let openStatesText: string;
@@ -1909,6 +1930,8 @@ export function makeS02Known(deps: {
         await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
         await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
       ];
+      const payChecks = payReceipts(state, ctx.now, output.offices, payInputs, template);
+      if (payChecks.length) files.push(await opts.out.writeRows(PAY_EVIDENCE_FILE, payChecks));
       // The term ends whose sources disagree replace the stage's last list (D-944).
       if (!opts.dryRun) {
         await replaceConflicts(ctx, 's02-known', state, output.conflicts);
@@ -1930,6 +1953,7 @@ export function makeS02Known(deps: {
       return {
         files,
         checks: [
+          rosterInput('s02-known', output.officeRefs, output.offices),
           { name: 'openstates_header', passed: true, detail: 'missing=' },
           { name: 'congress_header', passed: true, detail: 'missing=' },
           { name: 'slug_unique', passed: true, detail: 'failures=0' },

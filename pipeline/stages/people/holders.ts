@@ -65,6 +65,8 @@ import type { HolderDateRule, HolderDateSource, HolderDates } from '../s02-known
 import { contestsInWindow } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
+import { termsForMayor } from './nyc-mayor.ts';
+import type { MayorTerm } from './nyc-mayor.ts';
 import { executivePartyEvidence, municipalPartyEvidence } from './party.ts';
 import type { PartyEvidence } from './party.ts';
 import type { PhotoCandidate } from './photos.ts';
@@ -88,6 +90,7 @@ export type PeopleInput = {
   readonly rules?: StateRules | null;
   /** Open States municipal holders (`data/<st>/municipalities/*.yml`) for the state. */
   readonly municipalities?: readonly MunicipalityPerson[];
+  readonly nycMayorTerm?: MayorTerm | null;
   /** Stage 4 offices supply the placeholder flag absent from the office refs. */
   readonly municipalOffices?: readonly Pick<
     BOffice,
@@ -971,6 +974,17 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           personRow.source_key,
           titlesOf([...item.person.links, ...item.person.sources]),
         );
+        const reviewed =
+          input.state === 'NY'
+            ? termsForMayor(
+                input.nycMayorTerm,
+                ref,
+                item.person.name,
+                item.startDate,
+                item.endDate,
+                input.today,
+              )
+            : null;
         const dates = holderDates(
           `${ref.slug}|${personRow.source_key}|`,
           {
@@ -983,10 +997,18 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
           },
           null,
           input.now,
+          reviewed ?? undefined,
         );
         const row = officeholder(ref, personRow.source_key, dates);
         if (!officeholders.has(row.source_key)) {
           officeholders.set(row.source_key, row);
+          if (reviewed) {
+            counts.municipal_terms_verified = 1;
+            if (dates.conflict !== null) {
+              counts.municipal_term_conflicts = 1;
+              conflicts.push(dates.conflict);
+            }
+          }
           const evidence = municipalPartyEvidence(item.person, {
             state: input.state,
             checkedAt: input.now.toISOString(),

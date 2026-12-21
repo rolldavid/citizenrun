@@ -457,7 +457,7 @@ describe('West Virginia statute pass, merged', () => {
     expect(entry(r, 'municipal-mayor').term_start).toBeNull();
   });
 
-  it('schools: a board of education governs its schools and is paid by the meeting', () => {
+  it('schools: county boards may lower the meeting rate, with a separate statutory ceiling', async () => {
     const r = capture('schools');
     const title = 'Kanawha County School District Board of Education';
     // §§ 18-5-13(a), 11-8-16 and 18A-4-5a(a).
@@ -466,12 +466,67 @@ describe('West Virginia statute pass, merged', () => {
       ['public-employee-bargaining', 2, `${CODE}18A-4-5a/`],
       ['school-governance', 3, `${CODE}18-5-13/`],
     ]);
-    // § 18-5-1b: from 1 July after the May primary; § 18-5-4(e): $260 a meeting attended.
+    // § 18-5-1b: from 1 July after the May primary.
     expect(startIn(r, 'board-of-education', 2026)).toBe('2026-07-01');
     const board = officeByTitle(r, KANAWHA_SCHOOLS, title);
     expect([board.pay_kind, board.pay_amount_cents, board.pay_period, board.pay_max_cents]).toEqual(
-      ['per_meeting', 26000, 'meeting', null],
+      [null, null, null, null],
     );
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const file = await readStatutePayFile(
+      join(repoRoot(), 'data', 'pay', 'statutes', 'wv.yaml'),
+      officeTypeIds,
+    );
+    const joined = (key: string, checked: boolean) => {
+      const statute: StatutePayRow[] = file.entries.map((row) => ({
+        ...row,
+        state: 'WV',
+        grounded: checked
+          ? {
+              pay_max: {
+                grounded: true,
+                checked_at: NOW.toISOString(),
+                reason: 'grounded' as const,
+              },
+            }
+          : {},
+      }));
+      return officePay({
+        office: {
+          source_key: board.source_key,
+          template_key: key,
+          jurisdiction_key: KANAWHA_SCHOOLS,
+          jurisdiction_kind: 'school_district',
+          special_district_function: null,
+          unit_name: 'Kanawha County School District',
+          population: null,
+          office_type_id: board.office_type_id,
+          title,
+          placeholder: board.placeholder,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: NOW,
+      });
+    };
+    const result = joined('board-of-education', true);
+    expect(result.columns).toMatchObject({
+      pay_max_cents: 26_000,
+      pay_max_period: 'meeting',
+      pay_max_annual_cents: null,
+      pay_amount_cents: null,
+      pay_period: null,
+      pay_annual_cents: null,
+      pay_kind: null,
+    });
+    expect(result.meta['pay_max_cents']).toMatchObject({
+      source_url: CODE + '18-5-4/',
+      quote: expect.stringContaining('unless the Board votes to approve a lower rate'),
+    });
+    expect(result.years).toEqual([]);
+    expect(joined('board-of-education', false).columns.pay_max_cents).toBeNull();
+    expect(joined('vocational-center', true).columns.pay_max_cents).toBeNull();
   });
 
   it("special districts: the supervisors' powers, July term and $150 a day cap", async () => {
@@ -493,7 +548,10 @@ describe('West Virginia statute pass, merged', () => {
     );
     expect(
       file.entries.map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
-    ).toEqual([['wv-conservation-supervisors', null, 15000, 'day']]);
+    ).toEqual([
+      ['wv-conservation-supervisors', null, 15000, 'day'],
+      ['wv-school-board-meeting-limit', null, 26000, 'meeting'],
+    ]);
     const statute: StatutePayRow[] = file.entries.map((row) => ({
       ...row,
       state: 'WV',

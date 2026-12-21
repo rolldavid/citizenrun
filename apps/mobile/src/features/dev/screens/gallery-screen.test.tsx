@@ -30,6 +30,7 @@ import * as commentRowFixtures from '@/ui/components/comment-row.fixtures';
 import * as composerFixtures from '@/ui/components/composer.fixtures';
 import * as cropperFixtures from '@/ui/components/cropper.fixtures';
 import * as confidenceBadgeFixtures from '@/ui/components/confidence-badge.fixtures';
+import * as conversationRowFixtures from '@/ui/components/conversation-row.fixtures';
 import * as committeeFactsFixtures from '@/ui/components/committee-facts.fixtures';
 import * as committeeHeaderFixtures from '@/ui/components/committee-header.fixtures';
 import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtures';
@@ -103,6 +104,7 @@ import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures'
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
+import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -413,6 +415,20 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(notificationRowFixtures.STATES),
   },
   {
+    id: 'C-ConversationRow',
+    slug: 'conversation-row',
+    states: Object.keys(conversationRowFixtures.STATES),
+  },
+  {
+    id: 'C-MessageBubble',
+    slug: 'message-bubble',
+    // The thread stamp lives in the bubble's file: its states follow the bubble's.
+    states: [
+      ...Object.keys(messageBubbleFixtures.STATES),
+      ...Object.keys(messageBubbleFixtures.THREAD_STAMP_STATES),
+    ],
+  },
+  {
     id: 'C-SharedItemCard',
     slug: 'shared-item-card',
     states: Object.keys(sharedItemCardFixtures.STATES),
@@ -704,8 +720,9 @@ beforeAll(async () => {
   cleanup();
 });
 
-// A case that draws the whole gallery and presses a control redraws every component; on a hosted
-// runner that takes about five seconds, the default limit.
+// Drawing the whole gallery takes several seconds on a hosted runner, past the default limit. A press
+// on a control redraws every section drawn, so a case about a control, or about a few specimens,
+// draws only the sections it reads.
 describe('GalleryScreen', { timeout: 20_000 }, () => {
   it('draws every component in order', () => {
     draw();
@@ -812,6 +829,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommentRow',
       'C-AvatarStack',
       'C-NotificationRow',
+      'C-ConversationRow',
+      'C-MessageBubble',
       'C-SharedItemCard',
       'C-ReportSheet',
       'C-TagPicker',
@@ -940,18 +959,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('shows an interaction state forced and a state on the ground it is made for', () => {
-    draw({ initialTheme: 'light' });
+    draw({ only: 'button', initialTheme: 'light' });
     // Hover, press and focus are forced from outside: no pointer is over the specimen.
     expect(fillOf('gallery.button-run')).toBe(written('#D92D3A'));
     expect(fillOf('gallery.button-run-hover')).toBe(written('#C42532'));
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
     expect(screen.getByTestId('gallery.button-run-focus').style.outlineStyle).toBe('solid');
     expect(screen.getByTestId('gallery.button-run').style.outlineStyle).toBe('');
-    // A state with a ground of its own sits on it; every other state sits on the page's ground.
-    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#111433'));
-    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
-    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
-    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
     // A button of a gradient surface stands on the poster ground.
     const grounds: Readonly<Partial<Record<string, string>>> = buttonFixtures.GROUND;
     for (const state of Object.keys(buttonFixtures.STATES)) {
@@ -959,6 +973,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
         written(grounds[state] === 'posterBg' ? color.light.posterBg : '#F6F7FC'),
       );
     }
+    // A state with a ground of its own sits on it; every other state sits on the page's ground.
+    draw({ only: 'text', initialTheme: 'light' });
+    expect(boxOf('gallery.cell-text-inverse').style.backgroundColor).toBe(written('#111433'));
+    expect(boxOf('gallery.cell-text-on-accent').style.backgroundColor).toBe(written('#D92D3A'));
+    expect(boxOf('gallery.cell-text-body').style.backgroundColor).toBe(written('#F6F7FC'));
+    draw({ only: 'icon', initialTheme: 'light' });
+    expect(boxOf('gallery.cell-icon-inverse').style.backgroundColor).toBe(written('#111433'));
   });
 
   it('the right column stands at the start of its cell, where the narrowest window holds it', () => {
@@ -1227,7 +1248,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('the theme control switches the theme', () => {
-    draw({ initialTheme: 'light' });
+    draw({ only: 'text', initialTheme: 'light' });
     expect(ground()).toBe(written('#F6F7FC'));
     // The chosen value is the brand button; the others are surface buttons.
     expect(fillOf('gallery.theme-light')).toBe(written(color.light.brand));
@@ -1246,13 +1267,13 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens in the theme it is given', () => {
-    draw({ initialTheme: 'dark' });
+    draw({ only: 'text', initialTheme: 'dark' });
     expect(ground()).toBe(written('#0C0F24'));
     expect(fillOf('gallery.theme-dark')).toBe(written(color.dark.brand));
   });
 
   it('the text control scales text', () => {
-    draw();
+    draw({ only: 'text' });
     const specimen = (state: 'body' | 'title'): HTMLElement =>
       within(screen.getByTestId(`gallery.cell-text-${state}`)).getByText(
         textFixtures.STATES[state].children,
@@ -1275,7 +1296,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens at the text scale it is given', () => {
-    draw({ initialTextScale: 1.3 });
+    draw({ only: 'text', initialTextScale: 1.3 });
     expect(
       within(screen.getByTestId('gallery.cell-text-body')).getByText(
         textFixtures.STATES.body.children,
@@ -1310,7 +1331,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('the motion control forces reduced motion', () => {
-    draw();
+    draw({ only: 'button' });
     // The device asks for no reduced motion, so a pressed button is drawn moved.
     expect(transformsOf('gallery.button-run-pressed')).toContain(MOVED);
     expect(fillOf('gallery.motion-system')).toBe(written(color.light.brand));
@@ -1327,7 +1348,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('opens with reduced motion when it is given', () => {
-    draw({ initialReducedMotion: true });
+    draw({ only: 'button', initialReducedMotion: true });
     for (const transform of transformsOf('gallery.button-run-pressed')) {
       expect(AT_REST).toContain(transform);
     }

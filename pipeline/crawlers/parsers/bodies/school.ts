@@ -215,6 +215,134 @@ function boardCards(lines: string[], seats: number, today: string, keys: TextKey
   return members;
 }
 
+// A membership heading and one sibling element per person. Some districts put a
+// separate office directory directly after the members, in the same container.
+// Only a complete run of voting titles qualifies. Neither the trailing staff
+// cards nor any contact field supplies a name, role, link or evidence.
+function membershipPanel(
+  lines: string[],
+  seats: number,
+  today: string,
+  keys: TextKeys,
+  html: string,
+): BodyMember[] {
+  const anchors = lines.flatMap((s, i) => (/^(?:school )?board members$/i.test(s) ? [i] : []));
+  const start = anchors[0];
+  if (anchors.length !== 1 || start === undefined) return [];
+  const label = lines[start] ?? '';
+  const cards = lines.slice(start + 1, start + 1 + 3 * seats);
+  if (cards.length !== 3 * seats || !cards[2]?.includes('@')) return [];
+  const $ = load(html);
+  const headings = $('h1,h2,h3,h4,h5,h6').filter((_, el) => $(el).text().trim() === label);
+  if (headings.length !== 1) return [];
+  if (
+    lines
+      .slice(0, start)
+      .some(
+        (line) =>
+          position.test(line) ||
+          /\b(?:vacan\w*|open seat|former members?|interim|elected members?)\b/i.test(line),
+      )
+  )
+    return [];
+  const scope = lines.slice(Math.max(0, start - 3), start);
+  for (const text of scope) {
+    if (
+      /^(?:Minutes|School Board Newsletter Archives)$/i.test(text) &&
+      $('a')
+        .toArray()
+        .some((a) => $(a).text().trim() === text)
+    )
+      continue;
+    if (status.test(text) || /\b(?:19|20)\d{2}\b/.test(text.replaceAll(today.slice(0, 4), '')))
+      return [];
+  }
+  const compact = (s: string) => s.normalize('NFC').replace(/\s+/g, '');
+  const header = headings.siblings().length ? headings : headings.parent();
+  const container = header.parent();
+  if (
+    container.find('[aria-hidden="true"],[hidden],.hidden,.d-none,del,s,strike').length ||
+    container
+      .find('[style]')
+      .toArray()
+      .some((el) =>
+        /(?:display:\s*none|visibility:\s*hidden|line-through)/i.test($(el).attr('style') ?? ''),
+      )
+  )
+    return [];
+  const siblings = container.children().toArray();
+  if (
+    header.index() !== 0 ||
+    compact(header.text()) !== compact(label) ||
+    siblings.length < seats + 1 ||
+    siblings.length > seats + 6
+  )
+    return [];
+  const contact = /^[^@\s<>,;]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+  const seen = new Set<string>();
+  const members: BodyMember[] = [];
+  for (let i = 0; i < seats; i++) {
+    const cell = siblings[i + 1];
+    const [raw = '', title = '', delimiter = ''] = cards.slice(i * 3, i * 3 + 3);
+    const role =
+      i === 0
+        ? /^(?:board )?president$/i
+        : i === 1
+          ? /^(?:board )?vice[- ]president$/i
+          : /^board member$/i;
+    if (
+      !cell ||
+      !role.test(title) ||
+      !contact.test(delimiter) ||
+      compact($(cell).text()) !== compact(raw + title + delimiter)
+    )
+      return [];
+    const name = named(raw);
+    const id = name && nameKey(name.first, name.last);
+    const quote = (i === 0 ? label + ' ' : '') + raw + ' ' + title;
+    if (!name || !id || seen.has(id) || looksPersonal(quote) || !isQuoteGrounded(quote, keys))
+      return [];
+    seen.add(id);
+    members.push({
+      family: 'school_board',
+      name,
+      role: 'member',
+      title,
+      seat: null,
+      termStart: null,
+      termEnd: null,
+      quote,
+      termQuote: null,
+      memberPage: null,
+    });
+  }
+  let at = start + 1 + cards.length;
+  const staff = new Set<string>();
+  function staffNameId(who: string) {
+    const parsed = named(who);
+    return parsed ? (nameKey(parsed.first, parsed.last) ?? '') : '';
+  }
+  for (const cell of siblings.slice(seats + 1)) {
+    const who = lines[at++] ?? '',
+      title = lines[at++] ?? '';
+    const delimiter = contact.test(lines[at] ?? '') ? (lines[at++] ?? '') : '';
+    if (
+      !who ||
+      status.test(who) ||
+      position.test(who) ||
+      /[0-9@]/.test(who) ||
+      seen.has(staffNameId(who)) ||
+      !/^(?:board secretary|solicitor|superintendent|treasurer|tax collector)$/i.test(title) ||
+      staff.has(title.toLowerCase()) ||
+      compact($(cell).text()) !== compact(who + title + delimiter)
+    )
+      return [];
+    staff.add(title.toLowerCase());
+  }
+  if (lines.length !== at) return [];
+  return members;
+}
+
 export function schoolList(
   text: string,
   keys: TextKeys,
@@ -247,6 +375,10 @@ export function schoolList(
   if (labelledCards) {
     const cards = boardCards(lines, seats, today, keys);
     if (cards.length) accepted.push(cards);
+    else {
+      const panel = membershipPanel(lines, seats, today, keys, html);
+      if (panel.length) accepted.push(panel);
+    }
   }
   const roster = accepted[0];
   if (accepted.length !== 1 || !roster) return [];

@@ -847,6 +847,47 @@ function changeRow(rows: MoneyRows, key: string, change: Partial<BMoneyReceipt>)
   };
 }
 
+describe('finance gate receipt index', () => {
+  it('checks every matching person on the same fiscal identity and rejects a stale index', () => {
+    const rows = stateRows();
+    const link = rows.finance_filer_links.find((l) => l.filer_kind === 'state_filer');
+    if (!link) throw Error('missing fixture');
+    const other = { ...link, person_key: 'fixture-other-person' };
+    expect(gate12(rows).passed).toBe(true);
+    rows.finance_filer_links.push({ ...other, cycle: other.cycle + 2 }, { ...other, scope: 'NY' });
+    expect(gate12(rows).passed).toBe(true);
+    rows.finance_filer_links.push(other);
+    expect(gate12(rows).passed).toBe(false);
+    rows.finance_filer_links.reverse();
+    expect(gate12(rows).passed).toBe(false);
+    expect(gate01(rows).passed).toBe(true);
+    rows.finance_filer_links.splice(
+      0,
+      rows.finance_filer_links.length,
+      ...rows.finance_filer_links.filter(
+        (l) => l.filer_kind !== 'state_filer' || l.scope !== link.scope || l.cycle !== link.cycle,
+      ),
+    );
+    expect(gate01(rows).passed).toBe(false);
+  });
+  it('must not let another link type or an invalid designation confirm a recipient', () => {
+    const rows = passRows();
+    const link = rows.finance_filer_links.find((l) => l.filer_kind === 'fec_committee');
+    if (!link) throw Error('missing fixture');
+    const changed = {
+      ...rows,
+      finance_filer_links: rows.finance_filer_links.map((l) =>
+        l.filer_kind === 'fec_committee' ? { ...l, fec_designation: null } : l,
+      ),
+    };
+    const result = gate01(changed);
+    expect(result.passed).toBe(false);
+    expect(result.detail).toContain(
+      rows.money_receipts.find((r) => r.channel === 'direct')?.source_key,
+    );
+  });
+});
+
 describe('state rows in the money gates', () => {
   it('a state_direct row with no money_filers row, a state link, null source_files and an official host passes gates 01, 02, 05 and 12', () => {
     for (const rows of [stateRows(), stateRows('LA', 'name_match')]) {

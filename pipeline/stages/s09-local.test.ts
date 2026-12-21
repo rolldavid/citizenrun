@@ -64,6 +64,7 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  refreshLocalCharters,
   mergeRosterHolders,
   withRequestBudget,
   withoutContactData,
@@ -102,6 +103,75 @@ async function setup(now: string, bucket: DataBucket = createMemoryBucket()) {
   const ctx = s09Context(bucket, fetcher, { now, runId: `zz-local-${now.slice(0, 10)}` });
   return { bucket, fetcher, ctx };
 }
+
+describe('serial charter cache', () => {
+  it('runs ordered unique states with one writer and leaves no stage outputs', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    const reader = rosterDeps({ count: 0 });
+    const calls: string[] = [];
+    let pending = 0;
+    const deps: Pick<LocalRosterDeps, 'refreshDays' | 'charters'> = {
+      refreshDays: reader.refreshDays,
+      charters: async (context, state, previous) => {
+        expect(pending++).toBe(0);
+        calls.push(state);
+        const pass = await reader.charters(context, state, previous);
+        pending--;
+        return { ...pass, stopped: null };
+      },
+    };
+    const states = ['WA', 'WA', 'NY'];
+    const first = await refreshLocalCharters(ctx, states, false, deps);
+    expect(first).toMatchObject({ states: 2, refreshed: 2, failed: 0 });
+    expect(calls).toEqual(['WA', 'NY']);
+    expect(await readStageMeta(bucket, 's09-local', 'WA')).toBeNull();
+    const next = await setup('2026-11-27T03:17:00.000Z', bucket);
+    expect(await refreshLocalCharters(next.ctx, states, false, deps)).toMatchObject({
+      refreshed: 0,
+      failed: 0,
+    });
+    const due = await setup('2026-12-03T03:17:00.000Z', bucket);
+    expect(await refreshLocalCharters(due.ctx, states, false, deps)).toMatchObject({
+      refreshed: 2,
+      failed: 0,
+    });
+    expect(calls).toEqual(['WA', 'NY', 'WA', 'NY']);
+  });
+  it.each(['no_key', 'cap', 'stopped'] as const)(
+    'stops on %s without advancing the state date',
+    async (reason) => {
+      const { ctx } = await setup(DAY_1);
+      const reader = rosterDeps({ count: 0 });
+      const states = ['WA', 'NY'];
+      const first = await refreshLocalCharters(ctx, states, false, {
+        refreshDays: reader.refreshDays,
+        charters: async (...args) => ({ ...(await reader.charters(...args)), stopped: reason }),
+      });
+      expect(first).toMatchObject({ states: 1, refreshed: 0 });
+      expect(await refreshLocalCharters(ctx, states, false, reader)).toMatchObject({
+        states: 1,
+        refreshed: 0,
+      });
+    },
+  );
+  it('stops on storage uncertainty, but a state budget does not cancel other readers', async () => {
+    const { ctx } = await setup(DAY_1);
+    const reader = rosterDeps({ count: 0 });
+    const states = ['WA', 'NY'];
+    expect(
+      await refreshLocalCharters(ctx, states, false, {
+        refreshDays: 7,
+        charters: () => Promise.reject(new Error('fixture read failure')),
+      }),
+    ).toMatchObject({ states: 1, refreshed: 0, failed: 1 });
+    expect(
+      await refreshLocalCharters(ctx, states, false, {
+        refreshDays: 7,
+        charters: async (...args) => ({ ...(await reader.charters(...args)), stopped: 'budget' }),
+      }),
+    ).toMatchObject({ states: 2, refreshed: 0, failed: 0 });
+  });
+});
 
 describe('withRequestBudget', () => {
   it('counts only the host and refuses the request past the budget', async () => {

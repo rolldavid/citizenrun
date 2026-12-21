@@ -3,8 +3,11 @@
 # https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-omes-presentation-2025-10-21-UA.pdf#page=5
 # The Legislature rejected the next Board adjustment on April 23, 2026:
 # https://www.oklegislature.gov/BillInfo.aspx?Bill=SB1174&session=2600
-# Use only ordinary district judges. Associate judges have separate rules
-# including § 121.2. Recheck before the next fiscal year.
+# The Board on Judicial Compensation also confirms both rates on p. 15:
+# https://www.oscn.net/datafiles/news/board-on-judicial-compensation-presentation-2025-09-16.pdf?d=202650917
+# The version 2 schedule begins on p. 656 and continues on p. 657. Section
+# 121.2 protects certain historical incumbents from census-related reductions.
+# Only the office base is stated here. Recheck before the next fiscal year.
 schema_version: 1
 state: OK
 entries:
@@ -155,3 +158,50 @@ entries:
     full_time: null
     hours_per_week: null
     note: null
+
+  - key: associate-district-judge-county
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^associate-district-judge$'
+      special_district_functions: null
+      name_pattern: ' County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 15467800
+      period: year
+      source_url: https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf#page=656
+      quote: '2. An associate district judge shall receive an annual salary of One Hundred Fifty- four Thousand Six Hundred Seventy-eight Dollars ($154,678.00)'
+      citation: '20 O.S. § 92.1A, version 2(2), p. 657. Laws 2025 ch. 458 § 4 and SB 1174 (2026). Associate district judge annual state base for FY 2027, excluding any personal protection under § 121.2.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'One associate district judge in each county. The payment protections tied to the 1980 and 1990 censuses in § 121.2 do not establish a rate for a new holder.'
+
+  # The elected seats share this ceiling with appointed directors. The latter
+  # are outside this inventory. Keep § 3-3-201(F) expenses separate from (G).
+  - key: conservation-director-monthly-meeting-limit
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^conservation-district-director-position-[1-3]$'
+      special_district_functions:
+        ['88 - SOIL AND WATER CONSERVATION', '59 - OTHER NATURAL RESOURCES']
+      name_pattern: '\bconservation district\b'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf#page=409
+      quote: 'District directors may be paid a per diem for attending monthly district board meetings not to exceed Fifty Dollars ($50.00) per meeting as established by the Oklahoma Conservation Commission.'
+      citation: '27A O.S. § 3-3-201(G). Monthly board meeting ceiling only. The Oklahoma Conservation Commission sets the rate.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The law provides no fixed rate. Actual expenses are reimbursed separately under subsection (F).'

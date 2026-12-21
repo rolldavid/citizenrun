@@ -30,7 +30,8 @@ import type {
   SignatureRule,
   TrackOut,
 } from '../../types.ts';
-import { publishedQualifyingStart } from './qualifying.ts';
+import { legislativeGuide } from './candidate-guide.ts';
+import { publishedQualifying, withPublishedDay } from './qualifying.ts';
 
 const STATE = 'MS';
 
@@ -426,7 +427,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case MS_STATE:
     case MS_STATE_DISTRICT:
     case MS_LEGISLATURE:
-      return stateCycleContests(office.schedule, year);
+      return stateCycleContests(office.schedule, year).map((c) => withPublishedDay(office, c));
     case MS_FEDERAL:
       return federalContests(year);
     // The retirement system's board sets its own election dates: no contest is generated (P5 item 3).
@@ -865,18 +866,19 @@ function qualifyingTrack(
     calendarAround(rule.due(year), holidays),
   );
   const opens = rule.opens(year);
+  const published = publishedQualifying(office, contest, closesOn);
   const closes = computed(closesOn, rule.dueCitation);
   const fee = kind === 'party_primary' ? partyFee(office) : independentFee(office);
   const papers = kind === 'independent' ? petition(office, contest.date) : null;
   const signatures: Computed<SignatureRule> | null =
     papers === null ? null : computed({ kind: 'fixed', count: papers.count }, papers.citation);
-  return {
+  const track: TrackOut = {
     track: kind,
     opensOn:
-      publishedQualifyingStart(office, contest) ??
+      published?.opensOn ??
       (opens === null || rule.opensCitation === null ? null : computed(opens, rule.opensCitation)),
-    closesOn: closes,
-    closesTime: computed('17:00', rule.timeCitation),
+    closesOn: published ? computed(closesOn, published.close) : closes,
+    closesTime: computed('17:00', published?.close ?? rule.timeCitation),
     petitionOpens: null,
     // 23-15-359(3): the petition is filed by the date the fee is paid.
     petitionDue: kind === 'independent' ? closes : null,
@@ -887,6 +889,7 @@ function qualifyingTrack(
     whereToFile: rule.whereToFile,
     withdrawalDeadline: null,
   };
+  return published ? legislativeGuide(office, track) : track;
 }
 
 function filingTracks(ctx: FilingContext): readonly TrackOut[] {

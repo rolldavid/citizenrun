@@ -205,6 +205,13 @@ describe('the records of an answer', () => {
     expect(records.every((record) => record.rate === null && record.paid_cents === null)).toBe(
       true,
     );
+    expect(records.every((record) => record.annual_observed === true)).toBe(true);
+    const missing = parsePayrollAnswer(
+      dataset,
+      [{ position_title: 'Sheriff', year: '2026' }],
+      2026,
+    );
+    expect(missing[0]?.annual_observed).toBeUndefined();
   });
 
   it('keeps only mapped titles, matched after normalising', () => {

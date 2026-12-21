@@ -1507,6 +1507,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       return {
         kind: 'disallowed',
         reason: 'local_only',
+        ...(req.checkCitation && effective.mode === 'browser-local'
+          ? { localBrowser: true as const }
+          : {}),
         ...(req.formPdf && effective.mode === 'manual' ? { manualForm: true as const } : {}),
       };
     }

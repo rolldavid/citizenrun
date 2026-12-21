@@ -312,6 +312,7 @@ import {
   localRunCounts,
   presetLocalBrowser,
   presetLocalBudget,
+  refreshLocalCharters,
   s09Local,
 } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
@@ -325,6 +326,7 @@ import { OwnerFolderError } from './owner-saves/scan.ts';
 import { deliverySummary } from './ops/delivery.ts';
 import { corpusUnavailable } from './lib/fetch/recipes/corpus-ledger.ts';
 import { orderFor } from './ops/collection/work-order.ts';
+import { rosterOrder } from './ops/collection/roster-order.ts';
 import { orderFormRun } from './ops/collection/form-feedback.ts';
 import { publishPriorities } from './ops/office-scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
@@ -2527,7 +2529,8 @@ const payDiscoverCommand: Command = {
   },
 };
 
-const PAY_USAGE = 'pay [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+const PAY_USAGE =
+  'pay [--state <ST,ST|all>] [--fetch|--repair statutes] [--dry-run] [--plan-out <path>]';
 
 /**
  * `pay` (PIPE-pay, stage 3b): each state's register rows and grounded statute rows. With `--fetch`
@@ -2542,9 +2545,13 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
       const fetch = args.flags.get(FETCH_SWITCH);
+      const repair = args.flags.get('repair');
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
-        (fetch !== undefined && fetch !== SWITCH_ON)
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH && flag !== 'repair',
+        ) ||
+        (fetch !== undefined && fetch !== SWITCH_ON) ||
+        (repair !== undefined && (repair !== 'statutes' || args.flags.size !== 1))
       ) {
         console.error(`usage: pnpm run pipeline ${PAY_USAGE}`);
         return 2;
@@ -2565,9 +2572,65 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
           stored: Object.values(fetched).filter((edition) => edition !== null).length,
         });
       }
-      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+      const target = repair === undefined ? module : { ...module, run: module.repair };
+      const { exitCode, summaries } = await runStage(target, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
       });
+      const retry = [];
+      const repaired: string[] = [];
+      for (const { state, status } of summaries) {
+        const counts = module.countsOf(state) ?? {};
+        const problems = Object.entries(counts).filter(
+          ([name, n]) =>
+            n > 0 &&
+            [
+              'repair_incomplete',
+              'repair_deferred',
+              'repair_raced',
+              'repair_carried',
+              'statute_unreachable',
+              'statute_quote_ungrounded',
+            ].includes(name),
+        );
+        if (status === 'failed' || problems.length) {
+          retry.push(state);
+          const detail = problems.map(([name, n]) => name + '=' + String(n)).join(' ');
+          ctx.log.warn('pay.review', { state, status, ...Object.fromEntries(problems) });
+          if (ctx.isCi)
+            console.warn(
+              '::warning::Pay evidence needs review in ' +
+                state +
+                ' (' +
+                status +
+                ' ' +
+                detail +
+                ')',
+            );
+        }
+        if (repair !== undefined && status === 'done') repaired.push(state);
+      }
+      if (ctx.isCi && !args.dryRun && (retry.length || repair !== undefined)) {
+        const lines = ['### Statutory pay evidence', ''];
+        if (repair !== undefined)
+          lines.push('States refreshed before expansion · ' + (repaired.join(', ') || 'none'));
+        if (retry.length) {
+          const states = retry.join(',');
+          const retryCommand =
+            'Review source warnings and rerun gh workflow run pipeline-base.yml --ref main -f command=pay -f states=' +
+            states +
+            ' then after verification gh workflow run pipeline-bundle.yml --ref main -f kind=full -f states=' +
+            states;
+          lines.push(retryCommand);
+          console.warn('::warning::' + retryCommand);
+        }
+        if (ctx.env.GITHUB_STEP_SUMMARY) {
+          try {
+            appendFileSync(ctx.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          } catch {
+            ctx.log.warn('pay.summary_unavailable', {});
+          }
+        }
+      }
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
@@ -3060,9 +3123,10 @@ function legistarDiscoverCommand(): Command {
 }
 
 const LOCAL_BODIES_USAGE =
-  'local-bodies --state <ST[,ST...]|all> [--dry-run] [--legistar-budget <1-700>] [--plan-out <path>]';
+  'local-bodies --state <ST[,ST...]|all> [--dry-run] [--legistar-budget <1-700> | --plan-out <path> | --charters-only]';
 const LEGISTAR_BUDGET = 'legistar-budget';
-const LOCAL_BODIES_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, LEGISTAR_BUDGET]);
+const CHARTERS_ONLY = 'charters-only';
+const LOCAL_BODIES_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, LEGISTAR_BUDGET, CHARTERS_ONLY]);
 
 /** The `--legistar-budget` of `local-bodies`, 700 when absent; null when it is not 1 to 700. */
 function legistarBudget(args: ParsedArgs): number | null {
@@ -3090,6 +3154,8 @@ function localBodiesCommand(module: StageModule): Command {
       if (
         [...args.flags.keys()].some((flag) => !LOCAL_BODIES_FLAGS.has(flag)) ||
         args.flags.get(PLAN_OUT) === '' ||
+        (args.flags.has(CHARTERS_ONLY) &&
+          (args.flags.get(CHARTERS_ONLY) !== SWITCH_ON || args.flags.size !== 1)) ||
         legistarBudget(args) === null ||
         args.states === null ||
         (args.states !== 'all' && args.states.includes('US'))
@@ -3106,8 +3172,11 @@ function localBodiesCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        const ordered =
-          wanted === null || wanted === 'all' ? await orderFor(ctx, 'local', states) : states;
+        const national = wanted === null || wanted === 'all';
+        const inventory = await rosterOrder(ctx, states);
+        const ordered = national
+          ? await orderFor(ctx, 'local', inventory.ordered, new Set(inventory.changed))
+          : states;
         // No key in the planner. A missing or unreadable hint keeps normal scheduling.
         let paused = false;
         try {
@@ -3121,9 +3190,18 @@ function localBodiesCommand(module: StageModule): Command {
         }
         writeFileSync(
           planOut,
-          `${JSON.stringify({ states: ordered, ...(paused ? { corpusPaused: true } : {}) })}\n`,
+          `${JSON.stringify({ states: ordered, ...(inventory.changed.length ? { inventoryChanged: inventory.changed } : {}), ...(paused ? { corpusPaused: true } : {}) })}\n`,
         );
         return 0;
+      }
+      if (args.flags.has(CHARTERS_ONLY)) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const available = new Set(all);
+        const states =
+          wanted === 'all' || !wanted ? all : wanted.filter((code) => available.has(code));
+        const result = await refreshLocalCharters(ctx, states, args.dryRun);
+        return result.failed > 0 ? 1 : 0;
       }
       presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);
       // The PA export's form session, opened on first use when the run has a browser.
@@ -3406,7 +3484,7 @@ const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 const TODAY = 'today';
 const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|GA|IA|MA|MD|MS|NH|NM|OK|VT> [--dry-run]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run], or records-openstates --scope <CA|CO|FL|GA|IA|MA|MD|MS|NH|NM|OK|VA|VT> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
@@ -6118,7 +6196,8 @@ const MONEY_RAW_USAGE =
   'money-raw [--committee <id>] [--backfill] [--dry-run] | money-raw --own-spending [--dry-run]';
 const MONEY_BUILD_USAGE = 'money-build [--spending-only | --own-spending-only] [--dry-run]';
 const MONEY_SPENDING_PURPOSES_USAGE = 'money-spending-purposes --draft --out <dir>';
-const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
+const MONEY_BUNDLE_USAGE =
+  'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--form-recovery backfill] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
@@ -6375,13 +6454,15 @@ function moneyCommands(): Command[] {
         moneyUsage(
           args,
           MONEY_BUNDLE_USAGE,
-          ['exports-dir', 'artifact-dir'],
+          ['exports-dir', 'artifact-dir', 'form-recovery'],
           () =>
             folderFlag(args, 'exports-dir') !== undefined &&
-            folderFlag(args, 'artifact-dir') !== undefined,
+            folderFlag(args, 'artifact-dir') !== undefined &&
+            (!args.flags.has('form-recovery') || args.flags.get('form-recovery') === 'backfill'),
         ),
       async run(ctx, args) {
         const outcome = await runMoneyBundle(ctx, {
+          ...(args.flags.has('form-recovery') ? { backfillForms: true } : {}),
           exportsDir: folderFlag(args, 'exports-dir') ?? null,
           artifactDir: folderFlag(args, 'artifact-dir') ?? null,
         });
@@ -7031,8 +7112,9 @@ export async function main(
     buildSwitch === null ? null : takeSwitch(buildSwitch.argv, OWN_SPENDING);
   const ownSpendingOnlySwitch =
     ownSpendingSwitch === null ? null : takeSwitch(ownSpendingSwitch.argv, OWN_SPENDING_ONLY);
-  const replayState =
-    ownSpendingOnlySwitch === null ? null : takeReplayState(ownSpendingOnlySwitch.argv);
+  const chartersOnly =
+    ownSpendingOnlySwitch === null ? null : takeSwitch(ownSpendingOnlySwitch.argv, CHARTERS_ONLY);
+  const replayState = chartersOnly === null ? null : takeReplayState(chartersOnly.argv);
   if (
     help === null ||
     check === null ||
@@ -7064,6 +7146,7 @@ export async function main(
     buildSwitch === null ||
     ownSpendingSwitch === null ||
     ownSpendingOnlySwitch === null ||
+    chartersOnly === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -7120,6 +7203,7 @@ export async function main(
       [buildSwitch.on, CATEGORY_SWITCHES.build],
       [ownSpendingSwitch.on, OWN_SPENDING],
       [ownSpendingOnlySwitch.on, OWN_SPENDING_ONLY],
+      [chartersOnly.on, CHARTERS_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

@@ -135,6 +135,9 @@ export const run = {
     sheets_one: 'Print {{count, number}} sheet',
     sheets_other: 'Print {{count, number}} sheets',
     open: 'Open the form',
+    moExample: 'Missouri primary declaration example',
+    moSource:
+      'See the sample in section 115.349.3. Ask the filing officer which form to use and where to sign.',
     miAffidavit: 'Michigan affidavit of identity and receipt of filing (PDF)',
     miWriteIn: 'Michigan write-in candidate declaration of intent (PDF)',
     miSource:
@@ -145,6 +148,9 @@ export const run = {
     mnSource: 'Minnesota Secretary of State',
     mnTownDates:
       'Some towns vote in November instead of March. Confirm election and filing dates with your town clerk.',
+    instructions: 'State election office guidance',
+    confirmEdition:
+      'Check the office and election year before using a form. Older forms may still be listed.',
     none: 'No official forms loaded for this office. Use the links in each step.',
     loadFailed: "We couldn't load the official forms.",
     make: 'Fill the form',

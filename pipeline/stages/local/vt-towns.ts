@@ -22,14 +22,15 @@ const counties = [
 ];
 // Vermont's town lists use the town alone (selectboard) or county and
 // town (officers). Cities, villages and ambiguous town names never join.
-export function vtHoldings(input: {
+export type VtRosterInput = {
   read: RosterRead<StoredDirectories>;
   today: string;
   units: readonly BJurisdiction[];
   refs: readonly OfficeRefRow[];
   records: ReadonlyMap<string, BOffice>;
   blocked: ReadonlySet<string>;
-}): RosterHolding[] {
+};
+export function vtHoldings(input: VtRosterInput): RosterHolding[] {
   const { read, today } = input;
   if (
     read.state !== 'VT' ||

@@ -26,6 +26,7 @@ export const NoticeLink = z.strictObject({
 });
 export type NoticeLink = z.infer<typeof NoticeLink>;
 
+// Expand only terminal district designations before an optional integer.
 // Preserve decimals, suffixes and number order. A consolidated district
 // listing is never split into a set of separately modeled districts.
 export function noticeName(s: string) {
@@ -33,6 +34,8 @@ export function noticeName(s: string) {
     .toLowerCase()
     .replace(/(?:\b(?:no\.?|number)\s*|#\s*)(?=\d)/gu, '')
     .replace(/ & /gu, ' and ')
+    .replace(/ metro\.? dist(?:rict|\.)?(?=(?: \d+)?$)/u, ' metropolitan district')
+    .replace(/ dist\.?(?=(?: \d+)?$)/u, ' district')
     .replace(/[\u2018\u2019]/gu, "'");
 }
 
@@ -118,16 +121,29 @@ export const NoticeEvidence = z
   );
 export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
 
-export function personOf(name: string) {
+// Some districts append an explicit board title in the Name field. Keep
+// the whole field in the stored notice and quotation, and parse only the
+// person's name for the holder. Never reverse or split comma names.
+const boardTitle = /^(?:(?:Vice )?President|Secretary|Treasurer|Chair|Director)$/iu;
+export function personOf(raw: string) {
+  const ending = /(?:, ([A-Za-z /-]+)| \(([A-Za-z /-]+)\))$/u.exec(raw);
+  const name =
+    ending && boardTitle.test(ending[1] ?? ending[2] ?? '') ? raw.slice(0, ending.index) : raw;
+  const comma = name.includes(',');
   if (
-    name.includes(',') ||
+    (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV)$/u.test(name)) ||
+    ((name !== raw || comma) &&
+      (!/^[\p{L} .’',-]+$/u.test(name) ||
+        /\b(?:deceased|acting|retired|temporary|assistant|elect|former|deputy|vice|also|and|or|appointed|alternate|representative)\b/iu.test(
+          name,
+        ))) ||
     /\b(?:vacan\w*|no|officer|board|position|not|seat|unoccupied|unassigned|unavailable|interim|unopposed|will|director|chair\w*|appointment|to be|member|pending|resigned|office|expired|unknown|none|open|unfilled|applicable|secretary|president|treasurer|district|candidate|tbd)\b/iu.test(
       name,
     )
   )
     return null;
   const p = holderName(name);
-  if (!p?.first || !p.last || p.full !== name) return null;
+  if (!p?.first || !p.last || p.full !== name || (comma && !p.suffix)) return null;
   const key = nameKey(p.first, p.last);
   return key ? { ...p, key } : null;
 }

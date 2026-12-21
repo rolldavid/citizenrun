@@ -203,7 +203,13 @@ export async function* rawExportRecords(
     if (registers.length === 0) continue;
     yield {
       registers,
-      record: { ...record, paid_cents: record.paid_cents === 0 ? null : record.paid_cents },
+      record: {
+        ...record,
+        annual_observed:
+          row.record[yearColumn]?.trim() === String(opts.year) &&
+          (record.rate !== null || record.paid_cents !== null),
+        paid_cents: record.paid_cents === 0 ? null : record.paid_cents,
+      },
     };
   }
 }

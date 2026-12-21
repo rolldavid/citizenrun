@@ -7,7 +7,7 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { mnTownships, parseTownshipPages, readTownships } from './mn-townships.ts';
+import { beckerOfficers, mnTownships, parseTownshipPages, readTownships } from './mn-townships.ts';
 import type { PdfItem } from './va.ts';
 
 const [morrison, mower, stevens] = mnTownships;
@@ -49,7 +49,7 @@ function read(page = table(), s: (typeof mnTownships)[number] = morrison) {
   if (result.kind !== 'ok') throw Error(result.kind);
   return result.rows.map(directoryHolderOf).filter((r) => r !== null);
 }
-function fixtures() {
+function fixtures(fips: string = morrison.fips) {
   const u = jurisdiction('census:990001', {
     state: 'MN',
     kind: 'township',
@@ -60,14 +60,14 @@ function fixtures() {
     office('mn-sample-' + String(i), {
       title: u.name + ' ' + label,
       jurisdiction_key: u.source_key,
-      district_key: 'tiger:cousub:2709700001',
+      district_key: 'tiger:cousub:' + fips + '00001',
       office_type_id: i ? 'township-officer' : 'township-board',
       seats: i ? 1 : 3,
     }),
   );
   const refs = records.map((r) =>
     officeRef(r.slug, {
-      county_geoid: morrison.fips,
+      county_geoid: fips,
       jurisdiction_key: u.source_key,
       jurisdiction_kind: 'township',
       office_type_id: r.office_type_id,
@@ -247,5 +247,103 @@ describe('Minnesota county township registers', () => {
     expect((await readTownships(ctx, morrison, () => Promise.resolve([]))).kind).toBe('format');
     expect((await readTownships(ctx, { ...morrison })).kind).toBe('not_found');
     expect(calls).toEqual([morrison.url, morrison.url]);
+  });
+});
+
+describe('Becker County officials table', () => {
+  const source = mnTownships[5];
+  const row = (title: string, person: string, years: string, unit = 'Fixture Twp') =>
+    '<tr><td>' +
+    unit +
+    '</td><td>' +
+    title +
+    '</td><td>' +
+    person +
+    '</td><td>Private address</td><td>Private phone</td><td>Private email</td><td>' +
+    years +
+    '</td></tr>';
+  const table =
+    '<h1>Township &amp; City Information</h1><select><option selected value="00">All Townships &amp; Cities</option></select><select><option selected value="OFF">Officials</option></select><table><tr><th>Entity</th><th>Title</th><th>Name</th><th>Address</th><th>Phone</th><th>Email</th><th>Term</th></tr>' +
+    roles.map((r, i) => row(r, people[i] ?? '', terms[i] ?? '')).join('') +
+    row('Assessor', 'Not Included', '') +
+    row('Deputy-Clerk', 'Not Included', '') +
+    row('Clerk', 'Not Included', '2026-2028', 'Fixture City') +
+    '</table>';
+  function readTable(text = table) {
+    const r = beckerOfficers(text, today);
+    return r.kind === 'ok' ? r.rows.map(directoryHolderOf).filter((v) => v !== null) : [];
+  }
+  it('places explicit township service in only the right county, retaining the exact term range', () => {
+    const rows = readTable();
+    expect(JSON.stringify(rows)).not.toMatch(/Private|Not Included/);
+    expect(rows).toHaveLength(5);
+    expect(rows[0]).toMatchObject({
+      quote: 'Fixture Twp … Chairperson … Taylor Sample … 2024-2027',
+      term_start: '2024',
+      term_end: '2027',
+    });
+    const input = { ...fixtures(source.fips), rows };
+    const placed = placeDirectoryRows(input).holdings;
+    expect(placed).toHaveLength(5);
+    expect(placed.every((h) => !h.since && !h.termEnd && h.proof.source_url === source.url)).toBe(
+      true,
+    );
+    expect(placeDirectoryRows({ ...fixtures(), rows }).holdings).toEqual([]);
+    expect(
+      placeDirectoryRows({ ...input, rows: rows.map((r) => ({ ...r, source_url: mower.url })) })
+        .holdings,
+    ).toEqual([]);
+  });
+  it('holds stale and nonstandard seats without inferring a vacancy or replacing separate offices', () => {
+    for (const text of [
+      table.replace('2024-2027', '2023-2026'),
+      table.replace('2024-2027', '2025-2028'),
+      table.replace('Taylor Sample', 'Vacant Seat'),
+    ]) {
+      expect(readTable(text).map((r) => r.office_title)).toEqual(['Clerk', 'Treasurer']);
+    }
+    for (const text of [
+      table.replace('Term', 'Term Start'),
+      table.replace('OFF', 'OTHER'),
+      table.replaceAll('Fixture Twp', 'Fixture City'),
+      table.replace('Taylor Sample', 'Terry Fixture'),
+      table.replace('>Clerk<', '>Clerk/Treasurer<'),
+      table.replace('</table>', row('Supervisor', 'Drew Test', '2025-2028') + '</table>'),
+    ])
+      expect(readTable(text)).toEqual([]);
+    expect(beckerOfficers(table, '2027-01-01').kind).toBe('format');
+  });
+  it('streams the approved URL only without keeping the page', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      async stream(req, consume) {
+        expect(req.transientStream).toBe(true);
+        expect(req.followRedirect?.(source.url)).toBe(false);
+        expect(req.url).toBe(source.url);
+        const body = Buffer.from(table);
+        await consume(Readable.from([body]), {
+          contentType: 'text/html',
+          contentLength: body.length,
+          contentRange: null,
+          lastModified: null,
+          etag: null,
+          status: 200,
+        });
+        return {
+          kind: 'streamed',
+          status: 200,
+          bytes: body.length,
+          aborted: false,
+          finalUrl: req.url,
+        };
+      },
+    };
+    const r = await readTownships(
+      fixtureContext({ bucket, fetcher, now: new Date(checkedAt) }),
+      source,
+    );
+    expect(r.kind).toBe('ok');
+    expect(bucket.keys()).toEqual([]);
   });
 });

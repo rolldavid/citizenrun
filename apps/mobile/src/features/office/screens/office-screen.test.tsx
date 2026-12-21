@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
+import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { postGridHeight } from '@/features/office/components/office-posts';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
@@ -189,6 +190,11 @@ function layOutPosts(width: number): HTMLElement {
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
+
+// What draws a loaded office arrives on demand: loaded first, every case draws the page at once.
+beforeAll(async () => {
+  await loadOfficePage();
+});
 
 describe('OfficeScreenView', () => {
   /** Draws every fixture at one window size and checks what holds for each of them. */

@@ -16,7 +16,7 @@ import { repoRoot } from '../lib/paths.ts';
 import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
 import { fecLine, filingBytes, hdrLine } from '../sources/fec-raw/__fixtures__/zz-build-filing.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
-import { buildEntities, gatherEntityEvidence } from './entities.ts';
+import { buildEntities, gatherEntityEvidence, safeTransferNames } from './entities.ts';
 import type { EntityInputs } from './entities.ts';
 import { CmRowSchema } from './types.ts';
 import type { CmRow, CommitteeSummaryRow, CommitteeTxnRow } from './types.ts';
@@ -289,6 +289,38 @@ describe('buildEntities', () => {
     expect(build.entities.map((e) => e.group_key)).toEqual([null, null]);
     expect(build.queues.displayNames).toEqual(['fec:C99000010', 'fec:C99000011']);
   });
+
+  it.each(['123 Fixture Street', 'P.O. Box 42', 'committee@example.test', '202-555-0104'])(
+    'withholds a transfer with a private-looking external label on full builds and prior snapshots',
+    (name) => {
+      const make = (recipient: string) =>
+        buildEntities(
+          entityInputs({
+            rows: [rowFrom('C99000001'), rowFrom('C99000003')],
+            ownGivingCents: giving({ C99000003: 60_000_000 }),
+            transfers: TABLES.transfers,
+            cm: cmMap([
+              ...FIXTURE_CM,
+              { ...(FIXTURE_CM[0] as CmRow), committeeId: 'C99000099', name: recipient },
+            ]),
+          }),
+        );
+      const known = make('FIXTURE RECEIVING PAC');
+      const blocked = make(name);
+      const expected = known.links.filter((link) => link.to_committee_id !== 'C99000099');
+      expect(known.withheldTransferNames).toBe(0);
+      expect(blocked.withheldTransferNames).toBe(1);
+      expect(blocked.links).toEqual(expected);
+      expect(blocked.entities).toEqual(known.entities);
+      expect(blocked.receiptsMix).toEqual(known.receiptsMix);
+      const prior = known.links.map((link) =>
+        link.to_committee_id === 'C99000099' ? { ...link, to_name: name } : link,
+      );
+      expect(safeTransferNames(prior)).toEqual({ links: expected, withheldTransferNames: 1 });
+      expect(safeTransferNames(expected)).toEqual({ links: expected, withheldTransferNames: 0 });
+      expect(JSON.stringify(blocked)).not.toContain(name);
+    },
+  );
 
   it('affiliated transfers are written as links once and queued as group candidates, never as a group', () => {
     const build = buildEntities(

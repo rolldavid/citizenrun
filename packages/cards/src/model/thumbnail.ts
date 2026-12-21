@@ -121,6 +121,8 @@ function payCaption(period: OfficePay['period'], t: TFunction): string {
       return t('cards:thumb.captionMonth');
     case 'meeting':
       return t('cards:thumb.captionMeeting');
+    case 'day':
+      return t('cards:thumb.captionDay');
     case 'none':
       return t('cards:thumb.captionUnpaid');
     default:

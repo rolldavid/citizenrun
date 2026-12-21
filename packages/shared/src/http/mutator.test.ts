@@ -99,6 +99,7 @@ describe('apiFetch', () => {
     expect(calls[0]?.init.credentials).toBe('omit');
     expect(calls[0]?.init.method).toBe('GET');
     expect(headersOf(calls[0]).get('X-OS-Client')).toBe('ios/1.4.0');
+    expect(headersOf(calls[0]).get('X-OS-Pay-Period')).toBe('day');
     expect(headersOf(calls[0]).get('Accept')).toBe('application/json');
   });
 
@@ -111,6 +112,7 @@ describe('apiFetch', () => {
     expect(calls[0]?.url).toBe('/v1/openapi.json');
     expect(calls[0]?.init.credentials).toBe('same-origin');
     expect(headersOf(calls[0]).get('X-OS-Client')).toBe('web/1.4.0');
+    expect(headersOf(calls[0]).get('X-OS-Pay-Period')).toBe('day');
   });
 
   it('refuses a path that does not start with exactly one /', async () => {

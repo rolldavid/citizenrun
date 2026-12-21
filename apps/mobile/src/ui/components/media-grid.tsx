@@ -7,10 +7,11 @@ import Animated from 'react-native-reanimated';
 import { averageColor } from '@/ui/blurhash-color';
 import { motion, usePressMotion, useReducedMotion } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { radius, rule, space } from '@/ui/tokens';
 
 import { List } from './list';
 import type { ListProps } from './list';
+import { mediaGridLayout } from './media-grid-layout';
 import { Pressable } from './pressable';
 import { SharedItemCard } from './shared-item-card';
 import type { SharedItemCardProps } from './shared-item-card';
@@ -89,18 +90,6 @@ const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as 
  * The grid holds its own, apart from the media box's: its layout rule is read where no page is.
  */
 const PhotoImage = lazy(async () => ({ default: (await import('expo-image')).Image }));
-
-/**
- * The width of one cell, `(width - gap * (columns - 1)) / columns`, and whether that is too narrow
- * for a canvas: under size.canvasMinCell. A cell exactly that wide holds its canvas.
- */
-export function mediaGridLayout(input: { width: number; columns: 2 | 3; gap: number }): {
-  cellWidth: number;
-  narrow: boolean;
-} {
-  const cellWidth = (input.width - input.gap * (input.columns - 1)) / input.columns;
-  return { cellWidth, narrow: cellWidth < size.canvasMinCell };
-}
 
 /** Tells the cell whether its link is pressed, before the page is painted. Draws nothing. */
 function PressedReport({
@@ -366,3 +355,6 @@ export function MediaGrid({
     </View>
   );
 }
+
+// The layout rule has its own module, so loading blocks in the grid's shape do not carry the grid.
+export { mediaGridLayout } from './media-grid-layout';

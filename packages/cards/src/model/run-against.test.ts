@@ -236,6 +236,14 @@ describe('altText', () => {
         payPeriod: 'month',
       })[2],
     ).toBe('Pays $600 a month.');
+    expect(
+      sentences({
+        payKind: 'stipend',
+        payAnnualCents: null,
+        payAmountCents: 12000,
+        payPeriod: 'day',
+      })[2],
+    ).toBe('Pays $120 per day of service.');
     expect(sentences({ payKind: 'none' })[2]).toBe('Unpaid.');
     expect(sentences({ votesEstimated: false })[3]).toBe('2,100 votes to win.');
     expect(sentences({ filingDeadline: deadlineOn('2026-11-14') }).at(-1)).toBe(

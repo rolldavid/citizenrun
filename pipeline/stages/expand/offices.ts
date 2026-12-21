@@ -4,12 +4,20 @@
 import { kebab } from '@citizenrun/shared';
 import type { BOffice, BOfficePower, FieldMetaRow } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
+import { MS_JUDICIAL, mississippiSalary } from '../../pay/mississippi-salary.ts';
+import { vermontExecutive } from '../../pay/vermont-salary.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { texasBoards } from '../../sources/tx-school-boards.ts';
 import { officeIdentity } from '../../lib/slug.ts';
 import { countyPayOn } from '../../pay/county-period.ts';
-import { HI_EXECUTIVES, payForRules, payInForce } from '../../pay/appropriations.ts';
+import {
+  HI_EXECUTIVES,
+  MD_CALVERT_BOARD,
+  payForRules,
+  payInForce,
+} from '../../pay/appropriations.ts';
 import type { CitedNode } from '../../templates/cited.ts';
 import { citedConfidence, citedEvidence, citedMeta } from '../../templates/output.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
@@ -178,10 +186,64 @@ function entryPayEvidence(
   const stated: StatedPay = { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period };
   const payPath = path + (useNext ? '.next_pay' : '.pay');
   if (
-    (next !== undefined || pay.source_url === HI_EXECUTIVES) &&
+    (next !== undefined ||
+      pay.source_url === HI_EXECUTIVES ||
+      pay.source_url === MD_CALVERT_BOARD) &&
     ctx.out.grounded[payPath]?.grounded !== true
   )
     return null;
+  // Older template snapshots assign the second amount from the same quote.
+  if (
+    pay.source_url === MD_CALVERT_BOARD &&
+    (ctx.state !== 'MD' ||
+      entry.key !== 'calvert-board-of-education' ||
+      entry.office_type !== 'school-board' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      pay.amount_cents !== 550_000)
+  )
+    return null;
+  if (pay.source_url === MS_JUDICIAL) {
+    const base = mississippiSalary(pay.quote, '2026-07-01', entry.office_type);
+    const rate = mississippiSalary(pay.quote, ctx.today, entry.office_type, entry.key);
+    if (
+      ctx.state !== 'MS' ||
+      pay.kind !== 'salary' ||
+      pay.period !== 'year' ||
+      base?.min_cents !== pay.amount_cents ||
+      !rate ||
+      (ctx.today >= '2027-01-01' && ctx.out.grounded[payPath]?.grounded !== true)
+    )
+      return null;
+    const citation =
+      pay.citation +
+      (entry.office_type === 'state-appellate-judge' ? ', associate rate' : '') +
+      ', ' +
+      ctx.today.slice(0, 4);
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation },
+      { ...stated, amount_cents: rate.min_cents },
+    );
+  }
+  if (pay.source_url === VT_SALARIES) {
+    if (ctx.state !== 'VT' || pay.kind !== 'salary' || pay.period !== 'year') return null;
+    const rate = vermontExecutive(
+      pay,
+      ctx.today,
+      entry.office_type,
+      entry.key,
+      ctx.out.grounded[payPath]?.grounded === true,
+    );
+    if (!rate) return null;
+    return citedEvidence(
+      ctx.out,
+      payPath,
+      { ...pay, citation: rate.citation },
+      { ...stated, amount_cents: rate.amount },
+    );
+  }
   return citedEvidence(ctx.out, payPath, pay, stated);
 }
 
@@ -380,7 +442,9 @@ export function entryOffices(
       pay_range:
         entry.pay_range === null
           ? null
-          : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
+          : entry.pay_range.source_url === MS_JUDICIAL
+            ? mississippiSalary(entry.pay_range.quote, ctx.today, entry.office_type, entry.key)
+            : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
       ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
@@ -388,6 +452,7 @@ export function entryOffices(
     const joined = officePay({
       office: {
         source_key: identity,
+        body_size: ref.body_size,
         template_key: entry.key,
         jurisdiction_key: target.jurisdictionKey,
         jurisdiction_kind: target.jurisdictionKind,

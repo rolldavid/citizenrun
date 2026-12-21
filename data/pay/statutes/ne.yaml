@@ -44,3 +44,71 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Natural resources districts size their own boards (Neb. Rev. Stat. 2-3213), so their offices are placeholders until a source gives each board; the maximum applies once they exist.'
+
+  # Both annual base and percentage must ground in the same chapter.
+  # See also the Supreme Court's statement on page 5 of the fiscal note:
+  # https://nebraskalegislature.gov/FloorDocs/109/PDF/FN/LB513_20250512-155148.pdf
+  # Workers' Compensation Court is governed by a different chapter.
+  - key: ne-district-juvenile
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^(?:district-court-judge-(?:[1-9]|1[0-2])|separate-juvenile-court-judge-(?:douglas|lancaster|sarpy))$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 21446833
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'On January 6, 1983, and thereafter the salary paid shall be an amount equal to ninety-two and one-half percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-301.01, 92.5% of the § 24-201.01 base of $231,857.65 effective July 1, 2026. Statutory annual rate rounded to the nearest cent, half up.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ne-county
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^county-court-judge-(?:[1-9]|1[0-2])$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 20867189
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'As soon as the same may be legally paid under the Constitution of Nebraska after January 1, 2002, each county judge shall receive an annual salary in an amount equal to ninety percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-513, 90% of the § 24-201.01 base of $231,857.65 effective July 1, 2026. Statutory annual rate rounded to the nearest cent, half up.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: ne-appeals
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 22026477
+      period: year
+      source_url: https://nebraskalegislature.gov/laws/laws-index/chap24-full.html
+      quote: 'Judges of the Court of Appeals shall be paid an amount equal to ninety-five percent of the salary set for the Chief Justice and judges of the Supreme Court.'
+      citation: 'Neb. Rev. Stat. § 24-1101(3), 95% of the § 24-201.01 base of $231,857.65 effective July 1, 2026. Statutory annual rate rounded to the nearest cent, half up.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

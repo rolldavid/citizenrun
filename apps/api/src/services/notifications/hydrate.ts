@@ -145,7 +145,9 @@ function socialIdsOf(
 ): { postId: string; commentId: string | null } | null {
   switch (type) {
     case 'like':
-    case 'tag': {
+    case 'tag':
+    case 'repost': {
+      // A repost row's post is the original (target.id).
       const parsed = targetSchemaFor(type).safeParse(target);
       return parsed.success ? { postId: parsed.data.id, commentId: null } : null;
     }
@@ -629,7 +631,8 @@ export async function hydrateGroups(
     };
     switch (head.type) {
       case 'like':
-      case 'tag': {
+      case 'tag':
+      case 'repost': {
         const parsed = targetSchemaFor(head.type).safeParse(head.target);
         if (!parsed.success) {
           invalid();

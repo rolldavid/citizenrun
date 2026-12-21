@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { PostPageBody } from '@/features/post/components/post-page-body';
-import { PostDialog, PostPanesPage } from '@/features/post/components/post-panes';
+import { usePostReady } from '@/features/post/components/post-ready-loader';
 import { POST_NAMESPACES, errorSentence, usePostT } from '@/features/post/components/use-post-t';
 import type { PostViewModel } from '@/features/post/view-models/post.types';
 import { usePostViewModel } from '@/features/post/view-models/use-post-view-model';
@@ -90,7 +89,8 @@ function PostLoading(): JSX.Element {
 
 function PostStates({ vm }: { vm: PostViewModel }): JSX.Element {
   const { t } = usePostT();
-  const layout = useBreakpoint();
+  // What draws a loaded post arrives on demand, asked for while the post itself is on its way.
+  const ready = usePostReady();
   switch (vm.status) {
     case 'loading':
       return <PostLoading />;
@@ -133,16 +133,26 @@ function PostStates({ vm }: { vm: PostViewModel }): JSX.Element {
         </StateFrame>
       );
     case 'ready':
-      // The two panes are the expanded shell's. In the medium shell a post is a page in the
-      // column, however it was opened.
-      if (layout.breakpoint !== 'expanded') {
-        return <PostPageBody vm={vm} onBack={leave} />;
+      if (ready.parts !== null) {
+        return <ready.parts.PostReady vm={vm} onBack={leave} />;
       }
-      return vm.data.presentation === 'dialog' ? (
-        <PostDialog vm={vm} />
-      ) : (
-        <PostPanesPage vm={vm} onBack={leave} />
-      );
+      // The post has answered before the code that draws it: the loading frame stays until it
+      // arrives. When it cannot be fetched, the screen says so and offers another try.
+      if (ready.failed) {
+        return (
+          <StateFrame>
+            <EmptyState
+              kind="error"
+              art="chair"
+              headingLevel={1}
+              title={t('common:states.errorTitle')}
+              body={errorSentence(null, t)}
+              action={{ label: t('common:ui.retry'), onPress: ready.retry, testID: TEST_IDS.retry }}
+            />
+          </StateFrame>
+        );
+      }
+      return <PostLoading />;
     default:
       return assertNever(vm);
   }

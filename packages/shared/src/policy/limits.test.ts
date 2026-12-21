@@ -28,6 +28,7 @@ describe('LIMITS', () => {
       'reminderEmailsPerDay',
       'reportNoteChars',
       'reportsPerDay',
+      'repostNoteChars',
       'runTapsPerDayNew',
       'tagsPerPost',
       'videoSeconds',
@@ -50,6 +51,7 @@ describe('LIMITS', () => {
     expect(LIMITS.followListPage).toBe(50);
     expect(LIMITS.followListMaxForOthers).toBe(1000);
     expect(LIMITS.reportNoteChars).toBe(1000);
+    expect(LIMITS.repostNoteChars).toBe(280);
   });
 
   it('no number owned elsewhere', () => {
@@ -61,7 +63,6 @@ describe('LIMITS', () => {
       'bioChars',
       'nameChars',
       'claimEvidenceChars',
-      'repostNoteChars',
     ]) {
       expect(LIMITS, key).not.toHaveProperty(key);
     }

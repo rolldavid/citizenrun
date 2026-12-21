@@ -79,6 +79,13 @@ export const STATES = {
     detail: Array.from({ length: 9 }, () => DETAIL_SENTENCE).join(' '),
     testID: 'gallery.report-sheet-with-detail',
   },
+  // A message is reported with the messages around it: one line says so before the reasons.
+  withNote: {
+    ...CHOOSING,
+    title: 'Report this message',
+    note: 'The messages around this one are included so a moderator can review it.',
+    testID: 'gallery.report-sheet-with-note',
+  },
   sending: { ...CHOOSING, reason: 'spam', busy: true, testID: 'gallery.report-sheet-sending' },
   error: {
     ...CHOOSING,

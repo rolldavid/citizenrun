@@ -683,7 +683,13 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 5490000
+      period: year
+      source_url: https://www.okhouse.gov/posts/news-20251210_1
+      quote: 'This year, both the board and the commission voted to increase base legislative pay by $7,400 – from $47,500 to $54,900.'
+      citation: 'Oklahoma House, Dec 10, 2025. Annual base from Nov 18, 2026 (15 days after election). Excludes stipends and benefits. Legislative Compensation Board 2025 order (a), https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf'
     schedule: 'ok_legislature'
     track_set: 'ok_partisan'
     powers: []
@@ -723,7 +729,13 @@ legislature:
       source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
       quote: 'at which time each political party recognized by the laws of this state shall nominate its candidates for the offices to be filled at the next succeeding General Election unless otherwise provided by law.'
       citation: '26 O.S. § 1-102'
-    pay: null
+    pay:
+      kind: salary
+      amount_cents: 5490000
+      period: year
+      source_url: https://www.okhouse.gov/posts/news-20251210_1
+      quote: 'This year, both the board and the commission voted to increase base legislative pay by $7,400 – from $47,500 to $54,900.'
+      citation: 'Oklahoma House, Dec 10, 2025. Annual base from Nov 18, 2026 (15 days after election). Excludes stipends and benefits. Legislative Compensation Board 2025 order (a), https://oklahoma.gov/content/dam/ok/en/omes/documents/lcb-2025-compensation-order.pdf'
     schedule: 'ok_legislature'
     track_set: 'ok_partisan'
     powers: []

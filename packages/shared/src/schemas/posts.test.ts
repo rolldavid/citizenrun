@@ -5,7 +5,13 @@ import {
   LikePostResponseSchema,
   PostMediaSchema,
   PostViewSchema,
+  RepostPostBodySchema,
+  RepostPostParamsSchema,
+  ShareOfficeBodySchema,
+  ShareOfficeParamsSchema,
   UnlikePostResponseSchema,
+  UnrepostPostParamsSchema,
+  UnrepostPostResponseSchema,
 } from './posts.ts';
 import { userSummaryFixture } from './civic.fixtures.ts';
 
@@ -199,5 +205,66 @@ describe('like answers', () => {
     expect(LikePostResponseSchema.safeParse({ liked: false, likeCount: 1 }).success).toBe(false);
     expect(UnlikePostResponseSchema.safeParse({ liked: false, likeCount: 0 }).success).toBe(true);
     expect(UnlikePostResponseSchema.safeParse({ liked: true, likeCount: 0 }).success).toBe(false);
+  });
+});
+
+describe('repost requests', () => {
+  it('a note of 280 characters parses and 281 fails', () => {
+    // An emoji is one code point and two UTF-16 units: 280 of them fit.
+    const fits = '\u{1F5F3}'.repeat(280);
+    expect(RepostPostBodySchema.parse({ note: fits })).toEqual({ note: fits });
+    expect(ShareOfficeBodySchema.parse({ note: 'a'.repeat(280) })).toEqual({
+      note: 'a'.repeat(280),
+    });
+    for (const schema of [RepostPostBodySchema, ShareOfficeBodySchema]) {
+      expect(issuesOf(schema.safeParse({ note: 'a'.repeat(281) }))).toEqual([
+        { path: 'note', code: 'too_long' },
+      ]);
+    }
+    // Trimmed and NFC-normalised before it is measured.
+    expect(RepostPostBodySchema.parse({ note: `  ${'a'.repeat(280)}  ` }).note).toBe(
+      'a'.repeat(280),
+    );
+    expect(RepostPostBodySchema.parse({ note: 'Cafe\u0301' }).note).toBe('Caf\u00e9');
+  });
+
+  it('a note of spaces becomes null', () => {
+    expect(RepostPostBodySchema.parse({ note: '    ' })).toEqual({ note: null });
+    expect(ShareOfficeBodySchema.parse({ note: '' })).toEqual({ note: null });
+    expect(RepostPostBodySchema.parse({ note: null })).toEqual({ note: null });
+    expect(RepostPostBodySchema.parse({})).toEqual({});
+    expect(RepostPostBodySchema.safeParse({ note: 5 }).success).toBe(false);
+  });
+
+  it('an unknown key is dropped', () => {
+    expect(RepostPostBodySchema.parse({ note: 'A note.', status: 'live' })).toEqual({
+      note: 'A note.',
+    });
+    expect(ShareOfficeBodySchema.parse({ repostOf: POST_ID })).toEqual({});
+  });
+
+  it('a non-uuid id fails', () => {
+    for (const schema of [
+      RepostPostParamsSchema,
+      UnrepostPostParamsSchema,
+      ShareOfficeParamsSchema,
+    ]) {
+      expect(schema.parse({ id: POST_ID })).toEqual({ id: POST_ID });
+      expect(schema.safeParse({ id: 'not-a-uuid' }).success).toBe(false);
+      expect(schema.safeParse({}).success).toBe(false);
+    }
+  });
+
+  it('the unrepost answer', () => {
+    expect(UnrepostPostResponseSchema.parse({ reposted: false, repostCount: 2 })).toEqual({
+      reposted: false,
+      repostCount: 2,
+    });
+    expect(UnrepostPostResponseSchema.safeParse({ reposted: true, repostCount: 0 }).success).toBe(
+      false,
+    );
+    expect(UnrepostPostResponseSchema.safeParse({ reposted: false, repostCount: -1 }).success).toBe(
+      false,
+    );
   });
 });

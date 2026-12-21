@@ -1181,3 +1181,84 @@ describe('GET /v1/feed', () => {
     expect(rows.map((row) => row.arm)).toStrictEqual(['rules']);
   });
 });
+
+describe('GET /v1/feed, reposts', () => {
+  /** A user the viewer follows, signed in, who reposts and shares through the routes. */
+  async function followedUser(viewerId: string): Promise<Viewer> {
+    const followed = await viewer();
+    await insertFollow(db, { followerId: viewerId, targetType: 'user', targetId: followed.id });
+    return followed;
+  }
+
+  async function repostOf(postId: string, by: Viewer): Promise<string> {
+    const response = await testApp.request.post(`/v1/posts/${postId}/repost`, {
+      auth: by.auth,
+      body: {},
+    });
+    const text = await response.text();
+    expect(response.status, text).toBe(201);
+    return (JSON.parse(text) as { id: string }).id;
+  }
+
+  it(
+    'reposts',
+    async () => {
+      const v = await viewer();
+      await setUserIssues(db, v.id);
+      const r = await followedUser(v.id);
+      // P's author is not followed.
+      const p = await insertPost(db, { createdAt: ago(2 * HOUR_MS) });
+      const first = await repostOf(p.id, r);
+
+      const one = await page(v.auth, { refresh: '1' });
+      const reposted = one.items.filter((item) => item.key === postItemKey(p.id));
+      expect(reposted).toHaveLength(1);
+      const [item] = reposted;
+      if (item?.type !== 'repost') {
+        throw new Error('P is not served as a repost item.');
+      }
+      expect(item.original.id).toBe(p.id);
+      expect(item.reposts.map((entry) => [entry.id, entry.author.id])).toEqual([[first, r.id]]);
+      expect(item.repostCount).toBe(1);
+
+      // Two more followed users repost P: one item, the newest reposter first.
+      const s = await followedUser(v.id);
+      await repostOf(p.id, s);
+      const t = await followedUser(v.id);
+      const newest = await repostOf(p.id, t);
+      // A followed user's office share is served as its own item.
+      const office = await insertOffice(db);
+      const sharer = await followedUser(v.id);
+      const shared = await testApp.request.post(`/v1/offices/${office.id}/share`, {
+        auth: sharer.auth,
+        body: {},
+      });
+      expect(shared.status).toBe(201);
+      const shareId = (JSON.parse(await shared.text()) as { id: string }).id;
+
+      testApp.fakes.clock.advance(NEXT_BUILD_MS);
+      const three = await page(v.auth, { refresh: '1' });
+      expect(three.snapshotId).not.toBe(one.snapshotId);
+      const merged = three.items.filter((entry) => entry.key === postItemKey(p.id));
+      expect(merged).toHaveLength(1);
+      const [collapsed] = merged;
+      if (collapsed?.type !== 'repost') {
+        throw new Error('P is not served as a repost item.');
+      }
+      expect(collapsed.reposts[0]?.id).toBe(newest);
+      expect(collapsed.reposts[0]?.author.id).toBe(t.id);
+      expect(collapsed.reposts.map((entry) => entry.author.id)).toEqual([t.id, s.id, r.id]);
+      expect(collapsed.repostCount).toBe(3);
+      const shares = three.items.filter((entry) => entry.type === 'office_share');
+      expect(shares).toHaveLength(1);
+      const [share] = shares;
+      if (share?.type !== 'office_share') {
+        throw new Error('The share is not served.');
+      }
+      expect(share.post.id).toBe(shareId);
+      expect(share.post.sharedOffice?.id).toBe(office.id);
+      expect(share.post.author.id).toBe(sharer.id);
+    },
+    LONG_TIMEOUT_MS,
+  );
+});

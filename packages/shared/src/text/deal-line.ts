@@ -5,7 +5,7 @@ import type { ImpactLevel } from '../scoring/impact-level.ts';
 export type DealInput = {
   pay: {
     amountCents: number | null;
-    period: 'year' | 'month' | 'meeting' | null;
+    period: 'year' | 'month' | 'meeting' | 'day' | null;
     kind: 'salary' | 'stipend' | 'per_meeting' | 'none' | null;
     benefits: readonly string[] | null;
     about: boolean;
@@ -54,6 +54,10 @@ function payLine(pay: DealInput['pay'], t: TFunction, locale: string): string {
       return about
         ? t('cards:deal.payMeeting_about', { amount })
         : t('cards:deal.payMeeting', { amount });
+    }
+    case 'day': {
+      const amount = formatMoney(amountCents, locale);
+      return about ? t('cards:deal.payDay_about', { amount }) : t('cards:deal.payDay', { amount });
     }
     case null:
       // A known amount with no period is pay not known (L-deal-line).

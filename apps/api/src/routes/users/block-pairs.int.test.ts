@@ -1,5 +1,6 @@
 import { follows, offices, postTags, posts as postsTable, users } from '@citizenrun/db';
 import {
+  captureOsEvents,
   getTestDb,
   idAt,
   insertConversation,
@@ -15,6 +16,7 @@ import {
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
+import type { OsEventCapture } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   FEED_CONSTANTS,
@@ -25,7 +27,7 @@ import {
 } from '@citizenrun/shared';
 import type { FeedPage } from '@citizenrun/shared';
 import { and, eq, inArray, or, sql } from 'drizzle-orm';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -1033,6 +1035,391 @@ describe('a suspended or deleting member hides the conversation from everyone', 
         );
       }
       expect(await unreadOf(cw.a.auth), status).toEqual({ messages: 1, requests: 0 });
+    }
+  });
+});
+
+// The writes and live events of a blocked pair (TEST-block-visibility rules 1, 3 and 4 for
+// conversations, reposts and socket events). Users A, B and C, plus D, whom nobody follows.
+
+type Pair = { a: WorldUser; b: WorldUser; c: WorldUser; d: WorldUser };
+
+let pairCapture: OsEventCapture | null = null;
+
+afterEach(async () => {
+  const capture = pairCapture;
+  pairCapture = null;
+  await capture?.stop();
+});
+
+async function pairWorld(): Promise<Pair> {
+  const { db } = testApp.deps;
+  // Five seconds into a minute, so no case crosses a rate-limit window.
+  const at = testApp.deps.clock.now().getTime();
+  testApp.deps.clock.set(new Date(Math.floor(at / MINUTE_MS) * MINUTE_MS + 5_000));
+  const user = async (): Promise<WorldUser> => {
+    const row = await insertUser(db);
+    return { id: row.id, handle: row.handle ?? '', auth: await signIn(db, row, 'bearer') };
+  };
+  return { a: await user(), b: await user(), c: await user(), d: await user() };
+}
+
+function sides(p: Pair, direction: Direction): [WorldUser, WorldUser] {
+  return direction === 'A blocks B' ? [p.a, p.b] : [p.b, p.a];
+}
+
+/** A client message id at the test clock, `offset` milliseconds on, so each call is new. */
+let messageOffset = 0;
+function clientMessageId(): string {
+  messageOffset += 1;
+  return idAt(new Date(testApp.deps.clock.now().getTime() + messageOffset));
+}
+
+async function startWith(from: WorldUser, toId: string): Promise<{ status: number; body: string }> {
+  const response = await testApp.request.post('/v1/conversations', {
+    auth: from.auth,
+    body: { userId: toId, message: { id: clientMessageId(), body: 'Fixture hello.' } },
+  });
+  return { status: response.status, body: await response.text() };
+}
+
+async function repostOf(by: WorldUser, postId: string): Promise<{ status: number; body: string }> {
+  const response = await testApp.request.post(`/v1/posts/${postId}/repost`, {
+    auth: by.auth,
+    body: {},
+  });
+  return { status: response.status, body: await response.text() };
+}
+
+/** A conversation between two users, `active` unless said, with one message from `from`. */
+async function conversationBetween(
+  from: WorldUser,
+  to: WorldUser,
+  status: 'active' | 'request' = 'active',
+): Promise<{ id: string; messageId: string }> {
+  const { db } = testApp.deps;
+  const conversation = await insertConversation(db, { users: [from.id, to.id], status });
+  const message = await insertMessage(db, {
+    conversationId: conversation.id,
+    senderId: from.id,
+    body: 'Fixture message.',
+    createdAt: new Date(testApp.deps.clock.now().getTime() - MINUTE_MS),
+  });
+  return { id: conversation.id, messageId: message.id };
+}
+
+async function conversationExists(id: string): Promise<boolean> {
+  const [row] = await testApp.deps.db.execute<{ n: number }>(
+    sql`select count(*)::int as n from conversations where id = ${id}::uuid`,
+    'objects',
+  );
+  return (row?.n ?? 0) === 1;
+}
+
+describe('conversation starts between the pair', () => {
+  it('starting a conversation with the other is refused both ways', async () => {
+    for (const direction of DIRECTIONS) {
+      const p = await pairWorld();
+      const [blocker, blocked] = sides(p, direction);
+      // Positive control: C may start with A and with B.
+      expect((await startWith(p.c, p.a.id)).status, `${direction}: C to A`).toBe(201);
+      expect((await startWith(p.c, p.b.id)).status, `${direction}: C to B`).toBe(201);
+      await blockBetween(testApp, blocker, blocked);
+      for (const [from, to] of [
+        [p.a, p.b],
+        [p.b, p.a],
+      ] as const) {
+        const label = `${direction}: ${from === p.a ? 'A to B' : 'B to A'}`;
+        const refused = await startWith(from, to.id);
+        const unknown = await startWith(from, UNKNOWN_ID);
+        expect(refused.status, label).toBe(404);
+        expect(unknown.status, label).toBe(404);
+        // Byte-identical to an unknown user; the request id travels in a header.
+        expect(refused.body, label).toBe(unknown.body);
+      }
+      await unblockBetween(testApp, blocker, blocked);
+      // After the unblock A may start with B again.
+      expect((await startWith(p.a, p.b.id)).status, `${direction} lifted`).toBe(201);
+    }
+  });
+});
+
+describe('reposts between the pair', () => {
+  it("reposting the other's post is refused both ways", async () => {
+    for (const direction of DIRECTIONS) {
+      const p = await pairWorld();
+      const { db } = testApp.deps;
+      const ago = new Date(testApp.deps.clock.now().getTime() - 60 * MINUTE_MS);
+      const postA = await insertPost(db, { authorId: p.a.id, createdAt: ago });
+      const postB = await insertPost(db, { authorId: p.b.id, createdAt: ago });
+      // Positive control: C reposts each; its reposts are what the pair then tries to repost.
+      const ofA = await repostOf(p.c, postA.id);
+      const ofB = await repostOf(p.c, postB.id);
+      expect([ofA.status, ofB.status], direction).toEqual([201, 201]);
+      const cRepostOfA = (JSON.parse(ofA.body) as { id: string }).id;
+      const cRepostOfB = (JSON.parse(ofB.body) as { id: string }).id;
+      const [blocker, blocked] = sides(p, direction);
+      await blockBetween(testApp, blocker, blocked);
+      const unknown = await repostOf(p.a, UNKNOWN_ID);
+      expect(unknown.status).toBe(404);
+      for (const [by, targets] of [
+        [p.a, [postB.id, cRepostOfB]],
+        [p.b, [postA.id, cRepostOfA]],
+      ] as const) {
+        for (const target of targets) {
+          const label = `${direction}: ${by === p.a ? 'A' : 'B'} reposts ${target}`;
+          const refused = await repostOf(by, target);
+          expect(refused.status, label).toBe(404);
+          expect(JSON.parse(refused.body), label).toEqual(JSON.parse(unknown.body));
+        }
+      }
+      expect(
+        await db
+          .select({ id: postsTable.id })
+          .from(postsTable)
+          .where(
+            and(
+              inArray(postsTable.authorId, [p.a.id, p.b.id]),
+              inArray(postsTable.repostOf, [postA.id, postB.id]),
+            ),
+          ),
+        direction,
+      ).toEqual([]);
+      await unblockBetween(testApp, blocker, blocked);
+      expect((await repostOf(p.a, postB.id)).status, `${direction} lifted: A`).toBe(201);
+      expect((await repostOf(p.b, postA.id)).status, `${direction} lifted: B`).toBe(201);
+    }
+  });
+});
+
+type RepostFeed = Pair & { p: string; byB: string; byC: string };
+
+/** A follows B and C; D's post P, reposted by B and then by C. */
+async function repostFeedWorld(): Promise<RepostFeed> {
+  const p = await pairWorld();
+  const { db } = testApp.deps;
+  await setUserIssues(db, p.a.id);
+  for (const target of [p.b, p.c]) {
+    await insertFollow(db, { followerId: p.a.id, targetType: 'user', targetId: target.id });
+  }
+  const post = await insertPost(db, {
+    authorId: p.d.id,
+    createdAt: new Date(testApp.deps.clock.now().getTime() - 120 * MINUTE_MS),
+  });
+  const byB = await repostOf(p.b, post.id);
+  testApp.deps.clock.advance(MINUTE_MS);
+  const byC = await repostOf(p.c, post.id);
+  expect([byB.status, byC.status]).toEqual([201, 201]);
+  return {
+    ...p,
+    p: post.id,
+    byB: (JSON.parse(byB.body) as { id: string }).id,
+    byC: (JSON.parse(byC.body) as { id: string }).id,
+  };
+}
+
+/** P's one repost item in the viewer's whole snapshot: its reposters' ids and its count. */
+async function repostItemOf(
+  viewer: WorldUser,
+  postId: string,
+  query: Record<string, string> = {},
+): Promise<{ snapshotId: string; reposters: string[]; count: number; body: string }> {
+  const { pages, body } = await wholeFeed(viewer, query);
+  const items = pages.flatMap((page) =>
+    page.items.filter((item) => item.type === 'repost' && item.original.id === postId),
+  );
+  expect(items, 'one repost item for P').toHaveLength(1);
+  const [item] = items;
+  if (item?.type !== 'repost') {
+    throw new Error('P is not served as a repost item.');
+  }
+  return {
+    snapshotId: pages[0]?.snapshotId ?? '',
+    reposters: item.reposts.map((entry) => entry.author.id),
+    count: item.repostCount,
+    body,
+  };
+}
+
+describe('reposted by lines between the pair', () => {
+  it('reposted by lines never name the other', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await repostFeedWorld();
+      // Positive control: C then B, both counted.
+      const before = await repostItemOf(w.a, w.p, { refresh: '1' });
+      expect(before.reposters, direction).toEqual([w.c.id, w.b.id]);
+      expect(before.count, direction).toBe(2);
+      const [blocker, blocked] = sides(w, direction);
+      await blockBetween(testApp, blocker, blocked);
+      // The same snapshot, read without a refresh, and then a new one.
+      const same = await repostItemOf(w.a, w.p);
+      expect(same.snapshotId, direction).toBe(before.snapshotId);
+      testApp.deps.clock.advance(NEXT_BUILD_MS);
+      const rebuilt = await repostItemOf(w.a, w.p, { refresh: '1' });
+      expect(rebuilt.snapshotId, direction).not.toBe(before.snapshotId);
+      for (const [label, read] of [
+        ['the same snapshot', same],
+        ['a new snapshot', rebuilt],
+      ] as const) {
+        expect(read.reposters, `${direction}: ${label}`).toEqual([w.c.id]);
+        expect(read.count, `${direction}: ${label}`).toBe(1);
+        expectNone(read.body, [w.b.id, w.b.handle, w.byB], `${direction}: ${label}`);
+      }
+    }
+  });
+});
+
+describe('socket events between the pair', () => {
+  it('events about the other never reach a blocked user', async () => {
+    for (const direction of DIRECTIONS) {
+      const p = await pairWorld();
+      const { db } = testApp.deps;
+      const postA = await insertPost(db, {
+        authorId: p.a.id,
+        createdAt: new Date(testApp.deps.clock.now().getTime() - 60 * MINUTE_MS),
+      });
+      const ab = await conversationBetween(p.b, p.a);
+      const ac = await conversationBetween(p.c, p.a);
+      const capture = await captureOsEvents(db);
+      pairCapture = capture;
+
+      // Positive control: the same writes by C reach A, or succeed where the API raises no event.
+      const fromC = await testApp.request.post(`/v1/conversations/${ac.id}/messages`, {
+        auth: p.c.auth,
+        body: { id: clientMessageId(), body: 'Fixture hello.' },
+      });
+      expect(fromC.status, `${direction}: C sends`).toBe(201);
+      const removedByC = await testApp.request.delete(`/v1/messages/${ac.messageId}`, {
+        auth: p.c.auth,
+      });
+      expect(removedByC.status, `${direction}: C removes`).toBe(204);
+      expect((await repostOf(p.c, postA.id)).status, `${direction}: C reposts`).toBe(201);
+      const likedByC = await testApp.request.post(`/v1/posts/${postA.id}/like`, {
+        auth: p.c.auth,
+      });
+      expect(likedByC.status, `${direction}: C likes`).toBeLessThan(300);
+      await capture.flush();
+      expect(capture.forUser(p.a.id).length, `${direction}: C's writes reach A`).toBeGreaterThan(0);
+      capture.clear();
+
+      // The block tells both users their counts once.
+      const [blocker, blocked] = sides(p, direction);
+      await blockBetween(testApp, blocker, blocked);
+      await capture.flush();
+      expect(capture.forUser(p.a.id), direction).toEqual([{ u: p.a.id, t: 'unread' }]);
+      expect(capture.forUser(p.b.id), direction).toEqual([{ u: p.b.id, t: 'unread' }]);
+      capture.clear();
+
+      // Every write B attempts that would reach A is refused, and A hears nothing.
+      expect((await startWith(p.b, p.a.id)).status, `${direction}: start`).toBe(404);
+      const send = await testApp.request.post(`/v1/conversations/${ab.id}/messages`, {
+        auth: p.b.auth,
+        body: { id: clientMessageId(), body: 'Fixture hello.' },
+      });
+      expect(send.status, `${direction}: send`).toBe(404);
+      const remove = await testApp.request.delete(`/v1/messages/${ab.messageId}`, {
+        auth: p.b.auth,
+      });
+      expect(remove.status, `${direction}: remove`).toBe(404);
+      expect((await repostOf(p.b, postA.id)).status, `${direction}: repost`).toBe(404);
+      const like = await testApp.request.post(`/v1/posts/${postA.id}/like`, { auth: p.b.auth });
+      expect(like.status, `${direction}: like`).toBe(404);
+      await capture.flush();
+      expect(capture.forUser(p.a.id), `${direction}: events for A`).toEqual([]);
+      // B's message in their thread is still there: the removal was refused.
+      const [kept] = await db.execute<{ removed: boolean }>(
+        sql`select deleted_at is not null as removed from messages where id = ${ab.messageId}::uuid`,
+        'objects',
+      );
+      expect(kept?.removed, direction).toBe(false);
+
+      // After the unblock both are told their counts again.
+      capture.clear();
+      await unblockBetween(testApp, blocker, blocked);
+      await capture.flush();
+      expect(capture.forUser(p.a.id), `${direction} lifted`).toEqual([{ u: p.a.id, t: 'unread' }]);
+      expect(capture.forUser(p.b.id), `${direction} lifted`).toEqual([{ u: p.b.id, t: 'unread' }]);
+      await capture.stop();
+      pairCapture = null;
+    }
+  });
+});
+
+describe('pending message requests between the pair', () => {
+  it('blocking deletes the pending request', async () => {
+    for (const direction of DIRECTIONS) {
+      const p = await pairWorld();
+      // B's pending request to A, and C's pending request to A as a control.
+      const request = await conversationBetween(p.b, p.a, 'request');
+      const control = await conversationBetween(p.c, p.a, 'request');
+      const [blocker, blocked] = sides(p, direction);
+      await blockBetween(testApp, blocker, blocked);
+      expect(await conversationExists(request.id), `${direction}: the request`).toBe(false);
+      expect(await conversationExists(control.id), `${direction}: C's request`).toBe(true);
+      await unblockBetween(testApp, blocker, blocked);
+      // The deleted request does not come back.
+      expect(await conversationExists(request.id), `${direction} lifted`).toBe(false);
+
+      // An active conversation is kept and hidden from both.
+      const q = await pairWorld();
+      const active = await conversationBetween(q.b, q.a);
+      const [activeBlocker, activeBlocked] = sides(q, direction);
+      await blockBetween(testApp, activeBlocker, activeBlocked);
+      expect(await conversationExists(active.id), `${direction}: the active conversation`).toBe(
+        true,
+      );
+      for (const viewer of [q.a, q.b]) {
+        expectNone(await boxes(viewer.auth), [active.id], `${direction}: hidden`);
+        expect((await get(`/v1/conversations/${active.id}`, viewer.auth)).status).toBe(404);
+      }
+      await unblockBetween(testApp, activeBlocker, activeBlocked);
+    }
+  });
+});
+
+describe('the pair after the unblock', () => {
+  it('after the unblock both see each other again', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await repostFeedWorld();
+      const kept = await conversationBetween(w.b, w.a);
+      // A's snapshot, built before the block, names B.
+      const before = await repostItemOf(w.a, w.p, { refresh: '1' });
+      expect(before.reposters, direction).toEqual([w.c.id, w.b.id]);
+      const [blocker, blocked] = sides(w, direction);
+      await blockBetween(testApp, blocker, blocked);
+      for (const viewer of [w.a, w.b]) {
+        expect((await get(`/v1/conversations/${kept.id}`, viewer.auth)).status).toBe(404);
+      }
+      await unblockBetween(testApp, blocker, blocked);
+      // The kept conversation and both profiles show again.
+      for (const [viewer, other] of [
+        [w.a, w.b],
+        [w.b, w.a],
+      ] as const) {
+        const label = `${direction} lifted`;
+        expect((await get(`/v1/conversations/${kept.id}`, viewer.auth)).status, label).toBe(200);
+        expectAll(await boxes(viewer.auth), [kept.id], label);
+        const profile = await get(`/v1/users/${other.handle}`, viewer.auth);
+        expect(profile.status, label).toBe(200);
+        expectAll(profile.body, [other.id], label);
+      }
+      // A's next read of the snapshot built before the block names B again.
+      const after = await repostItemOf(w.a, w.p);
+      expect(after.snapshotId, direction).toBe(before.snapshotId);
+      expect(after.reposters, direction).toEqual([w.c.id, w.b.id]);
+      expect(after.count, direction).toBe(2);
+      // The follow the block deleted is not restored.
+      const restored = await testApp.deps.db
+        .select({ id: follows.targetId })
+        .from(follows)
+        .where(
+          and(
+            eq(follows.followerId, w.a.id),
+            eq(follows.targetType, 'user'),
+            eq(follows.targetId, w.b.id),
+          ),
+        );
+      expect(restored, direction).toEqual([]);
     }
   });
 });

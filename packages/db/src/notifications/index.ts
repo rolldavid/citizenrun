@@ -17,6 +17,7 @@ export {
   REMINDER_THRESHOLDS,
   ReplyTargetSchema,
   ReportOutcomeTargetSchema,
+  RepostTargetSchema,
   TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
@@ -33,6 +34,7 @@ export {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  repostRow,
   tagRow,
   targetSchemaFor,
 } from './storage.ts';
@@ -56,6 +58,7 @@ export type {
   ReminderThreshold,
   ReplyTarget,
   ReportOutcomeTarget,
+  RepostTarget,
   StoredNotificationType,
 } from './storage.ts';
 export { NOTIFICATION_INSERT_MAX, insertNotificationRows } from './insert.ts';

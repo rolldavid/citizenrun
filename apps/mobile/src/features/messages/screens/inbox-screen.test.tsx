@@ -1,0 +1,642 @@
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cloneElement, createElement, useImperativeHandle } from 'react';
+import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+import { markNavigationReady } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import type * as ToastModule from '@/ui/components/toast';
+
+import * as fixtures from '../view-models/inbox.fixtures';
+import type { InboxReady, InboxViewModel } from '../view-models/inbox.types';
+
+import { InboxScreenView, RequestsScreenView } from './inbox-screen';
+
+/** The two methods of the library's list that the screen's list calls. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The router's link hands its one child the address, the link role and a press that runs the
+// child's own press and then follows the address. This stand-in does the same and keeps where it
+// went.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  type Press = (event: { preventDefault?: () => void }) => void;
+  return {
+    ...routerModule,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    Link: (props: { href: string; children: ReactElement<{ onPress?: Press }> }): ReactElement => {
+      const own = props.children.props.onPress;
+      const onPress: Press = (event) => {
+        own?.(event);
+        // The router follows an in-app path itself and keeps the browser from loading it.
+        event.preventDefault?.();
+        routerModule.router.push(props.href);
+      };
+      return cloneElement(props.children, {
+        href: props.href,
+        role: 'link',
+        onPress,
+      } as Record<string, unknown>); // the child's props are not known to the stand-in
+    },
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+// The image library does not load in this environment. This stands in for its view: a photo is
+// decoration here, and the row's name says whose it is.
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div'),
+}));
+
+// The toasts the screen asks for; everything else of the module is its own.
+const toasts = vi.hoisted(() => ({ show: vi.fn() }));
+vi.mock('@/ui/components/toast', async (importOriginal) => {
+  const actual = await importOriginal<typeof ToastModule>();
+  return { ...actual, showToast: toasts.show };
+});
+
+type Ready = Extract<InboxViewModel, { status: 'ready' }>;
+
+const FIXTURES: Readonly<Record<string, InboxViewModel>> = fixtures;
+const INBOX_NAMES = Object.keys(FIXTURES).filter((name) => name.startsWith('inbox'));
+const REQUESTS_NAMES = Object.keys(FIXTURES).filter((name) => name.startsWith('requests'));
+/** Under an hour after the fixtures' newest message, so every age is a fixed one. */
+const NOW = new Date('2026-11-16T17:00:00.000Z');
+const COMPACT = [390, 844] as const;
+const EXPANDED = [1440, 900] as const;
+const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
+const PRESSABLE = '[role="button"], [role="link"], [role="tab"], a, input';
+
+function viewOf(name: string, vm: InboxViewModel): ReactElement {
+  return name.startsWith('requests') ? <RequestsScreenView vm={vm} /> : <InboxScreenView vm={vm} />;
+}
+
+/** Renders one view in a window, in place of whatever was drawn before. */
+function drawView(
+  view: ReactElement,
+  viewport: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): ReturnType<typeof renderWithProviders> {
+  cleanup();
+  setViewport(viewport[0], viewport[1]);
+  return renderWithProviders(
+    <NowOverrideContext.Provider value={NOW}>{view}</NowOverrideContext.Provider>,
+    options,
+  );
+}
+
+function fixture(name: string): InboxViewModel {
+  const vm = FIXTURES[name];
+  if (vm === undefined) {
+    throw new Error(`no fixture ${name}`);
+  }
+  return vm;
+}
+
+/** Draws one named fixture with the view its name asks for. */
+function draw(name: string, viewport: readonly [number, number] = COMPACT): void {
+  drawView(viewOf(name, fixture(name)), viewport);
+}
+
+function readyOf(vm: InboxViewModel): Ready {
+  if (vm.status !== 'ready') {
+    throw new Error('the fixture is not a ready state');
+  }
+  return vm;
+}
+
+/** A ready fixture with its data changed as given. */
+function withData(name: string, data: Partial<InboxReady>): Ready {
+  const ready = readyOf(fixture(name));
+  return { ...ready, data: { ...ready.data, ...data } };
+}
+
+function rows(): HTMLElement[] {
+  return screen.queryAllByTestId('messages.row');
+}
+
+/** Every control drawn, in the page and in a sheet over it, carries a name, a role and an id. */
+function expectControlsNamed(said: string): void {
+  for (const control of document.body.querySelectorAll<HTMLElement>(PRESSABLE)) {
+    // An avatar's initials stand over a row's target and are no control; a hidden part is none either.
+    if (control.closest('[aria-hidden="true"]') !== null) continue;
+    expect(control.getAttribute('data-testid') ?? '', said).toMatch(TEST_ID);
+    const name =
+      control.getAttribute('aria-label') ??
+      control.getAttribute('placeholder') ??
+      control.textContent;
+    expect(name.trim(), `${said} ${control.getAttribute('data-testid') ?? ''}`).not.toBe('');
+  }
+}
+
+/** Draws one named fixture in one window and checks what any state of the screen must hold. */
+function expectFixture(name: string, viewport: readonly [number, number]): void {
+  const vm = fixture(name);
+  draw(name, viewport);
+  const said = `${name} ${String(viewport[0])}`;
+  // The bar's title is the one level 1 heading.
+  expect(
+    screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent),
+    said,
+  ).toEqual(['Messages']);
+  // The tabs say which box it is in every state.
+  const box = name.startsWith('requests') ? 'requests' : 'inbox';
+  expect(
+    screen
+      .getAllByRole('tab')
+      .filter((tab) => tab.getAttribute('aria-selected') === 'true')
+      .map((tab) => tab.getAttribute('data-testid')),
+    said,
+  ).toEqual([box === 'inbox' ? 'messages.tabs-inbox' : 'messages.requests-tab']);
+  expectControlsNamed(said);
+  if (vm.status === 'ready') {
+    // One row for each conversation, in the list of its box.
+    const list = screen.getByTestId(box === 'inbox' ? 'messages.inbox' : 'messages.requests');
+    expect(within(list).queryAllByTestId('messages.row'), said).toHaveLength(
+      vm.data.conversations.items.length,
+    );
+  } else {
+    expect(rows(), said).toHaveLength(0);
+  }
+}
+
+beforeAll(() => {
+  markNavigationReady();
+});
+
+afterEach(() => {
+  cleanup();
+  resetRouterMock();
+  toasts.show.mockClear();
+});
+
+describe('InboxScreenView and RequestsScreenView', () => {
+  it('the fixtures hold the states', () => {
+    expect(INBOX_NAMES).toEqual(
+      expect.arrayContaining([
+        'inboxLoading',
+        'inboxReady',
+        'inboxEmpty',
+        'inboxPaused',
+        'inboxPicker',
+        'inboxPickerSharing',
+        'inboxPickerLoading',
+        'inboxPickerEmpty',
+        'inboxExpanded',
+        'inboxLongNames',
+        'inboxError',
+        'inboxOffline',
+        'inboxStale',
+      ]),
+    );
+    expect(REQUESTS_NAMES).toEqual(
+      expect.arrayContaining([
+        'requestsLoading',
+        'requestsReady',
+        'requestsEmpty',
+        'requestsError',
+        'requestsOffline',
+        'requestsStale',
+      ]),
+    );
+  });
+
+  // Every fixture renders: one case each, so none waits on the others where the runner is slow.
+  for (const name of [...INBOX_NAMES, ...REQUESTS_NAMES]) {
+    it(`${name} renders at compact and at expanded`, () => {
+      const errors = vi.spyOn(console, 'error');
+      const warnings = vi.spyOn(console, 'warn');
+      expectFixture(name, COMPACT);
+      // One screen with a way back.
+      expect(screen.getByTestId('messages.inbox-screen')).toBeTruthy();
+      expect(screen.queryByTestId('messages.list-pane')).toBeNull();
+      expect(screen.queryByTestId('messages.pane-empty')).toBeNull();
+      expectFixture(name, EXPANDED);
+      // The list beside the pane that waits for a thread.
+      expect(screen.getByTestId('messages.list-pane')).toBeTruthy();
+      expect(screen.getByTestId('messages.pane-empty')).toBeTruthy();
+      expect(screen.queryByTestId('messages.inbox-screen')).toBeNull();
+      expect(errors).not.toHaveBeenCalled();
+      expect(warnings).not.toHaveBeenCalled();
+      errors.mockRestore();
+      warnings.mockRestore();
+    });
+  }
+
+  it('renders in the dark theme', () => {
+    const errors = vi.spyOn(console, 'error');
+    for (const name of ['inboxReady', 'inboxExpanded', 'inboxPicker', 'requestsReady']) {
+      for (const viewport of [COMPACT, EXPANDED]) {
+        drawView(viewOf(name, fixture(name)), viewport, { theme: 'dark' });
+        expect(rows().length, name).toBeGreaterThan(0);
+      }
+    }
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('rows', () => {
+    draw('inboxReady');
+    const drawn = rows();
+    expect(drawn.map((row) => row.getAttribute('href'))).toEqual(
+      readyOf(fixtures.inboxReady).data.conversations.items.map((entry) => entry.href),
+    );
+    // Who, what and when, with the unread and the muted conversations saying so.
+    expect(drawn.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Unread. Dana Okafor. Are you still thinking about the water board seat? I can help with signatures.. 48m',
+      'Carol Wynn. Muted. You: Thanks, I will read the filing guide tonight.. 7h',
+      'Jo Fixture. Photo. 22h',
+      '@test_river. Shared an office. 4d',
+      'Sam Fixture. You: Hi Sam, I saw your post about the library board.. 6d',
+    ]);
+    // Only the unread row draws the dot.
+    expect(screen.getAllByTestId('messages.row-dot')).toHaveLength(1);
+    expect(within(drawn[0] as HTMLElement).getByTestId('messages.row-dot')).toBeTruthy();
+    // No row is the open thread on a phone.
+    expect(drawn.filter((row) => row.getAttribute('aria-current') !== null)).toHaveLength(0);
+  });
+
+  it('tabs', () => {
+    draw('inboxReady');
+    const requests = screen.getByTestId('messages.requests-tab');
+    expect(requests.getAttribute('role')).toBe('tab');
+    // The Requests count is on its tab; the Messages count is not drawn here.
+    expect(requests.getAttribute('aria-label')).toBe('Requests, 2');
+    expect(screen.getByTestId('messages.tabs-inbox').getAttribute('aria-label')).toBe('Inbox');
+    expect(screen.getByRole('tablist').getAttribute('aria-label')).toBe('Message boxes');
+    fireEvent.click(requests);
+    // A box replaces the other, so Back never walks between them.
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+
+    resetRouterMock();
+    draw('requestsReady');
+    fireEvent.click(screen.getByTestId('messages.tabs-inbox'));
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+
+    // A state with no data still leads to the other box, and shows no count.
+    resetRouterMock();
+    draw('inboxLoading');
+    expect(screen.getByTestId('messages.requests-tab').getAttribute('aria-label')).toBe('Requests');
+    fireEvent.click(screen.getByTestId('messages.requests-tab'));
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+  });
+
+  it('back', () => {
+    draw('inboxReady');
+    // Opened by its address: Back leads home.
+    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    resetRouterMock();
+    setCanGoBack(true);
+    draw('inboxReady');
+    fireEvent.click(screen.getByTestId('shell.app-bar-back'));
+    expect(routerCalls).toEqual([{ op: 'back', path: null }]);
+  });
+
+  it('new message', () => {
+    const onNewMessage = vi.fn();
+    drawView(<InboxScreenView vm={withData('inboxReady', { onNewMessage })} />);
+    const button = screen.getByTestId('messages.new');
+    expect(button.getAttribute('aria-label')).toBe('New message');
+    fireEvent.click(button);
+    expect(onNewMessage).toHaveBeenCalledTimes(1);
+    // A state with no data offers none.
+    draw('inboxLoading');
+    expect(screen.queryByTestId('messages.new')).toBeNull();
+  });
+
+  it('paused', () => {
+    draw('inboxPaused');
+    const banner = screen.getByTestId('messages.paused');
+    expect(banner.textContent).toContain('Messages are paused for now. Try again later.');
+    expect(screen.queryByTestId('messages.new')).toBeNull();
+    // The conversations stay readable under it.
+    expect(rows()).toHaveLength(5);
+    // The message the switch was given takes the sentence's place.
+    drawView(
+      <InboxScreenView
+        vm={withData('inboxPaused', {
+          dmsOpen: { enabled: false, message: 'Fixture pause message.' },
+        })}
+      />,
+    );
+    expect(screen.getByTestId('messages.paused').textContent).toContain('Fixture pause message.');
+    // An empty inbox still says so while paused, and offers no new message.
+    drawView(
+      <InboxScreenView
+        vm={withData('inboxEmpty', { dmsOpen: { enabled: false, message: null } })}
+      />,
+    );
+    expect(screen.getByTestId('messages.paused')).toBeTruthy();
+    expect(screen.getByText('No messages yet.')).toBeTruthy();
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
+    // Open, there is no banner.
+    draw('inboxReady');
+    expect(screen.queryByTestId('messages.paused')).toBeNull();
+  });
+
+  it('requests note', () => {
+    draw('requestsReady');
+    expect(screen.getByTestId('messages.requests-note').textContent).toBe(
+      'Requests are text only. The sender is not told whether you saw them.',
+    );
+    // A hidden first message never shows its words, and a link in a preview is plain text.
+    expect(
+      rows().map((row) => within(row).getByTestId('messages.row-preview').textContent),
+    ).toEqual([
+      'Hello, are you the one running for the school board here?',
+      'Hidden message',
+      'The meeting notes are at https://example.test/a if you want them.',
+    ]);
+    expect(
+      screen.getByTestId('messages.requests').querySelectorAll('a[href^="http"]'),
+    ).toHaveLength(0);
+    draw('inboxReady');
+    expect(screen.queryByTestId('messages.requests-note')).toBeNull();
+  });
+
+  it('empty states', () => {
+    const onNewMessage = vi.fn();
+    drawView(<InboxScreenView vm={withData('inboxEmpty', { onNewMessage })} />);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No messages yet.');
+    expect(screen.getByText('Message someone from their profile.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('messages.empty-new'));
+    expect(onNewMessage).toHaveBeenCalledTimes(1);
+    expect(rows()).toHaveLength(0);
+
+    draw('requestsEmpty');
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No requests.');
+    expect(screen.getByText("Messages from people you don't follow show up here.")).toBeTruthy();
+    expect(screen.queryByTestId('messages.empty-new')).toBeNull();
+    expect(within(screen.getByTestId('messages.requests')).queryAllByRole('button')).toHaveLength(
+      0,
+    );
+    // The note stays above an empty box.
+    expect(screen.getByTestId('messages.requests-note')).toBeTruthy();
+  });
+
+  it('picker', () => {
+    const onPick = vi.fn();
+    const onQueryChange = vi.fn();
+    const open = readyOf(fixtures.inboxPicker).data.picker;
+    drawView(
+      <InboxScreenView
+        vm={withData('inboxPicker', { picker: { ...open, onPick, onQueryChange } })}
+      />,
+    );
+    const sheet = screen.getByTestId('messages.picker');
+    expect(sheet.getAttribute('role')).toBe('dialog');
+    expect(within(sheet).getByRole('heading', { level: 2 }).textContent).toBe('New message');
+    const field = within(sheet).getByTestId<HTMLInputElement>('messages.picker-search');
+    expect(field.getAttribute('placeholder')).toBe('Search by name or handle');
+    // The people written to lately, each named by its name and its handle.
+    const accounts = within(sheet).getAllByTestId('messages.picker-row');
+    expect(accounts.map((row) => row.getAttribute('aria-label'))).toEqual([
+      'Dana Okafor. @dana.okafor',
+      'Carol Wynn. @carol.wynn',
+      'Jo Fixture. @test_jo',
+    ]);
+    // A row is a button, never a link: a pick runs a lookup first.
+    expect(accounts.map((row) => row.getAttribute('role'))).toEqual(['button', 'button', 'button']);
+    expect(sheet.querySelectorAll('a')).toHaveLength(0);
+    fireEvent.click(accounts[1] as HTMLElement);
+    expect(onPick).toHaveBeenCalledTimes(1);
+    expect(onPick).toHaveBeenCalledWith(open.recent[1]?.user.id);
+    // What is typed stays in the field and goes to the view-model.
+    fireEvent.change(field, { target: { value: '@jo' } });
+    expect(onQueryChange).toHaveBeenLastCalledWith('@jo');
+    expect(field.value).toBe('@jo');
+    expect(routerCalls).toEqual([]);
+
+    // Sharing: the title says so, and the accounts are the search's.
+    draw('inboxPickerSharing');
+    const sharing = screen.getByTestId('messages.picker');
+    expect(within(sharing).getByRole('heading', { level: 2 }).textContent).toBe('Send to');
+    expect(
+      within(sharing)
+        .getAllByTestId('messages.picker-row')
+        .map((row) => row.getAttribute('aria-label')),
+    ).toEqual(['Dana Okafor. @dana.okafor', 'Carol Wynn. @carol.wynn']);
+
+    draw('inboxPickerEmpty');
+    expect(screen.getByTestId('messages.picker-none').textContent).toBe('No accounts found.');
+    expect(screen.queryAllByTestId('messages.picker-row')).toHaveLength(0);
+
+    // While the search runs, three rows stand in for the accounts.
+    draw('inboxPickerLoading');
+    const loading = screen.getByTestId('messages.picker');
+    expect(within(loading).queryAllByTestId('messages.picker-row')).toHaveLength(0);
+    expect(within(loading).getAllByRole('progressbar')).toHaveLength(3);
+
+    // Closed, the page holds no picker.
+    draw('inboxReady');
+    expect(screen.queryByTestId('messages.picker-search')).toBeNull();
+  });
+
+  it('an account with no name is named by its handle', () => {
+    const open = readyOf(fixtures.inboxPicker).data.picker;
+    const [first] = open.recent;
+    if (first === undefined) {
+      throw new Error('the fixture has no recent account');
+    }
+    const unnamed = { ...first, user: { ...first.user, name: null } };
+    drawView(
+      <InboxScreenView vm={withData('inboxPicker', { picker: { ...open, recent: [unnamed] } })} />,
+    );
+    const row = screen.getByTestId('messages.picker-row');
+    expect(row.getAttribute('aria-label')).toBe('@dana.okafor');
+    expect(row.textContent).toBe('@dana.okafor');
+  });
+
+  it('the picker field empties when the picker closes', () => {
+    const open = readyOf(fixtures.inboxPicker);
+    const view = drawView(<InboxScreenView vm={open} />);
+    fireEvent.change(screen.getByTestId('messages.picker-search'), { target: { value: 'jo' } });
+    const wrap = (vm: InboxViewModel): ReactElement => (
+      <NowOverrideContext.Provider value={NOW}>
+        <InboxScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    );
+    view.rerender(wrap(fixtures.inboxReady));
+    view.rerender(wrap(open));
+    expect(screen.getByTestId<HTMLInputElement>('messages.picker-search').value).toBe('');
+  });
+
+  it('toast once per seq', () => {
+    const refused = withData('inboxReady', { toast: { seq: 1, code: 'messages_not_allowed' } });
+    const wrap = (vm: InboxViewModel): ReactElement => (
+      <NowOverrideContext.Provider value={NOW}>
+        <InboxScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    );
+    const view = drawView(<InboxScreenView vm={refused} />);
+    expect(toasts.show).toHaveBeenCalledTimes(1);
+    expect(toasts.show).toHaveBeenLastCalledWith({
+      kind: 'error',
+      text: "This person isn't accepting messages from you.",
+    });
+    // The same refusal drawn again is not said again.
+    view.rerender(wrap({ ...refused, refreshing: true }));
+    view.rerender(
+      wrap(withData('inboxReady', { toast: { seq: 1, code: 'messages_not_allowed' } })),
+    );
+    expect(toasts.show).toHaveBeenCalledTimes(1);
+    // A new one is.
+    view.rerender(wrap(withData('inboxReady', { toast: { seq: 2, code: 'dms_paused' } })));
+    expect(toasts.show).toHaveBeenCalledTimes(2);
+    expect(toasts.show).toHaveBeenLastCalledWith({
+      kind: 'error',
+      text: 'Messages are paused for now. Try again later.',
+    });
+    // No refusal, no toast.
+    toasts.show.mockClear();
+    draw('inboxReady');
+    expect(toasts.show).not.toHaveBeenCalled();
+  });
+
+  it('expanded', () => {
+    draw('inboxReady', EXPANDED);
+    const pane = screen.getByTestId('messages.list-pane');
+    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(5);
+    expect(within(pane).getByTestId('messages.new')).toBeTruthy();
+    // The right pane says what to do, and is the page's one screen and one main landmark.
+    const empty = screen.getByTestId('messages.pane-empty');
+    expect(empty.textContent).toBe('Pick a conversation.');
+    expect(pane.contains(empty)).toBe(false);
+    expect(screen.queryByTestId('messages.inbox-screen')).toBeNull();
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+    expect(pane.querySelector('[role="main"]')).toBeNull();
+    // The list beside a thread has no way back.
+    expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
+    // No row is the open thread.
+    expect(rows().filter((row) => row.getAttribute('aria-current') !== null)).toHaveLength(0);
+
+    // With a thread open its row is the selected one, and only it.
+    draw('inboxExpanded', EXPANDED);
+    expect(rows().map((row) => row.getAttribute('aria-current'))).toEqual([
+      'page',
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('the list pane says when it is out of date', () => {
+    const onRefresh = vi.fn();
+    drawView(<InboxScreenView vm={{ ...withData('inboxStale', { onRefresh }) }} />, EXPANDED);
+    const pane = screen.getByTestId('messages.list-pane');
+    expect(pane.textContent).toContain('No connection. This may be out of date.');
+    fireEvent.click(within(pane).getByTestId('messages.offline-retry'));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    // On a phone the screen's own line says it.
+    drawView(<InboxScreenView vm={{ ...withData('inboxStale', { onRefresh }) }} />);
+    expect(screen.getByTestId('messages.inbox-screen').textContent).toContain(
+      'No connection. This may be out of date.',
+    );
+    fireEvent.click(screen.getByTestId('messages.inbox-screen-offline-retry'));
+    expect(onRefresh).toHaveBeenCalledTimes(2);
+    // Up to date, neither says so.
+    draw('inboxReady');
+    expect(document.body.textContent).not.toContain('No connection.');
+  });
+
+  it('error and offline', () => {
+    const onRetry = vi.fn();
+    for (const viewport of [COMPACT, EXPANDED]) {
+      onRetry.mockClear();
+      drawView(<InboxScreenView vm={{ status: 'error', code: 'internal', onRetry }} />, viewport);
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe(
+        'Something went wrong on our side. Try again.',
+      );
+      const retry = screen.getByTestId('messages.retry');
+      expect(retry.textContent).toBe('Try again');
+      fireEvent.click(retry);
+      expect(onRetry).toHaveBeenCalledTimes(1);
+
+      drawView(<RequestsScreenView vm={{ status: 'offline', onRetry }} />, viewport);
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No connection.');
+      expect(screen.getByText('This screen needs a connection the first time.')).toBeTruthy();
+      fireEvent.click(screen.getByTestId('messages.retry'));
+      expect(onRetry).toHaveBeenCalledTimes(2);
+      // The tabs still say which box failed.
+      expect(screen.getByTestId('messages.requests-tab').getAttribute('aria-selected')).toBe(
+        'true',
+      );
+    }
+  });
+
+  it('loading', () => {
+    draw('inboxLoading');
+    // Six rows stand in for the conversations, under the tabs.
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(
+      screen.getByTestId('messages.inbox-screen').querySelectorAll('[role="progressbar"]'),
+    ).toHaveLength(6);
+    expect(rows()).toHaveLength(0);
+  });
+});

@@ -1038,6 +1038,7 @@ describe('the notification vocabularies', () => {
       'like',
       'comment',
       'reply',
+      'repost',
       'follow',
       'tag',
       'public_declaration',
@@ -1190,11 +1191,11 @@ describe('the notification vocabularies', () => {
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
     expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
-    for (const type of ['new_registration', 'new_vote', 'new_money']) {
+    for (const type of ['repost', 'new_registration', 'new_vote', 'new_money']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(true);
     }
-    // Reposts and help offers are batched from their own milestones; a single type never is.
-    for (const type of ['repost', 'help_offer', 'deadline_changed', 'admin_alert']) {
+    // Help offers are batched from their own milestone; a single type never is.
+    for (const type of ['help_offer', 'deadline_changed', 'admin_alert']) {
       expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);
     }
     expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);

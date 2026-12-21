@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import { Readable } from 'node:stream';
 import { crc32 } from 'node:zlib';
 import yauzl from 'yauzl';
+import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -466,6 +467,8 @@ export async function fetchReturns(
 // The return
 
 export type CoopDirector = {
+  /** One-based row within Part VII Section A, when the name and mark are unambiguous. */
+  readonly partVII?: number;
   readonly name: string;
   /** Whole dollars as written; 0 when the element is absent; null when it is not a whole number. */
   readonly comp: number | null;
@@ -479,6 +482,10 @@ export type CoopDirector = {
 };
 
 export type CoopBoard = {
+  /** The reporting period in the return header. The index year can be later. */
+  readonly period?: { readonly begin: string; readonly end: string; readonly ein: string };
+  /** Only enough of the filing organisation's header to check a website lead. */
+  readonly filer?: { readonly name: string; readonly state: string };
   readonly is501c12: boolean;
   readonly boardSize: number | null;
   readonly boardSizeQuote: string | null;
@@ -553,6 +560,46 @@ function indicator(text: string | null): boolean | null {
   return null;
 }
 
+function filerOf(header: unknown): CoopBoard['filer'] {
+  const filer = child(header, 'Filer');
+  const name = child(filer, 'BusinessName');
+  const first = child(name, 'BusinessNameLine1Txt');
+  const second = child(name, 'BusinessNameLine2Txt');
+  const state = child(child(filer, 'USAddress'), 'StateAbbreviationCd');
+  if (
+    typeof first !== 'string' ||
+    !first.trim() ||
+    (second !== undefined && typeof second !== 'string') ||
+    typeof state !== 'string' ||
+    !/^[A-Z]{2}$/.test(state)
+  )
+    return undefined;
+  return { name: [first, second].join(' ').trim(), state };
+}
+
+function periodOf(header: unknown): CoopBoard['period'] {
+  const value = (node: unknown, key: string) => {
+    const raw = child(node, key);
+    return Array.isArray(raw) ? null : textOf(raw)?.trim();
+  };
+  const begin = value(header, 'TaxPeriodBeginDt');
+  const end = value(header, 'TaxPeriodEndDt');
+  const ein = value(child(header, 'Filer'), 'EIN');
+  if (
+    !begin ||
+    !end ||
+    !ein ||
+    !/^\d{9}$/.test(ein) ||
+    value(header, 'ReturnTypeCd') !== '990' ||
+    !z.iso.date().safeParse(begin).success ||
+    !z.iso.date().safeParse(end).success ||
+    begin > end ||
+    Date.parse(end) - Date.parse(begin) > 370 * 86400000
+  )
+    return undefined;
+  return { begin, end, ein };
+}
+
 const SET_MARKS: ReadonlySet<string> = new Set(['x', '1', 'true']);
 
 /**
@@ -563,6 +610,14 @@ export function parseCoopReturn(xml: string): CoopBoard | 'not_990' {
   const doc = stripPrefixes(parseXml(xml.replace(/^\uFEFF/u, '')));
   const form = child(child(child(doc, 'Return'), 'ReturnData'), 'IRS990');
   if (!isNode(form)) return 'not_990';
+  const header = child(child(doc, 'Return'), 'ReturnHeader');
+  const period = periodOf(header);
+  const filer =
+    period &&
+    !Array.isArray(form['WebsiteAddressTxt']) &&
+    !Array.isArray(form['Organization501cInd'])
+      ? filerOf(header)
+      : undefined;
   const c501 = list(form['Organization501cInd'])[0];
   const is501c12 = isNode(c501) && c501['@_organization501cTypeTxt'] === '12';
   const sizeText = textOf(form['VotingMembersGoverningBodyCnt']);
@@ -570,14 +625,20 @@ export function parseCoopReturn(xml: string): CoopBoard | 'not_990' {
   const boardSize = /^\d{1,4}$/.test(sizeTrimmed) ? Number(sizeTrimmed) : null;
   const websiteText = textOf(form['WebsiteAddressTxt'])?.trim() ?? '';
   const directors: CoopDirector[] = [];
-  for (const item of list(form['Form990PartVIISectionAGrp'])) {
+  for (const [i, item] of list(form['Form990PartVIISectionAGrp']).entries()) {
     if (!isNode(item)) continue;
     const mark = textOf(item['IndividualTrusteeOrDirectorInd']);
     if (mark === null || !SET_MARKS.has(mark.trim().toLowerCase())) continue;
     const comp = textOf(item['ReportableCompFromOrgAmt']);
     const other = textOf(item['OtherCompensationAmt']);
     const hours = textOf(item['AverageHoursPerWeekRt']);
+    const precise =
+      !!period &&
+      !Array.isArray(item['IndividualTrusteeOrDirectorInd']) &&
+      !Array.isArray(item['PersonNm']) &&
+      !SET_MARKS.has(textOf(item['FormerOfcrDirectorTrusteeInd'])?.trim().toLowerCase() ?? '');
     directors.push({
+      ...(precise ? { partVII: i + 1 } : {}),
       name: (textOf(item['PersonNm']) ?? '').trim(),
       comp: wholeDollars(comp),
       other: wholeDollars(other),
@@ -590,6 +651,8 @@ export function parseCoopReturn(xml: string): CoopBoard | 'not_990' {
     });
   }
   return {
+    ...(period ? { period } : {}),
+    ...(filer ? { filer } : {}),
     is501c12,
     boardSize,
     boardSizeQuote: boardSize === null ? null : quoteOf('VotingMembersGoverningBodyCnt', sizeText),

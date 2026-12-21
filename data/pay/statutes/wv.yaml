@@ -23,3 +23,24 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The per diem rate within the range is set by the State Conservation Committee based on available funds (19-21A-7(c)), so no amount is stated.'
+  - key: wv-school-board-meeting-limit
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: school_district
+      template_key_pattern: '^board-of-education$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 26000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://code.wvlegislature.gov/18-5-4/
+      quote: 'Board members shall receive compensation at the rate of $260 per meeting attended, unless the Board votes to approve a lower rate, but they may not receive pay for more than 40 meetings in any one fiscal year.'
+      citation: 'W. Va. Code § 18-5-4(e). Regular board meeting ceiling. The board may vote a lower rate. Training and separate meeting rules apply.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Do not annualize. The section separately addresses vocational councils, training requirements, additional paid meetings and travel expenses.'

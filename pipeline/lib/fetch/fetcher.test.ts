@@ -1902,6 +1902,17 @@ describe('collection modes (D-1005)', () => {
     expect(seen).toBe('<p>rendered</p>');
   });
 
+  it('a manual hold never signals an eligible local citation', async () => {
+    for (const mode of ['manual', 'browser-local'] as const) {
+      const { fetcher } = await modeFetcher({ rules: [modeRule(mode)] });
+      expect(await fetcher.fetch({ url: PAGE, class: 'crawl', checkCitation: true })).toEqual({
+        kind: 'disallowed',
+        reason: 'local_only',
+        ...(mode === 'browser-local' ? { localBrowser: true } : {}),
+      });
+    }
+  });
+
   it('a browser-local URL in CI is local_only and queued for collect-local with its purpose', async () => {
     const { fetcher, transport, bucket } = await modeFetcher({
       rules: [modeRule('browser-local')],

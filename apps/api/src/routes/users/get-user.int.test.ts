@@ -2,6 +2,7 @@ import { users } from '@citizenrun/db';
 import {
   insertBlock,
   insertCandidacy,
+  insertConversation,
   insertDeclaration,
   insertElection,
   insertFollow,
@@ -20,8 +21,9 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, UserProfile } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { flagsOf } from '../../deps.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -391,5 +393,72 @@ describe('GET /v1/users/:handle', () => {
         expect(body).not.toContain(pick.issueId);
       }
     }
+  });
+
+  it('canMessage follows L-can-message for a signed-in viewer', async () => {
+    const { db } = testApp.deps;
+    const viewer = await member();
+    const open = await member({ dmPolicy: 'everyone' });
+    const following = await member({ dmPolicy: 'following' });
+    const followsViewer = await member({ dmPolicy: 'following' });
+    const closed = await member({ dmPolicy: 'none' });
+    const partner = await member({ dmPolicy: 'none' });
+    const blocker = await member({ dmPolicy: 'everyone' });
+    await insertFollow(db, {
+      followerId: followsViewer.id,
+      targetType: 'user',
+      targetId: viewer.id,
+    });
+    // The viewer following the profile user does not count.
+    await insertFollow(db, { followerId: viewer.id, targetType: 'user', targetId: following.id });
+    await insertConversation(db, { users: [viewer.id, partner.id] });
+    expect((await profileOf(open.handle, viewer.auth)).canMessage).toBe(true);
+    expect((await profileOf(following.handle, viewer.auth)).canMessage).toBe(false);
+    expect((await profileOf(followsViewer.handle, viewer.auth)).canMessage).toBe(true);
+    expect((await profileOf(closed.handle, viewer.auth)).canMessage).toBe(false);
+    expect((await profileOf(partner.handle, viewer.auth)).canMessage).toBe(true);
+    // A block hides the profile itself.
+    await insertBlock(db, { blockerId: blocker.id, blockedId: viewer.id });
+    expect((await get(blocker.handle, viewer.auth)).status).toBe(404);
+    // With messages paused nobody gets the button.
+    await db.execute(sql`update app_flags set enabled = false where key = 'dms_open'`);
+    flagsOf(testApp.deps).invalidate();
+    for (const user of [open, followsViewer, partner]) {
+      expect((await profileOf(user.handle, viewer.auth)).canMessage).toBe(false);
+    }
+    await db.execute(sql`update app_flags set enabled = true where key = 'dms_open'`);
+    flagsOf(testApp.deps).invalidate();
+    expect((await profileOf(open.handle, viewer.auth)).canMessage).toBe(true);
+  });
+
+  it("canMessage is false logged out and on one's own profile", async () => {
+    const target = await member({ dmPolicy: 'everyone' });
+    expect((await profileOf(target.handle)).canMessage).toBe(false);
+    expect((await profileOf(target.handle, target.auth)).canMessage).toBe(false);
+  });
+
+  it("the profile's other keys are unchanged", async () => {
+    const viewer = await member();
+    const target = await member({ dmPolicy: 'following' });
+    const response = await get(target.handle, viewer.auth);
+    expect(response.status).toBe(200);
+    const body: Record<string, unknown> = await response.json();
+    expect(Object.keys(body)).toEqual([
+      'id',
+      'handle',
+      'name',
+      'avatar',
+      'claimedPerson',
+      'viewer',
+      'bio',
+      'link',
+      'linkDomain',
+      'counts',
+      'running',
+      'isSelf',
+      'canMessage',
+    ]);
+    // The policy itself is never part of a profile.
+    expect(JSON.stringify(body)).not.toContain('dmPolicy');
   });
 });

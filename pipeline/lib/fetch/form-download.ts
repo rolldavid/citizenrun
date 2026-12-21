@@ -4,16 +4,18 @@
 import type { Page } from 'playwright';
 
 type Header = { name: string; value: string };
+export function hasPdfMime(headers: Header[] | undefined): boolean {
+  const types = headers?.filter((h) => h.name.toLowerCase() === 'content-type');
+  return types?.length === 1 && /^application\/pdf(?:\s*;|$)/i.test(types[0]?.value.trim() ?? '');
+}
+
 export function inlineFormHeaders(
   status: number | undefined,
   headers: Header[] | undefined,
 ): Header[] | null {
   if (status !== 200 || !headers) return null;
-  const named = (name: string) => headers.filter((h) => h.name.toLowerCase() === name);
-  const types = named('content-type');
-  if (types.length !== 1 || !/^application\/pdf(?:\s*;|$)/i.test(types[0]?.value.trim() ?? ''))
-    return null;
-  const dispositions = named('content-disposition');
+  if (!hasPdfMime(headers)) return null;
+  const dispositions = headers.filter((h) => h.name.toLowerCase() === 'content-disposition');
   if (dispositions.some((h) => !/^inline(?:\s*;|$)/i.test(h.value.trim()))) return null;
   return [
     ...headers.filter((h) => h.name.toLowerCase() !== 'content-disposition'),
@@ -22,9 +24,13 @@ export function inlineFormHeaders(
 }
 
 /** The ordinary browser request gate and capped download reader still apply. */
-export async function saveInlineForm(page: Page) {
+export async function saveInlineForm(
+  page: Page,
+  observe?: (url: string, status: number | undefined, pdf: boolean) => void,
+) {
   const session = await page.context().newCDPSession(page);
   session.on('Fetch.requestPaused', (event) => {
+    observe?.(event.request.url, event.responseStatusCode, hasPdfMime(event.responseHeaders));
     const requestId = event.requestId;
     const headers = inlineFormHeaders(event.responseStatusCode, event.responseHeaders);
     const resume = () => session.send('Fetch.continueRequest', { requestId });

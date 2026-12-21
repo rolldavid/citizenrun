@@ -99,6 +99,7 @@ export function fixtureUserProfile(overrides: Partial<UserProfile> = {}): UserPr
     counts: { posts: 6, followers: 48, following: 31 },
     running: [],
     isSelf: false,
+    canMessage: false,
     ...overrides,
   };
 }

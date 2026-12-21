@@ -19,6 +19,7 @@ import {
   partyRows,
   statePartyLabels,
 } from './assemble.ts';
+import { VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { integrityCheck } from './checks.ts';
 import type { BundleInputs, NationInputs, StateInputs } from './inputs.ts';
 import {
@@ -62,6 +63,31 @@ function inputs(state: StateInputs): BundleInputs {
 }
 
 describe('assemble', () => {
+  it('expires only serving VT register links in a cached S09 after the term boundary', () => {
+    const key = 'vt-justice';
+    const fields = { person: proof({ source_url: VT_JP_URL }) };
+    const input = inputs({
+      ...stateInputs({ state: 'VT', expand: { offices: [office(key)] } }),
+      local: {
+        meta: stageMeta('s09-local', 'VT'),
+        people: [person('a'), person('b'), person('c')],
+        person_aliases: [],
+        assets: [],
+        facts: [],
+        officeholders: [
+          holder(key, 'a', { field_meta: fields }),
+          holder(key, 'b', { field_meta: fields, until: '2026-12-21' }),
+          holder(key, 'c'),
+        ],
+      },
+    });
+    expect(assemble(input, '2027-01-31').states[0]?.rows.officeholders).toHaveLength(3);
+    const after = assemble(input, '2027-02-01').states[0];
+    expect(after?.rows.officeholders.map((r) => r.person_key)).toEqual(['b', 'c']);
+    expect(after?.rows.people.map((r) => r.source_key)).toEqual(['b', 'c']);
+    expect(after?.counts['vt_justice_expired']).toBe(1);
+    expect(after?.counts['holder_office_missing']).toBe(0);
+  });
   it('a stage 9 person replaces the stage 2 row and adds the photo', () => {
     const senator = person('bioguide:Z000001');
     const withPhoto = person('bioguide:Z000001', { photo: PHOTO });

@@ -552,3 +552,106 @@ describe('draft:post', () => {
     storageFake.reset();
   });
 });
+
+describe('draft:message', () => {
+  const MESSAGE_MAX = 2_000;
+  const FIRST = '01890000-0000-7000-8000-000000004201';
+  const SECOND = '01890000-0000-7000-8000-000000004202';
+  const FIRST_KEY = `draft:message:${FIRST}` as const;
+  const SECOND_KEY = `draft:message:${SECOND}` as const;
+
+  function draftAt(daysAgo: number, text = 'fixture draft'): { text: string; savedAt: string } {
+    return { text, savedAt: new Date(NOW.getTime() - daysAgo * DAY_MS).toISOString() };
+  }
+
+  it('a message draft needs a conversation id', async () => {
+    vi.setSystemTime(NOW);
+    fs.files.set(
+      FILE_NAME,
+      JSON.stringify({ 'draft:message:abc': draftAt(0), [FIRST_KEY]: draftAt(0) }),
+    );
+    local.setItem('s1:draft:message:abc', JSON.stringify(draftAt(0)));
+    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(draftAt(0)));
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get(FIRST_KEY)).toEqual(draftAt(0));
+    await native.flush();
+    expect(storedFile()).toEqual({ [FIRST_KEY]: draftAt(0) });
+    const web = await freshWeb();
+    await web.hydrate();
+    expect(web.get(FIRST_KEY)).toEqual(draftAt(0));
+    expect(local.getItem('s1:draft:message:abc')).toBeNull();
+    expect(local.getItem(`s1:${FIRST_KEY}`)).not.toBeNull();
+  });
+
+  it('expiry rules', async () => {
+    vi.setSystemTime(NOW);
+    fs.files.set(
+      FILE_NAME,
+      JSON.stringify({ [FIRST_KEY]: draftAt(31), [SECOND_KEY]: draftAt(29) }),
+    );
+    local.setItem(`s1:${FIRST_KEY}`, JSON.stringify(draftAt(31)));
+    local.setItem(`s1:${SECOND_KEY}`, JSON.stringify(draftAt(29)));
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get(FIRST_KEY)).toBeNull();
+    expect(native.get(SECOND_KEY)).toEqual(draftAt(29));
+    await native.flush();
+    expect(storedFile()).toEqual({ [SECOND_KEY]: draftAt(29) });
+    const web = await freshWeb();
+    await web.hydrate();
+    expect(web.get(FIRST_KEY)).toBeNull();
+    expect(local.getItem(`s1:${FIRST_KEY}`)).toBeNull();
+    expect(web.get(SECOND_KEY)).toEqual(draftAt(29));
+  });
+
+  it('clearUserData removes drafts only', async () => {
+    vi.setSystemTime(NOW);
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set('theme', 'dark');
+      storage.set('draft:post', draftAt(0));
+      storage.set(FIRST_KEY, draftAt(0));
+      storage.set(SECOND_KEY, draftAt(1));
+      storage.clearUserData();
+      expect(storage.get('draft:post')).toBeNull();
+      expect(storage.get(FIRST_KEY)).toBeNull();
+      expect(storage.get(SECOND_KEY)).toBeNull();
+      expect(storage.get('theme')).toBe('dark');
+    }
+    expect(local.getItem(`s1:${FIRST_KEY}`)).toBeNull();
+    expect(local.getItem(`s1:${SECOND_KEY}`)).toBeNull();
+    expect(local.getItem('s1:draft:post')).toBeNull();
+    expect(local.getItem('s1:theme')).toBe('"dark"');
+  });
+
+  it('drafts are cut to their maximum', async () => {
+    vi.setSystemTime(NOW);
+    // Each thumbs-up is one code point of two UTF-16 units.
+    const long = '\u{1F44D}'.repeat(3_000);
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set(FIRST_KEY, { text: long, savedAt: NOW.toISOString() });
+      const kept = storage.get(FIRST_KEY)?.text ?? '';
+      expect(Array.from(kept)).toHaveLength(MESSAGE_MAX);
+      expect(kept).toBe('\u{1F44D}'.repeat(MESSAGE_MAX));
+      storage.set(FIRST_KEY, { text: 'short \u{1F44D}', savedAt: NOW.toISOString() });
+      expect(storage.get(FIRST_KEY)?.text).toBe('short \u{1F44D}');
+    }
+  });
+
+  it('the fake keeps no message text and applies the key rules', async () => {
+    const { storage: fake, storageFake } =
+      await vi.importActual<typeof StorageFakeModule>('@/test/platform/storage');
+    storageFake.reset();
+    const text = 'fixture private message words';
+    fake.set(FIRST_KEY, { text, savedAt: NOW.toISOString() });
+    expect(storageFake.calls).toEqual([{ op: 'set', key: FIRST_KEY }]);
+    expect(JSON.stringify(storageFake.calls)).not.toContain(text);
+    fake.set(FIRST_KEY, { text: 'd'.repeat(3_000), savedAt: NOW.toISOString() });
+    expect(fake.get(FIRST_KEY)?.text).toHaveLength(MESSAGE_MAX);
+    fake.clearUserData();
+    expect(fake.get(FIRST_KEY)).toBeNull();
+    storageFake.reset();
+  });
+});

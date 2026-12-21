@@ -22,8 +22,8 @@ import type {
 } from '../../types.ts';
 
 const STATE = 'SC';
-const TITLE_48 = 'https://www.scstatehouse.gov/code/t48c009.php';
-const TITLE_7 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const TITLE_48 = 'https://www.scstatehouse.gov/code/t48c009';
+const TITLE_7 = 'https://www.scstatehouse.gov/code/t07c013';
 
 /** The commissioners' nonpartisan election held with the general election (48-9-1220, 7-13-10). */
 export const SC_DISTRICT_SWCD = 'sc_district_swcd';

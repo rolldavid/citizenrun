@@ -235,6 +235,50 @@ describe('IASB membership directory', () => {
     expect(iasbTargets(input, renamed('Exmple SD 123B'), [district])).toEqual([]);
     expect(iasbTargets(input, renamed('Exmple SD 124'), [district])).toEqual([]);
   });
+  it('keeps district classes, geographic qualifiers and half numbers separate', () => {
+    for (const [a, b] of [
+      ['Example UD 7', 'Example Unit SD 7'],
+      ['Example Unit District 7', 'Example USD 7'],
+      ['Example Community Unit District 7A', 'Example CUSD 7A'],
+      ['Example CUD 7A', 'Example CU 7A'],
+      ['Example Cons SD 7', 'Example CSD 7'],
+      ['Example Elem SD 7', 'Example ESD 7'],
+      ['Example-Ridge SD 7', 'Example/Ridge District 7'],
+      ['SD 7, Example County', 'SD 7 Example Co'],
+      ['Example ESD 7-5', 'Example ESD 7.5'],
+      ['Example School District 7-5', 'Example SD 7 1/2'],
+    ] as const)
+      expect(iasbKey(a)).toBe(iasbKey(b));
+    for (const [a, b] of [
+      ['Example SD 7-5', 'Example SD 75'],
+      ['Example SD 7-5', 'Example SD 7'],
+      ['Example SD 7-3', 'Example SD 7.3'],
+      ['Example Unit SD 7', 'Example CU 7'],
+      ['Example U 7', 'Example CU 7'],
+      ['Example CUD 7', 'Example CUD 7A'],
+      ['Example Elem SD 7', 'Example SD 7'],
+      ['Example CSD 7', 'Example CCSD 7'],
+      ['Example/Ridge SD 7', 'Example SD 7'],
+      ['SD 7, Example County', 'SD 7, Other County'],
+    ] as const)
+      expect(iasbKey(a)).not.toBe(iasbKey(b));
+  });
+  it('keeps the exact new menu spelling and rejects competing aliases', () => {
+    const alias = 'Example District 123';
+    const other = { ...lea, leaid: '1700999', name: alias, website: 'https://other.test' };
+    expect(iasbTargets(input, agencies, [alias])).toEqual([{ ...target, district: alias }]);
+    expect(iasbTargets(input, agencies, [alias, district])).toEqual([]);
+    expect(
+      iasbTargets(
+        input,
+        { ...agencies, directory: new Map([...agencies.directory, [other.leaid, other]]) },
+        [alias],
+      ),
+    ).toEqual([]);
+    expect(iasbBoard(roster(alias), alias, host)).toHaveLength(7);
+    expect(iasbBoard(roster(), alias, host)).toBeNull();
+    expect(iasbBoard(roster(alias), alias, 'other.test')).toBeNull();
+  });
   it('preserves proof day across temporary errors, defers to local sources, and withdraws changed lists', async () => {
     const { state } = await rotateIasb(options);
     const found = iasbHoldings(state, targets, blocked, at);

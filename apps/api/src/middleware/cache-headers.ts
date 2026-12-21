@@ -1,3 +1,5 @@
+import { DAY_PAY_HEADER } from '@citizenrun/shared';
+import { withDayPay } from '../lib/day-pay.ts';
 import type { MiddlewareHandler } from 'hono';
 import { CACHE_CONTROL_BY_OPERATION } from '../config/cache-headers.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
@@ -12,10 +14,21 @@ const NO_STORE = 'no-store';
  */
 export function cacheHeaders(index: RouteMetaIndex): MiddlewareHandler<RouterEnv> {
   return async (c, next) => {
-    await next();
+    const varied = await withDayPay(c.req.header(DAY_PAY_HEADER) === 'day', next);
     if (c.res.status >= 400) {
       c.header('Cache-Control', NO_STORE);
       return;
+    }
+    if (varied) {
+      const vary =
+        c.res.headers
+          .get('Vary')
+          ?.toLowerCase()
+          .split(',')
+          .map((name) => name.trim()) ?? [];
+      if (!vary.includes('*') && !vary.includes(DAY_PAY_HEADER.toLowerCase())) {
+        c.header('Vary', DAY_PAY_HEADER, { append: true });
+      }
     }
     const operationId = index.match(c)?.operationId;
     const own = operationId === undefined ? undefined : CACHE_CONTROL_BY_OPERATION[operationId];

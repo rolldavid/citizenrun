@@ -38,7 +38,7 @@ export type AppBarProps =
       /** The back button's name, in place of the usual one. */
       backLabel?: string;
       action?: { icon: IconName; label: string; onPress: () => void; testID: string } | null;
-      /** Not read yet. */
+      /** Set on the box that holds the action: what a menu the action opens stands by. */
       actionRef?: RefObject<HostInstance | null>;
       /** Replaces the title. */
       center?: ReactNode;
@@ -139,7 +139,14 @@ function HomeBar({ unreadMessages, onOpenMessages, discovery }: HomeBarProps): J
  * the top. What stands in the title's place runs to the gutter at a side with no control: a slot is
  * kept empty only to hold a title in the middle.
  */
-function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps): JSX.Element {
+function ScreenBar({
+  title,
+  onBack,
+  backLabel,
+  action,
+  actionRef,
+  center,
+}: ScreenBarProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
@@ -183,7 +190,10 @@ function ScreenBar({ title, onBack, backLabel, action, center }: ScreenBarProps)
             </Text>
           ))}
       </View>
-      <View style={replaced && !hasAction ? toGutter : SLOT}>
+      <View
+        style={replaced && !hasAction ? toGutter : SLOT}
+        {...(actionRef === undefined ? {} : { ref: actionRef })}
+      >
         {!hasAction ? null : (
           <IconButton
             icon={action.icon}

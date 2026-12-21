@@ -6,7 +6,7 @@ import type { PersonViewModel } from '@/features/profile';
 import * as buttonModule from '@/ui/components/button';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 
-import { byTestIdPattern, registeredFixtures } from './testing/render-registry';
+import { byTestIdPattern, loadOnDemandPages, registeredFixtures } from './testing/render-registry';
 import type { RegisteredFixture } from './testing/render-registry';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -164,6 +164,8 @@ beforeAll(async () => {
   // first render.
   await loadPersonFunding();
   await loadPersonRecord();
+  // What draws a loaded person loads on demand as well.
+  await loadOnDemandPages();
 });
 
 afterEach(() => {

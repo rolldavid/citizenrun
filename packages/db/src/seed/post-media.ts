@@ -9,6 +9,9 @@ const JPEG = { quality: 82, mozjpeg: true } as const; // D-250
 const BLURHASH_WIDTH = 32; // D-250: a 32-pixel-wide RGBA copy
 const BLURHASH_X_COMPONENTS = 4;
 const BLURHASH_Y_COMPONENTS = 3;
+// D-353: the worker's difference hash, 9 by 8 greyscale pixels.
+const DHASH_COLUMNS = 9;
+const DHASH_ROWS = 8;
 // A post image: 1080 by 1350 with a circle 540 pixels across at its centre, and its 320-wide copy.
 const IMAGE_WIDTH = 1080;
 const IMAGE_HEIGHT = 1350;
@@ -120,4 +123,29 @@ export async function seedVideoObjects(): Promise<SeedVideo> {
     blurhash,
     sha256: sha256Hex(mp4),
   };
+}
+
+/**
+ * The worker's difference hash of a photo (D-353), as the signed 64-bit decimal string a message's
+ * `media.dhash` stores: bit (8 × row + col) is 1 when pixel col of a 9 by 8 greyscale copy is
+ * brighter than pixel col + 1.
+ */
+export async function seedPhotoDhash(image: Buffer): Promise<string> {
+  const { data, info } = await sharp(image)
+    .autoOrient()
+    .greyscale()
+    .resize(DHASH_COLUMNS, DHASH_ROWS, { fit: 'fill' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let sum = 0n;
+  for (let row = 0; row < DHASH_ROWS; row += 1) {
+    for (let col = 0; col < DHASH_COLUMNS - 1; col += 1) {
+      const left = data[(row * DHASH_COLUMNS + col) * info.channels] ?? 0;
+      const right = data[(row * DHASH_COLUMNS + col + 1) * info.channels] ?? 0;
+      if (left > right) {
+        sum += 1n << BigInt(8 * row + col);
+      }
+    }
+  }
+  return BigInt.asIntN(64, sum).toString();
 }

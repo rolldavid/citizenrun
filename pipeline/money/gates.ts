@@ -93,31 +93,41 @@ function gate(name: string, checked: number, failing: readonly string[]): GateRe
 
 const filerKeyOf = (entityKey: string, cycle: number) => `${entityKey}|${String(cycle)}`;
 
-/** The finance links a receipt resolves through: its recipient committee's, its candidate's, or its state filer's. */
-function linksOf(
-  row: BMoneyReceipt,
-  rows: MoneyRows,
-  committeeLinksOnly: boolean,
-): MoneyRows['finance_filer_links'] {
-  return rows.finance_filer_links.filter((link) => {
-    if (link.scope !== row.scope || link.cycle !== row.cycle) {
-      return false;
-    }
-    if (CONTRIBUTION_CHANNELS.has(row.channel)) {
-      return (
-        link.filer_kind === 'fec_committee' &&
-        link.fec_committee_id === row.recipient_committee_id &&
-        (!committeeLinksOnly || LINK_DESIGNATIONS.has(link.fec_designation ?? ''))
-      );
-    }
-    if (SPENDING_CHANNELS.has(row.channel)) {
-      return link.filer_kind === 'fec_candidate' && link.fec_candidate_id === row.candidate_id;
-    }
-    if (STATE_CHANNELS.has(row.channel)) {
-      return link.filer_kind === 'state_filer' && link.state_filer_id === row.state_filer_id;
-    }
-    return false;
-  });
+/**
+ * Scope and election cycle are part of every identity. Keep *all* matching links
+ * in source order so a conflicting second link still fails its gate. With several
+ * thousand links and half a million receipts a per-row linear search is costly.
+ * Rebuild per gate, as callers may replace a link between checks.
+ */
+function indexReceiptLinks(rows: MoneyRows) {
+  type Links = MoneyRows['finance_filer_links'];
+  const groups = new Map<string, Links>();
+  const key = (scope: string, cycle: number, kind: string, id: string | null) =>
+    JSON.stringify([scope, cycle, kind, id]);
+  for (const l of rows.finance_filer_links) {
+    if (l.filer_kind === 'fec_committee' && !LINK_DESIGNATIONS.has(l.fec_designation ?? ''))
+      continue;
+    const id =
+      l.filer_kind === 'fec_committee'
+        ? l.fec_committee_id
+        : l.filer_kind === 'fec_candidate'
+          ? l.fec_candidate_id
+          : l.state_filer_id;
+    if (!id) continue;
+    const k = key(l.scope, l.cycle, l.filer_kind, id);
+    const links = groups.get(k) ?? [];
+    links.push(l);
+    groups.set(k, links);
+  }
+  return (row: BMoneyReceipt): Links => {
+    const by = (kind: string, id: string | null) =>
+      id ? (groups.get(key(row.scope, row.cycle, kind, id)) ?? []) : [];
+    if (CONTRIBUTION_CHANNELS.has(row.channel))
+      return by('fec_committee', row.recipient_committee_id);
+    if (SPENDING_CHANNELS.has(row.channel)) return by('fec_candidate', row.candidate_id);
+    if (STATE_CHANNELS.has(row.channel)) return by('state_filer', row.state_filer_id);
+    return [];
+  };
 }
 
 /**
@@ -128,11 +138,10 @@ function linksOf(
  */
 function stateRowResolves(
   row: BMoneyReceipt,
-  rows: MoneyRows,
+  links: MoneyRows['finance_filer_links'],
   entities: ReadonlySet<string>,
   hosts: ReadonlyMap<string, readonly string[]>,
 ): boolean {
-  const links = linksOf(row, rows, true);
   return (
     entities.has(row.entity_key) &&
     links.length > 0 &&
@@ -144,6 +153,7 @@ function stateRowResolves(
 
 /** money_gate_01: every receipt resolves its entity, filer, link and filings, and cites an FEC host. */
 export function gate01(rows: MoneyRows): GateResult {
+  const linksOf = indexReceiptLinks(rows);
   const entities = new Set(rows.donor_entities.map((e) => e.source_key));
   const filers = new Set(rows.money_filers.map((f) => filerKeyOf(f.entity_key, f.cycle)));
   const filings = new Set(rows.money_filings.map((f) => f.source_key));
@@ -155,7 +165,7 @@ export function gate01(rows: MoneyRows): GateResult {
   const failing: string[] = [];
   for (const row of rows.money_receipts) {
     if (STATE_CHANNELS.has(row.channel)) {
-      if (!stateRowResolves(row, rows, entities, hosts)) {
+      if (!stateRowResolves(row, linksOf(row), entities, hosts)) {
         failing.push(row.source_key);
       }
       continue;
@@ -163,7 +173,7 @@ export function gate01(rows: MoneyRows): GateResult {
     const resolves =
       entities.has(row.entity_key) &&
       filers.has(filerKeyOf(row.entity_key, row.cycle)) &&
-      linksOf(row, rows, true).length > 0 &&
+      linksOf(row).length > 0 &&
       hostAllowed(row.source_url, FEC_HOSTS) &&
       (row.source_files ?? []).every((n) => filings.has(String(n)));
     if (!resolves) {
@@ -650,12 +660,13 @@ export function topicReferencesCheck(
  * race is covered for all or none in every scope.
  */
 export function gate12(rows: MoneyRows): GateResult {
+  const linksOf = indexReceiptLinks(rows);
   const cycles = new Set(
     rows.money_person_cycles.map((p) => `${p.person_key}|${p.scope}|${String(p.cycle)}`),
   );
   const failing: string[] = [];
   for (const row of rows.money_receipts) {
-    for (const link of linksOf(row, rows, true)) {
+    for (const link of linksOf(row)) {
       if (!cycles.has(`${link.person_key}|${row.scope}|${String(row.cycle)}`)) {
         failing.push(row.source_key);
       }

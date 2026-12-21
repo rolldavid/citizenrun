@@ -1250,3 +1250,259 @@ describe('the stage', () => {
     ]);
   });
 });
+
+describe('supplemental same-site navigation', () => {
+  const route = C + '/government/commissioners';
+  const unit = {
+    ...only(unitsOf([COUNTY])),
+    candidates: [{ url: C + '/', found_via: 'unit_website' as const, directory: route }],
+  };
+  const home = page('Fixture County', '<h1>Fixture County</h1>');
+  it('requires the live title or heading to establish the role', async () => {
+    const { ctx, urls, fetcher } = harness(
+      { [C + '/']: home, [route]: page('Fixture County', '<h1>County Commissioners Members</h1>') },
+      NOW,
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(urls()).toEqual([C + '/', route]);
+    expect(fetcher.requests.at(-1)?.followRedirect?.(C + '/another')).toBe(false);
+    expect(result.body?.pages).toContainEqual(
+      expect.objectContaining({ url: route, role: 'members' }),
+    );
+  });
+  it('never promotes a path on its own or when a stale directory redirects', async () => {
+    for (const title of [
+      'Fixture County',
+      'Former Council Members',
+      'Planning Board Members',
+      'Not Found',
+      'Sign In',
+    ]) {
+      const { ctx } = harness({ [C + '/']: home, [route]: page(title) }, NOW);
+      expect(
+        (await discoverUnit(ctx, 'ZZ', unit, REGISTERS)).body?.pages.some((v) => v.url === route),
+      ).not.toBe(true);
+    }
+  });
+  it('cannot visit another host or override exclusions, site identity or existing membership', async () => {
+    const denied = harness({ [C + '/']: home }, NOW);
+    await discoverUnit(denied.ctx, 'ZZ', unit, {
+      ...REGISTERS,
+      excludedHosts: new Set([new URL(C).hostname]),
+    });
+    expect(denied.urls()).toEqual([]);
+    const different = harness({ [C + '/']: page('Other County') }, NOW);
+    await discoverUnit(different.ctx, 'ZZ', unit, REGISTERS);
+    expect(different.urls()).toEqual([C + '/']);
+    const known = harness(COUNTY_SITE, NOW);
+    await discoverUnit(known.ctx, 'ZZ', unit, REGISTERS);
+    expect(known.urls()).not.toContain(route);
+    for (const directory of ['https://other.example.gov/commissioners', C + '/council/contacts']) {
+      const { ctx, urls } = harness({ [C + '/']: home }, NOW);
+      await discoverUnit(
+        ctx,
+        'ZZ',
+        { ...unit, candidates: [{ url: C + '/', found_via: 'unit_website', directory }] },
+        REGISTERS,
+      );
+      expect(urls()).toEqual([C + '/']);
+    }
+  });
+});
+
+describe('one incremental review of a newly available same-site directory', () => {
+  const site = C + '/',
+    route = C + '/government/commissioners';
+  const unit: BodyUnit = {
+    ...only(unitsOf([COUNTY])),
+    candidates: [{ url: site, found_via: 'unit_website', directory: route }],
+  };
+  const old = '2026-12-01';
+  const kept: BodyUnitRow = {
+    unit_key: unit.key,
+    kind: unit.kind,
+    outcome: 'body',
+    platform: 'civicplus',
+    tried: [{ found_via: 'unit_website', url: site, result: 'kept' }],
+    read_on: old,
+  };
+  const body: GoverningBodyRow = {
+    unit_key: unit.key,
+    office_type_ids: ['county-commission'],
+    name: 'Board of Commissioners',
+    found_via: 'unit_website',
+    site,
+    read_on: old,
+    platform: 'civicplus',
+    terms: { url: null, read_on: old, decision: 'no_terms_found' },
+    pages: [
+      { url: C + '/board', role: 'home', page_kind: 'site' },
+      { url: C + '/meetings', role: 'meetings', page_kind: 'site' },
+      { url: C + '/pay', role: 'compensation', page_kind: 'site' },
+    ],
+  };
+  const previous = { units: [kept], bodies: [body] };
+  const response = page('Fixture County', '<h1>County Commissioners Members</h1>');
+  async function run(
+    options: {
+      before?: { units: readonly BodyUnitRow[]; bodies: readonly GoverningBodyRow[] };
+      siteAnswers?: Record<string, FakeAnswer>;
+      registers?: BodiesRegisters;
+      budget?: number;
+      plan?: BodyUnit;
+    } = {},
+  ) {
+    const { ctx, urls, fetcher } = harness(
+      { ...COUNTY_SITE, [route]: response, ...options.siteAnswers },
+      NOW,
+    );
+    const result = await discoverBodies(ctx, 'ZZ', [options.plan ?? unit], {
+      previous: options.before ?? previous,
+      registers: options.registers ?? REGISTERS,
+      budgetMinutes: options.budget ?? null,
+      refreshDays: 30,
+      unitsInFlight: 1,
+      clock: () => NOW.getTime(),
+    });
+    return { result, urls: urls(), fetcher };
+  }
+  it('rechecks home and terms only before the hint, retaining older facts and their date', async () => {
+    const { result, urls, fetcher } = await run();
+    expect(urls).toEqual([site, C + '/Terms', route]);
+    expect(fetcher.requests.at(-1)?.followRedirect?.(site)).toBe(false);
+    expect(result.bodies).toEqual([
+      {
+        ...body,
+        terms: { url: C + '/Terms', read_on: TODAY, decision: 'allow' },
+        pages: [...body.pages, { url: route, role: 'members', page_kind: 'roster' }],
+      },
+    ]);
+    expect(BodyUnitRowSchema.parse(result.units[0])).toEqual({
+      ...kept,
+      directory_review: { url: route, read_on: TODAY },
+    });
+    expect((await run({ before: result })).urls).toEqual([]);
+  });
+  it('can recover a kept site without a body, and requires an actual current body name', async () => {
+    const before = { units: [{ ...kept, outcome: 'no_body_pages' as const }], bodies: [] };
+    const result = await run({ before, siteAnswers: { [site]: page('Fixture County') } });
+    expect(result.result.bodies[0]?.pages).toEqual([
+      { url: route, role: 'members', page_kind: 'roster' },
+    ]);
+    expect(result.result.bodies[0]?.read_on).toBe(TODAY);
+    const miss = await run({
+      before,
+      siteAnswers: { [site]: page('Fixture County'), [route]: page('Fixture County') },
+    });
+    expect(miss.result.bodies).toEqual([]);
+    expect((await run({ before: miss.result })).urls).toEqual([]);
+  });
+  it('does not retry a path after a challenge on the ordinary site walk', async () => {
+    const board = C + '/board-of-commissioners';
+    const { ctx, urls } = harness(
+      {
+        [site]: page(
+          'Fixture County',
+          '<a href="/board-of-commissioners">Board of Commissioners</a>',
+        ),
+        [board]: { kind: 'challenge', status: 403 },
+        [route]: response,
+      },
+      NOW,
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(urls()).toEqual([site, board]);
+    expect(result.unit.directory_review).toEqual({ url: route, read_on: TODAY });
+    const before = { units: [{ ...result.unit, read_on: old }], bodies: [] };
+    expect((await run({ before })).urls).toEqual([]);
+  });
+  it('retains richer pages and closes the supplemental attempt on a failed or ambiguous route', async () => {
+    for (const answer of [
+      page('Former Commissioners'),
+      page('Sign In'),
+      { kind: 'challenge' as const, status: 403 },
+    ]) {
+      const { result } = await run({ siteAnswers: { [route]: answer } });
+      expect(result.bodies).toEqual([body]);
+      expect((await run({ before: result })).urls).toEqual([]);
+    }
+    const full = {
+      ...body,
+      pages: [
+        ...body.pages,
+        { url: C + '/council', role: 'home' as const, page_kind: 'site' as const },
+      ],
+    };
+    const { result } = await run({
+      before: { units: [kept], bodies: [full] },
+      siteAnswers: { [route]: page('Board of Commissioners') },
+    });
+    expect(result.bodies).toEqual([full]);
+  });
+  it('does not re-open existing rosters, ambiguous hosts, prior site refusals or same-day reads', async () => {
+    const roster: GoverningBodyRow = {
+      ...body,
+      pages: [...body.pages, { url: C + '/members', role: 'members', page_kind: 'roster' }],
+    };
+    const cases: Array<{ units: BodyUnitRow[]; bodies: GoverningBodyRow[] }> = [
+      { units: [kept], bodies: [roster] },
+      {
+        units: [kept],
+        bodies: [{ ...body, pages: [{ url: route + '/', role: 'home', page_kind: 'site' }] }],
+      },
+      { units: [kept, { ...kept, unit_key: 'census:000105' }], bodies: [body] },
+      { units: [{ ...kept, read_on: TODAY }], bodies: [{ ...body, read_on: TODAY }] },
+      {
+        units: [{ ...kept, tried: [{ url: site, found_via: 'unit_website', result: 'blocked' }] }],
+        bodies: [body],
+      },
+      { units: [kept], bodies: [{ ...body, read_on: '2026-10-01' }] },
+    ];
+    for (const before of cases) expect((await run({ before })).urls).toEqual([]);
+    expect((await run({ budget: 0 })).urls).toEqual([]);
+    const capped = await run({
+      siteAnswers: { [site]: { kind: 'disallowed', reason: 'daily_cap' } },
+    });
+    expect(capped.result.units).toEqual([kept]);
+    expect(capped.result.bodies).toEqual([body]);
+  });
+  it('honors new terms holds, registry entries, origin, site identity and full refresh', async () => {
+    const held = await run({
+      siteAnswers: {
+        [C + '/Terms']: page(
+          'Terms',
+          '<p>Automated scraping or crawling of this site is prohibited.</p>',
+        ),
+      },
+    });
+    expect(held.urls).toEqual([site, C + '/Terms']);
+    expect(held.result.units[0]?.outcome).toBe('terms_held');
+    expect(held.result.bodies).toEqual([]);
+    const changed = await run({ siteAnswers: { [site]: page('Unknown County') } });
+    expect(changed.urls).toEqual([site]);
+    expect(changed.result.bodies).toEqual([]);
+    expect(
+      (await run({ registers: { ...REGISTERS, excludedHosts: new Set([new URL(C).hostname]) } }))
+        .urls,
+    ).toEqual([]);
+    expect(
+      (await run({ registers: { ...REGISTERS, verifiedUnits: new Set([unit.key]) } })).urls,
+    ).toEqual([]);
+    const other = await run({
+      plan: {
+        ...unit,
+        candidates: [
+          { url: site, found_via: 'unit_website', directory: 'https://other.example.gov/council' },
+        ],
+      },
+    });
+    expect(other.urls).toEqual([]);
+    const stale = '2026-10-01';
+    const all = await run({
+      before: { units: [{ ...kept, read_on: stale }], bodies: [{ ...body, read_on: stale }] },
+    });
+    expect(all.urls).toContain(C + '/171/Commissioners');
+    expect(all.urls).not.toContain(route);
+    expect(all.result.bodies[0]?.read_on).toBe(TODAY);
+  });
+});

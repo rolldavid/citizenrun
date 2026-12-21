@@ -8,7 +8,7 @@ import { buildUnitIndex } from '../../pay/units.ts';
 import { officePay } from '../../stages/expand/pay.ts';
 import { makeS03Pay } from '../../stages/s03-pay.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { ParsedListingRow } from '../census-gus.ts';
 import { writeDatasetRows } from '../dataset.ts';
@@ -79,11 +79,40 @@ function report() {
   ].join('\f');
 }
 describe('Arkansas county survey', () => {
+  it('requests only the reviewed bulk dataset, with no fallback on refusal or changed bytes', async () => {
+    for (const answer of [
+      { kind: 'disallowed', reason: 'blocked_host' },
+      { kind: 'disallowed', reason: 'local_only' },
+      { kind: 'error', status: 403, reason: 'network' },
+      { body: '%PDF-revised', contentType: 'application/pdf' },
+      { body: 'not a report', contentType: 'text/html' },
+    ] as const) {
+      const bucket = createMemoryBucket();
+      const fetcher = fakeFetcher(bucket, { [AR_URL]: answer });
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-21T00:00:00Z') });
+      const reader = arkansasRegister();
+      await expect(reader.fetch(ctx)).rejects.toThrow(
+        'Arkansas salary report could not be verified',
+      );
+      expect(fetcher.requests).toEqual([
+        { url: AR_URL, class: 'dataset', state: 'AR', maxBytes: 2_000_000 },
+      ]);
+      expect(() => reader.rows(ctx, 'AR', units)).toThrow(
+        'Arkansas salary report could not be verified',
+      );
+    }
+  });
+
   it('verifies each county and FIPS, rejecting partial reports, dual offices and apportioned compensation', () => {
     const text = report();
     const rows = arkansasRecords(text, units);
-    expect(rows).toHaveLength(150);
-    expect([...new Set(rows.map((r) => r.position))]).toEqual(['Sheriff', 'Treasurer']);
+    expect(rows).toHaveLength(225);
+    expect(rows.filter((r) => r.rate?.period === 'year')).toHaveLength(150);
+    expect([...new Set(rows.map((r) => r.position))]).toEqual([
+      'Sheriff',
+      'Treasurer',
+      'Justice of Peace per diem (9 members)',
+    ]);
     expect(rows[0]).toMatchObject({
       rate: { amount_cents: 8_000_000, kind: 'salary', period: 'year' },
       source_url: AR_URL,
@@ -98,7 +127,11 @@ describe('Arkansas county survey', () => {
       'Sheriff (vacant) 80,000',
       'Sheriff 80,000 per diem',
     ]) {
-      expect(arkansasRecords(text.replace('Sheriff 80,000', change), units)).toHaveLength(149);
+      expect(
+        arkansasRecords(text.replace('Sheriff 80,000', change), units).filter(
+          (r) => r.rate?.period === 'year',
+        ),
+      ).toHaveLength(149);
     }
     for (const bad of [
       text.replace('2026', '2027'),
@@ -118,6 +151,37 @@ describe('Arkansas county survey', () => {
       ),
     ).toThrow();
   });
+  it('accepts only an explicit daily quorum court rate with one complete headcount', () => {
+    const text = report();
+    const sample = 'Justice of Peace per diem 9@ 450';
+    const read = (line: string) =>
+      arkansasRecords(text.replace(sample, line), units).filter((r) => r.rate?.period === 'day');
+    for (const line of [
+      sample + ' annually',
+      sample + ' plus expenses',
+      sample + ' - vacant',
+      sample + '\nCommittee Meetings per diem@ 225',
+      sample + '\nJP-Budget Chair 500',
+      sample + '\nSpecial Meetings 250',
+      sample + '\n' + sample,
+      'Justice of Peace monthly 9@ 450',
+      'Justice of Peace 9@ 450',
+      'Justice of Peace per diem 3@ 450',
+      'Justice of Peace per diem 9@ 2,862',
+      'Justice of Peace per diem 9@ 18,991',
+      'Justice of Peace per diem 9@ 0',
+      'Quorum Court Clerk 12,000\n' + sample,
+    ])
+      expect(read(line), line).toHaveLength(74);
+    const alternate = read('Justice of Peace 13@ per diem 1,010');
+    expect(alternate).toHaveLength(75);
+    expect(alternate[0]).toMatchObject({
+      position: 'Justice of Peace per diem (13 members)',
+      rate: { kind: 'stipend', period: 'day', amount_cents: 101000 },
+      paid_cents: null,
+    });
+  });
+
   it('loads only the correct state, keeps proof on failure, and expires pay without losing history', async () => {
     const read = vi.fn(() => Promise.resolve(report()));
     const register = arkansasRegister(read);
@@ -171,7 +235,9 @@ describe('Arkansas county survey', () => {
     await run('2026-10-04', 'AR', false);
     expect(read).not.toHaveBeenCalled();
     const rows = await run('2026-10-05');
-    expect(rows).toHaveLength(150);
+    expect(rows).toHaveLength(225);
+    expect(rows.filter((r) => r.pay?.period === 'year')).toHaveLength(150);
+    expect(rows.filter((r) => r.pay?.period === 'day')).toHaveLength(75);
     expect(await run('2026-10-06')).toEqual(rows);
     expect(read).toHaveBeenCalledTimes(1);
     read.mockResolvedValueOnce('incomplete');
@@ -181,6 +247,7 @@ describe('Arkansas county survey', () => {
     expect(read).toHaveBeenCalledTimes(2);
     const office = {
       source_key: 'fixture',
+      body_size: 9,
       template_key: 'sheriff',
       jurisdiction_key: 'census:990001',
       jurisdiction_kind: 'county',
@@ -199,6 +266,50 @@ describe('Arkansas county survey', () => {
         county: null,
         now: new Date(date),
       });
+    const jp = {
+      office_type_id: 'county-commission',
+      template_key: 'justices-of-the-peace-9',
+      title: 'Arkansas County Justice of the Peace, District 9',
+    };
+    for (let seat = 1; seat <= 9; seat++) {
+      const perDay = join('2026-12-31', {
+        ...jp,
+        title: 'Arkansas County Justice of the Peace, District ' + String(seat),
+      });
+      expect(perDay.columns).toMatchObject({
+        pay_kind: 'stipend',
+        pay_period: 'day',
+        pay_amount_cents: 45000,
+        pay_annual_cents: null,
+      });
+      expect(perDay.meta['pay_annual_cents']).toBeUndefined();
+      expect(perDay.meta['pay_period']?.source_url).toBe(AR_URL);
+      expect(perDay.meta['pay_period']?.quote).toContain(
+        'Arkansas County, Quorum Court, Justice of Peace per diem (9 members): $450 per calendar day',
+      );
+      expect(cachedPayInForce(perDay.meta['pay_period'], '2027-01-01', null)).toBe(false);
+    }
+    const expired = join('2027-01-01', jp);
+    expect(expired.columns.pay_amount_cents).toBeNull();
+    expect(expired.years).toMatchObject([
+      { year: 2026, period: 'day', amount_cents: 45000, basis: 'register' },
+    ]);
+    for (const change of [
+      { body_size: 11 },
+      { template_key: 'justices-of-the-peace-11' },
+      { template_key: 'justices-of-the-peace-hempstead' },
+      { placeholder: true },
+      { title: 'Arkansas County Justice of the Peace, District 10' },
+      { title: 'Arkansas County Justice of the Peace, District 09' },
+      { title: 'Arkansas County Justice of the Peace, District 9 Chair' },
+      { title: 'Ashley County Justice of the Peace, District 1' },
+      { office_type_id: 'county-row-other' },
+      { jurisdiction_kind: 'city' },
+    ]) {
+      const withheld = join('2026-12-31', { ...jp, ...change });
+      expect(withheld.columns.pay_amount_cents).toBeNull();
+      expect(withheld.years).toEqual([]);
+    }
     const current = join('2026-12-31');
     expect(current.columns.pay_annual_cents).toBe(8_000_000);
     const proof = current.meta['pay_annual_cents'];

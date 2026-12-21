@@ -157,6 +157,9 @@ describe('WI school and education rules', () => {
     expect(track?.petitionOpens).toBeNull();
     expect(track?.closesOn.value).toBe('2026-01-06');
     expect(track?.closesOn.citation.citation).toBe('Wis. Stat. 120.06(6)(b)2.');
+    expect(track?.closesOn.citation.sourceUrl).toBe(
+      'https://docs.legis.wisconsin.gov/statutes/statutes/120/i/06',
+    );
     expect(track?.closesTime?.value).toBe('17:00');
     expect(track?.closesTime?.citation.quote).toContain('no later than 5 p.m.');
     expect(track?.petitionDue).toBeNull();

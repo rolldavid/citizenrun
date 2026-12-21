@@ -33,6 +33,8 @@ import type {
   TrackOut,
 } from '../../types.ts';
 
+import { vermontCountyPay } from './salary.ts';
+
 export const VT_COUNTY_FOUR_YEAR = 'vt_county_four_year';
 export const VT_COUNTY_TWO_YEAR = 'vt_county_two_year';
 export const VT_COUNTY_PARTISAN = 'vt_county_partisan';
@@ -257,78 +259,6 @@ function filingTracks(
   return [];
 }
 
-// County pay (D-317): 32 V.S.A. §§ 1182 and 1183 fix the sheriffs' and State's Attorneys' salaries
-// in force from 12 July 2026, 10 January 2027 and 11 July 2027. A year takes the salary in force at
-// its end; years before 2026 take none, because the amounts in force then were not read.
-const SALARIES_URL = 'https://legislature.vermont.gov/statutes/fullchapter/32/015';
-const SHERIFF_PAY = cite(
-  '32 V.S.A. § 1182(a)',
-  SALARIES_URL,
-  'The sheriffs of all counties except Chittenden shall be entitled to receive salaries in the amount of $113,902.00 as of July 12, 2026, $116,180.00 as of January 10, 2027, and $122,873.00 as of July 11, 2027. The Sheriff of Chittenden County shall be entitled to an annual salary in the amount of $120,539.00 as of July 12, 2026, $122,950.00 as of January 10, 2027, and $128,975.00 as of July 11, 2027.',
-);
-const STATES_ATTORNEY_PAY = cite(
-  '32 V.S.A. § 1183(a)',
-  SALARIES_URL,
-  'The State’s Attorneys shall be entitled to receive annual salaries as follows:',
-);
-const PAY_FROM_YEAR = 2026;
-const CHITTENDEN = '50007';
-/** Essex and Grand Isle Counties' State's Attorneys serve part time (24 V.S.A. § 362). */
-const PART_TIME_ATTORNEYS: ReadonlySet<string> = new Set(['50009', '50013']);
-const VT_COUNTIES: ReadonlySet<string> = new Set([
-  '50001',
-  '50003',
-  '50005',
-  '50007',
-  '50009',
-  '50011',
-  '50013',
-  '50015',
-  '50017',
-  '50019',
-  '50021',
-  '50023',
-  '50025',
-  '50027',
-]);
-
-/** [salary in force at the end of 2026, at the end of 2027 and after], whole dollars. */
-function salaryOf(office: OfficeRef): readonly [number, number] | null {
-  const county = office.countyGeoid;
-  if (county === null || !VT_COUNTIES.has(county)) {
-    return null;
-  }
-  if (office.officeTypeId === 'sheriff') {
-    return county === CHITTENDEN ? [120_539, 128_975] : [113_902, 122_873];
-  }
-  if (office.officeTypeId === 'district-attorney') {
-    if (county === CHITTENDEN) {
-      return [161_076, 172_349];
-    }
-    return PART_TIME_ATTORNEYS.has(county) ? [115_557, 123_644] : [154_071, 164_852];
-  }
-  return null;
-}
-
-function countyPay(
-  office: OfficeRef,
-  year: number,
-): Computed<{ amountCents: number; period: 'year' | 'month' }> | null {
-  const salaries = salaryOf(office);
-  if (salaries === null || year < PAY_FROM_YEAR) {
-    return null;
-  }
-  const dollars = year === PAY_FROM_YEAR ? salaries[0] : salaries[1];
-  const citation = office.officeTypeId === 'sheriff' ? SHERIFF_PAY : STATES_ATTORNEY_PAY;
-  return computed(
-    { amountCents: dollars * 100, period: 'year' as const },
-    {
-      ...citation,
-      validFrom: '2026-07-12',
-    },
-  );
-}
-
 // The run plan (PIPE-runplan-format): the generic steps in the generic order, each with its
 // generic `when`, anchor and form kinds. No campaign finance registration step: its section was not
 // read (no `register_committee`).
@@ -462,6 +392,6 @@ export const vtCountiesPart: StateRulesPart = {
   // The county canvassing committee meets on the third day after a primary (17 V.S.A. § 2368(2));
   // no section read fixes the day results are final, so none is computed (D-322).
   certificationDate: () => null,
-  countyPay: ({ office, year }) => countyPay(office, year),
+  countyPay: vermontCountyPay,
   runPlan,
 };

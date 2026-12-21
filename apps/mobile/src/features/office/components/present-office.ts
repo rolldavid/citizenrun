@@ -15,7 +15,6 @@ import {
 import type {
   DealInput,
   ElectionView,
-  ErrorCode,
   FieldMeta,
   FieldReportField,
   FilingTrack,
@@ -811,6 +810,8 @@ function payPeriodLabel(period: PayPeriod | null, t: TFunction): string {
       return t('office:pay.periodMonth');
     case 'meeting':
       return t('office:pay.periodMeeting');
+    case 'day':
+      return t('office:pay.periodDay');
     case null:
       return t('office:pay.label');
     default:
@@ -833,6 +834,8 @@ function paySentence(period: PayPeriod | null, value: DisplayValue, t: TFunction
       return value.about
         ? t('office:pay.a11yMeeting_about', said)
         : t('office:pay.a11yMeeting', said);
+    case 'day':
+      return value.about ? t('office:pay.a11yDay_about', said) : t('office:pay.a11yDay', said);
     case null:
       return value.about ? t('office:pay.a11y_about', said) : t('office:pay.a11y', said);
     default:
@@ -1719,15 +1722,9 @@ export function presentActions(
   };
 }
 
-/**
- * The sentence of an error code. A failure with no code, and the one code whose sentence holds a
- * date this page does not have, read the generic sentence.
- */
-export function errorSentence(code: ErrorCode | null, t: TFunction): string {
-  return code === null || code === 'handle_change_too_soon'
-    ? t('errors:generic')
-    : t(`errors:${code}`);
-}
+// The sentence of an error code stands with the page's translate function, where the screen
+// reaches it without this module.
+export { errorSentence } from './use-office-t';
 
 type CardMeter = Omit<MeterProps, 'form' | 'onPress'>;
 

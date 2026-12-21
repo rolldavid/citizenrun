@@ -127,7 +127,20 @@ function only(
   return [{ validFrom, validTo: null, rule }];
 }
 
+// Party affiliation, and in some cases the parish committee's decision,
+// affect the total due. The statutory amount on the route covers (B) only.
+const ADDITIONAL_STATE = note(
+  'A state central committee of a political party may impose an additional fee on a state candidate or a candidate for presidential nominee who is affiliated with that political party.',
+  81595,
+  'R.S. 18:464(C)(1). Check party fees in addition to the qualifying fee and $25 sign fee.',
+);
+const ADDITIONAL_LOCAL = note(
+  'A parish executive committee of a political party in any parish may impose an additional fee on a local or municipal candidate who is affiliated with that political party.',
+  81595,
+  'R.S. 18:464(C)–(D). The qualifying fee and $25 sign fee exclude any state or parish party charges. Confirm the total with the filing officer.',
+);
 const PARTY_PRIMARY_NOTES: StepNotes = {
+  file_paperwork: ADDITIONAL_STATE,
   choose_ballot_line: PARTY_AFFILIATION,
   collect_signatures: PARTY_PETITION,
   pay_filing_fee: PARTY_FEE_OR_PETITION,
@@ -136,7 +149,14 @@ const INDEPENDENT_NOTES: StepNotes = {
   choose_ballot_line: INDEPENDENT_ROUTE,
   collect_signatures: INDEPENDENT_PETITION,
 };
-const OPEN_PRIMARY_NOTES: StepNotes = { pay_filing_fee: FEE_OR_PETITION };
+const OPEN_PRIMARY_NOTES: StepNotes = {
+  pay_filing_fee: FEE_OR_PETITION,
+  file_paperwork: ADDITIONAL_LOCAL,
+};
+const OPEN_STATE_NOTES: StepNotes = {
+  pay_filing_fee: FEE_OR_PETITION,
+  file_paperwork: ADDITIONAL_STATE,
+};
 
 export const LA_RUN_PLANS: RunPlanTable = [
   // Parish executive committee members qualify as local candidates (R.S. 18:446) and are outside
@@ -157,7 +177,7 @@ export const LA_RUN_PLANS: RunPlanTable = [
     tracks: ['independent'],
     versions: only(PARTY_PRIMARY_FROM, INDEPENDENT_NOTES, false),
   },
-  { officeTypes: FEDERAL, tracks: 'all', versions: only(NOTICE_FROM, OPEN_PRIMARY_NOTES, false) },
+  { officeTypes: FEDERAL, tracks: 'all', versions: only(NOTICE_FROM, OPEN_STATE_NOTES, false) },
   // The state's party primary offices (R.S. 18:410.4, 18:410.5).
   {
     officeTypes: STATE_PARTY_PRIMARY,
@@ -170,6 +190,19 @@ export const LA_RUN_PLANS: RunPlanTable = [
     officeTypes: 'all',
     tracks: ['independent'],
     versions: only(PARTY_PRIMARY_FROM, INDEPENDENT_NOTES, true),
+  },
+  {
+    officeTypes: [
+      'governor',
+      'statewide-executive-other',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+      'insurance-commissioner',
+      ...STATE_PARTY_PRIMARY,
+    ],
+    tracks: ['nonpartisan'],
+    versions: only(CAMPAIGN_FINANCE_FROM, OPEN_STATE_NOTES, true),
   },
   // Every other call: the open primary (R.S. 18:461), and scoring's track-null call.
   {

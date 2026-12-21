@@ -17,13 +17,14 @@ export function classifyAccess(status: string) {
 // A reader that discarded qualifying source rows can request one replay of a
 // known earlier parser, on a later UTC day, without revisiting other hosts.
 const recovery = new Map([
-  ['pa-dced-local-officials', { state: 'PA', revision: 2, local: true }],
+  ['pa-dced-local-officials', { state: 'PA', revision: 3, local: true }],
   ['mn-27097-townships', { state: 'MN', revision: 1, local: true }],
 ]);
 // The statewide workbook contains separately updated terms for each trustee.
 // Version one retained only boards for which every term was current. The
-// original workbook is transient, so the prior extract cannot be reparsed.
-const replayParsed = new Map([['pa-dced-local-officials', { from: 1, to: 2 }]]);
+// second pass kept individual terms but omitted borough council officers.
+// The source workbook is transient. A prior extract cannot be reparsed.
+const replayParsed = new Map([['pa-dced-local-officials', { from: new Set([1, 2]), to: 3 }]]);
 
 export function directoryCheck(state: string, key: string, cloud: boolean) {
   const policy = recovery.get(key);
@@ -59,7 +60,8 @@ export function directorySchedule(
     if (
       migration &&
       check?.revision === migration.to &&
-      last?.revision === migration.from &&
+      last &&
+      migration.from.has(last.revision) &&
       status === 'ok' &&
       day < today
     ) {
