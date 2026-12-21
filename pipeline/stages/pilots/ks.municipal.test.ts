@@ -10,12 +10,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { ksRules } from '@citizenrun/rules/states/ks';
 import { ksMunicipalPart } from '@citizenrun/rules/states/ks/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -269,5 +272,311 @@ describe('Kansas municipal family', () => {
     expect(datesOf(lawrence.slug)).toEqual([]);
     const greeley = officeTitled(GREELEY, 'Greeley County unified government Board of Supervisors');
     expect(datesOf(greeley.slug)).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: every power is quoted from the Kansas Statutes Annotated or the Kansas Constitution
+// on the Revisor of Statutes' site; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ks');
+const KSA = (chapter: string, file: string) =>
+  `https://www.ksrevisor.gov/statutes/chapters/${chapter}/${file}.html`;
+
+type PowerRow = [string, number];
+
+describe('Kansas statute pass, municipal', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: ksRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's entry with this key on the city or township type. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'city' || t.key === 'township')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no municipal entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const office = found[0];
+    if (office === undefined) {
+      throw new Error(`no office titled ${title}`);
+    }
+    return office;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const office = mergedOffice(unit, title);
+    return merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+  }
+
+  // The governing body: the levy it certifies to the county clerk (79-1801); zoning of the city's
+  // own territory by ordinance (12-753(a)); its building codes, bounded by the federal flood
+  // insurance minimum (12-767); the economic development exemption, which a county board grants too
+  // (art. 11, § 13(a)); a joint board of health with other cities or the county (65-205); the
+  // consolidated street and highway fund, fed by state payments (12-1,119); the election to bargain
+  // under the public employer-employee relations act (75-4321(c)); and the investment of idle money
+  // within 12-1675's list.
+  const COUNCIL: PowerRow[] = [
+    ['property-tax-levy', 2],
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['public-fund-investment', 2],
+  ];
+  const COUNCIL_KEYS = [
+    'overland-park-city-council',
+    'kansas-city-commission-district',
+    'kansas-city-commission-at-large',
+    'third-class-city-council',
+  ];
+
+  type PowerCase = [unit: string, title: string, key: string, powers: PowerRow[]];
+  const CASES: PowerCase[] = [
+    [
+      OVERLAND_PARK,
+      'Overland Park city City Council, Ward 1',
+      'overland-park-city-council',
+      COUNCIL,
+    ],
+    [
+      KANSAS_CITY,
+      'Kansas City city Commission, District 3',
+      'kansas-city-commission-district',
+      COUNCIL,
+    ],
+    [
+      KANSAS_CITY,
+      'Kansas City city Commission, At-Large',
+      'kansas-city-commission-at-large',
+      COUNCIL,
+    ],
+    [LECOMPTON, 'Lecompton city City Council', 'third-class-city-council', COUNCIL],
+    // 14-201 and 15-204: the mayor appoints the marshal-chief of police with the council's consent.
+    [EUDORA, 'Eudora city Mayor', 'second-class-mayor', [['police-jail-budget', 1]]],
+    [LECOMPTON, 'Lecompton city Mayor', 'third-class-mayor', [['police-jail-budget', 1]]],
+    // 80-301(f) and (b): the trustee levies the township's tax with the county board's concurrence
+    // and sees that its money is spent on roads.
+    [
+      WAKARUSA,
+      'Wakarusa township Trustee',
+      'township-trustee',
+      [
+        ['property-tax-levy', 2],
+        ['local-transport-funding', 2],
+      ],
+    ],
+    // 80-404: the treasurer deposits the township's money in the banks the township board names.
+    [AUBRY, 'Aubry township Treasurer', 'township-treasurer', [['public-fund-investment', 2]]],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(unit, title);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(),
+        title,
+      ).toEqual(written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort());
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url ?? '', `${title} ${row.power_id}`).toMatch(
+          /^https:\/\/www\.ksrevisor\.gov\/(statutes\/chapters\/ch[0-9a-z]+|kanconst)\/[0-9a-z_]+\.html$/,
+        );
+      }
+    }
+    // The sections are general law for every city, so each council entry carries the same list.
+    const council = mergedEntry('third-class-city-council').powers;
+    for (const key of COUNCIL_KEYS) {
+      expect(mergedEntry(key).powers, key).toEqual(council);
+    }
+    const cited = (list: OfficeEntry['powers'], id: string) => {
+      const found = list.find((p) => p.power === id);
+      return [found?.citation, found?.source_url];
+    };
+    expect(cited(council, 'property-tax-levy')).toEqual([
+      'K.S.A. 79-1801',
+      KSA('ch79', '079_018_0001'),
+    ]);
+    expect(cited(council, 'zoning-land-use')).toEqual([
+      'K.S.A. 12-753(a)',
+      KSA('ch12', '012_007_0053'),
+    ]);
+    expect(cited(council, 'tax-abatements')).toEqual([
+      'Kan. Const. art. 11, § 13(a)',
+      'https://www.ksrevisor.gov/kanconst/093_011_0013.html',
+    ]);
+    expect(cited(council, 'local-transport-funding')).toEqual([
+      'K.S.A. 12-1,119',
+      KSA('ch12', '012_001_0119'),
+    ]);
+    expect(cited(council, 'public-employee-bargaining')).toEqual([
+      'K.S.A. 75-4321(c)',
+      KSA('ch75', '075_043_0021'),
+    ]);
+    expect(cited(mergedEntry('second-class-mayor').powers, 'police-jail-budget')).toEqual([
+      'K.S.A. 14-201',
+      KSA('ch14', '014_002_0001'),
+    ]);
+    expect(cited(mergedEntry('third-class-mayor').powers, 'police-jail-budget')).toEqual([
+      'K.S.A. 15-204',
+      KSA('ch15', '015_002_0004'),
+    ]);
+    expect(cited(mergedEntry('township-trustee').powers, 'property-tax-levy')).toEqual([
+      'K.S.A. 80-301(f)',
+      KSA('ch80', '080_003_0001'),
+    ]);
+    expect(cited(mergedEntry('township-treasurer').powers, 'public-fund-investment')).toEqual([
+      'K.S.A. 80-404',
+      KSA('ch80', '080_004_0004'),
+    ]);
+    expect(
+      powersOf(LECOMPTON, 'Lecompton city City Council').find(
+        (r) => r.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'Each year the governing body of any city, the trustees of any township, the board of education of any school district and the governing bodies of all other taxing subdivisions shall certify, on or before October 1, to the proper county clerk the amount of ad valorem tax to be levied.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The council's list replaces its type's twelve defaults. Not carried: rent rules (12-16,120(a)
+    // forbids them to every city), local wage standards (12-16,130(a) likewise), utility rates,
+    // police and jail budgets and local campaign finance (no grant found in the chapters searched).
+    const council = powersOf(LECOMPTON, 'Lecompton city City Council');
+    const councilDefaults = defaults.get('city-council');
+    for (const id of [
+      'rent-tenant-rules',
+      'local-wage-labor-standards',
+      'utility-rates',
+      'police-jail-budget',
+      'local-campaign-finance',
+    ]) {
+      expect(councilDefaults?.has(id), id).toBe(true);
+      expect(
+        council.map((r) => r.power_id),
+        id,
+      ).not.toContain(id);
+    }
+    // Carried at the statute's relevance: the exemption is shared with the county board.
+    const relevance = (id: string) => council.find((r) => r.power_id === id)?.relevance;
+    expect([councilDefaults?.get('tax-abatements'), relevance('tax-abatements')]).toEqual([3, 2]);
+    expect([councilDefaults?.get('zoning-land-use'), relevance('zoning-land-use')]).toEqual([3, 3]);
+    // Investment of idle money is the statute's, not a default of the type.
+    expect(councilDefaults?.has('public-fund-investment')).toBe(false);
+    expect(council.every((r) => r.quote !== null)).toBe(true);
+    // The mayor of a second- or third-class city: none of the three defaults is carried (the
+    // governing body zones, 12-753(a); rent rules are forbidden, 12-16,120(a); the council fixes
+    // pay by ordinance, 14-201, 15-204), and the police appointment is the statute's.
+    expect([...(defaults.get('mayor')?.keys() ?? [])].sort()).toEqual([
+      'public-employee-bargaining',
+      'rent-tenant-rules',
+      'zoning-land-use',
+    ]);
+    expect(
+      powersOf(EUDORA, 'Eudora city Mayor').map((r): PowerRow => [r.power_id, r.relevance]),
+    ).toEqual([['police-jail-budget', 1]]);
+    // Overland Park's mayor (its governing body's ordinances not read) keeps the type's defaults,
+    // unquoted; so does the second-class city treasurer (`city-officer`, not a core type).
+    for (const [unit, title, type] of [
+      [OVERLAND_PARK, 'Overland Park city Mayor', 'mayor'],
+      [KANSAS_CITY, 'Kansas City city Mayor/CEO', 'mayor'],
+      [EUDORA, 'Eudora city City Treasurer', 'city-officer'],
+    ] as const) {
+      const rows = powersOf(unit, title);
+      expect(rows.map((r): PowerRow => [r.power_id, r.relevance]).sort(), title).toEqual(
+        [...(defaults.get(type) ?? new Map<string, number>())].sort(),
+      );
+      expect(
+        rows.every((r) => r.quote === null),
+        title,
+      ).toBe(true);
+    }
+    // The township clerk (`township-officer`, no national default) has no power of the list; the
+    // placeholder bodies take none.
+    expect(defaults.get('township-officer')).toBeUndefined();
+    expect(mergedEntry('township-clerk').powers).toEqual([]);
+    expect(powersOf(WAKARUSA, 'Wakarusa township Clerk')).toEqual([]);
+    expect(powersOf(EUDORA, 'Eudora city City Council')).toEqual([]);
+    expect(powersOf(LAWRENCE, 'Lawrence city Governing Body')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 25-313(a): township officers on the second Monday in January next after the election.
+    const rule = {
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      source_url: KSA('ch25', '025_003_0013'),
+      quote:
+        '(a) Except as provided in subsection (b), the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.',
+      citation: 'K.S.A. 25-313(a)',
+    };
+    for (const key of ['township-trustee', 'township-treasurer', 'township-clerk']) {
+      expect(mergedEntry(key).term_start, key).toEqual(rule);
+    }
+    const start = (key: string, year: number) => {
+      const found = mergedEntry(key).term_start;
+      return found === null ? null : termStartDate(found.value, year);
+    };
+    // The clerk elected in 2026, the trustee and treasurer in 2028.
+    expect(start('township-clerk', 2026)).toBe('2027-01-11');
+    expect(start('township-trustee', 2028)).toBe('2029-01-08');
+    // 25-313(b) and 25-2120: each city sets its officers' start by resolution, from December 1 to
+    // the second Monday in January, so no city entry has one.
+    for (const key of [
+      'overland-park-mayor',
+      'kansas-city-mayor',
+      'second-class-mayor',
+      'second-class-city-treasurer',
+      'third-class-mayor',
+      'third-class-city-council',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The township officers the voters elect beside the trustee (25-1601): the clerk and the
+    // treasurer, `township-officer`; the trustee keeps the board's type.
+    for (const [unit, name] of [
+      [WAKARUSA, 'Wakarusa township'],
+      [AUBRY, 'Aubry township'],
+    ] as const) {
+      expect(
+        officesOf(merged, unit)
+          .filter((o) => o.office_type_id === 'township-officer')
+          .map((o) => [o.title, o.seats])
+          .sort(),
+        name,
+      ).toEqual([
+        [`${name} Clerk`, 1],
+        [`${name} Treasurer`, 1],
+      ]);
+      expect(mergedOffice(unit, `${name} Trustee`).office_type_id).toBe('township-board');
+    }
   });
 });
