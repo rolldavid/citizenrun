@@ -70,6 +70,7 @@ import { planUnits } from './expand/units.ts';
 import type { ExpandUnit } from './expand/units.ts';
 import { calendarInput } from './shared/calendar-input.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
@@ -822,6 +823,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           }),
           ...inventory.checks,
           calendarInput(known, 's04-expand'),
+          rosterInput('s04-expand', final.officeRefs, final.offices),
           {
             name: INVENTORY_CHECK,
             passed: true,

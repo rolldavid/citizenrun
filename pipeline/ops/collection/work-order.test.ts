@@ -116,3 +116,9 @@ describe('matrix work order', () => {
     expect(workload(plan).find((w) => w.lane === 'crawl')?.deadlines).toEqual(['2026-12-18']);
   });
 });
+
+it('puts changed rosters ahead of a larger gap while preserving deadlines and measured losses', async () => {
+  const ctx = await fixture();
+  expect(await orderFor(ctx, 'local', states, new Set(['WI']))).toEqual(['WA', 'NC', 'WI', 'KY']);
+  expect(await orderFor(ctx, 'local', states)).toEqual(['WA', 'NC', 'KY', 'WI']);
+});

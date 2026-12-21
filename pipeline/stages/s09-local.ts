@@ -541,6 +541,7 @@ import type {
   SiteCandidates,
   StoredJudges,
 } from './local/state.ts';
+import { rosterInput } from './shared/roster-input.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
@@ -4410,14 +4411,14 @@ async function runState(
   const discovery = await deps.loadDiscovery();
   const clients = eligibleLocalClients(discovery, state, !!nycLegistarToken(ctx.env));
   counts['clients'] = clients.length;
-  const refs = [
-    ...(await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)),
-    ...(await rowsOf(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema)),
-  ];
-  const officeRows = [
-    ...(await rowsOf(ctx, 's04-expand', state, 'offices', BOfficeSchema)),
-    ...(await rowsOf(ctx, 's02-known', state, 'offices', BOfficeSchema)),
-  ];
+  const expandedRefs = await rowsOf(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
+  const knownRefs = await rowsOf(ctx, 's02-known', state, OFFICE_REFS_FILE, OfficeRefRowSchema);
+  const expandedRows = await rowsOf(ctx, 's04-expand', state, 'offices', BOfficeSchema);
+  const knownRows = await rowsOf(ctx, 's02-known', state, 'offices', BOfficeSchema);
+  const refs = [...expandedRefs, ...knownRefs];
+  const officeRows = [...expandedRows, ...knownRows];
+  const expandedIndex = rosterInput('s04-expand', expandedRefs, expandedRows);
+  const knownIndex = rosterInput('s02-known', knownRefs, knownRows);
   const officesByJurisdiction = localOffices(refs, officeRows);
   const previousPeople = await rowsOf(
     ctx,
@@ -4852,6 +4853,8 @@ async function runState(
                 .slice(0, 2000),
             },
           ]),
+      expandedIndex,
+      knownIndex,
       { name: 'photos', passed: true, detail: localPhotosDetail(outcomes) },
       {
         name: 'member_types',
