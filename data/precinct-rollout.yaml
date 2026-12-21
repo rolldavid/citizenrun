@@ -3,6 +3,9 @@
 # districts in counties with no pseudo voting district, times the template's parties (ties by state).
 # Idaho's adapter resolves the active form and holds ambiguous precinct labels. Keep Texas out
 # until a replay can place precinct filings without losing existing links or guessing the party.
+# Oregon uses 110 official Multnomah County precincts from October 2026. There is no Oregon
+# TIGER VTD file. Other counties keep their existing county-level offices.
+- state: OR
 - state: SD
 - state: MT
 - state: ID

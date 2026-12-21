@@ -29408,6 +29408,23 @@
   fetch_class: api
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: or-multnomah-pcp
+  kind: crawl_host
+  name: Precinct Committeeperson List
+  publisher: Multnomah County Elections
+  url: https://multco.us/info/political-parties-and-precinct-committee-information
+  terms_url: https://multco.us/info/privacy-policy
+  terms_read_on: 2026-12-20
+  basis: 'The Elections Division publishes these appointed and elected party officeholders for the public. The county privacy policy addresses personal information. No restriction found on using the public office facts. Extract only names, roles and supporting precinct and date evidence. Never retain voter identifiers, addresses or contact fields.'
+  licence_spdx: null
+  attribution: Multnomah County Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OR
+  notes: 'Read the live 2026-2028 elected and appointed section weekly. Require both dated November 17 reports unchanged and consistent with the May allocations. Process the public reports only in memory. No registration data, filing lists or election results used.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-multco
   kind: crawl_host
   name: 'Multnomah County elections pages'

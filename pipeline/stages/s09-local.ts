@@ -278,7 +278,11 @@ import {
   ALLEGHENY_COMMITTEE,
   readAlleghenyCommittee,
 } from '../sources/state-local-rosters/pa-allegheny.ts';
-import { MULTNOMAH_PCP } from '../sources/state-local-rosters/or-multnomah.ts';
+import {
+  MULTNOMAH_PCP,
+  multnomahPeriod,
+  readMultnomah,
+} from '../sources/state-local-rosters/or-multnomah.ts';
 import { multnomahSeats } from './local/or-multnomah.ts';
 import { alleghenySeats } from './local/pa-allegheny.ts';
 import { alleghenyReviewActive } from './expand/pa-allegheny.ts';
@@ -2881,6 +2885,9 @@ async function runRosters(
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'OR' &&
+          multnomahPeriod(ctx.today) &&
+          stored?.payload.outcomes[MULTNOMAH_PCP.key] === undefined) ||
         (state === 'PA' &&
           alleghenyReviewActive(ctx.today, ctx.now) &&
           stored?.payload.outcomes[ALLEGHENY_COMMITTEE.key] === undefined) ||
@@ -3533,6 +3540,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
       (ctx) => readOhioCommittee(ctx, s),
     ]),
   ],
+  OR: [[MULTNOMAH_PCP.key, readMultnomah]],
   PA: [
     [ALLEGHENY_COMMITTEE.key, readAlleghenyCommittee],
     [
