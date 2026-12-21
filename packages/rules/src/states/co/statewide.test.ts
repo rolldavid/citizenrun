@@ -376,3 +376,14 @@ describe('CO holidays', () => {
     expect(() => coHolidays(2020)).toThrow(RangeError);
   });
 });
+
+it('assigns state petition and write-in filings without merging their windows or including running mates', () => {
+  const date = general('2028-11-07');
+  const independent = only(house, date, 'independent');
+  const writeIn = only(house, date, 'write_in');
+  expect(independent.whereToFile?.value).toBe('Colorado Secretary of State');
+  expect(independent.whereToFile?.citation.citation).toBe('C.R.S. 1-4-907');
+  expect(writeIn.whereToFile?.citation.citation).toBe('C.R.S. 1-4-1101(1)');
+  expect(writeIn.opensOn).toBeNull();
+  expect(only(lieutenant, general('2030-11-05'), 'independent').whereToFile).toBeNull();
+});

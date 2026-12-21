@@ -32,6 +32,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { withPartisanOffice } from './filing-office.ts';
 
 /** A board of education or a board of trustees as a whole: every regular biennial school election. */
 export const CO_SCHOOL_BOARD = 'co_school_board';
@@ -641,7 +642,8 @@ export const coSchoolsPart: StateRulesPart = {
   trackSets: [CO_SCHOOL_DIRECTOR, CO_SCHOOL_STATEWIDE_BOARD],
   runPlanOfficeTypes: OFFICE_TYPES,
   contests,
-  filingTracks,
+  filingTracks: (input, holidays) =>
+    withPartisanOffice(input.office, input.contest, filingTracks(input, holidays)),
   // A school election is canvassed by its county and a congressional-district or at-large seat by
   // the state board of canvassers (C.R.S. 1-10-102, 1-10-103): which canvass finishes an office is
   // not in the office reference and those sections were not read for a day, so none is given.
