@@ -45,7 +45,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -119,7 +124,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -193,7 +203,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -267,7 +282,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -341,7 +361,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -415,7 +440,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -489,7 +519,12 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20044
+        quote: 'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.'
+        citation: 'KRS 532.075(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -1081,7 +1116,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1155,7 +1200,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1229,7 +1284,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1303,7 +1368,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1377,7 +1452,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1451,7 +1536,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1525,7 +1620,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1599,7 +1704,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1673,7 +1788,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1747,7 +1872,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1821,7 +1956,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1895,7 +2040,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -1969,7 +2124,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2043,7 +2208,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2117,7 +2292,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2191,7 +2376,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2265,7 +2460,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2339,7 +2544,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2413,7 +2628,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2487,7 +2712,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2561,7 +2796,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2635,7 +2880,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2709,7 +2964,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2783,7 +3048,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2857,7 +3132,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -2931,7 +3216,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3005,7 +3300,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3079,7 +3384,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3153,7 +3468,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3227,7 +3552,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3301,7 +3636,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3375,7 +3720,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3449,7 +3804,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3523,7 +3888,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3597,7 +3972,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3671,7 +4056,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3745,7 +4140,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3819,7 +4224,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3893,7 +4308,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -3967,7 +4392,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4041,7 +4476,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4115,7 +4560,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4189,7 +4644,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4263,7 +4728,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4337,7 +4812,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4411,7 +4896,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4485,7 +4980,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4559,7 +5064,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4633,7 +5148,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4707,7 +5232,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4781,7 +5316,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4855,7 +5400,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -4929,7 +5484,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -5003,7 +5568,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -5077,7 +5652,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -5151,7 +5736,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -5225,7 +5820,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=121
+        quote: 'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.'
+        citation: 'Ky. Const. § 110(2)(b)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35713
+        quote: 'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.'
+        citation: 'KRS 383.270'
     pay: null
     pay_range: null
     benefits: null
@@ -5299,7 +5904,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5373,7 +5988,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5447,7 +6072,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5521,7 +6156,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5595,7 +6240,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5669,7 +6324,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5743,7 +6408,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5817,7 +6492,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5891,7 +6576,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -5965,7 +6660,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6039,7 +6744,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6113,7 +6828,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6187,7 +6912,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6261,7 +6996,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6335,7 +7080,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6409,7 +7164,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6483,7 +7248,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6557,7 +7332,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6631,7 +7416,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6705,7 +7500,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6779,7 +7584,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6853,7 +7668,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -6927,7 +7752,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7001,7 +7836,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7075,7 +7920,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7149,7 +8004,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7223,7 +8088,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7297,7 +8172,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7371,7 +8256,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7445,7 +8340,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7519,7 +8424,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7593,7 +8508,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7667,7 +8592,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7741,7 +8676,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7815,7 +8760,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7889,7 +8844,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -7963,7 +8928,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8037,7 +9012,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8111,7 +9096,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8185,7 +9180,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8259,7 +9264,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8333,7 +9348,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8407,7 +9432,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8481,7 +9516,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8555,7 +9600,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8629,7 +9684,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8703,7 +9768,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8777,7 +9852,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8851,7 +9936,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8925,7 +10020,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -8999,7 +10104,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9073,7 +10188,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9147,7 +10272,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9221,7 +10356,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9295,7 +10440,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9369,7 +10524,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9443,7 +10608,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9517,7 +10692,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -9591,7 +10776,17 @@ statewide:
       source_url: https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=134
       quote: Justices of the Supreme Court and judges of the Court of Appeals, Circuit and District Court shall be elected from their respective districts or circuits on a nonpartisan basis as provided by law.
       citation: Ky. Const. § 117
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=20690
+        quote: 'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.'
+        citation: 'KRS 24A.110(2)'
+      - power: housing-court
+        relevance: 2
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=35701
+        quote: 'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable'
+        citation: 'KRS 383.210(1)'
     pay: null
     pay_range: null
     benefits: null
