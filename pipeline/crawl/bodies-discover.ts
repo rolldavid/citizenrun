@@ -151,6 +151,8 @@ export const BodyUnitRowSchema = z.strictObject({
   outcome: z.enum(UNIT_OUTCOMES),
   platform: z.enum(BODY_PLATFORMS).nullable(),
   tried: z.array(BodyTrySchema).max(TRIES_MAX),
+  // A path already reviewed this walk cycle, including unsuccessful checks.
+  directory_review: z.strictObject({ url: SafeUrlSchema, read_on: IsoDateSchema }).optional(),
   /** The day the unit was read; null when it was not reached or has a verified entry. */
   read_on: IsoDateSchema.nullable(),
 });
@@ -1021,7 +1023,9 @@ async function walkSite(
   bounds: SiteBounds,
   budget: Budget,
   directory?: string,
+  directoryOnly = false,
 ): Promise<{
+  readonly directoryReviewed: boolean;
   readonly pages: readonly FoundPage[];
   readonly platformLinks: readonly FoundPage[];
   readonly linkHosts: ReadonlySet<string>;
@@ -1077,7 +1081,8 @@ async function walkSite(
     return { url: finalUrl, html: answer.html };
   };
   const depth2: (Link & { score: number; depth: number })[] = [];
-  for (const link of queue(pageLinks(home.html, home.url), 1, true)) {
+  const initial = directoryOnly ? [] : queue(pageLinks(home.html, home.url), 1, true);
+  for (const link of initial) {
     if (budget.remaining < 1 || walk.stopped) break;
     const opened = await open(link);
     if (opened !== null) depth2.push(...queue(pageLinks(opened.html, opened.url), 2, false));
@@ -1099,6 +1104,7 @@ async function walkSite(
     new URL(directory).origin === new URL(home.url).origin
   ) {
     budget.remaining--;
+    attempted.add(directory);
     const found = await request(ctx, state, directory, () => false);
     if (
       found.kind === 'page' &&
@@ -1128,7 +1134,14 @@ async function walkSite(
       }
     }
   }
-  return { pages, platformLinks, linkHosts };
+  return {
+    pages,
+    platformLinks,
+    linkHosts,
+    // A challenge or policy stop on the ordinary walk is not an invitation
+    // to open another path when the next incremental pass runs.
+    directoryReviewed: !!directory && (walk.stopped || attempted.has(directory)),
+  };
 }
 
 /** The body's pages: each role's best pages up to its cap, at most REGISTRY_PAGES_MAX, roles in order. */
@@ -1208,7 +1221,9 @@ export async function discoverUnit(
   state: string,
   unit: BodyUnit,
   registers: Pick<BodiesRegisters, 'termsDecisions' | 'excludedHosts'>,
+  review?: { readonly previousName: string | null },
 ): Promise<UnitResult> {
+  const directoryOnly = !!review;
   const budget: Budget = { remaining: BODY_REQUESTS_MAX };
   const tried: BodyTry[] = [];
   const note = (candidate: SiteCandidate, result: TryResult) => {
@@ -1257,6 +1272,7 @@ export async function discoverUnit(
     const homeFollow = (url: string): boolean =>
       !isSignInUrl(url) &&
       crawlable(url) &&
+      (!directoryOnly || new URL(url).origin === new URL(candidate.url).origin) &&
       forbiddenPlatformOf(hostOf(url)) === null &&
       (!fromDirectory ||
         (schoolHost(url) === schoolSite.host &&
@@ -1267,7 +1283,13 @@ export async function discoverUnit(
       note(candidate, answer.result);
       continue;
     }
-    if (answer.html === null) {
+    if (
+      answer.html === null ||
+      (directoryOnly &&
+        (answer.status !== 200 ||
+          safeHttpsUrl(answer.finalUrl) === null ||
+          new URL(answer.finalUrl).origin !== new URL(candidate.url).origin))
+    ) {
       note(candidate, 'not_html');
       continue;
     }
@@ -1302,7 +1324,15 @@ export async function discoverUnit(
     const follow = (url: string): boolean =>
       inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
     const home = { url: finalUrl, html: answer.html };
-    const terms = await readTerms(ctx, state, home, decision, budget, follow, fromDirectory);
+    const terms = await readTerms(
+      ctx,
+      state,
+      home,
+      decision,
+      budget,
+      directoryOnly ? (url) => homeFollow(url) && follow(url) : follow,
+      fromDirectory || directoryOnly,
+    );
     if (terms.kind === 'refused') {
       note(candidate, terms.result);
       continue;
@@ -1311,7 +1341,12 @@ export async function discoverUnit(
     // A Legistar client's own site has no body pages to walk: its people and calendar pages are the body's.
     const walked =
       candidate.found_via === 'legistar'
-        ? { pages: [], platformLinks: [], linkHosts: new Set<string>([host]) }
+        ? {
+            pages: [],
+            platformLinks: [],
+            linkHosts: new Set<string>([host]),
+            directoryReviewed: false,
+          }
         : await walkSite(
             ctx,
             state,
@@ -1319,6 +1354,7 @@ export async function discoverUnit(
             bounds,
             budget,
             candidate.found_via === 'unit_website' ? candidate.directory : undefined,
+            directoryOnly,
           );
     const named = [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
       const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
@@ -1334,7 +1370,9 @@ export async function discoverUnit(
     const linkHosts = new Set(walked.linkHosts);
     for (const page of named) linkHosts.add(hostOf(page.url));
     const platform = choosePlatform({ linkHosts, homeHtml: answer.html });
-    const name = findBodyName(nameTexts(found, pages, answer.html));
+    // The supplement can add a members page headed only "Elected Officials"
+    // to an already named body. The prior name keeps its original read date.
+    const name = review?.previousName ?? findBodyName(nameTexts(found, pages, answer.html));
     const site = candidate.found_via === 'unit_website' ? candidate.url : finalUrl;
     const row =
       name === null || pages.length === 0
@@ -1357,6 +1395,9 @@ export async function discoverUnit(
         unit_key: unit.key,
         kind: unit.kind,
         outcome: body === null ? 'no_body_pages' : 'body',
+        ...(walked.directoryReviewed && candidate.directory
+          ? { directory_review: { url: candidate.directory, read_on: ctx.today } }
+          : {}),
         platform,
         tried,
         read_on: ctx.today,
@@ -1422,6 +1463,88 @@ async function pool<T>(
 
 function ageDays(today: string, day: string): number {
   return (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${day}T00:00:00.000Z`)) / DAY_MS;
+}
+
+// A new directory path can arrive between normal site walks. Only supplement
+// the same, still-current, exclusively owned website. Never retry a rejection,
+// take a slot from an existing roster or expand a stale site without a full walk.
+function pendingDirectory(
+  unit: BodyUnit,
+  before: BodyUnitRow,
+  body: GoverningBodyRow | undefined,
+  owners: ReadonlyMap<string, string | null>,
+  today: string,
+): SiteCandidate | null {
+  const kept = before.tried[0],
+    site = unit.candidates[0];
+  if (
+    !site?.directory ||
+    site.found_via !== 'unit_website' ||
+    !['county', 'city', 'township'].includes(unit.kind) ||
+    before.kind !== unit.kind ||
+    before.directory_review ||
+    !before.read_on ||
+    before.read_on >= today ||
+    before.tried.length !== 1 ||
+    kept?.result !== 'kept' ||
+    kept.found_via !== site.found_via ||
+    kept.url !== site.url ||
+    owners.get(schoolHost(site.url)) !== unit.key ||
+    !directoryPath(site.directory) ||
+    new URL(site.directory).origin !== new URL(site.url).origin ||
+    urlIdentity(site.directory) === urlIdentity(site.url)
+  )
+    return null;
+  if (!body) return before.outcome === 'no_body_pages' ? site : null;
+  const target = urlIdentity(site.directory);
+  if (
+    before.outcome !== 'body' ||
+    body.found_via !== site.found_via ||
+    body.site !== site.url ||
+    body.read_on !== before.read_on ||
+    body.platform !== before.platform ||
+    body.office_type_ids.join() !== unit.officeTypeIds.join() ||
+    body.pages.length >= REGISTRY_PAGES_MAX ||
+    body.pages.some((p) => p.role === 'members' || urlIdentity(p.url) === target)
+  )
+    return null;
+  return site;
+}
+
+// Do not let the narrow pass replace the site's other pages or reset its
+// normal refresh clock. A new refusal of the site or its terms still wins.
+function supplementDirectory(
+  earlier: BodyUnitRow,
+  prior: GoverningBodyRow | undefined,
+  result: UnitResult,
+  directory: string,
+  today: string,
+): UnitResult {
+  const attempt = result.unit.tried[0];
+  if (attempt?.result === 'deferred') return { body: prior ?? null, unit: earlier };
+  const review = { url: directory, read_on: today };
+  const unchanged = { body: prior ?? null, unit: { ...earlier, directory_review: review } };
+  if (attempt?.result === 'unreachable') return unchanged;
+  if (attempt?.result !== 'kept') return result;
+  if (!prior)
+    return result.body
+      ? { ...result, unit: { ...result.unit, directory_review: review } }
+      : unchanged;
+  const page = result.body?.pages.find((p) => p.url === directory);
+  if (
+    !page ||
+    !result.body ||
+    (page.role !== 'members' && page.role !== 'home') ||
+    (prior.terms.url !== null && result.body.terms.url === null) ||
+    prior.pages.filter((p) => p.role === page.role).length >= BODY_ROLE_CAPS[page.role]
+  )
+    return unchanged;
+  const body = GoverningBodyRowSchema.safeParse({
+    ...prior,
+    pages: [...prior.pages, page],
+    terms: result.body.terms,
+  });
+  return body.success ? { ...unchanged, body: body.data } : unchanged;
 }
 
 /**
@@ -1516,6 +1639,7 @@ export async function discoverBodies(
   };
   const due: BodyUnit[] = [];
   const supplement = new Map<string, BodyUnitRow>();
+  const directories = new Map<string, { url: string; before: BodyUnitRow }>();
   // A district site may have been tried for a different unit, especially
   // on a shared county site. Never schedule that host as a new visit.
   const recentHosts = new Map<string, string | null>();
@@ -1562,6 +1686,24 @@ export async function discoverBodies(
       !(before.outcome === 'no_site' && before.tried.length === 0 && unit.candidates.length > 0) &&
       ageDays(ctx.today, before.read_on) <= opts.refreshDays;
     if (lasting) {
+      const candidate = pendingDirectory(
+        unit,
+        before,
+        previousBody.get(unit.key),
+        recentHosts,
+        ctx.today,
+      );
+      if (candidate?.directory) {
+        directories.set(unit.key, { url: candidate.directory, before });
+        due.push({
+          ...unit,
+          candidates: [
+            { url: candidate.url, found_via: 'unit_website', directory: candidate.directory },
+          ],
+          legistarPages: [],
+        });
+        continue;
+      }
       const owner = unit.school ? recentHosts.get(unit.school.host) : undefined;
       const firstSite =
         unit.school &&
@@ -1598,7 +1740,9 @@ export async function discoverBodies(
         return prioritizeBodies(tier, ranks).map((row) => row.unit);
       });
   let read = 0;
-  let priorityRead = 0;
+  let priorityRead = 0,
+    directoryReads = 0,
+    directoryAdded = 0;
   let schoolSitesRead = 0,
     schoolNameRechecks = 0;
   await pool(scheduled, opts.unitsInFlight, async (unit) => {
@@ -1608,7 +1752,27 @@ export async function discoverBodies(
     }
     read += 1;
     if (ranks.has(unit.key)) priorityRead++;
-    const result = await discoverUnit(ctx, state, unit, opts.registers);
+    const directory = directories.get(unit.key);
+    const result = await discoverUnit(
+      ctx,
+      state,
+      unit,
+      opts.registers,
+      directory ? { previousName: previousBody.get(unit.key)?.name ?? null } : undefined,
+    );
+    if (directory) {
+      directoryReads++;
+      const joined = supplementDirectory(
+        directory.before,
+        previousBody.get(unit.key),
+        result,
+        directory.url,
+        ctx.today,
+      );
+      if (joined.body?.pages.some((p) => p.url === directory.url)) directoryAdded++;
+      results.set(unit.key, joined);
+      return;
+    }
     const earlier = supplement.get(unit.key);
     // A rate deferral before a visit retains the prior result. If the new
     // home page answered but its terms did not, retain no_site and record
@@ -1634,6 +1798,9 @@ export async function discoverBodies(
     } else results.set(unit.key, result);
   });
   ctx.log.info('bodies.priority', {
+    directory_reviews_due: directories.size,
+    directory_reviews_started: directoryReads,
+    directory_pages_added: directoryAdded,
     school_name_rechecks_due: rechecked.size,
     school_name_rechecks: schoolNameRechecks,
     new_school_sites_due: supplement.size - rechecked.size,
