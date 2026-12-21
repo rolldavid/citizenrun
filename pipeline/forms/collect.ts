@@ -145,7 +145,7 @@ export function formsFileSchemaFor(
 }
 
 /** One download per entry. Retain legacy row identities on single lines. On multi-line
- * entries the scope fragment belongs only to the key, never to the cited document. */
+ * entries and reviewed, line-specific blanks the scope belongs only to the key. */
 export function entryRows(
   state: string,
   entry: FormEntry,
@@ -167,8 +167,9 @@ export function entryRows(
         sourceKey: `${state}|${entry.source_url}#${scope ? scope + '&' : ''}ballot-line=${ballotLine}`,
       }));
     }
-    const sourceUrl = scope ? `${entry.source_url}#${scope}` : entry.source_url;
-    return [{ officeTypeId, ballotLine: lines, sourceUrl, sourceKey: `${state}|${sourceUrl}` }];
+    const scoped = scope ? `${entry.source_url}#${scope}` : entry.source_url;
+    const sourceUrl = entry.reviewed_sha256 && lines !== null ? entry.source_url : scoped;
+    return [{ officeTypeId, ballotLine: lines, sourceUrl, sourceKey: `${state}|${scoped}` }];
   });
 }
 

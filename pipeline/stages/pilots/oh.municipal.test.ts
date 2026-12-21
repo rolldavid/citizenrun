@@ -56,7 +56,7 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'village-mayor': ['pay', 'eligibility', 'powers', 'term_start'],
   'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions', 'powers'],
   'township-trustee': ['powers', 'term_start'],
-  'township-fiscal-officer': ['term_start'],
+  'township-fiscal-officer': ['powers', 'term_start'],
 };
 
 /**
@@ -574,9 +574,18 @@ describe('Ohio statute pass, municipal', () => {
     expect(
       powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
     ).toEqual([['public-fund-investment', 2, null]]);
-    // The fiscal officer's sections (R.C. 507.01 to 507.12) grant no power an id names, and its
-    // type has no default: no rows.
-    expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Fiscal Officer')).toEqual([]);
+    // The fiscal officer performs treasury functions (R.C. 135.01(M)), and
+    // sets assistants' compensation within the budget (R.C. 507.021(A)–(B)).
+    const fiscal = 'Black Creek township Fiscal Officer';
+    expect(ids(BLACK_CREEK_TOWNSHIP, fiscal)).toEqual([
+      ['public-employee-bargaining', 1, `${RC}507.021`],
+      ['public-fund-investment', 2, `${RC}135.14`],
+    ]);
+    expectQuotesOf(BLACK_CREEK_TOWNSHIP, fiscal, 'township-fiscal-officer');
+    expect(entry('township-fiscal-officer').powers.map((p) => p.citation)).toEqual([
+      expect.stringContaining('135.01(L)–(M)'),
+      expect.stringContaining('assistants'),
+    ]);
   });
 
   it('terms start as the law says', () => {

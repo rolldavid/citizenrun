@@ -31818,6 +31818,23 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: nj-sussex-democratic-committee
+  kind: crawl_host
+  name: Party County Committee
+  publisher: Sussex County Clerk
+  url: https://www.sussexcountyclerk.org/217/Party-County-Committee
+  terms_url: https://www.sussexcountyclerk.org/copyright
+  terms_read_on: 2026-12-20
+  basis: 'The county clerk provides current committee membership and district representation. The county reserves copyright. Use public office facts with attribution only. No redistribution of files or contact fields.'
+  licence_spdx: null
+  attribution: Sussex County Clerk
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: NJ
+  notes: 'Read the named November 9 Democratic report in memory. Require the county current-list link and all 119 numbered districts. The older May Republican report supports the two-seat allocation only. Do not infer term start or end from election years.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nj-notices
   kind: crawl_host
   name: 'New Jersey local candidates from notices of election and sample ballots'

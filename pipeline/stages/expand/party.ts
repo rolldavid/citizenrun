@@ -12,6 +12,7 @@ import type {
   FieldMetaRow,
 } from '@citizenrun/shared';
 import { MULTNOMAH, completeMultnomah, multnomahCode } from '../../sources/or-precincts.ts';
+import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
 import { multnomahQuota } from './or-precincts.ts';
 import { citedMeta } from '../../templates/output.ts';
 import type { OfficeEntry, PartyCommittee, StateTemplate } from '../../templates/schema.ts';
@@ -187,6 +188,10 @@ export async function partyCommittees(input: {
         : [];
     if (state === 'OR' && vtds.length && (geoid !== MULTNOMAH.county || !completeMultnomah(vtds)))
       throw Error('Unverified Oregon precinct map');
+    const sussex =
+      state === 'NJ' && geoid === '34037'
+        ? sussexPrecincts(vtds, input.ctx.today, input.ctx.now)
+        : null;
     const allegheny =
       state === 'PA' && geoid === '42003'
         ? alleghenyPrecincts(vtds, input.ctx.today, input.ctx.now)
@@ -294,7 +299,9 @@ export async function partyCommittees(input: {
               ? divisionQuota(entry, precinct, divisions)
               : allegheny
                 ? alleghenyQuota(entry, precinct, allegheny)
-                : null;
+                : sussex
+                  ? sussexQuota(entry, precinct, sussex)
+                  : null;
           const one = entryOffices(
             input.template,
             quota?.entry ?? entry,

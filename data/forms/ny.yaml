@@ -1,32 +1,111 @@
-# New York's official candidate forms (PIPE-forms, D-334): the State Board of Elections' sample
-# designating and opportunity to ballot petitions, the petition cover sheet, the certificate of
-# acceptance and the campaign finance registration form of an authorized single candidate
-# committee. Copies of the Board's sample petitions meet the form the Election Law sets for any
-# office (Election Law § 6-132). The Board's host answers automated requests with a challenge, so
-# every form is link only until a copy is seeded by hand (pnpm pipeline forms seed).
+# NY State Board of Elections, https://elections.ny.gov/petition-information
+# Hand-seeded official samples (D-334). Keep these link-only. Signatures must be
+# handwritten. Five printed lines do not determine the required signature count
+# or the number of sheets filed. Never fill witness or committee details.
+# Election Law § 6-132. A designating petition belongs to a party primary.
+# Village caucuses and judicial conventions have no such filing track.
 - id: ny-designating-petition
   kind: petition
-  title: Designating Petition
-  office_types: null
+  title: Sample Designating Petition for a Party Primary (5 signer lines, sign by hand)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - sheriff
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - party-precinct-committee
+    - trial-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line:
+    - party:conservative
+    - party:democratic
+    - party:republican
+    - party:working_families
   source_url: https://elections.ny.gov/system/files/documents/2023/07/designatingpetition.pdf
+  reviewed_sha256: df3f85c352a7465dd97f15f34475ec14434ac995a954aa97d22dabd41a5507fa
   field_map: null
+# §§ 6-164 and 6-166. Enrolled members ask to open a primary to write-ins.
+# The sample designates no candidate. NY courts have no modeled OTB track.
 - id: ny-opportunity-to-ballot-petition
   kind: petition
-  title: Opportunity to Ballot Petition
-  office_types: null
+  title: Sample Opportunity to Ballot Petition for Party Members to Request a Primary Write-In (sign by hand)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - sheriff
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - party-precinct-committee
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://elections.ny.gov/system/files/documents/2023/10/sample-opportunity-to-ballot-petition.pdf
+  reviewed_sha256: 8ff9060c0ee28b64d0c3b6ee4804ba688546f95273849ce00832c29a3784b6f7
   field_map: null
+# 9 NYCRR Part 6215. The filing board's ID system determines which sample
+# and how many covers apply. The website block applies only to the listed
+# state offices. No automatic choice of edition, page count or website.
+# Restrict the combined sample to offices with both Article 6 routes. Mayor
+# and council also include village elections with separate petition rules
+# (§ 15-108). County committee members have no independent nomination.
 - id: ny-petition-cover-sheet
   kind: other
-  title: Cover Sheet - Designating and Independent Petitions
-  office_types: null
+  title: Sample Cover Sheets for Designating and Independent Petitions (10 or more pages, check the filing board's ID and volume rules)
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - sheriff
+    - city-officer
+    - township-board
+    - township-officer
+    - trial-judge
   jurisdiction_key: null
-  ballot_line: null
+  ballot_line:
+    - party:conservative
+    - party:democratic
+    - party:republican
+    - party:working_families
+    - independent
   source_url: https://elections.ny.gov/system/files/documents/2023/11/coversheetdesignatingindependentcombined.pdf
+  reviewed_sha256: 41b233597d19f38454201949e534d61c0dc5ae6d17de87f1273868d380766ad8
   field_map: null
 - id: ny-certificate-of-acceptance
   kind: declaration

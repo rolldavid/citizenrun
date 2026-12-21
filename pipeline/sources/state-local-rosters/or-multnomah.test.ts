@@ -1,8 +1,12 @@
+import { s09Context, scriptFetcher } from '../../__fixtures__/s09/zz-s09.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { writeStageOutput } from '../../testing/filings.ts';
 import { BJurisdictionSchema } from '@citizenrun/shared';
 import { describe, it, expect } from 'vitest';
 import { officeRef } from '../../bundle/testing/rows.ts';
 import {
   directoryHolderOf,
+  directoryParties,
   placeDirectoryRows,
   mergeRosterHolders,
 } from '../../stages/s09-local.ts';
@@ -188,4 +192,29 @@ describe('Multnomah elected and appointed precinct members', () => {
     ])
       expect(placeDirectoryRows(bad).holdings).toEqual([]);
   });
+});
+
+it('joins the actual expansion party units before placing a current county directory', async () => {
+  const bucket = createMemoryBucket();
+  const ctx = s09Context(
+    bucket,
+    scriptFetcher(bucket, () => undefined),
+    {
+      now: args.checkedAt,
+      runId: 'zz-party-load',
+    },
+  );
+  const party = args.units[0];
+  if (!party) throw Error('missing fixture party');
+  await writeStageOutput(bucket, 's04-expand', 'OR', {
+    jurisdictions: [
+      party,
+      { ...party, kind: 'county', source_key: 'county:or' },
+      { ...party, state: 'WA', source_key: 'other-state' },
+    ],
+  });
+  expect(await directoryParties(ctx, 'OR', [])).toEqual([]);
+  const units = await directoryParties(ctx, 'OR', args.refs);
+  expect(units).toEqual(args.units);
+  expect(placeDirectoryRows({ ...args, units }).holdings).toHaveLength(2);
 });

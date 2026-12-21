@@ -581,7 +581,17 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: &vt-town-selectboard-powers
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/19/003/00304
+            quote: 'Prepare a transportation plan and capital budget for transportation for voter approval.'
+            citation: '19 V.S.A. § 304(a)(19), selectboard duties'
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/24/033/00933
+            quote: 'When a town does not fix the amount of the compensation to be paid such officers and town employees, the selectboard shall fix and determine the same except as to their own pay which shall be fixed by the auditors at the time of the annual town audit.'
+            citation: '24 V.S.A. § 933, town employees when the town has not set pay, excluding the board’s own pay'
         pay: null
         pay_range: null
         benefits: null
@@ -629,7 +639,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -677,7 +687,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -725,7 +735,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -773,7 +783,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -821,7 +831,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -869,7 +879,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -917,7 +927,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -965,7 +975,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1013,7 +1023,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1061,7 +1071,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1109,7 +1119,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-selectboard-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1437,7 +1447,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: &vt-town-moderator-powers
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislature.vermont.gov/statutes/section/17/055/02658
+            quote: 'The moderator shall be the presiding officer of municipal meetings, shall decide questions of order and shall make public declaration of votes taken, except in elections using the Australian ballot system.'
+            citation: '17 V.S.A. § 2658, moderator at municipal meetings without an Australian ballot'
         pay: null
         pay_range: null
         benefits: null
@@ -1478,7 +1493,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-moderator-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1519,7 +1534,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-moderator-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1560,7 +1575,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-moderator-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1601,7 +1616,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-moderator-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1642,7 +1657,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: &vt-town-clerk-powers
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/17/051/02534
+            quote: 'Upon receipt of the valid applications, the town clerk shall update the Secretary of State’s statewide list of early or absentee voters by a method approved by the Secretary of State.'
+            citation: '17 V.S.A. § 2534(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -1683,7 +1703,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1724,7 +1744,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1765,7 +1785,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1806,7 +1826,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1847,7 +1867,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1888,7 +1908,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1929,7 +1949,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -1970,7 +1990,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2011,7 +2031,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2052,7 +2072,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2093,7 +2113,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-clerk-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2134,7 +2154,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: &vt-town-treasurer-powers
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.vermont.gov/statutes/section/24/051/01571
+            quote: 'Monies received by the town treasurer on behalf of the town may be invested and reinvested by the treasurer with the approval of the legislative body.'
+            citation: '24 V.S.A. § 1571(b), subject to legislative body approval'
         pay: null
         pay_range: null
         benefits: null
@@ -2175,7 +2200,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2216,7 +2241,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2257,7 +2282,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2298,7 +2323,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2339,7 +2364,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2380,7 +2405,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2421,7 +2446,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2462,7 +2487,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2503,7 +2528,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2544,7 +2569,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2585,7 +2610,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-treasurer-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2633,7 +2658,12 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: &vt-town-listers-powers
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.vermont.gov/statutes/section/32/129/04041
+            quote: 'On April 1, the listers shall proceed to take up such inventories and make such personal examination of the property that they are required to appraise as will enable them to appraise it at its fair market value.'
+            citation: '32 V.S.A. § 4041, property appraisal by listers'
         pay: null
         pay_range: null
         benefits: null
@@ -2681,7 +2711,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2729,7 +2759,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2777,7 +2807,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2825,7 +2855,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2873,7 +2903,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2921,7 +2951,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_australian
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -2969,7 +2999,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -3017,7 +3047,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -3065,7 +3095,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -3113,7 +3143,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null
@@ -3161,7 +3191,7 @@ government_types:
         schedule: vt_muni_town_meeting
         track_set: vt_muni_floor
         partisan: null
-        powers: []
+        powers: *vt-town-listers-powers
         pay: null
         pay_range: null
         benefits: null

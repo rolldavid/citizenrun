@@ -3540,7 +3540,20 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3513.01
           quote: Primary elections shall not be held for the nomination of candidates for election as officers of any township,
           citation: R.C. 3513.01(C)
-        powers: []
+        powers:
+          # R.C. 135.01(M) includes the officer exercising a treasurer's functions.
+          # The township clerk took those duties in 1924 (Ohio A.G. 1989-022 n.1).
+          # 126th G.A. Sub. S.B. 107 renamed the clerk the township fiscal officer.
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B), 135.01(L)–(M), township treasurer functions under G.C. 3316-1 (Ohio A.G. 1989-022 n.1) and 126th G.A. Sub. S.B. 107'
+          - power: public-employee-bargaining
+            relevance: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-507.021
+            quote: 'The township fiscal officer may set the compensation of those persons subject to division (B) of this section.'
+            citation: 'R.C. 507.021(A)–(B), assistants to the fiscal officer, subject to the township budget or appropriation'
         pay: null
         pay_range: null
         benefits: null

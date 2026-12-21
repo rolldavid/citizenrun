@@ -1,3 +1,4 @@
+import { minnesotaLocalAffidavit } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
@@ -82,7 +83,12 @@ export function FormRow({ entry, t, ctx, form, idPrefix, onFill }: FormRowProps)
  */
 export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   const { forms } = data;
-  let body: JSX.Element;
+  const source = minnesotaLocalAffidavit(data.declaration, data.plan);
+  const showSource =
+    source &&
+    (typeof forms === 'string' ||
+      !forms.some(({ form }) => form.sourceUrl.split('#')[0] === source.url));
+  let body: JSX.Element | null;
   if (forms === 'loading') {
     body = (
       <View testID="run.forms-loading">
@@ -104,7 +110,7 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
       />
     );
   } else if (forms.length === 0) {
-    body = (
+    body = showSource ? null : (
       <GroupCard>
         <Text role="body">{t('run:forms.none')}</Text>
       </GroupCard>
@@ -129,7 +135,26 @@ export function PaperworkBlock({ data, t, ctx }: BlockProps): JSX.Element {
   return (
     <View>
       <SectionHeader label={t('run:section.forms')} />
-      {body}
+      <View style={ROWS}>
+        {source && showSource ? (
+          <ListRow
+            form="floating"
+            title={t('run:forms.mnAffidavit')}
+            subtitle={t('run:forms.mnSource')}
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              data.onOpenSource(source.url);
+            }}
+            testID="run.mn-affidavit"
+          />
+        ) : null}
+        {source?.confirmTownCalendar ? (
+          <GroupCard>
+            <Text role="body">{t('run:forms.mnTownDates')}</Text>
+          </GroupCard>
+        ) : null}
+        {body}
+      </View>
     </View>
   );
 }
