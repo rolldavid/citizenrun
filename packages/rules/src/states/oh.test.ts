@@ -487,7 +487,7 @@ describe('Ohio rules beyond the fixtures', () => {
     }
   });
 
-  it('cites the 2027 township fee only on regular trustee and fiscal officer petitions', () => {
+  it('cites separate petition and write-in evidence for regular 2027 township offices', () => {
     const tracks = (ref: OfficeRef, date = '2027-11-02', party: string | null = null) =>
       byTrack(ohRules.filingTracks({ office: ref, contest: { date, kind: 'general', party } }));
     const fiscal = {
@@ -511,7 +511,18 @@ describe('Ohio rules beyond the fixtures', () => {
         closesTime: { value: '16:00' },
         opensOn: null,
       });
-      expect(tracks(ref)['write_in']?.fee).toBeNull();
+      expect(tracks(ref)['write_in']).toMatchObject({
+        fee: {
+          value: { kind: 'fixed', cents: 3000 },
+          citation: {
+            citation: expect.stringContaining('p. 22'),
+            quote: 'Filing Fee Same fee as any other candidate for that office (R.C. 3513.10).',
+          },
+        },
+        signatures: null,
+        petitionDue: null,
+        closesOn: { value: '2027-08-23' },
+      });
       for (const override of [
         { state: 'MO' },
         { partisan: true },
@@ -520,12 +531,57 @@ describe('Ohio rules beyond the fixtures', () => {
         { officeTypeId: 'other' },
         { schedule: 'oh_school' },
       ]) {
-        expect(tracks({ ...ref, ...override })['nonpartisan']?.fee).toBeNull();
+        for (const track of Object.values(tracks({ ...ref, ...override })))
+          expect(track.fee).toBeNull();
       }
       for (const date of ['2025-11-04', '2027-11-03', '2029-11-06'])
         expect(tracks(ref, date)['nonpartisan']?.fee).toBeNull();
       expect(tracks(ref, '2027-11-02', 'republican')['nonpartisan']?.fee).toBeNull();
     }
+  });
+
+  it('uses the guide total for 2027 city, local and exempted village boards only', () => {
+    const fees = (ref: Partial<OfficeRef>, date = '2027-11-02', party: string | null = null) =>
+      ohRules
+        .filingTracks({
+          office: office({
+            officeTypeId: 'school-board',
+            templateKey: 'city-board-of-education',
+            jurisdictionKind: 'school_district',
+            partisan: false,
+            schedule: 'oh_school',
+            trackSet: 'oh_nonpartisan',
+            ...ref,
+          }),
+          contest: { date, kind: 'general', party },
+        })
+        .map((t) => t.fee);
+    for (const templateKey of [
+      'city-board-of-education',
+      'board-of-education',
+      'edison-local-board-of-education',
+    ]) {
+      const result = fees({ templateKey });
+      expect(result.map((f) => f?.value)).toEqual([
+        { kind: 'fixed', cents: 3000 },
+        { kind: 'fixed', cents: 3000 },
+      ]);
+      expect(result[0]?.citation.quote).toContain('$30');
+      expect(result[1]?.citation.quote).toContain('Same fee');
+      for (const fee of result) expect(fee?.citation.citation).toContain('p. 24');
+    }
+    for (const patch of [
+      { state: 'IN' },
+      { templateKey: 'non-operating-board-of-education' },
+      { partisan: null },
+      { partisan: true },
+      { officeTypeId: 'other' },
+      { schedule: 'oh_municipal_general' },
+    ]) {
+      expect(fees(patch)).toEqual([null, null]);
+    }
+    expect(fees({}, '2027-11-02', 'democratic')).toEqual([null, null]);
+    expect(fees({}, '2029-11-06')).toEqual([null, null]);
   });
 
   it('the presidential-year primary date', () => {

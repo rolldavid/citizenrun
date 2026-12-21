@@ -712,7 +712,7 @@ const STATUTORY_WARDS = new Set([
 
 // The state guide gives the sum of both parts of R.C. 3513.10 for each office.
 // The municipal entries are statutory defaults. Do not extend them to a charter.
-function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
+function filingFee2027(page: 14 | 15 | 18 | 22 | 24): NonNullable<TrackOut['fee']> {
   return {
     value: { kind: 'fixed', cents: page === 18 ? 4500 : 3000 },
     citation: cite(
@@ -726,6 +726,24 @@ function filingFee2027(page: 14 | 15 | 18 | 22): NonNullable<TrackOut['fee']> {
       '2027-01-01',
       '2027-12-31',
     ),
+  };
+}
+
+// The guide expressly applies the same fee to write-ins. Only share a checked
+// office amount, never petition dates or signatures. Municipal charters and
+// local reviews (including write-in-only contests) need separate verification.
+function localWriteInFee2027(office: OfficeRef, track: TrackOut): TrackOut['fee'] {
+  if (office.jurisdictionKind !== 'township' && office.jurisdictionKind !== 'school_district')
+    return null;
+  const fee = track.fee;
+  if (fee?.citation.sourceUrl !== GUIDE_2027) return null;
+  return {
+    value: fee.value,
+    citation: {
+      ...fee.citation,
+      citation: `${fee.citation.citation} and PDF p. 26 (write-in candidates)`,
+      quote: 'Filing Fee Same fee as any other candidate for that office (R.C. 3513.10).',
+    },
   };
 }
 
@@ -1056,8 +1074,19 @@ function nonpartisanTrack(office: OfficeRef, contest: ContestRef): TrackOut | nu
   }
   if (office.jurisdictionKind === 'school_district') {
     const due = lastDay(unrolled, SCHOOL_DEADLINE, election);
+    // PDF p. 24 gives one total for city, local and exempted village boards.
+    // The amount does not select a primary or no-primary nomination process.
+    const school =
+      regular2027 &&
+      office.partisan === false &&
+      office.schedule === 'oh_school' &&
+      office.officeTypeId === 'school-board' &&
+      ['city-board-of-education', 'board-of-education', 'edison-local-board-of-education'].includes(
+        office.templateKey,
+      );
     return {
       ...emptyTrack('nonpartisan', due),
+      fee: school ? filingFee2027(24) : null,
       closesTime: { value: SIXTEEN, citation: SCHOOL_DEADLINE },
       petitionDue: due,
       signatures: schoolSigners(office.population),
@@ -1127,7 +1156,7 @@ function ohFilingTracks(office: OfficeRef, contestRef: ContestRef): readonly Tra
       const track = nonpartisanTrack(office, contestRef);
       return track === null
         ? [writeInTrack(office, contestRef.date)]
-        : [track, writeInTrack(office, contestRef.date)];
+        : [track, writeInTrack(office, contestRef.date, localWriteInFee2027(office, track))];
     }
     case 'oh_swcd':
     case 'oh_pension_board':
