@@ -288,7 +288,7 @@ export function seatsAgreeingWith(
   const tokens = new Set(variants.flatMap((variant) => variant.tokens));
   const seats = new Map<string, LaSeat>();
   for (const person of roster) {
-    if (person.district === null) {
+    if (person.district === null || person.chamber === null) {
       continue;
     }
     const family = nameTokens(person.lastName ?? '');

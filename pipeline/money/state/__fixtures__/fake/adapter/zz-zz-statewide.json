@@ -1,0 +1,55 @@
+{
+  "filers": [
+    {
+      "filerId": "ZZ-F-500",
+      "officeText": "GOVERNOR",
+      "district": null,
+      "candidateName": "Gwen Fixtureholt",
+      "electionYear": 2026
+    },
+    {
+      "filerId": "ZZ-F-600",
+      "officeText": "ATTORNEY GENERAL",
+      "district": null,
+      "candidateName": "Hank Fixtureholt",
+      "electionYear": 2026
+    }
+  ],
+  "contributions": [
+    {
+      "filerId": "ZZ-F-500",
+      "reportId": "R500-1",
+      "date": "2025-04-01",
+      "amountCents": 120000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE BUILDERS ASSOCIATION"
+    },
+    {
+      "filerId": "ZZ-F-500",
+      "reportId": "R500-1",
+      "date": "2025-04-02",
+      "amountCents": 30000,
+      "contributorClass": "IND",
+      "organisationName": null
+    },
+    {
+      "filerId": "ZZ-F-600",
+      "reportId": "R600-1",
+      "date": "2025-04-03",
+      "amountCents": 70000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TEACHERS UNION"
+    }
+  ],
+  "spending": [],
+  "summaries": [
+    {
+      "filerId": "ZZ-F-500",
+      "reportId": "R500-1",
+      "periodFrom": "2025-01-01",
+      "periodTo": "2025-06-30",
+      "contributionsCents": 150000,
+      "unitemisedCents": null
+    }
+  ]
+}

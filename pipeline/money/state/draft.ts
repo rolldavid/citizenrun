@@ -24,7 +24,13 @@ import type { LinkProposal, UsedLink } from './join.ts';
 import { classify } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
 import type { MoneyStateDeps } from './run.ts';
-import { ProfileInvalidError, raceCycle, windowsFor } from './scope.ts';
+import {
+  ProfileInvalidError,
+  assertStatewideProfile,
+  raceCycle,
+  seatGroupOf,
+  windowsFor,
+} from './scope.ts';
 import type {
   StateAdapterProfile,
   StateContributionRow,
@@ -445,6 +451,7 @@ function draftWindows(input: {
   proposals: readonly LinkProposal[];
   persons: ReadonlyMap<string, StatePerson>;
   termYears: StateAdapterProfile['termYears'];
+  statewideTermYears: number | null;
 }): StateWindow[] {
   const links: UsedLink[] = [];
   for (const proposal of input.proposals) {
@@ -464,8 +471,12 @@ function draftWindows(input: {
   return windowsFor({
     rule: input.rule,
     links,
-    chamberOf: (personKey) => input.persons.get(personKey)?.chamber ?? 'house',
+    chamberOf: (personKey) => {
+      const person = input.persons.get(personKey);
+      return person === undefined ? 'house' : person.chamber;
+    },
     termYears: input.termYears,
+    statewideTermYears: input.statewideTermYears,
   })
     .map((window) => ({
       ...window,
@@ -521,6 +532,7 @@ function linksYaml(
       name: person.name,
       role: person.role,
       office: person.officeKey,
+      seat_group: seatGroupOf(person),
       chamber: person.chamber,
       district: person.district,
       election_year: person.electionYear,
@@ -599,7 +611,9 @@ export async function runMoneyStateDraft(
   const { profile } = entry;
   const rule = scopeEntry.window_rule;
 
-  const { persons, missing } = await loadStatePersons(ctx, state);
+  const { persons, missing } = await loadStatePersons(ctx, state, {
+    statewide: scopeEntry.statewide,
+  });
   if (missing.includes('s02-known')) {
     return fail('input:s02-known');
   }
@@ -627,7 +641,14 @@ export async function runMoneyStateDraft(
   const personByKey = new Map(persons.map((person) => [person.personKey, person]));
   let windows: StateWindow[];
   try {
-    windows = draftWindows({ rule, proposals, persons: personByKey, termYears: profile.termYears });
+    assertStatewideProfile(rule, profile, filers);
+    windows = draftWindows({
+      rule,
+      proposals,
+      persons: personByKey,
+      termYears: profile.termYears,
+      statewideTermYears: profile.statewideTermYears ?? null,
+    });
   } catch (error) {
     if (error instanceof ProfileInvalidError) {
       return fail('profile_invalid');

@@ -1,0 +1,23 @@
+{
+  "filers": [
+    {
+      "filerId": "ZX-F-9",
+      "officeText": "GOVERNOR",
+      "district": null,
+      "candidateName": "Ivy Fixturegov",
+      "electionYear": 2026
+    }
+  ],
+  "contributions": [
+    {
+      "filerId": "ZX-F-9",
+      "reportId": "ZX-R-9",
+      "date": "2023-06-01",
+      "amountCents": 40000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE ZX GROUP"
+    }
+  ],
+  "spending": null,
+  "summaries": null
+}
