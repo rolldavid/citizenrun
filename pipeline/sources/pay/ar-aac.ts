@@ -1,10 +1,15 @@
-// AAC 2026 County Government Salary Survey. Only singular, standalone salary
+// AAC 2026 County Government Salary Survey. Only standalone officer and quorum court rate
 // lines in a complete and reviewed report. No employee data enters the register.
 import { createHash } from 'node:crypto';
 import { extractPdfText } from '../../crawlers/text-pdf.ts';
 import { isReadSource, loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
-import { AR_REGISTER, AR_URL, arkansasRoles } from '../../pay/arkansas-county.ts';
+import {
+  AR_REGISTER,
+  AR_URL,
+  arkansasJusticeRoles,
+  arkansasRoles,
+} from '../../pay/arkansas-county.ts';
 import { dollars } from '../../pay/group.ts';
 import type { PayRegister, RegisterRecord } from '../../pay/register.ts';
 import type { PayRegisterRow } from '../../pay/schema.ts';
@@ -84,6 +89,38 @@ function amount(lines: readonly string[], role: string): number | null {
   return Number(stated.replace(',', '')) * 100;
 }
 
+// The reviewed report places a count and a per-diem rate below Quorum Court.
+// One calendar day can contain multiple meetings (§14-14-1205(a)(2)). Reject
+// alternate duties or rates, unlabelled totals, and partial headcounts.
+function justiceRate(lines: readonly string[]): { position: string; cents: number } | null {
+  const heading = lines.indexOf('Quorum Court');
+  if (heading < 0) return null;
+  // The reviewed daily rates have three digits or a leading one in the thousands.
+  // Leave the anomalous 2,862 and 18,991 lines for county confirmation of the
+  // period. This is an edition-specific format check, not a statutory ceiling.
+  const line = lines[heading + 1] ?? '';
+  const match =
+    /^Justice of Peace (?:per diem (9|11|13|15) ?@ |(9|11|13|15) ?@ per diem )([1-9]\d{2}|1,?\d{3})$/i.exec(
+      line,
+    );
+  if (!match?.[3]) return null;
+  const role = arkansasJusticeRoles.find((r) => r.members === Number(match[1] ?? match[2]));
+  const rate = Number(match[3].replace(',', ''));
+  if (!role || rate < 125) return null;
+  if (
+    lines.some(
+      (l, i) =>
+        i !== heading &&
+        i !== heading + 1 &&
+        /\b(?:J\.?P\.?s?|Justices? of (?:the )?Peace|Quorum Court|Meetings?|Per Diem|Committee)\b/i.test(
+          l,
+        ),
+    )
+  )
+    return null;
+  return { position: role.position, cents: rate * 100 };
+}
+
 export function arkansasRecords(text: string, units: UnitIndex): RegisterRecord[] {
   check(units.state === 'AR');
   const results: RegisterRecord[] = [];
@@ -112,6 +149,19 @@ export function arkansasRecords(text: string, units: UnitIndex): RegisterRecord[
         source_url: AR_URL,
       });
     }
+    const justice = justiceRate(lines);
+    if (justice) {
+      results.push({
+        year: 2026,
+        unit,
+        position: justice.position,
+        rate: { kind: 'stipend', amount_cents: justice.cents, period: 'day' },
+        paid_cents: null,
+        health_cents: null,
+        retirement_cents: null,
+        source_url: AR_URL,
+      });
+    }
   }
   return results;
 }
@@ -120,11 +170,25 @@ export function arkansasProof(row: PayRegisterRow, units: UnitIndex): PayRegiste
   const county = unitByPid6(units, row.jurisdiction_key.slice('census:'.length));
   check(
     county?.kind === 'county' &&
-      row.pay?.period === 'year' &&
+      row.pay &&
       row.rows_reported === 1 &&
       row.source_url === AR_URL &&
       row.year === 2026,
   );
+  if (row.pay.period === 'day') {
+    const role = arkansasJusticeRoles.find((r) => r.position === row.position);
+    check(
+      role &&
+        row.pay.kind === 'stipend' &&
+        row.office_type_id === role.office_type_id &&
+        row.title_contains === role.title_contains,
+    );
+    return {
+      ...row,
+      quote: `Association of Arkansas Counties, 2026 County Government Salary Survey, ${county.name}, Quorum Court, ${row.position}: ${dollars(row.pay.amount_cents)} per calendar day of meeting attendance (Ark. Code § 14-14-1205(a)(2)).`,
+    };
+  }
+  check(row.pay.period === 'year' && row.pay.kind === 'salary');
   return {
     ...row,
     quote: `Association of Arkansas Counties, 2026 County Government Salary Survey, ${county.name}, ${row.position}: reported annual salary ${dollars(row.pay.amount_cents)}`,
@@ -157,7 +221,7 @@ export function arkansasRegister(read = download): PayRegister {
   return {
     id: AR_REGISTER,
     states: ['AR'],
-    titleMap: () => Promise.resolve(positions),
+    titleMap: () => Promise.resolve([...positions, ...arkansasJusticeRoles]),
     async fetch(ctx) {
       reports.delete(ctx);
       const text = await read(ctx);

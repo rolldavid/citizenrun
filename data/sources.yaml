@@ -15432,7 +15432,7 @@
   robots_checked_on: 2026-12-20
   ci_status: unknown
   state: AR
-  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read only single whole annual position rates for 2026. Exclude combined, split or repeated positions and all justices of the peace, whose per diem is per calendar day under § 14-14-1205(a)(2). No staff or personal data in register rows.'
+  notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read single whole annual position rates and separately identified 2026 Justice of Peace per diems only. Under Ark. Code § 14-14-1205(a)(2), the payment is by calendar day of quorum court attendance, separate from expenses. See https://www.arcounties.org/faq/justice-of-the-peace-faqs/. Require an exact whole-board count and exclude combined, split or repeated positions or separate meeting rates. No staff or personal data in register rows.'
   cadence: monthly
   fetch_class: adapter
   fields:
