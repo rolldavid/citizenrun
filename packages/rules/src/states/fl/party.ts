@@ -20,6 +20,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statute } from './statutes.ts';
 
 const STATE = 'FL';
 
@@ -49,9 +50,6 @@ const CLOSES_DAYS_BEFORE = 67;
 const PRESIDENTIAL_CYCLE = 4;
 const NOON = '12:00';
 
-const STATUTE = (section: string): string =>
-  `https://www.flsenate.gov/Laws/Statutes/2025/${section}`;
-
 function cite(citation: string, sourceUrl: string, quote: string): Citation {
   return { citation, sourceUrl, quote, validFrom: SERVED_FROM, validTo: null };
 }
@@ -63,31 +61,31 @@ function computed<T>(value: T, citation: Citation): Computed<T> {
 /** The primary's date (s. 100.061). */
 export const PRIMARY_DAY = cite(
   's. 100.061, F.S.',
-  STATUTE('100.061'),
+  statute('100.061'),
   'In each year in which a general election is held, a primary election for nomination of candidates of political parties shall be held on the Tuesday 11 weeks prior to the general election.',
 );
 /** The members are elected at the primary of each presidential election year. */
 export const COMMITTEES_ELECTED = cite(
   's. 103.091(4), F.S.',
-  STATUTE('103.091'),
+  statute('103.091'),
   'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.',
 );
 /** The qualifying period, its hours and the officers who take the papers. */
 export const QUALIFYING = cite(
   's. 103.091(4), F.S.',
-  STATUTE('103.091'),
+  statute('103.091'),
   'In such event, electors seeking to qualify for such office shall do so with the Department of State or supervisor of elections not earlier than noon of the 71st day, or later than noon of the 67th day, preceding the primary election.',
 );
 /** A county committeeman or committeewoman lives in the precinct. */
 export const RESIDENCY = cite(
   's. 103.091(1), F.S.',
-  STATUTE('103.091'),
+  statute('103.091'),
   'Each county committeeman or committeewoman shall be a resident of the precinct from which he or she is elected.',
 );
 /** The candidate's oath is the one every candidate takes. */
 export const OATH = cite(
   's. 99.021(2), F.S.',
-  STATUTE('99.021'),
+  statute('99.021'),
   'The provisions of subsection (1) relating to the oath required of candidates, and the form of oath prescribed, shall apply with equal force and effect to, and shall be the oath required of, a candidate for election to a political party executive committee office, as provided by law.',
 );
 

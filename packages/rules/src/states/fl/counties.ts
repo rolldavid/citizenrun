@@ -28,6 +28,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { statute } from './statutes.ts';
 import { flCountyPay } from '../fl-county-pay.ts';
 
 export const FL_COUNTY_PARTISAN = 'fl_county_partisan';
@@ -38,11 +39,8 @@ const IDS: readonly string[] = [FL_COUNTY_PARTISAN, FL_COUNTY_STATE_ATTORNEY, FL
 
 const STATE = 'FL';
 
-// The Florida Statutes and Constitution as the Florida Senate publishes them, and Miami-Dade
+// The Florida Statutes and Constitution as the Florida Legislature publishes them, and Miami-Dade
 // County's Home Rule Charter and its Elections Department's published qualifying dates.
-function statute(section: string): string {
-  return `https://www.flsenate.gov/Laws/Statutes/2025/${section}`;
-}
 const MIAMI_DADE_CHARTER = 'https://www.miamidade.gov/charter/library/home-rule-charter.pdf';
 const MIAMI_DADE_2020_DATES =
   'https://www.miamidade.gov/elections/library/qualifying-handbook/summary-of-2020-qualifying-dates.pdf';
@@ -143,7 +141,7 @@ const WRITE_IN = cite(
 const NO_PARTY = cite(
   's. 99.0955(1), F.S.',
   statute('99.0955'),
-  'Each person seeking to qualify for election as a candidate with no party affiliation shall file his or her qualifying papers and pay the qualifying fee or qualify by the petition process pursuant to s. 99.095 with the officer and during the times and under the circumstances prescribed in s. 99.061 . Upon qualifying, the candidate is entitled to have his or her name placed on the general election ballot.',
+  'Each person seeking to qualify for election as a candidate with no party affiliation shall file his or her qualifying papers and pay the qualifying fee or qualify by the petition process pursuant to s. 99.095 with the officer and during the times and under the circumstances prescribed in s. 99.061. Upon qualifying, the candidate is entitled to have his or her name placed on the general election ballot.',
 );
 const COUNTY_OPENS = 71;
 const COUNTY_CLOSES = 67;
