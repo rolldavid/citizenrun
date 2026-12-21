@@ -247,6 +247,33 @@ describe('the Louisiana contest map', () => {
     ).toBe('la-louisiana-u-s-senator-class-3');
   });
 
+  it('places workbook abbreviations, ordinal House districts, plural councilmen, and archived Senate classes', () => {
+    expect(resolveOffice(row('PSC', 'District 1', null), laParseContext)).toBe(
+      'la-louisiana-public-service-commission-district-1',
+    );
+    expect(resolveOffice(row('BESE', 'District 1', null), laParseContext)).toBe(
+      'la-louisiana-state-board-of-elementary-and-secondary-education-district-1',
+    );
+    expect(
+      resolveOffice(
+        row('State Representative', '1st Representative District', null),
+        laParseContext,
+      ),
+    ).toBe('la-louisiana-state-house-district-1');
+    expect(
+      resolveOffice(
+        row('Councilmen at Large', 'City of Abbeville', 'City of Abbeville'),
+        laParseContext,
+      ),
+    ).toBe('la-abbeville-city');
+    expect(resolveOffice(row('Mayor-President', null, 'City of Baton Rouge'), laParseContext)).toBe(
+      'la-baton-rouge-city-mayor-president-of-the-city-of-baton-rouge-and-parish-of-east-baton-rouge',
+    );
+    expect(
+      resolveOffice(row('U.S. Senator', null, 'Louisiana', '2022-11-08'), laParseContext),
+    ).toBe('la-louisiana-u-s-senator-class-3');
+  });
+
   it('a row outside the rules, or in no known parish, keeps a null hint', () => {
     expect(
       resolveOffice(

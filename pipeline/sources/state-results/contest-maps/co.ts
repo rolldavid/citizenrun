@@ -7,6 +7,7 @@ import type { AllowedFilingRow } from '@citizenrun/shared';
 import { resolveOffice as resolveFilingOffice } from '../../../filings/adapters/co-sos/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ParseContext } from '../../../filings/types.ts';
+import { senateSeatOfYear } from './senate.ts';
 
 /** One family of contest names: its test over the normalised name and the cells it becomes. */
 export type ResultsContestRule = {
@@ -35,7 +36,7 @@ export const CO_RESULTS_CONTEST_RULES: readonly ResultsContestRule[] = [
   {
     id: 'us-house',
     test: rx(
-      String.raw`representative to the \d{2,3}(?:st|nd|rd|th) united states congress - district (?<number>\d{1,2})`,
+      String.raw`(?:representative to the \d{2,3}(?:st|nd|rd|th) united states congress|united states representative) - district (?<number>\d{1,2})`,
     ),
     cells: (m) => ({ office: 'US House of Representatives', district: group(m, 'number') }),
   },
@@ -95,14 +96,55 @@ export function coResultsRuleOf(
   return null;
 }
 
+const CO_COUNTY_ROLES: Readonly<
+  Record<string, { readonly officeTypeId: string; readonly suffix: string }>
+> = {
+  'clerk and recorder': { officeTypeId: 'county-clerk', suffix: 'clerk and recorder' },
+  treasurer: { officeTypeId: 'county-treasurer', suffix: 'treasurer' },
+  assessor: { officeTypeId: 'county-assessor', suffix: 'assessor' },
+  sheriff: { officeTypeId: 'sheriff', suffix: 'sheriff' },
+  coroner: { officeTypeId: 'county-row-other', suffix: 'coroner' },
+  surveyor: { officeTypeId: 'county-row-other', suffix: 'surveyor' },
+};
+
+const CO_COUNTY_ROW =
+  /^(?:(?<county>(?!county\b).+?) )?county (?<role>clerk and recorder|treasurer|assessor|sheriff|coroner|surveyor)$/u;
+
+function resolveCoCountyRow(row: AllowedFilingRow, parse: ParseContext): string | null {
+  const m = CO_COUNTY_ROW.exec(normaliseOfficeText(row.office_text));
+  if (m === null) return null;
+  const role = CO_COUNTY_ROLES[m.groups?.['role'] ?? ''];
+  const rawCounty = (m.groups?.['county'] ?? row.jurisdiction_text ?? '')
+    .trim()
+    .replace(/\s+county$/iu, '');
+  if (role === undefined || rawCounty === '') return null;
+  const wanted = normaliseOfficeText(`${rawCounty} county`);
+  const counties = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'county' && normaliseOfficeText(unit.name) === wanted,
+  );
+  const [county] = counties;
+  if (counties.length !== 1 || county === undefined) return null;
+  const expectedTitle = `${normaliseOfficeText(county.name)} ${role.suffix}`;
+  const found = parse.offices.filter(
+    (office) =>
+      !office.placeholder &&
+      office.jurisdictionKey === county.key &&
+      office.officeTypeId === role.officeTypeId &&
+      normaliseOfficeText(office.title) === expectedTitle,
+  );
+  return found.length === 1 ? (found[0]?.slug ?? null) : null;
+}
+
 /** The office slug of a results contest row; null when no rule rewrites its name or the filing map places none. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   const found = coResultsRuleOf(row.office_text);
-  if (found === null) return null;
+  if (found === null) return resolveCoCountyRow(row, parse);
   const cells = found.rule.cells(found.match);
   if (cells.office === '') return null;
-  return resolveFilingOffice(
+  const placed = resolveFilingOffice(
     { ...row, office_text: cells.office, district_text: cells.district },
     parse,
   );
+  if (placed !== null || found.rule.id !== 'us-senate') return placed;
+  return senateSeatOfYear(row, parse);
 }

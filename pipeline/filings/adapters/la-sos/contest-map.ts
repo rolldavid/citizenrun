@@ -8,6 +8,7 @@
 // an election on the row's date wins a tie of several); otherwise the hint is null and the worker's
 // matcher takes the row.
 import type { AllowedFilingRow } from '@citizenrun/shared';
+import { senateSeatOfYear } from '../../../sources/state-results/contest-maps/senate.ts';
 import { normaliseOfficeText } from '../../filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../types.ts';
 import type { ContestRule } from '../wa-sos/contest-map.ts';
@@ -160,7 +161,7 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
     test: rx(String.raw`(?:u\.? ?s\.?|united states) senator(?:,? class (?<class>\d))?`),
     resolve: (m, row, parse) => {
       const seat = named(m, 'class');
-      return pickOne(
+      const placed = pickOne(
         parse.offices.filter(
           (office) =>
             office.officeTypeId === 'us-senate' &&
@@ -169,6 +170,7 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
         row,
         parse,
       );
+      return placed ?? (seat === '' ? senateSeatOfYear(row, parse) : null);
     },
   },
   {
@@ -185,7 +187,7 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'state-house',
-    test: rx(String.raw`state representative${DISTRICT}`),
+    test: rx(String.raw`state representative(?:${DISTRICT}|${ordinalDistrict('representative')})`),
     resolve: numberedSeat('state-house', 'sldl', 3),
   },
   {
@@ -207,13 +209,13 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
   },
   {
     id: 'public-service-commission',
-    test: rx(String.raw`public service commission(?:er)?${DISTRICT}`),
+    test: rx(String.raw`(?:public service commission(?:er)?|psc)${DISTRICT}`),
     resolve: districtSeat('utility-commission'),
   },
   {
     id: 'state-education-board',
     test: rx(
-      String.raw`(?:member,? )?(?:state )?board of elementary and secondary education${DISTRICT}`,
+      String.raw`(?:(?:member,? )?(?:state )?board of elementary and secondary education|bese)${DISTRICT}`,
     ),
     resolve: districtSeat('state-education-board'),
   },
@@ -289,13 +291,13 @@ export const LA_CONTEST_RULES: readonly ContestRule[] = [
   {
     id: 'municipal',
     test: rx(
-      String.raw`(?<role>mayor|chief of police|council member|councilman|alderman|aldermen)(?:,? .*)?`,
+      String.raw`(?<role>mayor(?:-president)?|chief of police|council members?|councilmembers?|council(?:man|men)|alder(?:man|men))(?:,? .*)?`,
     ),
     resolve: (m, row, parse) => {
       const role = named(m, 'role');
       const units = municipalityUnits(parse, row);
       let keep: (office: ContestOffice) => boolean;
-      if (role === 'mayor') {
+      if (role === 'mayor' || role === 'mayor-president') {
         keep = (office) => office.officeTypeId === 'mayor';
       } else if (role === 'chief of police') {
         keep = (office) => normaliseOfficeText(office.title).endsWith('chief of police');
