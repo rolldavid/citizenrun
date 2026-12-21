@@ -10,10 +10,12 @@ import { ExportSidecarSchema, exportKey } from './store.ts';
 import { placeGroup } from '../../stages/contests/resolve.ts';
 import type { UnitIndexEntry } from '../../stages/contests/resolve.ts';
 import { loadLocalContestRules } from '../../stages/contests/rules.ts';
-import { cityPage, reviewedCityReport, SOURCE } from './ca-ceda.ts';
+import { cedaPage, reviewedCedaReport, SOURCE, SCHOOL_SOURCE } from './ca-ceda.ts';
 import { ResultsFormatError } from './types.ts';
 import type { StoredExport } from './types.ts';
 
+const cityPage = cedaPage.bind(null, 'ca-ceda-city-results');
+const schoolPage = cedaPage.bind(null, 'ca-ceda-school-results');
 const date = '2024-11-05';
 const file: StoredExport = {
   date,
@@ -147,13 +149,13 @@ describe('California city archive table 2.1', () => {
     expect(() => cityPage(headings, '2022-11-08')).toThrow(ResultsFormatError);
   });
   it('binds the receipt, bytes and dates and does not retry a reviewed edition', async () => {
-    expect(reviewedCityReport(file)).toBe(true);
+    expect(reviewedCedaReport('ca-ceda-city-results', file)).toBe(true);
     for (const bad of [
       { ...file, date: '2022-11-08' },
       { ...file, url: file.url + '?copy' },
       { ...file, sha256: '0'.repeat(64) },
     ]) {
-      expect(reviewedCityReport(bad)).toBe(false);
+      expect(reviewedCedaReport('ca-ceda-city-results', bad)).toBe(false);
     }
     await expect(SOURCE.parseStored?.(file, Buffer.from('different bytes'))).rejects.toThrow(
       ResultsFormatError,
@@ -321,5 +323,120 @@ describe('California city archive table 2.1', () => {
     }
     expect(placeGroup({ ...g, districtText: null }, rules, index, 'CA')).toHaveProperty('reason');
     expect(placeGroup({ ...g, officeText: 'MAYOR' }, rules, index, 'CA')).toHaveProperty('reason');
+  });
+});
+
+describe('California school district archive table 2.1', () => {
+  const header = [
+    cell(
+      31,
+      551,
+      'TABLE 2.1 VOTE TOTALS FOR SCHOOL DISTRICT BOARD CANDIDATES BY COUNTY AND ELECTION DATE, 2024',
+    ),
+    cell(30, 516, 'COUNTY'),
+    cell(95, 516, 'DATE'),
+    cell(131, 516, 'OFFICE'),
+    cell(274, 524, 'DISTRICT/'),
+    cell(280, 516, 'SEAT'),
+    cell(304, 533, 'TERM'),
+  ];
+  const heading = [cell(31, 506, 'EXAMPLE'), cell(95, 506, '11/5/2024')];
+  const term = (y: number, office: string) => [
+    cell(131, y, office),
+    cell(285, y, '3'),
+    cell(306, y, 'Full'),
+  ];
+  it('only reads numbered full terms with the reviewed school header, scope and exact date', () => {
+    const rows = schoolPage(
+      [
+        ...header,
+        ...heading,
+        ...term(506, 'Fixture City Elementary'),
+        cell(323, 506, 'omitted'),
+        cell(31, 495, '(Continued)'),
+        cell(285, 483, '5'),
+        cell(306, 483, 'Full'),
+        ...term(460, 'Fixture Community College'),
+        ...term(440, 'Fixture Union'),
+        ...term(420, 'Example County Office of Education'),
+        ...term(400, 'Fixture Unified'),
+        cell(131, 380, 'Other Elementary'),
+        cell(306, 380, 'Full'),
+        cell(131, 350, 'Third Elementary'),
+        cell(285, 350, '4'),
+        cell(306, 350, 'Short'),
+        cell(95, 310, '3/5/2024'),
+        ...term(310, 'Fourth Elementary'),
+      ],
+      date,
+    );
+    expect(rows.map((t) => [t.contestName, t.districtText])).toEqual([
+      ['Fixture City Elementary', '3'],
+      ['Fixture City Elementary', '5'],
+      ['Fixture Community College', '3'],
+      ['Fixture Union', '3'],
+    ]);
+    for (const tally of rows)
+      expect(tally).toMatchObject({
+        jurisdictionText: 'EXAMPLE',
+        candidates: [],
+        magnitude: null,
+        partyText: null,
+        electionLabel: null,
+      });
+    expect(schoolPage([...header, cell(285, 506, '1'), cell(306, 506, 'Full')], date)).toEqual([]);
+    expect(() => schoolPage(headings, date)).toThrow(ResultsFormatError);
+    expect(reviewedCedaReport('ca-ceda-school-results', file)).toBe(false);
+    expect(SCHOOL_SOURCE).toMatchObject({ inventoryOnly: true, certifiedLabel: null });
+  });
+  it('keeps district type, full government name, and county distinct with no fuzzy fallback', async () => {
+    const rules = await loadLocalContestRules();
+    const school: UnitIndexEntry = {
+      key: 'census:000001',
+      name: 'Fixture Union Elementary School District',
+      kind: 'school_district',
+      active: true,
+      countyGeoids: ['06001'],
+      folded: 'fixture union elementary school district',
+    };
+    const county: UnitIndexEntry = {
+      ...school,
+      key: 'census:000002',
+      name: 'Example County',
+      kind: 'county',
+      folded: 'example county',
+    };
+    const college: UnitIndexEntry = {
+      ...school,
+      key: 'census:000003',
+      name: 'Fixture Community College District',
+      folded: 'fixture community college district',
+    };
+    const g = {
+      source: SCHOOL_SOURCE.id,
+      officeText: 'Fixture Union Elementary',
+      districtText: '2',
+      jurisdictionText: 'EXAMPLE',
+      countyFips: null,
+    };
+    const index = [school, county, college];
+    expect(placeGroup(g, rules, index, 'CA')).toMatchObject({
+      key: 'CA|census:000001|school-board|2',
+    });
+    expect(
+      placeGroup({ ...g, officeText: 'Fixture Community College' }, rules, index, 'CA'),
+    ).toMatchObject({ key: 'CA|census:000003|community-college-board|2' });
+    for (const bad of [
+      { ...g, districtText: null },
+      { ...g, officeText: 'Fixture Elementary' },
+      { ...g, officeText: 'Fixture Union' },
+      { ...g, jurisdictionText: 'WRONG' },
+      { ...g, officeText: 'Example County Office of Education' },
+      { ...g, countyFips: '06003' },
+    ])
+      expect(placeGroup(bad, rules, index, 'CA')).toHaveProperty('reason');
+    expect(
+      placeGroup(g, rules, [...index, { ...school, key: 'census:000004' }], 'CA'),
+    ).toHaveProperty('reason');
   });
 });

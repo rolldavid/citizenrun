@@ -513,6 +513,7 @@ describe('the registered sources', () => {
     expect(STATE_RESULTS_SOURCES.CA?.map((s) => s.id)).toEqual([
       'ca-sos-results',
       'ca-ceda-city-results',
+      'ca-ceda-school-results',
       'ca-county-results',
       'enhanced-voting',
     ]);

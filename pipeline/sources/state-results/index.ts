@@ -36,7 +36,7 @@ import { SOURCE as alSosResults } from './al.ts';
 import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import { resultSourceKey, tallyToResult } from './aggregate.ts';
-import { SOURCE as caCityArchive } from './ca-ceda.ts';
+import { SOURCE as caCityArchive, SCHOOL_SOURCE as caSchoolArchive } from './ca-ceda.ts';
 import { SOURCE as caSosResults } from './ca.ts';
 import { claritySource, enhancedVotingSource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
@@ -132,7 +132,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   AL: [alSosResults],
   AR: [arResults],
   AZ: [azSosResults],
-  CA: [caSosResults, caCityArchive],
+  CA: [caSosResults, caCityArchive, caSchoolArchive],
   CO: [coSosResults],
   CT: [ctSotsResults],
   DC: [dcBoeResults],

@@ -866,6 +866,27 @@
   district_from: none
   title: 'Mayor'
 
+# CEDA school district Table 2.1. Retain the entire agency title including its school
+# level, require its Census district suffix and compare the report county independently.
+- state: CA
+  source: ca-ceda-school-results
+  office_pattern: '^(?<agency>.+ (?:Elementary|Union))$'
+  office_type_id: school-board
+  unit_kind: school_district
+  unit_from: agency
+  strip_words: []
+  district_from: district
+  title: 'School Board'
+- state: CA
+  source: ca-ceda-school-results
+  office_pattern: '^(?<agency>.+ Community College)$'
+  office_type_id: community-college-board
+  unit_kind: school_district
+  unit_from: agency
+  strip_words: []
+  district_from: district
+  title: 'Board'
+
 # --- CA (county results: Enhanced Voting and the county table adapters name the seat in the office) ---
 - state: CA
   source: enhanced-voting

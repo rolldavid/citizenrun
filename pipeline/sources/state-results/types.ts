@@ -51,6 +51,7 @@ export type ResultsSourceId =
   | 'clarity-enr'
   | 'ca-sos-results'
   | 'ca-ceda-city-results'
+  | 'ca-ceda-school-results'
   | 'ny-nyc-boe-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'

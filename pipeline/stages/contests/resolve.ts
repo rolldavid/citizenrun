@@ -204,15 +204,15 @@ function collapse(value: string | null | undefined): string | null {
   return text === '' ? null : text;
 }
 
-/** The two separate CEDA columns are both mandatory. Never place a unique city by name
- * alone, or drop the 'City' part of a name such as Nevada City. */
-function californiaCity(
+/** Both the report county and full agency name are mandatory. Retain 'City' in a name
+ * such as Nevada City and 'Union' in a district name. */
+function californiaUnit(
   group: PlaceableGroup,
   units: readonly UnitIndexEntry[],
+  kind: 'city' | 'school_district',
+  county: string,
+  names: readonly string[],
 ): UnitIndexEntry | 'unit_not_found' | 'unit_ambiguous' {
-  const parts = group.jurisdictionText?.toLowerCase().split(', ') ?? [];
-  const [city, county] = parts;
-  if (parts.length !== 2 || !city || !county) return 'unit_not_found';
   const counties = units.filter(
     (u) => u.active && u.kind === 'county' && u.name.toLowerCase() === county + ' county',
   );
@@ -223,10 +223,10 @@ function californiaCity(
   const hits = units.filter(
     (u) =>
       u.active &&
-      u.kind === 'city' &&
+      u.kind === kind &&
       u.countyGeoids.length === 1 &&
       u.countyGeoids[0] === code &&
-      (u.name.toLowerCase() === city + ' city' || u.name.toLowerCase() === city + ' town'),
+      names.includes(u.name.toLowerCase()),
   );
   if (hits.length > 1) return 'unit_ambiguous';
   return hits[0] ?? 'unit_not_found';
@@ -256,7 +256,32 @@ function findUnit(
       )
     )
       return 'unit_not_found';
-    return californiaCity(group, units);
+    const parts = group.jurisdictionText?.toLowerCase().split(', ') ?? [];
+    const [city, county] = parts;
+    if (parts.length !== 2 || !city || !county) return 'unit_not_found';
+    return californiaUnit(group, units, 'city', county, [city + ' city', city + ' town']);
+  }
+  if (group.source === 'ca-ceda-school-results') {
+    const county = group.jurisdictionText?.toLowerCase();
+    const agency = match.groups?.['agency'];
+    const college = agency?.endsWith(' Community College');
+    if (
+      !county ||
+      !agency ||
+      agency !== group.officeText ||
+      rule.unit_kind !== 'school_district' ||
+      rule.unit_key !== undefined ||
+      rule.unit_from !== 'agency' ||
+      rule.district_from !== 'district' ||
+      !/^[1-9][0-9]?$/.test(group.districtText ?? '') ||
+      (college
+        ? rule.office_type_id !== 'community-college-board'
+        : rule.office_type_id !== 'school-board' || !/(?: Elementary| Union)$/u.test(agency))
+    )
+      return 'unit_not_found';
+    return californiaUnit(group, units, 'school_district', county, [
+      agency.toLowerCase() + (college ? ' district' : ' school district'),
+    ]);
   }
   if (rule.unit_key !== undefined) {
     const unit = units.find((u) => u.key === rule.unit_key);
