@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-07 00:53:34.882579+00",
+      "2026-10-07 00:53:34.882601+00",
+      "{}",
+      "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376",
+      "B26-0436-Final Reading -Approved",
+      "Final Reading",
+      "{reading-3}",
+      "2026-10-06T04:00:00+00:00",
+      "pass",
+      "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "28cd3ea2-7e7c-4df4-8cc4-5a06026f0b00",
+        "yes",
+        "10",
+        "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376"
+      ],
+      [
+        "8f44e421-dfbf-46d2-92bd-7d9f9c8c53af",
+        "no",
+        "2",
+        "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376"
+      ],
+      [
+        "a7686a41-39ec-4815-be0b-c68d3e06c8ca",
+        "absent",
+        "0",
+        "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376"
+      ],
+      [
+        "0635434b-5331-405c-9d30-ab8c06323304",
+        "abstain",
+        "0",
+        "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376"
+      ],
+      [
+        "3d9a3748-2391-4b9d-bb93-244b81b3efe5",
+        "other",
+        "1",
+        "ocd-vote/58e809ec-64d4-4603-ac91-17262b203376"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-10-21 08:22:21.408759+00",
+      "2026-11-23 18:41:54.067674+00",
+      "{}",
+      "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+      "B 26-0436",
+      "Fair Initiatives Lend Transparency to Every Resident Amendment Act of 2025 (now known as \"“Fairness and Accountability in Initiative Reform Amendment Act of 2026”)",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-10-17T04:00:00+00:00",
+      "2026-11-20T05:00:00+00:00",
+      "Act A26-0469 Published in DC Register Vol 73 and Page 014645",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "85da3c47-2d20-4315-b830-2229b1a90fd5",
+        "Introduction",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "85847ecb-c2a9-41c5-ba5f-0ed03968cb81",
+        "Engrossment",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "b9201eeb-8691-4eae-b705-c4158a761b17",
+        "Enrollment",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ],
+      [
+        "c57da1b8-2a37-4b13-950e-255a4de08106",
+        "Signed Act",
+        "",
+        "ocd-bill/dc535cca-8c9f-420d-9f76-92c092726521",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

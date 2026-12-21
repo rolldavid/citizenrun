@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-11-02 16:43:31.193048+00",
+      "2022-11-02 16:43:31.193061+00",
+      "{}",
+      "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043",
+      "CER24-0267-Final Reading, CC -Approved",
+      "Final Reading, CC",
+      "{reading-3}",
+      "2022-11-01T04:00:00+00:00",
+      "pass",
+      "ocd-bill/53be9015-cf11-4a9e-a79a-03f0e98b431a",
+      null,
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d4d0c0f5-de6c-4a83-8981-1ae7751366af",
+        "yes",
+        "12",
+        "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043"
+      ],
+      [
+        "2bd065cc-f127-480e-bd7b-315dd0e43127",
+        "no",
+        "0",
+        "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043"
+      ],
+      [
+        "91ef325f-b06a-47b4-9ff8-de88432bacf2",
+        "absent",
+        "1",
+        "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043"
+      ],
+      [
+        "5a7148f3-6be7-4df4-9cf7-72451b01d704",
+        "abstain",
+        "0",
+        "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043"
+      ],
+      [
+        "e70ca581-b7b9-4624-95d2-1ccb9cb4254c",
+        "other",
+        "0",
+        "ocd-vote/b8093b75-0352-4d3c-b6bc-081937de4043"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-10-22 08:41:11.39801+00",
+      "2022-11-30 00:43:50.550803+00",
+      "{}",
+      "ocd-bill/53be9015-cf11-4a9e-a79a-03f0e98b431a",
+      "CER 24-0267",
+      "Bishop-Designate Darrell Lewis Recognition Resolution of 2022",
+      "{resolution}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "2022-10-17T04:00:00+00:00",
+      "2022-11-25T05:00:00+00:00",
+      "Resolution ACR24-0263, Effective from Nov 01, 2022 Published in DC Register Vol 69 and Page 014413",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "17e39b85-9bf7-4162-9418-3824240ec546",
+        "Introduction",
+        "",
+        "ocd-bill/53be9015-cf11-4a9e-a79a-03f0e98b431a",
+        "{}",
+        ""
+      ],
+      [
+        "b35cdaf7-adea-4bc9-9cf9-f6769590ed49",
+        "Enrollment",
+        "",
+        "ocd-bill/53be9015-cf11-4a9e-a79a-03f0e98b431a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

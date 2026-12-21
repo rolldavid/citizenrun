@@ -30,6 +30,7 @@ const BODIES = [
   'co-senate',
   'ct-house',
   'ct-senate',
+  'dc-legislature',
   'de-house',
   'de-senate',
   'fl-house',

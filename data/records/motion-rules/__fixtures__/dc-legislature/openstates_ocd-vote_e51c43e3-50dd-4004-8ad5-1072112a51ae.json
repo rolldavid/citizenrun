@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-06 06:32:42.137049+00",
+      "2025-11-06 06:32:42.13709+00",
+      "{}",
+      "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae",
+      "PR26-0381-Final Reading -Approved",
+      "Final Reading",
+      "{reading-3}",
+      "2025-11-04T05:00:00+00:00",
+      "pass",
+      "ocd-bill/22164144-aada-4f6e-942e-d21b30e8295a",
+      null,
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "607f4261-c5eb-40d7-8985-ad5e891fd082",
+        "yes",
+        "9",
+        "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae"
+      ],
+      [
+        "559ec375-a553-4944-adff-cd20b1baec89",
+        "no",
+        "4",
+        "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae"
+      ],
+      [
+        "12b182f4-5d0d-4539-af70-99a19a7276ae",
+        "absent",
+        "0",
+        "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae"
+      ],
+      [
+        "cdafac77-0db4-4340-a9ec-981be6b4e9b5",
+        "abstain",
+        "0",
+        "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae"
+      ],
+      [
+        "20ef7839-87f9-4468-9892-4c1ff1d2d71a",
+        "other",
+        "0",
+        "ocd-vote/e51c43e3-50dd-4004-8ad5-1072112a51ae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-04 06:21:38.258635+00",
+      "2026-04-08 18:31:36.097528+00",
+      "{}",
+      "ocd-bill/22164144-aada-4f6e-942e-d21b30e8295a",
+      "PR 26-0381",
+      "Juvenile Curfew Second Emergency Declaration Resolution of 2025",
+      "{resolution}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "989936c8-ec1e-46c6-91fc-a48d3366885e",
+      "2025-11-03T05:00:00+00:00",
+      "2025-11-21T05:00:00+00:00",
+      "Resolution R26-0244, Effective from Nov 04, 2025 Published in DC Register Vol 72 and Page 012935",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2e5b21dd-1c30-4eb0-ae58-0d131270a696",
+        "Introduction",
+        "",
+        "ocd-bill/22164144-aada-4f6e-942e-d21b30e8295a",
+        "{}",
+        ""
+      ],
+      [
+        "df63848c-5d51-4bd3-9721-24cc674e39cb",
+        "Enrollment",
+        "",
+        "ocd-bill/22164144-aada-4f6e-942e-d21b30e8295a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

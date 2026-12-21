@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2022-12-07 18:46:49.421074+00",
+      "2022-12-07 18:46:49.421091+00",
+      "{}",
+      "ocd-vote/7d180846-55d6-4350-863b-860fff70201a",
+      "PR24-1053-Waiver Council Rule 203-Approved",
+      "Waiver Council Rule 203",
+      "{}",
+      "2022-12-06T05:00:00+00:00",
+      "pass",
+      "ocd-bill/a8ecae67-aba9-48b2-9d51-8577b56ad25c",
+      null,
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d10b405a-2bce-4b09-bbb4-356411290563",
+        "yes",
+        "11",
+        "ocd-vote/7d180846-55d6-4350-863b-860fff70201a"
+      ],
+      [
+        "a09ceb36-97fa-491e-a920-7f6bb6976ee4",
+        "no",
+        "0",
+        "ocd-vote/7d180846-55d6-4350-863b-860fff70201a"
+      ],
+      [
+        "3c2c270f-4e68-45eb-81ac-23625fd123b7",
+        "absent",
+        "2",
+        "ocd-vote/7d180846-55d6-4350-863b-860fff70201a"
+      ],
+      [
+        "1687b3c2-f0ad-4de3-aaae-3b255a49c8b3",
+        "abstain",
+        "0",
+        "ocd-vote/7d180846-55d6-4350-863b-860fff70201a"
+      ],
+      [
+        "6ce0e4db-c693-4da8-8b9c-c31914a55e77",
+        "other",
+        "0",
+        "ocd-vote/7d180846-55d6-4350-863b-860fff70201a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-11-15 00:44:04.086604+00",
+      "2022-12-26 18:06:37.702467+00",
+      "{}",
+      "ocd-bill/a8ecae67-aba9-48b2-9d51-8577b56ad25c",
+      "PR 24-1053",
+      "District of Columbia Water and Sewer Authority Board of Directors Wendell Felder Confirmation Resolution of 2022",
+      "{resolution}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "11c5aee9-976c-44bc-9f80-151161d20d6f",
+      "2022-10-28T04:00:00+00:00",
+      "2022-12-23T05:00:00+00:00",
+      "Resolution R24-0706, Effective from Dec 06, 2022 Published in DC Register Page 015342",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "523d7f7a-3b52-4cea-911c-b50ba201f43f",
+        "Introduction",
+        "",
+        "ocd-bill/a8ecae67-aba9-48b2-9d51-8577b56ad25c",
+        "{}",
+        ""
+      ],
+      [
+        "3f08bb2b-3e36-48b2-af8e-8b17f419ed47",
+        "Enrollment",
+        "",
+        "ocd-bill/a8ecae67-aba9-48b2-9d51-8577b56ad25c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

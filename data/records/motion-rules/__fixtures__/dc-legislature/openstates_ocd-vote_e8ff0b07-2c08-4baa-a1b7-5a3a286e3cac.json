@@ -1,0 +1,142 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-08 20:38:01.969692+00",
+      "2024-02-08 20:38:01.969729+00",
+      "{}",
+      "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac",
+      "B25-0350-Recommitted to Committee-Approved",
+      "Recommitted to Committee",
+      "{}",
+      "2024-02-06T05:00:00+00:00",
+      "pass",
+      "ocd-bill/e7ccd8c0-32df-4a8a-a45d-d1cab970420e",
+      null,
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0a1837b5-cf70-4718-93f0-410ed4e9f4a5",
+        "yes",
+        "13",
+        "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac"
+      ],
+      [
+        "ab1f3a12-d037-494d-b7dd-ad1b0d465ce3",
+        "no",
+        "0",
+        "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac"
+      ],
+      [
+        "89c4779e-e5ba-474e-934e-b8b4a524b8dd",
+        "absent",
+        "0",
+        "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac"
+      ],
+      [
+        "546704f0-d5ed-400b-ad89-8fa556371c8c",
+        "abstain",
+        "0",
+        "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac"
+      ],
+      [
+        "fa0691cb-b377-41c5-91c7-c0612bb3ab0b",
+        "other",
+        "0",
+        "ocd-vote/e8ff0b07-2c08-4baa-a1b7-5a3a286e3cac"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-07-05 17:34:10.82917+00",
+      "2024-02-22 20:27:05.240131+00",
+      "{}",
+      "ocd-bill/e7ccd8c0-32df-4a8a-a45d-d1cab970420e",
+      "B 25-0350",
+      "MacArthur High School Designation Act of 2023",
+      "{bill}",
+      "{}",
+      "ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7",
+      "d4a3532f-ff83-4619-93b4-19c547b33c00",
+      "2023-06-27T04:00:00+00:00",
+      "2024-02-06T05:00:00+00:00",
+      "Recommitted to Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2fa89134-7ea2-4ccf-a2b9-534d10888684",
+        "Introduction",
+        "",
+        "ocd-bill/e7ccd8c0-32df-4a8a-a45d-d1cab970420e",
+        "{}",
+        ""
+      ],
+      [
+        "9c8df5de-6ee4-4686-8abc-4fe60dd2cf8a",
+        "Engrossment",
+        "",
+        "ocd-bill/e7ccd8c0-32df-4a8a-a45d-d1cab970420e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
