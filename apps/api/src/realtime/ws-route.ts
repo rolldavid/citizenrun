@@ -19,7 +19,7 @@ import {
 import type { ApiEnv as RouterEnv, ApiRouteMeta } from '../router.ts';
 
 // E-WS-01: the one route registered without createRoute (D-438). It authenticates before it
-// upgrades (R-122, D-233) and runs none of the /v1 chain, so it applies the same client rule, the
+// upgrades (D-233) and runs none of the /v1 chain, so it applies the same client rule, the
 // same session lookup and the same rate-limit store itself. Nothing here logs a token, a cookie,
 // the query string or a frame.
 
@@ -181,7 +181,7 @@ async function admit(
       token = credential.token;
       break;
     case 'cookie': {
-      // The forgery check comes before any session lookup (R-122, CTL-19).
+      // The forgery check comes before any session lookup (CTL-19).
       const origin = c.req.header('Origin');
       if (
         origin === undefined ||
