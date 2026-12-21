@@ -9,15 +9,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kyHolidays } from '@citizenrun/rules/states/ky/holidays';
 import { kyStatewidePart } from '@citizenrun/rules/states/ky/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -314,5 +318,258 @@ describe('KY statewide family', () => {
     // mate (KRS 118.126(1)).
     const lieutenant = electionsOf(run, stateOffice(LIEUTENANT).slug);
     expect(tracksOf(run, lieutenant[0]?.source_key ?? '')).toEqual([]);
+  });
+});
+
+describe('Kentucky statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'ky');
+  const CONST =
+    'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=';
+  const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+  const SECTION_91 = [
+    'attorney-general',
+    'secretary-of-state',
+    'state-treasurer',
+    'auditor-of-public-accounts',
+    'commissioner-of-agriculture',
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder over the family's saved units, with the refs the family's own run uses.
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: kyRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(key: string): (readonly [string, number, string | null, string | null])[] {
+    const title = mergedEntry(key).title;
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === only.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  const summary = (key: string) => powerRows(key).map((r) => [r[0], r[1], r[2]]);
+
+  /** An entry's powers as rows, sorted by power id. */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => a[0].localeCompare(b[0]));
+
+  it('the merged folder carries this fragment', () => {
+    for (const entry of fragment.template.statewide) {
+      expect(mergedEntry(entry.key), entry.key).toEqual(entry);
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Ky. Const. § 88), and the appointment of the bodies that decide: the State Board of
+    // Elections' eight voting members (KRS 117.015(2)), six of the Kentucky Retirement Systems' nine
+    // trustees (KRS 61.645(1)(c)), the Kentucky Board of Education (KRS 156.029(1)), the
+    // commissioner of insurance (KRS 304.2-020(2)), who disapproves rates (KRS 304.13-071), and the
+    // Public Service Commission (KRS 278.038(1)), which has "exclusive jurisdiction over the
+    // regulation of rates and service of utilities" (KRS 278.040).
+    expect(summary('governor')).toEqual([
+      ['election-administration', 1, `${KRS}53154`],
+      ['insurance-rate-review', 1, `${KRS}50927`],
+      ['pension-investment', 1, `${KRS}54857`],
+      ['state-education-policy', 1, `${KRS}58164`],
+      ['state-legislation', 2, `${CONST}96`],
+      ['utility-rates', 1, `${KRS}57092`],
+    ]);
+    // KRS 15.200(1): on a written request the Attorney General may direct a criminal action, beside
+    // the Commonwealth's and county attorneys who prosecute it.
+    expect(powerRows('attorney-general')).toEqual([
+      [
+        'charging-decisions',
+        2,
+        `${KRS}51426`,
+        'the Attorney General may intervene, participate in, or direct any investigation or criminal action, or portions thereof, within the Commonwealth of Kentucky necessary to enforce the laws of the Commonwealth.',
+      ],
+    ]);
+    // KRS 117.015: the State Board of Elections administers the election laws and writes their
+    // regulations; the Secretary of State chairs it, is the chief election official and votes on a
+    // tie.
+    expect(summary('secretary-of-state')).toEqual([
+      ['election-administration', 2, `${KRS}53154`],
+      ['election-rules-enforcement', 2, `${KRS}53154`],
+    ]);
+    // The Treasurer chairs the State Investment Commission (KRS 42.500(1)(a)) and is one of the
+    // eleven trustees of the Teachers' Retirement System (KRS 161.250(1)(b)).
+    expect(summary('state-treasurer')).toEqual([
+      ['pension-investment', 2, `${KRS}56060`],
+      ['public-fund-investment', 2, `${KRS}51389`],
+    ]);
+    // Each board is the trustee of its system's funds and invests them (KRS 61.650(1)(a),
+    // 78.790(1)(a), 161.430(1)(a)).
+    expect(summary('krs-elected-trustees')).toEqual([['pension-investment', 3, `${KRS}56402`]]);
+    expect(summary('cers-elected-trustees')).toEqual([['pension-investment', 3, `${KRS}56403`]]);
+    expect(summary('trs-elected-trustees')).toEqual([['pension-investment', 3, `${KRS}56404`]]);
+    // Every row of every entry of this fragment carries its entry's quote and page.
+    for (const entry of fragment.template.statewide) {
+      expect(powerRows(entry.key), entry.key).toEqual(asRows(entry.powers));
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Attorney General's wage-law default is not carried: chapter 15 grants no such power, and
+    // the commissioner enforces chapter 337 (KRS 337.425).
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(powerRows('attorney-general').map((r) => r[0])).not.toContain('labor-law-enforcement');
+    // The Treasurer's investment default of 3 is 2: the commission decides, the Treasurer chairs it.
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    // The Lieutenant Governor, the Auditor and the Commissioner of Agriculture have no power an id
+    // names (Ky. Const. §§ 72, 93; KRS 11.400, 43.050, 246.070), and their type has no default.
+    expect(defaults.has('statewide-executive-other')).toBe(false);
+    for (const key of [
+      'lieutenant-governor',
+      'auditor-of-public-accounts',
+      'commissioner-of-agriculture',
+    ]) {
+      expect(mergedEntry(key).powers, key).toEqual([]);
+      expect(powerRows(key), key).toEqual([]);
+    }
+    // The chambers keep their national defaults: the Constitution grants them no power an id names
+    // beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Ky. Const. § 32 (citizenship, age, residence), § 45 (a collector of public money needs a
+    // quietus), § 150 (bribery in the election; a felony), § 239 (a challenge to a duel), and the
+    // incompatible offices of § 165 (a local office or employment) and § 237 (a federal office).
+    const rest = [
+      [
+        'outside_employment_ban',
+        'may not at the same time be an officer or employee of a county, city, town or other municipality',
+        `${CONST}191`,
+      ],
+      [
+        'outside_employment_ban',
+        'may not be a member of Congress or hold an office of trust or profit under the United States or a foreign power',
+        `${CONST}273`,
+      ],
+      ['other', 'citizen of Kentucky', `${CONST}36`],
+      [
+        'other',
+        'not a collector of taxes or public money, or the assistant or deputy of one, without a quietus obtained six months before the election',
+        `${CONST}49`,
+      ],
+      [
+        'other',
+        'not convicted of giving or promising money or anything of value to procure the election or to influence a vote at it',
+        `${CONST}171`,
+      ],
+      [
+        'other',
+        'not convicted of a felony, or of a high misdemeanor the law prescribes, unless pardoned by the Governor',
+        `${CONST}171`,
+      ],
+      [
+        'other',
+        'has not given, accepted or knowingly carried a challenge to fight in single combat with a deadly weapon',
+        `${CONST}275`,
+      ],
+    ];
+    const rows = (type: string) =>
+      chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    expect(rows('state-senate')).toEqual([
+      ['min_age', '30', `${CONST}36`],
+      [
+        'residency',
+        'resident of Kentucky for the six years before the election, the last year in the district',
+        `${CONST}36`,
+      ],
+      ...rest,
+    ]);
+    expect(rows('state-house')).toEqual([
+      ['min_age', '24', `${CONST}36`],
+      [
+        'residency',
+        'resident of Kentucky for the two years before the election, the last year in the county, town or city',
+        `${CONST}36`,
+      ],
+      ...rest,
+    ]);
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((e) => e.citation),
+        chamber.office_type,
+      ).toEqual(['Ky. Const. § 165', 'Ky. Const. § 237']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Ky. Const. § 30: "the first day of January of the year succeeding their election".
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        [chamber.term_start?.value, chamber.term_start?.citation],
+        chamber.office_type,
+      ).toEqual([{ month: 1, day: 1, nth_weekday: null, year_offset: 1 }, 'Ky. Const. § 30']);
+    }
+    const senate = merged.template.template.legislature[0]?.term_start?.value;
+    expect(senate === undefined ? null : termStartDate(senate, 2026)).toBe('2027-01-01');
+    // Ky. Const. § 91: the five officers it names enter office "the first Monday in January after
+    // their election".
+    for (const key of SECTION_91) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation, rule?.source_url], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        'Ky. Const. § 91',
+        `${CONST}99`,
+      ]);
+    }
+    // An Attorney General elected on 2 November 2027 takes office on Monday 3 January 2028.
+    const attorney = mergedEntry('attorney-general').term_start?.value;
+    expect(attorney === undefined ? null : termStartDate(attorney, 2027)).toBe('2028-01-03');
+    // KRS 161.260: the teachers' trustees are elected by 1 June and take office on 1 July after.
+    const trs = mergedEntry('trs-elected-trustees').term_start;
+    expect([trs?.value, trs?.citation]).toEqual([
+      { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+      'KRS 161.260',
+    ]);
+    expect(trs == null ? null : termStartDate(trs.value, 2027)).toBe('2027-07-01');
+    // Ky. Const. § 73 starts the Governor's and Lieutenant Governor's terms "on the fifth Tuesday
+    // succeeding their election": 7 December 2027 (the first Tuesday) after 2 November 2027, but
+    // 9 December 2031 (the second) after 4 November 2031, which no month-and-day or nth-weekday
+    // rule states. KRS 61.645 and 78.782 state no start for their trustees.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'krs-elected-trustees',
+      'cers-elected-trustees',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });
