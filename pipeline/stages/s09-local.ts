@@ -11,6 +11,8 @@
 import { wikidataReceipts } from './local/wikidata-retention.ts';
 import { directoryCheck, directoryDetail, directorySchedule } from './local/directory-access.ts';
 import {
+  BElectionSchema,
+  BResultSchema,
   BJurisdictionSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -392,6 +394,9 @@ import {
   multnomahPeriod,
   readMultnomah,
 } from '../sources/state-local-rosters/or-multnomah.ts';
+import { idahoReview } from '../sources/id-precincts.ts';
+import { idRegisters, idRegister, readIdParty } from '../sources/state-local-rosters/id-party.ts';
+import { idPartySeats } from './local/id-party.ts';
 import {
   TWIN_FALLS,
   readTwinFalls,
@@ -1630,6 +1635,7 @@ export function placeDirectoryRows(input: {
       row.directory === OH_COURTS.key ||
       row.directory === CO_COURTS.key ||
       row.directory === WV_COURTS.key ||
+      idRegister(row.directory) ||
       row.directory === SC_DNR.key ||
       conservationGroups.includes(row.directory)
     )
@@ -2169,6 +2175,7 @@ export function placeDirectoryRows(input: {
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key ||
+    idRegister(row.directory) ||
     waElectedSource(row.directory) ||
     row.directory === PHILADELPHIA_COMMITTEE.key ||
     row.directory === SUSSEX_COMMITTEE.key ||
@@ -3379,6 +3386,9 @@ async function runRosters(
         (state === 'OH' &&
           ohioCommitteeSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'ID' &&
+          idahoReview(ctx.today) &&
+          idRegisters.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'ID' &&
           twinFallsPeriod(ctx.today) &&
           stored?.payload.outcomes[TWIN_FALLS.key] === undefined) ||
         (state === 'OR' &&
@@ -3897,6 +3907,56 @@ async function runRosters(
     appendAll(holdings, found);
   }
 
+  if (
+    state === 'ID' &&
+    directories.read &&
+    idahoReview(ctx.today) &&
+    directories.read.payload.rows.some((r) => idRegister(r.directory))
+  ) {
+    const elections = await loadStageRows(ctx, 's04-expand', state, 'elections', BElectionSchema);
+    const results = await loadStageRows(ctx, 's07-results', state, 'results', BResultSchema);
+    const extracted = await loadStageRows(
+      ctx,
+      's06-extract',
+      state,
+      S06_EXTRACT_FILES.facts,
+      FactSchema,
+    );
+    const prior = await loadStageRows(
+      ctx,
+      's09-people',
+      state,
+      'officeholders',
+      BOfficeholderSchema,
+    );
+    if (elections && results && extracted && prior) {
+      const found = idPartySeats({
+        read: directories.read,
+        today: ctx.today,
+        elections,
+        results,
+        units: parties,
+        refs: input.refs,
+        offices: input.officeRows,
+        blocked: new Set([
+          ...duplicateKeys,
+          ...input.vacancies.map((v) => v.office_key),
+          ...extracted
+            .filter(
+              (f) => f.table === 'offices' && f.field === 'vacant_seats_up_next' && f.value !== 0,
+            )
+            .map((f) => f.key),
+          ...[...officeholders, ...prior]
+            .filter((h) => h.until === null || h.until >= '2026-05-27')
+            .map((h) => h.office_key),
+          ...holdings.map((h) => h.officeKey),
+        ]),
+      });
+      counts['id_committee_corroborated'] = found.length;
+      appendAll(holdings, found);
+    } else counts['id_committee_incomplete'] = 1;
+  }
+
   if (state === 'SC' && directories.read) {
     const found = scDnrSeats({
       read: directories.read,
@@ -4192,7 +4252,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [GA_TAX.key, readGaTax],
   ],
   FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
-  ID: [[TWIN_FALLS.key, readTwinFalls]],
+  ID: [
+    [TWIN_FALLS.key, readTwinFalls],
+    ...idRegisters.map((s): DirectoryReader => [s.key, (ctx) => readIdParty(ctx, s)]),
+  ],
   IN: [[IN_AIM.key, readInAim]],
   IA: iowaDirectories.map((s): DirectoryReader => [s.key, (ctx) => readIowaOfficials(ctx, s)]),
   LA: laSources.map((s): DirectoryReader => [s.key, (ctx) => readLaOfficials(ctx, s)]),

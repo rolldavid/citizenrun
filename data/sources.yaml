@@ -14898,6 +14898,57 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: id-ada-democrats
+  kind: crawl_host
+  name: 'Precinct Captains and Vice Precinct Captains'
+  publisher: 'Ada County Democrats'
+  url: https://www.adademocrats.org/leadership
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Ada County Democrats'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only principal captains under the 11 district headings. Skip vice captains, partners and vacancies. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-bonneville-republicans
+  kind: crawl_host
+  name: 'Precinct Committee Officers'
+  publisher: 'Bonneville County Republican Central Committee'
+  url: https://www.bonnevillegop.com/members-contact
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Bonneville County Republican Central Committee'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only uniquely labelled numbered precinct cards. Withhold ambiguous profiles, staff and vacancies. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: id-ada-ld16
+  kind: crawl_host
+  name: 'Republican Precinct Committeemen 2026-2028'
+  publisher: 'Idaho District 16 Republicans'
+  url: https://idahold16.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official party directory published for public reference. No terms of use found in the December 21, 2026 review. Read only the office, name, precinct and party. No contact fields or raw page retained.'
+  licence_spdx: null
+  attribution: 'Idaho District 16 Republicans'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: ID
+  notes: 'Only the 19 numbered precinct lines in the current term section. Skip open positions and other roles. Require independent confirmation from the current certified county contest and active state precinct register.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: id-twin-falls-committee
   kind: crawl_host
   name: Precinct Committeemen
