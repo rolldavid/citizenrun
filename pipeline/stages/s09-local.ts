@@ -167,6 +167,12 @@ import {
   readLaOfficials,
   laPeriod,
 } from '../sources/state-local-rosters/la-parishes.ts';
+import { ksSeats } from './local/kansas.ts';
+import {
+  ksTownships,
+  ksPeriod,
+  readKsTownships,
+} from '../sources/state-local-rosters/ks-townships.ts';
 import { ndSeats } from './local/north-dakota.ts';
 import {
   ndTownships,
@@ -1453,6 +1459,7 @@ export function placeDirectoryRows(input: {
   const louisiana = input.rows.some((row) => row.directory.startsWith('la-sos-'))
     ? louisianaSeats(input)
     : null;
+  const kansas = input.rows.some((row) => row.directory.startsWith('ks-')) ? ksSeats(input) : null;
   const northDakota = input.rows.some((row) => row.directory.startsWith('nd-'))
     ? ndSeats(input)
     : null;
@@ -1535,6 +1542,7 @@ export function placeDirectoryRows(input: {
         row.directory === NJ_DCA ||
         singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
+        row.directory.startsWith('ks-') ||
         row.directory.startsWith('nd-') ||
         row.directory.startsWith('ky-')) &&
         (checkedAt.slice(0, 10) !== row.read_on ||
@@ -1589,6 +1597,7 @@ export function placeDirectoryRows(input: {
       texasDistricts?.get(row) ??
       texasTax?.get(row) ??
       louisiana?.get(row) ??
+      kansas?.get(row) ??
       northDakota?.get(row) ??
       waWinners?.get(row) ??
       texasCourts?.get(row);
@@ -1600,6 +1609,7 @@ export function placeDirectoryRows(input: {
         row.directory.startsWith('mi-mta-') ||
         singleCountySource(row.directory) ||
         row.directory.startsWith('la-sos-') ||
+        row.directory.startsWith('ks-') ||
         row.directory.startsWith('nd-') ||
         isTxTax(row.directory) ||
         row.directory === MS_DIRECTORY.key ||
@@ -1780,6 +1790,7 @@ export function placeDirectoryRows(input: {
       texasDistricts?.has(row) === true ||
       texasTax?.has(row) === true ||
       louisiana?.has(row) === true ||
+      kansas?.has(row) === true ||
       northDakota?.has(row) === true ||
       waWinners?.has(row) === true ||
       texasCourts?.has(row) === true;
@@ -3047,6 +3058,9 @@ async function runRosters(
           laSources.some(
             (s) => laPeriod(s, ctx.today) && stored?.payload.outcomes[s.key] === undefined,
           )) ||
+        (state === 'KS' &&
+          ksPeriod(ctx.today) &&
+          ksTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'ND' &&
           ndPeriod(ctx.today) &&
           ndTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -3759,6 +3773,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   MO: [[MO_MANUAL.key, readMissouriManual]],
   MS: [[MS_DIRECTORY.key, readMississippi]],
+  KS: ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
   ND: ndTownships.map((s): DirectoryReader => [s.key, (ctx) => readNdTownships(ctx, s)]),
   NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
   NY: [

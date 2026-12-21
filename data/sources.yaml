@@ -29801,6 +29801,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-20015-townships
+  kind: crawl_host
+  name: 'Butler County 2026 township officials'
+  publisher: 'Butler County, Kansas'
+  url: https://www.bucoks.gov/DocumentCenter/View/266/2026-Township-list
+  terms_url: https://www.bucoks.gov/site/copyright
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. County retains copyright. No directory copies, contact information or solicitation.'
+  licence_spdx: null
+  attribution: 'Butler County, Kansas'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KS
+  notes: 'Read the county annual township register in memory. Keep only township, role, name and year evidence. Recheck before January 2027 turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ks-20045-townships
+  kind: crawl_host
+  name: 'Douglas County elected township officials'
+  publisher: 'Douglas County, Kansas'
+  url: https://www.dgcoks.gov/county-clerk/voting-and-elections/elected-officials
+  terms_url: https://www.dgcoks.gov/privacy-and-website-policies
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts in the county clerk’s elected official register. No contacts, solicitation or site interaction beyond the public page.'
+  licence_spdx: null
+  attribution: 'Douglas County, Kansas'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KS
+  notes: 'Read the township tabs in memory. Retain only township, role, name and stated expiration year. Recheck before January 2027 turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nd-38093-townships
   kind: crawl_host
   name: 'Stutsman County 2026–2027 township officers'
