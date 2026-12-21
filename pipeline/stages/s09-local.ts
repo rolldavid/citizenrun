@@ -452,6 +452,19 @@ import {
   texasChairOfficeTitle,
 } from '../sources/state-local-rosters/tx-party.ts';
 import {
+  txChairs,
+  txChairPeriod,
+  txChairFallback,
+} from '../sources/state-local-rosters/tx-precinct-scope.ts';
+import {
+  readTxChair,
+  txChairDistrict,
+  txChairTitle,
+  txChairUnit,
+  txChairOffices,
+  txChairSource,
+} from '../sources/state-local-rosters/tx-precinct.ts';
+import {
   VA_CIRCUIT,
   vaCircuitPeriod,
   readVaCircuit,
@@ -1451,6 +1464,7 @@ const exactTitles = new Map<
   [CLARK_PCOS.key, clarkTitle],
   [CLARK_DEMOCRATIC_PCOS.key, clarkTitle],
   [KANE_COMMITTEE.key, kaneTitle],
+  ...txChairs.map((s) => [s.key, txChairTitle] as const),
   [TX_DEMOCRATIC_CHAIRS.key, texasChairOfficeTitle],
   [SC_DEMOCRATIC_CHAIRS.key, southCarolinaChairOfficeTitle],
 ]);
@@ -1458,6 +1472,9 @@ const exactTitles = new Map<
 // Numbered rosters have an independent VTD key as well as a printed name.
 // Uniqueness is per party since the precincts are shared across parties.
 const numberedPrecincts = new Map([
+  ...txChairs.map(
+    (s) => [s.key, { fips: s.fips, district: txChairDistrict, unit: txChairUnit }] as const,
+  ),
   [TWIN_FALLS.key, { fips: '16083', district: twinFallsDistrict, unit: twinFallsUnit }],
   [CLALLAM_PCOS.key, { fips: '53009', district: clallamDistrict, unit: clallamUnit }],
   [CLARK_PCOS.key, { fips: '53011', district: clarkDistrict, unit: clarkUnit }],
@@ -1617,6 +1634,9 @@ export function placeDirectoryRows(input: {
     : null;
   const mta = input.rows.some((r) => isMta(r.directory)) ? mtaSeats(input, directSites) : null;
   const iowa = input.rows.some((row) => row.directory.startsWith('ia-')) ? iowaSeats(input) : null;
+  const texasOffices = input.rows.some((r) => txChairSource(r.directory))
+    ? txChairOffices(input.refs)
+    : null;
   const affiliationRows = new Map<string, number>();
   const districtCounts = new Map<string, number>();
   for (const row of input.rows) {
@@ -1768,10 +1788,11 @@ export function placeDirectoryRows(input: {
       continue;
     }
     const numbered = numberedPrecincts.get(row.directory);
+    const texasPrecinct = txChairSource(row.directory);
     const precinctCounty = numbered?.fips ?? (sangamon ? '17167' : committee?.fips);
     const districtKey = numbered?.district(row);
     if (
-      row.directory === TWIN_FALLS.key &&
+      (texasPrecinct || row.directory === TWIN_FALLS.key) &&
       (status !== 'ok' || checkedAt.slice(0, 10) !== row.read_on)
     ) {
       bump('directory_out_of_scope');
@@ -1793,6 +1814,10 @@ export function placeDirectoryRows(input: {
               ? (texas ? texasChairUnit : southCarolinaChairUnit)(row, input.units, input.today)
               : directoryUnit(row, input.units);
     if (unitKey === null) {
+      if (texasPrecinct) {
+        bump('directory_out_of_scope');
+        continue;
+      }
       bump('unit_unmatched');
       if (row.name !== null) {
         listed.push({
@@ -2054,10 +2079,15 @@ export function placeDirectoryRows(input: {
                       o.officeTypeId === 'party-precinct-committee' &&
                       (row.directory !== TWIN_FALLS.key ||
                         input.records?.get(o.slug)?.partisan === true) &&
-                      (((!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
-                        input.records
-                          ?.get(o.slug)
-                          ?.district_key?.startsWith('tiger:vtd:' + precinctCounty)) ||
+                      ((texasPrecinct &&
+                        districtKey &&
+                        input.records?.get(o.slug)?.partisan === true &&
+                        input.records.get(o.slug)?.district_key === districtKey &&
+                        texasOffices?.get(unitKey + '|' + districtKey) === o.slug) ||
+                        ((!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
+                          input.records
+                            ?.get(o.slug)
+                            ?.district_key?.startsWith('tiger:vtd:' + precinctCounty)) ||
                         (numbered &&
                           waRosterDistrict(
                             precinctCounty,
@@ -3308,6 +3338,21 @@ async function runRosters(
               ? txTaxDays
               : [];
   let manualAvailable = false;
+  const idleTx = new Set<string>();
+  if (state === 'TX')
+    for (const s of txChairs) {
+      if (
+        !txChairPeriod(ctx.today) ||
+        !input.refs.some(
+          (r) =>
+            r.county_geoid === s.fips &&
+            r.ramp === 'precinct' &&
+            r.party === s.party.toLowerCase() &&
+            r.district_key.startsWith('precinct:TX:'),
+        )
+      )
+        idleTx.add(s.key);
+    }
   const idleWa = state === 'WA' ? waInactiveReports(input.refs) : new Set<string>();
   const directories = await refreshed(
     ctx,
@@ -3452,6 +3497,11 @@ async function runRosters(
           stored?.payload.outcomes[SC_DNR.key] === undefined) ||
         (state === 'SC' && stored?.payload.outcomes[SC_DEMOCRATIC_CHAIRS.key] === undefined) ||
         (state === 'TX' && stored?.payload.outcomes[TX_DEMOCRATIC_CHAIRS.key] === undefined) ||
+        (state === 'TX' &&
+          txChairPeriod(ctx.today) &&
+          txChairs.some(
+            (s) => !idleTx.has(s.key) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         rotation(stored).missing ||
         (state === 'TX' &&
           txCourtPeriod(ctx.today) &&
@@ -3483,7 +3533,7 @@ async function runRosters(
     async (stored) => {
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
-      for (const key of idleWa) {
+      for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
         retry.delete(key);
       }
@@ -3527,6 +3577,7 @@ async function runRosters(
       const retainedChecks: Record<string, string> = {};
       const prior = new Map<string, DirectoryHolder[]>();
       for (const row of stored?.payload.rows ?? []) {
+        if (idleTx.has(row.directory)) continue;
         if (isTxTax(row.directory) && !retainTaxCheck(ctx.today, row)) continue;
         if (isMunicipalMayor(row.directory) && !retainLeague(ctx.today, row)) continue;
         if (isMta(row.directory) && !retainMta(ctx.today, row)) continue;
@@ -3564,7 +3615,11 @@ async function runRosters(
             status === 'ok' || status === 'ok_partly_refused'
               ? (stored?.payload.attempted_at?.[key] ?? stored?.read_at)
               : stored?.payload.retained_checks?.[key];
-          const keep = interrupted.has(read.kind) && at !== undefined && previous.length > 0;
+          const keep =
+            !txChairSource(key) &&
+            interrupted.has(read.kind) &&
+            at !== undefined &&
+            previous.length > 0;
           if (keep) {
             retainedChecks[key] = at;
             appendAll(rows, previous);
@@ -4160,7 +4215,9 @@ async function runRosters(
         ? leagueFallback(holdings, officeholders, input.vacancies)
         : state === 'WA'
           ? waElectionFallback(holdings, officeholders, input.vacancies)
-          : holdings,
+          : state === 'TX'
+            ? txChairFallback(holdings, officeholders, input.vacancies)
+            : holdings,
     seats,
     derived,
     vacancies: input.vacancies,
@@ -4383,6 +4440,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
   ],
   TX: [
     [TX_DEMOCRATIC_CHAIRS.key, readTexasDemocraticChairs],
+    ...txChairs.map((s): DirectoryReader => [s.key, (ctx) => readTxChair(ctx, s)]),
     [TX_COURTS, readTexasCountyCourts],
     [TX_DISTRICT, readTexasDistrictJudges],
     [TX_STATUTORY, readTexasStatutoryJudges],

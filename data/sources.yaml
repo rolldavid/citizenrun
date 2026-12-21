@@ -35915,6 +35915,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-bexar-democratic-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Bexar County Democratic Party'
+  url: https://www.bexardemocrat.org/become-precinct-chair.html
+  terms_url: https://policies.google.com/terms
+  terms_read_on: 2026-12-21
+  basis: 'No separate terms found on the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Bexar County Democratic Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read the dated Chairs tab, columns A, B and F only. Exclude resigned, disputed, repeated and unknown status rows. Expire 120 days after the printed date. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-harris-republican-precinct-chairs
+  kind: crawl_host
+  name: '2026–28 Precinct Chairs'
+  publisher: 'Harris County Republican Party'
+  url: https://www.harriscountygop.com/hcrp-precinct-chairs/
+  terms_url: https://www.harriscountygop.com/terms-of-use/
+  terms_read_on: 2026-12-21
+  basis: 'The linked terms cover MudShare subscriptions, not the public party directory. Google terms at https://policies.google.com/terms require honoring machine-readable restrictions. The public preview and spreadsheet query were both allowed by robots.txt.'
+  licence_spdx: null
+  attribution: 'Harris County Republican Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'Read only the current Precinct Chairs tab, columns A through C. Never include precinct leads. Omit ambiguous codes and names. Verify the public party link and preview against the documented interface at https://developers.google.com/chart/interactive/docs/spreadsheets. Transient reads only. Match only the 2026 primary precinct and party. Require weekly confirmation and recheck changes before February 2027 under Texas Election Code §171.023.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-democratic-county-chairs
   kind: crawl_host
   name: 'County Parties'
