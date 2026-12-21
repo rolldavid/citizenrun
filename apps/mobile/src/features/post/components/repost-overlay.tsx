@@ -2,7 +2,7 @@ import { LIMITS } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { TextInputInstance, ViewStyle } from 'react-native';
 
 import { Dialog } from '@/ui/components/dialog';
 import { Notice } from '@/ui/components/notice';
@@ -76,6 +76,16 @@ export function RepostOverlay({ flow }: RepostOverlayProps): JSX.Element {
     said.current = seq;
   }, [seq]);
 
+  // The line takes the focus once the dialog stands. It asks for it here and not as it mounts, so
+  // the dialog has first noted what opened it, and gives the focus back there when it closes.
+  const field = useRef<TextInputInstance>(null);
+  const open = target !== null;
+  useEffect(() => {
+    if (open) {
+      field.current?.focus();
+    }
+  }, [open]);
+
   const ofPost = kind === 'post';
   const sending = status === 'sending';
   const confirm = (): void => {
@@ -85,7 +95,7 @@ export function RepostOverlay({ flow }: RepostOverlayProps): JSX.Element {
 
   return (
     <Dialog
-      open={target !== null}
+      open={open}
       onClose={flow.onClose}
       dismissible={!sending}
       size="sm"
@@ -116,7 +126,7 @@ export function RepostOverlay({ flow }: RepostOverlayProps): JSX.Element {
           onChangeText={setNote}
           maxLength={LIMITS.repostNoteChars}
           showCount={LIMITS.repostNoteChars - note.length <= COUNT_WITHIN}
-          autoFocus={true}
+          ref={field}
           testID={TEST_IDS.note}
         />
         {status === 'error' ? (
