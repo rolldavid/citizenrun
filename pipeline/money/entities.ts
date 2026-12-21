@@ -2,7 +2,7 @@
 // row, the fields and their proof, rule M, platforms, the owner's groups, the entity links, the
 // receipts mix and the review queues. `buildEntities` is pure; `gatherEntityEvidence` is the one
 // place this module reads the network or the bucket (Form 1, OpenFEC and own-words pages).
-import { kebab } from '@citizenrun/shared';
+import { kebab, looksPersonal } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
@@ -103,6 +103,7 @@ export type EntityBuild = {
   names: BDonorEntityName[];
   groups: BEntityGroup[];
   links: BEntityLink[];
+  withheldTransferNames: number;
   /** By filer key, `<entity key>|<cycle>`. */
   receiptsMix: Map<string, ReceiptsMix>;
   queues: {
@@ -292,6 +293,27 @@ export function connectedOrgResolver(
         : usableOrg(form1.connectedOrgName);
     return fromForm1 === null ? null : { name: fromForm1, source: 'form1' };
   };
+}
+
+/**
+ * An off-graph transfer must carry its recipient's filed name, verbatim. If
+ * that field resembles contact information it is not a publishable label.
+ * Withhold the relationship rather than editing the name. Count it without
+ * returning the offending text or a row-level diagnostic. The privacy gate
+ * still runs on every field of every output, including linked committees.
+ */
+export function safeTransferNames(links: readonly BEntityLink[]) {
+  const kept = links.filter(
+    (link) =>
+      !(
+        link.link_type === 'transfer_to' &&
+        link.to_entity_key === null &&
+        link.to_committee_id !== null &&
+        link.to_name !== null &&
+        looksPersonal(link.to_name)
+      ),
+  );
+  return { links: kept, withheldTransferNames: links.length - kept.length };
 }
 
 /** Builds the entities, their names, groups and links, the receipts mix and the queues. */
@@ -909,7 +931,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
     entities: entities.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     names: names.sort((a, b) => byteOrder(a.source_key, b.source_key)),
     groups,
-    links: keptLinks,
+    ...safeTransferNames(keptLinks),
     receiptsMix,
     queues: {
       displayNames: majorKeys.filter((key) => !displayEntry.has(key)).sort(byteOrder),

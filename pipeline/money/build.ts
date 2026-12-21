@@ -77,7 +77,12 @@ import { committeeMaster, selectGivingRows } from './committee-master.ts';
 import { buildDirectRows, byteOrder, throughOf } from './direct.ts';
 import type { SourceRow } from './direct.ts';
 import { firstDueDate } from './due-dates.ts';
-import { buildEntities, connectedOrgResolver, gatherEntityEvidence } from './entities.ts';
+import {
+  buildEntities,
+  connectedOrgResolver,
+  gatherEntityEvidence,
+  safeTransferNames,
+} from './entities.ts';
 import type { DisplayNameFinding, EntityBuild, ReceiptsMix } from './entities.ts';
 import { runForm3lStep } from './form3l.ts';
 import type { Form3lRunReport } from './form3l.ts';
@@ -2176,6 +2181,7 @@ async function fullBuild(
       file_numbers_capped: capped,
       file_numbers_without_fact: factBuild.unknown.length,
       entities_missing: entityBuild.missing.length,
+      transfer_recipient_name_held: entityBuild.withheldTransferNames,
     },
     headers_read: shared.headersRead,
     headers_pending: shared.headersPending.length,
@@ -2438,6 +2444,8 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
       : { name: report.name, json: prev.reports.get(report.name) ?? report.json },
   );
 
+  // A daily run can inherit an earlier stage which was never publishable.
+  const transfers = safeTransferNames(prev.entity_links as BEntityLink[]);
   const report: BuildRunReport = {
     version: 1,
     run_id: ctx.runId,
@@ -2456,6 +2464,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     dropped: {
       ...kept.dropped,
       entity_missing: kept.rows.length - spendingRows.length,
+      transfer_recipient_name_held: transfers.withheldTransferNames,
       ...Object.fromEntries(
         Object.entries(spending.dropped).map(([k, v]) => [`spending_${snake(k)}`, v]),
       ),
@@ -2475,7 +2484,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     entities: bySourceKey(entities),
     names: bySourceKey([...prevNames, ...fresh.names.filter((n) => newKeys.has(n.entity_key))]),
     groups: prev.entity_groups as BEntityGroup[],
-    entityLinks: prev.entity_links as BEntityLink[],
+    entityLinks: transfers.links,
     scope,
     filers: bySourceKey(filers),
     financeLinks: prev.finance_filer_links as BFinanceFilerLink[],

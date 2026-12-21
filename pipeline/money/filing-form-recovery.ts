@@ -36,6 +36,23 @@ function sameFiling(fact: FilingFact, header: FilingHeaderEntry) {
 // repair survives a later request failure. Never retain a posted filing.
 export const MANUAL_FORM_LIMIT = 1200;
 
+// Bound concurrent reads to small, immutable header proofs in our own bucket.
+// Network retrieval of a missing public filing still happens one at a time,
+// in input order, with the same request budget and refusal handling.
+async function* copies(ctx: RunContext, facts: readonly FilingFact[]) {
+  const width = 8;
+  for (let i = 0; i < facts.length; i += width) {
+    const batch = facts.slice(i, i + width);
+    const values = await Promise.all(
+      batch.map(async (fact) => {
+        const key = bucketKeys.filingFormProofKey(fact.fileNumber);
+        return { fact, key, copy: await ctx.bucket.getJson(key, ProofSchema) };
+      }),
+    );
+    yield* values;
+  }
+}
+
 export async function recoverFilingForms(
   ctx: RunContext,
   facts: readonly FilingFact[],
@@ -49,6 +66,7 @@ export async function recoverFilingForms(
   const seen = new Set<number>();
   let blocked = false;
   let mapping: ReturnType<typeof loadFecMapping> | undefined;
+  const candidates: FilingFact[] = [];
   for (const fact of facts) {
     const n = fact.fileNumber;
     if (fact.form !== 'other' || !cited.has(n)) continue;
@@ -57,8 +75,10 @@ export async function recoverFilingForms(
       continue;
     }
     seen.add(n);
-    const key = bucketKeys.filingFormProofKey(n);
-    const copy = await ctx.bucket.getJson(key, ProofSchema);
+    candidates.push(fact);
+  }
+  for await (const { fact, key, copy } of copies(ctx, candidates)) {
+    const n = fact.fileNumber;
     if (copy) {
       if (sameFiling(fact, copy.header) && Date.parse(copy.header.readAt) <= ctx.now.getTime()) {
         corrected.set(n, copy.header.form);
