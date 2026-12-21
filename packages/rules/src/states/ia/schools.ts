@@ -1,9 +1,10 @@
 // Iowa's school and education boards (D-950, D-951): the regular school election of odd-numbered
 // years (Iowa Code 277.1), at which school district directors and merged area (community college)
-// directors are elected (39.24), and the nomination papers filed with each board's secretary from
+// directors are elected (39.24), and the nomination papers filed with the proper officer from
 // the 71st to the 47th day before it (277.4(1), 260C.15(3)). Nomination is by petition only: no
 // party primary, no filing fee and no write-in filing. The withdrawal rule is given only for the
 // text in force from 1 July 2024 (2024 Acts ch 1146, s 15; 3.7(1)).
+import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
 import {
   SUNDAY,
@@ -33,7 +34,7 @@ const CODE = 'https://www.legis.iowa.gov/docs/code/';
 
 /** The regular school election, first Tuesday after the first Monday in November of odd years (277.1). */
 export const IA_SCHOOL_REGULAR = 'ia_school_regular';
-/** A school district director's nomination papers, filed with the school board secretary (277.4). */
+/** A school district director's nomination papers, filed under 277.4. */
 export const IA_SCHOOL_NONPARTISAN = 'ia_school_nonpartisan';
 /** A merged area director's nomination papers, filed with the merged area board secretary (260C.15). */
 export const IA_SCHOOL_COLLEGE = 'ia_school_college';
@@ -63,10 +64,18 @@ const ELECTION_DATE = cite(
   'The regular election shall be held biennially on the first Tuesday after the first Monday in November of each odd-numbered year in each school district for the election of officers of the district and merged area and for the purpose of submitting to the voters any matter authorized by law.',
 );
 
+const OLD_SCHOOL_WINDOW = cite(
+  'Iowa Code § 277.4(1)',
+  `${CODE}2026/277.pdf`,
+  'Nomination papers for all candidates for election to office in each school district shall be filed with the secretary of the school board not more than seventy-one days nor less than forty-seven days before the election.',
+  TEXT_FROM,
+  daysBefore(COMMISSIONER_FROM, 1),
+);
 const SCHOOL_WINDOW = cite(
   'Iowa Code § 277.4(1)',
   `${CODE}277.pdf`,
-  'Nomination papers for all candidates for election to office in each school district shall be filed with the secretary of the school board not more than seventy-one days nor less than forty-seven days before the election.',
+  'Nomination papers for all candidates for election to office in each school district shall be filed with the county commissioner of elections not more than seventy-one days nor less than forty-seven days before the election.',
+  COMMISSIONER_FROM,
 );
 const SCHOOL_HOUR = cite(
   'Iowa Code § 277.4(1)',
@@ -78,16 +87,23 @@ const SCHOOL_SIGNATURES = cite(
   `${CODE}277.pdf`,
   'If the candidate is running for a seat in the district which is voted for at-large, the petition must be signed by the greater of at least ten eligible electors or a number of eligible electors equal in number to not less than one percent of the registered voters of the school district, which number need not be more than fifty.',
 );
+const OLD_SCHOOL_WITHDRAWAL = cite(
+  'Iowa Code § 44.9(3); § 277.4(4)',
+  `${CODE}2026/44.9.pdf`,
+  'In the office of the appropriate school board secretary, at least forty-two days before the day of a regularly scheduled school election.',
+  WITHDRAWAL_FROM,
+  daysBefore(COMMISSIONER_FROM, 1),
+);
 const SCHOOL_WITHDRAWAL = cite(
   'Iowa Code § 44.9(3); § 277.4(4)',
   `${CODE}44.9.pdf`,
-  'In the office of the appropriate school board secretary, at least forty-two days before the day of a regularly scheduled school election.',
-  WITHDRAWAL_FROM,
+  'In the office of the appropriate commissioner in case of a regularly scheduled school election, at least forty-two days before the day of election.',
+  COMMISSIONER_FROM,
 );
 
 const COLLEGE_WINDOW = cite(
   'Iowa Code § 260C.15(3)',
-  `${CODE}260C.pdf`,
+  `${CODE}260C.15.pdf`,
   'Nomination papers on behalf of candidates for member of the board of directors of a merged area shall be filed with the secretary of the board not earlier than seventy-one days nor later than 5:00 p.m. on the forty-seventh day prior to the election at which members of the board are to be elected.',
 );
 const COLLEGE_SIGNATURES = cite(
@@ -114,19 +130,30 @@ type Filing = {
   readonly withdrawal: readonly Versioned<Citation | null>[];
 };
 
-const SCHOOL: Filing = {
-  window: SCHOOL_WINDOW,
+const PREVIOUS_SCHOOL: Filing = {
+  window: OLD_SCHOOL_WINDOW,
   hour: SCHOOL_HOUR,
   // "The greater of at least ten ... or ... one percent ..., which number need not be more than
   // fifty": from 10 to 50 by the district's registration.
   signatures: computed({ kind: 'range', min: 10, max: 50 }, SCHOOL_SIGNATURES),
-  whereToFile: computed('the secretary of the school board', SCHOOL_WINDOW),
+  whereToFile: computed('the secretary of the school board', OLD_SCHOOL_WINDOW),
   withdrawal: [
     // Before 2024 Acts ch 1146, 277.4(4) pointed at 44.9(5), the rule for special elections, while
     // the state's calendar printed the 42-day date of 44.9(3): no withdrawal date is given.
     { validFrom: TEXT_FROM, validTo: daysBefore(WITHDRAWAL_FROM, 1), rule: null },
-    { validFrom: WITHDRAWAL_FROM, validTo: null, rule: SCHOOL_WITHDRAWAL },
+    {
+      validFrom: WITHDRAWAL_FROM,
+      validTo: daysBefore(COMMISSIONER_FROM, 1),
+      rule: OLD_SCHOOL_WITHDRAWAL,
+    },
   ],
+};
+
+const SCHOOL: Filing = {
+  ...PREVIOUS_SCHOOL,
+  window: SCHOOL_WINDOW,
+  whereToFile: computed('the county commissioner of elections', SCHOOL_WINDOW),
+  withdrawal: [{ validFrom: COMMISSIONER_FROM, validTo: null, rule: SCHOOL_WITHDRAWAL }],
 };
 
 const COLLEGE: Filing = {
@@ -134,7 +161,7 @@ const COLLEGE: Filing = {
   hour: COLLEGE_WINDOW,
   signatures: computed({ kind: 'fixed', count: 50 }, COLLEGE_SIGNATURES),
   whereToFile: computed('the secretary of the board', COLLEGE_WINDOW),
-  // 260C.15 has no withdrawal rule of its own, and 44.9 names the school board secretary only.
+  // 260C.15 does not direct merged area candidates to the school withdrawal rule.
   withdrawal: [{ validFrom: TEXT_FROM, validTo: null, rule: null }],
 };
 
@@ -195,7 +222,7 @@ function tracksFor(office: OfficeRef, { date, kind }: ContestRef): readonly Trac
   let filing: Filing;
   switch (office.trackSet) {
     case IA_SCHOOL_NONPARTISAN:
-      filing = SCHOOL;
+      filing = daysBefore(date, FIRST_DAY) >= COMMISSIONER_FROM ? SCHOOL : PREVIOUS_SCHOOL;
       break;
     case IA_SCHOOL_COLLEGE:
       filing = COLLEGE;
@@ -283,7 +310,7 @@ function runPlanFor(
   }
   switch (officeTypeId) {
     case 'school-board':
-      return SCHOOL_BOARD_PLAN;
+      return on >= COMMISSIONER_FROM ? withCommissioner(SCHOOL_BOARD_PLAN) : SCHOOL_BOARD_PLAN;
     case 'community-college-board':
       return COLLEGE_BOARD_PLAN;
     default:
