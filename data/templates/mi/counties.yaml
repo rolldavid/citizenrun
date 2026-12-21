@@ -60,7 +60,42 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
           quote: 'Nominations and elections for commissioners must be by partisan elections.'
           citation: 'MCL 46.411'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-37'
+            quote: 'The county board of commissioners, either at a session held not later than October 31 in each year or at a special meeting held for a local tax collecting unit that approves under section 44a(2) the accelerated collection in a summer property tax levy of a millage that had been previously billed and collected as in a preceding tax year as part of the winter property tax levy, shall ascertain and determine the amount of money to be raised for county purposes'
+            citation: 'MCL 211.37'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-34'
+            quote: 'If, on the examination, the county board of commissioners considers the assessments to be relatively unequal, it shall equalize the assessments by adding to or deducting from the valuation of the taxable property in a township or city an amount which in the judgment of the county board of commissioners will produce a sum which represents the true cash value of that property'
+            citation: 'MCL 211.34(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-7'
+            quote: 'It shall be the duty of the board, as often as shall be necessary, to cause the courthouse, jail, and all other public buildings and public offices of the county, to be duly repaired at the expense of the county.'
+            citation: 'MCL 46.7'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-224-20'
+            quote: 'If the determination of the board of county road commissioners shall not meet with the approval of a majority of the board of supervisors, then the said board of supervisors shall proceed to decide upon the amount of tax to be raised for such year in such county for the purposes aforesaid'
+            citation: 'MCL 224.20; MCL 46.416 (the board of supervisors is the county board of commissioners)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-11'
+            quote: 'Prescribe and fix the salaries and compensation of employees of the county if not fixed by law'
+            citation: 'MCL 46.11(g)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3201'
+            quote: 'A local unit of government may provide by zoning ordinance for the regulation of land development and the establishment of 1 or more districts within its zoning jurisdiction which regulate the use of land and structures'
+            citation: 'MCL 125.3201(1); 125.3102(o), (x) (a county is a local unit; its zoning jurisdiction excludes the areas subject to a township zoning ordinance)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-333-2413'
+            quote: 'Except if a district health department is created pursuant to section 2415, the local governing entity of a county shall provide for a county health department which meets the requirements of this part, and may appoint a county board of health.'
+            citation: 'MCL 333.2413'
         pay:
           local: true
         pay_range: null
@@ -124,7 +159,42 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
           quote: 'Nominations and elections for commissioners must be by partisan elections.'
           citation: 'MCL 46.411'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-37'
+            quote: 'The county board of commissioners, either at a session held not later than October 31 in each year or at a special meeting held for a local tax collecting unit that approves under section 44a(2) the accelerated collection in a summer property tax levy of a millage that had been previously billed and collected as in a preceding tax year as part of the winter property tax levy, shall ascertain and determine the amount of money to be raised for county purposes'
+            citation: 'MCL 211.37'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-34'
+            quote: 'If, on the examination, the county board of commissioners considers the assessments to be relatively unequal, it shall equalize the assessments by adding to or deducting from the valuation of the taxable property in a township or city an amount which in the judgment of the county board of commissioners will produce a sum which represents the true cash value of that property'
+            citation: 'MCL 211.34(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-7'
+            quote: 'It shall be the duty of the board, as often as shall be necessary, to cause the courthouse, jail, and all other public buildings and public offices of the county, to be duly repaired at the expense of the county.'
+            citation: 'MCL 46.7'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-224-20'
+            quote: 'If the determination of the board of county road commissioners shall not meet with the approval of a majority of the board of supervisors, then the said board of supervisors shall proceed to decide upon the amount of tax to be raised for such year in such county for the purposes aforesaid'
+            citation: 'MCL 224.20; MCL 46.416 (the board of supervisors is the county board of commissioners)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-11'
+            quote: 'Prescribe and fix the salaries and compensation of employees of the county if not fixed by law'
+            citation: 'MCL 46.11(g)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3201'
+            quote: 'A local unit of government may provide by zoning ordinance for the regulation of land development and the establishment of 1 or more districts within its zoning jurisdiction which regulate the use of land and structures'
+            citation: 'MCL 125.3201(1); 125.3102(o), (x) (a county is a local unit; its zoning jurisdiction excludes the areas subject to a township zoning ordinance)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-333-2413'
+            quote: 'Except if a district health department is created pursuant to section 2415, the local governing entity of a county shall provide for a county health department which meets the requirements of this part, and may appoint a county board of health.'
+            citation: 'MCL 333.2413'
         pay:
           local: true
         pay_range: null
@@ -188,7 +258,42 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
           quote: 'Nominations and elections for commissioners must be by partisan elections.'
           citation: 'MCL 46.411'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-37'
+            quote: 'The county board of commissioners, either at a session held not later than October 31 in each year or at a special meeting held for a local tax collecting unit that approves under section 44a(2) the accelerated collection in a summer property tax levy of a millage that had been previously billed and collected as in a preceding tax year as part of the winter property tax levy, shall ascertain and determine the amount of money to be raised for county purposes'
+            citation: 'MCL 211.37'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-34'
+            quote: 'If, on the examination, the county board of commissioners considers the assessments to be relatively unequal, it shall equalize the assessments by adding to or deducting from the valuation of the taxable property in a township or city an amount which in the judgment of the county board of commissioners will produce a sum which represents the true cash value of that property'
+            citation: 'MCL 211.34(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-7'
+            quote: 'It shall be the duty of the board, as often as shall be necessary, to cause the courthouse, jail, and all other public buildings and public offices of the county, to be duly repaired at the expense of the county.'
+            citation: 'MCL 46.7'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-224-20'
+            quote: 'If the determination of the board of county road commissioners shall not meet with the approval of a majority of the board of supervisors, then the said board of supervisors shall proceed to decide upon the amount of tax to be raised for such year in such county for the purposes aforesaid'
+            citation: 'MCL 224.20; MCL 46.416 (the board of supervisors is the county board of commissioners)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-11'
+            quote: 'Prescribe and fix the salaries and compensation of employees of the county if not fixed by law'
+            citation: 'MCL 46.11(g)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3201'
+            quote: 'A local unit of government may provide by zoning ordinance for the regulation of land development and the establishment of 1 or more districts within its zoning jurisdiction which regulate the use of land and structures'
+            citation: 'MCL 125.3201(1); 125.3102(o), (x) (a county is a local unit; its zoning jurisdiction excludes the areas subject to a township zoning ordinance)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-333-2413'
+            quote: 'Except if a district health department is created pursuant to section 2415, the local governing entity of a county shall provide for a county health department which meets the requirements of this part, and may appoint a county board of health.'
+            citation: 'MCL 333.2413'
         pay:
           local: true
         pay_range: null
@@ -252,7 +357,42 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
           quote: 'Nominations and elections for commissioners must be by partisan elections.'
           citation: 'MCL 46.411'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-37'
+            quote: 'The county board of commissioners, either at a session held not later than October 31 in each year or at a special meeting held for a local tax collecting unit that approves under section 44a(2) the accelerated collection in a summer property tax levy of a millage that had been previously billed and collected as in a preceding tax year as part of the winter property tax levy, shall ascertain and determine the amount of money to be raised for county purposes'
+            citation: 'MCL 211.37'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-34'
+            quote: 'If, on the examination, the county board of commissioners considers the assessments to be relatively unequal, it shall equalize the assessments by adding to or deducting from the valuation of the taxable property in a township or city an amount which in the judgment of the county board of commissioners will produce a sum which represents the true cash value of that property'
+            citation: 'MCL 211.34(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-7'
+            quote: 'It shall be the duty of the board, as often as shall be necessary, to cause the courthouse, jail, and all other public buildings and public offices of the county, to be duly repaired at the expense of the county.'
+            citation: 'MCL 46.7'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-224-20'
+            quote: 'If the determination of the board of county road commissioners shall not meet with the approval of a majority of the board of supervisors, then the said board of supervisors shall proceed to decide upon the amount of tax to be raised for such year in such county for the purposes aforesaid'
+            citation: 'MCL 224.20; MCL 46.416 (the board of supervisors is the county board of commissioners)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-11'
+            quote: 'Prescribe and fix the salaries and compensation of employees of the county if not fixed by law'
+            citation: 'MCL 46.11(g)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3201'
+            quote: 'A local unit of government may provide by zoning ordinance for the regulation of land development and the establishment of 1 or more districts within its zoning jurisdiction which regulate the use of land and structures'
+            citation: 'MCL 125.3201(1); 125.3102(o), (x) (a county is a local unit; its zoning jurisdiction excludes the areas subject to a township zoning ordinance)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-333-2413'
+            quote: 'Except if a district health department is created pursuant to section 2415, the local governing entity of a county shall provide for a county health department which meets the requirements of this part, and may appoint a county board of health.'
+            citation: 'MCL 333.2413'
         pay:
           local: true
         pay_range: null
@@ -305,7 +445,42 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-411'
           quote: 'Nominations and elections for commissioners must be by partisan elections.'
           citation: 'MCL 46.411'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-37'
+            quote: 'The county board of commissioners, either at a session held not later than October 31 in each year or at a special meeting held for a local tax collecting unit that approves under section 44a(2) the accelerated collection in a summer property tax levy of a millage that had been previously billed and collected as in a preceding tax year as part of the winter property tax levy, shall ascertain and determine the amount of money to be raised for county purposes'
+            citation: 'MCL 211.37'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-34'
+            quote: 'If, on the examination, the county board of commissioners considers the assessments to be relatively unequal, it shall equalize the assessments by adding to or deducting from the valuation of the taxable property in a township or city an amount which in the judgment of the county board of commissioners will produce a sum which represents the true cash value of that property'
+            citation: 'MCL 211.34(2)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-7'
+            quote: 'It shall be the duty of the board, as often as shall be necessary, to cause the courthouse, jail, and all other public buildings and public offices of the county, to be duly repaired at the expense of the county.'
+            citation: 'MCL 46.7'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-224-20'
+            quote: 'If the determination of the board of county road commissioners shall not meet with the approval of a majority of the board of supervisors, then the said board of supervisors shall proceed to decide upon the amount of tax to be raised for such year in such county for the purposes aforesaid'
+            citation: 'MCL 224.20; MCL 46.416 (the board of supervisors is the county board of commissioners)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-46-11'
+            quote: 'Prescribe and fix the salaries and compensation of employees of the county if not fixed by law'
+            citation: 'MCL 46.11(g)'
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-125-3201'
+            quote: 'A local unit of government may provide by zoning ordinance for the regulation of land development and the establishment of 1 or more districts within its zoning jurisdiction which regulate the use of land and structures'
+            citation: 'MCL 125.3201(1); 125.3102(o), (x) (a county is a local unit; its zoning jurisdiction excludes the areas subject to a township zoning ordinance)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-333-2413'
+            quote: 'Except if a district health department is created pursuant to section 2415, the local governing entity of a county shall provide for a county health department which meets the requirements of this part, and may appoint a county board of health.'
+            citation: 'MCL 333.2413'
         pay:
           local: true
         pay_range: null
@@ -366,7 +541,17 @@ government_types:
           source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
           quote: 'The CEO shall be elected at large on a partisan basis for a 4 year term.'
           citation: 'Wayne County Charter § 9.111(a)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+            quote: 'The CEO shall prepare and submit a proposed appropriation ordinance and comprehensive budget for the County in the form established by the County Commission.'
+            citation: 'Wayne County Charter § 5.121'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.waynecountymi.gov/files/assets/mainsite/v/2/commission/documents/county-history/charter-through-aug-6-2024-issued-9-27-24_1.pdf'
+            quote: 'The division of Labor Relations shall act for the County under the direction of the CEO in the negotiation and administration of collective bargaining contracts.'
+            citation: 'Wayne County Charter § 4.323(b)'
         pay:
           local: true
         pay_range: null
@@ -421,7 +606,17 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-559'
           quote: 'A county executive who is a qualified elector in the county shall be elected on a partisan basis for a term of 4 years concurrent with the term of the county prosecuting attorney, county clerk, county register of deeds, county treasurer, county sheriff, elected county auditors, and county drain commissioner.'
           citation: 'MCL 45.559(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-558'
+            quote: 'Not less than 90 days before the next succeeding fiscal year, prepare and submit to the board a recommended annual county budget and work program, and administer the expenditure of funds in accordance with appropriations.'
+            citation: 'MCL 45.558(1)(d)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-45-566'
+            quote: 'All other personnel and employee relations functions of the county shall be performed by the department of personnel and employee relations, the county manager or elected county executive and the board of county commissioners.'
+            citation: 'MCL 45.566'
         pay:
           local: true
         pay_range: null
@@ -476,7 +671,17 @@ government_types:
           source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
           quote: 'The Executive shall be elected at large on a partisan basis for a 4 -year term.'
           citation: 'Macomb County Charter § 3.2'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+            quote: 'The Executive shall prepare and administer a comprehensive balanced budget in a manner which assures coordination among Agencies.'
+            citation: 'Macomb County Charter § 8.6.1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.macombgov.org/sites/default/files/files/2022-12/ethics_charter-final.pdf'
+            quote: 'Notwithstanding the requirements set forth in Section 7.3.1, the Executive shall submit all collective bargaining agreements to the Commission for final ratification or rejection.'
+            citation: 'Macomb County Charter § 7.3.2'
         pay:
           local: true
         pay_range: null
@@ -531,7 +736,12 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
           quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
           citation: 'MCL 168.192'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-51-75'
+            quote: 'The sheriff shall have the charge and custody of the jails of his county, and of the prisoners in the same; and shall keep them himself, or by his deputy or jailer.'
+            citation: 'MCL 51.75'
         pay:
           local: true
         pay_range: null
@@ -591,7 +801,12 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
           quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
           citation: 'MCL 168.192'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-23'
+            quote: 'The chief or only judge of probate of the county or probate court district, the county clerk, and the county treasurer shall constitute a board of county election commissioners for each county.'
+            citation: 'MCL 168.23(1)'
         pay:
           local: true
         pay_range: null
@@ -643,7 +858,12 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
           quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
           citation: 'MCL 168.192'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-129-91'
+            quote: 'the governing body by resolution may authorize its investment officer to invest the funds of that public corporation in 1 or more of the following:'
+            citation: 'MCL 129.91(1) (the investment officer is the treasurer or other person designated by statute or charter)'
         pay:
           local: true
         pay_range: null
@@ -703,7 +923,12 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-192'
           quote: 'at which time the qualified and registered electors of each political party may vote for party candidates for the offices.'
           citation: 'MCL 168.192'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-49-153'
+            quote: 'The prosecuting attorneys shall, in their respective counties, appear for the state or county, and prosecute or defend in all the courts of the county, all prosecutions, suits, applications and motions whether civil or criminal, in which the state or county may be a party or interested.'
+            citation: 'MCL 49.153'
         pay:
           local: true
         pay_range: null
