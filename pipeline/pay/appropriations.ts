@@ -72,6 +72,8 @@ const SCHEDULES = new Map<string, PayPeriod>([
     'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
     { from: '2025-07-01', through: '2027-06-30' },
   ],
+  // Open SD reports current rates. Start at observation and recheck at the fiscal boundary.
+  ['https://open.sd.gov/executive_salaries.aspx', { from: '2026-12-21', through: '2027-06-30' }],
   // Oklahoma Board on Legislative Compensation, order of November 2025,
   // paragraph (a). The fifteenth day after the next general election is
   // November 18, 2026. Recheck for the corresponding 2028 transition.

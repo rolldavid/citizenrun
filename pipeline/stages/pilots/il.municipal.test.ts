@@ -142,7 +142,7 @@ describe('Illinois municipal family', () => {
       'village-clerk': ['eligibility', 'pay'],
       mayor: ['applies_to', 'term_years', 'eligibility', 'pay'],
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
-      'city-treasurer': ['applies_to', 'eligibility', 'pay'],
+      'city-treasurer': ['applies_to', 'eligibility', 'pay', 'seats'],
       'city-council': [],
       // The statute pass: the clerk is a township officer (O-K); the township board sets each
       // township officer's pay (60 ILCS 1/65-20(a)).
@@ -175,6 +175,20 @@ describe('Illinois municipal family', () => {
         const before = originalOffices.find((o) => o.key === entry.key);
         expect(before, entry.key).toBeDefined();
         if (before === undefined) continue;
+        if (entry.key === 'city-treasurer') {
+          // The only seat edit restores the remainder of the statute's sentence.
+          const count = before.seats.count;
+          if (!count) throw new Error('missing original city treasurer count');
+          expect(entry.seats).toEqual({
+            ...before.seats,
+            count: {
+              ...count,
+              quote:
+                count.quote +
+                ' (except in the case of a city of 10,000 or fewer inhabitants that, by ordinance, allows for the appointment of a city treasurer by the mayor, subject to the advice and consent of the city council).',
+            },
+          });
+        }
         expect(strip(entry, fields), entry.key).toEqual(strip(before, fields));
         compared += 1;
       }

@@ -197,10 +197,19 @@ export function arkansasProof(row: PayRegisterRow, units: UnitIndex): PayRegiste
 
 async function download(ctx: RunContext): Promise<string> {
   const source = (await loadSources()).find((r) => r.id === AR_REGISTER);
-  check(source && isReadSource(source) && source.url === AR_URL && source.terms_read_on);
+  // This single statewide edition is a bulk dataset. The same publisher's
+  // individual county directory pages have their own collection rules.
+  check(
+    source &&
+      isReadSource(source) &&
+      source.url === AR_URL &&
+      source.terms_read_on &&
+      source.kind === 'dataset' &&
+      source.fetch_class === 'dataset',
+  );
   const response = await ctx.fetcher.fetch({
     url: AR_URL,
-    class: 'adapter',
+    class: source.fetch_class,
     state: 'AR',
     maxBytes: 2_000_000,
   });

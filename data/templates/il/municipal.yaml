@@ -597,7 +597,9 @@ government_types:
           count:
             value: 1
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-15-5.htm
-            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer
+            # Confirm the local selection method before projecting a contest in a
+            # smaller city. A current officer directory cannot establish that fact.
+            quote: In all cities incorporated under this Code there shall be elected a mayor, alderpersons, a city clerk, and a city treasurer (except in the case of a city of 10,000 or fewer inhabitants that, by ordinance, allows for the appointment of a city treasurer by the mayor, subject to the advice and consent of the city council).
             citation: 65 ILCS 5/3.1-15-5
           district_count: null
           label_pattern: null

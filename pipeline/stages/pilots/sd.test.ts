@@ -638,7 +638,9 @@ describe('South Dakota statute pass, merged', () => {
       officeTypeIds,
     );
     expect(
-      file.entries.map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
+      file.entries
+        .filter((e) => e.applies_to.jurisdiction_kind === 'special_district')
+        .map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
     ).toEqual([
       ['sd-rural-fire-protection-district-maximum', null, 4000, 'day'],
       ['sd-ambulance-district-maximum', null, 4000, 'day'],

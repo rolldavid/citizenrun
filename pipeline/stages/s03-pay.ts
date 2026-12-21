@@ -35,6 +35,7 @@ import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropr
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
 import { arkansasProof } from '../sources/pay/ar-aac.ts';
 import { iowaProof } from '../sources/pay/ia-isac.ts';
+import { citationText } from '../collect/citation-pages.ts';
 import { savedSalaryText } from '../pay/saved-salary.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
 import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
@@ -395,6 +396,7 @@ export async function groundStatutes(
       class: 'crawl',
       method: 'GET',
       state,
+      ...(state === 'NV' ? { checkCitation: true as const } : {}),
       ...validators,
     });
     bump(counts, 'statute_pages');
@@ -428,13 +430,15 @@ export async function groundStatutes(
       }
     } else {
       const saved =
-        (result.kind === 'disallowed' && result.reason === 'local_only') ||
-        ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
-          result.kind === 'error' &&
-          result.reason === 'network' &&
-          result.status === null)
-          ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
-          : null;
+        result.kind === 'disallowed' && result.reason === 'local_only' && result.localBrowser
+          ? await citationText(ctx, state, url, before?.checked_at ?? null)
+          : (result.kind === 'disallowed' && result.reason === 'local_only') ||
+              ((url === MI_SALARY_ISSUE || url === NC_SALARY_ISSUE) &&
+                result.kind === 'error' &&
+                result.reason === 'network' &&
+                result.status === null)
+            ? await savedSalaryText(ctx, state, url, before?.checked_at ?? null)
+            : null;
       if (saved === null) {
         readable = false;
         if (before !== null) pages.push(before);

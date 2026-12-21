@@ -17,6 +17,7 @@ import type { BrowserSession } from './fetch/browser.ts';
 import type { BrowserPath } from './fetch/types.ts';
 import { HostRegistry, readQueue, removeFromQueue } from './fetch/hosts.ts';
 import type { QueueEntry } from './fetch/hosts.ts';
+import type { QueuedPages } from '../collect/queue-pages.ts';
 import type { RunContext } from './runner.ts';
 
 /** The purpose of a queued URL whose body only has to reach the raw cache. */
@@ -209,6 +210,7 @@ export async function runLocalFetch(
   ctx: RunContext,
   opts: {
     state: string | null;
+    pending?: QueuedPages | undefined;
     /** The entries of data/snapshot-sources.yaml; those marked `blocked: true` are taken here. */
     snapshots: readonly SnapshotSource[];
     browser: () => Promise<BrowserSession>;
@@ -222,7 +224,9 @@ export async function runLocalFetch(
   const refuses = opts.refuses ?? (() => false);
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
-  const hosts = registry.blockedHosts();
+  const blocked = new Set(registry.blockedHosts());
+  const scope = pages === null ? undefined : opts.pending;
+  const hosts = scope?.only ? scope.hosts : [...new Set([...blocked, ...(scope?.hosts ?? [])])];
   if (hosts.length === 0) {
     ctx.log.info('local_fetch.none');
   }
@@ -238,6 +242,11 @@ export async function runLocalFetch(
       if (opts.state !== null && entry.state !== opts.state) {
         continue;
       }
+      if (
+        (scope?.only || !blocked.has(host)) &&
+        (!isPageUrl(entry.url) || !scope?.accepts(host, entry))
+      )
+        continue;
       if (stopped) {
         hostLeft += 1;
         continue;
@@ -266,7 +275,7 @@ export async function runLocalFetch(
 
   // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver),
   // except one whose page collect-local refuses (ruling R2): it is never loaded.
-  const blocked = opts.snapshots.filter((entry) => {
+  const blockedSnapshots = (scope?.only ? [] : opts.snapshots).filter((entry) => {
     if (entry.blocked !== true) {
       return false;
     }
@@ -281,8 +290,8 @@ export async function runLocalFetch(
     }
     return true;
   });
-  if (blocked.length > 0) {
-    const outcomes = await runSnapshots(ctx, blocked, {
+  if (blockedSnapshots.length > 0) {
+    const outcomes = await runSnapshots(ctx, blockedSnapshots, {
       includeBlocked: true,
       states: opts.state === null ? 'all' : [opts.state],
       browser: opts.browser,

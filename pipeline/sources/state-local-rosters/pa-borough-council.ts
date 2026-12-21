@@ -1,3 +1,5 @@
+import { countyCouncilReceipt } from './pa-borough-register.ts';
+
 // PA Borough Code §§806, 811–815. Seven council members alone do not
 // establish at-large elections. Require the county's two consecutive regular
 // general-election contests to cover all seven seats. No ward, district,
@@ -93,7 +95,8 @@ function coversBorough(label: string, base: string) {
 }
 
 export function paCouncil(county: string, id: string, base: string, day: string) {
-  if (county !== 'ALLEGHENY' || day < '2026-12-21' || day >= '2027-11-02') return null;
+  if (day < '2026-12-21' || day >= '2027-11-02') return null;
+  if (county !== 'ALLEGHENY') return countyCouncilReceipt(county, id, base);
   const matches = allegheny.filter(([key]) => key === id);
   const pair = matches[0];
   if (!pair || matches.length !== 1) return null;
