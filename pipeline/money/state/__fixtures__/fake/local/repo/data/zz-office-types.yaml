@@ -1,0 +1,15 @@
+# The office types' levels the local coverage reads (fixture)
+- id: state-house
+  level: state
+- id: state-senate
+  level: state
+- id: governor
+  level: state
+- id: attorney-general
+  level: state
+- id: mayor
+  level: local
+- id: city-council
+  level: local
+- id: county-commission
+  level: county

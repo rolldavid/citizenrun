@@ -695,3 +695,200 @@ describe('the join of statewide persons', () => {
     ]);
   });
 });
+
+// ---------------------------------------------------------------------------------------------
+// Local offices
+
+const FIXTUREVILLE = 'tiger:place:9912345';
+const JURISDICTIONS = [
+  { source_key: FIXTUREVILLE, name: 'City of Fixtureville' },
+  { source_key: 'tiger:county:99001', name: 'Fixture County' },
+  // Two jurisdictions of one compared name: a filer naming it resolves to neither.
+  { source_key: 'tiger:place:9900007', name: 'City of Fixturebay' },
+  { source_key: 'tiger:county:99007', name: 'Fixturebay County' },
+];
+
+const LOCAL_TEXTS: Readonly<Record<string, string>> = {
+  Mayor: 'mayor',
+  'City Council': 'city-council',
+};
+
+function localProfile(
+  tiers: readonly JoinTier[],
+  extra: Partial<StateAdapterProfile> = {},
+): StateAdapterProfile {
+  return {
+    ...profile(tiers),
+    localOfficeOf: (officeText, jurisdictionText) => {
+      const officeTypeId = officeText === null ? undefined : LOCAL_TEXTS[officeText];
+      return officeTypeId === undefined || jurisdictionText === null
+        ? null
+        : { officeTypeId, jurisdictionName: jurisdictionText, district: null };
+    },
+    ...extra,
+  };
+}
+
+function localPerson(
+  key: string,
+  first: string,
+  last: string,
+  officeTypeId: string,
+  extra: Partial<StatePerson> = {},
+): StatePerson {
+  return person(key, first, last, {
+    officeKey: `zz-fixtureville-${officeTypeId}`,
+    chamber: null,
+    officeTypeId,
+    district: null,
+    jurisdictionKey: FIXTUREVILLE,
+    localDistrict: null,
+    ...extra,
+  });
+}
+
+function localFiler(
+  filerId: string,
+  candidateName: string,
+  officeText: string,
+  jurisdictionText: string | null,
+  district: string | null = null,
+  electionYear: number | null = 2025,
+): StateFiler {
+  return { filerId, officeText, district, candidateName, electionYear, jurisdictionText };
+}
+
+function proposeLocal(
+  persons: readonly StatePerson[],
+  filers: readonly StateFiler[],
+  options: { profile?: StateAdapterProfile; pairs?: ReadonlySet<string> } = {},
+): { proposals: LinkProposal[]; noFiler: string[] } {
+  return proposeLinks({
+    persons,
+    filers,
+    profile: options.profile ?? localProfile(['jurisdiction_office_full_name']),
+    rule: 'latest_campaign',
+    pairs: options.pairs ?? NO_PAIRS,
+    today: TODAY,
+    jurisdictions: JURISDICTIONS,
+  });
+}
+
+const NORA = localPerson(
+  'roster:zz-fixtureville-council:fixture-nora',
+  'Nora',
+  'Fixturelane',
+  'city-council',
+  {
+    localDistrict: 'district-1',
+  },
+);
+const NORA_TWO = localPerson(
+  'roster:zz-fixtureville-council:fixture-nora-two',
+  'Nora',
+  'Fixturelane',
+  'city-council',
+  { localDistrict: 'district-2' },
+);
+const MIA = localPerson('roster:zz-fixtureville-mayor:fixture-mia', 'Mia', 'Fixturemayor', 'mayor');
+
+describe('the join of local persons', () => {
+  it('a local filer resolves to its jurisdiction and office type', () => {
+    const filers = [
+      localFiler('L1', 'Mia Fixturemayor', 'Mayor', 'FIXTUREVILLE CITY'),
+      // The same name for the county's mayor, or a council seat, is not the city's mayor.
+      localFiler('L2', 'Mia Fixturemayor', 'Mayor', 'Fixture County'),
+      localFiler('L3', 'Mia Fixturemayor', 'City Council', 'City of Fixtureville'),
+    ];
+    const proposed = proposeLocal([MIA], filers);
+    expect(
+      proposed.proposals.map((p) => [p.personKey, p.filerId, p.tier, p.outcome, p.cycle]),
+    ).toEqual([[MIA.personKey, 'L1', 'jurisdiction_office_full_name', 'proposed', 2025]]);
+    // Without localOfficeOf no filer names a local office.
+    expect(
+      proposeLocal([MIA], filers, { profile: profile(['jurisdiction_office_full_name']) }),
+    ).toEqual({ proposals: [], noFiler: [MIA.personKey] });
+  });
+
+  it("a council filer links to the holder of its district and not the other district's", () => {
+    const filers = [
+      localFiler('C1', 'Nora Fixturelane', 'City Council', 'City of Fixtureville', 'District 1'),
+    ];
+    const proposed = proposeLocal([NORA, NORA_TWO], filers);
+    expect(proposed.proposals.map((p) => [p.personKey, p.filerId, p.outcome])).toEqual([
+      [NORA.personKey, 'C1', 'proposed'],
+    ]);
+    expect(proposed.noFiler).toEqual([NORA_TWO.personKey]);
+    // A filer that names no seat may be either holder's: one filer for two people is ambiguous.
+    const unseated = [localFiler('C2', 'Nora Fixturelane', 'City Council', 'City of Fixtureville')];
+    expect(
+      proposeLocal([NORA, NORA_TWO], unseated).proposals.map((p) => [p.personKey, p.outcome]),
+    ).toEqual([
+      [NORA.personKey, 'ambiguous'],
+      [NORA_TWO.personKey, 'ambiguous'],
+    ]);
+  });
+
+  it('the given-name rule holds for local people', () => {
+    const bob = localPerson(
+      'roster:zz-fixtureville-mayor:fixture-bob',
+      'Bob',
+      'Fixturemayor',
+      'mayor',
+    );
+    const filers = [localFiler('M1', 'Robert Fixturemayor', 'Mayor', 'City of Fixtureville')];
+    expect(proposeLocal([bob], filers)).toEqual({ proposals: [], noFiler: [bob.personKey] });
+    const nickname = proposeLocal([bob], filers, { pairs: new Set(['robert|bob']) });
+    expect(nickname.proposals.map((p) => [p.filerId, p.outcome, p.evidence.givenNameRule])).toEqual(
+      [['M1', 'proposed', 'nickname']],
+    );
+    const other = [localFiler('M2', 'Sam Fixturemayor', 'Mayor', 'City of Fixtureville')];
+    expect(proposeLocal([bob], other, { pairs: new Set(['robert|bob']) }).proposals).toEqual([]);
+  });
+
+  it('a filer whose jurisdiction name matches two jurisdictions is not linked', () => {
+    const bay = localPerson(
+      'roster:zz-fixturebay-mayor:fixture-mia',
+      'Mia',
+      'Fixturemayor',
+      'mayor',
+      {
+        jurisdictionKey: 'tiger:place:9900007',
+      },
+    );
+    const filers = [localFiler('B1', 'Mia Fixturemayor', 'Mayor', 'Fixturebay')];
+    expect(proposeLocal([bay], filers)).toEqual({ proposals: [], noFiler: [bay.personKey] });
+    // The full name tier, where the profile lists it, still proposes the filer for review.
+    const fallback = proposeLocal([bay], filers, {
+      profile: localProfile(['jurisdiction_office_full_name', 'full_name']),
+    });
+    expect(fallback.proposals.map((p) => [p.filerId, p.tier, p.outcome])).toEqual([
+      ['B1', 'full_name', 'proposed'],
+    ]);
+  });
+
+  it('a local person is linked only through jurisdiction_office_full_name or full_name', () => {
+    // A legislative filer of the same name and number: the chamber tiers never try a local person.
+    const legislative = [filer('H1', 'Nora Fixturelane', 2025, 'house', '1')];
+    const chambers = localProfile([
+      'chamber_district_family',
+      'chamber_full_name',
+      'office_full_name',
+    ]);
+    expect(proposeLocal([NORA], legislative, { profile: chambers })).toEqual({
+      proposals: [],
+      noFiler: [NORA.personKey],
+    });
+    const withFullName = localProfile(['chamber_district_family', 'full_name']);
+    expect(
+      proposeLocal([NORA], legislative, { profile: withFullName }).proposals.map((p) => p.tier),
+    ).toEqual(['full_name']);
+    // A legislator is never tried on the local tier, even when the profile lists it first.
+    const jane = person('openstates:ocd-person/zz-jane', 'Jane', 'Fixture');
+    const local = [localFiler('L9', 'Jane Fixture', 'Mayor', 'City of Fixtureville')];
+    const legislator = proposeLocal([jane], local, {
+      profile: localProfile(['jurisdiction_office_full_name', 'chamber_district_family']),
+    });
+    expect(legislator).toEqual({ proposals: [], noFiler: [jane.personKey] });
+  });
+});

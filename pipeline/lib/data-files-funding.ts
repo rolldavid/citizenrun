@@ -113,11 +113,35 @@ type Letter =
   | 'X'
   | 'Y'
   | 'Z';
-/** Two upper-case letters. */
-export type StateScopeCode = `${Letter}${Letter}`;
+/** Two upper-case letters, or a local scope `<ST>-<LOCAL>`. */
+export type StateScopeCode = `${Letter}${Letter}` | `${Letter}${Letter}-${string}`;
 
-/** A state code, typed so that a test of `scope === 'federal'` narrows the union to the federal entry. */
-const StateScopeCodeSchema = StateCodeSchema.transform((code) => code as StateScopeCode);
+/** A state or local scope: `<ST>`, or `<ST>-<LOCAL>` for a city or county system that is not the state's. */
+const STATE_SCOPE = /^[A-Z]{2}(-[A-Z0-9]{2,8})?$/;
+/** A local scope `<ST>-<LOCAL>`. */
+const LOCAL_SCOPE = /^[A-Z]{2}-[A-Z0-9]{2,8}$/;
+const MoneyStateScopeSchema = z.string().regex(STATE_SCOPE);
+
+/**
+ * A state or local scope, typed so that a test of `scope === 'federal'` narrows the union to the
+ * federal entry.
+ */
+const StateScopeCodeSchema = MoneyStateScopeSchema.transform((code) => code as StateScopeCode);
+
+/**
+ * The local offices a scope covers (PIPE-money "Who is covered"): those of every jurisdiction of
+ * the scope's state but `state:<ST>`, or of the listed jurisdiction keys.
+ */
+const LocalCoverageSchema = z.strictObject({
+  jurisdictions: z.union([
+    z.literal('all'),
+    z
+      .array(SourceKeySchema)
+      .min(1)
+      .max(500)
+      .superRefine(onePer((key) => key, 'one entry per jurisdiction')),
+  ]),
+});
 
 const StateScopeSchema = z
   .strictObject({
@@ -130,8 +154,26 @@ const StateScopeSchema = z
     state_site_url: HttpsUrlSchema,
     // The scope also covers the state's elected statewide offices (PIPE-money "Who is covered").
     statewide: z.boolean().default(false),
+    // The scope also covers the local offices of these jurisdictions; a local scope covers only them.
+    local: LocalCoverageSchema.optional(),
   })
   .superRefine((entry, ctx) => {
+    if (LOCAL_SCOPE.test(entry.scope)) {
+      if (entry.local === undefined || entry.local.jurisdictions === 'all') {
+        issue(ctx, ['local'], 'a local scope lists its jurisdictions under local');
+      }
+      if (entry.statewide) {
+        issue(ctx, ['statewide'], 'a local scope covers its local offices only');
+      }
+    }
+    if (entry.local !== undefined && Array.isArray(entry.local.jurisdictions)) {
+      const state = `state:${entry.scope.slice(0, 2)}`;
+      entry.local.jurisdictions.forEach((key, i) => {
+        if (key === state) {
+          issue(ctx, ['local', 'jurisdictions', i], "the state's own jurisdiction is not local");
+        }
+      });
+    }
     // A state entry has no cycles: its windows come from PIPE-money-state.
     const host = new URL(entry.state_site_url).hostname.toLowerCase();
     if (!entry.official_hosts.some((pattern) => hostMatchesPattern(pattern, host))) {
@@ -142,7 +184,7 @@ const StateScopeSchema = z
     }
   });
 
-/** One entry per scope: `federal`, or a state code. */
+/** One entry per scope: `federal`, a state code, or a local scope. */
 const FundingScopeSchema = z.union([FederalScopeSchema, StateScopeSchema]);
 
 export const FundingScopesFileSchema = z
@@ -250,7 +292,7 @@ export type PlatformEntry = z.infer<typeof PlatformEntrySchema>;
 const LinkEntrySchema = z
   .strictObject({
     person: PersonKeySchema,
-    scope: z.union([z.literal('federal'), StateCodeSchema]),
+    scope: z.union([z.literal('federal'), MoneyStateScopeSchema]),
     decision: z.enum(['link', 'no_link', 'unregistered']),
     cycle: WindowYearSchema,
     fec_candidate_id: FecCandidateIdSchema.nullable(),
@@ -788,7 +830,8 @@ const StateDonorSchema = z
 
 export const StateDonorsFileSchema = z
   .strictObject({
-    state: StateCodeSchema,
+    // The folder's scope: a state code, or a local scope `<ST>-<LOCAL>`.
+    state: MoneyStateScopeSchema,
     // Null while the table is a draft; PIPE-money-state refuses a state whose table has none.
     reviewed_on: IsoDateSchema.nullable(),
     donors: z.array(StateDonorSchema).max(20_000),

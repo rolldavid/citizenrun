@@ -12,7 +12,8 @@ const ByIssue = z.record(z.string().min(1).max(60), Count);
 
 /** `topic-match-<ST>.json` once copied under `reports/funding/<version>/`. */
 export const StateTopicMatchReportSchema = z.strictObject({
-  state: z.string().regex(/^[A-Z]{2}$/),
+  // A state code, or a local money scope `<ST>-<LOCAL>` (D-942).
+  state: z.string().regex(/^[A-Z]{2}(-[A-Z0-9]{2,8})?$/),
   donors: Count,
   scanned: Count,
   issues_with_approved_block: Count,

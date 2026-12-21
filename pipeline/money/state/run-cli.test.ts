@@ -56,6 +56,28 @@ describe('the money-state command line', () => {
     expect(await main(['money-state', '--state', 'wa'], cliDeps())).toBe(2);
   });
 
+  it('--state ZZ-TOWN is accepted and --state zz-town exits 2', async () => {
+    // The test's environment loader throws, so reaching it proves the argument was accepted.
+    await expect(main(['money-state', '--state', 'ZZ-TOWN'], cliDeps())).rejects.toThrow(
+      'a refused argument reads no environment',
+    );
+    await expect(main(['money-state', '--state=ZZ-TOWN'], cliDeps())).rejects.toThrow(
+      'a refused argument reads no environment',
+    );
+    await expect(
+      main(['money-state', '--state', 'ZZ-TOWN', '--draft', '--out', 'drafts/zz-town'], cliDeps()),
+    ).rejects.toThrow('a refused argument reads no environment');
+    expect(errors).toEqual([]);
+    expect(await main(['money-state', '--state', 'zz-town'], cliDeps())).toBe(2);
+    expect(await main(['money-state', '--state', 'ZZ-'], cliDeps())).toBe(2);
+    expect(await main(['money-state', '--state', 'ZZ-TOWNSHIPS'], cliDeps())).toBe(2);
+    // One --state only, and a local scope never in a list.
+    expect(await main(['money-state', '--state', 'ZZ-TOWN', '--state', 'WA'], cliDeps())).toBe(2);
+    expect(await main(['money-state', '--state', 'WA,ZZ-TOWN'], cliDeps())).toBe(2);
+    // Another command does not take a local scope.
+    expect(await main(['money-state-due', '--state', 'ZZ-TOWN', '--days', '1'], cliDeps())).toBe(2);
+  });
+
   it('--state all with no reviewed state exits 0 and logs money_state.none_reviewed', async () => {
     const { log, lines } = captureLogger();
     const bucket = createMemoryBucket();

@@ -529,3 +529,186 @@ describe('loadStateDonorTable', () => {
     expect(() => loadStateDonorTable(repoWith(null), '../ZZ')).toThrow();
   });
 });
+
+describe('buildStatePersons: local offices', () => {
+  const FIXTUREVILLE = 'tiger:place:9912345';
+  const COUNTY = 'tiger:county:99001';
+  const MAYOR = 'zz-fixtureville-mayor';
+  const COUNCIL_2 = 'zz-fixtureville-council-district-2';
+  const COMMISSION = 'zz-fixture-county-commission';
+  const CITY_GOVERNOR = 'zz-fixtureville-governor';
+  const STATE_COMMISSION = 'zz-state-commission';
+  const MIA_KEY = 'roster:zz-fixtureville-mayor:fixture-0101';
+  const OMAR_KEY = 'roster:zz-fixtureville-council:fixture-0103';
+  const PAT_KEY = 'roster:zz-fixture-county-commission:fixture-0104';
+  const GUS_KEY = 'roster:zz-fixtureville-governor:fixture-0105';
+  const STU_KEY = 'roster:zz-state-commission:fixture-0106';
+  const LOCAL_TYPES: ReadonlySet<string> = new Set(['mayor', 'city-council', 'county-commission']);
+  const LOCAL_OFFICES: BOffice[] = [
+    office(MAYOR, {
+      jurisdiction_key: FIXTUREVILLE,
+      district_key: FIXTUREVILLE,
+      office_type_id: 'mayor',
+    }),
+    office(COUNCIL_2, {
+      jurisdiction_key: FIXTUREVILLE,
+      district_key: `ward:${FIXTUREVILLE}:district-2`,
+      office_type_id: 'city-council',
+    }),
+    office(COMMISSION, {
+      jurisdiction_key: COUNTY,
+      district_key: COUNTY,
+      office_type_id: 'county-commission',
+    }),
+    // A type whose level is not local, in the city, and a local type on the state's own
+    // jurisdiction: neither is a local office.
+    office(CITY_GOVERNOR, { jurisdiction_key: FIXTUREVILLE, office_type_id: 'governor' }),
+    office(STATE_COMMISSION, { jurisdiction_key: 'state:ZZ', office_type_id: 'county-commission' }),
+  ];
+  const LOCAL_HOLDERS = [
+    holder(MAYOR, MIA_KEY),
+    holder(COUNCIL_2, OMAR_KEY),
+    holder(COMMISSION, PAT_KEY),
+    holder(CITY_GOVERNOR, GUS_KEY),
+    holder(STATE_COMMISSION, STU_KEY),
+  ];
+  const LOCAL_PEOPLE = [
+    person(MIA_KEY, { name: 'Mia Fixturemayor', first_name: 'Mia', last_name: 'Fixturemayor' }),
+    person(OMAR_KEY, { name: 'Omar Fixturelane', first_name: 'Omar', last_name: 'Fixturelane' }),
+    person(PAT_KEY, { name: 'Pat Fixturecounty', first_name: 'Pat', last_name: 'Fixturecounty' }),
+    person(GUS_KEY),
+    person(STU_KEY),
+  ];
+
+  function local(extra: Partial<Parameters<typeof buildStatePersons>[0]> = {}) {
+    return buildStatePersons({
+      state: 'ZZ',
+      today: TODAY,
+      offices: OFFICES,
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+      filings: [],
+      elections: [],
+      pairs: new Set(),
+      localTypes: LOCAL_TYPES,
+      localOffices: LOCAL_OFFICES,
+      localHolders: LOCAL_HOLDERS,
+      localPeople: LOCAL_PEOPLE,
+      ...extra,
+    });
+  }
+
+  it('local offices are covered only with a local key and only in its jurisdictions', () => {
+    // No local key: the legislature only, and no person carries a jurisdiction.
+    const none = local();
+    expect(none.map((p) => p.personKey)).toEqual([ANDREW_KEY]);
+    expect(none[0]).not.toHaveProperty('jurisdictionKey');
+    expect(local({ local: null })).toEqual(none);
+
+    const listed = local({ local: { jurisdictions: [FIXTUREVILLE] } });
+    expect(
+      listed.map((p) => [
+        p.personKey,
+        p.officeKey,
+        p.officeTypeId,
+        p.chamber,
+        p.jurisdictionKey,
+        p.localDistrict,
+      ]),
+    ).toEqual([
+      [ANDREW_KEY, HOUSE, 'state-house', 'house', undefined, undefined],
+      [OMAR_KEY, COUNCIL_2, 'city-council', null, FIXTUREVILLE, 'district-2'],
+      [MIA_KEY, MAYOR, 'mayor', null, FIXTUREVILLE, null],
+    ]);
+
+    // `all`: every jurisdiction of the state but its own; a type of another level never.
+    const all = local({ local: { jurisdictions: 'all' } });
+    expect(all.map((p) => p.personKey)).toEqual([ANDREW_KEY, PAT_KEY, OMAR_KEY, MIA_KEY]);
+
+    // A local scope: no legislative seat.
+    const scope = local({ local: { jurisdictions: [FIXTUREVILLE] }, legislature: false });
+    expect(scope.map((p) => p.personKey)).toEqual([OMAR_KEY, MIA_KEY]);
+  });
+
+  it("a local office's filed candidate carries the office's jurisdiction and seat, and a holder's filing merges", () => {
+    const persons = local({
+      local: { jurisdictions: [FIXTUREVILLE] },
+      legislature: false,
+      filings: [
+        filing('zz-sos|omar', { first: 'Omar', last: 'Fixturelane' }, { office: COUNCIL_2 }),
+        filing('zz-sos|rae', { first: 'Rae', last: 'Fixturelane' }, { office: COUNCIL_2 }),
+        filing('zz-sos|pat', { first: 'Pat', last: 'Fixturecounty' }, { office: COMMISSION }),
+      ],
+    });
+    expect(
+      persons.map((p) => [p.personKey, p.role, p.officeKey, p.jurisdictionKey, p.localDistrict]),
+    ).toEqual([
+      ['filing:zz-sos|rae', 'candidate', COUNCIL_2, FIXTUREVILLE, 'district-2'],
+      [OMAR_KEY, 'both', COUNCIL_2, FIXTUREVILLE, 'district-2'],
+      [MIA_KEY, 'officeholder', MAYOR, FIXTUREVILLE, null],
+    ]);
+  });
+});
+
+describe('reading the local inputs', () => {
+  it("loadStatePersons with local reads every output that writes holders, gives the state's jurisdictions and lists the local outputs it had none of", async () => {
+    const bucket = createMemoryBucket();
+    const { ctx } = buildContext(bucket, '2026-03-01T12:00:00.000Z', 'fixture-state-inputs');
+    const place = 'tiger:place:9912345';
+    const mayor = 'zz-fixtureville-mayor';
+    const miaKey = 'roster:zz-fixtureville-mayor:fixture-0101';
+    await writeStage(ctx, 's02-known', 'ZZ', {
+      offices: OFFICES,
+      officeholders: [ANDREW_HOLDS],
+      people: [ANDREW],
+    });
+    await writeStage(ctx, 's04-expand', 'ZZ', {
+      elections: [],
+      offices: [
+        office(mayor, { jurisdiction_key: place, district_key: place, office_type_id: 'mayor' }),
+      ],
+    });
+    await writeStage(ctx, 's08-filings', 'ZZ', { zz_sos: [] });
+    await writeStage(ctx, 's09-local', 'ZZ', {
+      officeholders: [holder(mayor, miaKey)],
+      people: [person(miaKey, { name: 'Mia Fixturemayor', first_name: 'Mia' })],
+    });
+    const jurisdiction = (key: string, kind: string, name: string) => ({
+      source_key: key,
+      kind,
+      name,
+      state: 'ZZ',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    });
+    await writeStage(ctx, 's01-base', 'ZZ', {
+      jurisdictions: [
+        jurisdiction('state:ZZ', 'state', 'Fixture State'),
+        jurisdiction(place, 'city', 'City of Fixtureville'),
+      ],
+    });
+    const read = await loadStatePersons(ctx, 'ZZ', {
+      local: { jurisdictions: 'all' },
+      localTypes: new Set(['mayor']),
+    });
+    expect(read.missing).toEqual([]);
+    expect(read.localMissing).toEqual(['s02-coops', 's09-people', 's10-derive']);
+    expect(read.jurisdictions).toEqual([{ source_key: place, name: 'City of Fixtureville' }]);
+    expect(read.persons.map((p) => [p.personKey, p.jurisdictionKey])).toEqual([
+      [ANDREW_KEY, undefined],
+      [miaKey, place],
+    ]);
+    // Without local, the local outputs are not read and nothing local is given.
+    const plain = await loadStatePersons(ctx, 'ZZ');
+    expect(plain).toEqual({ persons: [read.persons[0]], missing: [] });
+  });
+});

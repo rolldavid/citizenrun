@@ -1,0 +1,82 @@
+[
+  {
+    "source_key": "roster:zz-fixtureville-mayor:fixture-0101",
+    "slug": "mia-fixturemayor-00000101",
+    "name": "Mia Fixturemayor",
+    "first_name": "Mia",
+    "middle_name": null,
+    "last_name": "Fixturemayor",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": true,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-fixtureville-mayor:fixture-0101",
+      "datasets": [
+        "fixture-roster"
+      ]
+    }
+  },
+  {
+    "source_key": "roster:zz-fixtureville-council:fixture-0102",
+    "slug": "nora-fixturelane-00000102",
+    "name": "Nora Fixturelane",
+    "first_name": "Nora",
+    "middle_name": null,
+    "last_name": "Fixturelane",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": true,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-fixtureville-council:fixture-0102",
+      "datasets": [
+        "fixture-roster"
+      ]
+    }
+  },
+  {
+    "source_key": "roster:zz-fixtureville-council:fixture-0103",
+    "slug": "omar-fixturelane-00000103",
+    "name": "Omar Fixturelane",
+    "first_name": "Omar",
+    "middle_name": null,
+    "last_name": "Fixturelane",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": true,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-fixtureville-council:fixture-0103",
+      "datasets": [
+        "fixture-roster"
+      ]
+    }
+  },
+  {
+    "source_key": "roster:zz-fixture-county-commission:fixture-0104",
+    "slug": "pat-fixturecounty-00000104",
+    "name": "Pat Fixturecounty",
+    "first_name": "Pat",
+    "middle_name": null,
+    "last_name": "Fixturecounty",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": true,
+    "origin": {
+      "created_by": "bundle",
+      "key": "roster:zz-fixture-county-commission:fixture-0104",
+      "datasets": [
+        "fixture-roster"
+      ]
+    }
+  }
+]

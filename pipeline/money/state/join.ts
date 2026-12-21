@@ -6,6 +6,8 @@ import { nameKey, parseName } from '@citizenrun/shared';
 import { nameTokens } from '../inputs.ts';
 import { cycleOfDate } from '../period.ts';
 import type { StatePerson } from './inputs.ts';
+import { jurisdictionKeyOf, seatLabelKey } from './local.ts';
+import type { JurisdictionName } from './local.ts';
 import { STATE_MONEY_FIRST_YEAR, datedCyclesSince } from './scope.ts';
 import type {
   Chamber,
@@ -147,6 +149,15 @@ type FilerView = {
   readonly chamber: Chamber | null;
   /** The statewide office type its office text names; null for any other office. */
   readonly officeType: string | null;
+  /**
+   * The local office its office and jurisdiction texts name: the office type, the jurisdiction
+   * key its name resolves to (null when none or two do) and its compared district label.
+   */
+  readonly local: {
+    readonly officeTypeId: string;
+    readonly jurisdictionKey: string | null;
+    readonly district: string | null;
+  } | null;
   readonly district: number | null;
   readonly variants: readonly NameVariant[];
   readonly tokens: ReadonlySet<string>;
@@ -217,20 +228,55 @@ function sameStatewideOffice(person: StatePerson, view: FilerView): boolean {
   );
 }
 
+/** A person of a local office: one whose office has a jurisdiction key. */
+function isLocalPerson(person: StatePerson): boolean {
+  return person.jurisdictionKey !== undefined && person.jurisdictionKey !== null;
+}
+
+/**
+ * A local person's office is the one the filer's texts name: the same office type, the filed
+ * jurisdiction name resolving to the person's jurisdiction, and the same district or position
+ * when both are known.
+ */
+function sameLocalOffice(person: StatePerson, view: FilerView): boolean {
+  if (!isLocalPerson(person) || view.local === null || view.local.jurisdictionKey === null) {
+    return false;
+  }
+  if (
+    person.officeTypeId === undefined ||
+    view.local.officeTypeId !== person.officeTypeId ||
+    view.local.jurisdictionKey !== person.jurisdictionKey
+  ) {
+    return false;
+  }
+  const mine = seatLabelKey(person.localDistrict ?? null);
+  return mine === null || view.local.district === null || mine === view.local.district;
+}
+
 /**
  * The tiers a person is tried on, in the profile's order. A legislator is never tried on
- * office_full_name; a statewide person only on office_full_name and full_name, or, where the
- * profile matches by name, office and district, on that one tier with no district.
+ * office_full_name or jurisdiction_office_full_name; a statewide person only on office_full_name
+ * and full_name, or, where the profile matches by name, office and district, on that one tier with
+ * no district; a local person only on jurisdiction_office_full_name, then full_name where the
+ * profile lists it.
  */
 function tiersFor(person: StatePerson, profile: StateAdapterProfile): readonly JoinTier[] {
+  if (isLocalPerson(person)) {
+    return profile.tiers.includes('full_name')
+      ? ['jurisdiction_office_full_name', 'full_name']
+      : ['jurisdiction_office_full_name'];
+  }
   if (person.chamber !== null) {
-    return profile.tiers.filter((tier) => tier !== 'office_full_name');
+    return profile.tiers.filter(
+      (tier) => tier !== 'office_full_name' && tier !== 'jurisdiction_office_full_name',
+    );
   }
   if (profile.tiers.includes('name_office_district_unique')) {
     return ['name_office_district_unique'];
   }
   const listed = profile.tiers.filter(
-    (tier) => tier === 'office_full_name' || tier === 'full_name',
+    (tier): tier is 'office_full_name' | 'full_name' =>
+      tier === 'office_full_name' || tier === 'full_name',
   );
   return listed.includes('office_full_name') ? listed : ['office_full_name', ...listed];
 }
@@ -263,6 +309,14 @@ function satisfiesTier(
         familyMatch(person, view) &&
         givenNameRule(person.firstName, view.variants, pairs) !== 'none'
       );
+    case 'jurisdiction_office_full_name':
+      // The office type, the jurisdiction and the seat; the family name in full, and the given
+      // name or a listed nickname of it.
+      return (
+        sameLocalOffice(person, view) &&
+        familyMatch(person, view) &&
+        givenNameRule(person.firstName, view.variants, pairs) !== 'none'
+      );
   }
 }
 
@@ -270,7 +324,11 @@ function agreeingTokens(person: StatePerson, view: FilerView): string[] {
   return [...new Set(nameTokens(person.name))].filter((token) => view.tokens.has(token));
 }
 
-/** Proposes each person's filer by the profile's tiers, in order; the first tier with a match decides. */
+/**
+ * Proposes each person's filer by the profile's tiers, in order; the first tier with a match
+ * decides. A local filer's jurisdiction name is resolved among `jurisdictions` (the B-jurisdictions
+ * of the scope's state; none by default).
+ */
 export function proposeLinks(input: {
   persons: readonly StatePerson[];
   filers: readonly StateFiler[];
@@ -278,16 +336,28 @@ export function proposeLinks(input: {
   rule: StateWindowRule;
   pairs: ReadonlySet<string>;
   today: string;
+  jurisdictions?: readonly JurisdictionName[];
 }): { proposals: LinkProposal[]; noFiler: string[] } {
   const { profile, pairs } = input;
+  const jurisdictions = input.jurisdictions ?? [];
   const views: FilerView[] = [...input.filers]
     .sort((a, b) => byteOrder(a.filerId, b.filerId))
     .map((filer) => {
       const variants = filerNameVariants(filer.candidateName, profile.nameFormat);
+      const local =
+        profile.localOfficeOf?.(filer.officeText, filer.jurisdictionText ?? null) ?? null;
       return {
         filer,
         chamber: profile.chamberOf(filer.officeText),
         officeType: profile.statewideOfficeOf?.(filer.officeText) ?? null,
+        local:
+          local === null
+            ? null
+            : {
+                officeTypeId: local.officeTypeId,
+                jurisdictionKey: jurisdictionKeyOf(local.jurisdictionName, jurisdictions),
+                district: seatLabelKey(local.district ?? filer.district),
+              },
         district: districtNumber(filer.district),
         variants,
         tokens: new Set(variants.flatMap((variant) => variant.tokens)),

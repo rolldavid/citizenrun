@@ -1088,7 +1088,7 @@ export async function loadFinanceCalendars(
   return rows;
 }
 
-// --- data/funding/states/<ST>/report-dates.yaml (DATA-funding-state-report-dates, D-945) ---
+// --- data/funding/states/<scope>/report-dates.yaml (DATA-funding-state-report-dates, D-945) ---
 
 /** The most calendar years a report-dates file spans: the current and the next two-year cycle. */
 const REPORT_DATES_YEARS = 4;
@@ -1109,7 +1109,8 @@ const StateReportDateSchema = z.strictObject({
  */
 export const StateReportDatesSchema = z
   .strictObject({
-    state: StateCodeSchema,
+    // The folder's scope: a state code, or a local scope `<ST>-<LOCAL>`.
+    state: z.string().regex(/^[A-Z]{2}(-[A-Z0-9]{2,8})?$/),
     source_url: SafeUrlSchema,
     checked_on: CalendarDateSchema,
     dates: z.array(StateReportDateSchema).min(1).max(200),

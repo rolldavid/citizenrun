@@ -348,6 +348,49 @@ describe('the funding files', () => {
     expect(problemsOf(federal).length).toBeGreaterThan(0);
   });
 
+  it('a local scope loads with its jurisdictions, and a state scope may cover local offices', async () => {
+    const LOCAL = `- scope: ZZ-TOWN
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: ['*.fixture.example']
+  totals_as_filed: false
+  state_site_url: https://search.fixture.example/town
+`;
+    const scopesOf = (root: string) => loadFundingFiles(root).scopes;
+    const listed = await fixtureRoot({
+      'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}  local:\n    jurisdictions: all\n${LOCAL}  local:\n    jurisdictions: [tiger:place:9912345]\n`,
+    });
+    expect(problemsOf(listed)).toEqual([]);
+    expect(
+      scopesOf(listed).map((s): [string, unknown] => [s.scope, 'local' in s ? s.local : null]),
+    ).toEqual([
+      ['federal', null],
+      ['ZZ', { jurisdictions: 'all' }],
+      ['ZZ-TOWN', { jurisdictions: ['tiger:place:9912345'] }],
+    ]);
+    // A local scope lists its jurisdictions, covers no statewide office and never `all`.
+    for (const local of [
+      '',
+      '  local:\n    jurisdictions: all\n',
+      '  statewide: true\n  local:\n    jurisdictions: [tiger:place:9912345]\n',
+      '  local:\n    jurisdictions: [state:ZZ]\n',
+      '  local:\n    jurisdictions: []\n',
+    ]) {
+      const root = await fixtureRoot({
+        'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}${LOCAL}${local}`,
+      });
+      expect(problemsOf(root).join('\n')).toContain('scopes.yaml: [2]');
+    }
+    // A scope's local part is upper case, two to eight letters or digits.
+    for (const scope of ['zz-town', 'ZZ-', 'ZZ-TOWNSHIPS', 'ZZTOWN']) {
+      const root = await fixtureRoot({
+        'scopes.yaml': `${STATE_SCOPE('*.fixture.example')}${LOCAL.replace('ZZ-TOWN', scope)}  local:\n    jurisdictions: [tiger:place:9912345]\n`,
+      });
+      expect(problemsOf(root).length).toBeGreaterThan(0);
+    }
+  });
+
   it('scopes need exactly one federal entry and ascending cycles', async () => {
     const none = await fixtureRoot({ 'scopes.yaml': '[]\n' });
     expect(problemsOf(none).length).toBeGreaterThan(0);
