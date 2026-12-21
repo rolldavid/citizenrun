@@ -88,6 +88,7 @@ export const RenderedLineTemplate = {
   moneylink_form3l: 'money.link_form3l',
   moneylink_state_report: 'money.link_state_report',
   moneyplatform_total: 'money.platform_total',
+  moneytotals_conflict: 'money.totals_conflict',
   recorddirection_line: 'record.direction_line',
   recordall_for: 'record.all_for',
   recordall_against: 'record.all_against',

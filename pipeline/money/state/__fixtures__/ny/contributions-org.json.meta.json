@@ -1,0 +1,10 @@
+{
+  "url": "https://data.ny.gov/resource/e9ss-239a.json?%24select=filer_id%2Celection_year%2Cfiling_abbrev%2Cr_amend%2Cfiling_sched_abbrev%2Ccntrbr_type_desc%2Cflng_ent_name%2Corg_amt%2Csched_date&%24where=filer_id+in%2820710%2C361008%2C414462%2C445891%29+AND+filing_sched_abbrev+in%28%27A%27%2C%27B%27%2C%27C%27%2C%27D%27%29+AND+sched_date+between+%272023-01-01T00%3A00%3A00.000%27+and+%272024-12-31T23%3A59%3A59.999%27+AND+%28cntrbr_type_desc+in%28%27Partnership+including+LLPs%27%2C%27Corporation%27%2C%27Committee%27%2C%27Political+Action+Committee+%28PAC%29%27%2C%27Political+Committee%27%2C%27Union%27%2C%27Association%27%2C%27Professional%2FLimited+Liability+Company+%28PLLC%2FLLC%29%27%2C%27Other%27%29+OR+%28filing_sched_abbrev+in%28%27B%27%2C%27C%27%29+AND+%28cntrbr_type_desc+IS+NULL+OR+cntrbr_type_desc%3D%27Unitemized%27%29%29%29&%24order=%3Aid&%24limit=50000",
+  "fetchedAt": "2026-12-20T22:14:11.184Z",
+  "sha256": "ff455ac111cad7c48e9acc37d965480b0e799a3998b757fbe830fc31e2e97c6c",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "698412927f30a7e1aa0689ab9927c3eb935ad62130fbfc221a67531b780e18be",
+  "transformations": [
+    "cut to 20 of 319 rows: filers 20710 and 361008 and 414462 and 445891, 2023-01-01 to 2024-12-31, flng_ent_name holding an organisation word"
+  ]
+}

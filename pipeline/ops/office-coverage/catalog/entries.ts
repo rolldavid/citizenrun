@@ -1844,6 +1844,23 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     },
   ),
   entry(
+    'funding.totals-check',
+    'derived',
+    [
+      'TotalsCheck#agreement',
+      'TotalsCheck#rowsCents',
+      'TotalsCheck#secondSourceCents',
+      'TotalsCheck#secondSourceUrl',
+    ],
+    {
+      ...MONEY,
+      upstream: ['money:periods'],
+      freshness: 'money',
+      dimensions: ['funding'],
+      note: 'The agency’s own summary figure is compared with the itemised receipts; null on a federal period.',
+    },
+  ),
+  entry(
     'funding.person-facts',
     'collected',
     ['PersonMoney#name', 'PersonMoney#asFiled', 'PersonMoney#stateSiteUrl'],

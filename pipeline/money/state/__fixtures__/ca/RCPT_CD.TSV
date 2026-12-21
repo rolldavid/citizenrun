@@ -1,0 +1,13 @@
+FILING_ID	AMEND_ID	LINE_ITEM	REC_TYPE	FORM_TYPE	TRAN_ID	ENTITY_CD	CTRIB_NAML	CTRIB_NAMF	CTRIB_NAMT	CTRIB_NAMS	CTRIB_CITY	CTRIB_ST	CTRIB_ZIP4	CTRIB_EMP	CTRIB_OCC	CTRIB_SELF	TRAN_TYPE	RCPT_DATE	DATE_THRU	AMOUNT	CUM_YTD	CUM_OTH	CTRIB_DSCR	CMTE_ID	TRES_NAML	TRES_NAMF	TRES_NAMT	TRES_NAMS	TRES_CITY	TRES_ST	TRES_ZIP4	INTR_NAML	INTR_NAMF	INTR_NAMT	INTR_NAMS	INTR_CITY	INTR_ST	INTR_ZIP4	INTR_EMP	INTR_OCC	INTR_SELF	CAND_NAML	CAND_NAMF	CAND_NAMT	CAND_NAMS	OFFICE_CD	OFFIC_DSCR	JURIS_CD	JURIS_DSCR	DIST_NO	OFF_S_H_CD	BAL_NAME	BAL_NUM	BAL_JURIS	SUP_OPP_CD	MEMO_CODE	MEMO_REFNO	BAKREF_TID	XREF_SCHNM	XREF_MATCH	INT_RATE	INTR_CMTEID
+2935827	0	23	RCPT	A	FIXTURE-1	COM	Californians Allied for Patient Protection PAC (CAPP PAC)				Testville	ZZ	00000					5/7/2024 12:00:00 AM		1000				920780																																						
+2829240	1	26	RCPT	A	FIXTURE-2	COM	Californians Allied for Patient Protection (CAPP PAC) PAC				Testville	ZZ	00000					4/21/2023 12:00:00 AM		1000				920780																																						
+2850360	1	7	RCPT	A	FIXTURE-3	COM	California Almond Industry PAC, Sponsored by the Almond Alliance of California				Testville	ZZ	00000					8/25/2023 12:00:00 AM		1500				1365388																																						
+2850360	1	2	RCPT	A	FIXTURE-4	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture			9/29/2023 12:00:00 AM		100																																										
+2850360	1	3	RCPT	A	FIXTURE-5	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture			9/29/2023 12:00:00 AM		100																																										
+2850360	1	5	RCPT	A	FIXTURE-6	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture			9/28/2023 12:00:00 AM		150																																										
+2829240	1	2	RCPT	A	FIXTURE-7	COM	Associated General Contractors PAC				Testville	ZZ	00000					5/24/2023 12:00:00 AM		1500				890194																																						
+2829240	1	6	RCPT	A	FIXTURE-8	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture		I	4/21/2023 12:00:00 AM		100												Person				Testville	ZZ	00000																								
+2829240	1	35	RCPT	A	FIXTURE-9	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture		I	6/24/2023 12:00:00 AM		250												Person				Testville	ZZ	00000																								
+2829240	1	36	RCPT	A	FIXTURE-10	IND	Person	Fixture			Testville	ZZ	00000	Fixture	Fixture		I	4/27/2023 12:00:00 AM		500												Person				Testville	ZZ	00000																								
+2850360	0	1	RCPT	A	FIXTURE-11	OTH					Testville	ZZ	00000					9/26/2023 12:00:00 AM		1500																																										
+2850360	1	75	RCPT	C	FIXTURE-12	COM	California Forestry Association PAC				Testville	ZZ	00000					8/16/2023 12:00:00 AM		170.95				761244																																						

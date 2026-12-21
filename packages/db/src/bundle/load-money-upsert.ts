@@ -406,6 +406,10 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyKindFileName, UpsertS
         int('form3l_lobbyist_count'),
         big('form3l_lobbyist_cents'),
         json('platform_totals'),
+        // D-944: absent from a bundle before TOTALS_CHECK_REVISION, so null.
+        big('second_source_cents'),
+        text('second_source_url'),
+        text('totals_agreement'),
         text('coverage'),
         day('through'),
         instant('checked_at'),

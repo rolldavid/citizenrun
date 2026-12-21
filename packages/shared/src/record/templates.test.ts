@@ -126,6 +126,7 @@ const ADDED_FUNDING_VALUES: Record<string, string[]> = {
   'money.link_form3l': ['recipientCommittee', 'periodFrom', 'periodTo'],
   'money.link_state_report': ['agency'],
   'money.platform_total': ['platform', 'amountCents', 'cycle'],
+  'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
 };
 
 // The wire values of every template, written out by hand.
@@ -280,8 +281,8 @@ const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'p
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(83);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(83);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(84);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(84);
     expect(FUNDING_TEMPLATE_IDS.slice(73)).toEqual(Object.keys(ADDED_FUNDING_VALUES));
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
@@ -316,7 +317,7 @@ describe('the template ids', () => {
 
   it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(128);
+    expect(ids).toHaveLength(129);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
@@ -345,9 +346,9 @@ describe('the template ids', () => {
     }
   });
 
-  it('the earlier office, local, Form 3L, state and platform ids carry their values', () => {
+  it('the earlier office, local, Form 3L, state, platform and totals check ids carry their values', () => {
     const added = { ...ADDED_RECORD_VALUES, ...ADDED_FUNDING_VALUES };
-    expect(Object.keys(added)).toHaveLength(14);
+    expect(Object.keys(added)).toHaveLength(15);
     const values: Readonly<Record<string, readonly string[]>> = TEMPLATE_VALUES;
     for (const [id, keys] of Object.entries(added)) {
       expect(values[id], id).toEqual(keys);

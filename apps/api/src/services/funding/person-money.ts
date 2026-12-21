@@ -26,6 +26,7 @@ import type {
   PersonMoney,
   RenderedLine,
   StateLobbyingLine,
+  TotalsCheck,
 } from '@citizenrun/shared';
 import {
   compareRows,
@@ -38,12 +39,14 @@ import {
   shortList,
   showAllQuery,
   stateSummaryLine,
+  TOTALS_AGREEMENTS,
 } from '@citizenrun/shared/funding';
 import type {
   MoneyChanges,
   PeriodInput,
   PlatformTotalInput,
   SourceCredit,
+  TotalsAgreement,
 } from '@citizenrun/shared/funding';
 import { fundingNoneKey, fundingShown, itemUrl, line } from '@citizenrun/shared/record';
 import type { NoneLine } from '@citizenrun/shared/record';
@@ -343,6 +346,7 @@ function emptyPeriod(
     platformTotals: [],
     sources: null,
     groups: [],
+    totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
     noneReportTargets: { ie: null, committeeMoney: null },
@@ -444,6 +448,8 @@ async function coveredPeriod(
       person.name,
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
     ),
+    // D-944: the totals check is a state period's; a federal period reconciles through its filers.
+    totalsCheck: null,
     ieNone: lines.ieNone,
     noneItemUrls: {
       ie: ieShown ? noneUrl(ieKey) : null,
@@ -470,6 +476,52 @@ function seatOf(cycles: readonly MoneyPersonCycleRow[]): PersonMoney['seat'] {
     upInCycle: row.seatUpInCycle ?? false,
     nextElectionYear: row.nextElectionYear,
     line: line('money.seat_window', { nextElectionYear: row.nextElectionYear }),
+  };
+}
+
+function storedAgreement(stored: string | null): TotalsAgreement | null {
+  return TOTALS_AGREEMENTS.find((value) => value === stored) ?? null;
+}
+
+/**
+ * A state period's totals check (L-money-agreement, D-944): the person cycle's stored result and
+ * figures, as stored, never recomputed or adjusted; `money.totals_conflict` for a conflict when the
+ * agency and the window are known. Null when the person cycle carries no totals check (a bundle
+ * older than the totals-check revision).
+ */
+function totalsCheckOf(
+  person: PeriodPerson,
+  facts: ScopeFacts,
+  pc: MoneyPersonCycleRow,
+): TotalsCheck | null {
+  const agreement = storedAgreement(pc.totalsAgreement);
+  if (agreement === null) {
+    return null;
+  }
+  const rowsCents = pc.totalReceiptsCents;
+  const secondSourceCents = pc.secondSourceCents;
+  const conflictLine =
+    agreement === 'conflict' &&
+    facts.agency !== null &&
+    pc.windowFrom !== null &&
+    pc.windowTo !== null &&
+    rowsCents !== null &&
+    secondSourceCents !== null
+      ? line('money.totals_conflict', {
+          name: person.name,
+          agency: facts.agency,
+          rowsCents,
+          secondSourceCents,
+          from: pc.windowFrom,
+          to: pc.windowTo,
+        })
+      : null;
+  return {
+    agreement,
+    rowsCents,
+    secondSourceCents,
+    secondSourceUrl: pc.secondSourceUrl,
+    line: conflictLine,
   };
 }
 
@@ -529,6 +581,7 @@ async function coveredStatePeriod(
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
       STATE_GROUP_ORDER,
     ),
+    totalsCheck: totalsCheckOf(person, input.scope, pc),
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
     noneReportTargets: { ie: null, committeeMoney: null },

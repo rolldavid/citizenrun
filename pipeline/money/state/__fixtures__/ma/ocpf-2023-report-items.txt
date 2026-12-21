@@ -1,0 +1,11 @@
+Item_ID	Report_ID	Record_Type_ID	Date	Amount	Name	First_Name	Street_Address	City	State	Zip	Description	Related_CPF_ID	Occupation	Employer	Principal_Officer	Tender_Type_ID	Clarified_Name	Clarified_Purpose	Is_Supported	Is_Previous_Year_Receipt	
+FIXTURE-2023-1	868037	202	1/3/2023	100.0000	"Thomas M. Petrolati Committee"	""		Testville	ZZ	00000	""	11102	""	""	""	1	""	""	False	True	
+FIXTURE-2023-2	868021	201	1/3/2023	50.0000	Person	Fixture		Testville	ZZ	00000	""		""	""	""	1	""	""	False	True	
+FIXTURE-2023-3	868022	201	1/3/2023	50.0000	Person	Fixture		Testville	ZZ	00000	""		""	""	""	1	""	""	False	True	
+FIXTURE-2023-4	868023	201	1/3/2023	100.0000	Person	Fixture		Testville	ZZ	00000	""		""	""	""	1	""	""	False	True	
+FIXTURE-2023-5	870070	202	1/17/2023	250.0000	"TMN Massachusetts Political Action Committee of The MENTOR Network"	""		Testville	ZZ	00000	""	81044	""	""	""	1	""	""	False	True	
+FIXTURE-2023-6	866829	201	1/12/2023	25.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	1	""	""	False	False	
+FIXTURE-2023-7	866829	201	1/12/2023	50.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	6	""	""	False	False	
+FIXTURE-2023-8	868633	201	1/30/2023	10.0000	Person	Fixture		Testville	ZZ	00000	""		Fixture	Fixture	""	3	""	""	False	False	
+FIXTURE-2023-9	877423	205	1/13/2023	1.3400		""	""	""	ZZ	""			""	""	""		""	""	False	False	
+FIXTURE-2023-10	869232	801	1/31/2023	2150.0000	""	""	""	""	""	""			""	""	""		""	""	False		
