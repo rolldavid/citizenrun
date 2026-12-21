@@ -83,6 +83,16 @@ const columns = [
   'Election Status',
 ];
 const title = 'Precinct Committee Officer - ';
+// Preserve the literal party and office wording on the two county grids
+// that use different ballot titles.
+function officeTitle(s: WaElectedSource, party: 'democratic' | 'republican') {
+  const label = party === 'democratic' ? 'Democratic' : 'Republican';
+  if (s.county === 'Lewis')
+    return (party === 'democratic' ? 'Democrat' : label) + ' Precinct Committee Officer';
+  if (s.county === 'Stevens') return 'Precinct Committee Officer-' + label;
+  return title + label;
+}
+
 // This is election evidence only, useful at the start of the new term.
 // Recheck weekly for corrections. Stop after the opening quarter.
 export const waElectedPeriod = (day: string) => day >= '2026-12-01' && day < '2027-03-01';
@@ -91,6 +101,7 @@ export function waElectedPost(s: WaElectedSource, html: string) {
   const option = (selector: string, id: string, label: string) => {
     const chosen = $(selector + ' option[selected]');
     return (
+      $(selector).closest('form').is($('input[name="__VIEWSTATE"]').first().closest('form')) &&
       $(selector).length === 1 &&
       chosen.length === 1 &&
       chosen.attr('value') === id &&
@@ -133,7 +144,7 @@ export function waElectedMember(
     holder,
     seat,
     party,
-    officeTitle: title + label,
+    officeTitle: officeTitle(s, party),
     readOn: day,
     sourceUrl: s.url,
     asOf: '2026-08-04',
@@ -142,7 +153,7 @@ export function waElectedMember(
       s.county,
       'PRECINCT',
       seat,
-      title + label,
+      officeTitle(s, party),
       'Regular',
       '2',
       full,
@@ -183,9 +194,9 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
     const [, seat, race, term, length, full, , , , , preference, status, outcome] = fields;
     if (!seat || !race) return null;
     const party =
-      race === title + 'Democratic'
+      race === officeTitle(s, 'democratic')
         ? 'democratic'
-        : race === title + 'Republican'
+        : race === officeTitle(s, 'republican')
           ? 'republican'
           : null;
     if (!party) continue;

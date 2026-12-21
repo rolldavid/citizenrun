@@ -93,6 +93,21 @@ describe('Washington official county primary election status', () => {
       await fetcher.close();
     }
   });
+  it('requires county-specific party labels and preserves the printed contest in the proof', () => {
+    for (const [name, title] of [
+      ['lewis', 'Democrat Precinct Committee Officer'],
+      ['stevens', 'Precinct Committee Officer-Democratic'],
+    ] as const) {
+      const s = waElectedSource('wa-' + name + '-elected-pcos');
+      if (!s) throw Error('missing county');
+      const bytes = csv(winner.replace('Precinct Committee Officer - Democratic', title));
+      expect(waElectedCsv(s, bytes, day)?.rows).toMatchObject([
+        { party: 'democratic', officeTitle: title, quote: expect.stringContaining(title) },
+      ]);
+      expect(waElectedCsv(county, bytes, day)?.rows).toEqual([]);
+      expect(waElectedCsv(s, csv(winner), day)?.rows).toEqual([]);
+    }
+  });
   it('rejects incomplete, ambiguous and non-elected rows, including duplicate normalized names', () => {
     expect(
       read(winner, winner.replace('Avery', 'Morgan').replace('Elected', 'In Primary')),

@@ -16,6 +16,64 @@ const sources = new Map<string, (typeof waElectedSources)[number]>(
   waElectedSources.map((s) => [s.fips, s]),
 );
 
+// In these four counties the same printed name can have a different
+// number in 2020 and 2026. Only the following 30 label/ID pairs agree
+// across the 2020 VTD inventory and BOTH 2026 VoteWA precinct maps.
+// Okanogan has no such pairs. Do not transfer other names across maps.
+const renumbered = new Set(['Cowlitz', 'Lewis', 'Okanogan', 'San Juan']);
+const unchanged = new Set([
+  'tiger:vtd:53015000001|ALABAMA',
+  'tiger:vtd:53015000002|AMMONS',
+  'tiger:vtd:53015000003|ARKANSAS',
+  'tiger:vtd:53015000004|BAKERS',
+  'tiger:vtd:53015000005|BALTIMORE',
+  'tiger:vtd:53015000006|BEACON',
+  'tiger:vtd:53041000001|ADNA',
+  'tiger:vtd:53041000002|AGATE',
+  'tiger:vtd:53041000003|ALPHA',
+  'tiger:vtd:53041000004|BERWICK',
+  'tiger:vtd:53041000005|BIG BOTTOM',
+  'tiger:vtd:53041000006|BOISTFORT',
+  'tiger:vtd:53041000007|CINEBAR',
+  'tiger:vtd:53041000008|CLAQUATO',
+  'tiger:vtd:53041000009|COWLITZ',
+  'tiger:vtd:53041000300|MORTON',
+  'tiger:vtd:53041000400|MOSSYROCK',
+  'tiger:vtd:53041000600|PE ELL',
+  'tiger:vtd:53041000700|TOLEDO',
+  'tiger:vtd:53041000800|VADER',
+  'tiger:vtd:53055000013|SAN JUAN CENTRAL',
+  'tiger:vtd:53055000014|SAN JUAN WEST',
+  'tiger:vtd:53055000015|SAN JUAN NORTH',
+  'tiger:vtd:53055000016|SAN JUAN EAST',
+  'tiger:vtd:53055000017|TURN POINT',
+  'tiger:vtd:53055000022|ORCAS WEST',
+  'tiger:vtd:53055000023|ORCAS CENTRAL',
+  'tiger:vtd:53055000031|LOPEZ NORTH',
+  'tiger:vtd:53055000032|LOPEZ SOUTH',
+  'tiger:vtd:53055000041|SHAW',
+]);
+
+// These ballot labels include a separately printed number. Match both
+// the complete printed precinct name and its six-digit Census VTD code.
+// Numeric-only seats still need a numeric office title for the same code.
+function ballotKey(county: string, unit: string, seat: string) {
+  const name = seat.toUpperCase();
+  if (county === 'Franklin' || county === 'Douglas' || county === 'Yakima') {
+    const m = (county === 'Yakima' ? /^(\d{1,6})$/u : /^(?:PRECINCT|PCT) (\d{1,6})$/u).exec(name);
+    if (m?.[1]) return key(unit, '#' + m[1].padStart(6, '0'));
+  }
+  if (county === 'Grant' || county === 'Grays Harbor' || county === 'Walla Walla') {
+    const m = /^(.+?) (?:- )?(\d{1,6})$/u.exec(name);
+    if (m?.[1] && m[2]) return key(unit, m[1] + '#' + m[2].padStart(6, '0'));
+  }
+  if (county === 'Wahkiakum') {
+    const m = /^(\d{1,6}) - (.+)$/u.exec(name);
+    if (m?.[1] && m[2]) return key(unit, m[2] + '#' + m[1].padStart(6, '0'));
+  }
+  return null;
+}
+
 // Only match a current precinct office, never an approximate county seat.
 // Preserve punctuation in the labels. For numeric and district-precinct
 // labels require an independent match against the Census VTD identifier.
@@ -49,7 +107,10 @@ export function waElectedSeats(input: Input) {
     const label = key(unit, seat);
     const code = ref.district_key.slice(('tiger:vtd:' + source.fips).length);
     const numeric = /^(?:\d{1,6}|\d{2}-\d{3})$/u.test(seat);
+    const alternate = key(unit, (/^\d+$/u.test(seat) ? '' : seat) + '#' + code);
     if (
+      (renumbered.has(source.county) && !unchanged.has(ref.district_key + '|' + seat)) ||
+      (source.county === 'Lincoln' && ['000015', '000029', '000030'].includes(code)) ||
       !office ||
       office.jurisdictionKey !== unit ||
       office.officeTypeId !== ref.office_type_id ||
@@ -73,16 +134,34 @@ export function waElectedSeats(input: Input) {
       ref.track_set !== 'wa_filing_week' ||
       ref.identity !== unit + '|precinct-committee-officer|' + ref.district_key ||
       targets.has(label)
-    )
+    ) {
       targets.set(label, null);
-    else targets.set(label, { unit, slug: ref.slug });
+      targets.set(alternate, null);
+    } else {
+      const target = { unit, slug: ref.slug };
+      targets.set(label, target);
+      targets.set(alternate, targets.has(alternate) ? null : target);
+    }
   }
+  const resolve = (r: DirectoryHolder) => {
+    const s = waElectedSource(r.directory);
+    if (!s || !r.seat || !r.roster_party) return null;
+    const unit = 'party:WA:' + s.fips + ':' + r.roster_party;
+    const direct = key(unit, r.seat);
+    const alternate = ballotKey(s.county, unit, r.seat);
+    if (!alternate || !targets.has(alternate)) return targets.get(direct);
+    const target = targets.get(alternate);
+    if (!target || (targets.has(direct) && target !== targets.get(direct))) return null;
+    return target;
+  };
   const ambiguous = new Set<string>(),
     seen = new Set<string>();
   for (const r of input.rows) {
     if (!waElectedSource(r.directory) || !r.seat || !r.roster_party) continue;
     const id = nameKey(r.first, r.last);
+    const target = resolve(r);
     for (const k of [
+      ...(target ? ['office|' + target.slug] : []),
       key(r.directory + '|' + r.roster_party, r.seat),
       ...(id ? [r.directory + '|' + id] : []),
     ]) {
@@ -141,8 +220,8 @@ export function waElectedSeats(input: Input) {
     )
       continue;
     const unit = 'party:WA:' + s.fips + ':' + p;
-    const target = targets.get(key(unit, r.seat));
-    if (!target) continue;
+    const target = resolve(r);
+    if (!target || ambiguous.has('office|' + target.slug)) continue;
     const district = input.records.get(target.slug)?.district_key;
     const units = input.units.filter((u) => u.source_key === unit);
     if (

@@ -109,6 +109,43 @@ describe('VoteWA precinct officer evidence', () => {
     ])
       expect(placeDirectoryRows(bad).holdings).toEqual([]);
   });
+  it('checks both the complete label and Census identifier on the reviewed county formats', () => {
+    const pairs = [
+      ['franklin', '001', '000001', 'Precinct 1'],
+      ['douglas', '101', '000101', 'PCT 101'],
+      ['yakima', '101', '000101', '0101'],
+      ['grant', 'AIRPORT 2', '000057', 'Airport 2 057'],
+      ['grays-harbor', 'ABERDEEN LAKE', '000038', 'Aberdeen Lake 38'],
+      ['walla-walla', 'ABBOTT', '000031', 'Abbott 31'],
+      ['wahkiakum', 'DEEP RIVER', '000001', '001 - Deep River'],
+    ] as const;
+    for (const [county, label, code, reported] of pairs) {
+      const positive = fixture(label, code, county, reported);
+      expect(placeDirectoryRows(positive.args).holdings).toHaveLength(1);
+      expect(placeDirectoryRows(fixture(label, '000222', county, reported).args).holdings).toEqual(
+        [],
+      );
+      expect(
+        placeDirectoryRows(fixture('SOMETHING ELSE', code, county, reported).args).holdings,
+      ).toEqual([]);
+      expect(placeDirectoryRows(fixture(label, code, 'pierce', reported).args).holdings).toEqual(
+        [],
+      );
+    }
+    const { args, s, row } = fixture('001', '000001', 'franklin', 'Precinct 1');
+    const r = waElectedMember(s, 'democratic', '001', 'Morgan Sample', day);
+    const alias = r && directoryHolderOf(r);
+    if (!alias) throw Error('missing alternative label');
+    expect(placeDirectoryRows({ ...args, rows: [row, alias] }).holdings).toEqual([]);
+  });
+  it('withholds reused names where official 2026 precinct numbers changed', () => {
+    expect(placeDirectoryRows(fixture('ADNA', '000001', 'lewis').args).holdings).toHaveLength(1);
+    expect(placeDirectoryRows(fixture('ADNA', '000101', 'lewis').args).holdings).toEqual([]);
+    expect(placeDirectoryRows(fixture('AENEAS', '000048', 'okanogan').args).holdings).toEqual([]);
+    expect(placeDirectoryRows(fixture('HARR RURAL', '000015', 'lincoln').args).holdings).toEqual(
+      [],
+    );
+  });
   it('cannot displace newer holders, direct rosters or recorded vacancies', () => {
     const { args, target } = fixture();
     const { holdings } = placeDirectoryRows(args);
