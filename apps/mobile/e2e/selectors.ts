@@ -342,6 +342,18 @@ export const SELECTORS = {
     // Follow on the row of a single new follower.
     followBack: 'activity.follow-back',
   },
+  messages: {
+    // The list of conversations of the inbox, and of Requests.
+    inbox: 'messages.inbox',
+    requestsList: 'messages.requests',
+    requestsTab: 'messages.requests-tab',
+    newMessage: 'messages.new',
+    // Each conversation row.
+    row: 'messages.row',
+    // The recipient picker's field, and each account in it.
+    pickerSearch: 'messages.picker-search',
+    pickerRow: 'messages.picker-row',
+  },
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',

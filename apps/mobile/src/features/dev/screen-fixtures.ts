@@ -20,6 +20,7 @@ import {
   personFundingFixtures,
   personSectionFixtures,
 } from '@/features/funding/fixtures';
+import { InboxScreenView, RequestsScreenView, inboxFixtures } from '@/features/messages/fixtures';
 import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
@@ -242,6 +243,22 @@ const OFFICE_FIXTURE_TIME = new Date('2026-11-15T17:00:00.000Z');
 /** The shell of every settings screen: the app's, with Profile as the active item. */
 const SETTINGS_SHELL: ScreenShell = { mode: 'app', active: 'profile' };
 
+/** The shell of the inbox and Requests: the app's, with Messages as the active item. */
+const MESSAGES_SHELL: ScreenShell = { mode: 'app', active: 'messages' };
+/** The time the conversation fixtures are written at: under an hour after their newest message. */
+const MESSAGES_FIXTURE_TIME = new Date('2026-11-16T17:00:00.000Z');
+
+/** The fixtures of one module whose names start with `prefix`, less the ones `leave` names. */
+function fixturesNamed<VM>(
+  all: Readonly<Record<string, VM>>,
+  prefix: string,
+  leave: readonly string[] = [],
+): Readonly<Record<string, VM>> {
+  return Object.fromEntries(
+    Object.entries(all).filter(([name]) => name.startsWith(prefix) && !leave.includes(name)),
+  );
+}
+
 /** Screen id to its view and named fixtures. Each screen adds its row with its view. */
 export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   home: defineScreen(
@@ -410,6 +427,20 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     SETTINGS_SHELL,
   ),
   'system-suspended': defineScreen(SuspendedScreenView, suspendedFixtures, { mode: 'bare' }),
+  // The inbox and Requests share one fixtures module: each screen draws the states named for it.
+  // The wide state with a thread open is drawn with the thread's screen.
+  messages: defineScreen(
+    InboxScreenView,
+    fixturesNamed(inboxFixtures, 'inbox', ['inboxExpanded']),
+    MESSAGES_SHELL,
+    { now: MESSAGES_FIXTURE_TIME },
+  ),
+  'messages-requests': defineScreen(
+    RequestsScreenView,
+    fixturesNamed(inboxFixtures, 'requests'),
+    MESSAGES_SHELL,
+    { now: MESSAGES_FIXTURE_TIME },
+  ),
   // The safety feature's overlays over a plain page: one state of a flow in each fixture.
   'dev-safety': defineScreen(SafetyPreviewScreenView, SAFETY_FLOW_FIXTURES, { mode: 'bare' }),
   // The person's Funding and a committee's page: pushed pages, no navigation item lit.

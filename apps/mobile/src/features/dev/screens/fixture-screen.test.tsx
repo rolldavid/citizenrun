@@ -14,6 +14,7 @@ import {
   personFundingFixtures,
   personSectionFixtures,
 } from '@/features/funding/fixtures';
+import { inboxFixtures } from '@/features/messages/fixtures';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
 import { officeFixtures } from '@/features/office/fixtures';
 import { createFixtures, postFixtures } from '@/features/post/fixtures';
@@ -347,6 +348,14 @@ describe('the registry', () => {
       'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
       'system-suspended': Object.keys(suspendedFixtures).sort(),
       'dev-safety': Object.keys(safetyFixtures).sort(),
+      // One fixtures module for two screens: each lists the states named for it. The wide inbox
+      // with a thread open is drawn with the thread's screen.
+      messages: Object.keys(inboxFixtures)
+        .filter((name) => name.startsWith('inbox') && name !== 'inboxExpanded')
+        .sort(),
+      'messages-requests': Object.keys(inboxFixtures)
+        .filter((name) => name.startsWith('requests'))
+        .sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);
@@ -360,6 +369,11 @@ describe('the registry', () => {
     expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: 'home' });
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
     expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
+    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-requests']?.shell).toEqual({
+      mode: 'app',
+      active: 'messages',
+    });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();

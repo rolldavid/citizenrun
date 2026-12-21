@@ -53,6 +53,29 @@ export const STATES = {
     label: 'Queues',
     testID: 'gallery.tabs-overflow',
   },
+  // A tab that takes a test id of its own in place of the one derived from the row's.
+  partIds: {
+    tabs: [
+      { id: 'inbox', label: 'Inbox' },
+      { id: 'requests', label: 'Requests', count: 2 },
+    ],
+    active: 'inbox',
+    onChange: change,
+    label: 'Message boxes',
+    testID: 'gallery.tabs-part-ids',
+    partTestIDs: { requests: 'gallery.tabs-part-ids-own' },
+  },
+  // A count past the most that is written out.
+  countOverflow: {
+    tabs: [
+      { id: 'inbox', label: 'Inbox' },
+      { id: 'requests', label: 'Requests', count: 100 },
+    ],
+    active: 'requests',
+    onChange: change,
+    label: 'Message boxes',
+    testID: 'gallery.tabs-count-overflow',
+  },
   longLabels: {
     tabs: [
       { id: 'helpers', label: 'People who offered to help you' },

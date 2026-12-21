@@ -6382,6 +6382,61 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeReportSheet',
     auth: 'none',
   },
+  // Messages: the inbox and Requests, in the app's shell with Messages active.
+  { id: 'messages-inbox-loading', path: '/dev/screens/messages/inboxLoading', auth: 'none' },
+  { id: 'messages-inbox-ready', path: '/dev/screens/messages/inboxReady', auth: 'none' },
+  { id: 'messages-inbox-empty', path: '/dev/screens/messages/inboxEmpty', auth: 'none' },
+  { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
+  { id: 'messages-inbox-picker', path: '/dev/screens/messages/inboxPicker', auth: 'none' },
+  {
+    id: 'messages-inbox-picker-sharing',
+    path: '/dev/screens/messages/inboxPickerSharing',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-loading',
+    path: '/dev/screens/messages/inboxPickerLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-inbox-picker-empty',
+    path: '/dev/screens/messages/inboxPickerEmpty',
+    auth: 'none',
+  },
+  { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
+  { id: 'messages-inbox-error', path: '/dev/screens/messages/inboxError', auth: 'none' },
+  { id: 'messages-inbox-offline', path: '/dev/screens/messages/inboxOffline', auth: 'none' },
+  { id: 'messages-inbox-stale', path: '/dev/screens/messages/inboxStale', auth: 'none' },
+  {
+    id: 'messages-requests-requests-loading',
+    path: '/dev/screens/messages-requests/requestsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-ready',
+    path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-empty',
+    path: '/dev/screens/messages-requests/requestsEmpty',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-error',
+    path: '/dev/screens/messages-requests/requestsError',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-offline',
+    path: '/dev/screens/messages-requests/requestsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-requests-stale',
+    path: '/dev/screens/messages-requests/requestsStale',
+    auth: 'none',
+  },
   { id: 'dev-spike-card', path: '/dev/spikes/card', auth: 'none', prepare: waitForCardSpike },
   // The art contact sheet: every drawing the app holds, for the art review.
   { id: 'dev-art', path: '/dev/art', auth: 'none' },
