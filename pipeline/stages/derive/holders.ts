@@ -192,6 +192,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const checkedAt = general.checked_at ?? input.resultsCheckedAt;
 
     if (sourced.length === 0) {
+      // Count every declared winner before parsing any names. An unreadable
+      // name cannot resolve an uncertain district or a contested seat count.
+      if (winners.length > office.seats) {
+        bump(counts, 'derived_over_seats', winners.length);
+        continue;
+      }
       for (const winner of winners) {
         const key = winnerKey(winner);
         if (key === null || looksPersonal(winner.name)) {

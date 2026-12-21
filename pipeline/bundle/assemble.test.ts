@@ -973,6 +973,42 @@ describe('district registrations', () => {
 });
 
 describe('derived facts', () => {
+  it('rechecks cached derived cohorts against current office capacity without trimming winners', () => {
+    const key = 'zz-fixture-one';
+    const other = 'zz-fixture-two';
+    const rows = [
+      holder(key, 'result:zz1:one'),
+      holder(key, 'result:zz1:two'),
+      holder(other, 'result:zz2:one'),
+      holder(other, 'result:zz2:two'),
+    ];
+    const [state] = assemble(
+      inputs({
+        ...stateInputs({
+          expand: { offices: [office(key, { seats: 1 }), office(other, { seats: 2 })] },
+        }),
+        derive: {
+          meta: stageMeta('s10-derive'),
+          officeholders: rows,
+          people: rows.map((r) => person(r.person_key)),
+          person_aliases: rows.map((r) => ({
+            source_key: r.person_key + '|Fixture',
+            person_key: r.person_key,
+            alias: 'Fixture',
+          })),
+          facts: [],
+        },
+      }),
+    ).states;
+    expect(state?.rows.officeholders).toEqual(rows.slice(2));
+    expect(state?.rows.people.map((p) => p.source_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.rows.person_aliases.map((p) => p.person_key)).toEqual(
+      rows.slice(2).map((r) => r.person_key),
+    );
+    expect(state?.counts).toMatchObject({ derived_over_seats: 2, derived_holder_superseded: 0 });
+  });
   it('derived holders and facts are assembled with origin s10-derive', () => {
     const open = 'zz-fixture-open-seat';
     const held = 'zz-fixture-held-seat';

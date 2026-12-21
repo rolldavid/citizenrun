@@ -413,14 +413,29 @@ function assembleState(
   // wrote keeps that row. Step 1 makes none beside a sourced holder; this only keeps it so.
   const derive = input.derive;
   let derivedSuperseded = 0;
+  let derivedOverSeats = 0;
   if (derive !== undefined) {
     const held = new Set(
       rows.officeholders.filter((holder) => holder.until === null).map((h) => h.office_key),
     );
     const inBundle = derive.officeholders.filter((holder) => officeKeys.has(holder.office_key));
     counts.holder_office_missing += derive.officeholders.length - inBundle.length;
-    const derivedHolders = inBundle.filter((holder) => !held.has(holder.office_key));
-    derivedSuperseded = inBundle.length - derivedHolders.length;
+    const candidates = inBundle.filter((holder) => !held.has(holder.office_key));
+    derivedSuperseded = inBundle.length - candidates.length;
+    // A cached result may describe more winners than the latest office has
+    // seats. Keep the election result intact and withhold the entire cohort.
+    const byOffice = new Map<string, Set<string>>();
+    for (const h of candidates) {
+      const names = byOffice.get(h.office_key) ?? new Set<string>();
+      names.add(h.person_key);
+      byOffice.set(h.office_key, names);
+    }
+    const over = new Set<string>();
+    for (const office of rows.offices) {
+      if ((byOffice.get(office.source_key)?.size ?? 0) > office.seats) over.add(office.source_key);
+    }
+    const derivedHolders = candidates.filter((h) => !over.has(h.office_key));
+    derivedOverSeats = candidates.length - derivedHolders.length;
     const written = new Set(rows.people.map((person) => person.source_key));
     const named = new Set(derivedHolders.map((holder) => holder.person_key));
     const derivedPeople = derive.people.filter(
@@ -521,7 +536,13 @@ function assembleState(
       facts,
       origins,
       counts:
-        derive === undefined ? counts : { ...counts, derived_holder_superseded: derivedSuperseded },
+        derive === undefined
+          ? counts
+          : {
+              ...counts,
+              derived_holder_superseded: derivedSuperseded,
+              derived_over_seats: derivedOverSeats,
+            },
     },
     geometry: [...base.geometry, ...(known.geometry ?? []), ...coops.geometry, ...expand.geometry],
     refs: [...known.office_refs, ...coops.office_refs, ...expand.office_refs],
