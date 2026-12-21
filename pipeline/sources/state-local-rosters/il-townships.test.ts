@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
-import { parseAdamsTownships } from './il-townships.ts';
+import {
+  illinoisTownships,
+  illinoisTownOfficer,
+  parseAdamsTownships,
+  readIllinoisTownships,
+} from './il-townships.ts';
+import { sangamonTownEntries, sangamonTownLinks } from './il-sangamon-townships.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 
 const today = '2026-12-21';
 const people = ['Taylor Sample', 'River Example', 'Terry Fixture', 'Quinn Test'];
@@ -90,7 +98,7 @@ describe('Illinois township registers', () => {
       'il-fixture-3',
     ]);
     expect(
-      placed.holdings.every((h) => !h.since && !h.termEnd && h.proof.quote.endsWith('2029')),
+      placed.holdings.every((h) => !h.since && !h.termEnd && h.proof.quote?.endsWith('2029')),
     ).toBe(true);
   });
   it('rejects amended table shapes, incomplete groups, dated-out entries and assessors', () => {
@@ -130,5 +138,103 @@ describe('Illinois township registers', () => {
     ])
       expect(placeDirectoryRows({ ...f, ...change }).holdings).toHaveLength(0);
     expect(placeDirectoryRows(fixture('17167')).holdings).toHaveLength(0);
+  });
+});
+
+const sangamon = illinoisTownships[1];
+function clerkTable() {
+  const line = (y: number, columns: Record<number, string>) =>
+    Object.entries(columns).map(([x, str]) => ({ str, x: Number(x), y, width: 10 }));
+  return [
+    ...line(580, { 300: 'Fixture Township Officials' }),
+    ...line(552, { 611: 'Term', 650: 'Term' }),
+    ...line(540, {
+      49: 'Office',
+      102: 'First Name',
+      160: 'Last Name',
+      244: 'Address',
+      610: 'Begins',
+      651: 'Ends',
+      706: 'Party',
+    }),
+    ...[...people, 'Sam Sample'].flatMap((person, i) =>
+      line(510 - 22 * i, {
+        22: i === 4 ? 'Clerk' : 'Trustee',
+        99: person.split(' ')[0] ?? '',
+        157: person.split(' ')[1] ?? '',
+        214: 'private',
+        375: 'private',
+        611: '2025',
+        651: '2029',
+        709: 'private',
+      }),
+    ),
+  ];
+}
+describe('Sangamon clerk township registers', () => {
+  it('binds names and years only to the township attested by both the index and report', () => {
+    const data = sangamonTownEntries([clerkTable()], 'Fixture') ?? [];
+    expect(data).toHaveLength(5);
+    const placements = data.flatMap(({ role, first, last }) => {
+      const row = illinoisTownOfficer(sangamon, 'Fixture', role, first + ' ' + last, today);
+      const stored = row && directoryHolderOf(row);
+      return stored ? [stored] : [];
+    });
+    expect(JSON.stringify(placements)).not.toContain('private');
+    const placed = placeDirectoryRows({ ...fixture('17167'), rows: placements });
+    expect(placed.holdings).toHaveLength(5);
+    expect(
+      placed.holdings.every((h) => !h.since && !h.termEnd && h.proof.source_url === sangamon.url),
+    ).toBe(true);
+    expect(placeDirectoryRows({ ...fixture(), rows: placements }).holdings).toHaveLength(0);
+    expect(
+      placeDirectoryRows({
+        ...fixture('17167'),
+        rows: placements.map((r) => ({ ...r, term_start: null })),
+      }).holdings,
+    ).toHaveLength(0);
+  });
+  it('holds competing terms, missing or extra trustees, notes and malformed headings', () => {
+    const page = clerkTable();
+    expect(sangamonTownEntries([page], 'Other')).toBeNull();
+    expect(sangamonTownEntries([page, page], 'Fixture')).toBeNull();
+    expect(sangamonTownEntries([page.filter((c) => c.str !== 'Last Name')], 'Fixture')).toBeNull();
+    for (const next of [
+      page.filter((c) => c.y !== 510),
+      page.concat({ str: 'Trustee', x: 22, y: 310, width: 10 }),
+      page.concat({ str: 'Appointed 2026', x: 751, y: 510, width: 10 }),
+      page.map((c) => (c.str === '2025' && c.y === 510 ? { ...c, str: '2024' } : c)),
+      page.map((c) => (c.str === '2029' && c.y === 510 ? { ...c, x: 679 } : c)),
+      page.map((c) => (c.str === 'Taylor' ? { ...c, x: 233 } : c)),
+    ])
+      expect(sangamonTownEntries([next], 'Fixture')?.map((r) => r.role)).toEqual(['Clerk']);
+  });
+  it('stops on refusal, a changed directory or an unreviewed file host', async () => {
+    const bucket = createMemoryBucket();
+    let calls = 0;
+    const fetcher = {
+      ...fakeFetcher(bucket, {}),
+      stream: () => {
+        calls++;
+        return Promise.resolve({ kind: 'challenge' as const, status: 403 });
+      },
+    };
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(today + 'T12:00:00.000Z') });
+    expect(
+      (await readIllinoisTownships(ctx, { ...sangamon, url: 'https://example.invalid/' })).kind,
+    ).toBe('not_found');
+    expect(await readIllinoisTownships(ctx, sangamon)).toEqual({
+      kind: 'refused',
+      directory: sangamon.key,
+      url: sangamon.url,
+      status: 403,
+    });
+    expect(calls).toBe(1);
+    expect(bucket.keys()).toEqual([]);
+    expect(
+      sangamonTownLinks(
+        '<h1>Township Officials</h1><a href="https://example.invalid/file.pdf">Fixture Township Officials</a>',
+      ),
+    ).toBeNull();
   });
 });

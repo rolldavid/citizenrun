@@ -34437,6 +34437,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-17167-townships
+  kind: crawl_host
+  name: 'Township Officials'
+  publisher: 'Sangamon County Clerk'
+  url: https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/township
+  terms_url: https://sangamonil.gov/terms
+  terms_read_on: 2026-12-21
+  basis: 'The clerk expressly links the public township service reports. Terms require intended routes without overburdening the site. Communication services restrictions concern interactive services. Read only official role and service facts.'
+  licence_spdx: null
+  attribution: 'Sangamon County Clerk'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Require each report heading to match its township link. Keep only 2025 to 2029 terms on supported township offices. Omit contacts, temporary links, party labels, appointments and partial boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-courts-circuit-clerks
   kind: crawl_host
   name: 'Circuit Court Clerks'

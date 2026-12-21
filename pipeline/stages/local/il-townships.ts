@@ -1,6 +1,7 @@
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
 import {
   illinoisTownships,
+  townshipHeading,
   illinoisTownOfficer,
   ilTownPeriod,
 } from '../../sources/state-local-rosters/il-townships.ts';
@@ -59,7 +60,13 @@ export function illinoisTownSeats(input: {
   for (const ref of input.refs) {
     const unit = units.get(ref.jurisdiction_key);
     const role = roles.find((r) => r.template === ref.template_key);
-    if (!unit || !role || !illinoisTownships.some((s) => s.fips === ref.county_geoid)) continue;
+    if (
+      !unit ||
+      !role ||
+      !ref.county_geoid ||
+      !illinoisTownships.some((s) => s.fips === ref.county_geoid)
+    )
+      continue;
     const key = ref.county_geoid + '|' + unit.name.toLowerCase() + '|' + role.title;
     const office = input.records.get(ref.slug);
     // A second matching template (including an inactive or split record) is not a tiebreaker.
@@ -93,7 +100,11 @@ export function illinoisTownSeats(input: {
     const s = illinoisTownships.find((d) => d.key === row.directory);
     if (!s || !row.office_title) continue;
     const target = targets.get(
-      s.fips + '|' + row.unit_name.toLowerCase() + ' township|' + row.office_title,
+      s.fips +
+        '|' +
+        row.unit_name.toLowerCase() +
+        ' township|' +
+        townshipHeading(s.key, row.office_title),
     );
     if (!target) continue;
     const proof =

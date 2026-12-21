@@ -3273,7 +3273,7 @@ async function runRosters(
         (state === 'IL' &&
           (stored?.payload.outcomes[IL_CIRCUIT_CLERKS.key] === undefined ||
             (ilTownPeriod(ctx.today) &&
-              illinoisTownships.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+              illinoisTownships.some((s) => stored.payload.outcomes[s.key] === undefined)) ||
             stored.payload.outcomes[SANGAMON_COMMITTEE.key] === undefined ||
             stored.payload.outcomes[KANE_COMMITTEE.key] === undefined)) ||
         (state === 'NY' && stored?.payload.outcomes[NYC_COUNCIL.key] === undefined) ||
