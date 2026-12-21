@@ -10,3 +10,4 @@ export type {
   OfficeViewModel,
 } from './view-models/office.types';
 export { loadOfficeFundingPointer } from './components/funding-pointer-loader';
+export { loadOfficePage } from './components/office-page-loader';

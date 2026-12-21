@@ -15,7 +15,6 @@ import {
 import type {
   DealInput,
   ElectionView,
-  ErrorCode,
   FieldMeta,
   FieldReportField,
   FilingTrack,
@@ -1723,15 +1722,9 @@ export function presentActions(
   };
 }
 
-/**
- * The sentence of an error code. A failure with no code, and the one code whose sentence holds a
- * date this page does not have, read the generic sentence.
- */
-export function errorSentence(code: ErrorCode | null, t: TFunction): string {
-  return code === null || code === 'handle_change_too_soon'
-    ? t('errors:generic')
-    : t(`errors:${code}`);
-}
+// The sentence of an error code stands with the page's translate function, where the screen
+// reaches it without this module.
+export { errorSentence } from './use-office-t';
 
 type CardMeter = Omit<MeterProps, 'form' | 'onPress'>;
 
