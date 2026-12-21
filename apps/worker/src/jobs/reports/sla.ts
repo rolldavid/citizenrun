@@ -163,6 +163,7 @@ type DigestCounts = {
   reports: number;
   held_media: number;
   held_text: number;
+  claims: number;
   filings: number;
   field_reports: number;
   removals: number;
@@ -171,10 +172,10 @@ type DigestCounts = {
 
 // The daily digest: counts only, each under its placeholder name in opsAlert.moderationDigest.
 // `reports` is every open report, all reasons together; the held counts are the admin queue's
-// held-media and held-text tabs. No claims table exists yet, so `claims` is a true zero.
+// held-media and held-text tabs; `claims` is the pending claims, as the admin queue counts them.
 async function digest(ctx: JobContext, now: Date): Promise<void> {
-  // index: reports_queue, moderation_flags_open, unmatched_filings_open, field_reports_queue,
-  // removal_requests_queue, people_pending_links
+  // index: reports_queue, moderation_flags_open, claims_queue, unmatched_filings_open,
+  // field_reports_queue, removal_requests_queue, people_pending_links
   const [counts] = await ctx.db.execute<DigestCounts>(
     sql`select
           (select count(*)::int from reports where status = 'open') as reports,
@@ -185,6 +186,7 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
             where resolved_at is null and verdict = 'hold' and source <> 'reports'
               and (target_type in ('post', 'comment') or field in ('bio', 'name', 'handle')))
             as held_text,
+          (select count(*)::int from claims where status = 'pending') as claims,
           (select count(*)::int from unmatched_filings where resolved_at is null) as filings,
           (select count(*)::int from field_reports where status = 'open') as field_reports,
           (select count(*)::int from removal_requests where status = 'open') as removals,
@@ -200,7 +202,7 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
         reports: counts?.reports ?? 0,
         heldMedia: counts?.held_media ?? 0,
         heldText: counts?.held_text ?? 0,
-        claims: 0,
+        claims: counts?.claims ?? 0,
         filings: counts?.filings ?? 0,
         fieldReports: counts?.field_reports ?? 0,
         removals: counts?.removals ?? 0,
