@@ -29,7 +29,7 @@ import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { RelevanceDefaults } from '../shared/reference.ts';
 import { entryEligibility } from './eligibility.ts';
-import { matchUnit, patternMatches } from './match.ts';
+import { matchUnit, patternMatches, texasWaterBlock } from './match.ts';
 import { ohioCouncilChoices, ohioCouncilIdentityKey } from './ohio-councils.ts';
 import { NO_PAY_INPUTS, officePay } from './pay.ts';
 import type { OfficePayYear, PayInputs, StatedPay } from './pay.ts';
@@ -830,9 +830,27 @@ export function unitOffices(
         applying.length !== 1)
     )
       continue;
+    const shortWater =
+      ctx.state === 'TX' &&
+      match.kind === 'special_district' &&
+      texasWaterBlock(unit, template, match.index)
+        ? unit.txWater
+        : undefined;
+    if (
+      shortWater &&
+      (applying.length !== 1 ||
+        entry.key !== 'municipal-utility-district-directors' ||
+        entry.seats.arrangement !== 'at_large' ||
+        entry.seats.count?.value !== 5 ||
+        entry.district !== null)
+    )
+      continue;
     const made = entryOffices(template, entry, path, target, ctx, {
-      keepUnitIdentity: board !== undefined,
+      keepUnitIdentity: board !== undefined || shortWater !== undefined,
     });
+    if (shortWater) {
+      for (const draft of made.drafts) draft.office.field_meta['office_type_id'] = shortWater.proof;
+    }
     drafts.push(...made.drafts);
     fallbacks.push(...made.fallbacks);
     staggerUnmapped += made.staggerUnmapped;

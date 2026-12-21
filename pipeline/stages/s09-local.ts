@@ -332,6 +332,12 @@ import {
   kaneDistrict,
   readKane,
 } from '../sources/state-local-rosters/il-kane.ts';
+import {
+  loadTexasWater,
+  TX_WATER_PAGE,
+  TX_WATER_SOURCE,
+  TexasWaterSchema,
+} from '../sources/tx-water.ts';
 import { MANHATTAN } from '../sources/ny-manhattan.ts';
 import { cityEd } from '../sources/nyc-precincts.ts';
 import {
@@ -1199,6 +1205,7 @@ export type ElectionInputs = {
  * Legistar and Wikidata only.
  */
 export type LocalRosterDeps = {
+  readonly texasWater?: typeof loadTexasWater;
   readonly colorado?: typeof coloradoNotices;
   readonly illinois?: typeof checkIllinois;
   readonly iasb?: typeof checkIasb;
@@ -3135,6 +3142,25 @@ async function runRosters(
     });
   }
 
+  // Keep the authority on district class distinct from the people in the
+  // Comptroller attachment. Expansion needs both dated inputs.
+  const water = deps.texasWater;
+  if (state === 'TX' && water) {
+    const check = await refreshed(
+      ctx,
+      state,
+      'tx_water',
+      TexasWaterSchema,
+      weekly,
+      () => water(ctx),
+      dryRun,
+    );
+    if (check.read) {
+      record(TX_WATER_SOURCE, check.read, TX_WATER_PAGE);
+      add('tx_water_', { districts: check.read.payload.length, refreshed: Number(check.fresh) });
+    }
+    if (!check.fresh && weekly(check.read)) ctx.log.warn('local.tx_water_unverified', { state });
+  }
   // Special districts (Texas and Colorado).
   const districts = await refreshed(
     ctx,
@@ -4322,6 +4348,7 @@ export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void
 
 /** The roster readers of the command line, each scoped to one state. */
 export const LOCAL_ROSTERS: LocalRosterDeps = {
+  texasWater: loadTexasWater,
   colorado: coloradoNotices,
   illinois: checkIllinois,
   iasb: checkIasb,

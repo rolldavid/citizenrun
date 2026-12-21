@@ -29434,6 +29434,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: tx-tceq-water-districts
+  kind: crawl_host
+  name: 'Texas Water Districts'
+  publisher: 'Texas Commission on Environmental Quality'
+  url: https://data.texas.gov/dataset/Texas-Commission-on-Environmental-Quality-Texas-Wa/hr84-s96f
+  terms_url: https://www.tceq.texas.gov/help/policies/linking_policy.html
+  terms_read_on: 2026-12-21
+  basis: 'The TCEQ publishes public district facts on the state open data portal. Reuse only the public district number, name, type, county and activity status.'
+  licence_spdx: null
+  attribution: 'Texas Commission on Environmental Quality'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: TX
+  notes: 'One count and a five-column projection of the hr84-s96f register. Compare with the Comptroller and Census before assigning any office. A responsible party is never read as a director.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: tx-spdpid
   kind: crawl_host
   name: 'Special Purpose District Public Information Database, open-data files'
