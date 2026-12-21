@@ -1,8 +1,9 @@
 // Louisiana Board of Ethics campaign finance (PIPE-money-state-la): the `la-ethics` state funding
 // adapter. It streams the four-year `Contributions_<range>.csv` files without storing them, keeps
 // only candidates' reports, gives a filer an office and district only from the covered-office
-// people whose names agree with it and only when they all hold one seat (D-592), counts exact
-// repeated rows once (PC12B-33), and links each row to its filed report. An individual's name is
+// people whose names agree with it and only when they all hold one seat (D-592): a legislative seat,
+// or a statewide office with no district. It counts exact repeated rows once (PC12B-33), and links
+// each row to its filed report. An individual's name is
 // held only inside the repeat key's hash and, with the ZIP code, inside the contributor
 // classifier's keyed hash, both made while the row is read (12b invariant 6; D-946); no address,
 // city, description or employer column is ever read (INV-75, INV-86).
@@ -54,6 +55,24 @@ export const LA_CANDIDATE_REPORT_CODES: readonly string[] = ['F102', 'F103'];
 /** Both chambers are elected together every four years. */
 export const LA_ELECTIONS = { anchor: 2023, every: 4 } as const;
 export const LA_OFFICE_TEXT = { house: 'state-house', senate: 'state-senate' } as const;
+/**
+ * The statewide office types elected with the governor every four years (the `la_gubernatorial`
+ * schedules of data/templates/la.yaml), whose four-year windows are their campaigns. A statewide
+ * filer's office text is its office type. The Public Service Commission and the Supreme Court are
+ * elected on the congressional schedule, so a four-year window ending in a gubernatorial year is not
+ * their campaign: a filer placed only by such an office is not listed.
+ */
+export const LA_STATEWIDE_OFFICE_TYPES: readonly string[] = [
+  'governor',
+  'statewide-executive-other',
+  'secretary-of-state',
+  'attorney-general',
+  'state-treasurer',
+  'insurance-commissioner',
+  'state-education-board',
+];
+/** The statewide term the profile gives its statewide windows. */
+export const LA_STATEWIDE_TERM_YEARS = 4;
 /** Every column the adapter reads; no other column of a row is ever read. */
 export const LA_COLUMNS = [
   'ReportCode',
@@ -273,6 +292,32 @@ export type LaSeat = { readonly chamber: Chamber; readonly district: number };
 
 const CHAMBER_ORDER: Readonly<Record<Chamber, number>> = { house: 0, senate: 1 };
 
+/** A filer's name as the join reads it: its variants and their whole tokens. */
+function filerNameOf(filer: { last: string; first: string }): {
+  variants: ReturnType<typeof filerNameVariants>;
+  tokens: ReadonlySet<string>;
+} {
+  const variants = filerNameVariants(`${filer.last}, ${filer.first}`, 'last_first');
+  return { variants, tokens: new Set(variants.flatMap((variant) => variant.tokens)) };
+}
+
+/**
+ * Every token of the person's family name is a whole token of the filer's name, and the given name
+ * agrees exactly or by a listed nickname.
+ */
+function nameAgrees(
+  person: StatePerson,
+  name: ReturnType<typeof filerNameOf>,
+  pairs: ReadonlySet<string>,
+): boolean {
+  const family = nameTokens(person.lastName ?? '');
+  return (
+    family.length > 0 &&
+    family.every((token) => name.tokens.has(token)) &&
+    givenNameRule(person.firstName, name.variants, pairs) !== 'none'
+  );
+}
+
 /**
  * The distinct seats of the covered-office people whose names agree with a filer: every token of
  * the person's family name is a whole token of the filer's name, and the given name agrees exactly
@@ -284,18 +329,13 @@ export function seatsAgreeingWith(
   roster: readonly StatePerson[],
   pairs: ReadonlySet<string>,
 ): LaSeat[] {
-  const variants = filerNameVariants(`${filer.last}, ${filer.first}`, 'last_first');
-  const tokens = new Set(variants.flatMap((variant) => variant.tokens));
+  const name = filerNameOf(filer);
   const seats = new Map<string, LaSeat>();
   for (const person of roster) {
     if (person.district === null || person.chamber === null) {
       continue;
     }
-    const family = nameTokens(person.lastName ?? '');
-    if (family.length === 0 || !family.every((token) => tokens.has(token))) {
-      continue;
-    }
-    if (givenNameRule(person.firstName, variants, pairs) === 'none') {
+    if (!nameAgrees(person, name, pairs)) {
       continue;
     }
     seats.set(`${person.chamber}|${String(person.district)}`, {
@@ -306,6 +346,28 @@ export function seatsAgreeingWith(
   return [...seats.values()].sort(
     (a, b) => CHAMBER_ORDER[a.chamber] - CHAMBER_ORDER[b.chamber] || a.district - b.district,
   );
+}
+
+/**
+ * The distinct office types of the statewide people (no chamber) whose names agree with a filer, by
+ * the same name rule as seatsAgreeingWith; a statewide office has no district. In byte order.
+ */
+export function statewideOfficesAgreeingWith(
+  filer: { last: string; first: string },
+  roster: readonly StatePerson[],
+  pairs: ReadonlySet<string>,
+): string[] {
+  const name = filerNameOf(filer);
+  const offices = new Set<string>();
+  for (const person of roster) {
+    if (person.chamber !== null || person.officeTypeId === undefined) {
+      continue;
+    }
+    if (nameAgrees(person, name, pairs)) {
+      offices.add(person.officeTypeId);
+    }
+  }
+  return [...offices].sort(byteOrder);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -335,6 +397,12 @@ export const laEthicsProfile: StateAdapterProfile = {
     return officeText === null ? null : (CHAMBERS[officeText] ?? null);
   },
   termYears: { house: 4, senate: 4 },
+  statewideOfficeOf(officeText) {
+    return officeText !== null && LA_STATEWIDE_OFFICE_TYPES.includes(officeText)
+      ? officeText
+      : null;
+  },
+  statewideTermYears: LA_STATEWIDE_TERM_YEARS,
   duplicateRule: 'exact_repeat_other_report',
   reportUrl(reportId) {
     return laReportUrl(reportId);
@@ -463,7 +531,10 @@ function headerDate(value: string | null): string | null {
 export function makeLaEthicsAdapter(
   deps: LaAdapterDeps = {},
 ): StateMoneyAdapter & { report(): AdapterReport } {
-  const loadRoster = deps.loadRoster ?? loadStatePersons;
+  // The statewide people too: the adapter lists statewide campaigns (A1).
+  const loadRoster =
+    deps.loadRoster ??
+    ((ctx: RunContext, state: string) => loadStatePersons(ctx, state, { statewide: true }));
   const loadPairs = deps.loadPairs ?? loadNicknamePairs;
   const sources = deps.sources ?? loadSources;
   const classifier = deps.classifier ?? unclassifiedStateClassifier();
@@ -534,13 +605,19 @@ export function makeLaEthicsAdapter(
     const last = trimmed(record, 'FilerLastName');
     const first = trimmed(record, 'FilerFirstName');
     const seats = seatsAgreeingWith({ last, first }, known.persons, known.pairs);
+    const offices = statewideOfficesAgreeingWith({ last, first }, known.persons, known.pairs);
     let listed: FilerState['listed'] = null;
     const [seat] = seats;
-    if (seats.length === 1 && seat !== undefined) {
-      listed = { officeText: LA_OFFICE_TEXT[seat.chamber], district: String(seat.district) };
-    } else if (seats.length > 1) {
+    const [office] = offices;
+    if (seats.length + offices.length > 1) {
       listed = { officeText: null, district: null };
       bump('filer_seat_ambiguous');
+    } else if (seat !== undefined) {
+      listed = { officeText: LA_OFFICE_TEXT[seat.chamber], district: String(seat.district) };
+    } else if (office !== undefined && LA_STATEWIDE_OFFICE_TYPES.includes(office)) {
+      listed = { officeText: office, district: null };
+    } else if (office !== undefined) {
+      bump('filer_statewide_off_cycle');
     } else {
       bump('filer_no_covered_office');
     }
