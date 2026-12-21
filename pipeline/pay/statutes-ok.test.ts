@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { dataDir } from '../lib/paths.ts';
-import { officePay } from '../stages/expand/pay.ts';
+import { officePay, type DraftOfficeForPay } from '../stages/expand/pay.ts';
 import { fragmentTemplateForTest } from '../templates/testing.ts';
 import { cachedPayInForce, payForRules, payInForce } from './appropriations.ts';
 import { loadStatutePayFile } from './data-files.ts';
@@ -123,5 +123,80 @@ describe('Oklahoma district judge state base salary', () => {
     expect(
       payInForce('https://oklegislature.gov/OK_Statutes/CompleteTitles/os20.pdf', '2027-07-01'),
     ).toBe(true);
+  });
+});
+
+describe('Oklahoma conservation district meeting limit', () => {
+  function meeting(position: number, extra: Partial<DraftOfficeForPay> = {}, grounded = true) {
+    const statute: StatutePayRow[] = rows.map((row) => ({
+      ...row,
+      grounded:
+        grounded && row.pay_max
+          ? {
+              pay_max: {
+                grounded: true,
+                reason: 'grounded',
+                checked_at: '2026-12-21T00:00:00.000Z',
+              },
+            }
+          : {},
+    }));
+    return officePay({
+      office: {
+        source_key: 'fixture',
+        jurisdiction_key: 'census:fixture',
+        jurisdiction_kind: 'special_district',
+        special_district_function: '88 - SOIL AND WATER CONSERVATION',
+        unit_name: 'Fixture Conservation District',
+        population: null,
+        office_type_id: 'soil-water-conservation-board',
+        template_key: 'conservation-district-director-position-' + String(position),
+        title: 'Fixture Conservation District Director, Position ' + String(position),
+        placeholder: false,
+        ...extra,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute },
+      now: new Date('2026-12-21'),
+    });
+  }
+
+  it('carries only a cited monthly meeting ceiling for the three elected positions', () => {
+    for (const position of [1, 2, 3]) {
+      for (const fn of ['88 - SOIL AND WATER CONSERVATION', '59 - OTHER NATURAL RESOURCES']) {
+        const result = meeting(position, { special_district_function: fn });
+        expect(result.columns).toMatchObject({
+          pay_max_cents: 5000,
+          pay_max_period: 'meeting',
+          pay_max_annual_cents: null,
+          pay_kind: null,
+          pay_amount_cents: null,
+          pay_period: null,
+          pay_annual_cents: null,
+        });
+        expect(result.meta['pay_max_cents']).toMatchObject({
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf#page=409',
+          rule_citation: expect.stringContaining('§ 3-3-201(G)'),
+          quote: expect.stringContaining('not to exceed Fifty Dollars ($50.00) per meeting'),
+        });
+        expect(result.meta['pay_amount_cents']).toBeUndefined();
+        expect(result.years).toEqual([]);
+      }
+    }
+  });
+  it('leaves unverified quotes and inapplicable districts or positions out', () => {
+    expect(meeting(1, {}, false).columns.pay_max_cents).toBeNull();
+    expect(meeting(4).columns.pay_max_cents).toBeNull();
+    for (const extra of [
+      { special_district_function: null },
+      { unit_name: 'Fixture Water District' },
+      { special_district_function: '24 - LOCAL FIRE PROTECTION' },
+      { office_type_id: 'special-district-other' },
+      { placeholder: true },
+      { jurisdiction_kind: 'county' },
+    ] as const) {
+      expect(meeting(2, extra).columns.pay_max_cents).toBeNull();
+    }
   });
 });
