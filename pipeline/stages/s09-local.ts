@@ -524,6 +524,7 @@ import {
   wiTownPeriod,
   readWiTownBoards,
 } from '../sources/state-local-rosters/wi-towns.ts';
+import { CT_OPM_FORMS, readCtOpmForms } from '../sources/state-local-rosters/ct-opm-forms.ts';
 import {
   ctBooks,
   ctPeriod,
@@ -4505,7 +4506,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     ...caCountySources.map((s): DirectoryReader => [s.key, (ctx) => readCaCounty(ctx, s)]),
   ],
   CO: [[CO_COURTS.key, readCoCourts]],
-  CT: ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
+  CT: [
+    ...ctBooks.map((s): DirectoryReader => [s.key, (ctx) => readCtTown(ctx, s)]),
+    [CT_OPM_FORMS.key, readCtOpmForms],
+  ],
   DC: [[DC_ANC.key, readAncDirectory]],
   GA: [
     [GA_SHERIFFS.key, readGaSheriffs],

@@ -40,7 +40,7 @@ export const CLARITY_ELECTIONS_FILE = 'clarity-elections.yaml';
 export const DETAIL_XML = 'detail.xml';
 
 export type ClarityScope = 'statewide' | 'county';
-type ClaritySourceId = 'co-sos-results' | 'clarity-enr';
+type ClaritySourceId = 'co-sos-results' | 'ia-clarity-results' | 'clarity-enr';
 
 /**
  * The text marking the certified canvass, as data/sources.yaml records it (`certified_label`);
@@ -48,6 +48,7 @@ type ClaritySourceId = 'co-sos-results' | 'clarity-enr';
  */
 export const CLARITY_CERTIFIED_LABELS: Readonly<Record<ClaritySourceId, string | null>> = {
   'co-sos-results': null,
+  'ia-clarity-results': null,
   'clarity-enr': null,
 };
 
@@ -321,6 +322,7 @@ export function carriesCertifiedLabel(detailXml: Uint8Array, label: string | nul
 function sourceIdOf(state: StateCode, scope: ClarityScope): ClaritySourceId {
   if (scope === 'county') return 'clarity-enr';
   if (state === 'CO') return 'co-sos-results';
+  if (state === 'IA') return 'ia-clarity-results';
   throw new Error(`no statewide Clarity source is registered for ${state}`);
 }
 

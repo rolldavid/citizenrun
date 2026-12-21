@@ -55,6 +55,7 @@ export type ResultsSourceId =
   | 'ny-nyc-boe-results'
   | 'ny-sboe-results'
   | 'ks-sos-results'
+  | 'ia-clarity-results'
   | 'ia-sos-results'
   | 'mt-results'
   | 'me-sos-results'

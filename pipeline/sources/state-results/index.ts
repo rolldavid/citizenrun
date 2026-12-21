@@ -54,7 +54,7 @@ import {
 } from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
-import { SOURCE as iaSosResults } from './ia.ts';
+import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia.ts';
 import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { laResults } from './la.ts';
@@ -139,7 +139,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   DE: [deSosResults],
   FL: [flDosResults],
   HI: [hiOeResults],
-  IA: [iaSosResults],
+  IA: [iaSosResults, iaClarityResults],
   ID: [idResults],
   KS: [ksSosResults],
   LA: [laResults],

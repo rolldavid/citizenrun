@@ -274,6 +274,7 @@ describe('the register files', () => {
       'enhanced-voting',
       'fl-dos-results',
       'hi-oe-results',
+      'ia-clarity-results',
       'ia-sos-results',
       'id-results',
       'ks-sos-results',
