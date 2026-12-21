@@ -608,10 +608,16 @@ async function buildState(
         }
       }
     }
-    if (adapter.expenditures !== undefined) {
-      expenditureReads = [];
+  } catch (error) {
+    return adapterFailed(error);
+  }
+  // Step 4b's reads fail on their own: a failed expenditure read keeps the receipts, writes no
+  // spending line for the state and fails the non-blocking `expenditure_error` check.
+  if (adapter.expenditures !== undefined) {
+    const reads: WindowExpenditures[] = [];
+    try {
       for (const window of windows) {
-        expenditureReads.push({
+        reads.push({
           window,
           rows: await collect(adapter.expenditures(ctx, window)),
           totals:
@@ -620,9 +626,16 @@ async function buildState(
               : await collect(adapter.expenditureTotals(ctx, window)),
         });
       }
+      expenditureReads = reads;
+    } catch (error) {
+      ctx.log.warn('money_state.expenditures_failed', { state, errorClass: errorClass(error) });
+      checks.push(
+        failed(
+          'expenditure_error',
+          `${errorClass(error)}; no spending line written; datasets ${profile.datasets.join(',')}`,
+        ),
+      );
     }
-  } catch (error) {
-    return adapterFailed(error);
   }
   const summaries = latestSummaries(summaryRows);
   summaryCounts.kept = summaries.size;
