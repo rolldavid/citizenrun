@@ -210,3 +210,70 @@ describe('Iowa county officers', () => {
     expect(placeDirectoryRows({ ...input, iowaBlocked }).holdings).toHaveLength(9);
   });
 });
+
+it('maps a full dated soil and water board only to its single independently identified district', () => {
+  const people = ['First', 'Second', 'Third', 'Fourth', 'Fifth']
+    .map((n, i) => row('Lee ' + n, i < 3 ? 2026 : 2028))
+    .join('');
+  const panel = (s = source) =>
+    page('', people, s).replace('Agricultural Extension', 'Soil and Water');
+  const rows = read(panel());
+  expect(rows).toHaveLength(5);
+  expect(read(panel().replace('2026', '2030'))).toEqual([]);
+  expect(read(panel().replace('Lee First', 'Lee First (Example Township)'))).toEqual([]);
+  expect(read(panel().replace('Adair County Soil', 'Other County Soil'))).toEqual([]);
+  const split = county('19155');
+  expect(read(panel(split), day, split)).toEqual([]);
+  const unit = jurisdiction('census:999903', {
+    kind: 'special_district',
+    name: 'Adair County Soil and Water Conservation District',
+    state: 'IA',
+    census_active: true,
+  });
+  const target = office('ia-example-swcd', {
+    jurisdiction_key: unit.source_key,
+    office_type_id: 'soil-water-conservation-board',
+    title: unit.name + ' Commissioners',
+    seats: 5,
+    district_key: 'county_approx:' + unit.source_key,
+  });
+  const ref = officeRef(target.slug, {
+    jurisdiction_kind: 'special_district',
+    jurisdiction_key: unit.source_key,
+    district_key: target.district_key,
+    county_geoid: source.fips,
+    office_type_id: target.office_type_id,
+    template_key: 'soil-and-water-conservation-district-commissioners',
+    seats: 5,
+    body_size: 5,
+    term_years: 4,
+    template_seats: 5,
+    schedule: 'ia_district_general',
+    track_set: 'ia_district_swcd',
+    partisan: false,
+  });
+  const input = {
+    units: [unit],
+    records: new Map([[target.slug, target]]),
+    refs: [ref],
+    offices: [bodyOfficeOf(target)],
+    rows,
+    today: day,
+    checkedAt,
+    outcomes: { [source.key]: 'ok' },
+    iowaBlocked: new Set<string>(),
+  };
+  const result = placeDirectoryRows(input);
+  expect(result.holdings).toHaveLength(5);
+  expect(result.facts).toEqual([]);
+  for (const changes of [
+    { refs: [{ ...ref, partisan: true }] },
+    { iowaBlocked: new Set([target.slug]) },
+    { rows: rows.slice(0, 4) },
+    { refs: [ref, { ...ref, jurisdiction_key: 'census:999904' }] },
+    { units: [unit, { ...unit, name: 'Adair County Soil Conservation District' }] },
+    { refs: [{ ...ref, district_key: 'tiger:county:19001' }] },
+    { outcomes: { [source.key]: 'refused' } },
+  ])
+    expect(placeDirectoryRows({ ...input, ...changes }).holdings).toEqual([]);
+});

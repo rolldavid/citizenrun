@@ -74,6 +74,10 @@ export function iowaSeats(input: {
     (u) => u.kind + '|' + u.name,
   );
   const refs = unique(input.refs, (r) => r.jurisdiction_key + '|' + r.office_type_id);
+  const soilByCounty = unique(
+    input.refs.filter((r) => r.office_type_id === 'soil-water-conservation-board'),
+    (r) => r.county_geoid ?? '',
+  );
   const groups = new Map<string, { unit: string; size: number; rows: DirectoryHolder[] }>();
   for (const row of input.rows) {
     const source = bySource.get(row.directory) ?? extensionSource(row.directory, row.source_url);
@@ -92,15 +96,29 @@ export function iowaSeats(input: {
       source.kind === 'county' || source.kind === 'university'
         ? countyRule(source, row.office_title, row.term_end, input.today)
         : null;
+    const soil = county?.type === 'soil-water-conservation-board';
     const target = county ?? officeOf(row.office_title);
     if (!target) continue;
     let expected: string;
     if (source.kind === 'county' || source.kind === 'university') {
       expected = source.county + ' County';
+      if (soil) {
+        const matches = input.units.filter(
+          (u) =>
+            u.kind === 'special_district' &&
+            u.state === 'IA' &&
+            [
+              expected + ' Soil and Water Conservation District',
+              expected + ' Soil Conservation District',
+            ].includes(u.name),
+        );
+        if (matches.length !== 1 || !matches[0]) continue;
+        expected = matches[0].name;
+      }
       if (
         !county ||
-        row.unit_kind !== 'county' ||
-        row.unit_name !== expected ||
+        row.unit_kind !== (soil ? 'special_district' : 'county') ||
+        row.unit_name !== (soil ? row.office_title : expected) ||
         row.seat !== null ||
         row.body_name !== null ||
         row.role !== null ||
@@ -153,7 +171,16 @@ export function iowaSeats(input: {
           input.iowaBlocked.has(ref.slug) ||
           unit.census_active !== true ||
           ref.template_key !== county.template ||
-          ref.district_key !== 'tiger:county:' + source.fips)) ||
+          (soil
+            ? soilByCounty.get(source.fips) !== ref ||
+              ref.district_key !== 'county_approx:' + unit.source_key ||
+              ref.body_size !== 5 ||
+              ref.template_seats !== 5 ||
+              ref.term_years !== 4 ||
+              ref.partisan !== false ||
+              ref.track_set !== 'ia_district_swcd' ||
+              ref.schedule !== 'ia_district_general'
+            : ref.district_key !== 'tiger:county:' + source.fips))) ||
       ref.district_key.startsWith('ward:')
     )
       continue;
@@ -176,8 +203,11 @@ export function iowaSeats(input: {
       group.rows.length !== group.size ||
       names.has(null) ||
       names.size !== group.size ||
-      (group.size === 9 &&
-        (!countyBalance(group.rows.map((r) => r.term_end)) ||
+      ((group.size === 9 || group.rows[0]?.unit_kind === 'special_district') &&
+        (!countyBalance(
+          group.rows.map((r) => r.term_end),
+          group.size,
+        ) ||
           new Set(group.rows.map((r) => r.read_on)).size !== 1 ||
           new Set(group.rows.map((r) => r.office_title)).size !== 1))
     )

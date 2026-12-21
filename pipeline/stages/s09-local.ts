@@ -1656,7 +1656,7 @@ export function placeDirectoryRows(input: {
     if (
       checkedAt === undefined ||
       (iowa?.has(row) === true &&
-        row.unit_kind === 'county' &&
+        (row.unit_kind === 'county' || row.unit_kind === 'special_district') &&
         (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
       (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
@@ -1920,7 +1920,8 @@ export function placeDirectoryRows(input: {
     }
     const titleFor = exactTitles.get(row.directory);
     const exact =
-      (iowa?.has(row) === true && row.unit_kind === 'county') ||
+      (iowa?.has(row) === true &&
+        (row.unit_kind === 'county' || row.unit_kind === 'special_district')) ||
       titleFor !== undefined ||
       kentucky?.has(row) === true ||
       singleCounty?.has(row) === true ||

@@ -33,6 +33,17 @@ function extension(s: CountySource, role: string) {
   );
 }
 
+// Iowa Code §161A.5(2). The Department confirms the five-seat structure
+// and split county at https://costshare.iowaagriculture.gov/swcdlocations.
+// An undated list on the Department site cannot establish an individual term.
+function soil(s: CountySource, role: string) {
+  return (
+    s.kind === 'county' &&
+    s.fips !== '19155' &&
+    ['', ' Co.', ' County'].some((label) => role === s.county + label + ' Soil and Water')
+  );
+}
+
 export function countyRule(s: CountySource, role: string, year: string, day: string) {
   const now = Number(day.slice(0, 4));
   if (
@@ -49,6 +60,13 @@ export function countyRule(s: CountySource, role: string, year: string, day: str
   const single = officers.get(role);
   if (s.kind !== 'university' && single && (end - single.first) % 4 === 0)
     return { ...single, title: role, seats: 1 };
+  if (soil(s, role))
+    return {
+      template: 'soil-and-water-conservation-district-commissioners',
+      type: 'soil-water-conservation-board',
+      title: 'Commissioners',
+      seats: 5,
+    };
   if (!extension(s, role)) return null;
   return {
     template: 'county-agricultural-extension-council',
@@ -69,15 +87,18 @@ export function countyQuote(s: CountySource, role: string, name: string, end: st
   ].join(' … ');
 }
 
-// §176A.7. Require an intact, staggered roster. A partial set of plausible
+// §§161A.5 and 176A.7. Require an intact, staggered roster. A partial set of plausible
 // names must not mask expired, incoming or duplicated seats.
-export function countyBalance(years: readonly (string | null)[]) {
+export function countyBalance(years: readonly (string | null)[], seats = 9) {
   const groups = new Set(years);
   return (
-    years.length === 9 &&
+    (seats === 9 || seats === 5) &&
+    years.length === seats &&
     groups.size === 2 &&
     !groups.has(null) &&
-    [4, 5].includes(years.filter((y) => y === years[0]).length)
+    [Math.floor(seats / 2), Math.ceil(seats / 2)].includes(
+      years.filter((y) => y === years[0]).length,
+    )
   );
 }
 
@@ -90,8 +111,13 @@ export function iowaCountyRows($: CheerioAPI, s: CountySource, day: string): Dir
   const elected = sections.filter((section) => title(section) === countywide);
   if (elected.length !== 1) return null;
   const councils = sections.filter((section) => extension(s, title(section)));
+  const soilBoards = sections.filter((section) => soil(s, title(section)));
   const grouped = new Map<string, (DirectoryRow | null)[]>();
-  for (const section of [...elected, ...(councils.length === 1 ? councils : [])]) {
+  for (const section of [
+    ...elected,
+    ...(councils.length === 1 ? councils : []),
+    ...(soilBoards.length === 1 ? soilBoards : []),
+  ]) {
     const label = title(section),
       single = label === countywide;
     if (
@@ -151,14 +177,16 @@ export function iowaCountyRows($: CheerioAPI, s: CountySource, day: string): Dir
         !holder ||
         holder.full !== raw ||
         !nameKey(holder.first, holder.last) ||
-        /\b(?:vacant|vacancy|open|unfilled|pending|resigned|former|deceased|interim|acting|elect|elected|appointed|appointment|unknown|none|tbd|contact|sheriff|auditor|treasurer|attorney|recorder|deputy|supervisor|district|county|board|office|extension|member|seat|unexpired|term)\b/iu.test(
+        /\b(?:vacant|vacancy|open|unfilled|pending|resigned|former|deceased|interim|acting|elect|elected|appointed|appointment|unknown|none|tbd|contact|sheriff|auditor|treasurer|attorney|recorder|deputy|supervisor|district|county|board|office|extension|member|seat|township|commissioner|alternate|assistant|unexpired|term)\b/iu.test(
           raw,
         )
       )
         continue;
       const row = directoryRow({
         directory: s.key,
-        unit: { state: 'IA', kind: 'county', name: s.county + ' County', county: s.county },
+        unit: soil(s, role)
+          ? { state: 'IA', kind: 'special_district', name: role, county: s.county }
+          : { state: 'IA', kind: 'county', name: s.county + ' County', county: s.county },
         officeTitle: role,
         holder,
         termEnd: end,
@@ -179,7 +207,14 @@ export function iowaCountyRows($: CheerioAPI, s: CountySource, day: string): Dir
         group.length
     )
       continue;
-    if (officers.has(role) ? group.length === 1 : countyBalance(valid.map((row) => row.termEnd)))
+    if (
+      officers.has(role)
+        ? group.length === 1
+        : countyBalance(
+            valid.map((row) => row.termEnd),
+            soil(s, role) ? 5 : 9,
+          )
+    )
       rows.push(...valid);
   }
   return rows;

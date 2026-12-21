@@ -27644,7 +27644,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27661,7 +27661,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27678,7 +27678,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27695,7 +27695,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27712,7 +27712,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27729,7 +27729,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27746,7 +27746,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27763,7 +27763,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27780,7 +27780,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27797,7 +27797,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27814,7 +27814,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27831,7 +27831,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27848,7 +27848,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27865,7 +27865,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27882,7 +27882,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27899,7 +27899,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27916,7 +27916,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27933,7 +27933,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27950,7 +27950,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27967,7 +27967,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -27984,7 +27984,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28001,7 +28001,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28018,7 +28018,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28035,7 +28035,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28052,7 +28052,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28069,7 +28069,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28086,7 +28086,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28103,7 +28103,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28120,7 +28120,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28137,7 +28137,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28154,7 +28154,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28171,7 +28171,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28188,7 +28188,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28205,7 +28205,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
@@ -28222,7 +28222,7 @@
   robots_checked_on: 2026-12-21
   ci_status: unknown
   state: IA
-  notes: 'Countywide officers and intact agricultural extension councils only. Compare stated term years to Iowa Code §§39.8, 39.17, 176A.4–7. Omit contacts and any unverified names or seats.'
+  notes: 'Countywide officers and intact agricultural extension and soil and water boards. Compare stated term years to Iowa Code §§39.8, 39.17, 161A.5, 176A.4–7. Omit contacts and any unverified names or seats.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
