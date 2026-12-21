@@ -29499,6 +29499,24 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: or-lane-pcp
+  kind: crawl_host
+  name: Lane County Precinct Committeeperson Lists
+  publisher: Lane County Elections
+  url: https://www.lanecountyor.gov/government/county_departments/county_administration/general_county_administration/operations/county_clerk/elections/precinct_committeeperson_information
+  terms_url: https://www.lanecountyor.gov/liability_disclaimer
+  terms_read_on: 2026-12-21
+  basis: 'The county permits reviewing and retrieving public government information. Extract public office facts only from the redacted party rosters. No voter identifiers, contact details or copies of the source reports.'
+  licence_spdx: null
+  attribution: Lane County Elections
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OR
+  county_geoid: '41039'
+  notes: 'Require both reviewed November 30, 2026 lists on the official county page and process them only in memory. Accept only the county document path or its exact redirect to cdnsm5-hosted.civiclive.com. Check each precinct against the May primary allocation and withhold incomplete groups.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: or-multco
   kind: crawl_host
   name: 'Multnomah County elections pages'
