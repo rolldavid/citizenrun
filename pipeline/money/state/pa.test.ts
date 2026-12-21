@@ -18,6 +18,7 @@ import { repoRoot } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import {
   PA_DATASET_ID,
+  PA_EXPENSE_COLUMNS,
   PA_IN_KIND_SECTIONS,
   PaDosError,
   PaFieldsChanged,
@@ -37,6 +38,8 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { SidecarSchema, readSavedSample } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
 import { assertAdapterRegistry } from './adapters.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines } from './spending.ts';
+import type { PurposeMapLookup } from './spending.ts';
 import { loadStateReportDates } from './due.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
@@ -112,6 +115,10 @@ const CONTRIB: Readonly<Record<Year, Table>> = {
 const FILER: Readonly<Record<Year, Table>> = {
   2023: csvTable(readFileSync(fixtureFile('filer_2023.txt'))),
   2024: csvTable(readFileSync(fixtureFile('filer_2024.txt'))),
+};
+const EXPENSE: Readonly<Record<Year, Table>> = {
+  2023: csvTable(readFileSync(fixtureFile('expense_2023.txt'))),
+  2024: csvTable(readFileSync(fixtureFile('expense_2024.txt'))),
 };
 
 /** The period the capture cut to: the last complete two-year period before its own. */
@@ -244,7 +251,7 @@ const RECORDED_ORDER = JSON.parse(readFileSync(fixtureFile('zip-entries.json'), 
   string[]
 >;
 
-type YearTables = { contrib?: Table; filer?: Table };
+type YearTables = { contrib?: Table; filer?: Table; expense?: Table };
 
 /** A year's test archive: every member of the recorded order, the two read ones from the tables. */
 function testZip(year: Year, opts: YearTables & { reversed?: boolean } = {}): Buffer {
@@ -258,6 +265,9 @@ function testZip(year: Year, opts: YearTables & { reversed?: boolean } = {}): Bu
       }
       if (name.endsWith(`/filer_${String(year)}.txt`)) {
         return { name, bytes: encodeCsv(opts.filer ?? FILER[year]) };
+      }
+      if (name.endsWith(`/expense_${String(year)}.txt`)) {
+        return { name, bytes: encodeCsv(opts.expense ?? EXPENSE[year]) };
       }
       return { name, bytes: Buffer.from('FIXTURE_ID\r\n1\r\n', 'utf8') };
     }),
@@ -1206,5 +1216,199 @@ describe('the pa-dos contributor classifier', () => {
     });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
+
+describe('the pa-dos expenditures', () => {
+  const ALL_EXPENSE = [...EXPENSE[2023].rows, ...EXPENSE[2024].rows];
+
+  /** The expense rows the adapter keeps: the report's latest version, a fixture filer, in the period. */
+  function keptExpense(row: Row): boolean {
+    const date = parsePaDate(row['EXPDATE'] ?? '');
+    return (
+      LATEST.has(row['CampaignFinanceID'] ?? '') &&
+      FIXTURE_FILER_IDS.includes(REPORT_FILER.get(row['CampaignFinanceID'] ?? '') ?? '') &&
+      date !== null &&
+      date >= PERIOD.from &&
+      date <= PERIOD.to
+    );
+  }
+
+  async function spend(
+    opts: {
+      answers?: Map<string, Answer>;
+      filerIds?: readonly string[];
+      contributions?: boolean;
+    } = {},
+  ) {
+    const fetcher = fakeFetcher(opts.answers ?? zips());
+    const adapter = makePaDosAdapter(RECORDED);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+    if (opts.contributions !== false) {
+      await collect(adapter.contributions(ctx, window(opts.filerIds)));
+    }
+    const rows = await collect(adapter.expenditures(ctx, window(opts.filerIds)));
+    return { adapter, fetcher, rows, report: adapter.report() };
+  }
+
+  function lines(rows: Awaited<ReturnType<typeof spend>>['rows'], lookup: PurposeMapLookup) {
+    return buildStateSpendingLines({
+      scope: 'PA',
+      profile: paDosProfile,
+      stateSiteUrl: testScope.state_site_url,
+      reads: [{ window: window(), rows, totals: [] }],
+      purposeMap: lookup,
+      now: NOW.toISOString(),
+    });
+  }
+
+  it('the expense read selects no address, city or state column', () => {
+    for (const column of ['ADDRESS1', 'ADDRESS2', 'CITY', 'STATE']) {
+      expect(PA_EXPENSE_COLUMNS).not.toContain(column);
+    }
+    expect(EXPENSE[2024].header).toEqual(expect.arrayContaining([...PA_EXPENSE_COLUMNS]));
+  });
+
+  it("the filers' expenditures in the period are read in the contributions pass, each latest report's rows as filed", async () => {
+    const expected = ALL_EXPENSE.filter(keptExpense);
+    expect(expected.length).toBeGreaterThan(0);
+    const { rows, fetcher, report } = await spend();
+    expect(fetcher.urls).toEqual([paZipUrl(2023), paZipUrl(2024), paZipUrl(2023), paZipUrl(2024)]);
+    expect(report.requests).toBe(4);
+    expect(
+      rows.map((row) => [row.filerId, row.reportId, row.date, row.amountCents]).sort(),
+    ).toEqual(
+      expected
+        .map((row) => [
+          REPORT_FILER.get(row['CampaignFinanceID'] ?? '') ?? '',
+          row['CampaignFinanceID'] ?? '',
+          parsePaDate(row['EXPDATE'] ?? ''),
+          centsOf(row['EXPAMT']),
+        ])
+        .sort(),
+    );
+    for (const row of rows) {
+      expect(row.purposeCode).toBeNull();
+      expect(row.payeeEntityCode).toBeNull();
+      expect(row.payeeZip).toBe('00000');
+    }
+  });
+
+  it('without a contributions pass the expenditures take one more pass a year, reading the same rows', async () => {
+    const shared = await spend();
+    const alone = await spend({ contributions: false });
+    expect(alone.fetcher.urls).toEqual([
+      paZipUrl(2023),
+      paZipUrl(2024),
+      paZipUrl(2023),
+      paZipUrl(2024),
+    ]);
+    expect(alone.rows).toEqual(shared.rows);
+  });
+
+  it('a row has no filed code: its purpose comes from the reviewed map, else it is not_categorised', async () => {
+    const { rows } = await spend();
+    const none = lines(rows, NO_PURPOSE_MAP);
+    expect(none.lines.length).toBeGreaterThan(0);
+    for (const line of none.lines) {
+      expect([line.purpose, line.basis]).toEqual(['not_categorised', 'none']);
+    }
+    expect(none.report.rows.unknown_code).toBe(0);
+    const mapped = lines(rows, (text) => (text === 'Fixture' ? 'travel' : null));
+    expect(mapped.lines.map((line) => [line.purpose, line.basis])).toEqual(
+      mapped.lines.map(() => ['travel', 'purpose_map']),
+    );
+  });
+
+  it('no payee is named, no description survives, and with no expenditure total every line reads no_second_source', async () => {
+    const { adapter, rows } = await spend();
+    expect('expenditureTotals' in adapter).toBe(false);
+    const built = lines(rows, NO_PURPOSE_MAP);
+    expect(built.payees).toEqual([]);
+    for (const line of built.lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+      expect(line.second_source_cents).toBeNull();
+      expect(line.source_url).toBe(testScope.state_site_url);
+    }
+    const text = JSON.stringify(built);
+    for (const value of ['Fixture', 'Testville', '00000']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it("a superseded report's expense rows add nothing, counted", async () => {
+    const original = ALL_EXPENSE.find(keptExpense);
+    if (original === undefined) throw new Error('no kept expense row');
+    const reportId = original['CampaignFinanceID'] ?? '';
+    const year = yearOfReport(reportId);
+    const filed = FILER[year].rows.find((row) => row['CampaignfinanceID'] === reportId);
+    if (filed === undefined) throw new Error('no filed report');
+    const amendment: Row = {
+      ...filed,
+      CampaignfinanceID: '900000001',
+      SubmittedDate: `${String(year + 1)}-12-30`,
+      AMMEND: 'Y',
+    };
+    const tables: Partial<Record<Year, YearTables>> = {
+      [year]: {
+        filer: { header: FILER[year].header, rows: [...FILER[year].rows, amendment] },
+        expense: {
+          header: EXPENSE[year].header,
+          rows: [
+            { ...original, EXPAMT: '999.00' },
+            { ...original, CampaignFinanceID: '900000001', EXPAMT: '250.00' },
+          ],
+        },
+      },
+    };
+    const { rows, report } = await spend({
+      answers: zips(tables),
+      filerIds: [filed['FILERID'] ?? ''],
+    });
+    expect(
+      rows
+        .filter((row) => row.reportId === reportId || row.reportId === '900000001')
+        .map((row) => [row.reportId, row.amountCents]),
+    ).toEqual([['900000001', 25_000]]);
+    expect(report.rowsDropped).toContainEqual({ reason: 'expense_superseded', count: 1 });
+  });
+
+  it('a row whose date or amount cannot be read is yielded unreadable, and the run counts it so', async () => {
+    const original = ALL_EXPENSE.find(keptExpense);
+    if (original === undefined) throw new Error('no kept expense row');
+    const year = yearOfReport(original['CampaignFinanceID'] ?? '');
+    const filerId = REPORT_FILER.get(original['CampaignFinanceID'] ?? '') ?? '';
+    const { rows: all } = await spend({
+      answers: zips({
+        [year]: {
+          expense: {
+            header: EXPENSE[year].header,
+            rows: [{ ...original, EXPDATE: '' }, { ...original, EXPAMT: 'N/A' }, original],
+          },
+        },
+      }),
+      filerIds: [filerId],
+    });
+    const ofReport = all.filter((row) => row.reportId === original['CampaignFinanceID']);
+    expect(ofReport.map((row) => [row.date, Number.isNaN(row.amountCents)])).toEqual([
+      ['', false],
+      [parsePaDate(original['EXPDATE'] ?? ''), true],
+      [parsePaDate(original['EXPDATE'] ?? ''), false],
+    ]);
+    const built = lines(ofReport, NO_PURPOSE_MAP);
+    expect(built.report.rows.unreadable).toBe(2);
+    expect(built.report.rows.kept).toBe(1);
+  });
+
+  it('an expense column missing from the header fails with PaFieldsChanged', async () => {
+    const without: Table = {
+      header: EXPENSE[2024].header.filter((column) => column !== 'EXPAMT'),
+      rows: EXPENSE[2024].rows,
+    };
+    await expect(spend({ answers: zips({ 2024: { expense: without } }) })).rejects.toMatchObject({
+      name: 'PaFieldsChanged',
+      column: 'EXPAMT',
+    });
   });
 });
