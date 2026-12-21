@@ -149,6 +149,43 @@ function consolidatedDate(year: number): IsoDate {
   return nthWeekdayOfMonth(year, 4, TUESDAY, 1);
 }
 
+// These three existing elected seats have statutory years, independent of how a
+// party nominates. A township assessor may serve several townships, and a highway
+// commissioner has a separate district cycle under 605 ILCS 5/6-116.
+const TOWNSHIP_YEARS = code(
+  '2A-33',
+  'In each town where such officials are elected, supervisors, township trustees, township collectors, township clerks multi-township assessors and township assessors shall be elected at the consolidated election in 1981 and at the consolidated election every 4 years thereafter.',
+  '2022-01-01',
+);
+const TOWNSHIP_POSTPONEMENT = code(
+  '2A-1.1a',
+  'Whenever the date designated in paragraph (b) of Section 2A-1.1 for the consolidated election conflicts with the celebration of Passover, that election shall be postponed to the first Tuesday following the last day of Passover.',
+  '2022-01-01',
+);
+
+function hasTownshipYears(office: OfficeRef): boolean {
+  return (
+    office.state === STATE &&
+    office.jurisdictionKind === 'township' &&
+    office.schedule === TOWNSHIP &&
+    office.termYears === 4 &&
+    ((office.officeTypeId === 'township-board' &&
+      (office.templateKey === 'township-supervisor' ||
+        office.templateKey === 'township-trustees')) ||
+      (office.officeTypeId === 'township-officer' && office.templateKey === 'township-clerk'))
+  );
+}
+
+// The county clerk lists Apr 3 in 2029 and the postponement in 2037. Recheck
+// before extending past the published calendar rather than guessing a conflict.
+// https://sangamonil.gov/departments/a-c/county-clerk/elections/election-information/future-election-dates-election-calendars
+function townshipGeneral(year: number): ContestOut | null {
+  if (year < FIRST_SERVED_YEAR || year > 2041 || (year - 1981) % 4 !== 0) return null;
+  return year === 2037
+    ? general('2037-04-14', TOWNSHIP_POSTPONEMENT)
+    : general(consolidatedDate(year), TOWNSHIP_YEARS);
+}
+
 function primaries(date: IsoDate, citation: Citation): ContestOut[] {
   return PRIMARY_PARTIES.map((party) => ({
     date,
@@ -257,6 +294,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
           ];
     case CONSOLIDATED:
     case TOWNSHIP:
+      if (hasTownshipYears(office)) {
+        const election = townshipGeneral(year);
+        return election ? [election] : [];
+      }
       return isEven(year) || !electedOnCycle(office, year)
         ? []
         : [general(consolidatedDate(year), ODD_YEAR_DATES)];
@@ -560,7 +601,7 @@ const SCHOOL_WINDOWS = consolidatedWindows(SCHOOL_PAPERS_OLD, SCHOOL_PAPERS);
 const CAUCUS_CERTIFICATE = cite(
   '60 ILCS 1/45-20(b)',
   ilcsUrl(TOWNSHIP_CODE, '45-20'),
-  '(b) The chairman of the township central committee shall, not more than 113 nor less than 106 days before the township election, file nomination papers as provided in this Section. The nomination papers shall consist of (i) a certification by the chairman of the names of all candidates for office in the township nominated at the caucus and (ii) a statement of candidacy by each candidate in the form prescribed in the general election law. The nomination papers shall be filed in the office of the township clerk,',
+  '(b) The chairman of the township central committee shall, not more than 113 nor less than 106 days before the township election, file nomination papers as provided in this Section. The nomination papers shall consist of (i) a certification by the chairman of the names of all candidates for office in the township nominated at the caucus and (ii) a statement of candidacy by each candidate in the form prescribed in the general election law.',
   '2016-06-30',
 );
 const CAUCUS_WINDOWS: readonly Versioned<Window>[] = [
@@ -693,7 +734,7 @@ const PAPERS_SCHOOL = code(
 const CAUCUS_WITH_TOWNSHIP_CLERK = cite(
   '60 ILCS 1/45-20(b)',
   ilcsUrl(TOWNSHIP_CODE, '45-20'),
-  'The nomination papers shall be filed in the office of the township clerk,',
+  'The nomination papers shall be filed in the office of the township clerk, except that if the township is entirely within the corporate limits of a city, village, or incorporated town under the jurisdiction of a board of election commissioners, the nomination papers shall be filed in the office of the board of election commissioners instead of the township clerk.',
   '2016-06-30',
 );
 
@@ -837,24 +878,74 @@ function consolidatedNonpartisanTracks(
   ];
 }
 
-/** The township caucus certificate is the party_primary track of the consolidated contest (D-667 case 1). */
-function townshipCaucusTracks(contest: ContestRef): readonly TrackOut[] {
-  if (contest.kind !== 'general') {
+// Include the ordinary filing office with the deadline. The separate where-to-file
+// proof below gives the municipal election board exception on the same page.
+const TOWNSHIP_INDEPENDENT_WINDOWS = consolidatedWindows(
+  LOCAL_PAPERS_OLD,
+  code(
+    '10-6',
+    'Except as otherwise provided in this Code, certificates of nomination and nomination papers for the nomination of candidates for the other offices of political subdivisions to be filled at regular elections other than the general election shall be filed with the local election official of such subdivision: (1) (blank); (2) not more than 141 nor less than 134 days prior to the consolidated election; or',
+    PA_103_600_FROM,
+  ),
+);
+const INDEPENDENT_TOWNSHIP_BOARD_EXCEPTION = code(
+  '10-6',
+  "However, where a political subdivision's boundaries are co-extensive with or are entirely within the jurisdiction of a municipal board of election commissioners, the certificates of nomination and nomination papers for candidates for such political subdivision offices shall be filed in the office of such Board.",
+  '2021-06-17',
+);
+
+// 60 ILCS 1/45-5 excludes certain townships above 5,000. Section 45-55 permits
+// party-specific primaries above 15,000 or in counties over 3 million (Cook).
+// Without coverage or party determinations, show only the unambiguous subset.
+function townshipCaucusApplies(office: OfficeRef): boolean {
+  const county = office.countyGeoid;
+  return (
+    office.state === STATE &&
+    office.jurisdictionKind === 'township' &&
+    office.schedule === TOWNSHIP &&
+    office.partisan === true &&
+    county !== null &&
+    /^17[0-9]{2}[13579]$/u.test(county) &&
+    county <= '17203' &&
+    county !== '17031' &&
+    office.population !== null &&
+    Number.isInteger(office.population) &&
+    office.population > 0 &&
+    office.population <= 5000
+  );
+}
+
+/** The caucus certificate is the party_primary track of the consolidated contest (D-667 case 1). */
+function townshipCaucusTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
+  if (contest.kind !== 'general' || contest.party !== null) return [];
+  if (hasTownshipYears(office) && townshipGeneral(yearOf(contest.date))?.date !== contest.date) {
     return [];
   }
-  return [
-    track(
-      'party_primary',
-      windowDates(CAUCUS_WINDOWS, contest.date),
-      computed('the township clerk', CAUCUS_WITH_TOWNSHIP_CLERK),
-    ),
+  const tracks: TrackOut[] = [];
+  if (townshipCaucusApplies(office)) {
+    tracks.push(
+      track(
+        'party_primary',
+        windowDates(CAUCUS_WINDOWS, contest.date),
+        computed(
+          'For caucus nominations, the committee chair files with the township clerk. If the township is entirely within a city, village or incorporated town under a board of election commissioners, file with that board.',
+          CAUCUS_WITH_TOWNSHIP_CLERK,
+        ),
+      ),
+    );
+  }
+  tracks.push(
     track(
       'independent',
-      windowDates(LOCAL_WINDOWS, contest.date),
-      computed('the local election official', PAPERS_WITH_LOCAL_OFFICIAL),
+      windowDates(TOWNSHIP_INDEPENDENT_WINDOWS, contest.date),
+      computed(
+        'File with the local election official. If a municipal board of election commissioners has jurisdiction over the entire township, file with that board.',
+        INDEPENDENT_TOWNSHIP_BOARD_EXCEPTION,
+      ),
     ),
     writeInTrack(contest),
-  ];
+  );
+  return tracks;
 }
 
 // The declaration of candidacy to succeed himself (Ill. Const. art. VI, sec. 12(d)): due six months
@@ -907,7 +998,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
     case CONSOLIDATED_NONPARTISAN:
       return consolidatedNonpartisanTracks(office, contest);
     case TOWNSHIP_CAUCUS:
-      return townshipCaucusTracks(contest);
+      return townshipCaucusTracks(office, contest);
     case NO_FILING:
       return [];
     case COURT_RETENTION:

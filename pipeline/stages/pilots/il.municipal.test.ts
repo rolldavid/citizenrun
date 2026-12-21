@@ -507,6 +507,17 @@ describe('Illinois statute pass, municipal', () => {
     }
   });
 
+  it('uses the 1981 cycle for the three elected township offices of 10 ILCS 5/2A-33', () => {
+    for (const role of ['Supervisor', 'Board of Trustees', 'Clerk']) {
+      const row = office(DEKALB_TOWNSHIP, 'DeKalb township ' + role);
+      const contests = electionsOf(merged, row.slug);
+      expect(contests.map((e) => [e.election_date, e.kind])).toEqual([['2029-04-03', 'general']]);
+      expect(contests[0]?.field_meta['election_date']?.source_url).toBe(
+        ILCS + '001000050K2A-33.htm',
+      );
+    }
+  });
+
   it('elected superintendents, regents and township officers: the township officers', () => {
     for (const key of ['township-clerk', 'highway-commissioner']) {
       const e = entry(key);
