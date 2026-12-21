@@ -38,10 +38,10 @@
       "note": "measured 2026-12-16 at 963992 bytes: +7682 bytes from the feed cache patches, the feed origin, the repost header and the share image items on the post page (D-1053, ceiling 970000); re-measured 2026-12-16: +115 bytes from the card header link's name (964107 bytes); re-measured 2026-12-20 at 965566 bytes: the live-update connection, frame dispatch and polling in the common chunk (D-1053, ceiling 970000); re-measured 2026-12-20 at 968470 bytes: the repost, message setting and report shapes, error codes and notification strings in the shared catalog (D-1053, ceiling 970000)"
     },
     "c/[slug]/index": {
-      "bytes": 969000,
+      "bytes": 970000,
       "date": "2026-12-20",
       "question": "O-30, server rendering for the public routes",
-      "note": "D-1053: 960,029 bytes after the message shapes and error codes joined the shared catalog; re-measured 2026-12-20 at 966,267 bytes with the live-update connection, frame dispatch and polling in the common chunk (ceiling 970,000); re-measured 2026-12-20 at 968,901 bytes with the repost, message setting and report shapes, error codes and notification strings in the shared catalog (ceiling 970,000); the lazy feed-canvas load in the polish phase returns it under 960,000"
+      "note": "D-1053: 960,029 bytes after the message shapes and error codes joined the shared catalog; re-measured 2026-12-20 at 966,267 bytes with the live-update connection, frame dispatch and polling in the common chunk (ceiling 970,000); re-measured 2026-12-20 at 968,901 bytes with the repost, message setting and report shapes, error codes and notification strings in the shared catalog (ceiling 970,000); the lazy feed-canvas load in the polish phase returns it under 960,000; re-measured 2026-12-20 at 969407 bytes: the repost and safety shapes and strings in the shared catalog (D-1058: at the ceiling; the lazy feed-canvas load is brought forward)"
     }
   },
   "baseline": {
