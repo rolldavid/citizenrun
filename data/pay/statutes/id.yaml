@@ -1,0 +1,67 @@
+# Quote every input to each differential. Magistrates are outside this scope.
+schema_version: 1
+state: ID
+entries:
+  - key: supreme-court-justice-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^supreme-court-justice$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 18650800
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum.'
+      citation: 'Idaho Code § 59-502(1). Annual base $186,508 from July 1, 2025. See subsection (5) for payment conditions.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Review again for FY 2028. This is an office salary, not proof of payment to a particular judge.'
+  - key: court-of-appeals-judge-base
+    office_types: ['state-appellate-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^court-of-appeals-judge$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17850800
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice.'
+      citation: 'Idaho Code § 59-502(1)–(2). Annual base $186,508 less $8,000 from July 1, 2025. See subsection (5) for payment conditions.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Review again for FY 2028. This is an office salary, not proof of payment to a particular judge.'
+  - key: district-judge-base
+    office_types: ['trial-judge']
+    applies_to:
+      jurisdiction_kind: state
+      template_key_pattern: '^district-judge-[1-7]$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: salary
+      amount_cents: 17250800
+      period: year
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/
+      quote: '(1) Commencing on July 1, 2025, the salary of the justices of the supreme court shall be one hundred eighty-six thousand five hundred eight dollars ($186,508) per annum. (2) Commencing on July 1, 2023, judges of the court of appeals shall receive an annual salary in an amount of eight thousand dollars ($8,000) less than the annual salary of a supreme court justice. (3) Commencing on July 1, 2017, district judges shall receive an annual salary in an amount of six thousand dollars ($6,000) less than the annual salary of a judge of the court of appeals.'
+      citation: 'Idaho Code § 59-502(1)–(3). Annual base $186,508 less $8,000 and $6,000 from July 1, 2025. See subsection (5) for payment conditions.'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Review again for FY 2028. This is an office salary, not proof of payment to a particular judge.'

@@ -66,6 +66,11 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ['https://www.leg.state.nv.us/NRS/NRS-002A.html', { from: '2026-01-01', through: '2028-12-31' }],
   // Nebraska LB 513, second annual step. Recheck at the next fiscal year.
   [NE_COURTS, { from: '2026-07-01', through: '2027-06-30' }],
+  // Idaho Code § 59-502. Recheck all three connected rates for FY 2028.
+  [
+    'https://legislature.idaho.gov/statutesrules/idstat/Title59/T59CH5/SECT59-502/',
+    { from: '2025-07-01', through: '2027-06-30' },
+  ],
   // Alaska SOCC, pp. 2–3. Cover the 34th Legislature and 2027 only.
   // SB 87 rejected the proposed automatic adjustments. The November
   // 2026 status report records no new recommendations (AS 39.23.540).

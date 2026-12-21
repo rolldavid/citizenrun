@@ -1,0 +1,117 @@
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { officePay } from '../stages/expand/pay.ts';
+import type { DraftOfficeForPay } from '../stages/expand/pay.ts';
+import { fragmentTemplateForTest } from '../templates/testing.ts';
+import { cachedPayInForce, payForRules } from './appropriations.ts';
+import { loadStatutePayFile } from './data-files.ts';
+import type { StatutePayRow } from './schema.ts';
+
+const checked = '2026-12-21T06:00:00.000Z';
+let rows: StatutePayRow[];
+beforeAll(async () => {
+  const file = await loadStatutePayFile('ID');
+  if (!file) throw new Error('Missing Idaho judicial bases');
+  rows = file.entries.map((entry) => ({
+    ...entry,
+    state: 'ID',
+    grounded: { pay: { grounded: true, reason: 'grounded', checked_at: checked } },
+  }));
+});
+
+function rate(
+  template: string,
+  type: string,
+  today = checked,
+  extra: Partial<DraftOfficeForPay> = {},
+  statute = rows,
+) {
+  return officePay({
+    office: {
+      source_key: 'fixture',
+      jurisdiction_key: 'state:ID',
+      jurisdiction_kind: 'state',
+      special_district_function: null,
+      unit_name: 'Idaho',
+      population: null,
+      office_type_id: type,
+      template_key: template,
+      title: 'Fixture',
+      placeholder: false,
+      ...extra,
+    },
+    template: [],
+    county: null,
+    inputs: { register: [], statute },
+    now: new Date(today),
+  });
+}
+
+describe('Idaho district and appellate bases', () => {
+  it('anchors both deductions to the Supreme Court rate and quotes the complete chain', async () => {
+    const { template } = await fragmentTemplateForTest(
+      join(import.meta.dirname, '../../data/templates/id/courts.yaml'),
+    );
+    const supreme = 18_650_800;
+    const appeals = supreme - 800_000;
+    const district = appeals - 600_000;
+    expect(template.statewide).toHaveLength(9);
+    for (const office of template.statewide) {
+      const amount =
+        office.key === 'supreme-court-justice'
+          ? supreme
+          : office.key === 'court-of-appeals-judge'
+            ? appeals
+            : district;
+      const { columns, meta } = rate(office.key, office.office_type);
+      expect(columns, office.key).toMatchObject({
+        pay_kind: 'salary',
+        pay_amount_cents: amount,
+        pay_annual_cents: amount,
+        pay_period: 'year',
+        pay_max_cents: null,
+      });
+      const source = meta['pay_annual_cents'];
+      expect(source?.quote).toContain('$186,508');
+      if (amount !== supreme) expect(source?.quote).toContain('$8,000');
+      if (amount === district) expect(source?.quote).toContain('$6,000');
+      expect(source?.checked_at).toBe(checked);
+      expect(payForRules(amount, source?.source_url)).toBeNull();
+    }
+  });
+
+  it.each([
+    ['district-judge-1', 'trial-judge'],
+    ['court-of-appeals-judge', 'state-appellate-judge'],
+    ['supreme-court-justice', 'state-appellate-judge'],
+  ])('requires proof and rechecks %s after FY 2027', (key, type) => {
+    const last = '2027-06-30';
+    const next = '2027-07-01';
+    const { columns, meta } = rate(key, type, last);
+    const proof = meta['pay_annual_cents'];
+    expect(columns.pay_annual_cents).not.toBeNull();
+    expect(cachedPayInForce(proof, last, columns.pay_annual_cents, type)).toBe(true);
+    expect(cachedPayInForce(proof, next, columns.pay_annual_cents, type)).toBe(false);
+    expect(rate(key, type, next).columns.pay_kind).toBeNull();
+    expect(rate(key, type, '2025-06-30').columns.pay_kind).toBeNull();
+    expect(rate(key, type, last, { placeholder: true }).columns.pay_kind).toBeNull();
+    expect(
+      rate(key, type, last, { jurisdiction_kind: 'county', jurisdiction_key: 'census:fixture' })
+        .columns.pay_kind,
+    ).toBeNull();
+    const unproved = rows.map((row) => ({ ...row, grounded: {} }));
+    expect(rate(key, type, last, {}, unproved).columns.pay_kind).toBeNull();
+  });
+
+  it('excludes other courts and mismatched roles', () => {
+    for (const name of [
+      'district-judge-8',
+      'magistrate-judge',
+      'court-of-appeals-judge',
+      'supreme-court-justice',
+    ]) {
+      expect(rate(name, 'trial-judge').columns.pay_kind).toBeNull();
+    }
+    expect(rate('district-judge-1', 'state-appellate-judge').columns.pay_kind).toBeNull();
+  });
+});
