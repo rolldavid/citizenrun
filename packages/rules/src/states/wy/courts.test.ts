@@ -20,6 +20,7 @@ import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { federalHolidayCalendar, partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import { wyRules } from '../wy.ts';
 import {
   FIRST_SERVED_DATE,
   WY_COURT_MAGISTRATE,
@@ -327,5 +328,45 @@ describe('Wyoming courts part', () => {
     const text = JSON.stringify(WY_COURTS_FIXTURES);
     expect(text).not.toContain('2028-01-01');
     expect(text).not.toMatch(/2027-|2028-/);
+  });
+});
+
+// The statute pass's rules cases, run on the registered module (every family's part, with the
+// state's holidays). The courts part is unchanged: each justice and judge stands only for
+// retention, at the general election of an even year (art. 5, sec. 4(g), (h); 22-2-104(a)).
+// Wyoming elects no judge in a contested race, so the contested-cycle case has no subject.
+describe('Wyoming statute pass, court rules', () => {
+  it('retention contests are retention', () => {
+    for (const office of [supreme, district, circuit]) {
+      expect(
+        wyRules
+          .contests({ office, year: 2026 })
+          .map(({ date, kind, party, electsOutright }) => [date, kind, party, electsOutright]),
+        office.templateKey,
+      ).toEqual([['2026-11-03', 'retention', null, false]]);
+      // The 2026 calendar's declaration window, as the fixture writes it.
+      expect(
+        wyRules
+          .filingTracks({ office, contest: GENERAL_2026 })
+          .map((t) => [t.track, t.opensOn?.value, t.closesOn.value]),
+        office.templateKey,
+      ).toEqual([['incumbent', '2026-05-01', '2026-08-03']]);
+    }
+    // A full-time magistrate's question is on the county's ballot with no paper filed (5-9-207(b)).
+    expect(
+      wyRules.contests({ office: magistrate, year: 2026 }).map(({ kind, party }) => [kind, party]),
+    ).toEqual([['retention', null]]);
+    expect(wyRules.filingTracks({ office: magistrate, contest: GENERAL_2026 })).toEqual([]);
+  });
+
+  it('no retention without an anchored year', () => {
+    // No general election is held in an odd year (22-2-104(a)).
+    for (const office of [supreme, district, circuit, magistrate]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(wyRules.contests({ office, year }), `${office.templateKey} ${String(year)}`).toEqual(
+          [],
+        );
+      }
+    }
   });
 });
