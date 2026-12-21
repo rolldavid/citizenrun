@@ -777,6 +777,40 @@ describe('VA regular filings from 2027', () => {
     expect(track.signatures?.value).toEqual({ kind: 'fixed', count });
     expect(track.signatures?.citation.sourceUrl).toContain('section24.2-506/');
   });
+  it.each([
+    ['state-house', 1_764_000],
+    ['state-senate', 1_800_000],
+  ] as const)(
+    'applies the 2027 primary fee only to the confirmed filing-year minimum for %s',
+    (officeTypeId, payAnnualCents) => {
+      const ref = {
+        jurisdictionKind: 'state',
+        officeTypeId,
+        templateKey: officeTypeId,
+        payAnnualCents,
+      } as const;
+      for (const party of ['democratic', 'republican']) {
+        const t = filings(ref, { ...primary, party });
+        expect(t.fee).toMatchObject({
+          value: { kind: 'percent_of_annual_pay', percent: 2 },
+          citation: {
+            sourceUrl: 'https://law.lis.virginia.gov/vacode/title24.2/chapter5/section24.2-523/',
+            validFrom: '2027-01-01',
+            validTo: '2027-12-31',
+          },
+        });
+        expect(t.fee?.citation.quote).toContain("one year's minimum salary");
+        expect(t.whereToFile?.citation.citation).toBe('Va. Code § 24.2-522(B)');
+      }
+      for (const amount of [null, 0, 3_632_100, 5_000_000, payAnnualCents + 1])
+        expect(filings({ ...ref, payAnnualCents: amount }, primary).fee).toBeNull();
+      expect(filings({ ...ref, partisan: null }, primary).fee).toBeNull();
+      expect(filings({ ...ref, templateKey: 'other' }, primary).fee).toBeNull();
+      expect(filings(ref, general).fee).toBeNull();
+      expect(filings(ref, { ...primary, date: '2027-06-16' }).fee).toBeNull();
+      expect(filings(ref, { ...primary, date: '2031-06-17' }).fee).toBeNull();
+    },
+  );
   it('distinguishes the congressional district primary from the statewide primary', () => {
     const us = { jurisdictionKind: 'state', officeTypeId: 'us-house' } as const;
     const next = { ...primary, date: '2028-06-20' };

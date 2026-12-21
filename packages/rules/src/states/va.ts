@@ -520,6 +520,31 @@ const CONSTITUTIONAL_KEYS = new Map([
   ['county-row-other', 'clerk-of-circuit-court'],
 ]);
 
+// 2026 Special Session I, HB 30 (Chapter 1), Item 1. The minimum in
+// the filing year excludes the Speaker's salary and the January 2028 raise.
+// https://budget.lis.virginia.gov/item/2026/2/HB30/Chapter/1/1/
+function assemblyPrimaryFee2027(office: OfficeRef): TrackOut['fee'] {
+  const minimum = office.officeTypeId === 'state-house' ? 1_764_000 : 1_800_000;
+  if (
+    office.schedule !== JUNE_PRIMARY ||
+    office.templateKey !== office.officeTypeId ||
+    office.partisan !== true ||
+    office.payAnnualCents !== minimum
+  )
+    return null;
+  return computed(
+    { kind: 'percent_of_annual_pay', percent: 2 },
+    {
+      ...chapterFive(
+        523,
+        ' (2027 General Assembly primary, minimum salary under 2026 HB 30, Chapter 1, Item 1)',
+        "Every candidate for nomination for any office at any primary shall, before he files his declaration of candidacy, pay a fee equal to two percent of one year's minimum salary attached to the office for which he is candidate in effect in the year in which he files.",
+      ),
+      validTo: '2027-12-31',
+    },
+  );
+}
+
 function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): TrackOut {
   const year = yearOf(contest.date);
   const primary = track.track === 'party_primary';
@@ -618,6 +643,7 @@ function filingProof(office: OfficeRef, contest: ContestRef, track: TrackOut): T
 
   return {
     ...track,
+    fee: primary && assembly && year === 2027 ? assemblyPrimaryFee2027(office) : track.fee,
     whereToFile,
     signatures,
     // These clauses date signatures, never the independent filing opening.
