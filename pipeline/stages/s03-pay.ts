@@ -30,6 +30,7 @@ import {
   NE_DISTRICT_ROLES,
   requiresDistrictRoles,
 } from '../pay/nebraska-salary.ts';
+import { PA_EXECUTIVES, PA_COLUMNS, PA_ISSUE } from '../pay/pennsylvania-salary.ts';
 import { ARIZONA_COLUMNS, ARIZONA_PAY } from '../pay/arizona-salary.ts';
 import { KY_CLERKS_FY27, MI_SALARY_ISSUE, NC_SALARY_ISSUE } from '../pay/appropriations.ts';
 import { countySurveys, IA_ISAC_REGISTER } from '../pay/county-period.ts';
@@ -491,6 +492,11 @@ export async function groundStatutes(
         url === NE_COURTS &&
         (!isQuoteGrounded(NE_BASE, keys) ||
           (requiresDistrictRoles(quote) && !isQuoteGrounded(NE_DISTRICT_ROLES, keys)))
+      )
+        return false;
+      if (
+        url === PA_EXECUTIVES &&
+        (!isQuoteGrounded(PA_COLUMNS, keys) || !isQuoteGrounded(PA_ISSUE, keys))
       )
         return false;
       if (url === ARIZONA_PAY && !isQuoteGrounded(ARIZONA_COLUMNS, keys)) return false;

@@ -13892,6 +13892,23 @@
   schedule:
     by_hand: 'Read by pnpm pipeline forms --state PA, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
 
+- id: pa-budget-statutory-salaries
+  kind: crawl_host
+  name: 'Pennsylvania statutory salaries for elected and appointed officials'
+  publisher: 'Pennsylvania Office of the Budget'
+  url: https://www.pa.gov/content/dam/copapwp-pagov/en/budget/documents/for-commonwealth-agencies-and-employees/for-agencies/payroll/statutory-salaries.pdf
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: 2026-12-21
+  basis: 'Public office rates from the Commonwealth payroll schedule, linked and credited. The privacy policy does not restrict automated access to the salary table.'
+  licence_spdx: null
+  attribution: 'Pennsylvania Office of the Budget'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: PA
+  notes: 'The approved fetcher read the one-page PDF on December 21, 2026. Use the two annual columns in the November 10, 2026 edition for the five elected executives only. The URL is reused.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
 - id: pa-leg
   kind: crawl_host
   name: 'Pennsylvania Consolidated and Unconsolidated Statutes and Constitution'

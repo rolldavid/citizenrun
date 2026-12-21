@@ -12,6 +12,7 @@ import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
+import { PA_EXECUTIVES, pennsylvaniaSalary } from '../../pay/pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
 import { normalizePosition } from '../../pay/units.ts';
@@ -700,6 +701,38 @@ export function officePay(input: OfficePayInput): OfficePay {
       }
       let proof = row.pay;
       let cents = row.pay.amount_cents;
+      if (row.pay.source_url === PA_EXECUTIVES) {
+        if (
+          row.state !== 'PA' ||
+          row.grounded.pay?.grounded !== true ||
+          row.pay.kind !== 'salary' ||
+          row.pay.period !== 'year' ||
+          !office.template_key ||
+          row.key !== 'pa-' + office.template_key ||
+          pennsylvaniaSalary(
+            row.pay.quote,
+            '2026-01-01',
+            office.office_type_id,
+            office.template_key,
+          ) !== cents
+        )
+          continue;
+        const current = pennsylvaniaSalary(
+          row.pay.quote,
+          now.toISOString().slice(0, 10),
+          office.office_type_id,
+          office.template_key,
+        );
+        if (current === null) continue;
+        cents = current;
+        proof = {
+          ...row.pay,
+          citation:
+            row.pay.citation +
+            ', annual salary effective January 1, ' +
+            String(now.getUTCFullYear()),
+        };
+      }
       if (row.pay.source_url === ARIZONA_PAY) {
         const fromColumn = (day: string) =>
           arizonaSalary(row.pay?.quote, day, office.office_type_id, row.key);

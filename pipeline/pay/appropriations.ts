@@ -2,6 +2,7 @@ import { VT_SALARIES } from '@citizenrun/rules/states/vt/salary';
 import { vermontPayInForce } from './vermont-salary.ts';
 import { WA_ADJUSTMENT, servicePeriod } from './washington-service.ts';
 import { AR_URL, AR_YEAR } from './arkansas-county.ts';
+import { PA_EXECUTIVES, pennsylvaniaSalary } from './pennsylvania-salary.ts';
 import { ARIZONA_PAY, arizonaSalary } from './arizona-salary.ts';
 import {
   FL_EDR_FY27,
@@ -104,6 +105,7 @@ const SCHEDULES = new Map<string, PayPeriod>([
   ],
   // JLBC reports the January rates, not fiscal-year averages. The series
   // flag also requires current quote proof for the two legislative chambers.
+  [PA_EXECUTIVES, { from: '2026-01-01', through: '2027-12-31', series: 'pa-executives' }],
   [ARIZONA_PAY, { from: '2026-01-01', through: '2027-12-31', series: 'az-jlbc' }],
   // Georgia HB 974 § 53. The January district attorney adjustment uses
   // the same page as the judicial rates. Require the office below.
@@ -460,6 +462,9 @@ export function cachedPayInForce(
       annual !== null && annual === mississippiSalary(meta.quote, today, officeType)?.min_cents
     );
   if (meta?.source_url === VT_SALARIES) return vermontPayInForce(meta, today, annual);
+  if (meta?.source_url === PA_EXECUTIVES) {
+    return annual !== null && annual === pennsylvaniaSalary(meta.quote, today, officeType);
+  }
   if (meta?.source_url === ARIZONA_PAY) {
     return annual !== null && annual === arizonaSalary(meta.quote, today, officeType);
   }
