@@ -10,7 +10,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { ksTownships, parseKsTownships, readKsTownships } from './ks-townships.ts';
 import type { PdfItem } from './va.ts';
 
-const [butler, douglas] = ksTownships;
+const [butler, douglas, miami] = ksTownships;
 const today = '2026-12-20',
   checkedAt = today + 'T03:00:00.000Z';
 function line(y: number, columns: Record<number, string>): PdfItem[] {
@@ -56,8 +56,10 @@ function rows(data: string | PdfItem[] = pdf()) {
       : parseKsTownships(butler, [data], today);
   return result.kind === 'ok' ? result.rows.map(directoryHolderOf).filter((r) => r !== null) : [];
 }
-function fixture(data: string | PdfItem[] = pdf()) {
-  const s = typeof data === 'string' ? douglas : butler;
+function fixture(
+  data: string | PdfItem[] = pdf(),
+  s: (typeof ksTownships)[number] = typeof data === 'string' ? douglas : butler,
+) {
   const u = jurisdiction('census:990001', {
     state: 'KS',
     kind: 'township',
@@ -136,6 +138,56 @@ describe('Kansas township registers', () => {
     expect(change('Taylor Sample', 'Acting Officer')).toHaveLength(2);
     expect(change('Taylor Sample', 'omit@example.org')).toHaveLength(2);
     expect(parseKsTownships(butler, [pdf()], '2027-01-01').kind).toBe('format');
+  });
+  it('keeps Miami township roles and revision separate from mixed-board rows and service dates', () => {
+    const page = [
+      ...line(701, { 225: miami.heading }),
+      ...line(681, { 257: 'Trustee and Treasurer' }),
+      ...line(660, { 225: '4-Year Term: January 2025 – January 2029' }),
+      ...line(638, { 271: 'Township Clerk' }),
+      ...line(617, { 225: '4-Year Term: January 2023 – January 2027' }),
+      ...line(555, { 56: 'FIXTURE' }),
+      ...line(545, { 148: 'Trustee', 229: 'Taylor Sample', 346: 'omit@example.org' }),
+      ...line(504, { 144: 'Treasurer', 232: 'River Example' }),
+      ...line(464, { 152: 'Clerk', 211: 'Terry Fixture' }),
+      ...line(355, { 56: 'OTHER BOARD' }),
+      ...line(293, { 143: 'Treasurer', 220: 'Case Example' }),
+      ...line(40, { 499: miami.revision }),
+    ];
+    const read = (d: PdfItem[]) => parseKsTownships(miami, [d], today);
+    const result = read(page);
+    if (result.kind !== 'ok') throw new Error(result.kind);
+    const mapped = result.rows.map(directoryHolderOf).filter((r) => r !== null);
+    const f = { ...fixture(pdf(), miami), rows: mapped };
+    expect(mapped.map((r) => r.term_end)).toEqual(['2029-01', '2029-01', '2027-01']);
+    expect(mapped.every((r) => r.as_of === '2026-12-03' && r.term_start === null)).toBe(true);
+    expect(JSON.stringify(mapped)).not.toMatch(/omit@example|Case Example|OTHER BOARD/);
+    const holdings = placeDirectoryRows(f).holdings;
+    expect(holdings).toHaveLength(3);
+    expect(holdings.every((r) => !r.since && !r.termEnd && r.proof.source_url === miami.url)).toBe(
+      true,
+    );
+    expect(
+      placeDirectoryRows({ ...f, rows: mapped.map((r) => ({ ...r, as_of: today })) }).holdings,
+    ).toEqual([]);
+    expect(
+      placeDirectoryRows({
+        ...f,
+        outcomes: { [miami.key]: 'fetch_error' },
+        retainedChecks: { [miami.key]: checkedAt },
+      }).holdings,
+    ).toEqual([]);
+    for (const remove of [
+      miami.heading,
+      miami.revision,
+      '4-Year Term: January 2023 – January 2027',
+      'Trustee',
+      'Treasurer',
+      'Clerk',
+    ]) {
+      expect(read(page.filter((c) => c.str !== remove)).kind).toBe('format');
+    }
+    expect(read([...page, ...line(504, { 220: 'Another Example' })]).kind).toBe('format');
   });
   it('requires exact relationships between buttons, panels and dated cards, ignoring only empty unmatched panes', () => {
     for (const [from, to] of [

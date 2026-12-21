@@ -33,6 +33,14 @@ export const ksTownships = [
     url: 'https://www.dgcoks.gov/county-clerk/voting-and-elections/elected-officials',
     heading: 'Elected Officials and Reports',
   },
+  {
+    ...county('20121'),
+    county: 'Miami',
+    url: 'https://www.miamicountyks.gov/DocumentCenter/View/310/County-Boards',
+    heading: 'Township Boards',
+    revision: 'Rev 12.03.2026',
+    asOf: '2026-12-03',
+  },
 ] as const;
 type Source = (typeof ksTownships)[number];
 type Entry = { town: string; title: string; name: string; end: string | null };
@@ -65,6 +73,78 @@ function butler(pages: readonly Page[]) {
       if (!roles.includes(label) && !names.length) continue;
       if (!town || names.length > 1) return null;
       entries.push({ town, title: label, name: words(names[0]?.str ?? ''), end: null });
+    }
+  }
+  return entries;
+}
+
+const miamiOffices = [
+  {
+    x: 148,
+    title: 'Trustee',
+    label: 'Trustee and Treasurer',
+    term: '4-Year Term: January 2025 – January 2029',
+    end: '2029-01',
+  },
+  {
+    x: 144,
+    title: 'Treasurer',
+    label: 'Trustee and Treasurer',
+    term: '4-Year Term: January 2025 – January 2029',
+    end: '2029-01',
+  },
+  {
+    x: 152,
+    title: 'Clerk',
+    label: 'Township Clerk',
+    term: '4-Year Term: January 2023 – January 2027',
+    end: '2027-01',
+  },
+];
+function miami(pages: readonly Page[]) {
+  const source = ksTownships[2];
+  const first = pages[0];
+  if (!first) return null;
+  // The heading dates belong to the office, not the individual's start of service.
+  for (const { label, term } of miamiOffices) {
+    const matches = first.filter((c) => c.str === label);
+    const terms = first.filter((c) => c.str === term);
+    if (
+      matches.length !== 1 ||
+      terms.length !== 1 ||
+      !matches[0] ||
+      !terms[0] ||
+      matches[0].y - 21 !== terms[0].y
+    )
+      return null;
+  }
+  const entries: Entry[] = [];
+  for (const page of pages) {
+    if (!page.some((c) => c.x === 225 && c.str === source.heading)) break;
+    if (page.filter((c) => c.x === 499 && c.str === source.revision).length !== 1) return null;
+    // Pages can contain both township and other boards. A different table's
+    // treasurer has a different column and cannot form a township officer trio.
+    const headings = page.filter((c) => c.x === 56).sort((a, b) => b.y - a.y);
+    for (const [i, h] of headings.entries()) {
+      const next = headings[i + 1]?.y ?? 0;
+      const fields = page
+        .filter((c) => c.y < h.y && c.y > next && c.x >= 140 && c.x <= 160)
+        .sort((a, b) => b.y - a.y);
+      if (
+        fields.length !== miamiOffices.length ||
+        !miamiOffices.every(({ title, x }, j) => fields[j]?.str === title && fields[j].x === x)
+      )
+        continue;
+      for (const [j, field] of fields.entries()) {
+        const names = page.filter((c) => c.y === field.y && c.x >= 180 && c.x <= 290);
+        if (names.length > 1) return null;
+        entries.push({
+          town: h.str,
+          title: field.str,
+          name: words(names[0]?.str ?? ''),
+          end: miamiOffices[j]?.end ?? null,
+        });
+      }
     }
   }
   return entries;
@@ -127,7 +207,7 @@ function douglas(html: string) {
 
 export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: string) {
   const holder = holderName(name);
-  const annual = s.county === 'Butler';
+  const miamiOffice = miamiOffices.find((o) => o.title === title);
   if (
     !ksPeriod(day) ||
     !roles.includes(title) ||
@@ -139,18 +219,24 @@ export function ksOfficer(s: Source, { town, title, name, end }: Entry, day: str
     /\b(?:clerk|township|trustee|treasurer|county|former|acting|vacant|vacancy|open|unknown|none|interim|elect|office|position|appointed|deceased|unfilled|pending|resigned|retired|tbd)\b/i.test(
       name,
     ) ||
-    (annual ? end !== null : end !== (title === 'Clerk' ? '2026' : '2028'))
+    (s.county === 'Butler' && end !== null) ||
+    (s.county === 'Douglas' && end !== (title === 'Clerk' ? '2026' : '2028')) ||
+    (s.county === 'Miami' && (!miamiOffice || end !== miamiOffice.end))
   )
     return null;
-  const quote = annual
-    ? ['2026', s.heading, town + ' Township', title, name]
-    : [s.heading, town + ' Township', name, title, 'Term Expires: ' + String(end)];
+  const quote =
+    s.county === 'Miami' && miamiOffice
+      ? [s.heading, miamiOffice.label, miamiOffice.term, town, title, name, s.revision]
+      : s.county === 'Butler'
+        ? ['2026', s.heading, town + ' Township', title, name]
+        : [s.heading, town + ' Township', name, title, 'Term Expires: ' + String(end)];
   const row = directoryRow({
     directory: s.key,
     unit: { kind: 'township', state: 'KS', name: town, county: s.county },
     holder,
     officeTitle: title,
     termEnd: end,
+    asOf: s.county === 'Miami' ? s.asOf : null,
     readOn: day,
     sourceUrl: s.url,
     quote: quote.join(' … '),
@@ -173,7 +259,9 @@ export function parseKsTownships(
         : null
       : s.county === 'Butler'
         ? butler(data)
-        : null;
+        : s.county === 'Miami'
+          ? miami(data)
+          : null;
   if (!entries?.length) return bad;
   const groups = new Map<string, Entry[]>();
   for (const row of entries) {

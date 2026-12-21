@@ -29835,6 +29835,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ks-20121-townships
+  kind: crawl_host
+  name: 'Miami County township boards'
+  publisher: 'Miami County, Kansas'
+  url: https://www.miamicountyks.gov/DocumentCenter/View/310/County-Boards
+  terms_url: https://www.miamicountyks.gov/copyright
+  terms_read_on: 2026-12-20
+  basis: 'Public county office facts only. Site copyright remains with the publisher. No contact columns, solicitation or directory copies.'
+  licence_spdx: null
+  attribution: 'Miami County, Kansas'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: KS
+  notes: 'Read the December 3, 2026 township register in memory. Retain role, name, township, office term evidence and revision. Exclude other boards and review again before January 2027 turnover.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: nd-38093-townships
   kind: crawl_host
   name: 'Stutsman County 2026–2027 township officers'

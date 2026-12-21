@@ -75,7 +75,6 @@ export function ksSeats(input: {
       !row.name ||
       !row.office_title ||
       row.seat !== null ||
-      row.as_of !== undefined ||
       row.role !== null ||
       row.body_name !== null ||
       row.roster_party !== undefined ||
@@ -99,6 +98,7 @@ export function ksSeats(input: {
     if (
       !evidence?.holder ||
       evidence.quote !== row.quote ||
+      evidence.asOf !== (row.as_of ?? null) ||
       evidence.termStart !== row.term_start ||
       evidence.termEnd !== row.term_end ||
       evidence.holder.first !== row.first ||
