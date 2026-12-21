@@ -20,8 +20,12 @@ import {
 import type { DirectoryRead, DirectoryRow } from './types.ts';
 
 // Selected VoteWA option, county FIPS, published label. Exclude stand-ins
-// and the counties served by the Clark, Clallam and Spokane rosters.
+// and the counties served by the Clark and Clallam rosters.
 const counties = [
+  ['17', '53033', 'King'],
+  ['34', '53061', 'Snohomish'],
+  ['37', '53073', 'Whatcom'],
+  ['32', '53063', 'Spokane'],
   ['27', '53053', 'Pierce'],
   ['31', '53067', 'Thurston'],
   ['24', '53047', 'Okanogan'],
@@ -130,7 +134,7 @@ export function waElectedMember(
     !holder ||
     holder.full !== full ||
     !nameKey(holder.first, holder.last) ||
-    !/^[\p{L}\d][\p{L}\d .’'/-]{0,79}$/u.test(seat) ||
+    !/^[\p{L}\d][\p{L}\d .’'#&/-]{0,79}$/u.test(seat) ||
     words(seat) !== seat ||
     /\b(?:vacant|vacancy|appointed|acting|resigned|unfilled|open|unknown|pending|removed|interim|withdrawn|write.in)\b/iu.test(
       full,
@@ -191,7 +195,8 @@ export function waElectedCsv(s: WaElectedSource, bytes: Uint8Array, day: string)
   let n = 0;
   for (const fields of data) {
     if (fields[0] !== 'PRECINCT') continue;
-    const [, seat, race, term, length, full, , , , , preference, status, outcome] = fields;
+    const [, rawSeat, race, term, length, full, , , , , preference, status, outcome] = fields;
+    const seat = words(rawSeat ?? '');
     if (!seat || !race) return null;
     const party =
       race === officeTitle(s, 'democratic')

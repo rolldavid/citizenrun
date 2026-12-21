@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { spokane } from '../../sources/state-local-rosters/wa-spokane.ts';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { waElectedMember, waElectedSource } from '../../sources/state-local-rosters/wa-elected.ts';
 import { directoryHolderOf, placeDirectoryRows, mergeRosterHolders } from '../s09-local.ts';
-import { waElectionFallback } from './wa-elected.ts';
+import { waElectionFallback, waInactiveReports } from './wa-elected.ts';
 const day = '2026-12-21';
 function fixture(label = '02-101', geoid = '002101', county = 'pierce', seat = label) {
   const s = waElectedSource('wa-' + county + '-elected-pcos');
@@ -18,7 +19,7 @@ function fixture(label = '02-101', geoid = '002101', county = 'pierce', seat = l
   const target = office('example-wa', {
     title: unit.name + ' Precinct Committee Officer, Precinct ' + label,
     office_type_id: 'party-precinct-committee',
-    district_key: 'tiger:vtd:' + s.fips + geoid,
+    district_key: geoid.startsWith('precinct:') ? geoid : 'tiger:vtd:' + s.fips + geoid,
     jurisdiction_key: unit.source_key,
     partisan: true,
   });
@@ -145,6 +146,59 @@ describe('VoteWA precinct officer evidence', () => {
     expect(placeDirectoryRows(fixture('HARR RURAL', '000015', 'lincoln').args).holdings).toEqual(
       [],
     );
+  });
+  it('keeps the three former stand-ins idle without matching Washington precinct references', () => {
+    const king = fixture('SHL 32-0001', 'precinct:WA:53033:KI00000001', 'king');
+    const old = fixture('SHL 32-0001', '000001', 'king');
+    expect(waInactiveReports([]).size).toBe(3);
+    expect(waInactiveReports([old.ref]).has(king.s.key)).toBe(true);
+    expect(waInactiveReports([king.ref]).has(king.s.key)).toBe(false);
+    expect(placeDirectoryRows(old.args).holdings).toEqual([]);
+    expect(placeDirectoryRows(king.args).holdings).toHaveLength(1);
+  });
+  it('verifies state office code, party and printed label without reusing VTD aliases', () => {
+    for (const [name, key, county, seat] of [
+      ['EVERETT  9', 'precinct:WA:53061:SN10134077', 'snohomish', 'Everett 9'],
+      ['001  CP3', 'precinct:WA:53035:KP00000001', 'kitsap', '001 CP3'],
+      ['AENEAS', 'precinct:WA:53047:OK00001003', 'okanogan', 'AENEAS'],
+      ['RITZVILLE WARD #1', 'precinct:WA:53001:AD00000111', 'adams', 'RITZVILLE WARD #1'],
+      ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '101'],
+      ['02-101', 'precinct:WA:53053:PI00002101', 'pierce', '02-101'],
+    ] as const)
+      expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toHaveLength(1);
+    for (const [name, key, county, seat] of [
+      ['EVERETT 96', 'precinct:WA:53061:SN23828903', 'snohomish', 'Everett 96'],
+      ['239', 'precinct:WA:53073:WM00000239', 'whatcom', '239'],
+      ['CHEHALIS #10', 'precinct:WA:53041:LE00000210', 'lewis', 'CHEHALIS #10'],
+      ['SHL 32-0001', 'precinct:WA:53033:KI00000002', 'king', 'SHL 32-0001'],
+      ['SHL 32-0001', 'precinct:WA:53033:PI00000001', 'king', 'SHL 32-0001'],
+      ['SHL 32-0001', 'precinct:WA:53053:PI00000001', 'king', 'SHL 32-0001'],
+      ['001 CP3', 'precinct:WA:53035:KP00000005', 'kitsap', '001 CP3'],
+      ['101', 'precinct:WA:53073:WM00000101', 'whatcom', '0101'],
+      ['001', 'precinct:WA:53021:FR00000001', 'franklin', 'Precinct 1'],
+    ] as const)
+      expect(placeDirectoryRows(fixture(name, key, county, seat).args).holdings).toEqual([]);
+  });
+  it('uses the county report only as a fallback, withholds conflict and never duplicates proof', () => {
+    const { args } = fixture('3100', 'precinct:WA:53063:SP00003100', 'spokane');
+    const live = placeDirectoryRows(args).holdings[0];
+    if (!live) throw Error('no Spokane fixture');
+    const saved = { ...live, proof: { ...live.proof, source_url: spokane.url } };
+    expect(waElectionFallback([saved], [], [])).toEqual([saved]);
+    expect(waElectionFallback([saved, live], [], [])).toEqual([live]);
+    expect(waElectionFallback([live, saved], [], [])).toEqual([live]);
+    for (const other of [
+      { ...saved, name: 'Morgan Example' },
+      { ...saved, rosterParty: 'republican' as const },
+      { ...saved, seatLabel: '3101' },
+      live,
+    ]) {
+      expect(waElectionFallback([live, other], [], [])).toEqual([]);
+    }
+    expect(waElectionFallback([saved, live], [], [{ office_key: live.officeKey }])).toEqual([]);
+    expect(
+      placeDirectoryRows(fixture('7303', 'precinct:WA:53063:SP00007303', 'spokane').args).holdings,
+    ).toEqual([]);
   });
   it('cannot displace newer holders, direct rosters or recorded vacancies', () => {
     const { args, target } = fixture();

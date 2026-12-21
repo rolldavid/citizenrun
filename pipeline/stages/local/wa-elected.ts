@@ -5,13 +5,16 @@ import {
   waElectedPeriod,
   waElectedSources,
 } from '../../sources/state-local-rosters/wa-elected.ts';
+import { spokane } from '../../sources/state-local-rosters/wa-spokane.ts';
+import { washingtonPrecinct } from '../../sources/wa-precincts.ts';
+import { words } from '../../sources/state-local-rosters/types.ts';
 import type { philadelphiaSeats } from './pa-committee.ts';
 import type { DirectoryHolder } from './state.ts';
 import type { BodyOffice } from './bodies.ts';
 
 type Input = Parameters<typeof philadelphiaSeats>[0] & { offices: readonly BodyOffice[] };
 type Seat = { slug: string; unit: string };
-const key = (unit: string, seat: string) => unit + '|' + seat.toUpperCase();
+const key = (unit: string, seat: string) => unit + '|' + words(seat).toUpperCase();
 const sources = new Map<string, (typeof waElectedSources)[number]>(
   waElectedSources.map((s) => [s.fips, s]),
 );
@@ -61,19 +64,109 @@ function ballotKey(county: string, unit: string, seat: string) {
   const name = seat.toUpperCase();
   if (county === 'Franklin' || county === 'Douglas' || county === 'Yakima') {
     const m = (county === 'Yakima' ? /^(\d{1,6})$/u : /^(?:PRECINCT|PCT) (\d{1,6})$/u).exec(name);
-    if (m?.[1]) return key(unit, '#' + m[1].padStart(6, '0'));
+    if (m?.[1]) return key(unit, '|' + m[1].padStart(6, '0'));
   }
   if (county === 'Grant' || county === 'Grays Harbor' || county === 'Walla Walla') {
     const m = /^(.+?) (?:- )?(\d{1,6})$/u.exec(name);
-    if (m?.[1] && m[2]) return key(unit, m[1] + '#' + m[2].padStart(6, '0'));
+    if (m?.[1] && m[2]) return key(unit, m[1] + '|' + m[2].padStart(6, '0'));
   }
   if (county === 'Wahkiakum') {
     const m = /^(\d{1,6}) - (.+)$/u.exec(name);
-    if (m?.[1] && m[2]) return key(unit, m[2] + '#' + m[1].padStart(6, '0'));
+    if (m?.[1] && m[2]) return key(unit, m[2] + '|' + m[1].padStart(6, '0'));
   }
   return null;
 }
 
+// No 2020 precinct inventory in these counties. Do not fetch the
+// election report against county stand-ins or a retired map.
+const mappedOnly = new Set(['53033', '53061', '53073']);
+export function waInactiveReports(refs: NonNullable<Input['refs']>) {
+  const inactive = new Set(mappedOnly);
+  for (const ref of refs) {
+    if (
+      ref.office_type_id !== 'party-precinct-committee' ||
+      !ref.county_geoid ||
+      !inactive.has(ref.county_geoid)
+    )
+      continue;
+    if (
+      washingtonPrecinct(ref.district_key)?.county === ref.county_geoid &&
+      ref.ramp === 'precinct' &&
+      ref.seats === 1
+    )
+      inactive.delete(ref.county_geoid);
+  }
+  return new Set(waElectedSources.filter((s) => inactive.has(s.fips)).map((s) => s.key));
+}
+
+// Clark and Clallam's direct rosters separately attest a three-digit
+// precinct number and a title. Only these two readers may test that
+// number against Washington's official code (never a generic VTD cast).
+export function waRosterDistrict(
+  county: string,
+  attest: string | null | undefined,
+  record: { district_key?: string | null; partisan?: boolean | null } | undefined,
+) {
+  if (
+    (county !== '53009' && county !== '53011') ||
+    !record?.partisan ||
+    !record.district_key ||
+    !attest?.startsWith('tiger:vtd:' + county + '000')
+  )
+    return false;
+  const id = attest.slice(-3);
+  if (!/^[1-9]\d{2}$/u.test(id) || attest !== 'tiger:vtd:' + county + '000' + id) return false;
+  const mapped = washingtonPrecinct(record.district_key);
+  return mapped?.county === county && mapped.code.slice(2) === id.padStart(8, '0');
+}
+
+// Hold duplicated labels and codes even if one geography was dropped in
+// expansion. New/relabelled precincts between the August and November
+// maps cannot prove the August seat. Yakima's numeric zero padding alone
+// never authorizes a name change.
+const disputed = new Set([
+  'SN13918906',
+  'SN21018906',
+  'SN23828903',
+  'SN24421800',
+  'SN83918904',
+  'SN83958904',
+  'SP00006065',
+  'SP00007303',
+  'WM00000239',
+  'LI00000015',
+  'LI00000029',
+  'LI00000030',
+]);
+function officialSeat(county: string, code: string, seat: string) {
+  if (disputed.has(code) || /^LE0000021[0-5]$/u.test(code)) return false;
+  if (
+    county === 'Snohomish' &&
+    /^(?:EVERETT 96|EVERETT WATERSHED|MARYSVILLE WELL SITE)$/iu.test(seat)
+  )
+    return false;
+  // The full published label is required even where a number is also
+  // printed. Check the latter against the state identifier independently.
+  let number: string | undefined;
+  if (/^\d+$/u.test(seat)) number = seat;
+  else if (county === 'Pierce') number = /^(\d{2}-\d{3})$/u.exec(seat)?.[1]?.replace('-', '');
+  else if (county === 'King' && /\d/u.test(seat)) number = / \d{2}-(\d{4})$/u.exec(seat)?.[1];
+  else if (county === 'Kitsap' || county === 'Wahkiakum') number = /^(\d+) /u.exec(seat)?.[1];
+  else if (
+    [
+      'Grant',
+      'Grays Harbor',
+      'Walla Walla',
+      'Whitman',
+      'Jefferson',
+      'Franklin',
+      'Douglas',
+    ].includes(county)
+  )
+    number = / (\d+)$/u.exec(seat)?.[1];
+  else return true;
+  return !!number && number.padStart(8, '0') === code.slice(2);
+}
 // Only match a current precinct office, never an approximate county seat.
 // Preserve punctuation in the labels. For numeric and district-precinct
 // labels require an independent match against the Census VTD identifier.
@@ -103,14 +196,22 @@ export function waElectedSeats(input: Input) {
     const d = unit + '|' + ref.district_key;
     districts.set(d, (districts.get(d) ?? 0) + 1);
     if (!record?.title.startsWith(prefix)) continue;
-    const seat = record.title.slice(prefix.length);
+    const seat = words(record.title.slice(prefix.length));
+    const gis = washingtonPrecinct(ref.district_key);
     const label = key(unit, seat);
     const code = ref.district_key.slice(('tiger:vtd:' + source.fips).length);
     const numeric = /^(?:\d{1,6}|\d{2}-\d{3})$/u.test(seat);
-    const alternate = key(unit, (/^\d+$/u.test(seat) ? '' : seat) + '#' + code);
+    const alternate = key(unit, (/^\d+$/u.test(seat) ? '' : seat) + '|' + code);
+    const matches = gis
+      ? gis.county === source.fips && officialSeat(source.county, gis.code, seat)
+      : !mappedOnly.has(source.fips) &&
+        ref.district_key.startsWith('tiger:vtd:' + source.fips) &&
+        /^\d{6}$/u.test(code) &&
+        (!numeric || seat.replace('-', '').padStart(6, '0') === code) &&
+        (!renumbered.has(source.county) || unchanged.has(ref.district_key + '|' + seat)) &&
+        !(source.county === 'Lincoln' && ['000015', '000029', '000030'].includes(code));
     if (
-      (renumbered.has(source.county) && !unchanged.has(ref.district_key + '|' + seat)) ||
-      (source.county === 'Lincoln' && ['000015', '000029', '000030'].includes(code)) ||
+      !matches ||
       !office ||
       office.jurisdictionKey !== unit ||
       office.officeTypeId !== ref.office_type_id ||
@@ -119,9 +220,6 @@ export function waElectedSeats(input: Input) {
       record.placeholder ||
       !record.partisan ||
       record.district_key !== ref.district_key ||
-      !ref.district_key.startsWith('tiger:vtd:' + source.fips) ||
-      !/^\d{6}$/u.test(code) ||
-      (numeric && seat.replace('-', '').padStart(6, '0') !== code) ||
       ref.origin !== 's04-expand' ||
       ref.ramp !== 'precinct' ||
       ref.jurisdiction_kind !== 'party' ||
@@ -136,11 +234,11 @@ export function waElectedSeats(input: Input) {
       targets.has(label)
     ) {
       targets.set(label, null);
-      targets.set(alternate, null);
+      if (!gis) targets.set(alternate, null);
     } else {
       const target = { unit, slug: ref.slug };
       targets.set(label, target);
-      targets.set(alternate, targets.has(alternate) ? null : target);
+      if (!gis) targets.set(alternate, targets.has(alternate) ? null : target);
     }
   }
   const resolve = (r: DirectoryHolder) => {
@@ -241,17 +339,48 @@ export function waElectedSeats(input: Input) {
 // A winner report cannot displace any current holder, newer roster or vacancy.
 const reports = new Set(waElectedSources.map((s) => s.url));
 export function waElectionFallback<
-  T extends { officeKey: string; proof: { source_url: string | null } },
+  T extends {
+    officeKey: string;
+    name: string;
+    seatLabel: string | null;
+    rosterParty?: string;
+    proof: { source_url: string | null };
+  },
 >(
   holdings: readonly T[],
   current: readonly { office_key: string; until: string | null }[],
   vacancies: readonly { office_key: string }[],
 ) {
-  const election = (h: T) => reports.has(h.proof.source_url ?? '');
+  // The saved county report lists election outcomes too. It is a
+  // fallback, not a second source of incumbency. Withhold both versions
+  // if the full name, party or seat differs on a shared office.
+  const saved = (h: T) => h.proof.source_url === spokane.url;
+  const live = (h: T) => reports.has(h.proof.source_url ?? '');
+  const election = (h: T) => saved(h) || live(h);
   const blocked = new Set([
     ...current.filter((h) => h.until === null).map((h) => h.office_key),
     ...vacancies.map((v) => v.office_key),
     ...holdings.filter((h) => !election(h)).map((h) => h.officeKey),
   ]);
-  return holdings.filter((h) => !election(h) || !blocked.has(h.officeKey));
+  const preferred = new Map<string, T>();
+  for (const h of holdings) {
+    if (!election(h)) continue;
+    const prior = preferred.get(h.officeKey);
+    if (
+      prior &&
+      (saved(h) === saved(prior) ||
+        !h.rosterParty ||
+        !h.seatLabel ||
+        prior.name !== h.name ||
+        prior.rosterParty !== h.rosterParty ||
+        prior.seatLabel !== h.seatLabel)
+    ) {
+      blocked.add(h.officeKey);
+      continue;
+    }
+    if (!prior || live(h)) preferred.set(h.officeKey, h);
+  }
+  return holdings.filter(
+    (h) => !election(h) || (!blocked.has(h.officeKey) && preferred.get(h.officeKey) === h),
+  );
 }

@@ -26,14 +26,12 @@ const csv = (...rows: string[]) => Buffer.from([header, ...rows].join('\n'));
 const read = (...rows: string[]) => waElectedCsv(county, csv(...rows), day)?.rows;
 afterEach(removeStateDirs);
 describe('Washington official county primary election status', () => {
-  it('registers one outcome per reviewed county and excludes prior roster sources and all stand-ins', async () => {
+  it('registers one outcome per reviewed county and excludes prior roster sources', async () => {
     const file = await loadSources();
-    expect(waElectedSources).toHaveLength(33);
-    expect(new Set(waElectedSources.map((s) => s.fips)).size).toBe(33);
+    expect(waElectedSources).toHaveLength(37);
+    expect(new Set(waElectedSources.map((s) => s.fips)).size).toBe(37);
     for (const s of waElectedSources) {
-      expect(['Clallam', 'Clark', 'Spokane', 'King', 'Snohomish', 'Whatcom']).not.toContain(
-        s.county,
-      );
+      expect(['Clallam', 'Clark']).not.toContain(s.county);
       expect(file.find((r) => r.id === s.key)).toMatchObject({
         url: s.url,
         state: 'WA',
@@ -41,6 +39,13 @@ describe('Washington official county primary election status', () => {
         cadence: 'weekly',
       });
     }
+  });
+  it('collapses whitespace but preserves punctuation and blocks a repeated seat', () => {
+    const first = winner.replace('02-101', '  001  CP3  ');
+    expect(read(first)?.map((r) => r.seat)).toEqual(['001 CP3']);
+    expect(
+      read(first, winner.replace('02-101', '001 CP3').replace('Avery Example', 'Jules Example')),
+    ).toEqual([]);
   });
   it('requires the reviewed date and county on the same export form', () => {
     expect(waElectedPost(county, form)).toBeTruthy();

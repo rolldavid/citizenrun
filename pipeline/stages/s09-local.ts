@@ -265,7 +265,12 @@ import {
   waElectedPeriod,
   readWaElected,
 } from '../sources/state-local-rosters/wa-elected.ts';
-import { waElectedSeats, waElectionFallback } from './local/wa-elected.ts';
+import {
+  waElectedSeats,
+  waElectionFallback,
+  waInactiveReports,
+  waRosterDistrict,
+} from './local/wa-elected.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import {
   NYC_BOE_ED,
@@ -1850,10 +1855,16 @@ export function placeDirectoryRows(input: {
                       o.officeTypeId === 'party-precinct-committee' &&
                       (row.directory !== TWIN_FALLS.key ||
                         input.records?.get(o.slug)?.partisan === true) &&
-                      (!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
-                      input.records
-                        ?.get(o.slug)
-                        ?.district_key?.startsWith('tiger:vtd:' + precinctCounty),
+                      (((!numbered || input.records?.get(o.slug)?.district_key === districtKey) &&
+                        input.records
+                          ?.get(o.slug)
+                          ?.district_key?.startsWith('tiger:vtd:' + precinctCounty)) ||
+                        (numbered &&
+                          waRosterDistrict(
+                            precinctCounty,
+                            districtKey,
+                            input.records?.get(o.slug),
+                          ))),
                   )
                 : partyChair
                   ? unitOffices.filter((o) => o.officeTypeId === 'party-committee')
@@ -2920,6 +2931,7 @@ async function runRosters(
   // The state directories and the registers' rosters. A new reviewed owner
   // save can reopen the Missouri reader without refreshing other sources.
   let manualAvailable = false;
+  const idleWa = state === 'WA' ? waInactiveReports(input.refs) : new Set<string>();
   const directories = await refreshed(
     ctx,
     state,
@@ -3024,7 +3036,9 @@ async function runRosters(
             stored.payload.outcomes[TX_STATUTORY] === undefined)) ||
         (state === 'WA' &&
           waElectedPeriod(ctx.today) &&
-          waElectedSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+          waElectedSources.some(
+            (s) => !idleWa.has(s.key) && stored?.payload.outcomes[s.key] === undefined,
+          )) ||
         (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
@@ -3045,6 +3059,10 @@ async function runRosters(
     async (stored) => {
       const { skip, retry } = directorySchedule(stored, ctx.now, days, ctx.isCi);
       if (manualAvailable) skip.delete(MO_MANUAL.key);
+      for (const key of idleWa) {
+        skip.add(key);
+        retry.delete(key);
+      }
       if (sitesFor(state).length) {
         const due = siteDay(state, ctx.today);
         for (const s of sitesFor(state)) {
