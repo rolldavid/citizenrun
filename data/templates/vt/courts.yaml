@@ -99,7 +99,8 @@ government_types:
           quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election, except candidates for President and Vice President of the United States, their electors, and justices of the peace.'
           citation: '17 V.S.A. § 2351'
         powers: []
-        pay: null
+        pay:
+          rule: 'county_pay'
         pay_range: null
         benefits: null
         eligibility:

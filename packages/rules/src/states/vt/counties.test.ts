@@ -279,6 +279,49 @@ describe('Vermont counties family rules', () => {
     expect(sheriff?.citation.citation).toBe('32 V.S.A. § 1182(a)');
   });
 
+  it('matches only the probate office in each of the fourteen counties', () => {
+    const probate = {
+      ...office(SHERIFF, 'judges'),
+      officeTypeId: 'trial-judge',
+      templateKey: 'probate-judge',
+    };
+    const pay = (office: OfficeRef, asOf = '2026-12-20') =>
+      rules.countyPay({ office, year: Number(asOf.slice(0, 4)), asOf });
+    const counties = Array.from({ length: 14 }, (_, i) => ({
+      ...probate,
+      countyGeoid: String(50001 + 2 * i),
+    }));
+    expect(counties.map((row) => pay(row)?.value.amountCents)).toEqual([
+      8383600, 10598000, 7434800, 17686600, 2077000, 8383600, 2077000, 5852600, 6959800, 6801700,
+      15027200, 11546900, 9332600, 12654500,
+    ]);
+    expect(pay(probate, '2027-01-10')?.value.amountCents).toBe(18_040_300);
+    expect(pay(probate, '2027-07-11')?.value.amountCents).toBe(18_924_300);
+    expect(pay({ ...probate, templateKey: 'assistant-judges' })).toBeNull();
+    expect(pay({ ...probate, officeTypeId: 'sheriff' })).toBeNull();
+    expect(pay({ ...probate, jurisdictionKind: 'city' })).toBeNull();
+    expect(pay({ ...probate, state: 'NH' })).toBeNull();
+    for (const countyGeoid of [null, '50000', '50004', '50029', '33001'])
+      expect(pay({ ...probate, countyGeoid })).toBeNull();
+    for (const asOf of ['2026-07-11', '2026-11-31', '2027-02-29', '2028-01-01'])
+      expect(pay(probate, asOf)).toBeNull();
+    expect(rules.countyPay({ office: probate, year: 2027, asOf: '2026-12-31' })).toBeNull();
+  });
+
+  it('matches the January State’s Attorney column without losing the part-time counties', () => {
+    const pay = (county: string) =>
+      rules.countyPay({
+        office: office(inCounty(STATES_ATTORNEY, county), 'rates'),
+        year: 2027,
+        asOf: '2027-01-10',
+      });
+    expect(pay('50007')?.value.amountCents).toBe(16_429_800);
+    expect(pay('50009')?.value.amountCents).toBe(11_786_800);
+    expect(pay('50013')?.value.amountCents).toBe(11_786_800);
+    expect(pay('50023')?.value.amountCents).toBe(15_715_200);
+    expect(pay('50023')?.citation.quote).toContain('Washington $154,071 $157,152 $164,852');
+  });
+
   it('no certification day is computed', () => {
     expect(
       rules.certificationDate({ office: office(SHERIFF, 'cert'), contest: GENERAL_2026 }),
