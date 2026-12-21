@@ -11,11 +11,12 @@ const checked = '2026-12-21T06:00:00.000Z';
 let rows: StatutePayRow[];
 beforeAll(async () => {
   const file = await loadStatutePayFile('ID');
-  if (!file) throw new Error('Missing Idaho judicial bases');
+  if (!file) throw new Error('Missing Idaho pay statutes');
+  const proof = { grounded: true, reason: 'grounded', checked_at: checked } as const;
   rows = file.entries.map((entry) => ({
     ...entry,
     state: 'ID',
-    grounded: { pay: { grounded: true, reason: 'grounded', checked_at: checked } },
+    grounded: entry.pay_max ? { pay_max: proof } : { pay: proof },
   }));
 });
 
@@ -113,5 +114,71 @@ describe('Idaho district and appellate bases', () => {
       expect(rate(name, 'trial-judge').columns.pay_kind).toBeNull();
     }
     expect(rate('district-judge-1', 'state-appellate-judge').columns.pay_kind).toBeNull();
+  });
+});
+
+describe('Idaho water and sewer district director ceiling', () => {
+  function meeting(extra: Partial<DraftOfficeForPay> = {}, statute = rows) {
+    return rate(
+      'water-sewer-district-directors',
+      'water-district-board',
+      checked,
+      {
+        jurisdiction_key: 'census:fixture',
+        jurisdiction_kind: 'special_district',
+        special_district_function: '98 - SEWERAGE AND WATER SUPPLY',
+        unit_name: 'Fixture Water and Sewer District',
+        title: 'Fixture Water and Sewer District Board of Directors',
+        ...extra,
+      },
+      statute,
+    );
+  }
+  it('keeps a monthly payment cycle distinct from the ceiling per meeting', () => {
+    for (const [name, fn] of [
+      ['Fixture Water and Sewer District', '98 - SEWERAGE AND WATER SUPPLY'],
+      ['Fixture Water District', '91 - WATER SUPPLY UTILITY'],
+      ['Fixture Sewer District', '80 - SEWERAGE'],
+    ] as const) {
+      const { columns, meta, years } = meeting({ unit_name: name, special_district_function: fn });
+      expect(columns).toMatchObject({
+        pay_kind: null,
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_annual_cents: null,
+        pay_max_cents: 15_000,
+        pay_max_period: 'meeting',
+        pay_max_annual_cents: null,
+      });
+      expect(meta['pay_max_cents']).toMatchObject({
+        rule_citation: expect.stringContaining('§ 42-3209'),
+        quote: expect.stringContaining('($150) per meeting, payable monthly.'),
+        checked_at: checked,
+      });
+      expect(meta['pay_amount_cents']).toBeUndefined();
+      expect(years).toEqual([]);
+    }
+  });
+
+  it('requires evidence and excludes other districts even with similar names', () => {
+    expect(
+      meeting(
+        {},
+        rows.map((r) => ({ ...r, grounded: {} })),
+      ).columns.pay_max_cents,
+    ).toBeNull();
+    for (const extra of [
+      { template_key: 'water-district-watermaster' },
+      { office_type_id: 'special-district-other' },
+      { placeholder: true },
+      { jurisdiction_kind: 'county' },
+      { special_district_function: null },
+      { special_district_function: '89 - OTHER SINGLE FUNCTION DISTRICTS' },
+      { unit_name: 'Fixture Irrigation and Water District' },
+      { unit_name: 'Fixture Ground Water District' },
+      { unit_name: 'Fixture Water Conservation District' },
+      { unit_name: 'Fixture Water District Advisory Board' },
+    ] as const)
+      expect(meeting(extra).columns.pay_max_cents).toBeNull();
   });
 });

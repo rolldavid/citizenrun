@@ -65,3 +65,28 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'Review again for FY 2028. This is an office salary, not proof of payment to a particular judge.'
+
+  # Only Chapter 32 water and sewer districts. The general district classifier
+  # also admits residual function 89, which is too broad for this ceiling.
+  - key: water-sewer-director-meeting-limit
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: special_district
+      template_key_pattern: '^water-sewer-district-directors$'
+      special_district_functions:
+        ['91 - WATER SUPPLY UTILITY', '80 - SEWERAGE', '98 - SEWERAGE AND WATER SUPPLY']
+      name_pattern: '^(?!.*\b(?:ground ?water|irrigation|master|watershed|drainage|reclamation|conservation|improvement|flood|authority|dt)\b).*\b(?:water|sewer) district$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 15000
+      period: meeting
+      annual_cap_cents: null
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3209/
+      quote: 'Each member of the board shall receive as compensation for his service a sum not in excess of one hundred fifty dollars ($150) per meeting, payable monthly.'
+      citation: 'Idaho Code § 42-3209. Water and sewer district director ceiling per meeting.'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The board pays monthly. The statute limits the meeting rate without specifying the local amount or an annual total.'
