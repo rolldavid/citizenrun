@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/3h9x-7bvm.json?%24select=id%2Ccommittee_id%2Celection_year%2Cfiling_type%2Cexpenditures_amount%2Cupdated_at&%24where=election_year%3D2024+AND+filer_type%3D%27CA%27+AND+committee_id+in%2831714%2C26387%2C31793%29&%24order=id&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-21T07:35:26.040Z",
+  "sha256": "e784e6d08c336102a721dbc447f40d382754ac09d61cd5ce02cb665fbd75d71e",
+  "contentType": "application/json;charset=utf-8"
+}
