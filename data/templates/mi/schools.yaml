@@ -63,7 +63,25 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-303'
           quote: 'The nominating petition must be substantially in the form prescribed in section 544c, except that the petition must be nonpartisan'
           citation: 'MCL 168.303(2)'
-        powers: []
+        # D-942: a community district has the powers of a general powers school district (MCL
+        # 380.382). No operating levy: MCL 380.386 bars it in a year another district may levy one
+        # within its boundaries.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1229'
+            quote: 'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.'
+            citation: 'MCL 380.1229(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1231'
+            quote: 'Except as otherwise provided in subsections (5) and (6), the board of a school district shall hire and contract with qualified teachers. Contracts with teachers must be in writing and signed on behalf of the school district by a majority of the board, by the president and secretary of the board, or by the superintendent of schools or an authorized representative of the board. The contracts must specify the wages agreed upon.'
+            citation: 'MCL 380.1231(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
+            quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
+            citation: 'MCL 380.1223(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -112,7 +130,29 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-303'
           quote: 'The nominating petition must be substantially in the form prescribed in section 544c, except that the petition must be nonpartisan'
           citation: 'MCL 168.303(2)'
-        powers: []
+        # D-942: the general powers school district's board. A placeholder entry's office takes no
+        # powers until its seats are known (PIPE-expand step 2); the rows wait here for that.
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1229'
+            quote: 'Except as otherwise provided in subsection (4), the board of a school district, other than a school district that was organized as a primary school district during the 1995-1996 school year, or of an intermediate school district shall employ a superintendent of schools, who shall meet the requirements of section 1246.'
+            citation: 'MCL 380.1229(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1211'
+            quote: 'Except as otherwise provided in this section and section 1211c, the board of a school district shall levy not more than 18 mills for school operating purposes or the number of mills levied in 1993 for school operating purposes, whichever is less.'
+            citation: 'MCL 380.1211(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1231'
+            quote: 'Except as otherwise provided in subsections (5) and (6), the board of a school district shall hire and contract with qualified teachers. Contracts with teachers must be in writing and signed on behalf of the school district by a majority of the board, by the president and secretary of the board, or by the superintendent of schools or an authorized representative of the board. The contracts must specify the wages agreed upon.'
+            citation: 'MCL 380.1231(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-1223'
+            quote: 'If authorized by resolution of the board of a school district, the treasurer may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district.'
+            citation: 'MCL 380.1223(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -182,8 +222,35 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-54'
           quote: 'A community college district is directed and governed by a board of trustees, that consists of 7 members except as provided in subsection (4), elected at large in the territory of the district or proposed district on a nonpartisan basis.'
           citation: 'MCL 389.54(1)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-124'
+            quote: 'The board of trustees may do all of the following: (a) Contract with, appoint, and employ a suitable person as chief executive officer of the community college.'
+            citation: 'MCL 389.124(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-144'
+            quote: 'The board of trustees of each community college district may levy for the purposes specified as within the power of the board a tax that does not exceed the rate previously or subsequently authorized by the qualified electors of the district or the rate derived through the previous adoption by the electors of the district of former 1955 PA 188, or the rate that is allocated to the community college district in accordance with the property tax limitation act, 1933 PA 62, MCL 211.201 to 211.217a.'
+            citation: 'MCL 389.144(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-123'
+            quote: 'Select and employ administrative officers, teachers, and other employees it finds necessary to operate the community college district and establish the terms and conditions of their service or employment.'
+            citation: 'MCL 389.123(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-142'
+            quote: 'Subject to subsections (3) and (4), the treasurer of a community college district, if authorized by resolution of the board of trustees, may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district, but investment is restricted to the following:'
+            citation: 'MCL 389.142(1)'
+        # The secretary's and the treasurer's offices are the board's own officers, not a seat.
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-112'
+          quote: 'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.'
+          citation: 'MCL 389.112'
         pay_range: null
         benefits: null
         eligibility:
@@ -247,8 +314,35 @@ government_types:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
           quote: 'A candidate for trustee shall be nominated at a nonpartisan primary election conducted under the Michigan election law.'
           citation: 'MCL 389.83(2)'
-        powers: []
-        pay: null
+        # D-942: part 2 of the act governs this district where its own chapter is silent (MCL 389.101).
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-124'
+            quote: 'The board of trustees may do all of the following: (a) Contract with, appoint, and employ a suitable person as chief executive officer of the community college.'
+            citation: 'MCL 389.124(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-144'
+            quote: 'The board of trustees of each community college district may levy for the purposes specified as within the power of the board a tax that does not exceed the rate previously or subsequently authorized by the qualified electors of the district or the rate derived through the previous adoption by the electors of the district of former 1955 PA 188, or the rate that is allocated to the community college district in accordance with the property tax limitation act, 1933 PA 62, MCL 211.201 to 211.217a.'
+            citation: 'MCL 389.144(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-123'
+            quote: 'Select and employ administrative officers, teachers, and other employees it finds necessary to operate the community college district and establish the terms and conditions of their service or employment.'
+            citation: 'MCL 389.123(d)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-142'
+            quote: 'Subject to subsections (3) and (4), the treasurer of a community college district, if authorized by resolution of the board of trustees, may invest debt retirement funds, building and site funds, building and site sinking funds, or general funds of the district, but investment is restricted to the following:'
+            citation: 'MCL 389.142(1)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-112'
+          quote: 'No member of the board of trustees except the secretary and treasurer may receive any compensation for any services rendered the district.'
+          citation: 'MCL 389.112'
         pay_range: null
         benefits: null
         eligibility:
@@ -323,7 +417,12 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282a'
       quote: 'At its fall state convention of 1966, and every 2 years thereafter, each political party may nominate 2 candidates for membership on the state board of education.'
       citation: 'MCL 168.282a'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-3'
+        quote: 'Leadership and general supervision over all public education, including adult education and instructional programs in state institutions, except as to institutions of higher education granting baccalaureate degrees, is vested in a state board of education. It shall serve as the general planning and coordinating body for all public education, including higher education, and shall advise the legislature as to the financial requirements in connection therewith.'
+        citation: 'Mich. Const. 1963, art. VIII, § 3'
     pay: null
     pay_range: null
     benefits: null
@@ -379,7 +478,13 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
       quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
       citation: 'MCL 168.282'
-    powers: []
+    # D-942: the board's own statute; MCL 390.22 pays the regents' expenses and states no pay.
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-5'
+        quote: 'The regents shall have power to enact ordinances, by-laws and regulations for the government of the university; to elect a president, to fix, increase and reduce the regular number of professors and tutors, and to appoint the same, and to determine the amount of their salaries'
+        citation: 'MCL 390.5'
     pay: null
     pay_range: null
     benefits: null
@@ -435,8 +540,19 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
       quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
       citation: 'MCL 168.282'
-    powers: []
-    pay: null
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-107'
+        quote: 'The board shall fix the salary of the president, professors and other employes, and shall prescribe their respective duties; and it may remove any of these when the interests of the college shall require it.'
+        citation: 'MCL 390.107'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-103'
+      quote: 'The members of the board of trustees shall serve without compensation, but shall receive the actual and necessary expenses incurred by them in the performance of the duties of their office.'
+      citation: 'MCL 390.103'
     pay_range: null
     benefits: null
     eligibility:
@@ -491,8 +607,19 @@ statewide:
       source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
       quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
       citation: 'MCL 168.282'
-    powers: []
-    pay: null
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-645'
+        quote: "The board by majority vote of its membership may enact and amend rules and bylaws, for the conduct of the board's business and for the government of the institution; may fix tuition and other fees and charges; appoint or remove personnel as the interests of the institution and the generally accepted principles of academic tenure permit or require; determine the compensation to be paid for services and materials;"
+        citation: 'MCL 390.645(2)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-390-644'
+      quote: 'Members of the board shall serve without compensation but shall be entitled to actual and necessary expenses incurred in connection with the duties of their office.'
+      citation: 'MCL 390.644'
     pay_range: null
     benefits: null
     eligibility:
