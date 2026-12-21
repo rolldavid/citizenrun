@@ -104,6 +104,9 @@ describe('Ohio public central committee report', () => {
       ['Alex Example', 'Vacant Seat'],
       ['Alex Example', 'Alex Example 123'],
       ['Alex Example', 'Alex Example@'],
+      ['Alex Example', 'Alex Example, Jamie Sample'],
+      ['Alex Example', 'Alex Example, Chair'],
+      ['Alex Example', '"Al" Example'],
       ['*Appointed*', '(former)'],
       ['Alex Example', '<span>Alex Example</span>'],
       ['5/1/2026', '12/18/2026'],
@@ -114,6 +117,16 @@ describe('Ohio public central committee report', () => {
       ['Expires', 'Updated'],
     ] as const)
       expect(parseCommittee(page(card.replace(from, to)), day).rows).toEqual([]);
+  });
+  it('accepts generational suffixes and quoted nicknames without allowing multi-person commas', () => {
+    for (const name of [
+      'Alex Example, Jr.',
+      'Alex "Al" Example',
+      'Alex “Al” Example, III',
+    ] as const) {
+      const result = parseCommittee(page(card.replace('Alex Example', name)), day);
+      expect(result.rows).toMatchObject([{ party: 'democratic', precinct: 'EXAMPLE A', name }]);
+    }
   });
 });
 
@@ -188,6 +201,9 @@ describe('Delaware County paired central committee report', () => {
     expect(result.counts.accepted).toBe(2);
     expect(JSON.stringify(result)).not.toMatch(/Ignored|Next Election|VIEWSTATE/u);
     expect(parseCommittee(page(dem + rep), day, '39023').rows).toEqual([]);
+    expect(read(rep.replace('Jamie Sample', 'Jamie "Jay" Sample, Jr.') + dem).counts.accepted).toBe(
+      2,
+    );
   });
   it('withholds both on vacancy, extra card, ambiguous party, inactive term or role drift', () => {
     for (const cards of [

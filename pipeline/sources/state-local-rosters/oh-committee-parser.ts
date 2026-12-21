@@ -187,7 +187,10 @@ export function parseCommittee(
     const fields = data.children();
     const person = fields.first();
     const line = words(person.text());
-    const member = /^([\p{L} .'’-]+) \(([DR])\)( \*Appointed\*)?$/u.exec(line);
+    const member =
+      /^((?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”])(?: (?:[\p{L}.’'-]+|["“][\p{L}'’.-]+["”]))*(?:, (?:Jr\.?|Junior|Sr\.?|Senior|II|III|IV|V|VI))?) \(([DR])\)( \*Appointed\*)?$/u.exec(
+        line,
+      );
     let key: ReturnType<typeof seat>;
     if (pairs) {
       if (heading.length !== 1 || label.length !== 1 || !title.startsWith(delawareTitle)) {
@@ -236,13 +239,16 @@ export function parseCommittee(
       );
     const termStart = date(dates?.[2] ?? '');
     const termEnd = date(dates?.[3] ?? '');
+    const holder = holderName(name);
     if (
       !member ||
       member[2] !== (key.party === 'democratic' ? 'D' : 'R') ||
       /\b(?:vacant|vacancy|unfilled|unknown|resigned|deceased|appointed|disputed|pending|office|address|phone|email|none)\b/iu.test(
         name,
       ) ||
-      holderName(name)?.full !== name ||
+      !holder?.first ||
+      !holder.last ||
+      holder.full !== name ||
       !dates ||
       !termStart ||
       !termEnd ||
