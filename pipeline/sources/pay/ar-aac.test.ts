@@ -8,7 +8,7 @@ import { buildUnitIndex } from '../../pay/units.ts';
 import { officePay } from '../../stages/expand/pay.ts';
 import { makeS03Pay } from '../../stages/s03-pay.ts';
 import { loadStageRows } from '../../stages/shared/stage-io.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { ParsedListingRow } from '../census-gus.ts';
 import { writeDatasetRows } from '../dataset.ts';
@@ -79,6 +79,30 @@ function report() {
   ].join('\f');
 }
 describe('Arkansas county survey', () => {
+  it('requests only the reviewed bulk dataset, with no fallback on refusal or changed bytes', async () => {
+    for (const answer of [
+      { kind: 'disallowed', reason: 'blocked_host' },
+      { kind: 'disallowed', reason: 'local_only' },
+      { kind: 'error', status: 403, reason: 'network' },
+      { body: '%PDF-revised', contentType: 'application/pdf' },
+      { body: 'not a report', contentType: 'text/html' },
+    ] as const) {
+      const bucket = createMemoryBucket();
+      const fetcher = fakeFetcher(bucket, { [AR_URL]: answer });
+      const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-21T00:00:00Z') });
+      const reader = arkansasRegister();
+      await expect(reader.fetch(ctx)).rejects.toThrow(
+        'Arkansas salary report could not be verified',
+      );
+      expect(fetcher.requests).toEqual([
+        { url: AR_URL, class: 'dataset', state: 'AR', maxBytes: 2_000_000 },
+      ]);
+      expect(() => reader.rows(ctx, 'AR', units)).toThrow(
+        'Arkansas salary report could not be verified',
+      );
+    }
+  });
+
   it('verifies each county and FIPS, rejecting partial reports, dual offices and apportioned compensation', () => {
     const text = report();
     const rows = arkansasRecords(text, units);

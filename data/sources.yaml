@@ -15489,7 +15489,7 @@
   state: AR
   notes: 'Verified the report from the 2026 Salary Survey link, 147 PDF pages, all 75 county sections. Ark. Code § 14-14-1204 describes annual officer salaries. Read single whole annual position rates and separately identified 2026 Justice of Peace per diems only. Under Ark. Code § 14-14-1205(a)(2), the payment is by calendar day of quorum court attendance, separate from expenses. See https://www.arcounties.org/faq/justice-of-the-peace-faqs/. Require an exact whole-board count and exclude combined, split or repeated positions or separate meeting rates. No staff or personal data in register rows.'
   cadence: monthly
-  fetch_class: adapter
+  fetch_class: dataset
   fields:
     [County, County Judge, County Clerk, Circuit Clerk, Sheriff, Treasurer, Tax Assessor, Coroner]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
