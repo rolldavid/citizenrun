@@ -177,6 +177,9 @@ describe('SC statewide part', () => {
         }),
       );
       expect(petition.petitionDue?.value).toBe('2028-07-17');
+      expect(petition.petitionDue?.citation.sourceUrl).toBe(
+        'https://www.scstatehouse.gov/code/t07c013',
+      );
     });
   });
 

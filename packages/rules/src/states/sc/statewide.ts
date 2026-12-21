@@ -72,8 +72,8 @@ const OFFICERS_EVERY = 4;
 const SENATE_FIRST = 2024;
 const SENATE_EVERY = 4;
 
-const CODE_T7C11 = 'https://www.scstatehouse.gov/code/t07c011.php';
-const CODE_T7C13 = 'https://www.scstatehouse.gov/code/t07c013.php';
+const CODE_T7C11 = 'https://www.scstatehouse.gov/code/t07c011';
+const CODE_T7C13 = 'https://www.scstatehouse.gov/code/t07c013';
 const CODE_T7C17 = 'https://www.scstatehouse.gov/code/t07c017.php';
 const CODE_T8C13 = 'https://www.scstatehouse.gov/code/t08c013.php';
 const CONSTITUTION_A04 = 'https://www.scstatehouse.gov/scconstitution/A04.pdf';

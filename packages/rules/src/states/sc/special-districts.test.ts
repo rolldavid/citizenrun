@@ -139,6 +139,7 @@ describe('SC special-district rules', () => {
       withdrawalDeadline: null,
     });
     expect(track?.closesOn.citation.citation).toBe('S.C. Code § 48-9-1220');
+    expect(track?.closesOn.citation.sourceUrl).toBe('https://www.scstatehouse.gov/code/t48c009');
     expect(track?.closesOn.citation.quote).toContain('twelve noon on July fifteenth');
     expect(track?.whereToFile?.citation.quote).toContain(
       'one hundred qualified registered electors',
