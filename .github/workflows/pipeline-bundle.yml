@@ -6,12 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: Bundle kind
+        description: Bundle kind. Offices only rebuilds the selected office inventory and deadlines, without publishing.
         type: choice
-        options: [full, geometry]
+        options: [full, geometry, offices]
         default: full
       states:
-        description: States to rebuild (comma list, or all); stale calendars are included automatically
+        description: States to rebuild (comma list, or all). A full publication also includes stale calendars.
         type: string
         default: all
 
@@ -29,6 +29,29 @@ concurrency:
 # in one process. The bundle job then reruns no stage: it publishes only when every planned state's stage
 # outputs were written by this run (--stages-ran), and a failed state's job stops it as before.
 jobs:
+  # For a base map or template repair, after known and before local-bodies. The
+  # roster join needs fresh office keys. Use the same writer group as full and
+  # reuse grounded sources. The next full still performs every publishing check.
+  offices:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.kind == 'offices'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      STATES: ${{ inputs.states || 'all' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline expand --state "$STATES"
+      - run: pnpm run pipeline deadlines --state "$STATES"
+
   plan:
     permissions:
       contents: read
@@ -184,7 +207,7 @@ jobs:
   bundle:
     needs: [plan, stages]
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result != 'failure' && needs.stages.result != 'failure' && needs.stages.result != 'cancelled' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' && needs.plan.result != 'failure' && needs.stages.result != 'failure' && needs.stages.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 240
@@ -213,7 +236,7 @@ jobs:
   freshness:
     # The day's freshness report to the home (PIPE-freshness); report only, so it never blocks a bundle.
     needs: bundle
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && inputs.kind != 'offices' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60

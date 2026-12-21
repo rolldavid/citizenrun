@@ -576,6 +576,8 @@ function holds(
     schedule: string;
     name: string;
     command: string;
+    kind?: string;
+    stagesResult?: string;
     planResult?: string;
     states?: string;
     scope?: string;
@@ -589,6 +591,8 @@ function holds(
     'github.event.schedule': `'${event.schedule}'`,
     'github.event_name': `'${event.name}'`,
     'inputs.command': `'${event.command}'`,
+    'inputs.kind': `'${event.kind ?? ''}'`,
+    'needs.stages.result': `'${event.stagesResult ?? 'success'}'`,
     'inputs.states': `'${event.states ?? 'all'}'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
@@ -742,20 +746,66 @@ describe('pipeline-bundle.yml', () => {
     const inputs = bundle.on.workflow_dispatch.inputs;
     expect(inputs.kind).toMatchObject({
       type: 'choice',
-      options: ['full', 'geometry'],
+      options: ['full', 'geometry', 'offices'],
       default: 'full',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the plan, the stage matrix, the bundle job and then the freshness job, each with its time limit', () => {
+  it('refreshes roster keys before a local collection without moving any publication pointer', () => {
+    const offices = job(bundle, 'offices');
+    expect(offices.if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.kind == 'offices'`,
+    );
+    expect(offices.env?.['STATES']).toBe("${{ inputs.states || 'all' }}");
+    expect(offices.needs).toBeUndefined();
+    expect(runs(bundle, 'offices')).toEqual([
+      'pnpm run pipeline expand --state "$STATES"',
+      'pnpm run pipeline deadlines --state "$STATES"',
+    ]);
+    expect(job(bundle, 'bundle').if).toContain("&& inputs.kind != 'offices' &&");
+    expect(job(bundle, 'freshness').if).toContain("&& inputs.kind != 'offices'");
+    const dispatch = {
+      schedule: '',
+      name: 'workflow_dispatch',
+      command: '',
+      kind: 'offices',
+      planResult: 'skipped',
+      stagesResult: 'skipped',
+    };
+    expect(holds(offices.if, dispatch)).toBe(true);
+    expect(holds(job(bundle, 'bundle').if, dispatch)).toBe(false);
+    expect(holds(job(bundle, 'freshness').if, dispatch)).toBe(false);
+    for (const kind of ['geometry', 'full', '']) {
+      const event = {
+        ...dispatch,
+        name: kind ? 'workflow_dispatch' : 'schedule',
+        kind,
+        planResult: 'success',
+        stagesResult: 'success',
+      };
+      expect(holds(offices.if, event)).toBe(false);
+      expect(holds(job(bundle, 'bundle').if, event)).toBe(true);
+      expect(holds(job(bundle, 'freshness').if, event)).toBe(true);
+      expect(holds(job(bundle, 'bundle').if, { ...event, stagesResult: 'failure' })).toBe(false);
+    }
+    expect(bundle.concurrency).toMatchObject({
+      group: 'pipeline-bundle',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
+  });
+
+  it('gives every stage and the separate office repair its own time limit', () => {
     expect(Object.keys(bundle.jobs)).toEqual([
+      'offices',
       'plan',
       'pay-repair',
       'stages',
       'bundle',
       'freshness',
     ]);
+    expect(job(bundle, 'offices')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'plan')['timeout-minutes']).toBe(15);
     expect(job(bundle, 'stages')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
@@ -867,7 +917,7 @@ describe('pipeline-bundle.yml', () => {
   it('the freshness job runs after the bundle, reports only and never blocks it', () => {
     const freshness = job(bundle, 'freshness');
     expect(freshness.needs).toBe('bundle');
-    expect(freshness.if).toBe(`\${{ !cancelled() && ${READY} }}`);
+    expect(freshness.if).toBe(`\${{ !cancelled() && ${READY} && inputs.kind != 'offices' }}`);
     expect(runs(bundle, 'freshness')).toEqual([
       'pnpm run pipeline freshness --out "$RUNNER_TEMP/freshness.json"',
     ]);
