@@ -1,4 +1,5 @@
 import { load } from 'cheerio';
+import { tableTowns, townshipTables } from './il-tablepress.ts';
 import { sangamonTownEntries, sangamonTownLinks } from './il-sangamon-townships.ts';
 import { pdfItems } from './va.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -28,9 +29,19 @@ const sangamon = townshipSource(
   'Sangamon',
   'https://sangamonil.gov/departments/a-c/county-clerk/elected-officials/local-officials/township',
 );
-export const illinoisTownships = [adams, sangamon] as const;
+const clinton = townshipSource(
+  '17027',
+  'Clinton',
+  'https://clintonco.illinois.gov/community/townships/',
+);
+const jasper = townshipSource(
+  '17079',
+  'Jasper',
+  'https://jaspercountyillinois.gov/county-clerk-recorder/government-bodies/',
+);
+export const illinoisTownships = [adams, sangamon, clinton, jasper] as const;
 export function townshipHeading(key: string, title: string) {
-  return key === sangamon.key ? title + 's' : title;
+  return key === adams.key ? title : title + 's';
 }
 type Source = (typeof illinoisTownships)[number];
 export const isIllinoisTownship = (key: string) => illinoisTownships.some((s) => s.key === key);
@@ -55,12 +66,14 @@ export function illinoisTownOfficer(
   day: string,
 ) {
   const clerk = s.key === sangamon.key;
+  const table = s.key === jasper.key ? 'Jasper' : s.key === clinton.key ? 'Clinton' : null;
   const page = pages.find((p) => p.heading === townshipHeading(s.key, title));
   const holder = holderName(name);
   if (
     !page ||
     !ilTownPeriod(day) ||
-    !(clerk ? /^[A-Z][A-Za-z .'-]*$/ : /^[A-Z][A-Z .'-]*$/).test(town) ||
+    (table && !tableTowns[table].includes(town)) ||
+    !(clerk || table ? /^[A-Z][A-Za-z .'-]*$/ : /^[A-Z][A-Z .'-]*$/).test(town) ||
     !holder ||
     holder.full !== name ||
     unsafe.test(name) ||
@@ -78,10 +91,17 @@ export function illinoisTownOfficer(
     termStart: clerk ? '2025' : null,
     termEnd: '2029',
     asOf: null,
-    sourceUrl: clerk ? s.url : s.url + page.path,
-    quote: clerk
-      ? [town + ' Township Officials', title, holder.first, holder.last, '2025', '2029'].join(' … ')
-      : [title, 'Township', 'Term Ends', town, name, '2029'].join(' … '),
+    sourceUrl: clerk || table ? s.url : s.url + page.path,
+    quote: table
+      ? (table === 'Jasper'
+          ? [town + ' Township', title, name, '2025', '4', '2029']
+          : [town, title, name, '2029']
+        ).join(' … ')
+      : clerk
+        ? [town + ' Township Officials', title, holder.first, holder.last, '2025', '2029'].join(
+            ' … ',
+          )
+        : [title, 'Township', 'Term Ends', town, name, '2029'].join(' … '),
   });
   return rowCarriesContact(row) ? null : row;
 }
@@ -199,6 +219,32 @@ export async function readIllinoisTownships(ctx: RunContext, s: Source): Promise
   let held = 0;
   try {
     if (s.key === sangamon.key) return await readSangamonTownships(ctx);
+    if (s.key === clinton.key || s.key === jasper.key) {
+      const res = await stream(ctx, url, url);
+      if (res.kind !== 'ok') return readFailure(directory, res);
+      const parsed = townshipTables(res.bytes, s.key === jasper.key ? 'Jasper' : 'Clinton');
+      if (!parsed) return { kind: 'format', directory, url };
+      for (const e of parsed.entries) {
+        const row = illinoisTownOfficer(s, e.town, e.title, e.name, ctx.today);
+        if (row) rows.push(row);
+      }
+      const complete = rows.filter(
+        (r) =>
+          r.officeTitle !== 'Trustee' ||
+          rows.filter((o) => o.unit.name === r.unit.name && o.officeTitle === 'Trustee').length ===
+            4,
+      );
+      if (!complete.length) return { kind: 'format', directory, url };
+      return {
+        kind: 'ok',
+        directory,
+        rows: complete,
+        counts: countsOf(complete, 1, 0, parsed.size - complete.length),
+        failed: [],
+        refused: [],
+        unreadLines: [],
+      };
+    }
     for (const page of pages) {
       const pageUrl = url + page.path;
       const res = await stream(ctx, pageUrl, pageUrl);

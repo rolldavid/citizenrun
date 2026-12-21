@@ -36034,6 +36034,40 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-17027-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Clinton County, Illinois'
+  url: https://clintonco.illinois.gov/community/townships/
+  terms_url: null
+  terms_read_on: 2026-12-21
+  basis: 'No site terms linked from the county home page or township register or located in a public terms search. Only public service facts are used.'
+  licence_spdx: null
+  attribution: 'Clinton County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Bind each named township tab to the reviewed table. Require the 2029 term on a separate line. Never retain contact fields or partial trustee boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-17079-townships
+  kind: crawl_host
+  name: 'Township officials'
+  publisher: 'Jasper County, Illinois'
+  url: https://jaspercountyillinois.gov/county-clerk-recorder/government-bodies/
+  terms_url: https://jaspercountyillinois.gov/privacy-policy/
+  terms_read_on: 2026-12-21
+  basis: 'The privacy policy concerns visitor data. No restriction on reading public office facts found. No copying of the directory or contact fields.'
+  licence_spdx: null
+  attribution: 'Jasper County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'Use the Township section only, with a matching heading and reviewed table. Require election year 2025, four years and expiration in 2029. Hold appointed rows and incomplete trustee boards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-17167-townships
   kind: crawl_host
   name: 'Township Officials'
