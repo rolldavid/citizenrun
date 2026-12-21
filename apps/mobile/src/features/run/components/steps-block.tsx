@@ -26,6 +26,7 @@ import { stepBody, stepDeadline, stepTestId, stepTitle } from './present-run-pla
 import { passFocusOn, SHEET_SCROLL_CONTENT, useSheetScroll } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
 import { SheetSource } from './source-row';
+import { stepForms } from './step-forms';
 
 const DETENTS = ['content', 'full'] as const;
 
@@ -156,10 +157,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
       ? null
       : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
         t('run:steps.conflicting'));
-  const forms =
-    shown === undefined || typeof data.forms === 'string'
-      ? []
-      : data.forms.filter((entry) => shown.formKinds.includes(entry.form.kind));
+  const forms = stepForms(data, shown);
   const noteDomain = shown?.note == null ? null : sourceDomain(shown.note.sourceUrl);
 
   return (

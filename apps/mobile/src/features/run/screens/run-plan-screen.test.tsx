@@ -415,6 +415,123 @@ describe('RunPlanScreenView', () => {
     expect(screen.getByTestId('run.step-sheet').textContent).not.toContain(CAUTION);
   });
 
+  it.each(['party:democratic', 'write_in'] as const)(
+    'keeps the right New York petition in Prepare without a signature count for %s',
+    (line) => {
+      const data = planOf(fixtures.runPlanOpen);
+      const { election, track } = data.plan;
+      const { office } = data.declaration;
+      if (!election || !track?.closesOn || typeof data.forms === 'string')
+        throw Error('Missing filing fixture');
+      const sample = data.forms.find((entry) => entry.form.id === LINK_ONLY_FORM);
+      const ordinary = data.forms.find((entry) => entry.form.id === DECLARATION_FORM);
+      if (!sample || !ordinary) throw Error('Missing form fixture');
+      const otb = line === 'write_in';
+      const designating =
+        'https://elections.ny.gov/system/files/documents/2023/07/designatingpetition.pdf';
+      const opportunity =
+        'https://elections.ny.gov/system/files/documents/2023/10/sample-opportunity-to-ballot-petition.pdf';
+      const proposal: FilingTrack = {
+        ...track,
+        track: otb ? 'write_in' : 'party_primary',
+        signatures: null,
+        petitionDue: track.closesOn,
+        sourceUrl: 'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+        ruleCitation: otb
+          ? 'N.Y. Election Law § 6-158(4) (ordinary deadline, check the exception after declination and replacement)'
+          : 'N.Y. Election Law § 6-158(1)',
+      };
+      const declaration = {
+        ...data.declaration,
+        ballotLine: line,
+        office: {
+          ...office,
+          state: 'NY',
+          partisan: true,
+          officeTypeId: 'state-house',
+          jurisdiction: { ...office.jurisdiction, state: 'NY', kind: 'state' as const },
+        },
+      };
+      const plan: PlanData['plan'] = {
+        ...data.plan,
+        state: 'NY',
+        ballotLine: line,
+        ballotLineOptions: [{ line, electionId: election.id, available: true }],
+        election: { ...election, kind: 'primary', party: 'democratic', tracks: [proposal] },
+        track: proposal,
+        steps: data.plan.steps.filter((s) => s.id !== 'collect_signatures'),
+        signatures: {
+          required: { value: null, meta: null },
+          rowsPerSheet: null,
+          sheetsToPrint: null,
+        },
+        petition: {
+          ...data.plan.petition,
+          required: null,
+          due: { date: track.closesOn, time: null, timezone: 'America/New_York' },
+        },
+      };
+      const onOpenOfficial = vi.fn();
+      const petition = {
+        form: {
+          ...sample.form,
+          kind: 'petition' as const,
+          ballotLine: line,
+          sourceUrl: otb ? opportunity : designating,
+          officeTypeId: 'state-house',
+          jurisdictionId: null,
+        },
+        onOpenOfficial,
+      };
+      const wrong = [
+        { ballotLine: 'party:republican' },
+        { ballotLine: null },
+        { officeTypeId: 'state-senate' },
+        { jurisdictionId: office.jurisdiction.id },
+        { sourceUrl: otb ? designating : opportunity },
+        { status: 'fillable' as const },
+      ].map((over, i) => ({
+        form: { ...petition.form, ...over, id: 'wrong-' + String(i) },
+        onOpenOfficial: vi.fn(),
+      }));
+      const forms = [
+        ordinary,
+        ...wrong,
+        petition,
+        { ...petition, form: { ...petition.form, id: 'repeat' } },
+      ];
+      const prepare = (changes: Partial<PlanData['plan']>) => {
+        draw(planWith(fixtures.runPlanOpen, { declaration, plan: { ...plan, ...changes }, forms }));
+        fireEvent.click(screen.getByTestId('run.step-prepare-declaration'));
+        return within(screen.getByTestId('run.step-sheet'));
+      };
+      const sheet = prepare({});
+      expect(sheet.getByTestId(`run.step-form-${DECLARATION_FORM}-fill`)).toBeTruthy();
+      expect(sheet.queryAllByTestId(/^run\.step-form-(?:wrong-|repeat)/u)).toHaveLength(0);
+      expect(onOpenOfficial).not.toHaveBeenCalled();
+      fireEvent.click(sheet.getByTestId(`run.step-form-${LINK_ONLY_FORM}-open`));
+      expect(onOpenOfficial).toHaveBeenCalledTimes(1);
+      const primary = plan.election;
+      if (!primary) throw Error('Missing primary');
+      for (const change of [
+        { steps: data.plan.steps },
+        { election: { ...primary, kind: 'general' as const } },
+        { election: { ...primary, tracks: [proposal, proposal] } },
+        { track: { ...proposal, petitionDue: null } },
+        { ballotLine: 'independent' },
+        { track: { ...proposal, sourceUrl: null } },
+        { election: { ...primary, party: null } },
+        { ballotLineOptions: [] },
+        { petition: { ...plan.petition, due: null } },
+        ...(otb ? [] : [{ election: { ...primary, party: 'republican' } }]),
+      ]) {
+        const held = prepare(change);
+        expect(held.queryByTestId(`run.step-form-${LINK_ONLY_FORM}-open`)).toBeNull();
+        expect(held.getByTestId(`run.step-form-${DECLARATION_FORM}-fill`)).toBeTruthy();
+      }
+    },
+  );
+
   it('a dated step with no proof says its source is not known', () => {
     const data = planOf(fixtures.runPlanOpen);
     const steps = data.plan.steps.map((step) =>
