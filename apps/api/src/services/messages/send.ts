@@ -35,7 +35,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import type { StartCounts } from './queries.ts';
-import { requestCounts } from './queries.ts';
+import { helpGateOf, helpThreadFacts, requestCounts } from './queries.ts';
 import { buildMessageViews, loadConversationForViewer } from './read.ts';
 import type { ConversationRow } from './read.ts';
 
@@ -405,6 +405,21 @@ export async function runSendCore(
   return { status };
 }
 
+/** The help gate of an existing conversation for the send core (L-help-thread, X-04); false unless it is active. */
+export async function existingHelpGate(
+  tx: Tx,
+  viewerId: string,
+  pair: { conversationId: string; otherId: string; status: 'active' | 'request' | 'declined' },
+): Promise<boolean> {
+  if (pair.status !== 'active') {
+    return false;
+  }
+  const facts = await helpThreadFacts(tx, viewerId, [
+    { conversationId: pair.conversationId, otherId: pair.otherId },
+  ]);
+  return helpGateOf(pair.status, facts.get(pair.conversationId));
+}
+
 /** E-MSG-05: one message into a conversation the viewer sees; 201 for a new message, 200 for a repeat. */
 export async function sendMessage(
   deps: Deps,
@@ -436,6 +451,11 @@ export async function sendMessage(
         await assertNotWrittenMeanwhile(tx, message.id);
         const counted =
           row.status === 'active' ? 0 : ((await requestCounts(tx, [row.id])).get(row.id) ?? 0);
+        const helpGate = await existingHelpGate(tx, viewerId, {
+          conversationId: row.id,
+          otherId: row.other.userId,
+          status: row.status,
+        });
         const decided = decideExisting({
           dmsOpen: true,
           visible: true,
@@ -445,8 +465,7 @@ export async function sendMessage(
           now,
           requesterMessagesSinceStart: counted,
           startModeForViewer: startMode(row.other.dmPolicy, row.other.followsViewer),
-          // L-help-thread
-          helpGate: false,
+          helpGate,
           viaStart: false,
         });
         if (!decided.ok) {
