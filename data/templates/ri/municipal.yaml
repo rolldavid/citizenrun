@@ -65,7 +65,22 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(6) Mayors for the respective cities.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+            quote: 'Aid the mayor in all negotiations with collective bargaining units.'
+            citation: 'Providence Home Rule Charter § 903(o)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+            quote: 'There shall be a board of investment commissioners consisting of the mayor, the chairperson of the committee in charge of budgetary matters of the city council, the finance director and the city treasurer, all ex officio, and three (3) additional members appointed by the mayor who shall not be officers or employees of the city. The appointed members of the board shall be selected on the basis of their knowledge of, and expertise in, investments and finance, and shall serve for a term of three (3) years. Of the three (3) members first appointed by the mayor, one shall serve a term of one year, one shall serve a term of two (2) years and one shall serve a term of three (3) years. The board shall have the control and management of all sinking funds established for the redemption of any bonds or notes issued by the city, or for the redemption of any bonds held by the city. The board shall hold any fire insurance fund, waterworks depreciation and extension fund, or any additional funds which the city council may by ordinance from time to time prescribe. It shall further be the responsibility of the board to direct the investment of all unencumbered and unappropriated funds of the city government'
+            citation: 'Providence Home Rule Charter § 815'
         pay:
           local: true
         pay_range: null
@@ -115,7 +130,32 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+            quote: 'To adopt the annual city budget appropriation ordinance and levy taxes'
+            citation: 'Providence Home Rule Charter § 401(c)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -157,7 +197,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(6) Mayors for the respective cities.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -198,7 +243,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -239,7 +304,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -281,7 +366,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(6) Mayors for the respective cities.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -322,7 +412,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -363,7 +473,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(6) Mayors for the respective cities.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -404,7 +519,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -445,7 +580,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -479,7 +634,12 @@ government_types:
         schedule: ri_muni_nonpartisan_2022
         track_set: ri_muni_city_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -520,7 +680,27 @@ government_types:
           source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
           quote: 'Nonpartisan (even year)'
           citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -561,7 +741,27 @@ government_types:
           source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
           quote: 'Nonpartisan (even year)'
           citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -603,7 +803,12 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
           quote: 'Non-Partisan Mayor City of Woonsocket'
           citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -644,7 +849,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
           quote: 'Non-Partisan City Council City of Woonsocket 7 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -685,7 +910,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/newport/
           quote: 'Non-Partisan Council-At-Large City of Newport 4 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -726,7 +971,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/newport/
           quote: 'Non-Partisan Council Newport Ward 3'
           citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -767,7 +1032,12 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
           quote: 'Non-Partisan Mayor City of Central Falls'
           citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -808,7 +1078,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
           quote: 'Non-Partisan City Council - At Large City of Central Fal 2 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -849,7 +1139,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
           quote: 'Non-Partisan City Council Central Falls Ward 5'
           citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'Cities shall have the same authority as is granted to towns except that authority granted to the qualified electors of a town and to town councils shall be exercised in the case of a city by the city council.'
+            citation: 'R.I. Gen. Laws § 44-3-9(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -925,7 +1235,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -962,7 +1277,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
           quote: 'Non-Partisan Town Council At-Large Town of Cumberland 2 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -999,7 +1334,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
           quote: 'Non-Partisan Town Council Cumberland District 5'
           citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1115,7 +1470,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
           quote: 'Non-Partisan Town Council Coventry District 5'
           citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1156,7 +1531,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
           quote: 'Non-Partisan Town Council At-Large Town of Coventry 2 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1198,7 +1593,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1240,7 +1640,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1281,7 +1701,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1322,7 +1762,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The mayor, in cities and towns that elect a mayor, or the president of the city or town council, in cities and towns with no elected mayor, shall, within thirty (30) days of receipt of lists, nominate the members of the canvassing authority from lists of party voters submitted by the respective chairpersons of the city or town political committee, which lists shall contain the names of five (5) times the number of persons to be appointed.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1363,7 +1808,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1446,7 +1911,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1528,7 +2013,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1565,7 +2070,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -1643,7 +2153,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
           quote: 'Non-Partisan Town Council TOWN OF NORTH SMITHFIELD 5 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, North Smithfield'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1697,7 +2227,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1788,7 +2338,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1838,7 +2408,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1879,7 +2469,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1957,7 +2567,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -1998,7 +2628,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2150,7 +2800,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2265,7 +2935,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2302,7 +2992,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2417,7 +3112,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2454,7 +3169,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2606,7 +3326,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2684,7 +3424,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2758,7 +3518,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -2799,7 +3564,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
           quote: 'Non-Partisan Town Council TOWN OF MIDDLETOWN 7 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Middletown'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2840,7 +3625,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
           quote: 'Non-Partisan Town Council TOWN OF NARRAGANSETT 5 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Narragansett'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2881,7 +3686,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2918,7 +3743,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -2955,7 +3800,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3157,7 +4022,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3198,7 +4083,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3235,7 +4140,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3272,7 +4197,12 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3461,7 +4391,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3502,7 +4452,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3543,7 +4513,27 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
           quote: 'Non-Partisan Town Council TOWN OF TIVERTON 7 to elect'
           citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3580,7 +4570,12 @@ government_types:
           source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
           quote: 'Non-Partisan Town Clerk TOWN OF TIVERTON'
           citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-5.htm
+            quote: 'Select one of its members as presiding officer and another as clerk of the board; provided, that nothing in this title shall be deemed to affect the powers and duties of the town clerk who shall be ex officio the clerk of the respective town canvassing authorities'
+            citation: 'R.I. Gen. Laws § 17-8-5(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -3658,7 +4653,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
@@ -3773,7 +4788,27 @@ government_types:
           source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
           quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
           citation: 'R.I. Gen. Laws § 17-15-7'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-24/45-24-50.htm
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a city or town council has the power, in accordance with the provisions of this chapter, to adopt, amend, or repeal, and to provide for the administration, interpretation, and enforcement of, a zoning ordinance.'
+            citation: 'R.I. Gen. Laws § 45-24-50(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE44/44-3/44-3-9.htm
+            quote: 'the electors of any city or town qualified to vote on a proposition to appropriate money or impose a tax when legally assembled, may vote to authorize the city or town council, for a period not exceeding twenty (20) years, and subject to the conditions as provided in this section, to exempt from payment, in whole or in part, real and personal property which has undergone environmental remediation, is historically preserved, or is used for affordable housing, manufacturing, commercial, or residential purposes, or to determine a stabilized amount of taxes to be paid on account of the property'
+            citation: 'R.I. Gen. Laws § 44-3-9(a)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-5/45-5-22.htm
+            quote: 'Prior to executing any collective bargaining agreement between a city or town and representatives of police personnel, firefighters, and/or other municipal employees (other than teachers and/or other school employees), the city or town council shall prepare or cause to be prepared a collective bargaining fiscal impact statement.'
+            citation: 'R.I. Gen. Laws § 45-5-22(a)'
+          - power: poll-worker-appointments
+            relevance: 2
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-8/17-8-1.htm
+            quote: 'The legislative body of each city and town shall appoint a bipartisan canvassing authority of three (3) qualified electors of the city or town, not more than two (2) of whom shall belong to the same political party, and may appoint two (2) alternate members, not more than one of whom shall belong to the same political party.'
+            citation: 'R.I. Gen. Laws § 17-8-1(a)'
         pay:
           local: true
         pay_range: null
