@@ -862,6 +862,18 @@
     kind: none
   consumer: null
   closed: true
+- id: wa-spokane-pco-report
+  state: WA
+  title: 'Spokane County 2026 precinct officers, contact-free JSON from the local preparer only'
+  url: https://www.spokanecounty.gov/DocumentCenter/View/73963/2026-Precinct-Committee-Officers-PDF
+  folder: wa-spokane
+  save_as: spokane-pco-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^spokane-pco-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: wa-votewa-candidate-lists
   state: WA
   title: 'Washington VoteWA: the candidate lists'

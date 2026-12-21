@@ -24528,6 +24528,28 @@
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
 
+- id: wa-spokane-pco-report
+  kind: adapter
+  name: Spokane County 2026 Precinct Committee Officers
+  publisher: Spokane County Elections
+  url: https://www.spokanecounty.gov/DocumentCenter/View/73963/2026-Precinct-Committee-Officers-PDF
+  terms_url: https://www.spokanecounty.gov/2299/Site-Disclaimer
+  terms_read_on: 2026-12-20
+  basis: 'The county permits reviewing and retrieving public government information and reserves copyright. Use official office facts with attribution. Do not redistribute the original or retain any contact information.'
+  licence_spdx: null
+  attribution: Spokane County Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WA
+  county_geoid: '53063'
+  notes: 'Manual only. The shared browser encountered a challenge on the listing at https://www.spokanecounty.gov/309/Districts-Officials. Use the contact-free projection of the hand-saved report for the stated two-year term beginning December 1. Only Filer is deemed elected under RCW 29A.52.171(1). The association is to the named precinct office, not a claim of unchanged boundaries.'
+  mode: manual
+  mode_reason: challenge_honest_browser
+  mode_checked_on: 2026-12-20
+  owner_item: wa-spokane-pco-report
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-spokanecounty-gov
   kind: crawl_host
   name: 'A county election office site in Washington'

@@ -257,6 +257,8 @@ import {
   kaneDistrict,
   readKane,
 } from '../sources/state-local-rosters/il-kane.ts';
+import { savedSpokane, spokane } from '../sources/state-local-rosters/wa-spokane.ts';
+import { spokaneSeats } from './local/wa-spokane.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import {
   NYC_BOE_ED,
@@ -2692,9 +2694,6 @@ async function runRosters(
     }
   }
   const parties = await directoryParties(ctx, state, input.refs);
-  if (state === 'WA' && inventory.precinct_vtd > 0) {
-    add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
-  }
   const duplicateKeys = new Set<string>();
   const titles = new Map<string, BOffice>();
   for (const row of input.officeRows) {
@@ -2731,6 +2730,24 @@ async function runRosters(
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
   const holdings: RosterHolding[] = [];
+  if (state === 'WA' && inventory.precinct_vtd > 0) {
+    add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
+    const report = await savedSpokane(ctx);
+    if (report) {
+      const saved = spokaneSeats({
+        report,
+        refs: input.refs,
+        records: titles,
+        duplicates: duplicateKeys,
+        units: parties,
+        today: ctx.today,
+        now: ctx.now,
+      });
+      add('spokane_pco_', { read: report.rows.length, placed: saved.length });
+      appendAll(holdings, saved);
+      record(spokane.key, { read_on: report.captured_at.slice(0, 10) }, spokane.url, '2026');
+    }
+  }
   const facts: Fact[] = [];
   const linkAttempts: Attempt[] = [];
   const listed: ListedHolderRow[] = [];
