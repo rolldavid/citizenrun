@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { NO_FETCHER, runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
+import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MoneyRows } from './bundle-rows.ts';
-import { stateReportPaths, withStateTotalsCheck } from './bundle-state.ts';
+import {
+  STATE_FILES,
+  STATE_QUEUE_FILE,
+  STATE_REPORT_FILE,
+  STATE_STAGE,
+  predatesTotalsCheck,
+  readStateInputs,
+  stateReportPaths,
+  withStateTotalsCheck,
+} from './bundle-state.ts';
 import type { GateResult } from './gates.ts';
+import { loadStateDonorTable } from './state/inputs.ts';
+import { fakeRepo } from './state/__fixtures__/fake/zz-fake-adapter.ts';
 
 type PersonCycle = MoneyRows['money_person_cycles'][number];
 
@@ -81,5 +98,118 @@ describe("money_gate_03's state totals-check clause (D-944)", () => {
       report: 'state-ZZ.json',
       agreement: 'queues/state-ZZ-agreement.json',
     });
+  });
+
+  it('reads an output as written before the check only when no person cycle stores the field', () => {
+    // An output that carries the field is judged row by row: a row without it fails the clause.
+    const rows = [
+      { source_key: 'ZZ|a', totals_agreement: 'no_second_source' },
+      { source_key: 'ZZ|b' },
+    ];
+    expect(predatesTotalsCheck(rows)).toBe(false);
+    expect(predatesTotalsCheck([{ source_key: 'ZZ|a', totals_agreement: null }])).toBe(false);
+    expect(predatesTotalsCheck([{ source_key: 'ZZ|a' }, { source_key: 'ZZ|b' }])).toBe(true);
+    expect(predatesTotalsCheck([])).toBe(false);
+  });
+});
+
+describe('the states a money bundle carries (PIPE-money-bundle step 2)', () => {
+  const NOW = new Date('2026-12-20T12:00:00.000Z');
+  const LOOSE = z.unknown();
+
+  /** Writes a fake ZZ `s07-money-state` output built from the fake repository's reviewed table. */
+  async function writeZz(
+    ctx: ReturnType<typeof fixtureContext>,
+    personCycles: Record<string, unknown>[],
+  ): Promise<void> {
+    const table = loadStateDonorTable(fakeRepo(), 'ZZ');
+    if (table === null) throw new Error('the fake repository has no ZZ table');
+    const module: StageModule = {
+      id: STATE_STAGE,
+      milestone: 16,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      async run(_ctx, _state, opts) {
+        const files = [];
+        for (const name of STATE_FILES) {
+          const rows =
+            name === 'money_person_cycles'
+              ? personCycles
+              : name === 'money_scopes'
+                ? [{ scope: 'ZZ' }]
+                : [];
+          files.push(await opts.out.writeRows(name, rows));
+        }
+        if (opts.out.writeJson === undefined) throw new Error('no JSON writer');
+        files.push(await opts.out.writeJson(STATE_QUEUE_FILE, [], LOOSE));
+        files.push(await opts.out.writeJson(STATE_REPORT_FILE, {}, LOOSE));
+        return {
+          files,
+          checks: [
+            {
+              name: 'donor_table',
+              passed: true,
+              detail: `sha256=${table.sha256}; reviewed_on=${table.reviewedOn ?? ''}`,
+            },
+          ],
+          datasets: {},
+        };
+      },
+    };
+    const result = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+    if (result.exitCode !== 0) throw new Error('the fake ZZ output was not written');
+  }
+
+  async function carried(personCycles: Record<string, unknown>[]) {
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext({
+      bucket: createMemoryBucket(),
+      fetcher: NO_FETCHER,
+      now: NOW,
+      log,
+    });
+    await writeZz(ctx, personCycles);
+    const states = await readStateInputs(ctx, fakeRepo());
+    const skipped = lines
+      .map((line) => line.parsed)
+      .filter((line) => line['event'] === 'money_bundle.state_skipped')
+      .map((line) => [line['state'], line['reason']]);
+    return { states: states.map((state) => state.state), skipped, inputs: states };
+  }
+
+  it('leaves out a state whose output predates the totals check, with its own reason, and so fails no bundle', async () => {
+    const before = await carried([
+      { source_key: 'ZZ|a', scope: 'ZZ', total_receipts_cents: 100_000 },
+      { source_key: 'ZZ|b', scope: 'ZZ', total_receipts_cents: null },
+    ]);
+    expect(before.states).toEqual([]);
+    expect(before.skipped).toEqual([['ZZ', 'state_output_before_totals_check']]);
+  });
+
+  it('carries a state whose output stores the field, and the clause still fails a row stored with none', async () => {
+    const after = await carried([
+      {
+        source_key: 'ZZ|a',
+        scope: 'ZZ',
+        total_receipts_cents: 100_000,
+        second_source_cents: null,
+        second_source_url: null,
+        totals_agreement: 'no_second_source',
+      },
+      {
+        source_key: 'ZZ|b',
+        scope: 'ZZ',
+        total_receipts_cents: 5_000,
+        second_source_cents: null,
+        second_source_url: null,
+        totals_agreement: null,
+      },
+    ]);
+    expect(after.states).toEqual(['ZZ']);
+    expect(after.skipped).toEqual([]);
+    const cycles = after.inputs.flatMap((state) => state.rows.money_person_cycles);
+    const gate = withStateTotalsCheck(GATES, cycles).find((c) => c.name === 'money_gate_03');
+    expect(gate?.passed).toBe(false);
+    expect(gate?.detail).toContain('1 failing of 2: ZZ|b');
   });
 });

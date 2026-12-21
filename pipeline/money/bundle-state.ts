@@ -1,10 +1,10 @@
 // PIPE-money-bundle step 2 (state scopes): the newest `s07-money-state` output of each state whose
 // donor table is reviewed. A state is carried when its output is complete, its table still carries
-// `reviewed_on` (PC12B-32), its output was built from the table as it stands, and its scope file
-// holds one row; any other state is left out and logged with its reason. The six B- files are read
-// as objects and checked by the pipeline-side gates (gate 08 is the strict parse), as the federal
-// files are; money_gate_03 gains the state totals-check clause here (D-944). Logs carry state codes
-// and reasons only.
+// `reviewed_on` (PC12B-32), its output was built from the table as it stands, its output was
+// written with the totals check (D-944), and its scope file holds one row; any other state is left
+// out and logged with its reason. The six B- files are read as objects and checked by the
+// pipeline-side gates (gate 08 is the strict parse), as the federal files are; money_gate_03 gains
+// the state totals-check clause here (D-944). Logs carry state codes and reasons only.
 import { moneyAgreement } from '@citizenrun/shared/funding';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -47,7 +47,11 @@ export const STATE_AGREEMENT_FILE = 'queue-state-agreement.json';
 export type StateRows = Pick<MoneyRows, StateFileName>;
 
 export type StateSkipReason =
-  'state_output_incomplete' | 'state_table_unreviewed' | 'state_stale_table' | 'state_scope_empty';
+  | 'state_output_incomplete'
+  | 'state_table_unreviewed'
+  | 'state_stale_table'
+  | 'state_output_before_totals_check'
+  | 'state_scope_empty';
 
 /** One state the bundle carries. */
 export type StateInput = {
@@ -79,6 +83,18 @@ async function stateFolders(ctx: RunContext): Promise<string[]> {
     }
   }
   return [...found].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/**
+ * True for a state output written before the totals check (D-944): it holds person cycles and none
+ * of them stores the `totals_agreement` field. Such an output is left out until its state runs
+ * again, as a stale table's is; an output that stores the field on any person cycle is carried and
+ * money_gate_03's clause judges every one of its rows.
+ */
+export function predatesTotalsCheck(personCycles: readonly Record<string, unknown>[]): boolean {
+  return (
+    personCycles.length > 0 && personCycles.every((row) => !Object.hasOwn(row, 'totals_agreement'))
+  );
 }
 
 /** The donor table's SHA-256 the run's `donor_table` check names; null when it names none. */
@@ -162,7 +178,11 @@ async function judge(ctx: RunContext, repoRoot: string, state: string): Promise<
   if (queue === null || report === null) {
     return { kind: 'left', reason: 'state_output_incomplete' };
   }
-  // 4. One scope row.
+  // 4. Written with the totals check, so money_gate_03's clause can judge its person cycles.
+  if (predatesTotalsCheck((rows.money_person_cycles ?? []) as Record<string, unknown>[])) {
+    return { kind: 'left', reason: 'state_output_before_totals_check' };
+  }
+  // 5. One scope row.
   if (rows.money_scopes?.length !== 1) {
     return { kind: 'left', reason: 'state_scope_empty' };
   }
