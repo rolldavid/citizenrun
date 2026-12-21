@@ -135,6 +135,13 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.link_state_report',
   'money.platform_total',
   'money.totals_conflict',
+  'money.own_spending_heading',
+  'money.own_spending_line',
+  'money.own_spending_line_mapped',
+  'money.own_spending_not_itemised',
+  'money.own_spending_conflict',
+  'money.link_own_spending',
+  'money.spend_purpose_total',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -158,6 +165,7 @@ const RAISED = ['name', 'totalCents', 'cycle'] as const;
 const COMMITTEE_ONLY = ['committee'] as const;
 const CYCLE_ONLY = ['cycle'] as const;
 const REPORT_LINK = ['committee', 'report', 'coverageFrom', 'coverageThrough'] as const;
+const OWN_SPENDING_LINE = ['purpose', 'cents', 'count'] as const;
 const ORGANIZATION_ONLY = ['organization'] as const;
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'] as const;
 const POINTER_NONE = ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'] as const;
@@ -335,6 +343,14 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   // `platform` is data: the platform's display name.
   'money.platform_total': ['platform', 'amountCents', 'cycle'],
   'money.totals_conflict': ['name', 'agency', 'rowsCents', 'secondSourceCents', 'from', 'to'],
+  // D-942 O-O: `purpose` is a SPENDING_PURPOSES code, rendered as its nested phrase.
+  'money.own_spending_heading': ['name', 'cycle', 'totalCents'],
+  'money.own_spending_line': OWN_SPENDING_LINE,
+  'money.own_spending_line_mapped': OWN_SPENDING_LINE,
+  'money.own_spending_not_itemised': ['cents'],
+  'money.own_spending_conflict': ['totalCents', 'secondSourceCents'],
+  'money.link_own_spending': NONE,
+  'money.spend_purpose_total': ['purpose', 'amountCents'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

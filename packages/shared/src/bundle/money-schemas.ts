@@ -7,6 +7,7 @@ import {
   LevelSchema,
   PartySchema,
   RefIdSchema,
+  SPENDING_LINES_REVISION,
   STATE_LOBBYING_REVISION,
   SafeUrlSchema,
   SourceKeySchema,
@@ -37,6 +38,9 @@ import {
   WindowYearSchema,
   hostMatchesPattern,
 } from './kinds-common.ts';
+import { looksPersonal } from './personal-data.ts';
+import { FEC_ORGANISATION_ENTITIES, SPENDING_BASES, SPENDING_PURPOSES } from '../funding/vocab.ts';
+import type { SpendingPurpose } from '../funding/vocab.ts';
 
 // Each row schema refines, after its fields, every check constraint of its table that reads only
 // the row; the issue message is the constraint's name, so the writer fails before the loader does.
@@ -1170,6 +1174,174 @@ export const BMoneyWinBenchmarkSchema = z
   });
 export type BMoneyWinBenchmark = z.infer<typeof BMoneyWinBenchmarkSchema>;
 
+/** A spending line's scope: `federal`, a state, or a state's local scope (the wide pattern). */
+const SpendingScopeSchema = z.string().regex(/^(federal|[A-Z]{2}(-[A-Z0-9]{2,8})?)$/);
+const StateFilerIdSchema = z.string().regex(/^[A-Za-z0-9._:-]{1,64}$/);
+const SpendingCycleSchema = z.int().min(1976).max(2100);
+
+/**
+ * The source key of a spending line (T-money_spending_lines): federal
+ * `fec:<cycle>:<committee id>:spend:<purpose>`, state `<scope>:<cycle>:<state filer id>:spend:<purpose>`.
+ */
+export function spendingLineKey(p: {
+  scope: string;
+  cycle: number;
+  filerId: string;
+  purpose: SpendingPurpose;
+}): string {
+  const head = p.scope === 'federal' ? 'fec' : p.scope;
+  return `${head}:${String(p.cycle)}:${p.filerId}:spend:${p.purpose}`;
+}
+
+/** A payee key: its line's key, `:payee:` and 16 hex of the SHA-256 of the normalised payee name. */
+const PAYEE_KEY_TAIL = /:payee:[0-9a-f]{16}$/;
+
+/**
+ * B-money_spending_lines (T-money_spending_lines, D-942 O-O): per filer, period and purpose, what a
+ * person's own campaign spent as itemised, with the filer's own summary figure beside it. No payee,
+ * purpose or memo text: `purpose` is a SPENDING_PURPOSES code.
+ */
+export const BMoneySpendingLineSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    scope: SpendingScopeSchema,
+    cycle: SpendingCycleSchema,
+    filer_kind: z.enum(['fec_committee', 'state_filer']),
+    fec_committee_id: FecCommitteeIdSchema.nullable(),
+    state_filer_id: StateFilerIdSchema.nullable(),
+    purpose: z.enum(SPENDING_PURPOSES),
+    basis: z.enum(SPENDING_BASES),
+    amount_cents: NonNegCentsSchema, // a group summing below zero is written as 0 and counted
+    count: z.int().min(0),
+    filer_itemised_cents: NonNegCentsSchema,
+    second_source_cents: CentsSchema.nullable(),
+    second_source_url: SafeUrlSchema.nullable(),
+    totals_agreement: z.enum(['agrees', 'conflict', 'no_second_source']),
+    built_from: z.enum(['bulk_oppexp', 'raw_filing', 'state_file']),
+    through: IsoDateSchema.nullable(),
+    source_url: SafeUrlSchema,
+    source_files: FileNumbersSchema.nullable(),
+    checked_at: IsoInstantSchema,
+    individual_payees_cents: NonNegCentsSchema.nullable(),
+    individual_payees_few: z.boolean(),
+  })
+  .superRefine((r, ctx) => {
+    const federal = r.scope === 'federal';
+    check(ctx, !federal || isEvenCycle(r.cycle), 'money_spending_lines_cycle_check');
+    check(
+      ctx,
+      (r.filer_kind === 'fec_committee' &&
+        federal &&
+        r.fec_committee_id !== null &&
+        r.state_filer_id === null) ||
+        (r.filer_kind === 'state_filer' &&
+          !federal &&
+          r.fec_committee_id === null &&
+          r.state_filer_id !== null),
+      'money_spending_lines_filer_check',
+    );
+    check(
+      ctx,
+      (r.purpose === 'not_categorised') === (r.basis === 'none'),
+      'money_spending_lines_basis_check',
+    );
+    check(
+      ctx,
+      (r.totals_agreement === 'no_second_source' &&
+        r.second_source_cents === null &&
+        r.second_source_url === null) ||
+        (r.totals_agreement !== 'no_second_source' &&
+          r.second_source_cents !== null &&
+          r.second_source_url !== null &&
+          r.second_source_url.startsWith('https://')),
+      'money_spending_lines_agreement_check',
+    );
+    check(
+      ctx,
+      (federal &&
+        (r.built_from === 'bulk_oppexp' || r.built_from === 'raw_filing') &&
+        r.source_files !== null) ||
+        (!federal && r.built_from === 'state_file' && r.source_files === null),
+      'money_spending_lines_built_from_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'money_spending_lines_source_url_check');
+    check(
+      ctx,
+      !(r.individual_payees_few && r.individual_payees_cents !== null),
+      'money_spending_lines_individuals_check',
+    );
+    check(
+      ctx,
+      r.amount_cents <= r.filer_itemised_cents,
+      'amount_cents must not exceed filer_itemised_cents',
+    );
+    check(
+      ctx,
+      r.source_key ===
+        spendingLineKey({
+          scope: r.scope,
+          cycle: r.cycle,
+          filerId: r.fec_committee_id ?? r.state_filer_id ?? '',
+          purpose: r.purpose,
+        }),
+      'source_key must be spendingLineKey of the row',
+    );
+  });
+export type BMoneySpendingLine = z.infer<typeof BMoneySpendingLineSchema>;
+
+const FEC_ORGANISATIONS: readonly string[] = FEC_ORGANISATION_ENTITIES;
+
+/**
+ * B-money_spending_payees (T-money_spending_payees, D-949): an organisation a person's own campaign
+ * paid, by purpose, named as filed. Only an organisation by the filing's own entity code whose name
+ * holds no personal data is a payee row; an individual is never named or stored.
+ */
+export const BMoneySpendingPayeeSchema = z
+  .strictObject({
+    source_key: SourceKeySchema,
+    line_source_key: SourceKeySchema,
+    scope: SpendingScopeSchema,
+    cycle: SpendingCycleSchema,
+    purpose: z.enum(SPENDING_PURPOSES),
+    payee_name: text(200),
+    payee_entity: z.string().regex(/^[A-Za-z0-9._-]{1,32}$/),
+    amount_cents: NonNegCentsSchema,
+    count: z.int().min(1),
+    latest_date: IsoDateSchema,
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((p, ctx) => {
+    const federal = p.scope === 'federal';
+    check(ctx, !federal || isEvenCycle(p.cycle), 'a federal cycle is even');
+    check(ctx, p.source_url.startsWith('https://'), 'money_spending_payees_source_url_check');
+    check(
+      ctx,
+      p.payee_name === p.payee_name.replace(/\s+/g, ' ').trim(),
+      'payee_name must have its whitespace collapsed',
+    );
+    check(ctx, !looksPersonal(p.payee_name), 'payee_name must hold no personal data');
+    check(
+      ctx,
+      !federal || FEC_ORGANISATIONS.includes(p.payee_entity),
+      'payee_entity must be an FEC organisation code',
+    );
+    const head = `${federal ? 'fec' : p.scope}:${String(p.cycle)}:`;
+    check(
+      ctx,
+      p.line_source_key.startsWith(head) && p.line_source_key.endsWith(`:spend:${p.purpose}`),
+      'line_source_key must name a line of the same scope, cycle and purpose',
+    );
+    check(
+      ctx,
+      p.source_key.startsWith(`${p.line_source_key}:payee:`) &&
+        PAYEE_KEY_TAIL.test(p.source_key) &&
+        p.source_key.length === p.line_source_key.length + ':payee:'.length + 16,
+      'source_key must be the line key, :payee: and 16 hex',
+    );
+  });
+export type BMoneySpendingPayee = z.infer<typeof BMoneySpendingPayeeSchema>;
+
 export const BMoneyComparisonSchema = z
   .strictObject({
     source_key: SourceKeySchema, // <entity key>|<cycle>|<channel>|<campaign group>
@@ -1506,7 +1678,8 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } =
  * Every file a money bundle may carry, in load order (B-kind-manifest): revision 7's files and,
  * from STATE_LOBBYING_REVISION, state_lobbying_rows after the topic lists, then, from
  * DONOR_CATEGORIES_REVISION, donor_categories and money_category_breakdowns, then, from
- * WIN_BENCHMARKS_REVISION, money_win_benchmarks.
+ * WIN_BENCHMARKS_REVISION, money_win_benchmarks, then, from SPENDING_LINES_REVISION,
+ * money_spending_lines and money_spending_payees.
  */
 export const MONEY_KIND_FILES = [
   'entity_groups',
@@ -1526,6 +1699,8 @@ export const MONEY_KIND_FILES = [
   'donor_categories',
   'money_category_breakdowns',
   'money_win_benchmarks',
+  'money_spending_lines',
+  'money_spending_payees',
   'label_changes',
   'override_resolutions',
   'record_report_resolutions',
@@ -1537,6 +1712,8 @@ export const MONEY_FILE_FIRST_REVISION: Readonly<Partial<Record<MoneyKindFileNam
   donor_categories: DONOR_CATEGORIES_REVISION,
   money_category_breakdowns: DONOR_CATEGORIES_REVISION,
   money_win_benchmarks: WIN_BENCHMARKS_REVISION,
+  money_spending_lines: SPENDING_LINES_REVISION,
+  money_spending_payees: SPENDING_LINES_REVISION,
 };
 /** The strict row schema of every money file the loader reads. */
 export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodType } = {
@@ -1545,4 +1722,6 @@ export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodT
   donor_categories: BDonorCategorySchema,
   money_category_breakdowns: BMoneyCategoryBreakdownSchema,
   money_win_benchmarks: BMoneyWinBenchmarkSchema,
+  money_spending_lines: BMoneySpendingLineSchema,
+  money_spending_payees: BMoneySpendingPayeeSchema,
 };

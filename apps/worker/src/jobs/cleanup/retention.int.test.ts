@@ -229,6 +229,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   donor_categories: { none: 'replaced by each money bundle load' },
   money_category_breakdowns: { none: 'replaced by each money bundle load' },
   money_win_benchmarks: { none: 'replaced by each money bundle load' },
+  money_spending_lines: { none: 'replaced by each money bundle load' },
+  money_spending_payees: { none: 'replaced by each money bundle load' },
   money_person_cycles: { none: 'replaced by each money bundle load' },
   money_comparisons: { none: 'replaced by each money bundle load' },
   entity_topic_links: { none: 'replaced by each money bundle load' },

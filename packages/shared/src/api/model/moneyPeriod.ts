@@ -15,6 +15,7 @@ import type { MoneyPeriodRegistrantTotal } from './moneyPeriodRegistrantTotal.ts
 import type { MoneyPeriodRole } from './moneyPeriodRole.ts';
 import type { MoneyPeriodTypeBreakdown } from './moneyPeriodTypeBreakdown.ts';
 import type { MoneySources } from './moneySources.ts';
+import type { OwnSpending } from './ownSpending.ts';
 import type { RenderedLine } from './renderedLine.ts';
 import type { TotalsCheck } from './totalsCheck.ts';
 
@@ -40,6 +41,7 @@ export interface MoneyPeriod {
   platformTotals: RenderedLine[];
   sources: MoneySources | null;
   groups: MoneyGroup[];
+  ownSpending: OwnSpending | null;
   totalsCheck: TotalsCheck | null;
   ieNone: MoneyPeriodIeNone;
   noneItemUrls: MoneyPeriodNoneItemUrls;

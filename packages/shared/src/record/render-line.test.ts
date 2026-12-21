@@ -278,6 +278,21 @@ describe('renderLine', () => {
     );
   });
 
+  it('own spending lines read their purpose as its phrase', () => {
+    expect(
+      render('money.own_spending_line', { purpose: 'advertising', cents: 1_500_000, count: 2 }),
+    ).toBe('Advertising: $15,000 in 2 payments.');
+    expect(
+      render('money.own_spending_line', { purpose: 'not_categorised', cents: 5_000, count: 1 }),
+    ).toBe('Payments with no category: $50 in 1 payment.');
+    expect(
+      render('money.own_spending_line_mapped', { purpose: 'travel', cents: 20_000, count: 3 }),
+    ).toBe('Travel: $200 in 3 payments, grouped by the purpose the campaign wrote.');
+    expect(
+      render('money.spend_purpose_total', { purpose: 'advertising', amountCents: 1_500_000 }),
+    ).toBe('Advertising: $15,000 in total.');
+  });
+
   it('a plural template with its keys removed is unknown too', () => {
     const fixture = fixtureT((funding) => {
       delete funding.money.ie_context_one;

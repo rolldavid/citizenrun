@@ -586,6 +586,7 @@ export function moneyPeriod(over: Partial<MoneyPeriod> = {}): MoneyPeriod {
     platformTotals: [],
     sources: null,
     groups: [],
+    ownSpending: null,
     totalsCheck: null,
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },

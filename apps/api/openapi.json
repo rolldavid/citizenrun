@@ -7655,6 +7655,9 @@
               "$ref": "#/components/schemas/MoneyGroup"
             }
           },
+          "ownSpending": {
+            "$ref": "#/components/schemas/OwnSpending"
+          },
           "totalsCheck": {
             "$ref": "#/components/schemas/TotalsCheck"
           },
@@ -7745,6 +7748,7 @@
           "platformTotals",
           "sources",
           "groups",
+          "ownSpending",
           "totalsCheck",
           "ieNone",
           "noneItemUrls",
@@ -12261,6 +12265,123 @@
         "type": "object",
         "additionalProperties": {}
       },
+      "OwnSpending": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "heading": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "totalCents": {
+            "type": "integer"
+          },
+          "secondSourceCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "agreement": {
+            "type": "string",
+            "enum": [
+              "agrees",
+              "conflict",
+              "no_second_source"
+            ]
+          },
+          "notItemised": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "conflict": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OwnSpendingLine"
+            }
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLink"
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "totalCents",
+          "secondSourceCents",
+          "agreement",
+          "notItemised",
+          "conflict",
+          "lines",
+          "through",
+          "links"
+        ]
+      },
+      "OwnSpendingLine": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "$ref": "#/components/schemas/SpendingPurpose"
+          },
+          "cents": {
+            "type": "integer"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "filed_code",
+              "purpose_map",
+              "none"
+            ]
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "purpose",
+          "cents",
+          "count",
+          "basis",
+          "line"
+        ]
+      },
       "PartyLabel": {
         "type": "object",
         "properties": {
@@ -15263,6 +15384,13 @@
               "money.link_state_report",
               "money.platform_total",
               "money.totals_conflict",
+              "money.own_spending_heading",
+              "money.own_spending_line",
+              "money.own_spending_line_mapped",
+              "money.own_spending_not_itemised",
+              "money.own_spending_conflict",
+              "money.link_own_spending",
+              "money.spend_purpose_total",
               "record.direction_line",
               "record.all_for",
               "record.all_against",
@@ -17149,6 +17277,24 @@
         },
         "required": [
           "step"
+        ]
+      },
+      "SpendingPurpose": {
+        "type": "string",
+        "enum": [
+          "administrative",
+          "travel",
+          "fundraising",
+          "advertising",
+          "polling",
+          "materials",
+          "events",
+          "transfers",
+          "loan_repayments",
+          "refunds",
+          "contributions",
+          "donations",
+          "not_categorised"
         ]
       },
       "StartConversationBody": {
