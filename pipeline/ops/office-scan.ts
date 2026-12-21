@@ -30,7 +30,7 @@ import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
-import { ORDER_KEY, OrderSchema, workload } from './collection/work-order.ts';
+import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
 import type { Work } from './collection/work-order.ts';
 import { reachReport } from './office-reach.ts';
 import { PrioritySchema, priorityKey } from './office-priority.ts';
@@ -167,6 +167,7 @@ export function rankUnits(
   rows: readonly Gap[],
   scores: ReadonlyMap<string, number> = new Map(),
   linkLosses: ReadonlyMap<string, string | null> = new Map(),
+  oldest: ReadonlyMap<string, string> = new Map(),
 ): string[] {
   // Merge before sorting and capping. Do not change the underlying roster gap counts.
   const candidates = new Map(rows.map((row) => [row.unit, row]));
@@ -181,6 +182,7 @@ export function rankUnits(
       (a, b) =>
         (a.closing ?? '9999-12-31').localeCompare(b.closing ?? '9999-12-31') ||
         Number(linkLosses.has(b.unit)) - Number(linkLosses.has(a.unit)) ||
+        (oldest.get(a.unit) ?? '9999-12-31').localeCompare(oldest.get(b.unit) ?? '9999-12-31') ||
         Number(b.page) - Number(a.page) ||
         (scores.get(b.unit) ?? 0) - (scores.get(a.unit) ?? 0) ||
         b.missing - a.missing ||
@@ -602,6 +604,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     }
     let scores: ReadonlyMap<string, number> = new Map();
     let linkLosses: ReadonlyMap<string, string | null> = new Map();
+    let pagesDue: ReadonlyMap<string, string> = new Map();
+    let rostersDue: ReadonlyMap<string, string> = new Map();
     const offices = observations.get(code);
     if (offices) {
       try {
@@ -619,6 +623,9 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           paths = ledger.paths;
           recovering += ledger.losses;
           linkLosses = ledger.linkLosses;
+          pagesDue = ledger.body;
+          rostersDue = ledger.roster;
+          order.push(...ledger.order);
           const ranked = new Map(feedback.scores);
           for (const [unit, score] of ledger.scores)
             ranked.set(unit, Math.max(score, ranked.get(unit) ?? 0));
@@ -627,7 +634,6 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
           incomplete.push(code);
           ctx.log.warn('collection.office_ledger_unavailable', { state: code });
         }
-        order.push(...workload(feedback.plan));
         reports.push('| ' + summary(feedback.plan).join(' | ') + ' |');
       } catch {
         // A missing or damaged method ledger cannot block evidence collection or erase its history.
@@ -638,12 +644,18 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     if (code === 'US') continue;
     if (offices) {
       try {
-        await publishDiscovery(bucket, code, version, day, discoveryUnits(offices, scores));
+        await publishDiscovery(
+          bucket,
+          code,
+          version,
+          day,
+          discoveryUnits(offices, scores, pagesDue),
+        );
       } catch {
         ctx.log.warn('collection.discovery_unavailable', { state: code });
       }
     }
-    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses);
+    const units = rankUnits([...(gaps.get(code)?.values() ?? [])], scores, linkLosses, rostersDue);
     await bucket.putJson(
       priorityKey(code),
       { version, asOf: day, state: code, units },
@@ -651,7 +663,7 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     );
     lines.push('| ' + [code, ...Object.values(counts), units.length].join(' | ') + ' |');
   }
-  if (!unavailable.length && order.length) {
+  if (!unavailable.length && !incomplete.length && !missing.length && order.length) {
     try {
       const active = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
       if (active?.version === version)

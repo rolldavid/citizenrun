@@ -13,6 +13,7 @@ import {
 import type { DataBucket } from '../../lib/bucket.ts';
 import { bit, fields } from './engine.ts';
 import type { Plan } from './engine.ts';
+import { dispatchFor, DispatchSchema, dispatchKey } from './dispatch.ts';
 import { isBodyTarget } from './discovery.ts';
 import { outcomes } from './feedback.ts';
 import type { Observation } from './feedback.ts';
@@ -196,6 +197,7 @@ export function buildLedger(
   const { state, version, day } = plan;
   const base = stateMemory(previous, plan);
   const refresh = refreshCounts();
+  const routes = dispatchFor(plan);
   const receipts = new Map(plan.receipts.map((r) => [r.digest, r]));
   if (receipts.size !== plan.receipts.length) throw Error('Duplicate source receipt');
   const oldFields = new Map(previous?.fields.map((name, i) => [name, i]));
@@ -325,12 +327,9 @@ export function buildLedger(
         const verified = !missing && !lost && !priority ? checked?.get(field) : undefined;
         const change = deadlineChange(start, day, office, field, days, lost, verified, old);
         if (change) (row.changes ??= {})[field] = change;
-        countRefresh(
-          refresh,
-          day,
-          change?.due ?? stagger(start, office, field, days),
-          verified !== undefined,
-        );
+        const checkOn = change?.due ?? stagger(start, office, field, days);
+        countRefresh(refresh, day, checkOn, verified !== undefined);
+        routes.note(row, field, methods[0] ?? 'review', checkOn, i === undefined, missing, lost);
       }
       // A flat metric or a unit-wide receipt cannot establish that this office tried every method.
       const exhausted =
@@ -376,7 +375,7 @@ export function buildLedger(
     row.program = id;
     book.offices.push(row);
   }
-  return { book, scores, refresh };
+  return { book, scores, refresh, ...routes.finish(book.offices.length) };
 }
 
 // Expand a single office lazily, including conditional checks that have no measuring
@@ -426,8 +425,14 @@ export async function publishLedger(
 ) {
   const key = ledgerKey(plan.state);
   const previous = await readLedger(bucket, plan.state);
-  const { book, scores, refresh } = buildLedger(plan, offices, previous, capacity);
+  const { book, scores, refresh, dispatch, order, body, roster } = buildLedger(
+    plan,
+    offices,
+    previous,
+    capacity,
+  );
   await bucket.putJson(key, book, LedgerSchema);
+  await bucket.putJson(dispatchKey(plan.state), dispatch, DispatchSchema);
   // Only actual link losses on the same office can re-open a crawl priority.
   // A high score alone may reflect a different field or a neighboring office.
   const linkLosses = new Map<string, string | null>();
@@ -442,6 +447,9 @@ export async function publishLedger(
   }
   return {
     linkLosses,
+    order,
+    body,
+    roster,
     refresh,
     scores,
     offices: book.offices.length,
