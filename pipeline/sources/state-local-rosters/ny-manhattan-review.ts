@@ -1,21 +1,18 @@
-// Review only. Join public committee rows to a named, dated city district
-// index. No 2020 VTD aliases, geometry assignments, people or holder writes.
+// The map review exports aggregate counts only. The private placement reader
+// extracts current officeholders only after the full layout and map agree.
 import { createHash } from 'node:crypto';
 import { nameKeyReadings } from '@citizenrun/shared';
 import { load } from 'cheerio';
+import { z } from 'zod';
+import { MANHATTAN, manhattanPositions } from '../ny-manhattan.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { NycDistrictInventorySchema, NYC_BOE_ED, NYC_DCP_ED } from './nyc-election-districts.ts';
 import { holderName, words } from './types.ts';
 
-const directory = 'https://manhattandemocrats.org/about/find-your-assembly-district-part/';
-const organizing =
-  'https://manhattandemocrats.org/2025/09/results-of-the-2025-county-committee-organizing-meeting/';
-const documentUrl =
-  'https://docs.google.com/spreadsheets/d/e/2PACX-1vQizPiW0QObjlhMr4yEql1JnFbNPDGKTo3PLcrCt1MEcHzInjD9Dc0dBeBSLUb9Zq7jqKoK7aWjEzrc/pubhtml';
-const published = documentUrl + '?gid=1207831823&single=true';
+const { directory, organizing, documentUrl, published } = MANHATTAN;
 const frame = documentUrl + '/sheet?headers=false&gid=1207831823';
 const title = '2025 Manhattan County Committee Full - Google Drive';
-const layoutHash = '02fe533fcc6e491fa7abf54dd8e9032c5925999d3c5823ed95aa76e12892ac51';
+const layoutHash = MANHATTAN.layout;
 const review = { kind: 'review' } as const;
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -59,7 +56,8 @@ type District = {
   combined_into: string | null;
   on_map: boolean;
 };
-type Slot = { empty: boolean; identities: readonly string[] };
+type Member = { code: string; full: string };
+type Slot = { full?: string; empty: boolean; identities: readonly string[] };
 const status =
   /\b(?:vacant|vacancy|resigned|deceased|withdrawn|unfilled|pending|unknown|declined|former|removed|open|none|appointed|moved|inactive|position|seat|unavailable|tbd)\b/iu;
 function classify(text: string): Slot {
@@ -69,10 +67,13 @@ function classify(text: string): Slot {
     person && person.first && person.full === text && !status.test(text)
       ? nameKeyReadings(person)
       : [];
-  return { empty: false, identities };
+  return { empty: false, identities, ...(identities.length ? { full: text } : {}) };
 }
 
 export function reconcileManhattan(html: string, districts: readonly District[]) {
+  return reconcile(html, districts);
+}
+function reconcile(html: string, districts: readonly District[], eligible?: Member[]) {
   const $ = load(html);
   if (words($('title').text()) !== title) return null;
   const rows = $('tr')
@@ -133,9 +134,13 @@ export function reconcileManhattan(html: string, districts: readonly District[])
             ? 'off_map'
             : null;
     const vacancies = slots.filter((s) => s.empty).length;
-    const unambiguous = slots.filter(
+    const accepted = slots.filter(
       (s) => s.identities.length > 0 && s.identities.every((k) => seen.get(k) === 1),
-    ).length;
+    );
+    const unambiguous = accepted.length;
+    if (eligible && !held && manhattanPositions(code) === slots.length) {
+      for (const slot of accepted) if (slot.full) eligible.push({ code, full: slot.full });
+    }
     return {
       ad: code.slice(0, 2),
       ed: code.slice(2),
@@ -193,13 +198,16 @@ async function read(ctx: RunContext, url: string) {
 // dates. The board's reporting status and DCP edition are separately pinned.
 // An observation is dated to its read day, never carried to another edition.
 export async function reviewManhattan(ctx: RunContext, inventory: unknown) {
+  return inspect(ctx, inventory);
+}
+async function inspect(ctx: RunContext, inventory: unknown, eligible?: Member[]) {
   const parsed = NycDistrictInventorySchema.safeParse(inventory);
   if (
     !parsed.success ||
     parsed.data.kind !== 'ok' ||
     ctx.now.toISOString().slice(0, 10) !== ctx.today ||
     ctx.today < '2026-12-20' ||
-    ctx.today >= '2027-02-02'
+    ctx.today >= MANHATTAN.reviewBy
   )
     return review;
   try {
@@ -222,7 +230,7 @@ export async function reviewManhattan(ctx: RunContext, inventory: unknown) {
     if (!manhattanPresentation(shell)) return review;
     const sheet = await read(ctx, frame);
     if (typeof sheet !== 'string') return sheet;
-    const matched = reconcileManhattan(sheet, parsed.data.districts);
+    const matched = reconcile(sheet, parsed.data.districts, eligible);
     if (matched?.layout_sha256 !== layoutHash) return review;
     return {
       kind: 'review_only',
@@ -240,4 +248,68 @@ export async function reviewManhattan(ctx: RunContext, inventory: unknown) {
   } catch {
     return { kind: 'unavailable' } as const;
   }
+}
+
+// The layout hash covers the party's AD, ED, part and position counts. The
+// membership may change without a map change. Never store the source HTML,
+// contact details or vacancy comments.
+export const ManhattanReadSchema = z.discriminatedUnion('kind', [
+  z
+    .strictObject({
+      kind: z.literal('ok'),
+      layout: z.literal(MANHATTAN.layout),
+      members: z
+        .array(
+          z.strictObject({ code: z.string().regex(/^\d{5}$/u), full: z.string().min(2).max(180) }),
+        )
+        .min(1)
+        .max(2610),
+      vacancies: z.int().nonnegative(),
+      withheld: z.int().nonnegative(),
+    })
+    .refine((r) => {
+      if (r.members.length + r.withheld + r.vacancies !== 2610) return false;
+      const names = new Set<string>(),
+        counts = new Map<string, number>();
+      for (const { code, full } of r.members) {
+        const positions = manhattanPositions(code);
+        const count = (counts.get(code) ?? 0) + 1;
+        if (!positions || count > positions) return false;
+        counts.set(code, count);
+        const slot = classify(full);
+        if (!slot.identities.length || slot.identities.some((k) => names.has(k))) return false;
+        for (const k of slot.identities) names.add(k);
+      }
+      return true;
+    }),
+  z.strictObject({ kind: z.enum(['review', 'refused', 'unavailable']) }),
+]);
+export type ManhattanRead = z.infer<typeof ManhattanReadSchema>;
+export async function readManhattanMembers(
+  ctx: RunContext,
+  inventory: unknown,
+): Promise<ManhattanRead> {
+  const members: Member[] = [];
+  const result = await inspect(ctx, inventory, members);
+  if (result.kind !== 'review_only') return result;
+  let vacancies = 0,
+    withheld = 0,
+    groups = 0;
+  for (const row of result.observations) {
+    const count = manhattanPositions(row.ad + row.ed);
+    if (!count) continue;
+    if (row.held || row.positions !== count) return review;
+    groups++;
+    vacancies += row.vacancies;
+    withheld += row.withheld;
+  }
+  if (groups !== 825) return review;
+  const parsed = ManhattanReadSchema.safeParse({
+    kind: 'ok',
+    layout: result.layout_sha256,
+    members,
+    vacancies,
+    withheld,
+  });
+  return parsed.success ? parsed.data : review;
 }

@@ -11,6 +11,8 @@ import type {
   BJurisdiction,
   FieldMetaRow,
 } from '@citizenrun/shared';
+import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts';
+import { manhattanQuota } from './nyc-precincts.ts';
 import { completeWashington, WA_MAP } from '../../sources/wa-precincts.ts';
 import { completeOregonCounty, oregonPrecinct } from '../../sources/or-precincts.ts';
 import { sussexQuota, sussexPrecincts } from './nj-sussex.ts';
@@ -182,6 +184,14 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== WA_MAP.counties)
   )
     throw Error('Unverified Washington precinct map');
+  if (
+    state === 'NY' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(NYC_ED.prefix)) &&
+    (!precinctState ||
+      !completeCityMap(vtd.districts) ||
+      [...NYC_ED.counties].some((c) => !vtd.allActualCounties.has(c)))
+  )
+    throw Error('Unverified NYC election district map');
   const counties = input.districts
     .filter((d) => d.source_key.startsWith(COUNTY_PREFIX))
     .sort((a, b) => byteOrder(a.source_key, b.source_key));
@@ -302,15 +312,17 @@ export async function partyCommittees(input: {
         for (const precinct of targets) {
           const localCode = oregonPrecinct(precinct.ownDistrictKey)?.code;
           const name20 = localCode ?? vtdName20(vtdNames.get(precinct.ownDistrictKey) ?? '');
-          const quota = localCode
-            ? oregonQuota(entry, precinct)
-            : divisions
-              ? divisionQuota(entry, precinct, divisions)
-              : allegheny
-                ? alleghenyQuota(entry, precinct, allegheny)
-                : sussex
-                  ? sussexQuota(entry, precinct, sussex)
-                  : null;
+          const quota = cityEd(precinct.ownDistrictKey)
+            ? manhattanQuota(entry, precinct, input.ctx.today)
+            : localCode
+              ? oregonQuota(entry, precinct)
+              : divisions
+                ? divisionQuota(entry, precinct, divisions)
+                : allegheny
+                  ? alleghenyQuota(entry, precinct, allegheny)
+                  : sussex
+                    ? sussexQuota(entry, precinct, sussex)
+                    : null;
           const one = entryOffices(
             input.template,
             quota?.entry ?? entry,

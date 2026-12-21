@@ -3,6 +3,7 @@
 // of the county, their titles, and the seat count a cited seats rule states.
 import type { BDistrict, FieldMetaRow } from '@citizenrun/shared';
 import { washingtonPrecinct, washingtonLabel } from '../../sources/wa-precincts.ts';
+import { cityEd } from '../../sources/nyc-precincts.ts';
 import { oregonPrecinct } from '../../sources/or-precincts.ts';
 import type { EntryTarget } from './offices.ts';
 
@@ -20,6 +21,8 @@ function byteOrder(a: string, b: string): number {
 
 /** The county GEOID of a `tiger:vtd:` key (GEOID20 = state, county, voting district); else null. */
 export function vtdCounty(districtKey: string): string | null {
+  const city = cityEd(districtKey);
+  if (city) return city.county;
   const washington = washingtonPrecinct(districtKey);
   if (washington) return washington.county;
   const oregon = oregonPrecinct(districtKey);
@@ -120,7 +123,10 @@ export function precinctTargets(input: {
     jurisdictionName: input.jurisdictionName,
     jurisdictionKind: 'party',
     ownDistrictKey: d.source_key,
-    exactViaKeys: [d.source_key],
+    exactViaKeys:
+      d.geometry_quality === 'county_approx' && cityEd(d.source_key)
+        ? ['tiger:county:' + input.county]
+        : [d.source_key],
     placeGeoid: null,
     countyGeoid: input.county,
     population: null,

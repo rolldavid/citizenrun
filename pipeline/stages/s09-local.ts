@@ -263,6 +263,14 @@ import {
   kaneDistrict,
   readKane,
 } from '../sources/state-local-rosters/il-kane.ts';
+import { MANHATTAN } from '../sources/ny-manhattan.ts';
+import { cityEd } from '../sources/nyc-precincts.ts';
+import {
+  ManhattanReadSchema,
+  readManhattanMembers,
+} from '../sources/state-local-rosters/ny-manhattan-review.ts';
+import type { ManhattanRead } from '../sources/state-local-rosters/ny-manhattan-review.ts';
+import { manhattanSeats } from './local/ny-manhattan.ts';
 import { savedSpokane, spokane } from '../sources/state-local-rosters/wa-spokane.ts';
 import { spokaneSeats } from './local/wa-spokane.ts';
 import {
@@ -2716,6 +2724,7 @@ async function runRosters(
   );
   const inventory = partyInventory(input.officeRows);
   if (Object.values(inventory).some((n) => n > 0)) add('party_', inventory);
+  let manhattan: RosterRead<ManhattanRead> | null = null;
   if (state === 'NY' && inventory.placeholder > 0 && ctx.today >= '2026-12-20') {
     const stored = await refreshed(
       ctx,
@@ -2732,6 +2741,32 @@ async function runRosters(
       if (stored.read.payload.kind === 'ok') {
         record('ny-nyc-ed-november-2026', stored.read, NYC_BOE_ED, stored.read.payload.election);
         record('ny-nyc-dcp-ed-2026', stored.read, NYC_DCP_ED, stored.read.payload.map_revision);
+        const map = stored.read.payload;
+        if (
+          ctx.today >= MANHATTAN.checkedAt.slice(0, 10) &&
+          ctx.today < MANHATTAN.reviewBy &&
+          input.officeRows.some(
+            (o) =>
+              o.jurisdiction_key === 'party:NY:36061:democratic' &&
+              !o.placeholder &&
+              cityEd(o.district_key),
+          )
+        ) {
+          const current = await refreshed(
+            ctx,
+            state,
+            'ny_manhattan_democrats',
+            ManhattanReadSchema,
+            (previous) =>
+              previous === null ||
+              (previous.payload.kind === 'ok' && rosterDue(previous.read_on, ctx.today, 7)) ||
+              (previous.payload.kind === 'unavailable' &&
+                rosterDue(previous.read_on, ctx.today, 1)),
+            () => readManhattanMembers(ctx, map),
+            dryRun,
+          );
+          manhattan = current.read;
+        }
       }
     }
   }
@@ -2772,6 +2807,27 @@ async function runRosters(
   });
   const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
   const holdings: RosterHolding[] = [];
+  if (manhattan) {
+    if (manhattan.payload.kind === 'ok') {
+      const placed = manhattanSeats({
+        stored: manhattan,
+        units: parties,
+        refs: input.refs,
+        records: titles,
+        duplicates: duplicateKeys,
+        today: ctx.today,
+        now: ctx.now,
+      });
+      add('manhattan_committee_', {
+        listed: manhattan.payload.members.length,
+        vacancies: manhattan.payload.vacancies,
+        withheld: manhattan.payload.withheld,
+        placed: placed.length,
+      });
+      appendAll(holdings, placed);
+      record('ny-manhattan-democratic-committee', manhattan, MANHATTAN.published);
+    } else add('manhattan_committee_', { [manhattan.payload.kind]: 1 });
+  }
   if (state === 'WA' && inventory.precinct_vtd > 0) {
     add('party_schedule_', await waSchedule(ctx.bucket, ctx.now, input.officeRows, parties));
     const report = await savedSpokane(ctx);

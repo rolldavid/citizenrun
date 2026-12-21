@@ -15,6 +15,8 @@ import {
 import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { precinctDistrictKey } from '../sources/precinct-keys.ts';
+import { cityEd } from '../sources/nyc-precincts.ts';
+import { checkCityMap } from './nyc-precincts.ts';
 import { washingtonPrecinct } from '../sources/wa-precincts.ts';
 import { checkWashingtonMap } from './wa-precincts.ts';
 import { oregonPrecinct, MULTNOMAH } from '../sources/or-precincts.ts';
@@ -687,6 +689,7 @@ const PARTY_STATE = /^party:([A-Z]{2}):/;
 
 /** The previous published full bundle's precinct offices: their count P and the states they are in. */
 export type PreviousPrecincts = {
+  readonly nycMap?: true;
   readonly washingtonMap?: true;
   readonly oregonCounties?: ReadonlySet<string>;
   readonly offices: number;
@@ -745,6 +748,7 @@ export async function previousPrecincts(
     throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
   }
   let offices = 0;
+  let nycMap = false;
   let washingtonMap = false;
   const oregonCounties = new Set<string>();
   const states = new Set<string>();
@@ -763,6 +767,7 @@ export async function previousPrecincts(
       offices += 1;
       const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
       if (state !== undefined) states.add(state);
+      if (state === 'NY' && cityEd(row.district_key)) nycMap = true;
       if (state === 'WA' && washingtonPrecinct(row.district_key)) washingtonMap = true;
       if (state === 'OR') {
         const county = oregonPrecinct(row.district_key)?.map.county;
@@ -773,6 +778,7 @@ export async function previousPrecincts(
   return {
     offices,
     states,
+    ...(nycMap ? { nycMap: true as const } : {}),
     ...(washingtonMap ? { washingtonMap: true as const } : {}),
     ...(oregonCounties.size ? { oregonCounties } : {}),
   };
@@ -816,6 +822,7 @@ function withoutForm(
     rows: {
       ...rows,
       districts: rows.districts.filter((d) => !districts.has(d.source_key)),
+      district_fallbacks: rows.district_fallbacks.filter((d) => !districts.has(d.district_key)),
       offices: rows.offices.filter((o) => !offices.has(o.source_key)),
       office_pay_years: rows.office_pay_years.filter((row) => !offices.has(row.office_key)),
       office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
@@ -844,6 +851,7 @@ export function applyPrecinctRamp(
   previous: PreviousPrecincts,
   perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
 ): { assembled: Assembled; ramp: PrecinctRamp } {
+  checkCityMap(assembled, previous.nycMap === true);
   checkWashingtonMap(assembled, previous.washingtonMap === true);
   const oregonReady = checkedOregonCounties(
     assembled,

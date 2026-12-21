@@ -14896,6 +14896,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: ny-manhattan-democratic-committee
+  kind: crawl_host
+  name: 'County Committee and Assembly District directory'
+  publisher: 'Manhattan Democratic Party'
+  url: https://manhattandemocrats.org/about/find-your-assembly-district-part/
+  terms_url: https://policies.google.com/terms
+  terms_read_on: 2026-12-21
+  basis: 'The party links its public County Committee directory and publishes its 2025 organizing meeting. Read only the published sheet allowed by the host rules. Use public official roles and factual position totals. No contact details, raw spreadsheet redistribution or third-party access.'
+  licence_spdx: null
+  attribution: 'Manhattan Democratic Party'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: NY
+  notes: 'Verify AD and ED, county, party, term cohort and current map. Withhold ambiguous members and combined counters. Recheck position counts and boundaries before February 2, 2027. The reported cohort supplies no personal term dates.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ny-nyc-ed-november-2026
   kind: crawl_host
   name: 'November 2026 election district reporting units'

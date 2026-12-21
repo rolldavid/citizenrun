@@ -155,6 +155,7 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
+import { withNycPrecincts } from './base/nyc-precincts.ts';
 import { readWashingtonLayer } from './base/wa-precincts.ts';
 import { readOregonLayers } from './base/or-precincts.ts';
 import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
@@ -499,7 +500,9 @@ export type VtdCountyRow = z.infer<typeof VtdCountyRowSchema>;
 
 /** The voting districts of a rollout state, ready for the state's files. */
 export type VotingDistrictLayer = {
-  /** Exact `tiger:vtd:` districts with a geometry row each, by key. */
+  /** Authoritative identifiers without a published polygon stay separate. */
+  readonly unmapped?: readonly ApproxDistrict[];
+  /** Exact voting districts with geometry keyed by edition. */
   readonly districts: readonly BDistrict[];
   readonly geometry: readonly GeometryRow[];
   /** By county GEOID. */
@@ -677,7 +680,10 @@ export async function votingDistrictLayer(
     invalid: invalid.length,
     vest: compared.status,
   });
-  return { districts, geometry, counties, counters, check, used };
+  const layer = { districts, geometry, counties, counters, check, used };
+  return state === 'NY' && input.stateFips === '36'
+    ? withNycPrecincts(ctx, layer, input.mask)
+    : layer;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1184,10 +1190,14 @@ export async function runState(
   const fallbacks: BDistrictFallback[] = [];
   let approxCount = 0;
   let parentCount = 0;
-  for (const district of drawn.approx) {
+  for (const district of [...drawn.approx, ...(precincts?.unmapped ?? [])]) {
     const via = geometry.rows.get(district.via);
     const viaDisplay = geometry.display.get(district.via) ?? null;
-    if (via === undefined || viaDisplay === null) continue; // the via feature failed geometry_valid
+    if (via === undefined || viaDisplay === null) {
+      if (precincts?.unmapped?.includes(district))
+        throw Error('Missing county outline for a reporting district');
+      continue;
+    }
     districts.push(approxDistrictRow(district));
     fallbacks.push(fallbackRow(district));
     geometryRows.push(await approxGeometryRow(district, via, viaDisplay));
