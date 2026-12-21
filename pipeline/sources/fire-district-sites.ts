@@ -5,6 +5,7 @@ import type { BJurisdiction } from '@citizenrun/shared';
 import { IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { forbiddenPlatformOf, personalMatch } from '../crawl/registry-schema.ts';
 import { websiteRequestUrl } from '../crawlers/website-validate.ts';
+import { loadSources, sourceHostRules } from '../lib/data-files.ts';
 import { isForbiddenHost, isSharedStorageHost } from '../lib/fetch/hosts.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { fireDepartments, type FireDepartment } from './fire-district-register.ts';
@@ -151,4 +152,17 @@ export function fireDistrictSites(
 
 function countyConflict(map: ReadonlyMap<string, string | null>, key: string, value: string) {
   return map.has(key) && map.get(key) !== value;
+}
+
+// The stage fetcher interface exposes requests only. Use the same offline
+// policy rules before admitting a new candidate to the discovery queue.
+export async function registeredFireDistrictSites(
+  state: string,
+  units: readonly Unit[],
+  refs: readonly Ref[],
+  today: string,
+) {
+  if (!fireDepartments.some(([st]) => st === state)) return [];
+  const rules = sourceHostRules(await loadSources());
+  return fireDistrictSites(state, units, refs, today, (name) => isForbiddenHost(name, rules));
 }

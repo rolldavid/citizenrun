@@ -98,6 +98,7 @@ import {
   legistarUrl,
 } from '../sources/legistar.ts';
 import type { LegistarEvent, LegistarPerson } from '../sources/legistar.ts';
+import { registeredFireDistrictSites } from '../sources/fire-district-sites.ts';
 import {
   SdDistrictSchema,
   SdHeaderError,
@@ -3565,6 +3566,21 @@ async function runRosters(
       detail: directoryDetail(directories.read.payload.outcomes),
     });
   }
+  // A federal fire department listing suggests a site to visit. Keep any
+  // independently supplied site ahead of it. Neither the name nor the listing
+  // proves that a district has an elected board or identifies any member.
+  let federalSites = 0;
+  for (const { unitKey, site } of await registeredFireDistrictSites(
+    state,
+    units,
+    input.refs,
+    ctx.today,
+  )) {
+    if (candidates[unitKey]?.length) continue;
+    candidates[unitKey] = [{ url: site, found_via: 'state_directory' }];
+    federalSites++;
+  }
+  if (federalSites > 0) add('fire_', { candidate_sites: federalSites });
   if (!dryRun && Object.keys(candidates).length > 0) {
     await writeRosterState(
       ctx,
