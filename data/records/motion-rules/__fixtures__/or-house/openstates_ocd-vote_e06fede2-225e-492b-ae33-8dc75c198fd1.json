@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-26 00:07:12.110055+00",
+      "2023-05-26 00:07:12.110072+00",
+      "{}",
+      "ocd-vote/e06fede2-225e-492b-ae33-8dc75c198fd1",
+      "",
+      "Read third time under Consent Calendar. Passed.",
+      "{passage,reading-3}",
+      "2023-05-25T19:00:42+00:00",
+      "pass",
+      "ocd-bill/9f3fe74c-aa9a-416e-897a-9bee1b990bd4",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "55d6a260-3157-48de-8434-dcf2ff6a38e8",
+        "yes",
+        "53",
+        "ocd-vote/e06fede2-225e-492b-ae33-8dc75c198fd1"
+      ],
+      [
+        "81be58bc-8a94-44c6-ae10-629931da7b7f",
+        "no",
+        "1",
+        "ocd-vote/e06fede2-225e-492b-ae33-8dc75c198fd1"
+      ],
+      [
+        "f439c34f-8245-4ce8-8edc-ad65cb6c29fc",
+        "absent",
+        "6",
+        "ocd-vote/e06fede2-225e-492b-ae33-8dc75c198fd1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-09 21:58:46.034676+00",
+      "2023-12-20 23:06:47.660253+00",
+      "{}",
+      "ocd-bill/9f3fe74c-aa9a-416e-897a-9bee1b990bd4",
+      "HB 2965",
+      "Relating to uncollectible property taxes; and prescribing an effective date.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-01-09T16:13:56+00:00",
+      "2023-08-04T19:09:04+00:00",
+      "Chapter 423, (2023 Laws): Effective date September 24, 2023.",
+      "2023-06-29T20:11:41+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dd361931-98dd-4ffe-bb43-3905362b9cb5",
+        "Enrolled",
+        "",
+        "ocd-bill/9f3fe74c-aa9a-416e-897a-9bee1b990bd4",
+        "{}",
+        ""
+      ],
+      [
+        "2e6ce734-f3d1-4ab1-96c9-2325e5734fc2",
+        "Introduced",
+        "",
+        "ocd-bill/9f3fe74c-aa9a-416e-897a-9bee1b990bd4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

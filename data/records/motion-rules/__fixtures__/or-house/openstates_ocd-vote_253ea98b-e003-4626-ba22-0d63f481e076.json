@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-23 02:10:43.819199+00",
+      "2025-08-28 12:11:57.224288+00",
+      "{}",
+      "ocd-vote/253ea98b-e003-4626-ba22-0d63f481e076",
+      "",
+      "Third reading. Carried by Kropf. Passed.",
+      "{passage,reading-3}",
+      "2025-04-23T00:33:05+00:00",
+      "pass",
+      "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c1255529-c4ea-4fab-9717-1c2cd106a8fc",
+        "yes",
+        "52",
+        "ocd-vote/253ea98b-e003-4626-ba22-0d63f481e076"
+      ],
+      [
+        "17082c48-b2cc-4124-a5d7-9180731d7c25",
+        "no",
+        "1",
+        "ocd-vote/253ea98b-e003-4626-ba22-0d63f481e076"
+      ],
+      [
+        "4baaa645-9633-4501-a8dc-e2dfdbaf0bae",
+        "absent",
+        "7",
+        "ocd-vote/253ea98b-e003-4626-ba22-0d63f481e076"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 01:41:07.071859+00",
+      "2025-09-25 13:27:34.917746+00",
+      "{}",
+      "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+      "HB 2614",
+      "Relating to the Oregon Public Defense Commission; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-13T16:01:32+00:00",
+      "2025-08-13T19:42:36+00:00",
+      "Chapter 569, (2025 Laws): Effective date July 24, 2025.",
+      "2025-06-30T19:18:53+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e0cc0555-dec6-4ab3-8c21-026adf0d162a",
+        "A-Engrossed",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "9862b591-fd81-4254-ad7b-5a025423992c",
+        "B-Engrossed",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "ca58b3b7-c001-4127-924d-1d8fceb8ce18",
+        "Conference Committee Amendments to B-Engrossed",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "d822bc9f-6fb2-432e-adda-4beab2a7edaa",
+        "Enrolled",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "9eca52e1-84e6-4eba-9b9c-bd8755496225",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "db24c778-03b6-48fc-9a0e-935c35429133",
+        "Introduced",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "e3965c7f-441c-445a-a199-b2b7c94a53ba",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "0017936b-8768-405b-9769-6ec242f71ba3",
+        "HJUD Amendment -5",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "789fbdc6-2ff8-4745-a1cc-e07aebdc253e",
+        "SJUD Amendment -A10",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ],
+      [
+        "1eac1278-0818-48f9-bc29-329d88f08383",
+        "HB2614 Amendment -B17",
+        "",
+        "ocd-bill/ba234ac4-1384-4f87-a111-f2931fb4644f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-02 08:07:37.771917+00",
+      "2023-05-23 04:07:31.964919+00",
+      "{}",
+      "ocd-vote/1b9fe764-b918-4243-8a83-f80dbfa436a2",
+      "",
+      "Motion to postpone indefinitely failed.",
+      "{}",
+      "2023-05-01T21:35:00+00:00",
+      "fail",
+      "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fdc907d7-c1d5-432a-9fc5-b64c2f44bde0",
+        "yes",
+        "24",
+        "ocd-vote/1b9fe764-b918-4243-8a83-f80dbfa436a2"
+      ],
+      [
+        "827b5bef-c82b-4cb5-b53b-aed9bfc75678",
+        "no",
+        "35",
+        "ocd-vote/1b9fe764-b918-4243-8a83-f80dbfa436a2"
+      ],
+      [
+        "8725a232-efc7-4079-8d7d-15cede0a20d5",
+        "absent",
+        "1",
+        "ocd-vote/1b9fe764-b918-4243-8a83-f80dbfa436a2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-23 10:04:23.518866+00",
+      "2023-12-29 01:00:44.223332+00",
+      "{}",
+      "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+      "HB 2002",
+      "Relating to health; and declaring an emergency.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-28T18:14:25+00:00",
+      "2023-07-24T23:00:59+00:00",
+      "Chapter 228, (2023 Laws): Effective date July 13, 2023.",
+      "2023-06-22T22:12:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "15a1b987-d257-480d-9b78-f24005519d8f",
+        "A-Engrossed",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "fd919732-fcf1-4d13-8ac1-a610a1d687f1",
+        "B-Engrossed",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "1c409a75-c8a5-4ebc-b887-dc107731c51a",
+        "C-Engrossed",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "ac5233aa-5f70-4176-bccc-1a36f78871ba",
+        "Enrolled",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "e823959c-b777-4c50-aa22-05d4753d293c",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "3fd2fd48-c3ff-4689-91c9-94a3d88ebb3a",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "7f82eca0-cffa-4f27-a67e-7a550ae0c624",
+        "Introduced",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "1b2ba572-f29e-416b-8570-7902b6782ff5",
+        "Senate Amendments to B-Engrossed",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "1342363b-158f-4afa-99b6-0da353a667a6",
+        "HBHHC Amendment -5",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "37e210e7-66b3-4a1c-acda-7c0b68af95a1",
+        "JWM Amendment -A16",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ],
+      [
+        "e58e0758-99bd-41c7-bc23-f48ccb6476ac",
+        "SRULES Amendment -B19",
+        "",
+        "ocd-bill/0b3d77c5-0e25-41fb-b600-a6fa220d925b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-12 20:27:08.358143+00",
+      "2025-08-28 12:22:26.454795+00",
+      "{}",
+      "ocd-vote/d261bd18-d744-4dda-aff6-ee7eed9b036a",
+      "",
+      "Repassed.",
+      "{}",
+      "2025-06-12T19:57:44+00:00",
+      "pass",
+      "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+      null,
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b0e5ec83-57fd-4793-a1eb-d2d17cbcec1a",
+        "yes",
+        "35",
+        "ocd-vote/d261bd18-d744-4dda-aff6-ee7eed9b036a"
+      ],
+      [
+        "3c1f3347-d0e0-4734-84da-2b601a3356d3",
+        "no",
+        "22",
+        "ocd-vote/d261bd18-d744-4dda-aff6-ee7eed9b036a"
+      ],
+      [
+        "0ee233fe-f832-469b-8797-cc9dcb3a31f0",
+        "absent",
+        "3",
+        "ocd-vote/d261bd18-d744-4dda-aff6-ee7eed9b036a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-21 00:54:40.007221+00",
+      "2025-09-25 13:30:09.447568+00",
+      "{}",
+      "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+      "SB 916",
+      "Relating to unemployment insurance benefits for employees unemployed due to a labor dispute.",
+      "{bill}",
+      "{}",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "1ff2d425-7b98-48b5-beae-6904b482c82d",
+      "2025-01-21T16:44:32+00:00",
+      "2025-07-02T23:43:48+00:00",
+      "Effective date, January 1, 2026.",
+      "2025-06-16T22:59:53+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "03b2cc64-776c-4167-a6a8-896bc8dac5fc",
+        "A-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "61a9e367-982f-402b-a3f8-81a94ded77e9",
+        "B-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "d2e69f15-2c0c-4f0f-8c23-9b85eb0cbe67",
+        "Conference Committee Amendments to B-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "0aad3509-0750-4b27-b889-68c28a0ee7db",
+        "Enrolled",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "3b1d947d-1dcf-4ca1-bab0-2f7b19d85f58",
+        "House Amendments to A-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "0e1e2fdf-ba5a-4da9-8b89-9a3e174f4850",
+        "House Minority Amendments to A-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "baa30482-d263-4ea9-8876-be5b1c554d1a",
+        "Introduced",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "6bfa61f7-aeb7-444d-af54-b664650a534b",
+        "Minority Report A-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "1c1a08d9-f747-4021-89da-b03cdb2b6338",
+        "Minority Report to B-Engrossed",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "e177394f-ea24-4f0a-96e7-a187d8e759c7",
+        "Senate Amendments to Introduced",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "e3aa225e-e30c-49ac-b9da-6b305980358d",
+        "Senate Minority Amendments to Introduced",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "e05feb50-e770-47cb-8d51-1c86d55c98f9",
+        "SLB Amendment -4",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "f5176c22-cd8c-4b9e-92fe-525c496c9fbf",
+        "HLWS Amendment -A26",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ],
+      [
+        "9e094b19-b960-428b-8f8c-be550f267b11",
+        "SB916 Amendment -B34",
+        "",
+        "ocd-bill/5b05a321-ada4-41f6-975f-72d1d5e2452e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-22 20:08:07.910962+00",
+      "2023-06-22 20:08:07.910977+00",
+      "{}",
+      "ocd-vote/6fcffd1e-b351-4817-9be6-0153e0b1338e",
+      "",
+      "Third reading.  Carried by Prozanski.  Passed.",
+      "{passage,reading-3}",
+      "2023-06-22T18:49:21+00:00",
+      "pass",
+      "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+      null,
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "ocd-organization/bfb1aaad-4896-4399-b12f-64b8b4ab1b30",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c140acf1-bca8-4c90-9977-ed6b62d5038b",
+        "yes",
+        "17",
+        "ocd-vote/6fcffd1e-b351-4817-9be6-0153e0b1338e"
+      ],
+      [
+        "c81d0da6-686a-4f3e-9488-f51b655b3cc5",
+        "no",
+        "7",
+        "ocd-vote/6fcffd1e-b351-4817-9be6-0153e0b1338e"
+      ],
+      [
+        "cda91080-f68a-4603-9e4c-9ed96fb293f5",
+        "absent",
+        "6",
+        "ocd-vote/6fcffd1e-b351-4817-9be6-0153e0b1338e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-14 18:03:08.901307+00",
+      "2023-09-06 18:53:14.952939+00",
+      "{}",
+      "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+      "HB 3242",
+      "Relating to insurance claim settlement practices.",
+      "{bill}",
+      "{}",
+      "ocd-organization/9b08e1e9-5a70-48c1-983d-508a3281c378",
+      "3ed2cff1-e930-40f4-9347-cebfa151bf87",
+      "2023-02-14T18:34:02+00:00",
+      "2023-06-25T23:26:00+00:00",
+      "At Desk upon adjournment.",
+      "2023-06-22T18:49:21+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4a8276ef-e263-44ef-bc47-87dd103bcd09",
+        "A-Engrossed",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "3b0fb0d1-cfc3-4f14-8ea2-60d5def30370",
+        "B-Engrossed",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "c04cf37b-0e77-450d-81db-2c7c15638d0e",
+        "Conference Committee Amendments to B-Engrossed",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "ee151a4c-c476-4cc2-aa20-2c2da21cbbbb",
+        "House Amendments to Introduced",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "557ebd2e-ee37-4e91-b824-6d964502e314",
+        "Introduced",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "82ae1a5a-643d-49d2-94c3-9e48cdfc104e",
+        "Senate Amendments to A-Engrossed",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "c51bf9a5-964c-44c7-8670-ceb549079235",
+        "HBL Amendment -1",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "ad6a7b78-1c3b-4644-8882-2103333eece1",
+        "SJUD Amendment -A5",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ],
+      [
+        "dae26e55-d5d7-4c65-be97-941175adbb88",
+        "HB3242 Amendment -B6",
+        "",
+        "ocd-bill/e33352c3-fcdd-4d34-aa3b-fff7dedfde7f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

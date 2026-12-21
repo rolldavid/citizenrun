@@ -80,6 +80,8 @@ const BODIES = [
   'oh-senate',
   'ok-house',
   'ok-senate',
+  'or-house',
+  'or-senate',
   'us-house',
   'us-senate',
   'ut-house',
