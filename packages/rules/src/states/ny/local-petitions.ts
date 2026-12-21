@@ -69,3 +69,33 @@ export function petitionBoard(
         : 'the county board of elections';
   return { value, citation: PLACE_OF_FILING };
 }
+
+// Use the regular statutory windows after the one-year 2026 primary change.
+// Earlier elections continue to carry their contemporaneous calendar evidence.
+export const REGULAR_FROM = '2027-01-01';
+export function electionLaw(section: string, part: string, quote: string): Citation {
+  return {
+    citation: `N.Y. Election Law § ${section}${part}`,
+    sourceUrl: `https://www.nysenate.gov/legislation/laws/ELN/${section}`,
+    quote,
+    validFrom: REGULAR_FROM,
+    validTo: null,
+  };
+}
+
+// The ordinary date remains the alert date. A declination alone is insufficient
+// to extend it. The filing data has no record of a subsequent substitution.
+export const OPPORTUNITY_DUE = electionLaw(
+  '6-158',
+  '(4) (ordinary deadline, check the exception after declination and replacement)',
+  'A petition of enrolled members of a party requesting an opportunity to write in the name of an undesignated candidate for a public office or party position at a primary election shall be filed not later than the eleventh Thursday preceding the primary election. However, where a designating petition has been filed and the person named therein has declined such designation and another person has been designated to fill the vacancy, then in that event, a petition for an opportunity to ballot in a primary election shall be filed not later than the tenth Thursday preceding such primary election.',
+);
+
+// This dates signatures, never the opening of a filing period. A party's
+// eligible enrollment and the applicable designation threshold are separate
+// facts. No minimum can be derived from total voter registration alone.
+export const OPPORTUNITY_SIGNING = electionLaw(
+  '6-164',
+  ' (enrolled party members need at least the signers required for designation, no candidate need be named)',
+  'A signature to a petition for an opportunity to ballot in primary elections made earlier than sixteen days before the last day to file designating petitions for the primary election shall not be counted.',
+);

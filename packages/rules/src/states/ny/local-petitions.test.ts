@@ -150,3 +150,59 @@ describe('New York local Article 6 petitions', () => {
     }
   });
 });
+
+describe('New York local petition evidence after 2026', () => {
+  it('keeps the ordinary date while documenting both required conditions for the extra week', () => {
+    for (const office of [town, sheriff, buffalo, { ...town, countyGeoid: '36119' }]) {
+      const [ordinary, opportunity] = tracks(office);
+      expect(ordinary?.closesOn.value).toBe('2028-04-06');
+      expect(opportunity?.closesOn.value).toBe('2028-04-13');
+      expect(opportunity?.petitionDue).toEqual(opportunity?.closesOn);
+      expect(opportunity?.closesOn.citation.sourceUrl).toBe(
+        'https://www.nysenate.gov/legislation/laws/ELN/6-158',
+      );
+      expect(opportunity?.closesOn.citation.quote).toContain(
+        'declined such designation and another person has been designated',
+      );
+      expect(opportunity?.closesOn.citation.quote).toContain('tenth Thursday');
+      expect(opportunity?.petitionOpens?.value).toBe('2028-03-21');
+      expect(opportunity?.petitionOpens?.citation.citation).toContain(
+        'signers required for designation',
+      );
+      expect(opportunity?.petitionOpens?.citation.quote).toContain('sixteen days');
+      expect(opportunity?.whereToFile).toEqual(ordinary?.whereToFile);
+      expect(opportunity).toMatchObject({ signatures: null, opensOn: null, closesTime: null });
+      expect(nyRules.runPlan(office.officeTypeId, 'write_in', '2028-03-20')).toBeNull();
+    }
+    expect(tracks({ ...town, countyGeoid: null })[1]?.whereToFile).toBeNull();
+    expect(tracks({ ...town, countyGeoid: null })[1]?.closesOn.citation).not.toEqual(
+      tracks(town)[1]?.closesOn.citation,
+    );
+  });
+
+  it('uses the statute for current county plans and dates without changing the earlier calendar evidence', () => {
+    for (const t of [...tracks(sheriff), ...tracks(sheriff, general)]) {
+      for (const d of [
+        t.opensOn,
+        t.closesOn,
+        t.petitionOpens,
+        t.petitionDue,
+        t.withdrawalDeadline,
+      ]) {
+        if (!d) continue;
+        expect(d.citation.sourceUrl).toContain('www.nysenate.gov/legislation/laws/ELN/');
+        expect(d.citation.validFrom).toBe('2027-01-01');
+      }
+      expect(t.closesTime).toBeNull();
+    }
+    const prior = tracks(sheriff, { ...primary, date: '2026-06-23' });
+    expect(prior[0]?.closesOn.value).toBe('2026-04-06');
+    expect(prior[1]?.closesOn.citation.sourceUrl).toContain('elections.erie.gov');
+    for (const kind of ['party_primary', 'independent'] as const) {
+      const note = (day: string) =>
+        nyRules.runPlan('sheriff', kind, day)?.steps.find((s) => s.id === 'file_paperwork')?.note;
+      expect(note('2026-05-03')?.sourceUrl).toContain('elections.erie.gov');
+      expect(note('2027-02-03')?.sourceUrl).toContain('ELN/6-158');
+    }
+  });
+});

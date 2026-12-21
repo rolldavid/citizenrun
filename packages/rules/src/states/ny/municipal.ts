@@ -35,7 +35,13 @@ import type {
   TrackOut,
 } from '../../types.ts';
 import { NY_VILLAGE_CENSUS } from './village-census.ts';
-import { petitionBoard, PRIMARY_PARTIES } from './local-petitions.ts';
+import {
+  OPPORTUNITY_DUE,
+  OPPORTUNITY_SIGNING,
+  REGULAR_FROM,
+  petitionBoard,
+  PRIMARY_PARTIES,
+} from './local-petitions.ts';
 
 /** The Consolidated Laws as the New York State Senate publishes them. */
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
@@ -684,13 +690,17 @@ function opportunityTrack(
     THURSDAY,
     'opportunity last day',
   );
-  const due = lastDay(unrolled, OTB_DUE, holidays);
+  const reviewed = whereToFile !== null && contest.date >= REGULAR_FROM;
+  const due = lastDay(unrolled, reviewed ? OPPORTUNITY_DUE : OTB_DUE, holidays);
   return {
     track: 'write_in',
     opensOn: null,
     closesOn: computed(due.date, due.citation),
     closesTime: null,
-    petitionOpens: computed(daysBefore(designatingDue, OTB_SIGNING_DAYS), OTB_SIGNING),
+    petitionOpens: computed(
+      daysBefore(designatingDue, OTB_SIGNING_DAYS),
+      reviewed ? OPPORTUNITY_SIGNING : OTB_SIGNING,
+    ),
     petitionDue: computed(due.date, due.citation),
     fee: null,
     signatures: null,
