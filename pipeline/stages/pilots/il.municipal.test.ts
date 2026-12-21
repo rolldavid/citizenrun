@@ -335,6 +335,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   mayor: EXECUTIVE,
   ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
   'town-president': EXECUTIVE,
+  'township-clerk': [['election-administration', 1]],
   'township-supervisor': TOWNSHIP_BOARD,
   'township-trustees': TOWNSHIP_BOARD,
   'highway-commissioner': HIGHWAY_COMMISSIONER,
@@ -427,6 +428,7 @@ describe('Illinois statute pass, municipal', () => {
       [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
       [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
       [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Clerk', 'township-clerk'],
       [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
       [DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner', 'highway-commissioner'],
     ];
@@ -456,11 +458,13 @@ describe('Illinois statute pass, municipal', () => {
       ).toEqual(byPower(COUNCIL.map(([power, relevance]) => [power, relevance, false] as const)));
     }
     // An entry the pass gives no powers keeps its type's defaults with no quote (the city clerk);
-    // the township clerk's type has none; a placeholder office has no rows.
+    // a placeholder office has no rows.
     expect(powerRows(DEKALB_CITY, 'DeKalb city Clerk')).toEqual([
       ['public-fund-investment', 2, null, null],
     ]);
-    expect(powerRows(DEKALB_TOWNSHIP, 'DeKalb township Clerk')).toEqual([]);
+    expect(entry('township-clerk').powers[0]?.quote).toContain(
+      'each local election official shall certify the public questions',
+    );
     expect(powerRows(CORTLAND_TOWN, 'Cortland town Board of Trustees')).toEqual([]);
   });
 
