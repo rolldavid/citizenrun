@@ -12,9 +12,21 @@
 // money as the items read. No row carries a per-report link: every Massachusetts row links to the
 // scope's `state_site_url` (D-583). Only the columns named below are ever read from a row (INV-75,
 // INV-86).
+//
+// The same pass reads the filers' own expenditures from the items (PIPE-money-state step 4b): the
+// expenditure record types, by the office's own codes, on the reports that carry the period's own
+// payments (a depository campaign's bank and deposit reports, a non-depository campaign's periodic
+// reports). The depository itemisation reports (credit card, reimbursement, subvendor, payroll and
+// bank-expenditure itemisations) detail payments the bank already reported, and the depository
+// year-end and transition reports restate the year, so their items are dropped and counted. A
+// payment's purpose text goes only to the run's purpose lookup and its payee's name and ZIP code
+// only to the run's payee test, which counts every Massachusetts payee as an individual since the
+// items type no payee (A1b). Each kept report's own expenditures total is the second source (D-944),
+// offered for a filer and window only where it counts the same payments as the items read.
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import { IsoDateSchema } from '@citizenrun/shared';
+import type { SpendingPurpose } from '@citizenrun/shared/funding';
 import { joinNameColumns } from '../../filings/name-parts.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -40,6 +52,8 @@ import type {
   StateAdapterProfile,
   StateClassifier,
   StateContributionRow,
+  StateExpenditureRow,
+  StateExpenditureTotal,
   StateFiler,
   StateMoneyAdapter,
   StateSummaryRow,
@@ -121,6 +135,68 @@ export const MA_DROPPED_TYPES: Readonly<Record<string, string>> = {
   '801': 'bank_credit',
 };
 
+/**
+ * The expenditure record types read (the readme's ITEM RECORD TYPES) and the purpose each states,
+ * by code only (FEC categories by their own descriptions): a bank or merchant fee and an
+ * administrative expense are administrative, a contribution to a registered committee a
+ * contribution, a refund of a contribution a refund, an IEPAC transfer out a transfer; an
+ * expenditure, a bank-reported expenditure, a liability repayment, an independent expenditure and
+ * the sub-items of a reimbursement or credit card payment name no purpose, so their rows count
+ * under `not_categorised` unless the reviewed purpose map places their purpose text.
+ */
+export const MA_PURPOSE_CLASSES: Readonly<Record<string, SpendingPurpose>> = {
+  '301': 'not_categorised',
+  '302': 'administrative',
+  '303': 'contributions',
+  '304': 'not_categorised',
+  '311': 'not_categorised',
+  '312': 'not_categorised',
+  '314': 'refunds',
+  '315': 'not_categorised',
+  '316': 'administrative',
+  '317': 'transfers',
+  '319': 'administrative',
+  '351': 'not_categorised',
+  '354': 'not_categorised',
+};
+/**
+ * Expenditure record types never read, each dropped with its reason: a refunded credit card
+ * contribution and a candidate loan repayment, which the reports' expenditures totals do not count;
+ * a reimbursement, credit card payment or vendor payment with sub-items, whose sub-items are read
+ * instead; the aggregated unitemised expenditures; and the out-of-pocket candidate expenses of the
+ * deprecated reports.
+ */
+export const MA_SPEND_DROPPED: Readonly<Record<string, string>> = {
+  '305': 'expense_refunded_card_contribution',
+  '307': 'expense_with_sub_items',
+  '308': 'expense_with_sub_items',
+  '309': 'expense_with_sub_items',
+  '310': 'expense_candidate_loan_repayment',
+  '320': 'expense_unitemised',
+  '331': 'expense_out_of_pocket',
+  '332': 'expense_out_of_pocket',
+};
+/**
+ * The report types whose items and expenditures total are the period's own payments: the
+ * non-depository campaign's periodic reports, and the depository campaign's deposit and bank
+ * reports. Every other report type's expenditure items are dropped and counted.
+ */
+export const MA_SPEND_REPORT_TYPES: ReadonlySet<string> = new Set([
+  '20',
+  '21',
+  '22',
+  '23',
+  '24',
+  '25',
+  '26',
+  '28',
+  '29',
+  '60',
+  '70',
+  '71',
+  '72',
+]);
+
 export const MA_REPORT_COLUMNS = [
   'Report_ID',
   'CPF_ID',
@@ -129,6 +205,7 @@ export const MA_REPORT_COLUMNS = [
   'Start_Date',
   'End_Date',
   'Receipts_Total',
+  'Expenditures_Total',
   'Receipts_Unitemized_Total',
   'OCPF_Candidate_First_Name',
   'OCPF_Candidate_Last_Name',
@@ -136,6 +213,17 @@ export const MA_REPORT_COLUMNS = [
   'OCPF_District',
 ] as const;
 export const MA_ITEM_COLUMNS = ['Report_ID', 'Record_Type_ID', 'Date', 'Amount', 'Name'] as const;
+/**
+ * The item columns an expenditure also reads: the description and the filer's clarified purpose
+ * go only to the run's purpose lookup; the payee's names and ZIP code only to the run's payee test.
+ */
+export const MA_SPEND_COLUMNS = [
+  'First_Name',
+  'Zip',
+  'Description',
+  'Clarified_Name',
+  'Clarified_Purpose',
+] as const;
 /** An individual's name and ZIP code, hashed in memory to count contributors and dropped. */
 export const MA_COUNT_COLUMNS = {
   first: 'First_Name',
@@ -268,6 +356,7 @@ export const maOcpfProfile: StateAdapterProfile = {
   nameFormat: 'last_first',
   stateNameTokens: ['MASSACHUSETTS', 'MASS', 'MA'],
   datasets: [MA_DATASET_ID],
+  purposeClasses: MA_PURPOSE_CLASSES,
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -385,6 +474,8 @@ export type MaReport = {
   readonly receiptsCents: number | null;
   /** The report's unitemised receipts, as filed; null when it states none. */
   readonly unitemisedCents: number | null;
+  /** The report's expenditures total, as filed; null when unreadable. */
+  readonly expenditureCents: number | null;
   readonly officeText: string;
   readonly district: string | null;
   /** The candidate's name as the office's filer record gives it: `Last, First`. */
@@ -420,6 +511,7 @@ export function parseMaReport(record: readonly string[], cols: Columns): ReportO
       to: parseMaDate(cell(record, cols.at('End_Date'))),
       receiptsCents: centsOf(cell(record, cols.at('Receipts_Total'))),
       unitemisedCents: unitemised === '' ? null : centsOf(unitemised),
+      expenditureCents: centsOf(cell(record, cols.at('Expenditures_Total'))),
       officeText: office,
       district: optional(record, cols.at('OCPF_District')),
       candidateName: joinNameColumns({
@@ -618,6 +710,132 @@ export function parseMaItem(
       contributorsCapped: null,
     },
   };
+}
+
+export type MaSpendOutcome =
+  | { kind: 'row'; row: StateExpenditureRow; report: MaReport; unreadable: boolean }
+  /** An expenditure dated outside the window: not a row, but its report's total holds it. */
+  | { kind: 'outside'; report: MaReport }
+  | { kind: 'drop'; reason: string; date: string | null }
+  | { kind: 'skip' };
+
+/**
+ * One items row of a wanted report as an expenditure: a row of another record type is skipped; an
+ * expenditure type never read, or one on a report that does not carry the period's own payments,
+ * is dropped by reason; an expenditure dated outside the window is `outside`. A row whose date or
+ * amount cannot be read is yielded marked unreadable (its date empty, or its amount not a number),
+ * placed by its report's period end. The purpose text (the filer's clarified purpose, else the
+ * description) goes on for the purpose lookup only, the payee's name (the clarified name, else the
+ * first and last name) and ZIP code for the payee test only.
+ */
+export function parseMaSpendItem(
+  record: readonly string[],
+  cols: Columns,
+  window: StateWindow,
+  reports: ReadonlyMap<string, MaReport>,
+): MaSpendOutcome {
+  const report = reports.get(cell(record, cols.at('Report_ID')));
+  if (report === undefined) {
+    return { kind: 'skip' };
+  }
+  const type = cell(record, cols.at('Record_Type_ID'));
+  const known = Object.hasOwn(MA_PURPOSE_CLASSES, type);
+  if (!known && !Object.hasOwn(MA_SPEND_DROPPED, type)) {
+    return { kind: 'skip' };
+  }
+  const date = parseMaDate(cell(record, cols.at('Date')));
+  if (!known) {
+    return { kind: 'drop', reason: MA_SPEND_DROPPED[type] ?? 'expense_other', date };
+  }
+  if (!MA_SPEND_REPORT_TYPES.has(report.type)) {
+    return { kind: 'drop', reason: 'expense_report_kind', date };
+  }
+  const placed = date ?? report.to;
+  if (placed === null) {
+    return { kind: 'drop', reason: 'expense_row_invalid', date };
+  }
+  if (placed < window.from || placed > window.to) {
+    return { kind: 'outside', report };
+  }
+  const amountCents = centsOf(cell(record, cols.at('Amount')));
+  const clarifiedName = optional(record, cols.at('Clarified_Name'));
+  const personal = [
+    optional(record, cols.at('First_Name')),
+    optional(record, cols.at('Name')),
+  ].filter((part): part is string => part !== null);
+  return {
+    kind: 'row',
+    report,
+    unreadable: date === null || amountCents === null,
+    row: {
+      filerId: report.filerId,
+      reportId: report.reportId,
+      date: date ?? '',
+      amountCents: amountCents ?? Number.NaN,
+      purposeCode: type,
+      purposeText:
+        optional(record, cols.at('Clarified_Purpose')) ?? optional(record, cols.at('Description')),
+      payeeName: clarifiedName ?? (personal.length === 0 ? null : personal.join(' ')),
+      payeeEntityCode: null,
+      payeeZip: optional(record, cols.at('Zip')),
+    },
+  };
+}
+
+/** What a window's read noted of each report for the spending lines' second source. */
+export type SpendNotes = {
+  /** Reports that hold an expenditure read as a row. */
+  readonly kept: Set<string>;
+  /** Reports that hold an expenditure dated outside the window. */
+  readonly datedOutside: Set<string>;
+};
+
+export function emptySpendNotes(): SpendNotes {
+  return { kept: new Set(), datedOutside: new Set() };
+}
+
+/**
+ * The window's expenditure totals (D-944): per filer, each report of a kind read whose period ends
+ * in the window, its expenditures total as filed (not a number when unreadable, so the run offers
+ * none). A filer's totals are offered only when they count the same payments as the rows read:
+ * no expenditure read lies on a report whose period ends outside the window, and no report summed
+ * holds an expenditure dated outside it. Otherwise the filer yields none, counted.
+ */
+export function maExpenditureTotalsOf(
+  reports: ReadonlyMap<string, MaReport>,
+  notes: SpendNotes,
+  window: StateWindow,
+): { totals: StateExpenditureTotal[]; withheld: number } {
+  const wanted = new Set(window.filerIds);
+  const byFiler = new Map<string, MaReport[]>();
+  for (const report of reports.values()) {
+    if (!wanted.has(report.filerId) || !MA_SPEND_REPORT_TYPES.has(report.type)) continue;
+    const list = byFiler.get(report.filerId) ?? [];
+    list.push(report);
+    byFiler.set(report.filerId, list);
+  }
+  const totals: StateExpenditureTotal[] = [];
+  let withheld = 0;
+  for (const filerId of [...byFiler.keys()].sort(idOrder)) {
+    const list = byFiler.get(filerId) ?? [];
+    const summed = list.filter((report) => inWindow(report.to, window));
+    const mismatched =
+      list.some((report) => notes.kept.has(report.reportId) && !inWindow(report.to, window)) ||
+      summed.some((report) => notes.datedOutside.has(report.reportId));
+    if (mismatched) {
+      withheld += 1;
+      continue;
+    }
+    for (const report of summed.sort((a, b) => idOrder(a.reportId, b.reportId))) {
+      totals.push({
+        filerId,
+        reportId: report.reportId,
+        periodTo: report.to ?? '',
+        totalCents: report.expenditureCents ?? Number.NaN,
+      });
+    }
+  }
+  return { totals, withheld };
 }
 
 /** Why a filer's report totals are not offered for a window; the first that applies. */
@@ -826,7 +1044,18 @@ export type MaAdapterDeps = {
   readonly classifier?: StateClassifier;
 };
 
-type MaOcpfAdapter = StateMoneyAdapter & { report(): AdapterReport };
+type MaOcpfAdapter = StateMoneyAdapter &
+  Required<Pick<StateMoneyAdapter, 'expenditures' | 'expenditureTotals'>> & {
+    report(): AdapterReport;
+  };
+
+/** What one read of a window gave for its spending lines. */
+type SpendRead = {
+  readonly rows: StateExpenditureRow[];
+  readonly totals: StateExpenditureTotal[];
+  rowsServed: boolean;
+  totalsServed: boolean;
+};
 
 /** A member reader of one zip: it reads the member and returns the column its header lacked, or null. */
 type MemberReader = (open: () => Readable) => Promise<string | null>;
@@ -851,6 +1080,8 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
   let filerList: StateFiler[] | null = null;
   /** The summaries a contributions pass read with the items, by window. */
   const summaryCache = new Map<string, StateSummaryRow[]>();
+  /** The expenditures and their totals a contributions pass read with the items, by window. */
+  const spendCache = new Map<string, SpendRead>();
 
   const sourceEntry = (): Promise<SourceEntry | null> => {
     entry ??= loadRegister().then((all) => all.find((item) => item.id === MA_DATASET_ID) ?? null);
@@ -1012,14 +1243,21 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
     return filerList;
   };
 
-  /** The window's items of its filers' reports, and the reports' summaries, from each year's zip. */
+  /**
+   * The window's items of its filers' reports, the reports' summaries, and the filers'
+   * expenditures with their reports' totals, from each year's zip.
+   */
   const readWindow = async (
     ctx: RunContext,
     window: StateWindow,
     counting: boolean,
-  ): Promise<{ rows: StateContributionRow[]; summaries: StateSummaryRow[] }> => {
+  ): Promise<{
+    rows: StateContributionRow[];
+    summaries: StateSummaryRow[];
+    spend: SpendRead;
+  }> => {
     await checkRecorded(ctx, MA_REPORTS_MEMBER, MA_REPORT_COLUMNS);
-    await checkRecorded(ctx, MA_ITEMS_MEMBER, MA_ITEM_COLUMNS);
+    await checkRecorded(ctx, MA_ITEMS_MEMBER, [...MA_ITEM_COLUMNS, ...MA_SPEND_COLUMNS]);
     const recorded = await recordedColumns(MA_ITEMS_MEMBER);
     const wanted = new Set(window.filerIds);
     const classifier = counting ? runClassifier : unclassifiedStateClassifier();
@@ -1031,6 +1269,10 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
     const sums = new IndividualSums(counting ? tally : new CategoryCentsTally(), idOrder);
     const drops: Record<string, number> = {};
     let rows = 0;
+    const spendNotes = emptySpendNotes();
+    const spendRows: StateExpenditureRow[] = [];
+    const spendDrops: Record<string, number> = {};
+    let spendUnreadable = 0;
     for (const year of maWindowYears(window, ctx.today)) {
       const yearReports = new Map<string, MaReport>();
       await stream(ctx, year, [
@@ -1044,7 +1286,7 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
               open(),
               counts,
               (header) => {
-                cols = columnsOf(header, MA_ITEM_COLUMNS);
+                cols = columnsOf(header, [...MA_ITEM_COLUMNS, ...MA_SPEND_COLUMNS]);
                 reader = {
                   classifier,
                   readable: maReadable(
@@ -1058,6 +1300,25 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
                 if (cols === null) {
                   return;
                 }
+                const spend = parseMaSpendItem(record, cols, window, yearReports);
+                switch (spend.kind) {
+                  case 'skip':
+                    break;
+                  case 'outside':
+                    spendNotes.datedOutside.add(spend.report.reportId);
+                    break;
+                  case 'drop':
+                    if (spend.date === null || inWindow(spend.date, window)) {
+                      bump(spendDrops, spend.reason);
+                    }
+                    break;
+                  case 'row':
+                    spendNotes.kept.add(spend.report.reportId);
+                    if (spend.unreadable) spendUnreadable += 1;
+                    spendRows.push(spend.row);
+                    break;
+                }
+                // Every item is read as a receipt too: an expenditure counts there as `not_receipt`.
                 const outcome = parseMaItem(record, cols, window, yearReports, reader);
                 switch (outcome.kind) {
                   case 'skip':
@@ -1109,9 +1370,13 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
       }
     }
     const summaries = maSummariesOf(reports, notes, window);
+    const spendTotals = maExpenditureTotalsOf(reports, spendNotes, window);
     if (counting) {
       rowsRead += rows;
       for (const [reason, count] of Object.entries(drops)) {
+        bump(dropped, reason, count);
+      }
+      for (const [reason, count] of Object.entries(spendDrops)) {
         bump(dropped, reason, count);
       }
       bump(dropped, 'malformed_line', counts.malformed);
@@ -1130,7 +1395,46 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
       summaries_withheld: summaries.withheld,
       seconds: Math.round((performance.now() - started) / 1000),
     });
-    return { rows: [...named, ...sums.rows()], summaries: summaries.rows };
+    ctx.log.info('ma_ocpf_cf.expenditures', {
+      dataset: MA_DATASET_ID,
+      cycle: window.cycle,
+      rows_kept: spendRows.length,
+      rows_unreadable: spendUnreadable,
+      totals: spendTotals.totals.length,
+      totals_withheld: spendTotals.withheld,
+    });
+    return {
+      rows: [...named, ...sums.rows()],
+      summaries: summaries.rows,
+      spend: {
+        rows: spendRows,
+        totals: spendTotals.totals,
+        rowsServed: false,
+        totalsServed: false,
+      },
+    };
+  };
+
+  /** The window's spending read: the one a contributions pass kept, else one more read. */
+  const spendingOf = async (ctx: RunContext, window: StateWindow): Promise<SpendRead> => {
+    if (window.rule !== 'two_year_dated') {
+      throw new MaOcpfError('window_rule_unsupported');
+    }
+    const key = windowKey(window);
+    const cached = spendCache.get(key);
+    if (cached !== undefined) {
+      return cached;
+    }
+    const { spend } = await readWindow(ctx, window, false);
+    spendCache.set(key, spend);
+    return spend;
+  };
+
+  /** Forgets a window's spending once both its rows and its totals have been served. */
+  const release = (window: StateWindow, read: SpendRead): void => {
+    if (read.rowsServed && read.totalsServed) {
+      spendCache.delete(windowKey(window));
+    }
   };
 
   const adapter: MaOcpfAdapter = {
@@ -1145,9 +1449,24 @@ export function makeMaOcpfAdapter(deps: MaAdapterDeps = {}): MaOcpfAdapter {
       if (window.rule !== 'two_year_dated') {
         throw new MaOcpfError('window_rule_unsupported');
       }
-      const { rows, summaries } = await readWindow(ctx, window, true);
+      const { rows, summaries, spend } = await readWindow(ctx, window, true);
       summaryCache.set(windowKey(window), summaries);
+      spendCache.set(windowKey(window), spend);
       yield* rows;
+    },
+
+    async *expenditures(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.rowsServed = true;
+      release(window, read);
+      yield* read.rows;
+    },
+
+    async *expenditureTotals(ctx, window) {
+      const read = await spendingOf(ctx, window);
+      read.totalsServed = true;
+      release(window, read);
+      yield* read.totals;
     },
 
     async *summaries(ctx, window) {

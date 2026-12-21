@@ -19,18 +19,21 @@ import {
   MA_DROPPED_TYPES,
   MA_ITEMS_MEMBER,
   MA_OTHER_RECEIPTS,
+  MA_PURPOSE_CLASSES,
   MA_REPORTS_MEMBER,
+  MA_SPEND_COLUMNS,
+  MA_SPEND_REPORT_TYPES,
   MaFieldsChanged,
   MaOcpfError,
   MaSourceRefused,
   cleanAmount,
   maDistrict,
+  makeMaOcpfAdapter,
   maOcpfCfZipUrl,
   maOcpfEntry,
   maOcpfProfile,
   maReportPage,
   maWindowYears,
-  makeMaOcpfAdapter,
   parseMaDate,
 } from '../../sources/states/ma-ocpf.ts';
 import type { MaAdapterDeps } from '../../sources/states/ma-ocpf.ts';
@@ -53,6 +56,7 @@ import {
 } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { totalsCheckFields } from './scope.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
@@ -1336,5 +1340,238 @@ describe('the ma-ocpf contributor classifier', () => {
     });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
+
+describe('the ma-ocpf expenditures', () => {
+  const SPEND_YEARS = [2023, 2024];
+  const SPEND_ITEMS = new Map<number, Table>(
+    SPEND_YEARS.map((year) => [
+      year,
+      tsvTable(readFileSync(fixtureFile(`ocpf-${String(year)}-spend-items.txt`))),
+    ]),
+  );
+  const SPEND_REPORTS = new Map<number, Table>(
+    SPEND_YEARS.map((year) => [
+      year,
+      tsvTable(readFileSync(fixtureFile(`ocpf-${String(year)}-spend-reports.txt`))),
+    ]),
+  );
+  const SPEND_REPORT_BY_ID = new Map<string, Row>(
+    [...SPEND_REPORTS.values()].flatMap((table) =>
+      table.rows.map((row) => [v(row, 'Report_ID'), row]),
+    ),
+  );
+
+  type SpendEdit = { items?: (rows: Row[]) => Row[]; reports?: (rows: Row[]) => Row[] };
+
+  /** Each year's zip with the saved expenditure items and their reports beside the saved ones. */
+  function spendZips(edit: SpendEdit = {}): Map<number, Buffer> {
+    const overrides: Record<number, YearFiles> = {};
+    for (const year of SPEND_YEARS) {
+      const items = SPEND_ITEMS.get(year)?.rows ?? [];
+      const reports = SPEND_REPORTS.get(year)?.rows ?? [];
+      overrides[year] = {
+        items: {
+          header: itemsOf(year).header,
+          rows: [...itemsOf(year).rows, ...(edit.items?.(items) ?? items)],
+        },
+        reports: {
+          header: reportsOf(year).header,
+          rows: [...reportsOf(year).rows, ...(edit.reports?.(reports) ?? reports)],
+        },
+      };
+    }
+    return zips(overrides);
+  }
+
+  /** The saved expenditure items the adapter keeps: a type read, on a kept kind of report, dated in the period. */
+  function keptSpend(row: Row): boolean {
+    const report = SPEND_REPORT_BY_ID.get(v(row, 'Report_ID'));
+    return (
+      report !== undefined &&
+      Object.hasOwn(MA_PURPOSE_CLASSES, v(row, 'Record_Type_ID')) &&
+      MA_SPEND_REPORT_TYPES.has(v(report, 'Report_Type_ID')) &&
+      inPeriod(row)
+    );
+  }
+
+  const ALL_SPEND = [...SPEND_ITEMS.values()].flatMap((table) => table.rows);
+  const SPEND_FILERS = [
+    ...new Set(ALL_SPEND.map((row) => v(SPEND_REPORT_BY_ID.get(v(row, 'Report_ID')), 'CPF_ID'))),
+  ].sort();
+
+  async function spend(edit: SpendEdit = {}, contributions = true) {
+    const fetcher = fakeFetcher(spendZips(edit));
+    const adapter = makeMaOcpfAdapter(RECORDED);
+    const ctx = context(fetcher);
+    await collect(adapter.filers(ctx));
+    const w = window(SPEND_FILERS);
+    if (contributions) await collect(adapter.contributions(ctx, w));
+    const before = fetcher.urls.length;
+    const rows = await collect(adapter.expenditures(ctx, w));
+    const totals = await collect(adapter.expenditureTotals(ctx, w));
+    return { adapter, fetcher, rows, totals, before, report: adapter.report() };
+  }
+
+  function lines(read: Awaited<ReturnType<typeof spend>>) {
+    return buildStateSpendingLines({
+      scope: 'MA',
+      profile: maOcpfProfile,
+      stateSiteUrl: testScope.state_site_url,
+      reads: [{ window: window(SPEND_FILERS), rows: read.rows, totals: read.totals }],
+      purposeMap: NO_PURPOSE_MAP,
+      now: NOW.toISOString(),
+    });
+  }
+
+  it('the expenditure read selects no street address, city or state', () => {
+    for (const column of ['Street_Address', 'City', 'State', 'Occupation', 'Employer']) {
+      expect(MA_SPEND_COLUMNS).not.toContain(column);
+    }
+    for (const column of MA_SPEND_COLUMNS) {
+      expect(ITEM_HEADER).toContain(column);
+    }
+  });
+
+  it("the kept reports' expenditures are rows by the office's record type, read in the contributions pass", async () => {
+    const expected = ALL_SPEND.filter(keptSpend);
+    expect(expected.length).toBeGreaterThan(0);
+    const read = await spend();
+    expect(read.fetcher.urls.length).toBe(read.before);
+    expect(
+      read.rows.map((row) => [row.reportId, row.purposeCode, row.date, row.amountCents]),
+    ).toEqual(
+      expected.map((row) => [
+        v(row, 'Report_ID'),
+        v(row, 'Record_Type_ID'),
+        dateOf(row),
+        centsOf(row),
+      ]),
+    );
+    for (const row of read.rows) {
+      expect(row.payeeEntityCode).toBeNull();
+      expect(row.payeeZip === null || row.payeeZip === '00000').toBe(true);
+    }
+    const alone = await spend({}, false);
+    expect(alone.rows).toEqual(read.rows);
+    expect(alone.totals).toEqual(read.totals);
+  });
+
+  it('itemisation and restating reports, unsummed types and sub-item parents add no row, each counted', async () => {
+    const { report, rows } = await spend();
+    const reasons = new Map(report.rowsDropped.map((entry) => [entry.reason, entry.count]));
+    expect(reasons.get('expense_report_kind') ?? 0).toBeGreaterThan(0);
+    expect(reasons.get('expense_candidate_loan_repayment') ?? 0).toBeGreaterThan(0);
+    expect(reasons.get('expense_refunded_card_contribution') ?? 0).toBeGreaterThan(0);
+    for (const row of rows) {
+      const kind = v(SPEND_REPORT_BY_ID.get(row.reportId), 'Report_Type_ID');
+      expect(MA_SPEND_REPORT_TYPES.has(kind), kind).toBe(true);
+    }
+  });
+
+  it("the office's codes map to purposes by code only, and an unknown code is not_categorised", async () => {
+    expect(MA_PURPOSE_CLASSES['303']).toBe('contributions');
+    expect(MA_PURPOSE_CLASSES['319']).toBe('administrative');
+    expect(MA_PURPOSE_CLASSES['311']).toBe('not_categorised');
+    const read = await spend();
+    const built = lines(read);
+    expect(
+      [...new Set(built.lines.map((line) => `${line.purpose}|${line.basis}`))]
+        .sort()
+        .map((key) => key.split('|')),
+    ).toEqual(
+      [...new Set(read.rows.map((row) => MA_PURPOSE_CLASSES[row.purposeCode ?? ''] ?? ''))]
+        .sort()
+        .map((purpose) => [purpose, purpose === 'not_categorised' ? 'none' : 'filed_code']),
+    );
+    const unknown = lines({
+      ...read,
+      rows: read.rows.map((row) => ({ ...row, purposeCode: '399' })),
+    });
+    expect(unknown.report.rows.unknown_code).toBe(read.rows.length);
+  });
+
+  it("the kept reports' expenditures totals give agrees, and conflict for a total below the itemised sum", async () => {
+    const read = await spend();
+    expect(read.totals.length).toBeGreaterThan(0);
+    for (const total of read.totals) {
+      const report = SPEND_REPORT_BY_ID.get(total.reportId) ?? REPORT_BY_ID.get(total.reportId);
+      expect(MA_SPEND_REPORT_TYPES.has(v(report, 'Report_Type_ID'))).toBe(true);
+      expect(total.totalCents).toBe(centsOf(report ?? {}, 'Expenditures_Total'));
+    }
+    const built = lines(read);
+    expect(new Set(built.lines.map((line) => line.totals_agreement))).toEqual(new Set(['agrees']));
+    expect(built.queue).toEqual([]);
+    // One filer's bank report states 1% less than the items it lists.
+    const bank = read.rows.find(
+      (row) => v(SPEND_REPORT_BY_ID.get(row.reportId), 'Report_Type_ID') === '70',
+    );
+    if (bank === undefined) throw new Error('no bank report row');
+    const itemised = read.rows
+      .filter((row) => row.filerId === bank.filerId)
+      .reduce((sum, row) => sum + row.amountCents, 0);
+    const others = read.totals
+      .filter((total) => total.filerId === bank.filerId && total.reportId !== bank.reportId)
+      .reduce((sum, total) => sum + total.totalCents, 0);
+    const low = Math.floor((itemised * 0.99 - others) / 100);
+    const conflicted = await spend({
+      reports: (rows) =>
+        rows.map((row) =>
+          v(row, 'Report_ID') === bank.reportId
+            ? { ...row, Expenditures_Total: `${String(low)}.0000` }
+            : row,
+        ),
+    });
+    const after = lines(conflicted);
+    expect(
+      new Set(
+        after.lines
+          .filter((line) => line.state_filer_id === bank.filerId)
+          .map((line) => line.totals_agreement),
+      ),
+    ).toEqual(new Set(['conflict']));
+    expect(after.queue.map((item) => item.filerId)).toEqual([bank.filerId]);
+  });
+
+  it('a filer whose report holds an expenditure dated outside the window gets no total, and reads no_second_source', async () => {
+    const bank = ALL_SPEND.find(
+      (row) =>
+        keptSpend(row) && v(SPEND_REPORT_BY_ID.get(v(row, 'Report_ID')), 'Report_Type_ID') === '70',
+    );
+    if (bank === undefined) throw new Error('no bank report item');
+    const filerId = v(SPEND_REPORT_BY_ID.get(v(bank, 'Report_ID')), 'CPF_ID');
+    const read = await spend({
+      items: (rows) => [...rows, { ...bank, Date: `1/2/${String(PERIOD.cycle + 1)}` }],
+    });
+    expect(read.totals.filter((total) => total.filerId === filerId)).toEqual([]);
+    const built = lines(read);
+    for (const line of built.lines.filter((l) => l.state_filer_id === filerId)) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
+  });
+
+  it('no payee is named and no purpose text, name or ZIP code survives the build', async () => {
+    const built = lines(await spend());
+    expect(built.payees).toEqual([]);
+    const text = JSON.stringify(built);
+    for (const value of ['Fixture', 'Testville', '00000']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('a row whose date or amount cannot be read is yielded unreadable, and its filer offers no second source', async () => {
+    const bank = ALL_SPEND.find((row) => keptSpend(row));
+    if (bank === undefined) throw new Error('no kept item');
+    const read = await spend({
+      items: (rows) => rows.map((row) => (row === bank ? { ...row, Amount: 'N/A' } : row)),
+    });
+    const broken = read.rows.filter((row) => Number.isNaN(row.amountCents));
+    expect(broken).toHaveLength(1);
+    const built = lines(read);
+    expect(built.report.rows.unreadable).toBe(1);
+    for (const line of built.lines.filter((l) => l.state_filer_id === broken[0]?.filerId)) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
   });
 });

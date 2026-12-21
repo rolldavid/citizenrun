@@ -23,6 +23,9 @@ import {
   MnFieldsChanged,
   MnSourceRefused,
   cleanAmount,
+  MN_EXPENDITURES_SECTION,
+  MN_EXPENDITURE_COLUMNS,
+  MN_PURPOSE_CLASSES,
   extractMnDownloadLink,
   makeMnCfbAdapter,
   mnCfbEntry,
@@ -41,6 +44,7 @@ import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, personTotals, spellingKey } from './rows.ts';
 import { unclassifiedStateClassifier } from './rows-individuals.ts';
 import { totalsCheckFields } from './scope.ts';
+import { NO_PURPOSE_MAP, buildStateSpendingLines } from './spending.ts';
 import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
@@ -96,6 +100,12 @@ function encodeCsv(table: Table): Buffer {
 const PAGE = readFileSync(fixtureFile('downloads.html'));
 const LINK = extractMnDownloadLink(PAGE.toString('utf8'), MN_DOWNLOADS_PAGE) ?? '';
 const CONTRIBUTIONS = csvTable(readFileSync(fixtureFile('contributions.csv')));
+/** The page with its expenditures section, as the Board serves both on one page. */
+const FULL_PAGE = Buffer.concat([PAGE, readFileSync(fixtureFile('downloads-expenditures.html'))]);
+const EXP_LINK =
+  extractMnDownloadLink(FULL_PAGE.toString('utf8'), MN_DOWNLOADS_PAGE, MN_EXPENDITURES_SECTION) ??
+  '';
+const EXPENDITURES = csvTable(readFileSync(fixtureFile('expenditures.csv')));
 
 /** The period the capture cut to: the last complete two-year period before its own. */
 function capturePeriod(): { from: string; to: string; cycle: number } {
@@ -166,7 +176,11 @@ type Answer = Buffer | Exclude<StreamResult, { kind: 'streamed' }>;
  * from then on.
  */
 function fakeFetcher(
-  answers: { page?: Answer | readonly Answer[]; file?: Answer | readonly Answer[] } = {},
+  answers: {
+    page?: Answer | readonly Answer[];
+    file?: Answer | readonly Answer[];
+    expenditures?: Answer | readonly Answer[];
+  } = {},
 ): FakeFetcher {
   const urls: string[] = [];
   let fetchCalls = 0;
@@ -176,6 +190,7 @@ function fakeFetcher(
   const queues = new Map<string, Answer[]>([
     [MN_DOWNLOADS_PAGE, listOf(answers.page ?? PAGE)],
     [LINK, listOf(answers.file ?? encodeCsv(CONTRIBUTIONS))],
+    [EXP_LINK, listOf(answers.expenditures ?? encodeCsv(EXPENDITURES))],
   ]);
   const served = {
     get(url: string): Answer | undefined {
@@ -969,7 +984,13 @@ describe('the mn-cfb entry and the saved files', () => {
     const names = readdirSync(FIXTURE_DIR).sort();
     const files = names.filter((name) => !name.endsWith('.meta.json'));
     expect(files.filter((name) => name.startsWith('zz-'))).toEqual([]);
-    expect(files).toEqual(['codes.json', 'contributions.csv', 'downloads.html']);
+    expect(files).toEqual([
+      'codes.json',
+      'contributions.csv',
+      'downloads-expenditures.html',
+      'downloads.html',
+      'expenditures.csv',
+    ]);
     const allowed = new Set([
       'url',
       'fetchedAt',
@@ -986,12 +1007,12 @@ describe('the mn-cfb entry and the saved files', () => {
       expect(Object.keys(raw).filter((key) => !allowed.has(key))).toEqual([]);
       expect(SidecarSchema.safeParse(raw).success).toBe(true);
       const { meta } = await readSavedSample(fixtureFile(name));
-      if (name === 'downloads.html') {
+      if (name === 'downloads.html' || name === 'downloads-expenditures.html') {
         expect(meta.url).toBe(MN_DOWNLOADS_PAGE);
       } else {
         expect(meta.url.startsWith(`${MN_DOWNLOADS_PAGE}?download=`)).toBe(true);
       }
-      if (name === 'contributions.csv') {
+      if (name === 'contributions.csv' || name === 'expenditures.csv') {
         expect(meta.originalSha256).toMatch(/^[0-9a-f]{64}$/);
         expect(meta.transformations?.some((entry) => entry.startsWith('cut to '))).toBe(true);
         expect(meta.transformations?.some((entry) => entry.startsWith('redacted: '))).toBe(true);
@@ -1061,5 +1082,149 @@ describe('the mn-cfb contributor classifier', () => {
     });
     expect(classifier.texts).toEqual([{ kind: 'individual', employer: null, occupation: null }]);
     expect(rows.map((row) => row.industryKey)).toEqual([null]);
+  });
+});
+
+describe('the mn-cfb expenditures', () => {
+  /** The rows the adapter keeps for a window: the fixture filers' rows dated in it. */
+  function keptExpense(row: Row): boolean {
+    const date = parseMnDate(row['Date'] ?? '');
+    return (
+      FIXTURE_FILER_IDS.includes(row['Committee reg num'] ?? '') &&
+      date !== null &&
+      date >= PERIOD.from &&
+      date <= PERIOD.to
+    );
+  }
+
+  async function spend(opts: { expenditures?: Answer; windows?: readonly StateWindow[] } = {}) {
+    const fetcher = fakeFetcher({
+      page: FULL_PAGE,
+      ...(opts.expenditures === undefined ? {} : { expenditures: opts.expenditures }),
+    });
+    const adapter = makeMnCfbAdapter(RECORDED);
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    await collect(adapter.filers(ctx));
+    const reads = [];
+    for (const w of opts.windows ?? [window()]) {
+      reads.push(await collect(adapter.expenditures(ctx, w)));
+    }
+    return { adapter, fetcher, bucket, reads, rows: reads[0] ?? [], report: adapter.report() };
+  }
+
+  function lines(rows: Awaited<ReturnType<typeof spend>>['rows'], w: StateWindow = window()) {
+    return buildStateSpendingLines({
+      scope: 'MN',
+      profile: mnCfbProfile,
+      stateSiteUrl: testScope.state_site_url,
+      reads: [{ window: w, rows, totals: [] }],
+      purposeMap: NO_PURPOSE_MAP,
+      now: NOW.toISOString(),
+    });
+  }
+
+  it('the expenditure read selects no vendor city or state and no in-kind or committee description', () => {
+    for (const column of [
+      'Vendor city',
+      'Vendor state',
+      'In-kind descr',
+      'Affected committee name',
+    ]) {
+      expect(MN_EXPENDITURE_COLUMNS).not.toContain(column);
+    }
+    for (const column of MN_EXPENDITURE_COLUMNS) {
+      expect(EXPENDITURES.header).toContain(column);
+    }
+  });
+
+  it("the expenditures file is linked from the page's own section and read once for every window", async () => {
+    expect(EXP_LINK.startsWith(`${MN_DOWNLOADS_PAGE}?download=`)).toBe(true);
+    expect(EXP_LINK).not.toBe(LINK);
+    const earlier: StateWindow = {
+      ...window(),
+      cycle: PERIOD.cycle - 2,
+      from: `${String(PERIOD.cycle - 3)}-01-01`,
+      to: `${String(PERIOD.cycle - 2)}-12-31`,
+    };
+    const { fetcher, reads, bucket } = await spend({ windows: [window(), earlier] });
+    expect(fetcher.urls).toEqual([MN_DOWNLOADS_PAGE, LINK, EXP_LINK]);
+    expect(fetcher.fetchCalls).toBe(0);
+    expect(bucket.keys()).toEqual([]);
+    const expected = EXPENDITURES.rows.filter(keptExpense);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(
+      (reads[0] ?? []).map((row) => [row.filerId, row.reportId, row.date, row.amountCents]),
+    ).toEqual(
+      expected.map((row) => [
+        row['Committee reg num'] ?? '',
+        row['Year'] ?? '',
+        row['Date'] ?? '',
+        parseCents(cleanAmount(row['Amount'] ?? '')),
+      ]),
+    );
+    expect(reads[1]).toEqual([]);
+  });
+
+  it('the expenditure type maps to a purpose by code only: a contribution made is a contribution, every other type not_categorised', async () => {
+    const { rows } = await spend();
+    for (const row of rows) {
+      expect(Object.hasOwn(MN_PURPOSE_CLASSES, row.purposeCode ?? ''), row.purposeCode ?? '').toBe(
+        true,
+      );
+    }
+    const built = lines(rows);
+    const byPurpose = new Map(built.lines.map((line) => [line.purpose, line]));
+    expect([...byPurpose.keys()].sort()).toEqual(['contributions', 'not_categorised']);
+    expect(byPurpose.get('contributions')?.basis).toBe('filed_code');
+    expect(byPurpose.get('not_categorised')?.basis).toBe('none');
+    const unknown = { ...(EXPENDITURES.rows.find(keptExpense) ?? {}), Type: 'Fixture Type' };
+    const out = await spend({
+      expenditures: encodeCsv({ header: EXPENDITURES.header, rows: [unknown] }),
+    });
+    expect(lines(out.rows).report.rows.unknown_code).toBe(1);
+  });
+
+  it('no vendor is named and, with no report summary, every line reads no_second_source', async () => {
+    const { adapter, rows } = await spend();
+    expect('expenditureTotals' in adapter).toBe(false);
+    const built = lines(rows);
+    expect(built.payees).toEqual([]);
+    for (const line of built.lines) {
+      expect(line.totals_agreement).toBe('no_second_source');
+    }
+    const text = JSON.stringify(built);
+    for (const value of ['Fixture', 'Testville', '00000']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it("another entity's rows are skipped, and a row whose date or amount cannot be read is yielded unreadable by its year", async () => {
+    const base = EXPENDITURES.rows.find(keptExpense);
+    if (base === undefined) throw new Error('no kept expenditure');
+    const { rows } = await spend({
+      expenditures: encodeCsv({
+        header: EXPENDITURES.header,
+        rows: [
+          { ...base, 'Entity type': 'PCF' },
+          { ...base, Date: '' },
+          { ...base, Amount: 'N/A' },
+          base,
+        ],
+      }),
+    });
+    expect(rows.map((row) => [row.date, Number.isNaN(row.amountCents)])).toEqual([
+      ['', false],
+      [base['Date'] ?? '', true],
+      [base['Date'] ?? '', false],
+    ]);
+    expect(lines(rows).report.rows.unreadable).toBe(2);
+  });
+
+  it('an expenditure column missing from the header fails with MnFieldsChanged', async () => {
+    const header = EXPENDITURES.header.filter((column) => column !== 'Amount');
+    await expect(
+      spend({ expenditures: encodeCsv({ header, rows: EXPENDITURES.rows }) }),
+    ).rejects.toMatchObject({ name: 'MnFieldsChanged', column: 'Amount' });
   });
 });

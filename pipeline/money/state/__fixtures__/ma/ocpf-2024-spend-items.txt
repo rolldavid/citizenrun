@@ -1,0 +1,13 @@
+Item_ID	Report_ID	Record_Type_ID	Date	Amount	Name	First_Name	Street_Address	City	State	Zip	Description	Related_CPF_ID	Occupation	Employer	Principal_Officer	Tender_Type_ID	Clarified_Name	Clarified_Purpose	Is_Supported	Is_Previous_Year_Receipt	
+FIXTURE-2024-E1	912805	319	1/4/2024	271.7200	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		""	""			
+FIXTURE-2024-E2	912896	305	1/10/2024	500.4300	"Fixture Person"	"Fixture"		Testville	ZZ	00000	""		""	""	""		""	""			
+FIXTURE-2024-E3	916169	311	1/17/2024	125.0000	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		"Fixture Person"	"Fixture"	False		
+FIXTURE-2024-E4	916544	311	1/2/2024	90.2300	"Fixture Person"	""		"                                                  "	""	""	"Fixture"		""	""	""		""	"Fixture"	False		
+FIXTURE-2024-E5	931196	351	5/3/2024	89.8600	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		""	""	False		
+FIXTURE-2024-E6	961004	304	3/21/2024	6000.0000	"Fixture Person"	""		Testville	ZZ	00000	"Fixture"		""	""	""		""	""			
+FIXTURE-2024-E7	961004	310	5/24/2024	2500.0000	"Fixture Person"	"Fixture"		Testville	ZZ	00000	""		""	""	""		""	""			
+FIXTURE-2024-E8	912896	319	1/10/2024	30.3200	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		""	""			
+FIXTURE-2024-E9	916169	311	1/19/2024	1810.7200	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		"Fixture Person"	"Fixture"	False		
+FIXTURE-2024-E10	916169	311	1/19/2024	90.0000	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		"Fixture Person"	"Fixture"	False		
+FIXTURE-2024-E11	916169	311	1/22/2024	7.6500	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		""	"Fixture"	False		
+FIXTURE-2024-E12	916169	311	1/25/2024	3578.5800	"Fixture Person"	""		""	""	""	"Fixture"		""	""	""		"Fixture Person"	"Fixture"	False		
