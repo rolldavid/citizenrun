@@ -1,0 +1,14 @@
+{
+  "url": "https://data.iowa.gov/api/dataset-download?path=datasets%2F917%2Frows.csv",
+  "fetchedAt": "2026-12-21T08:27:45.371Z",
+  "sha256": "d71795fc12e6e3c32d50b1b69dfada47cbfec2dfd68b32e4cffc863e7d9e9c5d",
+  "contentType": "text/csv",
+  "originalSha256": "aabee9e06037126599e60e9984f881dba2d47183dd069f527c1a2a021d1d52de",
+  "transformations": [
+    "cut to 8 rows of statewide committee 5173 (rows dated 2023-01-01 to 2024-12-31), one header",
+    "redacted: replaced by fixture values: address_line_1, city, first_nm, last_nm, state, zip_code",
+    "redacted: emptied: address_line_2",
+    "ids replaced by FIXTURE-<n> (check_number)",
+    "recipients, transaction types, committee codes, dates and amounts are as filed; organisations keep their names"
+  ]
+}
