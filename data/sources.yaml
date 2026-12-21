@@ -34492,6 +34492,23 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-17161-elected-officials
+  kind: crawl_host
+  name: 'Rock Island County elected officials by jurisdiction'
+  publisher: 'Rock Island County, Illinois'
+  url: https://www.rockislandcountyil.gov/DocumentCenter/View/291/Elected-Officials-Listing-PDF
+  terms_url: https://www.rockislandcountyil.gov/440/Policies-Disclaimers
+  terms_read_on: 2026-12-21
+  basis: 'The county lists public officeholders, expressly permits links and warns that information can change. Use only dated office facts with a link to the original. No contact information, logos or redistribution of the document.'
+  licence_spdx: null
+  attribution: 'Rock Island County, Illinois'
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: IL
+  notes: 'The August 28, 2026 county register is reviewed through December 31, 2026. Read the PDF in memory only. Require the reviewed digest, elected date, term year, named office and complete group. Exclude appointments, vacancies, party seats, school districts and wards.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-17001-townships
   kind: crawl_host
   name: 'Township officials'
