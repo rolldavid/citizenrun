@@ -40,12 +40,16 @@ const sample = (() => {
 const base = placeholder(sample);
 describe('Miami-Dade numbered offices', () => {
   it('keeps every placeholder pending explicit preflight of the retired identity', () => {
-    const project = flCddPlan(scope);
+    const project = flCddPlan(scope, new Set());
     for (const unit of units) {
       const original = placeholder(unit);
       expect(project(unit, original)).toBe(original);
     }
     expect(flCddPlan(scope, new Set([sample.key]))(sample, base)).toBe(base);
+    const active = flCddPlan(scope);
+    expect(units.filter((u) => active(u, placeholder(u)).outcome === 'offices')).toHaveLength(45);
+    const one = flCddPlan(scope, new Set([base.drafts[0]?.identity ?? '']));
+    expect(units.filter((u) => one(u, placeholder(u)).outcome === 'offices')).toEqual([sample]);
   });
   it('checks the exact partition of seats and the independent county receipt', () => {
     expect(flCddEvidence.every(cddEligible)).toBe(true);
@@ -74,7 +78,7 @@ describe('Miami-Dade numbered offices', () => {
     }
   });
   it('materializes full seat groups without drawing a ward or predicting a contest', () => {
-    const project = flCddPlan(scope, cleared);
+    const project = flCddPlan(scope);
     const drafts = units.flatMap((unit) => project(unit, placeholder(unit)).drafts);
     const slugs = assignSlugs(
       new Map(),
@@ -108,6 +112,11 @@ describe('Miami-Dade numbered offices', () => {
       expect(o.district_key).toBe('county_approx:' + o.jurisdiction_key);
       const position = o.title.slice(-1);
       expect(o.field_meta['title']?.quote?.split(': Seats ')[1]).toContain(position);
+      expect(o.field_meta['title']?.rule_citation).toContain('Qualified electors');
+      expect(o.district_key).toBe(
+        placeholderOffice(units.find((u) => u.key === o.jurisdiction_key) ?? sample).office
+          .district_key,
+      );
       if (o.field_meta['title']?.source_url?.includes('/2024/')) old++;
     }
     expect(old).toBe(109);
@@ -137,7 +146,7 @@ describe('Miami-Dade numbered offices', () => {
         existing = placeholder(unit);
       expect(flCddPlan({ ...scope, units: [unit] }, cleared)(unit, existing)).toBe(existing);
     }
-    const project = flCddPlan(scope, cleared);
+    const project = flCddPlan(scope);
     const live: UnitOffices = { ...base, outcome: 'offices' };
     expect(project(sample, live)).toBe(live);
     const duplicate = { ...base, drafts: [...base.drafts, ...base.drafts] };

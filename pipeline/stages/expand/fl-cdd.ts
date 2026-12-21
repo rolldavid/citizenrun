@@ -9,9 +9,56 @@ import type { ExpandInput } from './expand-state.ts';
 import type { DraftOffice, UnitOffices } from './offices.ts';
 import type { ExpandUnit } from './units.ts';
 
-// Leave the public projection unchanged until a separate dependency and
-// slug preflight clears the exact placeholder identities being replaced.
-const approved: ReadonlySet<string> = new Set();
+// The 2026-12-21 preflight cleared only these placeholder identities.
+// Keep this list independent of the district register. Adding evidence
+// must never retire another office without its own dependency review.
+const approved: ReadonlySet<string> = new Set([
+  'census:196834|placeholder|county_approx:census:196834',
+  'census:213931|placeholder|county_approx:census:213931',
+  'census:213932|placeholder|county_approx:census:213932',
+  'census:213933|placeholder|county_approx:census:213933',
+  'census:213934|placeholder|county_approx:census:213934',
+  'census:213936|placeholder|county_approx:census:213936',
+  'census:213937|placeholder|county_approx:census:213937',
+  'census:213939|placeholder|county_approx:census:213939',
+  'census:213940|placeholder|county_approx:census:213940',
+  'census:213941|placeholder|county_approx:census:213941',
+  'census:213942|placeholder|county_approx:census:213942',
+  'census:213943|placeholder|county_approx:census:213943',
+  'census:213944|placeholder|county_approx:census:213944',
+  'census:213945|placeholder|county_approx:census:213945',
+  'census:213946|placeholder|county_approx:census:213946',
+  'census:213959|placeholder|county_approx:census:213959',
+  'census:214537|placeholder|county_approx:census:214537',
+  'census:214538|placeholder|county_approx:census:214538',
+  'census:214539|placeholder|county_approx:census:214539',
+  'census:214541|placeholder|county_approx:census:214541',
+  'census:217784|placeholder|county_approx:census:217784',
+  'census:217791|placeholder|county_approx:census:217791',
+  'census:217798|placeholder|county_approx:census:217798',
+  'census:217803|placeholder|county_approx:census:217803',
+  'census:217822|placeholder|county_approx:census:217822',
+  'census:217823|placeholder|county_approx:census:217823',
+  'census:217824|placeholder|county_approx:census:217824',
+  'census:217828|placeholder|county_approx:census:217828',
+  'census:217845|placeholder|county_approx:census:217845',
+  'census:217876|placeholder|county_approx:census:217876',
+  'census:217883|placeholder|county_approx:census:217883',
+  'census:217898|placeholder|county_approx:census:217898',
+  'census:217904|placeholder|county_approx:census:217904',
+  'census:219620|placeholder|county_approx:census:219620',
+  'census:219628|placeholder|county_approx:census:219628',
+  'census:219638|placeholder|county_approx:census:219638',
+  'census:219642|placeholder|county_approx:census:219642',
+  'census:219650|placeholder|county_approx:census:219650',
+  'census:243426|placeholder|county_approx:census:243426',
+  'census:247407|placeholder|county_approx:census:247407',
+  'census:247408|placeholder|county_approx:census:247408',
+  'census:247410|placeholder|county_approx:census:247410',
+  'census:247411|placeholder|county_approx:census:247411',
+  'census:247412|placeholder|county_approx:census:247412',
+  'census:248406|placeholder|county_approx:census:248406',
+]);
 
 type Scope = Pick<ExpandInput, 'state' | 'stateFips' | 'today' | 'units' | 'knownRefs'>;
 const suffix = ' Community Development District';
@@ -52,7 +99,7 @@ function seatDraft(base: DraftOffice, row: CddEvidence, seat: string): DraftOffi
     rule_citation:
       'Miami-Dade County, Notice of General Election, ' +
       (older ? 'November 5, 2024' : 'November 3, 2026') +
-      ' · Florida Statutes §190.006(3)(a)2.b-c',
+      ' · Qualified electors, Florida Statutes §190.006(3)(a)2.b-c, (b)',
   };
   const law: FieldMetaRow = {
     confidence: 'medium',
