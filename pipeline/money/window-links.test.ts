@@ -5,7 +5,9 @@ import { indexLinks } from './build-inputs.ts';
 import type { CnRow } from './types.ts';
 import { buildWindows } from './windows.ts';
 import type { WindowInputs } from './windows.ts';
-import { windowLinks } from './window-links.ts';
+import { continueCampaigns, windowLinks } from './window-links.ts';
+import { buildLinks } from './links.ts';
+import type { LinkInputs } from './links.ts';
 import { FIXTURE_NOW, candidateLink, committeeLink, receipt } from './windows.fixtures.ts';
 
 const personKey = 'bioguide:Z000099',
@@ -31,7 +33,20 @@ const cn: CnRow = {
   electionYear: cycle,
   principalCommitteeId: principal,
 };
-const registry = () => Promise.resolve({ people: new Set([personKey]), candidates: [cn] });
+const cm: LinkInputs['cm'] = [principal, authorized].map((committeeId, i) => ({
+  committeeId,
+  candidateId,
+  name: 'FIXTURE COMMITTEE ' + committeeId,
+  cycle,
+  designation: i === 0 ? 'P' : 'A',
+  type: 'H',
+  connectedOrgName: null,
+  orgType: null,
+  filingFrequency: null,
+}));
+const proofFields = { cm, today: '2026-12-01', decisions: [] };
+const registry = () =>
+  Promise.resolve({ ...proofFields, people: new Set([personKey]), candidates: [cn] });
 const input: WindowInputs = {
   cycles: [2024, cycle],
   currentCycle: cycle,
@@ -127,7 +142,7 @@ describe('full federal link reconciliation', () => {
       expect(
         (
           await windowLinks(input, () =>
-            Promise.resolve({ people: new Set([personKey]), candidates }),
+            Promise.resolve({ ...proofFields, people: new Set([personKey]), candidates }),
           )
         ).heldLinks,
       ).toEqual(3);
@@ -135,7 +150,7 @@ describe('full federal link reconciliation', () => {
     expect(
       (
         await windowLinks(input, () =>
-          Promise.resolve({ people: new Set<string>(), candidates: [cn] }),
+          Promise.resolve({ ...proofFields, people: new Set<string>(), candidates: [cn] }),
         )
       ).heldLinks,
     ).toBe(3);
@@ -193,5 +208,109 @@ describe('full federal link reconciliation', () => {
     );
     expect(conflict.links).toEqual([rival]);
     expect(conflict.heldLinks).toBe(3);
+  });
+});
+
+describe('weekly federal campaign continuation', () => {
+  const prior: LinkInputs = {
+    previous: campaign,
+    legislators: [],
+    filedCandidates: [],
+    cn: [cn],
+    ccl: input.ccl,
+    cm,
+    links: [],
+    loadedCycles: [2026],
+  };
+  const evidence = {
+    people: new Set([personKey]),
+    checked: [{ personKey, cycle, candidateIds: [candidateId], candidateIdsChecked: true }],
+  };
+  const proof = () => Promise.resolve(evidence);
+  const built = buildLinks(prior, FIXTURE_NOW);
+  it('preserves exactly the previously authorized campaign and original dates on repeated weekly rebuilds', async () => {
+    expect(built.rows).toEqual([]);
+    const first = await continueCampaigns(prior, built, input.today, proof);
+    expect(first).toEqual({ rows: campaign, checked: evidence.checked });
+    const repeated = await continueCampaigns(
+      { ...prior, previous: first?.rows ?? [] },
+      built,
+      '2026-12-22',
+      proof,
+    );
+    expect(repeated).toEqual(first);
+    expect(
+      await continueCampaigns(prior, first ?? built, input.today, () => {
+        throw new Error('already linked');
+      }),
+    ).toEqual({ rows: [], checked: [] });
+  });
+  it('never carries across periods or follows a changed or contested registration', async () => {
+    for (const change of [
+      { loadedCycles: [2024] },
+      { cm: prior.cm.map((c) => ({ ...c, type: 'X' })) },
+      { cm: prior.cm.map((c) => ({ ...c, candidateId: null })) },
+      { cm: [] },
+      { previous: [...campaign, ...campaign] },
+      { previous: campaign.map((l) => ({ ...l, checked_at: '2026-12-02T15:00:00.000Z' })) },
+      { cn: [{ ...cn, status: 'P' }] },
+    ]) {
+      expect(
+        (await continueCampaigns({ ...prior, ...change }, built, input.today, proof))?.rows,
+      ).toEqual([]);
+    }
+    expect(
+      (
+        await continueCampaigns(
+          { ...prior, loadedCycles: [cycle, 2028] },
+          built,
+          '2027-01-01',
+          proof,
+        )
+      )?.rows,
+    ).toEqual([]);
+    expect(
+      await continueCampaigns(prior, built, input.today, () => Promise.resolve(null)),
+    ).toBeNull();
+    expect(
+      (
+        await continueCampaigns(prior, built, input.today, () =>
+          Promise.resolve({ ...evidence, checked: [] }),
+        )
+      )?.rows,
+    ).toEqual([]);
+  });
+  it('a current refusal or reviewed alternative wins for the person, candidate, or committee', async () => {
+    for (const [person, refusedCandidate, committee] of [
+      [personKey, candidateId, null],
+      ['filing:other', candidateId, null],
+      ['filing:other', null, authorized],
+    ] as const) {
+      const links: LinkInputs['links'] = [
+        {
+          scope: 'federal',
+          person,
+          cycle,
+          decision: 'no_link',
+          fec_candidate_id: refusedCandidate,
+          fec_committee_id: committee,
+          state_filer_id: null,
+          link_kind: null,
+          decided_on: '2026-11-30',
+        },
+      ];
+      const blocked = await windowLinks(input, () =>
+        Promise.resolve({
+          ...proofFields,
+          people: evidence.people,
+          candidates: [cn],
+          decisions: links,
+        }),
+      );
+      expect(blocked.heldLinks).toBe(3);
+      expect(
+        (await continueCampaigns({ ...prior, links }, built, input.today, proof))?.rows,
+      ).toEqual([]);
+    }
   });
 });

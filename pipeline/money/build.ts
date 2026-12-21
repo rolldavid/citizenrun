@@ -1856,7 +1856,13 @@ async function fullBuild(
       const published = await loadPublishedPeopleKeys(ctx);
       if (published === null)
         throw new MissingInput('full', 'cannot verify historical member keys');
-      return { people: published.keys, candidates };
+      return {
+        people: published.keys,
+        candidates,
+        cm: bulk.cmRows,
+        today: ctx.today,
+        decisions: files.links,
+      };
     },
   );
   const linkOut = { ...snapshot.linkOut, links: eligible.links };
