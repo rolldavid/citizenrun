@@ -41,8 +41,19 @@ export async function writeLoadStatus(ctx: JobContext): Promise<void> {
    order by k.kind`,
     'objects',
   );
-  const status = BundleLoadStatusSchema.parse({
-    checked_at: ctx.now().toISOString(),
+  const status = buildLoadStatus(rows, ctx.now());
+  await putObject(
+    ctx.storage.data,
+    BUNDLE_LOAD_STATUS_KEY,
+    new TextEncoder().encode(JSON.stringify(status)),
+    { contentType: 'application/json' },
+    ctx.signal,
+  );
+}
+
+export function buildLoadStatus(rows: readonly LoadRow[], at: Date) {
+  return BundleLoadStatusSchema.parse({
+    checked_at: at.toISOString(),
     loads: rows.map((row) => {
       const gate = FailedGateSchema.safeParse(row.failed_gate);
       const counts: Record<string, number> = {};
@@ -66,11 +77,4 @@ export async function writeLoadStatus(ctx: JobContext): Promise<void> {
       };
     }),
   });
-  await putObject(
-    ctx.storage.data,
-    BUNDLE_LOAD_STATUS_KEY,
-    new TextEncoder().encode(JSON.stringify(status)),
-    { contentType: 'application/json' },
-    ctx.signal,
-  );
 }
