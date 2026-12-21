@@ -26,6 +26,7 @@ import {
   assertHostClass,
   assertPathAllowed,
   hostIsOrUnder,
+  hostMinGapMs,
   isForbiddenHost,
   isSharedStorageHost,
   keyedApiFor,
@@ -394,11 +395,12 @@ function scanSmallBody(status: number, headers: Headers, body: Uint8Array): Chal
 export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   assertFetcherMayStart(deps.repoRoot);
   const { transport, clock, bucket, log } = deps;
-  // A keyed API's host keeps the gap its published hourly limit needs (D-981); every other host
-  // keeps MIN_GAP_MS.
+  // A keyed API's host keeps the gap its published hourly limit needs (D-981), and hosts in
+  // HOST_MIN_GAP_MS keep their gentler floor; every other host keeps MIN_GAP_MS.
   const gapFor = (host: string): number => {
+    const floor = hostMinGapMs(host, MIN_GAP_MS);
     const keyed = keyedApiFor(host, deps.hostRules);
-    return keyed === null ? MIN_GAP_MS : keyedApiGapMs(keyed.limitPerHour, MIN_GAP_MS);
+    return keyed === null ? floor : keyedApiGapMs(keyed.limitPerHour, floor);
   };
   const limiter = new HostLimiter(
     clock,
@@ -634,7 +636,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     await recordHostResult(bucket, host, 'challenge', nowIso);
   };
 
-  /** In CI, a host tried again after its 30 days that answered without a block is ok again. */
+  /** In CI, a host tried again after its cooldown that answered without a block is ok again. */
   const liftIfBlocked = async (host: string, status: number): Promise<void> => {
     if (!deps.isCi) {
       return;
@@ -1313,7 +1315,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
       switch (outcome.kind) {
         case 'retry':
-          // The retries are spent. Three 429s in a row after back-off block the host (D-326).
+          // The retries are spent. Three 429s in a row after back-off cool the host down
+          // (`RATE_LIMIT_RETRY_MS` in CI, stopped locally) without striking it (D-326).
           if (outcome.status === 429 && consecutive429 >= MAX_RETRIES) {
             await block(host, outcome.status, 'repeated_429', entry, false, authenticatedTransport);
             return { kind: 'challenge', status: outcome.status };

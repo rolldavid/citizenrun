@@ -17,7 +17,14 @@ import {
 } from './fetcher.ts';
 import type { BrowserPathOpenOptions } from './fetcher.ts';
 import { HostModesFileSchema, readHostModes } from './host-modes.ts';
-import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE, readQueue } from './hosts.ts';
+import {
+  FetchQueueSchema,
+  HOST_MIN_GAP_MS,
+  HostRegistrySchema,
+  KEYED_API_LIMIT_SHARE,
+  RATE_LIMIT_RETRY_MS,
+  readQueue,
+} from './hosts.ts';
 import type { SourceHostRules } from './hosts.ts';
 import { compileModeRules } from './modes.ts';
 import type { ModeRule, SourceMode } from './modes.ts';
@@ -1324,6 +1331,104 @@ describe('blocked hosts are marked, not evaded', () => {
     const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
     expect(registry?.[HOST]?.status).toBe('ok');
     expect(registry?.[HOST]?.last_status).toBe(200);
+  });
+
+  it('an existing repeated_429 entry in CI lifts after 6 hours while challenge and first_request_403 stay blocked', async () => {
+    const sinceMs = Date.parse('2026-11-26T06:00:00.000Z');
+    const since = new Date(sinceMs).toISOString();
+    const wikidataHost = 'query.wikidata.org';
+    const challengeHost = 'walled.example.test';
+    const forbiddenHost = 'forbidden.example.test';
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        [wikidataHost]: {
+          status: 'blocked_from_ci',
+          since,
+          last_status: 429,
+          last_checked_at: since,
+          reason: 'repeated_429',
+        },
+        [challengeHost]: {
+          status: 'blocked_from_ci',
+          since,
+          last_status: 403,
+          last_checked_at: since,
+          reason: 'challenge',
+        },
+        [forbiddenHost]: {
+          status: 'blocked_from_ci',
+          since,
+          last_status: 403,
+          last_checked_at: since,
+          reason: 'first_request_403',
+        },
+      },
+      HostRegistrySchema,
+    );
+
+    // Before 6 hours have elapsed, repeated_429 still cools the host down.
+    const beforeCooldown = await makeFetcher({
+      isCi: true,
+      clock: new TestClock(new Date(sinceMs + RATE_LIMIT_RETRY_MS - 1).toISOString()),
+      bucket,
+      handler: site(() => ok('{}', { 'content-type': 'application/json' })),
+    });
+    expect(
+      await beforeCooldown.fetcher.fetch({
+        url: `https://${wikidataHost}/sparql?query=1`,
+        class: 'api',
+      }),
+    ).toEqual({ kind: 'disallowed', reason: 'blocked_host' });
+
+    // Once 6 hours pass, repeated_429 is tried and lifted; challenge and first_request_403 stay blocked.
+    const afterCooldown = await makeFetcher({
+      isCi: true,
+      clock: new TestClock(new Date(sinceMs + RATE_LIMIT_RETRY_MS).toISOString()),
+      bucket,
+      handler: site(() => ok('{}', { 'content-type': 'application/json' })),
+    });
+    expect(
+      (
+        await afterCooldown.fetcher.fetch({
+          url: `https://${wikidataHost}/sparql?query=1`,
+          class: 'api',
+        })
+      ).kind,
+    ).toBe('ok');
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[wikidataHost]).toMatchObject({
+      status: 'ok',
+      last_status: 200,
+      reason: null,
+    });
+    for (const blocked of [challengeHost, forbiddenHost]) {
+      expect(
+        await afterCooldown.fetcher.fetch({ url: `https://${blocked}/page`, class: 'dataset' }),
+        blocked,
+      ).toEqual({ kind: 'disallowed', reason: 'blocked_host' });
+    }
+  });
+
+  it('query.wikidata.org keeps its gentler per-host gap between requests', async () => {
+    const wikidataHost = 'query.wikidata.org';
+    const expectedGap = HOST_MIN_GAP_MS[wikidataHost] ?? 0;
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(() => ok('{}', { 'content-type': 'application/json' })),
+    });
+    expect(
+      (await fetcher.fetch({ url: `https://${wikidataHost}/sparql?query=1`, class: 'api' })).kind,
+    ).toBe('ok');
+    expect(
+      (await fetcher.fetch({ url: `https://${wikidataHost}/sparql?query=2`, class: 'api' })).kind,
+    ).toBe('ok');
+    const times = starts(transport, wikidataHost);
+    expect(times).toHaveLength(3);
+    expect(expectedGap).toBeGreaterThan(MIN_GAP_MS);
+    for (let i = 1; i < times.length; i += 1) {
+      expect((times[i] ?? 0) - (times[i - 1] ?? 0)).toBeGreaterThanOrEqual(expectedGap);
+    }
   });
 });
 

@@ -84,6 +84,33 @@ export function assertPathAllowed(host: string, pathname: string): void {
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
+ * A host marked `blocked_from_ci` only for transient HTTP 429 rate limits (`repeated_429`) is
+ * tried again from CI after a short cooldown rather than the 30-day refusal window.
+ */
+export const RATE_LIMIT_RETRY_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Cooldown before a `blocked_from_ci` host is tried again from CI: 6 hours for transient rate
+ * limits (`repeated_429`), 30 days for refusals (`challenge`, `first_request_403`).
+ */
+export function blockedRetryMs(reason: BlockReason | null): number {
+  return reason === 'repeated_429' ? RATE_LIMIT_RETRY_MS : BLOCKED_RETRY_MS;
+}
+
+/**
+ * Minimum gap between request starts for unkeyed public hosts whose query service throttles
+ * concurrent CI runners more tightly than the default `MIN_GAP_MS` (2s).
+ */
+export const HOST_MIN_GAP_MS: Readonly<Record<string, number>> = {
+  'query.wikidata.org': 5_000,
+};
+
+/** The host's floor gap between request starts: its entry in HOST_MIN_GAP_MS, never under `floorMs`. */
+export function hostMinGapMs(host: string, floorMs: number): number {
+  return Math.max(floorMs, HOST_MIN_GAP_MS[host.toLowerCase()] ?? 0);
+}
+
+/**
  * The pipeline variables that hold a key a public API issued the project (D-981, D-1005), and
  * the GitHub Actions job token, which lifts the per-address limit of GitHub's API off a shared
  * runner.
@@ -281,13 +308,17 @@ export class HostRegistry {
       .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
   }
 
-  /** Blocked and marked less than 30 days ago; after that one request is allowed and recorded. */
+  /**
+   * Blocked and still within its cooldown: 30 days for refusals (`challenge`,
+   * `first_request_403`) and 6 hours for transient rate limits (`repeated_429`). After that one
+   * request is allowed and recorded.
+   */
   isBlocked(host: string, nowMs: number): boolean {
     const found = this.entry(host);
     return (
       found !== null &&
       found.status === 'blocked_from_ci' &&
-      nowMs - Date.parse(found.since) < BLOCKED_RETRY_MS
+      nowMs - Date.parse(found.since) < blockedRetryMs(found.reason)
     );
   }
 
