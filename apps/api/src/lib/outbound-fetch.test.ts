@@ -138,6 +138,7 @@ describe('outboundFetch', () => {
         authorization: 'Bearer fixture-token',
         'x-real-ip': '203.0.113.10',
         'x-os-client': 'web/1.4.0',
+        'x-os-pay-period': 'day',
         origin: 'https://app.example.test',
         'content-type': 'application/x-www-form-urlencoded',
       },

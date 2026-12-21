@@ -523,6 +523,50 @@ describe('GET /v1/offices/:idOrSlug', () => {
     expect((await detailOf(single.slug)).boardControl).toBeNull();
   });
 
+  it('negotiates daily pay while keeping the separate maximum, rank and unrelated proof', async () => {
+    const office = await cityOffice({
+      payKind: 'stipend',
+      payPeriod: 'day',
+      payAmountCents: 12500,
+      payMaxCents: 15000,
+      payMaxPeriod: 'day',
+      hoursPerWeek: '5',
+      fieldMeta: {
+        pay_kind: PROOF,
+        pay_amount_cents: PROOF,
+        pay_period: PROOF,
+        pay_max_cents: PROOF,
+        pay_max_period: PROOF,
+        hours_per_week: PROOF,
+      },
+    });
+    const [old, current] = await Promise.all([
+      detailOf(office.slug, { client: 'web/1.4.0' }),
+      detailOf(office.slug, { client: 'web/1.4.0', headers: { 'X-OS-Pay-Period': 'day' } }),
+    ]);
+    expect(current).toMatchObject({ payKind: 'stipend', payPeriod: 'day', payAmountCents: 12500 });
+    expect(old).toMatchObject({
+      payKind: null,
+      payPeriod: null,
+      payAmountCents: null,
+      payAnnualCents: null,
+      termPayCents: null,
+      effectiveHourlyCents: null,
+      payMaxPeriod: 'day',
+      payMaxCents: 15000,
+      paySort: current.paySort,
+      rankInputs: current.rankInputs,
+    });
+    for (const key of ['payKind', 'payPeriod', 'payAmountCents'] as const) {
+      expect(old.fieldMeta[key]).toBeUndefined();
+      expect(current.fieldMeta[key]).toBeDefined();
+    }
+    for (const key of ['payMaxCents', 'payMaxPeriod', 'hoursPerWeek'] as const) {
+      expect(old.fieldMeta[key]).toBeDefined();
+      expect(old.fieldMeta[key]).toEqual(current.fieldMeta[key]);
+    }
+  });
+
   it('term pay and hourly pay', async () => {
     const paid = await cityOffice({
       payAnnualCents: 5_294_100,
