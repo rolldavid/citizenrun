@@ -89,7 +89,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-6'
         quote: 'The general management of all lands set apart for educational purposes shall be vested, under the direction of the Legislature, in a board of five members to be known as the Board of Educational Lands and Funds. The members shall be appointed by the Governor, subject to the approval of the Legislature'
         citation: 'Neb. Const. art. VII, sec. 6'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-101.01'
+      quote: 'Commencing January 4, 2007, the annual salary of the Governor shall be one hundred five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 84-101.01'
     pay_range: null
     benefits: null
     eligibility:
@@ -154,7 +160,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-10'
         quote: 'The Lieutenant Governor shall preside, but shall vote only when the Legislature is equally divided.'
         citation: 'Neb. Const. art. III, sec. 10'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-721'
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. 84-721'
     pay_range: null
     benefits: null
     eligibility:
@@ -224,7 +236,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-201'
         quote: 'The Secretary of State shall decide disputed points of election law. The decisions shall have the force of law until changed by the courts.'
         citation: 'Neb. Rev. Stat. 32-201'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-721'
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. 84-721'
     pay_range: null
     benefits: null
     eligibility: []
@@ -274,7 +292,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-204'
         quote: 'The Attorney General and the Department of Justice shall have the same powers and prerogatives in each of the several counties of the state as the county attorneys have in their respective counties.'
         citation: 'Neb. Rev. Stat. 84-204'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-201.01'
+      quote: 'Commencing January 4, 2007, the annual salary of the Attorney General shall be ninety-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 84-201.01'
     pay_range: null
     benefits: null
     eligibility: []
@@ -328,7 +352,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-2301'
         quote: 'The State Treasurer shall deposit, and at all times keep on deposit for safekeeping, in the state or national banks, or some of them doing business in this state and of approved standing and responsibility, the amount of money in his or her hands belonging to the several current funds in the state treasury.'
         citation: 'Neb. Rev. Stat. 77-2301(1)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-721'
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. 84-721'
     pay_range: null
     benefits: null
     eligibility: []
@@ -373,7 +403,13 @@ statewide:
       quote: 'Such officers shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-507'
     powers: []
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-721'
+      quote: 'Commencing January 4, 2007, there shall be paid as salaries to certain constitutional officers as follows: Secretary of State, the sum of eighty-five thousand dollars per year; Auditor of Public Accounts, the sum of eighty-five thousand dollars per year; State Treasurer, the sum of eighty-five thousand dollars per year; and Lieutenant Governor, the sum of seventy-five thousand dollars per year.'
+      citation: 'Neb. Rev. Stat. 84-721'
     pay_range: null
     benefits: null
     eligibility: []
@@ -420,7 +456,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
         quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
         citation: 'Neb. Rev. Stat. 57-1407(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-104'
+      quote: 'Commencing January 4, 2007, the annual salary of each commissioner shall be seventy-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 75-104(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -477,7 +519,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
         quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
         citation: 'Neb. Rev. Stat. 57-1407(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-104'
+      quote: 'Commencing January 4, 2007, the annual salary of each commissioner shall be seventy-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 75-104(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -534,7 +582,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
         quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
         citation: 'Neb. Rev. Stat. 57-1407(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-104'
+      quote: 'Commencing January 4, 2007, the annual salary of each commissioner shall be seventy-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 75-104(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -591,7 +645,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
         quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
         citation: 'Neb. Rev. Stat. 57-1407(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-104'
+      quote: 'Commencing January 4, 2007, the annual salary of each commissioner shall be seventy-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 75-104(1)'
     pay_range: null
     benefits: null
     eligibility:
@@ -648,7 +708,13 @@ statewide:
         source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
         quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
         citation: 'Neb. Rev. Stat. 57-1407(4)'
-    pay: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7500000
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=75-104'
+      quote: 'Commencing January 4, 2007, the annual salary of each commissioner shall be seventy-five thousand dollars.'
+      citation: 'Neb. Rev. Stat. 75-104(1)'
     pay_range: null
     benefits: null
     eligibility:

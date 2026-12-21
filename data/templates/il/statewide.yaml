@@ -554,8 +554,19 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-179.htm'
+        quote: 'To be the trustee of the reserves created under this Article, and to invest and reinvest such reserves, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114 and 1-115.'
+        citation: '40 ILCS 5/16-179'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-167.htm'
+      quote: 'The trustees shall serve without compensation, but shall be reimbursed for all necessary expenses.'
+      citation: '40 ILCS 5/16-167'
     pay_range: null
     benefits: null
     eligibility: []
@@ -592,8 +603,19 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-179.htm'
+        quote: 'To be the trustee of the reserves created under this Article, and to invest and reinvest such reserves, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114 and 1-115.'
+        citation: '40 ILCS 5/16-179'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-167.htm'
+      quote: 'The trustees shall serve without compensation, but shall be reimbursed for all necessary expenses.'
+      citation: '40 ILCS 5/16-167'
     pay_range: null
     benefits: null
     eligibility: []
@@ -630,7 +652,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-167.htm'
+        quote: 'To invest the funds of the system, subject to the requirements and restrictions set forth in Sections 1A-108.5, 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, 1-115, and 15-158.2(d) of this Code'
+        citation: '40 ILCS 5/15-167'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -674,7 +701,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-167.htm'
+        quote: 'To invest the funds of the system, subject to the requirements and restrictions set forth in Sections 1A-108.5, 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, 1-115, and 15-158.2(d) of this Code'
+        citation: '40 ILCS 5/15-167'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -806,7 +838,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-201.htm'
+        quote: 'The assets of the fund in excess of the amount of cash required for current operation as determined by the board shall be invested, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114 and 1-115 of this Code.'
+        citation: '40 ILCS 5/7-201'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -850,7 +887,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-201.htm'
+        quote: 'The assets of the fund in excess of the amount of cash required for current operation as determined by the board shall be invested, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114 and 1-115 of this Code.'
+        citation: '40 ILCS 5/7-201'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -895,7 +937,13 @@ statewide:
     track_set: 'il_no_filing'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-151.htm'
+      quote: 'Trustees shall serve without compensation, but shall be reimbursed for reasonable traveling expenses incurred in attending meetings of the board.'
+      citation: '40 ILCS 5/2-151'
     pay_range: null
     benefits: null
     eligibility: []
@@ -923,7 +971,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-122.htm'
+        quote: 'The Fund shall have the authority to invest funds, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, and 1-115 of this Code.'
+        citation: '40 ILCS 5/22B-122'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -958,7 +1011,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22B-122.htm'
+        quote: 'The Fund shall have the authority to invest funds, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, and 1-115 of this Code.'
+        citation: '40 ILCS 5/22B-122'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -993,7 +1051,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-122.htm'
+        quote: 'The Fund shall have the authority to invest funds, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, and 1-115 of this Code.'
+        citation: '40 ILCS 5/22C-122'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1028,7 +1091,12 @@ statewide:
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22C-122.htm'
+        quote: 'The Fund shall have the authority to invest funds, subject to the requirements and restrictions set forth in Sections 1-109, 1-109.1, 1-109.2, 1-110, 1-111, 1-114, and 1-115 of this Code.'
+        citation: '40 ILCS 5/22C-122'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1141,7 +1209,17 @@ legislature:
       citation: 'P.A. 104-464, Art. 29, Sec. 35 (fiscal year 2027)'
     schedule: 'il_senate'
     track_set: 'il_established_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'The legislative power is vested in a General Assembly consisting of a Senate and a House of Representatives, elected by the electors from 59 Legislative Districts and 118 Representative Districts.'
+        citation: 'Ill. Const. art. IV, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'The legislative power is vested in a General Assembly consisting of a Senate and a House of Representatives, elected by the electors from 59 Legislative Districts and 118 Representative Districts.'
+        citation: 'Ill. Const. art. IV, sec. 1'
     eligibility:
       - kind: 'min_age'
         value: '21'
@@ -1197,7 +1275,17 @@ legislature:
       citation: 'P.A. 104-464, Art. 29, Sec. 35 (fiscal year 2027)'
     schedule: 'il_general'
     track_set: 'il_established_party'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'The legislative power is vested in a General Assembly consisting of a Senate and a House of Representatives, elected by the electors from 59 Legislative Districts and 118 Representative Districts.'
+        citation: 'Ill. Const. art. IV, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'The legislative power is vested in a General Assembly consisting of a Senate and a House of Representatives, elected by the electors from 59 Legislative Districts and 118 Representative Districts.'
+        citation: 'Ill. Const. art. IV, sec. 1'
     eligibility:
       - kind: 'min_age'
         value: '21'

@@ -984,7 +984,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT927'
+            quote: 'It shall be the duty of the district attorney of the respective counties of New York, Bronx, Kings, Queens and Richmond to prosecute all crimes and offenses cognizable by the courts of the county for which he shall have been elected or appointed'
+            citation: 'N.Y. County Law § 927'
         pay:
           local: true
         pay_range: null
@@ -1032,7 +1037,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT927'
+            quote: 'It shall be the duty of the district attorney of the respective counties of New York, Bronx, Kings, Queens and Richmond to prosecute all crimes and offenses cognizable by the courts of the county for which he shall have been elected or appointed'
+            citation: 'N.Y. County Law § 927'
         pay:
           local: true
         pay_range: null
@@ -1080,7 +1090,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT927'
+            quote: 'It shall be the duty of the district attorney of the respective counties of New York, Bronx, Kings, Queens and Richmond to prosecute all crimes and offenses cognizable by the courts of the county for which he shall have been elected or appointed'
+            citation: 'N.Y. County Law § 927'
         pay:
           local: true
         pay_range: null
@@ -1128,7 +1143,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT927'
+            quote: 'It shall be the duty of the district attorney of the respective counties of New York, Bronx, Kings, Queens and Richmond to prosecute all crimes and offenses cognizable by the courts of the county for which he shall have been elected or appointed'
+            citation: 'N.Y. County Law § 927'
         pay:
           local: true
         pay_range: null
@@ -1176,7 +1196,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT927'
+            quote: 'It shall be the duty of the district attorney of the respective counties of New York, Bronx, Kings, Queens and Richmond to prosecute all crimes and offenses cognizable by the courts of the county for which he shall have been elected or appointed'
+            citation: 'N.Y. County Law § 927'
         pay:
           local: true
         pay_range: null
