@@ -2,6 +2,7 @@ import { refreshOfficeSearch, scorePowers } from '@citizenrun/db';
 import {
   insertBlock,
   insertOffice,
+  insertPerson,
   insertRateCounter,
   insertUser,
   setUserDistricts,
@@ -294,7 +295,16 @@ describe('GET /v1/search', () => {
     await expectEnvelope(response, 'not_found');
   });
 
-  it('no person item yet', async () => {
+  it('type=person answers people only and writes no search_log row', async () => {
+    const { db } = testApp.deps;
+    const person = await insertPerson(db, { name: 'Fixture Person Smith' });
+    const roster = await insertPerson(db, { name: 'Fixture Person Smith', rosterOnly: true });
+    const result = await search({ q: 'Fixture Person Smith', type: 'person' });
+    expect(result.items.map((item) => item.kind)).toEqual(result.items.map(() => 'person'));
+    const ids = result.items.flatMap((item) => (item.kind === 'person' ? [item.person.id] : []));
+    expect(ids[0]).toBe(person.id);
+    expect(ids).not.toContain(roster.id);
+    expect(result).toMatchObject({ searchId: null, intent: 'name', powers: [] });
     expect(await search({ q: 'Who sets my electric rates?', type: 'person' })).toEqual(
       EMPTY_RESULT,
     );
@@ -306,9 +316,9 @@ describe('GET /v1/search', () => {
     const searched = testApp.statementCount();
     expect(await search({ q: '???' })).toEqual(EMPTY_RESULT);
     const empty = testApp.statementCount();
-    // The session and rate-limit statements only, as many as a type whose branch does not run.
+    // The session and rate-limit statements only, for every type.
     expect(empty).toBeLessThan(searched);
-    await search({ q: 'fixture', type: 'person' });
+    expect(await search({ q: '???', type: 'person' })).toEqual(EMPTY_RESULT);
     expect(testApp.statementCount()).toBe(empty);
     expect(await searchLogQueries()).toEqual(['fixture']);
   });

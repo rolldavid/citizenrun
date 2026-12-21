@@ -143,6 +143,7 @@ export {
   powerOfficesInState,
   powerOfficesInViewerDistricts,
   scorePowers,
+  searchPeopleSql,
   searchUsersSql,
   viewerSearchState,
   type NameOfficeRow,
