@@ -126,7 +126,7 @@ function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps): JSX.El
   const bleed: ViewStyle = pane ? {} : { marginHorizontal: -layout.gutter };
   const cell: ViewStyle = { paddingHorizontal: layout.gutter };
 
-  // Messages are paused (R-135). One banner stands on a screen: the shell's comes first.
+  // Messages are paused. One banner stands on a screen: the shell's comes first.
   const paused = !dmsOpen.enabled && shell.banner === null;
   const top = (
     <View style={HEAD}>

@@ -12,7 +12,7 @@ export type InboxViewModel = ViewState<{
   box: 'inbox' | 'requests';
   conversations: Paged<ConversationEntry>;
   counts: { messages: number; requests: number }; // E-MSG-12; 100 means "100 or more"
-  dmsOpen: FlagState; // Me.flags.dmsOpen (R-135)
+  dmsOpen: FlagState; // Me.flags.dmsOpen
   selectedId: string | null; // expanded: the thread in the right pane; null on '/messages/to-<user id>' (a pair with no conversation is no row)
   picker: {
     // "New message", and "Send in a message"

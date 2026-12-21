@@ -144,7 +144,7 @@ describe('pagedStatus', () => {
 });
 
 describe('userEntryFor', () => {
-  it('user href follows R-158', () => {
+  it('user href follows the account link rule', () => {
     const claimed = fixtureUser({
       claimedPerson: { id: id(50), slug: 'zz-fixture-person' },
     });

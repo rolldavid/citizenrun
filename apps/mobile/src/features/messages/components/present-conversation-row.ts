@@ -32,7 +32,7 @@ function basePreview(last: LastMessage, t: TFunction): string {
     return t('common:ui.message.removed');
   }
   if (last.hidden) {
-    return t('messages:preview.hidden'); // R-004
+    return t('messages:preview.hidden');
   }
   switch (last.kind) {
     case 'photo':

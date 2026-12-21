@@ -69,7 +69,7 @@ export function pagedStatus(q: {
   return 'ready';
 }
 
-/** A user as a row of the picker or the thread: no follow control there (R-158 for the href). */
+/** A user as a row of the picker or the thread: no follow control there. */
 export function userEntryFor(user: UserSummary): UserEntry {
   return { user, href: userHref(user), onToggleFollow: null };
 }
