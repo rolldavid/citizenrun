@@ -1,12 +1,21 @@
 // Recheck the citations actually used in the last calendar. An identical citation can support
 // many elections, but only a positive check of its own words can update its timestamp.
 import { createHash } from 'node:crypto';
-import { IsoInstantSchema } from '@citizenrun/shared';
+import { gunzipSync } from 'node:zlib';
+import {
+  BElectionSchema,
+  BFilingTrackSchema,
+  isPastTarget,
+  IsoInstantSchema,
+} from '@citizenrun/shared';
 import type { BElection, BFilingTrack, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
+import { tightKey } from '../extract/grounding.ts';
+import { bucketKeys } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
+import type { TemplateChecksFile } from './checked.ts';
 import type { GroundItem, GroundedMark } from './ground.ts';
 import { QUOTE_REASONS } from './ground.ts';
 import { calendarSource } from './ny-law.ts';
@@ -22,6 +31,8 @@ export const RuleCheckSchema = z.strictObject({
   elections: z.int().nonnegative(),
   tracks: z.int().nonnegative(),
   fields: z.int().nonnegative(),
+  // Only a transient outage can retain prior proof. It applies to these exact uses alone.
+  carried_uses: z.array(digest).min(1).optional(),
 });
 export type RuleCheck = z.infer<typeof RuleCheckSchema>;
 export type RuleChecks = ReadonlyMap<string, string>;
@@ -191,22 +202,195 @@ export function ruleReceipts(
   });
 }
 
+function usage(id: string, row: BElection | BFilingTrack, field: string, proof: Proof): string {
+  // Bind the whole computed result. The same statute can authorize many different amounts.
+  const result =
+    'election_date' in row
+      ? [
+          row.office_key,
+          row.kind,
+          row.party,
+          row.election_date,
+          row.turnout_class,
+          row.elects_outright,
+          row.deadline_conflict,
+        ]
+      : [
+          row.election_key,
+          row.basis,
+          row.track,
+          row.opens_on,
+          row.closes_on,
+          row.closes_time,
+          row.petition_opens,
+          row.petition_due,
+          row.fee_cents,
+          row.signatures,
+          row.where_to_file,
+          Object.keys(row.field_meta).sort(),
+        ];
+  return createHash('sha256')
+    .update(JSON.stringify([id, proof.source_url, proof.confidence, row.source_key, field, result]))
+    .digest('hex');
+}
+
+function currentCheck(checked: string, now: Date): boolean {
+  return (
+    Date.parse(checked) <= now.getTime() &&
+    !isPastTarget('official_pages', checked, now, { windowOpen: false, inSession: null })
+  );
+}
+
+async function priorReceipts(ctx: RunContext, state: string) {
+  const rows = await loadStageRows(ctx, 's03-templates', state, RULE_CHECKS_FILE, RuleCheckSchema);
+  const byId = new Map<string, RuleCheck>();
+  for (const row of rows ?? []) {
+    if (row.state !== state || byId.has(row.id)) throw Error('Inconsistent calendar check');
+    byId.set(row.id, row);
+  }
+  return byId;
+}
+
+/** Keep the original clock only for an exact proof actually used by the last calendar.
+ * A new or changed computation still needs a fresh check, even for the same citation. */
+export async function preserveRuleChecks(
+  ctx: RunContext,
+  state: string,
+  probes: readonly GroundItem[],
+  receipts: RuleCheck[],
+  outages: ReadonlySet<string>,
+  templateChecks: TemplateChecksFile | null = null,
+): Promise<RuleCheck[]> {
+  if (!outages.size) return receipts;
+  try {
+    const prior = await priorReceipts(ctx, state);
+    const candidates = new Map<
+      string,
+      { prior: RuleCheck; allowed: Set<string> | null; uses: Set<string> }
+    >();
+    const targets = new Map(probes.map(({ path, node }) => [path, node]));
+    const texts = new Map<string, string>();
+    const changed = new Map<string, string>();
+    for (const [url, page] of Object.entries(templateChecks?.pages ?? {})) {
+      if (!page.unchanged) changed.set(url, page.checked_at);
+    }
+    for (const entry of Object.values(templateChecks?.nodes ?? {})) {
+      if (entry.source_changed && (changed.get(entry.source_url) ?? '') < entry.checked_at)
+        changed.set(entry.source_url, entry.checked_at);
+    }
+    for (const row of receipts) {
+      const previous = prior.get(row.id),
+        node = targets.get(row.id);
+      if (
+        !outages.has(row.id) ||
+        row.reason !== 'fetch_error' ||
+        !node ||
+        !previous?.checked_at ||
+        !previous.text_sha256 ||
+        (changed.get(node.source_url) ?? '') >= previous.checked_at ||
+        !currentCheck(previous.checked_at, ctx.now) ||
+        !currentUrl(node.source_url, ctx.now.getUTCFullYear()) ||
+        !(
+          (previous.reason === 'grounded' && !previous.carried_uses) ||
+          (previous.reason === 'carried' && previous.carried_uses)
+        )
+      )
+        continue;
+      const sha = previous.text_sha256;
+      let text = texts.get(sha);
+      if (text === undefined) {
+        const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(sha));
+        if (!bytes) continue;
+        const raw = gunzipSync(bytes, { maxOutputLength: 32 * 1024 * 1024 });
+        if (createHash('sha256').update(raw).digest('hex') !== sha) continue;
+        text = tightKey(raw.toString('utf8'));
+        // A long outage may cover many statute pages. Bound the decoded strings kept at once.
+        if (texts.size >= 4) texts.clear();
+        texts.set(sha, text);
+      }
+      if (text.includes(tightKey(node.quote)))
+        candidates.set(row.id, {
+          prior: previous,
+          allowed: previous.carried_uses ? new Set(previous.carried_uses) : null,
+          uses: new Set(),
+        });
+    }
+    if (!candidates.size) return receipts;
+    const retain = (
+      row: BElection | BFilingTrack,
+      field: string,
+      proof: FieldMetaRow | BFilingTrack | undefined,
+    ) => {
+      if (!proof) return;
+      const id = identity(state, proof);
+      if (!id) return;
+      const item = candidates.get(id);
+      if (
+        !item ||
+        proof.checked_at !== item.prior.checked_at ||
+        proof.source_url !== targets.get(id)?.source_url
+      )
+        return;
+      const hash = usage(id, row, field, proof);
+      if (!item.allowed || item.allowed.has(hash)) item.uses.add(hash);
+    };
+    if (receipts.some((r) => candidates.has(r.id) && r.elections)) {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        's04-expand',
+        state,
+        'elections',
+        BElectionSchema,
+      )) {
+        if (!row.deadline_conflict) retain(row, 'election_date', row.field_meta.election_date);
+      }
+    }
+    if (receipts.some((r) => candidates.has(r.id) && (r.tracks || r.fields))) {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        's05-deadlines',
+        state,
+        'filing_tracks',
+        BFilingTrackSchema,
+      )) {
+        if (row.basis !== 'computed') continue;
+        retain(row, 'track', row);
+        for (const [key, v] of Object.entries(row.field_meta)) retain(row, key, v);
+      }
+    }
+    return receipts.map((row) => {
+      const item = candidates.get(row.id);
+      if (!item?.uses.size) return row;
+      return {
+        ...row,
+        reason: 'carried',
+        checked_at: item.prior.checked_at,
+        text_sha256: item.prior.text_sha256,
+        carried_uses: [...item.uses].sort(),
+      };
+    });
+  } catch {
+    ctx.log.warn('templates.calendar_prior_unavailable', { state });
+    return receipts;
+  }
+}
+
 export async function readRuleChecks(ctx: RunContext, state: string): Promise<RuleChecks> {
   try {
-    const rows = await loadStageRows(
-      ctx,
-      's03-templates',
-      state,
-      RULE_CHECKS_FILE,
-      RuleCheckSchema,
-    );
     const checked = new Map<string, string>();
-    const seen = new Set<string>();
-    for (const row of rows ?? []) {
-      if (row.state !== state || seen.has(row.id)) throw Error('Inconsistent calendar check');
-      seen.add(row.id);
+    for (const row of (await priorReceipts(ctx, state)).values()) {
+      if (
+        row.reason === 'carried' &&
+        row.checked_at &&
+        row.text_sha256 &&
+        row.carried_uses &&
+        currentCheck(row.checked_at, ctx.now)
+      ) {
+        for (const hash of row.carried_uses) checked.set(row.id + ':' + hash, row.checked_at);
+      }
       if (
         row.reason === 'grounded' &&
+        !row.carried_uses &&
         row.checked_at &&
         row.text_sha256 &&
         Date.parse(row.checked_at) <= ctx.now.getTime()
@@ -224,9 +408,12 @@ function fresh<T extends Proof & { checked_at: string }>(
   state: string,
   val: T,
   checks: RuleChecks,
+  row: BElection | BFilingTrack,
+  field: string,
 ): T {
   const id = identity(state, val);
-  const checked = id === null ? undefined : checks.get(id);
+  const checked =
+    id === null ? undefined : (checks.get(id) ?? checks.get(id + ':' + usage(id, row, field, val)));
   if (!checked || Date.parse(checked) <= Date.parse(val.checked_at)) return val;
   // A successful check of a Senate PDF must show the actual document and must not present
   // a same-publisher republication as independent corroboration.
@@ -241,16 +428,16 @@ function fresh<T extends Proof & { checked_at: string }>(
 export function electionCheck(state: string, row: BElection, checks: RuleChecks): BElection {
   const old = row.field_meta.election_date;
   if (!old || !checks.size) return row;
-  const next = fresh(state, old, checks);
+  const next = fresh(state, old, checks, row, 'election_date');
   return next === old ? row : { ...row, field_meta: { ...row.field_meta, election_date: next } };
 }
 
 export function trackCheck(state: string, track: BFilingTrack, checks: RuleChecks): BFilingTrack {
   if (track.basis !== 'computed' || !checks.size) return track;
-  const row = fresh(state, track, checks);
+  const row = fresh(state, track, checks, track, 'track');
   let updated: Record<string, FieldMetaRow> | undefined;
   for (const [key, meta] of Object.entries(row.field_meta)) {
-    const value = fresh(state, meta, checks);
+    const value = fresh(state, meta, checks, track, key);
     if (value !== meta) {
       updated ??= { ...row.field_meta };
       updated[key] = value;
