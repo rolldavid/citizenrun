@@ -8,15 +8,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { wiRules } from '@citizenrun/rules/states/wi';
 import { WI_COURT_SPRING, wiCourtsPart } from '@citizenrun/rules/states/wi/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -320,5 +322,197 @@ describe('Wisconsin courts fragment', () => {
     for (const office of courtOffices(STATE_KEY)) {
       expect(office.partisan, office.title).toBe(false);
     }
+  });
+});
+
+// The statute pass on the merged template (data/templates/wi, every family's fragment) with the
+// state's composed rules, over the wave's capture (D-942, D-950). Each expected value is written by
+// hand from the fragment and Wis. Stat. 70.47 (13), 799.44 (1), 973.01 (1), 752.04, 753.01 and
+// 753.06 and the Wisconsin Constitution's article VII, sec. 4 (1).
+describe('Wisconsin statute pass, court', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wi');
+  const STAT = 'https://docs.legis.wisconsin.gov/document/statutes/';
+  const CIRCUITS = [
+    'circuit-judge-buffalo-pepin',
+    'circuit-judge-clark',
+    'circuit-judge-milwaukee',
+    'circuit-judge-st-croix',
+  ] as const;
+  const APPELLATE = [
+    'supreme-court-justice',
+    'court-of-appeals-judge-district-1',
+    'court-of-appeals-judge-district-3',
+    'court-of-appeals-judge-district-4',
+  ] as const;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    statute = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wiRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = statute.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function officeOf(key: string) {
+    const title = entry(key).title;
+    const found = officesOf(statute, STATE_KEY).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office for ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(key: string) {
+    return statute.expand.officePowers.filter((p) => p.office_key === officeOf(key).slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of CIRCUITS) {
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance, p.source_url]),
+        key,
+      ).toEqual([
+        ['assessment-appeals', 2, `${STAT}70.47(13)`],
+        ['bail-and-sentencing', 3, `${STAT}973.01`],
+        ['housing-court', 3, `${STAT}799.44`],
+      ]);
+      // Each row's quote is the entry's own, word for word (rows come sorted by power id).
+      const own = entry(key)
+        .powers.map((p) => [p.power, p.quote, p.source_url])
+        .sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.quote, p.source_url]),
+        key,
+      ).toEqual(own);
+    }
+    expect(
+      powersOf('circuit-judge-milwaukee').find((p) => p.power_id === 'housing-court')?.quote,
+    ).toBe(
+      'In an eviction action, if the court finds that the plaintiff is entitled to possession, the court shall immediately enter an order for judgment for the restitution of the premises to the plaintiff.',
+    );
+    expect(
+      powersOf('circuit-judge-clark').find((p) => p.power_id === 'bail-and-sentencing')?.quote,
+    ).toBe(
+      'Except as provided in sub. (3), whenever a court sentences a person to imprisonment in the Wisconsin state prisons for a felony committed on or after December 31, 1999, or a misdemeanor committed on or after February 1, 2003, the court shall impose a bifurcated sentence under this section.',
+    );
+    // Every circuit of the state carries the same three powers (the fragment whole: the run keeps
+    // only the circuits of the captured counties).
+    const circuits = fragment.template.statewide.filter((e) => e.key.startsWith('circuit-judge-'));
+    expect(circuits).toHaveLength(69);
+    for (const e of circuits) {
+      expect(
+        e.powers.map((p) => [p.power, p.relevance, p.citation]),
+        e.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Wis. Stat. 973.01(1)'],
+        ['housing-court', 3, 'Wis. Stat. 799.44(1)'],
+        ['assessment-appeals', 2, 'Wis. Stat. 70.47(13)'],
+      ]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The appellate entries give no powers, and their type has no national default.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    for (const key of APPELLATE) {
+      expect(entry(key).powers, key).toEqual([]);
+      expect(powersOf(key), key).toEqual([]);
+    }
+    // A circuit's list replaces the trial-judge defaults: housing-court at the statute's 3, not
+    // the default's 2, and every row quoted.
+    expect([...(defaults.get('trial-judge') ?? new Map<string, number>())]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    for (const row of powersOf('circuit-judge-st-croix')) {
+      expect(row.quote, row.power_id).not.toBeNull();
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Pepin (55091) is in the two-county circuit of Buffalo and Pepin; Clark (55019) and St. Croix
+    // (55109) are circuits of their own (753.06).
+    const cases = [
+      ['55091', 'Circuit Court Judge, Buffalo and Pepin Counties', 1, ['55011', '55091']],
+      ['55019', 'Circuit Court Judge, Clark County', 2, ['55019']],
+      ['55109', 'Circuit Court Judge, St. Croix County', 4, ['55109']],
+    ] as const;
+    for (const [geoid, title, seats, counties] of cases) {
+      // The county list as the fragment writes it (the run narrows each union to the captured
+      // counties).
+      const set = fragment.template.county_sets.find(
+        (s) => s.id.startsWith('court-circuit-') && s.counties.includes(geoid),
+      );
+      expect(set?.counties, geoid).toEqual(counties);
+      const union = `county_union:WI:${set?.id ?? ''}`;
+      const offices = officesOf(statute, STATE_KEY).filter(
+        (o) => o.district_key === union && o.office_type_id === 'trial-judge',
+      );
+      expect(
+        offices.map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key]),
+        geoid,
+      ).toEqual([[title, 'trial-judge', seats, 6, union]]);
+    }
+  });
+
+  it('a court of one county sits on a union of that county alone', () => {
+    // Milwaukee County is a circuit of its own (753.06 (1)); like every circuit it is a statewide
+    // entry on its county union, so the county's own unit carries no court office.
+    const set = statute.template.template.county_sets.find(
+      (s) => s.id === 'court-circuit-milwaukee',
+    );
+    expect(set?.counties).toEqual(['55079']);
+    const office = officeOf('circuit-judge-milwaukee');
+    expect([office.office_type_id, office.seats, office.district_key]).toEqual([
+      'trial-judge',
+      47,
+      'county_union:WI:court-circuit-milwaukee',
+    ]);
+    expect(
+      officesOf(statute, MILWAUKEE_COUNTY).filter((o) => COURT_TYPES.has(o.office_type_id)),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. VII, sec. 4 (1), 752.04 and 753.01: August 1 next after the spring election.
+    const cases = [
+      ['supreme-court-justice', 'Wis. Const. art. VII, sec. 4(1)'],
+      ['court-of-appeals-judge-district-3', 'Wis. Stat. 752.04'],
+      ['circuit-judge-clark', 'Wis. Stat. 753.01'],
+    ] as const;
+    for (const [key, citation] of cases) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({ month: 8, day: 1, nth_weekday: null, year_offset: 0 });
+      expect(rule?.citation, key).toBe(citation);
+      expect(rule === null ? null : termStartDate(rule.value, 2027), key).toBe('2027-08-01');
+    }
+    // Every court entry of the state has its start.
+    for (const e of statute.template.template.statewide.filter((x) =>
+      COURT_TYPES.has(x.office_type),
+    )) {
+      expect(e.term_start, e.key).not.toBeNull();
+    }
+  });
+
+  it('no court has a retention election', () => {
+    for (const e of statute.template.template.statewide.filter((x) =>
+      COURT_TYPES.has(x.office_type),
+    )) {
+      expect(e.retention, e.key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
   });
 });
