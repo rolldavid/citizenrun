@@ -29390,6 +29390,24 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: or-multnomah-precincts
+  kind: dataset
+  name: Multnomah County Elections precinct splits, October 2026
+  publisher: Multnomah County
+  url: https://services5.arcgis.com/x7DNZL1YqNQVNykA/arcgis/rest/services/Elections_PrecinctSplits_2024/FeatureServer/0
+  terms_url: https://multco.us/services/gis-services-developers-and-arcgis-software-users
+  terms_read_on: 2026-12-20
+  basis: 'Public election boundaries published by the county in its interactive precinct map. The county GIS disclaimer limits accuracy assurances. The public layer has no additional license terms or copyright notice. Attribute the county and the map vintage.'
+  licence_spdx: null
+  attribution: Multnomah County Elections
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: OR
+  notes: 'Follow the October 2026 interactive map at https://multco.us/info/maps-and-data-multnomah-county-elections to the Precincts layer. Reviewed edition dated October 27, 2026. Dissolve all 300 component polygons by Precinct, including disconnected split parts. Reject changes until reviewed. The older 2022 map service omits three current precincts.'
+  cadence: yearly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: or-multco
   kind: crawl_host
   name: 'Multnomah County elections pages'

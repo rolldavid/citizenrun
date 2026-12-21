@@ -13,6 +13,7 @@ import type {
   BOfficePower,
 } from '@citizenrun/shared';
 import type { StateRules } from '@citizenrun/rules';
+import { precinctDistrictKey } from '../../sources/or-precincts.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { nextElecting } from '../shared/contests.ts';
@@ -95,7 +96,7 @@ export function precinctInputOf(
     return null;
   }
   return {
-    districts: districts.filter((d) => d.source_key.startsWith('tiger:vtd:')),
+    districts: districts.filter((d) => precinctDistrictKey(d.source_key)),
     allActualCounties: new Set(
       counties
         .filter((c) => c.actual > 0 && c.pseudo === 0 && !c.incomplete)

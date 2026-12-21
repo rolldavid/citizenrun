@@ -2,6 +2,7 @@
 // extends it, D-318): the targets of a county party's precinct entry, one per actual voting district
 // of the county, their titles, and the seat count a cited seats rule states.
 import type { BDistrict, FieldMetaRow } from '@citizenrun/shared';
+import { MULTNOMAH, multnomahCode } from '../../sources/or-precincts.ts';
 import type { EntryTarget } from './offices.ts';
 
 /** The key prefix of stage 1's voting districts: `tiger:vtd:<GEOID20>`. */
@@ -18,6 +19,7 @@ function byteOrder(a: string, b: string): number {
 
 /** The county GEOID of a `tiger:vtd:` key (GEOID20 = state, county, voting district); else null. */
 export function vtdCounty(districtKey: string): string | null {
+  if (multnomahCode(districtKey)) return MULTNOMAH.county;
   if (!districtKey.startsWith(VTD_PREFIX)) {
     return null;
   }

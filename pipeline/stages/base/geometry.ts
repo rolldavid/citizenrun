@@ -359,6 +359,19 @@ export async function readGeoJsonLayer(
 // ---------------------------------------------------------------------------------------------
 // Steps 3 to 8
 
+/** Precinct splits may have disconnected parts and repeated split labels.
+ * Clean once, then dissolve by the publisher's precinct field, keeping all parts. */
+export async function dissolvePrecincts(json: object) {
+  const layer = await runMapshaper(
+    `-i layer.json ${INPUT_PRECISION} -clean -dissolve Precinct -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    { 'layer.json': json },
+  );
+  return featuresFromGeoJson(layer, {
+    layer: 'precincts',
+    fields: { id: 'Precinct', name: 'Precinct' },
+  });
+}
+
 /** Step 3: the published shape as hex WKB and the SHA-256 of its bytes (02 T-districts). */
 export function lookupProducts(f: LayerFeature): { lookup_wkb: string; geom_hash: string } {
   const wkb = multiPolygonToWkb(f.coords);
