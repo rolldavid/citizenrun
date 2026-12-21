@@ -158,6 +158,9 @@ export async function groundCited(
     readonly state: string | null;
     readonly previous: PreviousMarks | null;
     readonly rulePaths?: ReadonlySet<string>;
+    // Identity-bound evidence for this invocation. Generic carried marks or
+    // earlier serialized template receipts can never populate this map.
+    readonly browserRules?: Map<GroundItem, GroundedMark>;
     /** A policy refusal, redirect, missing page or unreadable response never qualifies. */
     readonly outages?: Set<string>;
   },
@@ -283,6 +286,14 @@ export async function groundCited(
         opts.rulePaths,
         direct || localDirect,
       );
+      if (localDirect && opts.browserRules) {
+        for (const item of group) {
+          const mark = marks[item.path];
+          if (opts.rulePaths?.has(item.path) && mark?.grounded && mark.reason === 'grounded') {
+            opts.browserRules.set(item, mark);
+          }
+        }
+      }
     } else if (result.kind === 'ok') {
       // The page was read but holds no text to check the quote against.
       for (const { path } of group) {

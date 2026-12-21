@@ -21,7 +21,8 @@ import { TestClock, makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fe
 import { repoRoot } from '../lib/paths.ts';
 import { createRunContext } from '../lib/runner.ts';
 import { citationText, indexCitationPages } from './citation-pages.ts';
-import { groundCited } from '../templates/ground.ts';
+import { groundCited, type GroundItem, type GroundedMark } from '../templates/ground.ts';
+import { ruleReceipts } from '../templates/rule-checks.ts';
 import { groundStatutes } from '../stages/s03-pay.ts';
 import { loadStatutePayFile } from '../pay/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -1074,6 +1075,40 @@ describe('the cloud handoff from the public legal queue', () => {
       { state, previous: null },
     );
     expect(marks['seat']).toMatchObject({ grounded: true, checked_at: row.fetched_at });
+    const probe = {
+      path: 'c'.repeat(64),
+      node: { source_url: url, quote, citation: 'NRS 3' },
+      elections: 1,
+      tracks: 0,
+      fields: 0,
+    };
+    const wrong = {
+      ...probe,
+      path: 'd'.repeat(64),
+      node: { ...probe.node, quote: quote.replace('160,000', '160,001') },
+    };
+    const browserRules = new Map<GroundItem, GroundedMark>();
+    const rules = await groundCited(local, [probe, wrong], {
+      state,
+      previous: null,
+      rulePaths: new Set([probe.path, wrong.path]),
+      browserRules,
+    });
+    const [receipt, miss] = ruleReceipts(state, [probe, wrong], rules, ctx.now, browserRules);
+    expect(receipt).toMatchObject({ reason: 'grounded', checked_at: row.fetched_at });
+    expect(miss?.reason).toBe('not_found');
+    expect(ruleReceipts(state, [probe], rules, ctx.now)[0]?.reason).toBe('refused');
+    expect(ruleReceipts('UT', [probe], rules, ctx.now, browserRules)[0]?.reason).toBe('refused');
+    expect(ruleReceipts(state, [{ ...probe }], rules, ctx.now, browserRules)[0]?.reason).toBe(
+      'refused',
+    );
+    expect(
+      ruleReceipts(state, [probe], structuredClone(rules), ctx.now, browserRules)[0]?.reason,
+    ).toBe('refused');
+    for (const delta of [-1, 7 * 86400000]) {
+      const shifted = new Date(Date.parse(row.fetched_at) + delta);
+      expect(ruleReceipts(state, [probe], rules, shifted, browserRules)[0]?.reason).toBe('refused');
+    }
     const file = await loadStatutePayFile(state);
     if (!file) throw new Error('missing bases');
     const grounded = await groundStatutes(local, state, file.entries, { rows: [], pages: [] });

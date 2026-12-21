@@ -18,7 +18,7 @@ import {
   RULE_CHECKS_FILE,
 } from '../templates/rule-checks.ts';
 import { groundCited } from '../templates/ground.ts';
-import type { GroundedMark, PreviousMarks } from '../templates/ground.ts';
+import type { GroundItem, GroundedMark, PreviousMarks } from '../templates/ground.ts';
 import { TEMPLATE_FAMILIES } from '../templates/families.ts';
 import {
   checkFragment,
@@ -189,10 +189,12 @@ export function makeS03Templates(deps: S03Deps): StageModule {
       const probes = await previousRules(ctx, state, nodes);
       const rulePaths = new Set(probes.map((p) => p.path));
       const outages = new Set<string>();
+      const browserRules = new Map<GroundItem, GroundedMark>();
       const allMarks = await groundCited(ctx, [...nodes, ...probes], {
         state,
         previous,
         rulePaths,
+        browserRules,
         outages,
       });
       const templateMarks = Object.fromEntries(
@@ -205,7 +207,7 @@ export function makeS03Templates(deps: S03Deps): StageModule {
         ctx,
         state,
         probes,
-        ruleReceipts(state, probes, allMarks, ctx.now),
+        ruleReceipts(state, probes, allMarks, ctx.now, browserRules),
         outages,
         templateChecks,
       );
