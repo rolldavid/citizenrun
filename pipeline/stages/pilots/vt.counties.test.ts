@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { vtRules } from '@citizenrun/rules/states/vt';
 import {
   VT_COUNTY_FOUR_YEAR,
   VT_COUNTY_PARTISAN,
@@ -16,11 +17,11 @@ import {
 } from '@citizenrun/rules/states/vt/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -252,5 +253,155 @@ describe('Vermont counties fragment', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder with the registered module, over the same
+// saved units: each county officer's power is quoted from 24 V.S.A. chapter 5 as the General
+// Assembly publishes it, and the terms from chapter II of the Constitution; every expected value is
+// written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'vt');
+const CHAPTER_5 = 'https://legislature.vermont.gov/statutes/section/24/005/';
+const CONSTITUTION =
+  'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/';
+
+type PowerRow = [string, number];
+
+describe('Vermont statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: vtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's county entry of this family with this key. */
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const COUNTIES: readonly [string, string][] = [
+    [ADDISON, 'Addison'],
+    [CHITTENDEN, 'Chittenden'],
+    [ESSEX, 'Essex'],
+  ];
+
+  // 24 V.S.A. § 299: the sheriff keeps the peace, at relevance 2 because Vermont's sheriffs keep
+  // no jail (commitments go to a State correctional facility, § 296) and police the towns that
+  // contract with them (§ 291a); § 361(a): the State's Attorney prosecutes the county's offenses.
+  const CASES: [office: string, key: string, powers: PowerRow[], citation: string][] = [
+    ['Sheriff', 'sheriff', [['jail-and-patrol', 2]], '24 V.S.A. § 299'],
+    ["State's Attorney", 'states-attorney', [['charging-decisions', 3]], '24 V.S.A. § 361(a)'],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [office, key, powers, citation] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p): PowerRow => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      expect(
+        written.powers.map((p) => p.citation),
+        key,
+      ).toEqual([citation]);
+      for (const [unit, county] of COUNTIES) {
+        const title = `${county} County ${office}`;
+        const rows = powersOf(unit, title);
+        expect(
+          rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+          title,
+        ).toEqual(written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]));
+        for (const row of rows) {
+          expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+          expect(row.source_url?.startsWith(CHAPTER_5), `${title} ${row.power_id}`).toBe(true);
+        }
+      }
+    }
+    expect(powersOf(CHITTENDEN, 'Chittenden County Sheriff').map((r) => r.quote)).toEqual([
+      'A sheriff shall preserve the peace using force only as permitted pursuant to 20 V.S.A. chapter 151.',
+    ]);
+    expect(mergedEntry('sheriff').powers[0]?.source_url).toBe(`${CHAPTER_5}00299`);
+    expect(mergedEntry('states-attorney').powers[0]?.source_url).toBe(`${CHAPTER_5}00361`);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The sheriff's list replaces the type's default: the same power, at the statute's relevance.
+    expect([...(defaults.get('sheriff') ?? new Map<string, number>())]).toEqual([
+      ['jail-and-patrol', 3],
+    ]);
+    const sheriff = powersOf(ESSEX, 'Essex County Sheriff');
+    expect(sheriff.map((r): PowerRow => [r.power_id, r.relevance])).toEqual([
+      ['jail-and-patrol', 2],
+    ]);
+    // The State's Attorney keeps the default's relevance, now quoted.
+    const attorney = powersOf(ADDISON, "Addison County State's Attorney");
+    expect(attorney.map((r): PowerRow => [r.power_id, r.relevance])).toEqual([
+      ...(defaults.get('district-attorney') ?? new Map<string, number>()),
+    ]);
+    for (const row of [...sheriff, ...attorney]) {
+      expect(row.quote, row.power_id).not.toBeNull();
+    }
+    // The high bailiff serves the writs the sheriff cannot (§ 332) and acts as sheriff only while
+    // the sheriff is confined or the office is vacant (§ 333): no power of the list, and the type
+    // has no national default, so no row.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(mergedEntry('high-bailiff').powers).toEqual([]);
+    for (const [unit, county] of COUNTIES) {
+      expect(powersOf(unit, `${county} County High Bailiff`), county).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Vt. Const. ch. II, § 50: the sheriff's and the State's Attorney's four-year terms begin on
+    // the first day of February after the election.
+    const rules: [string, string][] = [
+      [
+        'sheriff',
+        'Sheriffs shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.',
+      ],
+      [
+        'states-attorney',
+        'State’s Attorneys shall be elected by the voters of their respective districts as established by law. Their term of office shall be four years and shall commence on the first day of February next after their election.',
+      ],
+    ];
+    for (const [key, quote] of rules) {
+      const start = mergedEntry(key).term_start;
+      expect(start, key).toEqual({
+        value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 },
+        source_url: CONSTITUTION,
+        quote,
+        citation: 'Vt. Const. ch. II, § 50',
+      });
+      const rule = start?.value;
+      expect(rule === undefined ? null : termStartDate(rule, 2026), key).toBe('2027-02-01');
+      expect(rule === undefined ? null : termStartDate(rule, 2030), key).toBe('2031-02-01');
+    }
+    // The high bailiff: ch. II, § 43 elects the office biennially, and neither the Constitution
+    // nor 24 V.S.A. §§ 331 to 333 says when its term begins.
+    expect(mergedEntry('high-bailiff').term_start).toBeNull();
   });
 });
