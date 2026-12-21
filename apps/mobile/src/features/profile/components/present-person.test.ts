@@ -9,7 +9,8 @@ import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-m
 import { OfficeTile } from '@/ui/components/office-tile';
 import { Tag } from '@/ui/components/tag';
 
-import { errorSentence, presentPersonHeader, presentSeatRow } from './present-person';
+import { presentPersonHeader, presentSeatRow } from './present-person';
+import { errorSentence } from './use-person-t';
 
 // The presenters name the tag and the office tile they hand to the header and the row, and never
 // draw them. The parts that draw load modules only a page or a phone can, and this project has

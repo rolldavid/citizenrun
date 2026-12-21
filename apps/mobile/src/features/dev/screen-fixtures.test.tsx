@@ -9,7 +9,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadOfficeFundingPointer } from '@/features/office';
-import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
+import { loadPostReady } from '@/features/post';
+import { loadPersonFunding, loadPersonPage, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { avatarInitials } from '@/ui/components/avatar';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -409,6 +410,9 @@ beforeAll(async () => {
   await loadPersonFunding();
   await loadPersonRecord();
   await loadOfficeFundingPointer();
+  // What draws a loaded post and a loaded person loads on demand as well.
+  await loadPostReady();
+  await loadPersonPage();
 });
 
 afterEach(() => {

@@ -1,7 +1,12 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { loadPersonFunding, loadPersonRecord, showsSolicitingControl } from '@/features/profile';
+import {
+  loadPersonFunding,
+  loadPersonPage,
+  loadPersonRecord,
+  showsSolicitingControl,
+} from '@/features/profile';
 import type { PersonViewModel } from '@/features/profile';
 import * as buttonModule from '@/ui/components/button';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -164,6 +169,8 @@ beforeAll(async () => {
   // first render.
   await loadPersonFunding();
   await loadPersonRecord();
+  // What draws a loaded person loads on demand as well.
+  await loadPersonPage();
 });
 
 afterEach(() => {
