@@ -22,9 +22,13 @@ export function inlineFormHeaders(
 }
 
 /** The ordinary browser request gate and capped download reader still apply. */
-export async function saveInlineForm(page: Page) {
+export async function saveInlineForm(
+  page: Page,
+  observe?: (url: string, status: number | undefined) => void,
+) {
   const session = await page.context().newCDPSession(page);
   session.on('Fetch.requestPaused', (event) => {
+    observe?.(event.request.url, event.responseStatusCode);
     const requestId = event.requestId;
     const headers = inlineFormHeaders(event.responseStatusCode, event.responseHeaders);
     const resume = () => session.send('Fetch.continueRequest', { requestId });

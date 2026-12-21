@@ -47,6 +47,20 @@ import type { ChallengeEntry, PipelineFetcher } from './fetcher.ts';
 import type { BrowserPath, FetchRequest, FetchResult, ManifestWriter } from './types.ts';
 import { UNTRUSTED_FILE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES, storeUntrusted } from './untrusted.ts';
 
+// The commission report is a file served by a script. Keep the registered
+// crawl route and every browser gate. Only the response reader differs.
+const AK_COMMISSION_REPORT = 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34';
+function commissionReport(req: FetchRequest): boolean {
+  return (
+    req.url === AK_COMMISSION_REPORT &&
+    req.state === 'AK' &&
+    req.class === 'crawl' &&
+    (req.method ?? 'GET') === 'GET' &&
+    req.body === undefined &&
+    !req.schoolShell
+  );
+}
+
 /** A main document's answer, as the path reads it. */
 export type PathResponse = DocumentResponse;
 
@@ -54,7 +68,12 @@ export type { PageFetchRequest, PageFetchAnswer } from './browser-page.ts';
 
 /** What a navigation to a file came to: its download, the document the page shows, or nothing. */
 export type FileAnswer =
-  | { readonly kind: 'download'; readonly bytes: Uint8Array | null; readonly url: string }
+  | {
+      readonly kind: 'download';
+      readonly bytes: Uint8Array | null;
+      readonly url: string;
+      readonly status?: number;
+    }
   | { readonly kind: 'document'; readonly response: PathResponse }
   | { readonly kind: 'failed' };
 
@@ -68,7 +87,7 @@ export interface PathPage {
   visibleText?(): Promise<string>;
   url(): string;
   /** Navigates to a file and reads its download into memory, refusing more than `maxBytes`. */
-  navigateForFile(url: string, maxBytes: number, blankForm?: boolean): Promise<FileAnswer>;
+  navigateForFile(url: string, maxBytes: number, originalPdf?: boolean): Promise<FileAnswer>;
   /** Presses the control by its visible text and reads the download it starts. */
   pressForDownload(text: string, maxBytes: number): Promise<ExportResult>;
   /** A `fetch` made by the page itself, through its routes. Throws when it was refused or failed. */
@@ -128,8 +147,15 @@ function playwrightPage(
     content: () => page.content(),
     visibleText: () => page.locator('body:visible').innerText({ timeout: SETTLE_TIMEOUT_MS }),
     url: () => page.url(),
-    async navigateForFile(url, maxBytes, blankForm) {
-      const release = blankForm ? await saveInlineForm(page) : undefined;
+    async navigateForFile(url, maxBytes, originalPdf) {
+      // A browser download event alone does not prove that the response was
+      // successful. Observe the status of this navigation's own document.
+      let status: number | undefined;
+      const release = originalPdf
+        ? await saveInlineForm(page, (target, code) => {
+            if (url === AK_COMMISSION_REPORT && target === url) status = code;
+          })
+        : undefined;
       try {
         const downloadWait = page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }).then(
           (download) => download,
@@ -159,7 +185,12 @@ function playwrightPage(
           await download.cancel();
         }
         await download.delete().catch(() => undefined);
-        return { kind: 'download', bytes, url: finalUrl };
+        return {
+          kind: 'download',
+          bytes,
+          url: finalUrl,
+          ...(status === undefined ? {} : { status }),
+        };
       } finally {
         await release?.();
       }
@@ -432,9 +463,17 @@ export async function openBrowserPath(
         return challenged(req, url, answer.status, marker);
       }
     }
+    if (commissionReport(req)) {
+      if (answer.finalUrl !== url)
+        return { kind: 'error', status: answer.status, reason: 'redirect_refused' };
+      if (answer.status !== 200)
+        return { kind: 'error', status: answer.status, reason: 'http_status' };
+      if (Buffer.from(answer.bytes.subarray(0, 5)).toString('ascii') !== '%PDF-') {
+        return { kind: 'disallowed', reason: 'blocked_host' };
+      }
+    }
     const stored = await storeUntrusted(opts.bucket, log, {
-      // Keyless downloads are candidate forms. Name their raw bodies by content just as
-      // HTTP does. A non-PDF is still screened by storeUntrusted and never becomes an asset.
+      // Cache keyless original PDFs by content, as HTTP does.
       key:
         key ?? bucketKeys.rawCache(createHash('sha256').update(answer.bytes).digest('hex'), 'pdf'),
       bytes: answer.bytes,
@@ -463,6 +502,15 @@ export async function openBrowserPath(
   };
 
   const render = async (req: FetchRequest): Promise<FetchResult> => {
+    if (commissionReport(req)) {
+      return download(
+        {
+          ...req,
+          maxBytes: Math.min(req.maxBytes ?? UNTRUSTED_PAGE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES),
+        },
+        null,
+      );
+    }
     if (req.formPdf) {
       if (req.class !== 'adapter' || (req.method ?? 'GET') !== 'GET' || req.body !== undefined)
         throw new FetchRequestError('a form needs an adapter GET');
@@ -653,7 +701,8 @@ export async function openBrowserPath(
     const started = clock.now();
     const url = httpsUrl(req.url);
     const maxBytes = req.maxBytes ?? UNTRUSTED_FILE_MAX_BYTES;
-    if (key === null && !req.formPdf) throw new FetchRequestError('a download needs a destination');
+    if (key === null && !req.formPdf && !commissionReport(req))
+      throw new FetchRequestError('a download needs a destination');
     if (req.from === 'page_request') {
       return pageRequest(req, url, key, started);
     }
@@ -689,7 +738,7 @@ export async function openBrowserPath(
     gate.begin();
     const page = await driver.newPage();
     current = page;
-    const answer = await page.navigateForFile(url, maxBytes, req.formPdf);
+    const answer = await page.navigateForFile(url, maxBytes, req.formPdf || commissionReport(req));
     if (gate.reloadLoop()) {
       return record('browser.download', url, started, await refused(req, url, 'reload_loop'));
     }
@@ -702,6 +751,13 @@ export async function openBrowserPath(
           await refused(req, url, gate.mainAbort() ?? 'failed'),
         );
       case 'download':
+        if (commissionReport(req) && answer.status === undefined) {
+          return record('browser.download', url, started, {
+            kind: 'error',
+            status: null,
+            reason: 'network',
+          });
+        }
         if (answer.bytes === null) {
           return record('browser.download', url, started, {
             kind: 'error',
@@ -717,7 +773,7 @@ export async function openBrowserPath(
             bytes: answer.bytes,
             contentType: null,
             finalUrl: answer.url,
-            status: 200,
+            status: answer.status ?? 200,
           }),
           answer.url,
         );
