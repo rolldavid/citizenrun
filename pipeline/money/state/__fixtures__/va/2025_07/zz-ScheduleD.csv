@@ -1,0 +1,11 @@
+ScheduleDId,ReportId,CommitteeContactId,FirstName,MiddleName,LastOrCompanyName,Prefix,Suffix,AddressLine1,AddressLine2,City,StateCode,ZipCode,IsIndividual,TransactionDate,Amount,AuthorizingName,ItemOrService,ReportUID
+FIXTURE-D1,1001,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-02 00:00:00,1200.00,Fixture Person,Yard signs,FIXTURE-U1
+FIXTURE-D2,1001,,,,FIXTURE PRINTING COMPANY,,,123 Fixture St,,Testville,ZZ,00000,False,05/30/2025,"$1,300.00",Fixture Person,Yard signs,FIXTURE-U1
+FIXTURE-D3,1001,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-06-01 00:00:00,500.00,Fixture Person,Field staff,FIXTURE-U1
+FIXTURE-D4,1001,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,False,2025-06-05 00:00:00,150.00,Fixture Person,Consulting,FIXTURE-U1
+FIXTURE-D5,1001,,,,Fixture Media Group,,,123 Fixture St,,Testville,ZZ,00000,False,,800.00,Fixture Person,Digital ads,FIXTURE-U1
+FIXTURE-D6,1002,,,,Fixture Bank,,,123 Fixture St,,Testville,ZZ,00000,False,2025-06-15 00:00:00,not stated,Fixture Person,Bank fees,FIXTURE-U2
+FIXTURE-D7,1002,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-06-03 00:00:00,-75.00,Fixture Person,Refund,FIXTURE-U2
+FIXTURE-D8,1003,,,,Fixture Printing Company,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-10 00:00:00,400.00,Fixture Person,Yard signs,FIXTURE-U3
+FIXTURE-D9,1004,,,,Fixture Postal Service Center,,,123 Fixture St,,Testville,ZZ,00000,False,2025-03-05 00:00:00,250.00,Fixture Person,Postage,FIXTURE-U4
+FIXTURE-D10,1005,,,,Fixture Organisation,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-01 00:00:00,999.00,Fixture Person,Fixture,FIXTURE-U5
