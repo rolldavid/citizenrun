@@ -53,7 +53,24 @@ special_districts:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
           quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
           citation: 's. 191.005(1)(a), F.S.'
-        powers: []
+        # D-942: fire-district-board has no national default, so these rows are the board's only
+        # powers. Above 3.75 operating mills the levy needs the district's electors (s. 191.009(1)).
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.009'
+            quote: 'An elected board may levy and assess ad valorem taxes on all taxable property in the district to construct, operate, and maintain district facilities and services, to pay the principal of, and interest on, general obligation bonds of the district, and to provide for any sinking or other funds established in connection with such bonds.'
+            citation: 's. 191.009(1), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.008'
+            quote: 'The compensation and other conditions of employment of the officers and employees of the district shall be provided by the board.'
+            citation: 's. 191.008(2), F.S.'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.006'
+            quote: 'To select as a depository for its funds any qualified public depository as defined in s. 280.02 which meets all the requirements of chapter 280 and has been designated by the Chief Financial Officer as a qualified public depository, upon such terms and conditions as to the payment of interest upon the funds deposited as the board deems just and reasonable.'
+            citation: 's. 191.006(16), F.S.'
         pay: { local: true }
         pay_range:
           min_cents: 0
@@ -160,7 +177,19 @@ special_districts:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
           quote: 'The office of the supervisor of a soil and water conservation district is a nonpartisan office, and candidates for such office are prohibited from campaigning or qualifying for election based on party affiliation.'
           citation: 's. 582.18(1), F.S.'
-        powers: []
+        # D-942: the type's default (soil-water-conservation) is carried with its quote; a district
+        # levies no tax under chapter 582.
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.20'
+            quote: 'To conduct agricultural best management practices demonstration projects and projects for the conservation, protection, and restoration of soil and water resources'
+            citation: 's. 582.20(2), F.S.'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.20'
+            quote: 'The supervisors may also employ additional permanent and temporary staff, as needed, and determine their qualifications, duties, and compensation.'
+            citation: 's. 582.20(9), F.S.'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -251,7 +280,14 @@ special_districts:
           source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
           quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
           citation: 's. 388.101(1), F.S.'
-        powers: []
+        # D-942: special-district-other has no national default; above 1 mill the tax needs the
+        # district's electors (s. 388.221(1)).
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.221'
+            quote: 'The board of commissioners of such district may levy upon all of the real and personal taxable property in said district a special tax not exceeding 1 mill on the dollar during each year as maintenance tax to be used solely for the purposes authorized and prescribed by this chapter.'
+            citation: 's. 388.221(1), F.S.'
         pay: { local: true }
         pay_range: null
         benefits: null
