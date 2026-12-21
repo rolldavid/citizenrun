@@ -18,9 +18,11 @@ on:
 permissions:
   contents: read
 
+# Preserve waiting state repairs when scheduled work arrives. Keep one writer.
 concurrency:
   group: pipeline-local
   cancel-in-progress: false
+  queue: max
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
 # The plan job lists the states stage 4 wrote (a dispatch, the states it names) and splits the

@@ -945,7 +945,11 @@ describe('both pipeline workflows', () => {
       // The workflow's name is its file name without `.yml`, and check-workflows requires the
       // group to equal that name.
       expect(flow.name, file).toBe(file.replace(/\.yml$/, ''));
-      expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
+      expect(flow.concurrency, file).toEqual({
+        group: flow.name,
+        'cancel-in-progress': false,
+        queue: 'max',
+      });
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry.permissions, `${file} ${id}`).toBeUndefined();
       }
@@ -3016,7 +3020,11 @@ describe('pipeline-ops.yml', () => {
     expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
-    expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
+    expect(ops.concurrency).toEqual({
+      group: 'pipeline-ops',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
     expect(Object.keys(ops.jobs)).toEqual([
       'ops',
       'coverage-diff',
@@ -4341,7 +4349,11 @@ describe('pipeline-local.yml', () => {
       states: { description: expect.any(String), type: 'string', default: 'all' },
     });
     expect(local.permissions).toEqual({ contents: 'read' });
-    expect(local.concurrency).toEqual({ group: 'pipeline-local', 'cancel-in-progress': false });
+    expect(local.concurrency).toEqual({
+      group: 'pipeline-local',
+      'cancel-in-progress': false,
+      queue: 'max',
+    });
     expect(text('pipeline-local.yml')).not.toMatch(/upload-artifact|pull_request_target/);
   });
 
