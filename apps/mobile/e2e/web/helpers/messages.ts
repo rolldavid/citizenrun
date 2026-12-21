@@ -14,7 +14,15 @@ import type {
   UnreadMessageCounts,
 } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
+import type {
+  Browser,
+  BrowserContext,
+  Locator,
+  Page,
+  Request,
+  Response,
+  WebSocket,
+} from '@playwright/test';
 
 import { SELECTORS } from '../../selectors.ts';
 import { apiHeaders, operationPath, pathOf } from './api.ts';
@@ -29,6 +37,8 @@ export type Member = { handle: string; id: string; context: BrowserContext; page
 /** The realtime socket's path. */
 export const SOCKET_PATH = '/v1/ws';
 const LIVE_WAIT_MS = 30_000;
+/** How often `withLiveSocket` looks at what the page has done. */
+const LIVE_POLL_MS = 50;
 
 /**
  * A signed-in context and page for a seed account, with that account's client address. The page
@@ -108,32 +118,75 @@ export async function unreadCounts(member: Member): Promise<UnreadMessageCounts>
 }
 
 /**
- * Runs `navigate` and resolves once the page's realtime socket has been made and the badge counts
- * the app asks for again once it opens (the resync) have answered.
+ * Runs `navigate` and resolves once the page's realtime socket is open and its badge counts are
+ * settled. The resync of every open asks for Me again, on every route, so a request for Me made
+ * after the socket shows the open. It asks for the counts again too, but the query client starts
+ * no second request while their first is still out, so no later request for them can be waited
+ * for: the wait is for the counts to have answered and for no request for either to be out.
+ * The order is that of the page's own events, not of two clocks.
  */
 export async function withLiveSocket(page: Page, navigate: () => Promise<unknown>): Promise<void> {
-  const made: { at: number | null } = { at: null };
-  const socket = page
-    .waitForEvent('websocket', {
-      predicate: (ws) => new URL(ws.url()).pathname === SOCKET_PATH,
-      timeout: LIVE_WAIT_MS,
-    })
-    .then(() => {
-      made.at = Date.now();
-    });
+  const mePath = operationPath('getMe');
   const countsPath = operationPath('getUnreadMessageCounts');
-  const resynced = page.waitForResponse(
-    (response) =>
-      made.at !== null &&
-      response.request().method() === 'GET' &&
-      new URL(response.url()).pathname === countsPath &&
-      response.request().timing().startTime >= made.at &&
-      response.ok(),
-    { timeout: LIVE_WAIT_MS },
-  );
-  await navigate();
-  await socket;
-  await resynced;
+  const seen = { socket: false, resync: false, counts: false };
+  const out = new Set<Request>();
+  const onSocket = (socket: WebSocket): void => {
+    if (new URL(socket.url()).pathname === SOCKET_PATH) {
+      seen.socket = true;
+    }
+  };
+  const onRequest = (request: Request): void => {
+    const { pathname } = new URL(request.url());
+    if (request.method() !== 'GET' || (pathname !== mePath && pathname !== countsPath)) {
+      return;
+    }
+    out.add(request);
+    if (pathname === mePath && seen.socket) {
+      seen.resync = true;
+    }
+  };
+  const onResponse = (response: Response): void => {
+    const asked = out.has(response.request()) && response.ok();
+    if (asked && new URL(response.url()).pathname === countsPath) {
+      seen.counts = true;
+    }
+  };
+  const onEnd = (request: Request): void => {
+    out.delete(request);
+  };
+  const waitsFor = (): string => {
+    if (!seen.socket) {
+      return 'its socket';
+    }
+    if (!seen.resync) {
+      return 'the resync';
+    }
+    if (!seen.counts) {
+      return 'its counts';
+    }
+    return out.size > 0 ? 'an answer' : 'nothing';
+  };
+  page.on('websocket', onSocket);
+  page.on('request', onRequest);
+  page.on('response', onResponse);
+  page.on('requestfinished', onEnd);
+  page.on('requestfailed', onEnd);
+  try {
+    await navigate();
+    await expect
+      .poll(waitsFor, {
+        message: 'What the page still waits for before it is live',
+        intervals: [LIVE_POLL_MS],
+        timeout: LIVE_WAIT_MS,
+      })
+      .toBe('nothing');
+  } finally {
+    page.off('websocket', onSocket);
+    page.off('request', onRequest);
+    page.off('response', onResponse);
+    page.off('requestfinished', onEnd);
+    page.off('requestfailed', onEnd);
+  }
 }
 
 /**
