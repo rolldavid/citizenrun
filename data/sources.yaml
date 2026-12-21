@@ -18013,6 +18013,23 @@
   schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
   fetch_class: crawl
 
+- id: vt-sos-justices
+  kind: crawl_host
+  name: '2025–2026 Vermont Justices of the Peace'
+  publisher: 'Vermont Secretary of State, Elections Division'
+  url: https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_descriptions/vermont_justices_of_the_peace.pdf
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-20
+  basis: 'Public office facts only. The state portal policies do not restrict automated reading or reuse of these facts.'
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State, Elections Division'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: VT
+  notes: 'December 4, 2025 roster linked by https://sos.vermont.gov/elections/election-info-resources/town-meeting-local-elections. Require the reviewed document and 2020 Census and modeled seat classes to agree. Exclude orange entries valid only in 2024, uncertain groups, incumbency conflicts and contacts. No individual service dates or party inferred. Stop before February 1, 2027 under 4 V.S.A. § 491.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: vt-sos-selectboard
   kind: crawl_host
   name: 'Vermont Selectboard Members'

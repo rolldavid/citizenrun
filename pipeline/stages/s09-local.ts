@@ -425,6 +425,12 @@ import {
 import { ctHoldings } from './local/ct-towns.ts';
 import { vtBook, vtBooks, vtPeriod, readVtTown } from '../sources/state-local-rosters/vt-towns.ts';
 import { vtHoldings } from './local/vt-towns.ts';
+import {
+  VT_JP,
+  justicePeriod,
+  readVtJustices,
+} from '../sources/state-local-rosters/vt-justices.ts';
+import { vtJusticeHoldings } from './local/vt-justices.ts';
 import { wiTownSeats } from './local/wi-towns.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
@@ -1526,7 +1532,7 @@ export function placeDirectoryRows(input: {
   }
   for (const row of input.rows) {
     // Connecticut and Vermont registers are supplemental only after all current sources.
-    if (isCtBook(row.directory) || vtBook(row.directory)) continue;
+    if (isCtBook(row.directory) || vtBook(row.directory) || row.directory === VT_JP) continue;
     const status = input.outcomes?.[row.directory];
     const carried = status !== undefined && interrupted.has(status);
     const original = input.retainedChecks?.[row.directory];
@@ -3109,6 +3115,9 @@ async function runRosters(
           ctPeriod(ctx.today) &&
           ctBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'VT' &&
+          justicePeriod(ctx.today) &&
+          stored?.payload.outcomes[VT_JP] === undefined) ||
+        (state === 'VT' &&
           vtPeriod(ctx.today) &&
           vtBooks.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'WI' &&
@@ -3587,7 +3596,7 @@ async function runRosters(
   }
 
   if (state === 'VT' && directories.read) {
-    const found = vtHoldings({
+    const vtInput = {
       read: directories.read,
       today: ctx.today,
       units,
@@ -3599,7 +3608,11 @@ async function runRosters(
         ...officeholders.filter((h) => h.until === null).map((h) => h.office_key),
         ...holdings.map((h) => h.officeKey),
       ]),
-    });
+    };
+    const found = vtHoldings(vtInput);
+    const justices = vtJusticeHoldings(vtInput);
+    appendAll(holdings, justices);
+    counts['vt_justice_supplemental'] = justices.length;
     counts['vt_town_supplemental'] = found.length;
     appendAll(holdings, found);
   }
@@ -3901,7 +3914,10 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [VA_CIRCUIT.key, readVaCircuit],
     [VA_SHERIFFS.key, readVaSheriffs],
   ],
-  VT: vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
+  VT: [
+    ...vtBooks.map((s): DirectoryReader => [s.key, (ctx) => readVtTown(ctx, s)]),
+    [VT_JP, readVtJustices],
+  ],
   WA: [
     [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
     [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
