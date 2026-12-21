@@ -9,7 +9,15 @@ import {
 } from '@citizenrun/shared';
 import type { SendMessageBody } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
-import type { APIResponse, Page, Request, Response, Route, WebSocket } from '@playwright/test';
+import type {
+  APIResponse,
+  Locator,
+  Page,
+  Request,
+  Response,
+  Route,
+  WebSocket,
+} from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
@@ -94,6 +102,32 @@ function isSend(request: Request): boolean {
 /** The bubbles of a page that hold the text. */
 function bubbles(page: Page, text: string) {
   return page.getByTestId(messages.bubble).filter({ hasText: text });
+}
+
+/** Where an element's lower edge is drawn, what it says, and whether it shows a picture. */
+type Drawn = { bottom: number; text: string; photo: boolean };
+
+/**
+ * The lowest element a locator finds that is drawn, or null when none is: of a thread's bubbles,
+ * the newest. A thread's list reuses its cells, so the order of the page is not the order of the
+ * thread once it is long, and the page's last bubble need not be the newest message.
+ */
+function lowest(found: Locator): Promise<Drawn | null> {
+  return found.evaluateAll((elements) => {
+    let last: { bottom: number; text: string; photo: boolean } | null = null;
+    for (const element of elements) {
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0 && (last === null || box.bottom > last.bottom)) {
+        const picture = element.querySelector('img')?.getBoundingClientRect();
+        last = {
+          bottom: box.bottom,
+          text: element.textContent,
+          photo: picture !== undefined && picture.width > 0 && picture.height > 0,
+        };
+      }
+    }
+    return last;
+  });
 }
 
 /** Types into the thread's composer and sends; returns the answer to the send. */
@@ -202,11 +236,11 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     const seen = a.page.getByTestId(messages.seen);
     await expect(seen).toBeVisible({ timeout: LIVE_MS });
     const seenBox = await seen.boundingBox();
-    const helloBox = await hello.last().boundingBox();
-    if (seenBox === null || helloBox === null) {
+    const newestHello = await lowest(hello);
+    if (seenBox === null || newestHello === null) {
       throw new Error('"Seen" or the message is not drawn');
     }
-    expect(seenBox.y).toBeGreaterThanOrEqual(helloBox.y + helloBox.height - 1);
+    expect(seenBox.y).toBeGreaterThanOrEqual(newestHello.bottom - 1);
     await expectNoA11yViolations(a.page);
     await shot(a.page, 'messages-thread', { mask: timeMasks(a.page) });
     const replies = bubbles(a.page, REPLY);
@@ -313,12 +347,26 @@ test('messages arrive live, requests wait, and polling covers a closed socket', 
     await a.page.getByTestId(messages.send).click();
     expectSent(await photoAnswered);
     const sentAt = Date.now();
-    const ownPhoto = a.page.getByTestId(messages.bubble).last();
-    await expect(ownPhoto).toContainText(t('common:ui.message.processing'));
-    await expect(ownPhoto.locator('img')).toBeVisible({ timeout: PROCESSED_MS });
-    await expect(bInbox.getByTestId(messages.bubble).last().locator('img')).toBeVisible({
-      timeout: Math.max(LIVE_MS, PROCESSED_MS - (Date.now() - sentAt)),
-    });
+    // The photo is the newest message of the thread on both pages: the bubble drawn lowest.
+    const newestOfA = (): Promise<Drawn | null> => lowest(a.page.getByTestId(messages.bubble));
+    const newestOfB = (): Promise<Drawn | null> => lowest(bInbox.getByTestId(messages.bubble));
+    await expect
+      .poll(async () => (await newestOfA())?.text ?? '', {
+        message: "A's photo is being processed",
+      })
+      .toContain(t('common:ui.message.processing'));
+    await expect
+      .poll(async () => (await newestOfA())?.photo ?? false, {
+        message: "A's newest bubble shows the photo",
+        timeout: PROCESSED_MS,
+      })
+      .toBe(true);
+    await expect
+      .poll(async () => (await newestOfB())?.photo ?? false, {
+        message: "B's newest bubble shows the photo",
+        timeout: Math.max(LIVE_MS, PROCESSED_MS - (Date.now() - sentAt)),
+      })
+      .toBe(true);
     await expectNoA11yViolations(a.page);
     await expectNoA11yViolations(bInbox);
 
