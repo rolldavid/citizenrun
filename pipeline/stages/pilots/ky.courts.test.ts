@@ -8,14 +8,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { kyRules } from '@citizenrun/rules/states/ky';
 import { kyCourtsPart } from '@citizenrun/rules/states/ky/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -357,5 +360,245 @@ describe('Kentucky courts family', () => {
     expect(trackView(district, '2026-11-03')).toEqual([
       ['write_in', '2025-11-05', '2026-08-24', '16:00', null],
     ]);
+  });
+});
+
+// The statute pass of the courts family, on the merged template (every fragment of
+// data/templates/ky) with the state's composed rules, over the same saved units. Every power is
+// quoted from the Constitution or the Kentucky Revised Statutes as the Legislative Research
+// Commission publishes them; every expected value is written by hand from those sections.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ky');
+const KRS = 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=';
+const CONSTITUTION =
+  'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=';
+const LAUREL = '21125';
+
+type PowerRow = [string, number];
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Kentucky statute pass, court', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: kyRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's entries of this family's types. */
+  function courtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(merged.template.template)
+      .map(({ entry }) => entry)
+      .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    return only(courtEntries().filter((e) => e.key === key));
+  }
+
+  /** Every entry of the family's fragment (the merged run keeps only its saved units' courts). */
+  function fragmentEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(fragment.template)
+      .map(({ entry }) => entry)
+      .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedOffice(title: string) {
+    return only(officesOf(merged, 'state:KY').filter((o) => o.title === title));
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // KRS 532.075(1): the Supreme Court reviews every death sentence the Circuit Court imposes.
+  const SUPREME_COURT: PowerRow[] = [['bail-and-sentencing', 2]];
+  // Ky. Const. § 110(2)(b): the Circuit Court's judgments impose the felony sentences; KRS 383.270:
+  // a forcible detainer appealed to it ends in its own judgment of restitution.
+  const CIRCUIT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 2],
+  ];
+  // KRS 24A.110(2): misdemeanours, violations and ordinances, and bail before trial, exclusively;
+  // KRS 383.210(1): forcible entry and detainer complaints go to the District Court.
+  const DISTRICT: PowerRow[] = [
+    ['bail-and-sentencing', 3],
+    ['housing-court', 2],
+  ];
+
+  const CASES: [title: string, key: string, powers: PowerRow[]][] = [
+    [SUPREME('Seventh'), 'supreme-court-justice-district-7', SUPREME_COURT],
+    [SUPREME('First'), 'supreme-court-justice-district-1', SUPREME_COURT],
+    ['Circuit Judge, Sixteenth Judicial Circuit', 'circuit-judge-circuit-16', CIRCUIT],
+    ['Circuit Judge, Twenty-seventh Judicial Circuit', 'circuit-judge-circuit-27', CIRCUIT],
+    ['District Judge, Second Judicial District', 'district-judge-district-2', DISTRICT],
+    ['District Judge, Thirty-fifth Judicial District', 'district-judge-district-35', DISTRICT],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [title, key, powers] of CASES) {
+      const written = mergedEntry(key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      expect(
+        powersOf(title)
+          .map((r) => [r.power_id, r.relevance, r.quote, r.source_url])
+          .sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+    }
+    expect(
+      powersOf('District Judge, Twenty-seventh Judicial District')
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        `${KRS}20690`,
+        'The District Court has exclusive jurisdiction to make a final disposition of any charge or a public offense denominated as a misdemeanor or violation, except where the charge is joined with an indictment for a felony, and all violations of county, urban-county, or city ordinances and, prior to trial, to commit the defendant to jail or hold him to bail or other form of pretrial release.',
+      ],
+      [
+        'housing-court',
+        `${KRS}35701`,
+        'Upon complaint by a person aggrieved by a forcible entry or detainer to the District Court of the county in which the land or tenement, or a principal part thereof, lies, a warrant shall issue to the sheriff or any constable',
+      ],
+    ]);
+    expect(
+      powersOf('Circuit Judge, Second Judicial Circuit')
+        .map((r) => [r.power_id, r.source_url, r.quote])
+        .sort(byPower),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        `${CONSTITUTION}121`,
+        'Appeals from a judgment of the Circuit Court imposing a sentence of death or life imprisonment or imprisonment for twenty years or more shall be taken directly to the Supreme Court.',
+      ],
+      [
+        'housing-court',
+        `${KRS}35713`,
+        'After a cause is returned to the circuit court, execution for cost, or for restitution, shall issue from the office of that court, according to the judgment in the cause.',
+      ],
+    ]);
+    expect(powersOf(SUPREME('Third')).map((r) => [r.power_id, r.source_url, r.quote])).toEqual([
+      [
+        'bail-and-sentencing',
+        `${KRS}20044`,
+        'Whenever the death penalty is imposed for a capital offense, and upon the judgment becoming final in the Circuit Court, the sentence shall be reviewed on the record by the Supreme Court.',
+      ],
+    ]);
+    // Every entry of a court in the fragment carries the same grants, quoted the same.
+    const groups: [prefix: string, count: number, first: string][] = [
+      ['supreme-court-justice-district-', 7, 'supreme-court-justice-district-1'],
+      ['circuit-judge-circuit-', 57, 'circuit-judge-circuit-1'],
+      ['district-judge-district-', 59, 'district-judge-district-1'],
+    ];
+    for (const [prefix, count, first] of groups) {
+      const entries = fragmentEntries().filter((e) => e.key.startsWith(prefix));
+      expect(entries, prefix).toHaveLength(count);
+      for (const entry of entries) {
+        expect(entry.powers, entry.key).toEqual(entries.find((e) => e.key === first)?.powers);
+      }
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The circuit and district judges' lists hold the type's two defaults, now quoted.
+    expect([...(defaults.get('trial-judge') ?? [])].sort(byPower)).toEqual(CIRCUIT);
+    // The Court of Appeals: the type has no default, and its jurisdiction (Ky. Const. § 111(2),
+    // KRS 22A.020) grants no power of the list, so no rows.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    const appeals = fragmentEntries().filter((e) => e.key.startsWith('court-of-appeals-judge-'));
+    expect(appeals).toHaveLength(7);
+    for (const entry of appeals) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
+    for (const ordinal of ['First', 'Third', 'Sixth', 'Seventh']) {
+      expect(powersOf(APPEALS(ordinal)), ordinal).toEqual([]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Laurel (21125) lies in the 27th circuit and the 27th judicial district (KRS 23A.020(27),
+    // 24A.030(27)): four circuit judges (23A.050) and two district judges (24A.050).
+    const sets = merged.template.template.county_sets;
+    for (const id of ['court-circuit-27', 'court-district-27']) {
+      expect(only(sets.filter((s) => s.id === id)).counties, id).toContain(LAUREL);
+    }
+    const view = (title: string) => {
+      const o = mergedOffice(title);
+      return [o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key];
+    };
+    expect(view('Circuit Judge, Twenty-seventh Judicial Circuit')).toEqual([
+      'trial-judge',
+      4,
+      8,
+      false,
+      'county_union:KY:court-circuit-27',
+    ]);
+    expect(view('District Judge, Twenty-seventh Judicial District')).toEqual([
+      'trial-judge',
+      2,
+      4,
+      false,
+      'county_union:KY:court-district-27',
+    ]);
+    const district = only(
+      merged.expand.districts.filter((d) => d.source_key === 'county_union:KY:court-circuit-27'),
+    );
+    expect([district.name, district.geometry_quality]).toEqual([
+      'Twenty-seventh Judicial Circuit',
+      'exact',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Ky. Const. § 119: "All terms commence on the first Monday in January next succeeding the
+    // regular election for the office."
+    const rule = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    expect(fragmentEntries()).toHaveLength(130);
+    for (const entry of fragmentEntries()) {
+      expect(
+        [entry.term_start?.value, entry.term_start?.citation, entry.term_start?.source_url],
+        entry.key,
+      ).toEqual([rule, 'Ky. Const. § 119', `${CONSTITUTION}136`]);
+    }
+    // District judges elected on 3 November 2026 take office on Monday 4 January 2027; circuit
+    // judges elected on 5 November 2030, on Monday 6 January 2031.
+    const district = mergedEntry('district-judge-district-27').term_start?.value;
+    expect(district === undefined ? null : termStartDate(district, 2026)).toBe('2027-01-04');
+    const circuit = mergedEntry('circuit-judge-circuit-27').term_start?.value;
+    expect(circuit === undefined ? null : termStartDate(circuit, 2030)).toBe('2031-01-06');
+  });
+
+  it('no judge stands for retention', () => {
+    // Ky. Const. § 117: every justice and judge is elected; a vacancy is filled by appointment
+    // until the next regular election (§ 118), with no retention vote.
+    for (const entry of fragmentEntries()) {
+      expect(entry.retention, entry.key).toBeNull();
+    }
+    const slugs = officesOf(merged, 'state:KY')
+      .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+      .map((o) => o.slug);
+    expect(slugs).toHaveLength(16);
+    for (const slug of slugs) {
+      expect(
+        electionsOf(merged, slug).filter((e) => e.kind === 'retention'),
+        slug,
+      ).toEqual([]);
+    }
   });
 });
