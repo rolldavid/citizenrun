@@ -673,7 +673,15 @@ function writeInTrack(contest: ContestRef): TrackOut {
     fee: null,
     signatures: null,
     alternatives: [],
-    whereToFile: computed('the election authority', WRITE_IN_WHERE),
+    // The primary's own section (and 2022's special act) also names the
+    // recipient. Do not borrow the general-election proof for that field.
+    whereToFile:
+      contest.kind === 'primary'
+        ? computed('the proper election authority or authorities', {
+            ...closesOn.citation,
+            quote: 'with the proper election authority or authorities',
+          })
+        : computed('the election authority', WRITE_IN_WHERE),
     withdrawalDeadline: null,
   };
 }
@@ -1116,7 +1124,57 @@ function only(t: RunPlanTemplate): RunPlanTable[number]['versions'] {
   return [{ validFrom: t.validFrom, validTo: null, rule: t }];
 }
 
+// A write-in declaration is separate from nomination papers. Neither the
+// ordinary petition nor a campaign committee follows from choosing this route.
+function writeInPlan(notes: StepNotes): RunPlanTemplate {
+  return {
+    state: STATE,
+    validFrom: '2026-12-20',
+    steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
+      ...step,
+      formKinds: [...step.formKinds],
+      note: notes[step.id] ?? null,
+    })),
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+}
+
+// Precinct committeepersons are elected at the primary. Section 7-59(b)
+// specifies the form and filing authority. Do not carry a local-cycle form
+// number into the next general primary or treat a declaration as an election.
+const PRECINCT_WRITE_IN = writeInPlan({
+  prepare_declaration: note(
+    '7-59',
+    'Forms for the declaration of intent to be a write-in candidate shall be supplied by the election authorities. Such declaration shall specify the office for which the person seeks nomination or election as a write-in candidate.',
+  ),
+  file_paperwork: note(
+    '7-59',
+    'notarized declarations of intent to be write-in candidates with the proper election authority or authorities',
+  ),
+});
+
+// The state guide covers both consolidated dates. It identifies the form,
+// not an entitlement to run or a fillable asset. Deadlines stay on the track.
+const MUNICIPAL_WRITE_IN_2027 = writeInPlan({
+  prepare_declaration: {
+    sourceUrl:
+      'https://www.elections.il.gov/agencyforms/1%20CANDIDATES%20GUIDE/2027%20Candidates%20Guide.pdf',
+    ruleCitation:
+      'Illinois State Board of Elections, 2027 Candidates Guide, Write-In Candidates (10 ILCS 5/7-59(b), 17-16.1, 18-9.1)',
+    quote:
+      'A write-in candidate must file a notarized Declaration of Intent to be a Write-In Candidate (SBE Form P-1F)',
+  },
+});
+const MUNICIPAL_WRITE_IN_TYPES = new Set(['mayor', 'city-officer', 'city-council']);
+
 const IL_RUN_PLANS: RunPlanTable = [
+  {
+    officeTypes: ['party-precinct-committee'],
+    tracks: ['write_in'],
+    versions: only(PRECINCT_WRITE_IN),
+  },
   // The township caucus nominee: the caucus certificate is its party_primary track (contract gap 2).
   {
     officeTypes: ['township-board', 'township-officer'],
@@ -1180,5 +1238,12 @@ export const ilBaseRules: StateRules = {
   filingTracks: ({ office, contest }) => filingTracks(office, contest),
   certificationDate: ({ office, contest }) => certificationDate(office, contest),
   countyPay: () => null,
-  runPlan: (officeTypeId, track, on) => selectRunPlan(IL_RUN_PLANS, officeTypeId, track, on),
+  runPlan: (officeTypeId, track, on) => {
+    if (track === 'write_in' && MUNICIPAL_WRITE_IN_TYPES.has(officeTypeId)) {
+      return on >= MUNICIPAL_WRITE_IN_2027.validFrom && on <= '2027-04-06'
+        ? MUNICIPAL_WRITE_IN_2027
+        : null;
+    }
+    return selectRunPlan(IL_RUN_PLANS, officeTypeId, track, on);
+  },
 };
