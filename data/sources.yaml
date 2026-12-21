@@ -30032,7 +30032,7 @@
 
 - id: ga-coag-officers
   kind: crawl_host
-  name: 'Who''s Who in Your County'
+  name: "Who's Who in Your County"
   publisher: 'Constitutional Officers Association of Georgia'
   url: https://coagonline.org/resources
   terms_url: https://coagonline.org/privacy-statement
