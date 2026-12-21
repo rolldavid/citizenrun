@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -748,7 +749,13 @@ describe('pipeline-bundle.yml', () => {
   });
 
   it('has the plan, the stage matrix, the bundle job and then the freshness job, each with its time limit', () => {
-    expect(Object.keys(bundle.jobs)).toEqual(['plan', 'stages', 'bundle', 'freshness']);
+    expect(Object.keys(bundle.jobs)).toEqual([
+      'plan',
+      'pay-repair',
+      'stages',
+      'bundle',
+      'freshness',
+    ]);
     expect(job(bundle, 'plan')['timeout-minutes']).toBe(15);
     expect(job(bundle, 'stages')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
@@ -767,7 +774,10 @@ describe('pipeline-bundle.yml', () => {
     expect(planScript).toContain('.stale');
     expect(planScript).toContain('states=\\(.groups | join(",")');
     const stages = job(bundle, 'stages');
-    expect(stages.needs).toBe('plan');
+    expect(stages.needs).toEqual(['plan', 'pay-repair']);
+    expect(stages.if).toContain('!cancelled()');
+    expect(stages.if).toContain("needs.plan.result == 'success'");
+    expect(stages.if).not.toContain('needs.pay-repair.result');
     expect(stages.strategy).toEqual({
       matrix: { group: '${{ fromJSON(needs.plan.outputs.groups) }}' },
       'max-parallel': 20,
@@ -803,6 +813,56 @@ describe('pipeline-bundle.yml', () => {
     expect(heap).toBeDefined();
     expect(stages.env).toEqual({ ...bundleEnv, PIPELINE_BROWSER: '1' });
   });
+
+  it('serializes both pay writers and confines the check to the planned states', () => {
+    const repair = job(bundle, 'pay-repair');
+    const group = { group: 'pipeline-pay-writer', 'cancel-in-progress': false, queue: 'max' };
+    expect(job(base, 'pay').concurrency).toEqual(group);
+    expect(repair.concurrency).toEqual(group);
+    expect(repair.needs).toBe('plan');
+    expect(repair.if).toContain("needs.plan.outputs.pay_idle == 'true'");
+    expect(repair.env?.STATES).toBe('${{ needs.plan.outputs.states }}');
+    expect(repair['timeout-minutes']).toBe(15);
+    expect(runs(bundle, 'pay-repair')).toEqual([
+      'pnpm run pipeline pay --state "$STATES" --repair statutes',
+    ]);
+  });
+
+  it.each([
+    ['idle', [{ name: 'known', status: 'in_progress' }], true],
+    ['finished', [{ name: 'pay', status: 'completed' }], true],
+    ['busy', [{ name: 'pay', status: 'in_progress' }], false],
+    ['unavailable', null, false],
+  ] as const)(
+    'checks just the pay job, without waiting or printing payloads (%s)',
+    (_, jobs, idle) => {
+      const step = job(bundle, 'plan').steps.find((s) => s.id === 'pay');
+      expect(step?.env?.GH_TOKEN).toBe('${{ github.token }}');
+      expect(step?.['continue-on-error']).toBe(true);
+      const script = step?.run?.split('\n').slice(1, -2).join('\n') ?? '';
+      expect(script).toContain('AbortSignal.timeout(15000)');
+      const dir = mkdtempSync(join(tmpdir(), 'pay-plan-'));
+      const output = join(dir, 'result');
+      const summary = join(dir, 'summary');
+      try {
+        const stub = `globalThis.fetch=async path=>({ok:${String(jobs !== null)},json:async()=>path.includes("workflows/")?{total_count:1,workflow_runs:[{id:42}]}:{total_count:1,jobs:${JSON.stringify(jobs)},extra:"Private fixture"}});`;
+        const result = spawnSync(process.execPath, ['--input-type=module'], {
+          encoding: 'utf8',
+          input: stub + script,
+          env: { GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary, STATES: 'KS,MD' },
+        });
+        expect(result.status, result.stderr).toBe(0);
+        expect(result.stdout + result.stderr).not.toContain('Private fixture');
+        expect(readFileSync(output, 'utf8')).toBe('idle=' + String(idle) + '\n');
+        if (!idle)
+          expect(readFileSync(summary, 'utf8')).toContain(
+            'pipeline-bundle.yml on main with kind=full and states=KS,MD',
+          );
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 
   it('the freshness job runs after the bundle, reports only and never blocks it', () => {
     const freshness = job(bundle, 'freshness');
@@ -951,7 +1011,9 @@ describe('both pipeline workflows', () => {
         queue: 'max',
       });
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        expect(entry.permissions, `${file} ${id}`).toBeUndefined();
+        if (file === 'pipeline-bundle.yml' && id === 'plan')
+          expect(entry.permissions).toEqual({ contents: 'read', actions: 'read' });
+        else expect(entry.permissions, `${file} ${id}`).toBeUndefined();
       }
     }
   });
@@ -984,6 +1046,13 @@ describe('both pipeline workflows', () => {
       expect(body, file).not.toContain('pull_request_target');
       // Every secret is read from the Environment by name; no value is written in the file.
       for (const line of body.split('\n').filter((row) => /secret|token|password/i.test(row))) {
+        if (file === 'pipeline-bundle.yml' && line.includes('GH_TOKEN')) {
+          expect([
+            'GH_TOKEN: ${{ github.token }}',
+            "signal, redirect: 'error', headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN },",
+          ]).toContain(line.trim());
+          continue;
+        }
         if (file === 'pipeline-bundle.yml' && line.trim().startsWith('NY_OPENLEG_API_KEY:')) {
           expect(line.trim()).toBe('NY_OPENLEG_API_KEY: ' + OPENLEG_GUARD);
           continue;
@@ -1880,6 +1949,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-base.yml', 'budgets'],
   ['pipeline-base.yml', 'pay'],
   ['pipeline-base.yml', 'finance-links'],
+  ['pipeline-bundle.yml', 'pay-repair'],
   ['pipeline-bundle.yml', 'stages'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],

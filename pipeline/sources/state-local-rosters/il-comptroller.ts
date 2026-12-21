@@ -9,7 +9,7 @@ import { holderName, words } from './types.ts';
 export const IL_UNITS = 'https://files.illinoiscomptroller.gov/LocGov/UnitData.csv';
 export const IL_FISCAL =
   'https://illinoiscomptroller.gov/constituent-services/local-government/local-government-warehouse/landingpage';
-const code = z.string().regex(/^\d{3}\/\d{3}\/(?:01|30|32)$/);
+const code = z.string().regex(/^\d{3}\/\d{3}\/(?:01|10|30|32)$/);
 const label = z
   .string()
   .max(80)
@@ -18,8 +18,8 @@ export const IllinoisOfficer = z.strictObject({
   county: label,
   unit: label,
   code,
-  kind: z.enum(['Township', 'City', 'Village']),
-  title: z.enum(['Supervisor', 'Mayor', 'President', 'Clerk']),
+  kind: z.enum(['Township', 'City', 'Village', 'Public Library District']),
+  title: z.enum(['Supervisor', 'Mayor', 'President', 'Clerk', 'Treasurer']),
   role: z.enum(['CEO', 'CFO']),
   first: label,
   last: label,
@@ -46,7 +46,14 @@ const roles = {
   Township: { number: '01', title: 'Supervisor' },
   City: { number: '30', title: 'Mayor' },
   Village: { number: '32', title: 'President' },
+  'Public Library District': { number: '10', title: 'President' },
 } as const;
+
+// 65 ILCS 5/1-1-2.1 permits this title for a village president. Keep
+// the reported title in evidence and compare both spellings for conflicts.
+export function illinoisTitle(kind: IllinoisOfficer['kind'], title: string) {
+  return kind === 'Village' && title.toLowerCase() === 'mayor' ? 'President' : title;
+}
 
 export function validOfficer(r: IllinoisOfficer) {
   const record = roles[r.kind];
@@ -54,12 +61,15 @@ export function validOfficer(r: IllinoisOfficer) {
   const name = holderName(full);
   return (
     r.code.endsWith('/' + record.number) &&
-    (r.role === 'CEO' ? r.title === record.title : r.title === 'Clerk') &&
+    (r.role === 'CEO'
+      ? illinoisTitle(r.kind, r.title) === record.title
+      : (r.kind !== 'Public Library District' && r.title === 'Clerk') ||
+        (r.kind === 'City' && r.title === 'Treasurer')) &&
     !looksPersonal(officerText(r)) &&
     name?.full === full &&
     name.first === r.first &&
     name.last === r.last &&
-    !/\b(?:unknown|none|vacant|vacancy|pending|unfilled|former|deceased|open|tbd|acting|interim|appoint(?:ed)?|mayor|chair|supervisor|president|clerk|office|village|township|deputy|fiscal|finance|secretary)\b/i.test(
+    !/\b(?:unknown|none|vacant|vacancy|pending|unfilled|former|deceased|open|tbd|acting|interim|appoint(?:ed)?|mayor|chair|supervisor|president|clerk|treasurer|office|village|township|deputy|fiscal|finance|secretary)\b/i.test(
       full,
     )
   );
@@ -125,7 +135,9 @@ export function illinoisOfficials(csv: string) {
       if (!parsed.success || !validOfficer(parsed.data)) continue;
       const r = parsed.data;
       const sameTitle = ['', 'CEO', 'CFO', 'PA', 'TIF', 'FOIA'].filter(
-        (p) => get(p + 'Title').toLowerCase() === r.title.toLowerCase(),
+        (p) =>
+          illinoisTitle(r.kind, get(p + 'Title')).toLowerCase() ===
+          illinoisTitle(r.kind, r.title).toLowerCase(),
       );
       if (
         sameTitle.some(

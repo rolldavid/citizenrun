@@ -15,6 +15,7 @@ import { openBrowserPath } from './browser-path.ts';
 import type { FileAnswer, PathDriver, PathPage, PathResponse } from './browser-path.ts';
 import { HostRegistrySchema } from './hosts.ts';
 import { readHostModes } from './host-modes.ts';
+import { MS_2027_CALENDAR } from './ms-calendar.ts';
 import { MIN_GAP_MS } from './rate.ts';
 import { TestClock, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 import type { TestFetcher } from './test-fakes.ts';
@@ -511,60 +512,73 @@ describe('download', () => {
     },
   );
 
-  const report = {
-    url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
-    state: 'AK',
-    class: 'crawl',
-  } as const;
-
-  it.each([true, false])(
-    'reads only the approved Alaska commission PDF (attachment %s)',
-    async (attachment) => {
-      const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
-      const { path, bucket, browser } = await open({
-        site: () => ({
-          status: 200,
-          contentType: 'application/pdf',
-          dom: '<p>viewer</p>',
-          ...(attachment ? { download: pdf } : { body: pdf.toString() }),
-        }),
-      });
-      const accepted = await path.render(report);
-      if (accepted.kind !== 'ok') throw Error('PDF missing');
-      expect(accepted.contentType).toBe('application/pdf');
-      expect(accepted.cacheKey).toBe(bucketKeys.rawCache(accepted.sha256, 'pdf'));
-      expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
-      expect(browser.sent).toHaveLength(1);
-      for (const other of [
-        { ...report, state: 'AL' },
-        { ...report, url: report.url + '&other=1' },
-      ]) {
-        const result = await path.render(other);
-        if (result.kind === 'ok') expect(result.cacheKey).not.toEqual(accepted.cacheKey);
-      }
+  describe.each([
+    {
+      url: 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34',
+      state: 'AK',
+      class: 'crawl',
     },
-  );
+    { url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' },
+  ] as const)('approved $state PDF', (report) => {
+    it.each([true, false])(
+      'reads only the approved original (attachment %s)',
+      async (attachment) => {
+        const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+        const { path, bucket, browser } = await open({
+          site: () => ({
+            status: 200,
+            contentType: 'application/pdf',
+            dom: '<p>viewer</p>',
+            ...(attachment ? { download: pdf } : { body: pdf.toString() }),
+          }),
+        });
+        const accepted = await path.render(report);
+        if (accepted.kind !== 'ok') throw Error('PDF missing');
+        expect(accepted.contentType).toBe('application/pdf');
+        expect(accepted.cacheKey).toBe(bucketKeys.rawCache(accepted.sha256, 'pdf'));
+        expect(Buffer.from((await bucket.getBytes(accepted.cacheKey)) ?? [])).toEqual(pdf);
+        expect(browser.sent).toHaveLength(1);
+        for (const other of [
+          { ...report, state: 'AL' },
+          { ...report, url: report.url + '&other=1' },
+          { ...report, class: 'adapter' as const },
+        ]) {
+          const result = await path.render(other);
+          if (result.kind === 'ok') expect(result.cacheKey).not.toEqual(accepted.cacheKey);
+        }
+      },
+    );
 
-  it('never substitutes a page, redirected PDF or error response for the Alaska report', async () => {
-    const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
-    for (const response of [
-      { status: 403, body: 'Access denied' },
-      { status: 403, download: pdf },
-      { status: 200, download: pdf, finalUrl: 'https://example.test/other.pdf' },
-      { status: 200, body: '<p>Viewer</p>', contentType: 'text/html' },
-      { status: 200, download: Buffer.from('not a PDF') },
-      { status: 200, download: Buffer.from('%PDF-' + 'x'.repeat(300)) },
-    ]) {
-      const { path, browser } = await open({ site: () => response });
-      expect((await path.render({ ...report, maxBytes: 150 })).kind).not.toBe('ok');
-      expect(browser.sent).toHaveLength(1);
-    }
-    const { path, browser } = await open({
-      site: () => ({ status: 200, download: pdf }),
-      refusePath: () => true,
+    it('never substitutes a page, redirected PDF or error response for the reviewed file', async () => {
+      const pdf = Buffer.from('%PDF-1.7\nfixture\n%%EOF');
+      for (const response of [
+        { status: 403, body: 'Access denied' },
+        { status: 403, download: pdf },
+        { status: 200, download: pdf, finalUrl: 'https://example.test/other.pdf' },
+        { status: 200, body: '<p>Viewer</p>', contentType: 'text/html' },
+        { status: 200, download: Buffer.from('not a PDF') },
+        { status: 200, download: Buffer.from('%PDF-' + 'x'.repeat(300)) },
+      ]) {
+        const { path, browser } = await open({ site: () => response });
+        expect((await path.render({ ...report, maxBytes: 150 })).kind).not.toBe('ok');
+        expect(browser.sent).toHaveLength(1);
+      }
+      const { path, browser } = await open({
+        site: () => ({ status: 200, download: pdf }),
+        refusePath: () => true,
+      });
+      expect((await path.render(report)).kind).toBe('disallowed');
+      expect(browser.sent).toHaveLength(0);
     });
-    expect((await path.render(report)).kind).toBe('disallowed');
-    expect(browser.sent).toHaveLength(0);
+  });
+
+  it('rejects a document that claims another MIME type even with a PDF prefix in Mississippi', async () => {
+    const { path } = await open({
+      site: () => ({ status: 200, body: '%PDF-1.7\nfixture\n%%EOF', contentType: 'text/html' }),
+    });
+    expect(
+      (await path.render({ url: MS_2027_CALENDAR, state: 'MS', class: 'crawl' })).kind,
+    ).not.toBe('ok');
   });
 
   it('retains the browser size, voter file and challenge gates on candidate PDF requests', async () => {

@@ -1,6 +1,7 @@
 // PIPE-templates step 3: every cited quote checked against the text of its page, fetched once per
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
+import { templateTransport } from './transport.ts';
 import { statuteHtml } from './il-law.ts';
 import { assertNever } from '@citizenrun/shared';
 import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
@@ -170,6 +171,10 @@ export async function groundCited(
     }
   }
   const marks: Record<string, GroundedMark> = {};
+  const transport =
+    ctx.isCi && opts.rulePaths && opts.outages
+      ? templateTransport(ctx.now, opts.previous, opts.rulePaths)
+      : null;
   const report =
     opts.state === 'HI' && [...byUrl.keys()].some(isHawaiiReport)
       ? await readHawaiiSalaryPages(ctx)
@@ -187,6 +192,7 @@ export async function groundCited(
       }
       continue;
     }
+    if (transport?.retain(url, group, marks)) continue;
     const rulesOnly = group.every(({ path }) => opts.rulePaths?.has(path));
     let result: FetchResult;
     const request = { redirected: false };
@@ -196,7 +202,9 @@ export async function groundCited(
         // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
         class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
         method: 'GET',
-        ...(rulesOnly || (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
+        ...(transport ||
+        rulesOnly ||
+        (opts.outages && group.some(({ path }) => opts.rulePaths?.has(path)))
           ? {
               followRedirect: (next: string) => {
                 request.redirected = true;
@@ -213,6 +221,7 @@ export async function groundCited(
       }
       result = { kind: 'disallowed', reason: 'blocked_host' };
     }
+    transport?.observe(url, result, request.redirected);
     if (
       !request.redirected &&
       result.kind === 'error' &&
@@ -305,6 +314,9 @@ export async function groundCited(
       result: result.kind,
       quotes: group.length,
     });
+  }
+  for (const counts of transport?.report() ?? []) {
+    ctx.log.info('templates.transport', { state: opts.state, ...counts });
   }
   return marks;
 }

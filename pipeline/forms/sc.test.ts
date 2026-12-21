@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { loadFormsLibrary } from '../stages/s12-forms.ts';
 import { entryRows, formsFileSchemaFor } from './collect.ts';
 
-it('rejects mixed scopes outside a known, distinct subset of independent petition offices', () => {
+it('rejects mixed scopes outside a known, distinct subset of independent filing offices', () => {
   const validate = formsFileSchemaFor('ZZ', new Set(['mayor', 'sheriff']));
   const mixed = {
     id: 'zz-ballot',
@@ -23,7 +23,8 @@ it('rejects mixed scopes outside a known, distinct subset of independent petitio
     { nonpartisan_office_types: ['governor'] },
     { office_types: ['mayor', 'unknown'] },
     { office_types: null },
-    { kind: 'declaration' },
+    { kind: 'finance_registration' },
+    { kind: 'other' },
     { ballot_line: null },
     { ballot_line: 'write_in' },
     { ballot_line: ['independent', 'party:alpha'] },

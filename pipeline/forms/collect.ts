@@ -42,8 +42,8 @@ export const FormEntrySchema = z.strictObject({
     .max(40)
     .refine((types) => new Set(types).size === types.length, 'duplicate office type')
     .nullable(),
-  // One petition can serve independent candidates and offices elected exclusively
-  // on a nonpartisan ballot. A null ballot line is valid only for the named subset.
+  // A petition or declaration can serve independent candidates and offices filed
+  // through one common route. A null ballot line is valid only for the named subset.
   nonpartisan_office_types: z.array(RefIdSchema).min(1).max(39).optional(),
   jurisdiction_key: z
     .string()
@@ -98,7 +98,7 @@ export const FormsFileSchema = z
       const nonpartisan = entry.nonpartisan_office_types;
       if (
         nonpartisan &&
-        (entry.kind !== 'petition' ||
+        ((entry.kind !== 'petition' && entry.kind !== 'declaration') ||
           entry.ballot_line !== 'independent' ||
           entry.office_types === null ||
           nonpartisan.length >= entry.office_types.length ||
@@ -108,7 +108,7 @@ export const FormsFileSchema = z
         ctx.addIssue({
           code: 'custom',
           path: [index, 'nonpartisan_office_types'],
-          message: 'expected a distinct proper subset of an independent petition’s office types',
+          message: 'expected a distinct proper subset of the independent filing’s office types',
         });
       }
       if (ids.has(entry.id)) {
@@ -179,8 +179,13 @@ export function entryRows(
   return types.flatMap((officeTypeId) => {
     const scope = officeTypeId !== null && types.length > 1 ? `office-type=${officeTypeId}` : '';
     if (entry.nonpartisan_office_types) {
-      if (!officeTypeId || !scope || lines !== 'independent' || entry.kind !== 'petition') {
-        throw new Error('Invalid mixed petition scope');
+      if (
+        !officeTypeId ||
+        !scope ||
+        lines !== 'independent' ||
+        (entry.kind !== 'petition' && entry.kind !== 'declaration')
+      ) {
+        throw new Error('Invalid mixed filing scope');
       }
       const ballotLine = entry.nonpartisan_office_types.includes(officeTypeId) ? null : lines;
       return [

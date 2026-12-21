@@ -1,6 +1,7 @@
 // Stage 3b (PIPE-pay): each pay register's records grouped into per-unit pay rows, and each statute
 // pay file entry grounded against its page with change detection (D-945). PIPE-expand joins both
 // files to the offices (D-942). No row, log line or file holds a person's name (D-084, D-116).
+import { isDeepStrictEqual } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -82,6 +83,8 @@ export type S03PayDeps = {
 };
 
 export type S03PayModule = StageModule & {
+  /** Before expansion check only new or edited citations. Never refresh registers here. */
+  repair: StageModule['run'];
   /** PIPE-pay step 1 (`--fetch`): every register that may be read, once for the run. */
   fetchRegisters(ctx: RunContext): Promise<Readonly<Record<string, RegisterEdition | null>>>;
   /** The counters of the state's last run in this process, for the command's dry-run line. */
@@ -191,6 +194,8 @@ async function registerRows(
       jurisdiction_key: key,
       position: record.position,
       rate: record.rate,
+      // A secondary school name match authorizes a stated rate only.
+      annual_observed: agency === null && record.annual_observed === true,
       // The extra district-name proof permits a stated position rate only.
       // Keep missing rates in the group, so mixed rows still veto a salary.
       paid_cents: agency === null ? record.paid_cents : null,
@@ -273,7 +278,9 @@ async function cachedText(ctx: RunContext, sha: string | null): Promise<string |
     return null;
   }
   const bytes = await ctx.bucket.getBytes(bucketKeys.textCache(sha));
-  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+  if (bytes === null) return null;
+  const text = gunzipSync(bytes).toString('utf8');
+  return textSha256(text) === sha ? text : null;
 }
 
 type CitedPart = { readonly source_url: string; readonly quote: string };
@@ -292,6 +299,22 @@ function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
     node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
   );
 }
+
+function priorMark(rows: readonly StatutePayRow[]) {
+  const previousRows = new Map(rows.map((row) => [row.key, row]));
+  /** The earlier mark of a part when the earlier entry cited the same page and quote. */
+  return (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
+    const row = previousRows.get(key);
+    if (row === undefined) return null;
+    const old = citedParts(row).find(([name]) => name === part)?.[1];
+    if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
+      return null;
+    }
+    return row.grounded[part] ?? null;
+  };
+}
+
+class RepairDeferred extends Error {}
 
 export type StatuteGrounding = {
   readonly rows: readonly StatutePayRow[];
@@ -314,6 +337,7 @@ export async function groundStatutes(
   state: string,
   entries: readonly StatutePayEntry[],
   previous: { readonly rows: readonly StatutePayRow[]; readonly pages: readonly StatutePageRow[] },
+  repairOnly?: { readonly urls: ReadonlySet<string>; readonly until: number },
 ): Promise<StatuteGrounding> {
   const now = ctx.now.toISOString();
   const counts: Record<string, number> = {
@@ -327,18 +351,8 @@ export async function groundStatutes(
     statute_benefits_partial: 0,
   };
   const review: string[] = [];
-  const previousRows = new Map(previous.rows.map((row) => [row.key, row]));
+  const earlier = priorMark(previous.rows);
   const previousPages = new Map(previous.pages.map((page) => [page.url, page]));
-  /** The earlier mark of a part when the earlier entry cited the same page and quote. */
-  const earlier = (key: string, part: StatutePart, node: CitedPart): StatuteMark | null => {
-    const row = previousRows.get(key);
-    if (row === undefined) return null;
-    const old = citedParts(row).find(([name]) => name === part)?.[1];
-    if (old === undefined || old.source_url !== node.source_url || old.quote !== node.quote) {
-      return null;
-    }
-    return row.grounded[part] ?? null;
-  };
 
   const byUrl = new Map<string, { key: string; part: StatutePart; node: CitedPart }[]>();
   for (const entry of entries) {
@@ -365,8 +379,24 @@ export async function groundStatutes(
   for (const url of [...byUrl.keys()].sort(byteOrder)) {
     const parts = byUrl.get(url) ?? [];
     const before = previousPages.get(url) ?? null;
+    if (repairOnly !== undefined && !repairOnly.urls.has(url)) {
+      // Never advance the check time of an unrequested page or any part it supplied.
+      for (const { key, part, node } of parts) {
+        const mark = earlier(key, part, node);
+        if (mark === null) throw new Error('Missing prior statute mark');
+        setMark(key, part, mark);
+      }
+      if (before !== null) pages.push(before);
+      continue;
+    }
+    if (repairOnly && Date.now() >= repairOnly.until) throw new RepairDeferred();
+    // A previous network failure on a new quote has no usable answer.
+    // A conditional 304 alone would turn it into a permanent unsupported mark.
+    const retry = parts.some(
+      ({ key, part, node }) => earlier(key, part, node)?.reason === 'unreachable',
+    );
     const validators =
-      before !== null && (before.etag !== null || before.last_modified !== null)
+      !retry && before !== null && (before.etag !== null || before.last_modified !== null)
         ? { conditional: { etag: before.etag, lastModified: before.last_modified } }
         : {};
     const result = await ctx.fetcher.fetch({
@@ -468,7 +498,7 @@ export async function groundStatutes(
     let regrounded = false;
     for (const { key, part, node } of parts) {
       const mark = earlier(key, part, node);
-      if (unchanged && mark !== null) {
+      if (unchanged && mark !== null && mark.reason !== 'unreachable') {
         // D-945: an unchanged page is not re-grounded; the check is today's.
         setMark(key, part, {
           grounded: mark.grounded,
@@ -553,6 +583,111 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       .then((sources) => deps.registers.filter((entry) => mayRead(entry, sources)));
     return readable;
   };
+
+  // Leave most of the preflight job timeout for setup, in-flight requests and promotion.
+  // One process owns the budget for all planned states.
+  let repairUntil: number | undefined;
+  let remainingPages = 16;
+  async function repair(
+    ctx: RunContext,
+    state: string,
+    opts: Parameters<StageModule['run']>[2],
+  ): Promise<StageResult> {
+    repairUntil ??= Date.now() + 240_000;
+    const counts: Record<string, number> = {};
+    const skip = (reason?: string): StageResult => {
+      if (reason) counts[reason] = 1;
+      lastCounts.set(state, counts);
+      return { skipped: true, checks: [], files: [], datasets: {} };
+    };
+    statuteFiles ??= loadStatutePayFiles(deps.statutesDir, deps.dataDir);
+    const file = (await statuteFiles).get(state);
+    if (!file?.entries.length) return skip();
+    const snapshot = await readStageMeta(ctx.bucket, 's03-pay', state);
+    // Never turn a missing or unfamiliar stage into an empty register.
+    if (
+      snapshot === null ||
+      snapshot.state !== state ||
+      snapshot.stage !== 's03-pay' ||
+      !isDeepStrictEqual(snapshot.files.map((f) => f.name).sort(), Object.values(PAY_FILES).sort())
+    )
+      return skip('repair_incomplete');
+    const stored = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.statute,
+      StatutePayRowSchema,
+      snapshot,
+    );
+    if (!stored || stored.some((r) => r.state !== state)) return skip('repair_incomplete');
+    const earlier = priorMark(stored);
+    const urls = new Set<string>();
+    for (const entry of file.entries) {
+      for (const [part, node] of citedParts(entry)) {
+        const mark = earlier(entry.key, part, node);
+        if (!mark) {
+          urls.add(node.source_url);
+          bump(counts, 'repair_missing');
+        } else if (!mark.grounded) bump(counts, 'statute_quote_ungrounded');
+        else if (mark.reason === 'carried') bump(counts, 'repair_carried');
+      }
+    }
+    if (urls.size === 0) return skip();
+    if (urls.size > remainingPages || Date.now() >= repairUntil) return skip('repair_deferred');
+    const pages = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.pages,
+      StatutePageRowSchema,
+      snapshot,
+    );
+    const coverage = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.coverage,
+      CoverageRowSchema,
+      snapshot,
+    );
+    const register = await loadStageRows(
+      ctx,
+      's03-pay',
+      state,
+      PAY_FILES.register,
+      PayRegisterRowSchema,
+      snapshot,
+    );
+    if (!pages || !coverage || !register) return skip('repair_incomplete');
+    // Keep all register counters, edition receipts and row dates verbatim.
+    for (const row of coverage)
+      if (!row.name.startsWith('statute_') && !row.name.startsWith('repair_'))
+        counts[row.name] = row.value;
+    remainingPages -= urls.size;
+    let grounding: StatuteGrounding;
+    try {
+      grounding = await groundStatutes(
+        ctx,
+        state,
+        file.entries,
+        { rows: stored, pages },
+        { urls, until: repairUntil },
+      );
+    } catch (error) {
+      if (error instanceof RepairDeferred) return skip('repair_deferred');
+      throw error;
+    }
+    const result = await output(ctx, state, opts, counts, register, grounding, snapshot.datasets);
+    const registerFile = (f: { name: string }) => f.name === PAY_FILES.register;
+    if (!isDeepStrictEqual(snapshot.files.find(registerFile), result.files.find(registerFile)))
+      return skip('repair_incomplete');
+    // Both hosted writers also share the same job lock. If a separate writer
+    // finished during this check, discard our parts under runner rule 4.
+    if (!isDeepStrictEqual(snapshot, await readStageMeta(ctx.bucket, 's03-pay', state)))
+      return skip('repair_raced');
+    return result;
+  }
 
   async function run(
     ctx: RunContext,
@@ -641,6 +776,25 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       rows: previousStatute,
       pages: previousPages,
     });
+    return output(
+      ctx,
+      state,
+      opts,
+      counts,
+      registerOut.sort(compareRegisterRows),
+      grounding,
+      datasets,
+    );
+  }
+  async function output(
+    ctx: RunContext,
+    state: string,
+    opts: Parameters<StageModule['run']>[2],
+    counts: Record<string, number>,
+    registerOut: readonly PayRegisterRow[],
+    grounding: StatuteGrounding,
+    datasets: StageResult['datasets'],
+  ): Promise<StageResult> {
     Object.assign(counts, grounding.counts);
 
     // Write (step 6).
@@ -648,7 +802,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       .map(([name, value]) => CoverageRowSchema.parse({ name, value }))
       .sort((a, b) => byteOrder(a.name, b.name));
     const files = [
-      await opts.out.writeRows(PAY_FILES.register, registerOut.sort(compareRegisterRows)),
+      await opts.out.writeRows(PAY_FILES.register, registerOut),
       await opts.out.writeRows(PAY_FILES.statute, grounding.rows),
       await opts.out.writeRows(PAY_FILES.pages, grounding.pages),
       await opts.out.writeRows(PAY_FILES.coverage, coverage),
@@ -686,6 +840,7 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       return Promise.resolve(PIPELINE_STATES.map((row) => row.code));
     },
     run,
+    repair,
     async fetchRegisters(ctx) {
       const out: Record<string, RegisterEdition | null> = {};
       fetchRequested.add(ctx);

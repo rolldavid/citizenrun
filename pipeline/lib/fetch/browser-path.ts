@@ -43,17 +43,18 @@ import type { ChallengeMarker } from './challenge.ts';
 import { systemClock } from './clock.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError } from './errors.ts';
+import { MS_2027_CALENDAR } from './ms-calendar.ts';
 import type { ChallengeEntry, PipelineFetcher } from './fetcher.ts';
 import type { BrowserPath, FetchRequest, FetchResult, ManifestWriter } from './types.ts';
 import { UNTRUSTED_FILE_MAX_BYTES, UNTRUSTED_PAGE_MAX_BYTES, storeUntrusted } from './untrusted.ts';
 
-// The commission report is a file served by a script. Keep the registered
+// These exact public documents need the original PDF. Keep the registered
 // crawl route and every browser gate. Only the response reader differs.
 const AK_COMMISSION_REPORT = 'https://www.akleg.gov/basis/get_documents.asp?docid=2002&session=34';
-function commissionReport(req: FetchRequest): boolean {
+function reviewedPdf(req: FetchRequest): boolean {
   return (
-    req.url === AK_COMMISSION_REPORT &&
-    req.state === 'AK' &&
+    ((req.url === AK_COMMISSION_REPORT && req.state === 'AK') ||
+      (req.url === MS_2027_CALENDAR && req.state === 'MS')) &&
     req.class === 'crawl' &&
     (req.method ?? 'GET') === 'GET' &&
     req.body === undefined &&
@@ -151,9 +152,12 @@ function playwrightPage(
       // A browser download event alone does not prove that the response was
       // successful. Observe the status of this navigation's own document.
       let status: number | undefined;
+      let responses = 0;
       const release = originalPdf
-        ? await saveInlineForm(page, (target, code) => {
+        ? await saveInlineForm(page, (target, code, pdf) => {
             if (url === AK_COMMISSION_REPORT && target === url) status = code;
+            if (url === MS_2027_CALENDAR)
+              status = ++responses === 1 && target === url && pdf ? code : undefined;
           })
         : undefined;
       try {
@@ -463,12 +467,17 @@ export async function openBrowserPath(
         return challenged(req, url, answer.status, marker);
       }
     }
-    if (commissionReport(req)) {
+    if (reviewedPdf(req)) {
       if (answer.finalUrl !== url)
         return { kind: 'error', status: answer.status, reason: 'redirect_refused' };
       if (answer.status !== 200)
         return { kind: 'error', status: answer.status, reason: 'http_status' };
-      if (Buffer.from(answer.bytes.subarray(0, 5)).toString('ascii') !== '%PDF-') {
+      if (
+        (req.state === 'MS' &&
+          answer.contentType !== null &&
+          answer.contentType.split(';')[0]?.trim().toLowerCase() !== 'application/pdf') ||
+        Buffer.from(answer.bytes.subarray(0, 5)).toString('ascii') !== '%PDF-'
+      ) {
         return { kind: 'disallowed', reason: 'blocked_host' };
       }
     }
@@ -502,7 +511,7 @@ export async function openBrowserPath(
   };
 
   const render = async (req: FetchRequest): Promise<FetchResult> => {
-    if (commissionReport(req)) {
+    if (reviewedPdf(req)) {
       return download(
         {
           ...req,
@@ -701,7 +710,7 @@ export async function openBrowserPath(
     const started = clock.now();
     const url = httpsUrl(req.url);
     const maxBytes = req.maxBytes ?? UNTRUSTED_FILE_MAX_BYTES;
-    if (key === null && !req.formPdf && !commissionReport(req))
+    if (key === null && !req.formPdf && !reviewedPdf(req))
       throw new FetchRequestError('a download needs a destination');
     if (req.from === 'page_request') {
       return pageRequest(req, url, key, started);
@@ -738,7 +747,7 @@ export async function openBrowserPath(
     gate.begin();
     const page = await driver.newPage();
     current = page;
-    const answer = await page.navigateForFile(url, maxBytes, req.formPdf || commissionReport(req));
+    const answer = await page.navigateForFile(url, maxBytes, req.formPdf || reviewedPdf(req));
     if (gate.reloadLoop()) {
       return record('browser.download', url, started, await refused(req, url, 'reload_loop'));
     }
@@ -751,7 +760,7 @@ export async function openBrowserPath(
           await refused(req, url, gate.mainAbort() ?? 'failed'),
         );
       case 'download':
-        if (commissionReport(req) && answer.status === undefined) {
+        if (reviewedPdf(req) && answer.status === undefined) {
           return record('browser.download', url, started, {
             kind: 'error',
             status: null,

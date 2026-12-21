@@ -9,6 +9,7 @@ describe('election-specific 2026 editions', () => {
     ['AK', 10, 16, 'ak-apoc-municipal-candidate-registration'],
     ['CT', 5, 50, 'ct-party-designation'],
     ['NM', 7, 8, null],
+    ['PA', 1, 10, 'pa-candidates-affidavit-nomination-paper'],
     ['UT', 11, 20, 'ut-unaffiliated-candidate-packet'],
     ['VT', 5, 27, 'vt-local-candidate-petition'],
   ] as const)(
@@ -45,6 +46,22 @@ describe('election-specific 2026 editions', () => {
           'vt-local-candidate-petition',
           'vt-write-in-registration',
         ]);
+      if (state === 'PA') {
+        expect(held[0]).toMatchObject({
+          id: 'pa-nomination-paper',
+          kind: 'petition',
+          ballot_line: 'independent',
+          source_url: expect.stringContaining('nomination-papers-2026/'),
+        });
+        expect(
+          entries.some(
+            (e) =>
+              e.id === 'pa-candidates-declaration-nomination-paper' &&
+              !e.past_sha256 &&
+              !e.distribution,
+          ),
+        ).toBe(true);
+      }
       if (state === 'CT') expect([...maps.keys()].sort()).toEqual(['ct-seec-1', 'ct-seec-4']);
       if (state === 'NM') expect(held.length).toBe(entries.length);
     },

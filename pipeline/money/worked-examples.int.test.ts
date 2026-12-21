@@ -13,7 +13,13 @@ import { parseWebk } from '../sources/fec/webk.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { moneyBuildExitCode, runMoneyBuild } from './build.ts';
-import { buildContext, readFundingOutput, rowsOf, writeStage } from './build-testing.ts';
+import {
+  buildContext,
+  readFundingOutput,
+  rowsOf,
+  writeCandidateRace,
+  writeStage,
+} from './build-testing.ts';
 import { csvRecords } from './bulk-format.ts';
 import { bodyOf, collect, fieldsOf, fixtureText, linesOf } from './bulk-test-support.ts';
 import { rowsFromReads } from './raw.ts';
@@ -78,7 +84,8 @@ const UDP = 'C00799031';
 const MASSIE = 'H2KY04121';
 const GALLREIN = 'H6KY04171';
 const WAHAB = 'H0CA15213';
-const personOf = (n: number) => `filing:fec:zz-worked-${String(n)}`;
+const filingOf = (n: number) => `fec:zz-worked-${String(n)}`;
+const personOf = (n: number) => `filing:${filingOf(n)}`;
 const PERSON = personOf(1);
 
 function link(fields: Partial<BFinanceFilerLink>): BFinanceFilerLink {
@@ -295,6 +302,11 @@ beforeAll(async () => {
     fec_ec_2026: [],
     fec_lobbyist: [],
   });
+  const candidates = [GOTTHEIMER, MASSIE, GALLREIN, WAHAB];
+  await writeCandidateRace(
+    ctx,
+    candidates.map((candidateId, i) => ({ key: filingOf(i + 1), candidateId })),
+  );
   await writeStage(ctx, 's07-money-links', 'US', {
     links: [
       link({
@@ -351,6 +363,23 @@ beforeAll(async () => {
   const result = await runMoneyBuild(ctx, { spendingOnly: false });
   expect(moneyBuildExitCode(result)).toBe(0);
   const out = await readFundingOutput(bucket);
+  const windows = rowsOf(out.text, 'money_person_cycles');
+  for (const [i] of candidates.entries()) {
+    expect(windows).toContainEqual(
+      expect.objectContaining({
+        person_key: personOf(i + 1),
+        cycle: 2026,
+        scope: 'federal',
+      }),
+    );
+  }
+  expect(windows).toContainEqual(
+    expect.objectContaining({
+      person_key: personOf(2),
+      cycle: 2024,
+      scope: 'federal',
+    }),
+  );
   receipts = rowsOf(out.text, 'money_receipts');
   filers = rowsOf(out.text, 'money_filers');
   facts = rowsOf(out.text, 'filing_facts');

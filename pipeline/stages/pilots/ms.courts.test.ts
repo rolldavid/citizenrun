@@ -368,13 +368,16 @@ describe('Mississippi courts family', () => {
     }
   });
 
-  it('judges are paid what § 25-3-35 fixes from January 1, 2027', () => {
+  it('uses the 2026 judicial rates before the January 2027 change in § 25-3-35', () => {
     const pay = (title: string) =>
       only(officesOf(run, 'state:MS').filter((o) => o.title === title)).pay_annual_cents;
-    expect(pay(SUPREME('First'))).toBe(18_762_500);
-    expect(pay('Judge of the Court of Appeals of Mississippi, First District')).toBe(17_987_100);
-    expect(pay('Chancellor of the First Chancery Court District')).toBe(17_106_300);
-    expect(pay('Judge of the First Circuit Court District')).toBe(17_106_300);
+    expect(pay(SUPREME('First'))).toBe(17_380_000);
+    expect(pay('Judge of the Court of Appeals of Mississippi, First District')).toBe(16_846_700);
+    expect(pay('Chancellor of the First Chancery Court District')).toBe(15_800_000);
+    expect(pay('Judge of the First Circuit Court District')).toBe(15_800_000);
+    expect(
+      pay('Judge of the Twenty-first Circuit Court District, Circuit Subdistrict 21-1'),
+    ).toBeNull();
     // A county judge's pay is the county's, within § 9-9-11: not known yet.
     expect(
       only(officesOf(run, HINDS).filter((o) => o.office_type_id === 'trial-judge'))

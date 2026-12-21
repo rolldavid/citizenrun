@@ -12,6 +12,7 @@ import {
   validOfficer,
   officerText,
   illinoisOfficials,
+  illinoisTitle,
   readIllinoisFile,
 } from '../../sources/state-local-rosters/il-comptroller.ts';
 
@@ -31,6 +32,7 @@ export function illinoisTargets(input: Input) {
   );
   const counties = new Map<string, string | null>();
   const targets = new Map<string, string | null>();
+  const villagePresidents = new Set<string>();
   for (const r of input.refs) {
     const county = r.county_geoid;
     if (!county || !/^17\d{3}$/.test(county) || r.origin !== 's04-expand') continue;
@@ -46,6 +48,41 @@ export function illinoisTargets(input: Input) {
       continue;
     }
     const o = input.records.get(r.slug);
+    if (unit.kind === 'special_district') {
+      // 75 ILCS 16/30-40(b) requires the president to be a trustee.
+      // The treasurer can be appointed from outside the board.
+      if (
+        !o ||
+        o.placeholder ||
+        o.slug !== r.slug ||
+        o.source_key !== r.slug ||
+        r.template_key !== 'library-trustees' ||
+        r.office_type_id !== 'special-district-other' ||
+        o.office_type_id !== r.office_type_id ||
+        r.district_key !== 'county_approx:' + unit.source_key ||
+        o.district_key !== r.district_key ||
+        o.jurisdiction_key !== unit.source_key ||
+        r.schedule !== 'il_consolidated' ||
+        r.track_set !== 'il_consolidated_nonpartisan' ||
+        r.party !== null ||
+        r.stagger_group !== null ||
+        r.seats !== 7 ||
+        r.template_seats !== 7 ||
+        r.body_size !== 7 ||
+        o.body_size !== 7 ||
+        o.seats !== 7 ||
+        r.term_years !== 6 ||
+        o.term_years !== 6 ||
+        o.title !== unit.name + ' Board of Trustees' ||
+        !unit.name.endsWith(' Public Library District') ||
+        (unit.parent_key?.startsWith('tiger:county:') &&
+          unit.parent_key !== 'tiger:county:' + county)
+      )
+        continue;
+      const key = county + '|' + unit.name.toLowerCase() + ' president';
+      targets.set(key, targets.has(key) ? null : r.slug);
+      continue;
+    }
     if (
       !o ||
       o.placeholder ||
@@ -67,16 +104,50 @@ export function illinoisTargets(input: Input) {
     const allowed = township
       ? { 'township-board': 'Supervisor', 'township-officer': 'Clerk' }
       : { mayor: unit.name.endsWith(' village') ? 'President' : 'Mayor', 'city-officer': 'Clerk' };
-    const title = Object.entries(allowed).find(([type]) => type === r.office_type_id)?.[1];
+    const consolidated =
+      unit.kind === 'city' &&
+      o.slug === r.slug &&
+      o.source_key === r.slug &&
+      r.template_seats === 1 &&
+      r.schedule === 'il_consolidated' &&
+      r.track_set === 'il_consolidated_nonpartisan' &&
+      r.stagger_group === null &&
+      r.party === null;
+    const treasurer =
+      consolidated &&
+      unit.name.endsWith(' city') &&
+      r.template_key === 'city-treasurer' &&
+      r.office_type_id === 'city-officer';
+    const title = treasurer
+      ? 'Treasurer'
+      : Object.entries(allowed).find(([type]) => type === r.office_type_id)?.[1];
     if (!title || o.title !== unit.name + ' ' + title) continue;
+    if (
+      consolidated &&
+      r.template_key === 'village-president' &&
+      title === 'President' &&
+      r.term_years === 4 &&
+      o.term_years === 4
+    )
+      villagePresidents.add(r.slug);
     const key = county + '|' + o.title.toLowerCase();
     targets.set(key, targets.has(key) ? null : r.slug);
   }
   return (r: IllinoisOfficer) => {
+    if (!validOfficer(r)) return null;
     const county = counties.get(r.county.toLowerCase());
-    return county
-      ? (targets.get(county + '|' + [r.unit, r.kind, r.title].join(' ').toLowerCase()) ?? null)
+    const unit =
+      r.kind === 'Public Library District' &&
+      r.unit.toLowerCase().endsWith(' public library district')
+        ? r.unit
+        : r.unit + ' ' + r.kind;
+    const office = county
+      ? (targets.get(county + '|' + (unit + ' ' + illinoisTitle(r.kind, r.title)).toLowerCase()) ??
+        null)
       : null;
+    return office && r.kind === 'Village' && r.title === 'Mayor' && !villagePresidents.has(office)
+      ? null
+      : office;
   };
 }
 

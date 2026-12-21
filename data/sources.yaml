@@ -11988,6 +11988,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: wv-county-courts
+  kind: crawl_host
+  name: 'Court Information by County'
+  publisher: 'West Virginia Judiciary'
+  url: https://www.courtswv.gov/public-resources/court-information-county/county-map
+  terms_url: https://www.courtswv.gov/terms-use
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts. The security notice prohibits interfering with or circumventing the system. The public county directories state no restriction on reading or reusing these facts.'
+  licence_spdx: null
+  attribution: 'West Virginia Judiciary, Court Information by County'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: WV
+  notes: 'Read the 55 county pages linked by the public map sequentially. Only explicit judge and magistrate headings under the corresponding court. Require complete statutory groups and compare repeated circuit lists. No case records, personal contacts or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wv-courts
   kind: crawl_host
   name: 'West Virginia Judiciary court pages'
@@ -13801,6 +13818,23 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: pa-common-pleas
+  kind: crawl_host
+  name: 'Common Pleas Judges'
+  publisher: 'Administrative Office of Pennsylvania Courts'
+  url: https://www.pacourts.us/courts/courts-of-common-pleas/common-pleas-judges/print-view
+  terms_url: null
+  terms_read_on: 2026-12-20
+  basis: 'Public judicial office facts from the statewide printable directory. The only disclaimer linked on the print view concerns translation. No site terms prohibiting access or reuse found.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania, Common Pleas Judges'
+  robots_checked_on: 2026-12-20
+  ci_status: unknown
+  state: PA
+  notes: 'Cross-check the printed county and judicial district with https://www.pacourts.us/courts/courts-of-common-pleas/judicial-districts and the statutory Pennsylvania courts template. Keep only sitting judges, excluding senior assignments, vacancies and unidentified districts. Read only the court and judge heading in memory. No contact fields or saved pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: pa-courts
   kind: crawl_host
   name: 'Unified Judicial System of Pennsylvania court pages'
@@ -15572,9 +15606,9 @@
   basis: 'Public government records: official pages of the Colorado courts, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Colorado Judicial Branch'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-21
   ci_status: unknown
-  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. Terms page not read."
+  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. The homepage, trial court index and footer link no site terms. Public Judges and Staff cards are read weekly via pipeline-local.yml for the 64 trial court areas. Keep only current judge name, court, role and source evidence. No case or contact data. Denver County Court, probate and juvenile courts excluded."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -29454,6 +29488,24 @@
   ci_status: unknown
   state: NY
   notes: 'No terms sentence was found on the disclaimer page. The city table is from a 2007 directory; each value carries its page and quote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-judicial-conference
+  kind: crawl_host
+  name: Ohio Judges Directory
+  publisher: Ohio Judicial Conference
+  url: https://www.ohiojudges.org/directory/ojc-directory/
+  terms_url: https://www.ohiojudges.org/legal-disclaimer-and-privacy-statement/
+  terms_read_on: 2026-12-21
+  basis: 'Official public judicial roster. The legal disclaimer bars unlawful activity and disclaims liability. No restriction found on reading public judge and court facts with attribution.'
+  licence_spdx: null
+  attribution: Ohio Judicial Conference
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiojudges.org]
+  notes: 'The 2026 bulletin at https://www.ohiojudges.org/directory/2026-directory-updates/ confirms changes are reflected in the online directory. Two transient reads. Only names, court and jurisdiction fields with source evidence. No contact details. Review changes to either projection and stop before January 2027. No judicial term dates are inferred.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

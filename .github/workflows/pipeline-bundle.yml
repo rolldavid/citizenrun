@@ -30,6 +30,9 @@ concurrency:
 # outputs were written by this run (--stages-ran), and a failed state's job stops it as before.
 jobs:
   plan:
+    permissions:
+      contents: read
+      actions: read
     if: vars.RAILWAY_STAGING_READY == 'true' && (inputs.kind || 'full') == 'full'
     runs-on: ubuntu-24.04
     environment: staging
@@ -43,6 +46,7 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
+      pay_idle: ${{ steps.pay.outputs.idle }}
       groups: ${{ steps.plan.outputs.groups }}
       states: ${{ steps.plan.outputs.states }}
     steps:
@@ -63,9 +67,81 @@ jobs:
             "Planned states: \(if .groups == [] then "none" else .groups | join(", ") end)"
           ' "$RUNNER_TEMP/plan.json" >> "$GITHUB_STEP_SUMMARY"
 
-  stages:
+      # Avoid queueing behind a long pay refresh. The shared writer group below
+      # still serializes a refresh that starts between this check and the job.
+      - id: pay
+        if: steps.plan.outputs.groups != '[]'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATES: ${{ steps.plan.outputs.states }}
+        run: |
+          pnpm exec node --input-type=module <<'JS'
+          import { appendFileSync } from 'node:fs';
+          const signal = AbortSignal.timeout(15000);
+          async function read(path) {
+            const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/${path}`, {
+              signal, redirect: 'error', headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN },
+            });
+            if (!response.ok) throw new Error();
+            return response.json();
+          }
+          let status = 'unknown';
+          try {
+            const runs = await read('workflows/pipeline-base.yml/runs?status=in_progress&per_page=100');
+            if (runs.total_count !== runs.workflow_runs.length) throw new Error();
+            for (const run of runs.workflow_runs) {
+              if (!Number.isSafeInteger(run.id)) throw new Error();
+              const jobs = await read(`runs/${run.id}/jobs?per_page=100`);
+              const pay = jobs.jobs.find(job => job.name === 'pay');
+              if (!pay && jobs.total_count !== jobs.jobs.length) throw new Error();
+              if (pay && pay.status !== 'completed') { status = 'busy'; break; }
+            }
+            if (status !== 'busy') status = 'idle';
+          } catch { /* Unknown status skips this optional repair. */ }
+          appendFileSync(process.env.GITHUB_OUTPUT, `idle=${status === 'idle'}\n`);
+          if (status !== 'idle') {
+            const states = process.env.STATES;
+            const retry = `Pay preflight skipped (writer ${status}). After checking pay, rerun pipeline-bundle.yml on main with kind=full and states=${states}`;
+            console.warn('::warning::' + retry);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n' + retry + '\n');
+          }
+          JS
+
+  pay-repair:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.groups != '[]'
+    continue-on-error: true
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.pay_idle == 'true' && needs.plan.outputs.groups != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    concurrency:
+      group: pipeline-pay-writer
+      cancel-in-progress: false
+      queue: max
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+      STATES: ${{ needs.plan.outputs.states }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline pay --state "$STATES" --repair statutes
+
+  stages:
+    needs: [plan, pay-repair]
+    # An unavailable pay repair never blocks the existing publication path.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result == 'success' && needs.plan.outputs.groups != '[]' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120

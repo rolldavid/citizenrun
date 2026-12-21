@@ -2,6 +2,8 @@
 // Only compact keys, dates and flags survive each iteration. People and raw pages stay out of CI.
 import {
   BUNDLE_SCHEMA_REVISION,
+  BElectionSchema,
+  BFilingTrackSchema,
   BundleManifestSchema,
   BundlePointerSchema,
   IsoDateSchema,
@@ -28,6 +30,8 @@ import { publishLedger } from './collection/office-ledger.ts';
 import { reportResults } from './collection/contest-feedback.ts';
 import { discoveryUnits, publishDiscovery } from './collection/discovery.ts';
 import { evidenceDigest, fieldDigest } from './collection/attempts.ts';
+import { calendarClaims, type CalendarClaims } from '../templates/calendar-evidence.ts';
+import { calendarFeedback } from './collection/calendar-feedback.ts';
 import { bit, fields, planKey, PlanSchema, statePlan, summary } from './collection/engine.ts';
 import type { Observation } from './collection/feedback.ts';
 import { ORDER_KEY, OrderSchema } from './collection/work-order.ts';
@@ -79,21 +83,6 @@ const officeKey = z.object({ office_key: SlugSchema });
 const powerSchema = officeKey.extend({
   source_url: z.string().nullish(),
   quote: z.string().nullish(),
-});
-const electionSchema = officeKey.extend({
-  source_key: SourceKeySchema,
-  election_date: IsoDateSchema,
-});
-const trackSchema = z.object({
-  election_key: SourceKeySchema,
-  opens_on: IsoDateSchema.nullable(),
-  closes_on: IsoDateSchema.nullable(),
-  closes_time: z.string().nullish(),
-  fee_cents: z.number().nullable(),
-  signatures: z.number().nullable(),
-  where_to_file: z.string().nullable(),
-  source_url: z.string().nullable(),
-  rule_citation: z.string().nullable(),
 });
 const holderSchema = officeKey.extend({
   person_key: SourceKeySchema,
@@ -347,16 +336,22 @@ export async function scanOffices(
     )
       margins.add(r.office_key);
   }
-  const elections = new Map<string, { office: Office; date: string }>();
-  for await (const e of rows('elections', electionSchema)) {
+  const calendar = calendarClaims(day);
+  const claims = new Map<string, Map<string, CalendarClaims>>();
+  const elections = new Map<
+    string,
+    { office: Office; date: string; cycle: ReturnType<typeof calendar.election> }
+  >();
+  for await (const e of rows('elections', BElectionSchema)) {
     const office = offices.get(e.office_key);
     if (!office || elections.has(e.source_key)) throw new Error('Unresolved election');
-    elections.set(e.source_key, { office, date: e.election_date });
+    elections.set(e.source_key, { office, date: e.election_date, cycle: calendar.election(e) });
     if (e.election_date >= today) office.next = true;
   }
-  for await (const t of rows('filing_tracks', trackSchema)) {
+  for await (const t of rows('filing_tracks', BFilingTrackSchema)) {
     const election = elections.get(t.election_key);
     if (!election) throw new Error('Unresolved filing track');
+    calendar.track(election.cycle, t);
     const { office, date } = election;
     const close = t.closes_on;
     if (date < today) continue;
@@ -420,6 +415,12 @@ export async function scanOffices(
         (certified.has(slug) ? bit('certifiedOutcome') : 0) |
         (o.basics ? bit('nearBasics') : 0) |
         (o.threshold ? bit('nearThreshold') : 0);
+    const candidates = calendar.take(state, slug, o);
+    if (candidates && !o.placeholder) {
+      const byOffice = claims.get(state) ?? new Map<string, CalendarClaims>();
+      byOffice.set(slug, candidates);
+      claims.set(state, byOffice);
+    }
     const current = evidence.get(slug);
     const rosterSources = rosterProofs.get(slug);
     const fullProofs =
@@ -480,6 +481,8 @@ export async function scanOffices(
     version,
     asOf: today,
     fullDigest: pin.sha256,
+    claims,
+    publishedAt: pin.manifest.created_at,
     capacity,
     states,
     types,
@@ -568,6 +571,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     observations,
     fullDigest,
     capacity: seats,
+    claims,
+    publishedAt,
   } = await scanOffices(bucket, version, day, assignments);
   const pointer = await bucket.getJson(bucketKeys.pointer('full'), BundlePointerSchema);
   if (pointer?.version !== version) throw new Error('Publication changed while scanning');
@@ -592,6 +597,8 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     paths = 0,
     recovering = 0;
   const disputes: string[] = [];
+  const staleCalendars: string[] = [];
+  const verifiedDates = { upcoming: 0, track: 0, filingDestination: 0, cutoffTime: 0 };
   const withoutWikidata: string[] = [];
   const incomplete: string[] = [];
   const unavailable: string[] = [];
@@ -609,6 +616,36 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     const offices = observations.get(code);
     if (offices) {
       try {
+        const candidates = claims.get(code);
+        if (candidates) {
+          try {
+            const dates = await calendarFeedback(
+              bucket,
+              code,
+              ctx.now,
+              publishedAt,
+              offices,
+              candidates,
+            );
+            for (const [office, checks] of dates) {
+              const row = offices.get(office);
+              if (!row?.seats) continue;
+              (row.evidence ??= {}).calendar = {
+                office,
+                unit: row.unit,
+                type: row.type,
+                district: row.district,
+                seats: row.seats,
+                fields: checks,
+              };
+              for (const field of ['upcoming', 'track', 'filingDestination', 'cutoffTime'] as const)
+                if (checks[field]) verifiedDates[field]++;
+            }
+          } catch {
+            staleCalendars.push(code);
+          }
+          claims.delete(code);
+        }
         const feedback = await statePlan(ctx, code, version, day, offices, proofs);
         await bucket.putJson(planKey(code), feedback.plan, PlanSchema);
         if (feedback.disputed) disputes.push(code + ' (' + String(feedback.disputed) + ')');
@@ -682,6 +719,22 @@ export async function publishPriorities(ctx: RunContext, version: string, day: s
     '### Office-level collection',
     '',
     refreshLine(refresh),
+    'Exact rule checks on every applicable path for an office. Future elections ' +
+      String(verifiedDates.upcoming) +
+      ', filing routes ' +
+      String(verifiedDates.track) +
+      ', filing destinations ' +
+      String(verifiedDates.filingDestination) +
+      ', cutoff times ' +
+      String(verifiedDates.cutoffTime) +
+      '. These checks verify source text before loading.',
+    ...(staleCalendars.length
+      ? [
+          'Could not verify calendar receipts for ' +
+            staleCalendars.join(', ') +
+            '. Keep outstanding checks due.',
+        ]
+      : []),
     '',
     String(planned) +
       ' modeled offices have instructions for ' +

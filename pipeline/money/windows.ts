@@ -20,6 +20,8 @@ import type {
 export type WindowInputs = {
   cycles: readonly number[];
   currentCycle: number;
+  /** Already linked statutory candidates with no current membership or ballot assignment. */
+  statutoryCandidates?: ReadonlySet<string>;
   today: string;
   legislators: readonly Legislator[];
   officeholders: readonly {
@@ -222,30 +224,16 @@ function electionDate(key: string, byKey: ReadonlyMap<string, FederalElection>):
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
 }
 
-/** Every covered person's federal person cycles, and the elections whose race is pending. */
-export function buildWindows(inputs: WindowInputs): WindowBuild {
+/** Use the same incumbent and election resolution before receipt classification and at totals. */
+export function windowPeople(
+  inputs: Pick<
+    WindowInputs,
+    'cycles' | 'currentCycle' | 'elections' | 'officeholders' | 'legislators' | 'filedCandidates'
+  >,
+) {
   const loaded = new Set(inputs.cycles);
   const current = inputs.currentCycle;
   const electionByKey = new Map(inputs.elections.map((e) => [e.electionKey, e]));
-  const electionsByOffice = new Map<string, FederalElection[]>();
-  for (const election of inputs.elections) {
-    push(electionsByOffice, election.officeKey, election);
-  }
-  const linksByPerson = new Map<string, BFinanceFilerLink[]>();
-  for (const link of inputs.links) {
-    if (link.scope === 'federal') {
-      push(linksByPerson, `${link.person_key}|${String(link.cycle)}`, link);
-    }
-  }
-  const linkedCycles = new Map<string, Set<number>>();
-  for (const link of inputs.links) {
-    if (link.scope === 'federal' && loaded.has(link.cycle)) {
-      const set = linkedCycles.get(link.person_key) ?? new Set<number>();
-      set.add(link.cycle);
-      linkedCycles.set(link.person_key, set);
-    }
-  }
-  const officeOf = new Map(inputs.officeholders.map((o) => [o.personKey, o]));
   const holdersOfOffice = new Map<string, string[]>();
   for (const holder of inputs.officeholders) {
     push(holdersOfOffice, holder.officeKey, holder.personKey);
@@ -257,7 +245,6 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
       legislatorByFecId.set(id, legislator);
     }
   }
-  const specialOf = new Map(inputs.specials.map((s) => [s.person, s]));
 
   /** The sitting member a filing belongs to: by its FEC id, else by the seat holder's name. */
   const incumbentOf = (filing: FiledCandidate): string | null => {
@@ -304,6 +291,36 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
   for (const list of filingsOf.values()) {
     list.sort((a, b) => byteOrder(a.electionKey, b.electionKey));
   }
+
+  return { filingsOf, legislatorByKey };
+}
+
+/** Every covered person's federal person cycles, and the elections whose race is pending. */
+export function buildWindows(inputs: WindowInputs): WindowBuild {
+  const loaded = new Set(inputs.cycles);
+  const current = inputs.currentCycle;
+  const electionByKey = new Map(inputs.elections.map((e) => [e.electionKey, e]));
+  const electionsByOffice = new Map<string, FederalElection[]>();
+  for (const election of inputs.elections) {
+    push(electionsByOffice, election.officeKey, election);
+  }
+  const linksByPerson = new Map<string, BFinanceFilerLink[]>();
+  for (const link of inputs.links) {
+    if (link.scope === 'federal') {
+      push(linksByPerson, `${link.person_key}|${String(link.cycle)}`, link);
+    }
+  }
+  const linkedCycles = new Map<string, Set<number>>();
+  for (const link of inputs.links) {
+    if (link.scope === 'federal' && loaded.has(link.cycle)) {
+      const set = linkedCycles.get(link.person_key) ?? new Set<number>();
+      set.add(link.cycle);
+      linkedCycles.set(link.person_key, set);
+    }
+  }
+  const officeOf = new Map(inputs.officeholders.map((o) => [o.personKey, o]));
+  const specialOf = new Map(inputs.specials.map((s) => [s.person, s]));
+  const { filingsOf, legislatorByKey } = windowPeople(inputs);
 
   const generalOf = (officeKey: string, cycle: number): string | null => {
     const generals = (electionsByOffice.get(officeKey) ?? [])
@@ -424,6 +441,28 @@ export function buildWindows(inputs: WindowInputs): WindowBuild {
           windowFirst: Math.min(first, cycle),
         });
       }
+    }
+  }
+
+  // A statutory candidate's registration proves activity in that financial period only.
+  // It establishes neither current service nor a filing in any particular election.
+  for (const personKey of inputs.statutoryCandidates ?? []) {
+    if (
+      loaded.has(current) &&
+      linkedCycles.get(personKey)?.has(current) &&
+      !legislatorByKey.has(personKey) &&
+      !filingsOf.has(personKey)
+    ) {
+      plans.push({
+        personKey,
+        cycle: current,
+        role: 'candidate',
+        officeKey: null,
+        electionKey: null,
+        countOffice: null,
+        windowFirst: current,
+        seat: { seatClass: null, seatUpInCycle: null, nextElectionYear: null },
+      });
     }
   }
 

@@ -6,7 +6,11 @@ import {
   electionViewFixture,
 } from '../schemas/civic.fixtures.ts';
 import type { DeclarationView, JurisdictionKind, RunPlan } from '../schemas/civic.ts';
-import { minnesotaLocalAffidavit, officialFilingLink } from './official-links.ts';
+import {
+  minnesotaLocalAffidavit,
+  officialFilingLink,
+  officialLinkForRoute,
+} from './official-links.ts';
 
 function declaration(kind: JurisdictionKind, officeTypeId: string): DeclarationView {
   const { office } = declarationViewFixture;
@@ -311,3 +315,106 @@ it('holds other Michigan nomination methods, conflicting parties, citations, sco
     expect(officialFilingLink({ ...run, ballotLine: other.ballotLine }, other)).toBeNull();
   }
 });
+
+it.each(['democratic', 'republican', 'libertarian'] as const)(
+  'keeps the Missouri %s party example outside usable blank coverage',
+  (party) => {
+    const line = ('party:' + party) as RunPlan['ballotLine'];
+    const base = declaration('county', 'sheriff');
+    const county = {
+      ...base.office,
+      partisan: true,
+      state: 'MO',
+      jurisdiction: { ...base.office.jurisdiction, state: 'MO' },
+    };
+    const run = { ...base, ballotLine: line, office: county };
+    const url = 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349';
+    const filing = {
+      ...track,
+      track: 'party_primary' as const,
+      opensOn: '2028-02-29',
+      closesOn: '2028-03-28',
+      closesTime: '17:00',
+      ruleCitation: 'RSMo 115.349.1',
+      sourceUrl: url,
+      whereToFile: 'County election authority',
+    };
+    const contest = {
+      ...election,
+      kind: 'primary' as const,
+      electionDate: '2028-08-08',
+      party,
+      tracks: [filing],
+    };
+    const route: RunPlan = {
+      ...plan,
+      state: 'MO',
+      ballotLine: line,
+      ballotLineOptions: [{ line, electionId: contest.id, available: true }],
+      track: filing,
+      election: contest,
+    };
+    expect(officialFilingLink(run, route)).toEqual({
+      id: 'mo-primary-example',
+      url,
+      confirmTownCalendar: false,
+    });
+    expect(officialLinkForRoute(county, contest, filing, line)).toBeNull();
+    const state = {
+      ...county,
+      officeTypeId: 'state-house',
+      jurisdiction: { ...county.jurisdiction, kind: 'state' as const },
+    };
+    const stateTrack = { ...filing, closesTime: '17:00', whereToFile: 'the Secretary of State' };
+    expect(
+      officialFilingLink(
+        { ...run, office: state },
+        {
+          ...route,
+          phase: 'not_open_yet',
+          track: stateTrack,
+          election: { ...contest, tracks: [stateTrack] },
+        },
+      )?.id,
+    ).toBe('mo-primary-example');
+    for (const office of [
+      state,
+      { ...county, partisan: null },
+      { ...county, placeholder: true },
+      { ...county, officeTypeId: 'trial-judge' },
+      { ...county, officeTypeId: 'party-precinct-committee' },
+    ]) {
+      expect(officialFilingLink({ ...run, office }, route)).toBeNull();
+    }
+    for (const other of [
+      { ...contest, party: null },
+      { ...contest, party: 'other' },
+      { ...contest, party: party === 'democratic' ? 'republican' : 'democratic' },
+      { ...contest, electionDate: '2026-08-04' },
+      { ...contest, kind: 'general' as const },
+      { ...contest, tracks: [filing, filing] },
+      { ...contest, tracks: [{ ...filing, closesOn: '2028-03-29' }] },
+    ])
+      expect(officialFilingLink(run, { ...route, election: other })).toBeNull();
+    for (const change of [
+      { track: 'write_in' as const },
+      { track: 'independent' as const },
+      { ruleCitation: 'RSMo 115.127.5' },
+      { sourceUrl: url + '#other' },
+      { opensOn: null },
+      { closesTime: '17:01' },
+      { whereToFile: null },
+    ]) {
+      const other = { ...filing, ...change };
+      expect(
+        officialFilingLink(run, {
+          ...route,
+          track: other,
+          election: { ...contest, tracks: [other] },
+        }),
+      ).toBeNull();
+    }
+    expect(officialFilingLink(run, { ...route, phase: 'closed' })).toBeNull();
+    expect(officialFilingLink(run, { ...route, deadlineConflict: [] })).toBeNull();
+  },
+);

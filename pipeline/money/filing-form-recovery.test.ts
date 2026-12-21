@@ -36,6 +36,41 @@ const cited = new Set([n]);
 const only = new Map([[n, posted()]]);
 
 describe('report identity recovery', () => {
+  it('bounds cached lookups separately from the public request budget and preserves evidence order', async () => {
+    const bucket = createMemoryBucket();
+    const facts = Array.from({ length: 19 }, (_, i) => ({ ...legacy, fileNumber: n + i }));
+    const all = new Set(facts.map((f) => f.fileNumber));
+    const { ctx, requests } = await rawContext(
+      bucket,
+      new Map(facts.map((f) => [f.fileNumber, posted()])),
+    );
+    const result = await recoverFilingForms(ctx, facts, all, 19);
+    expect(result.counts).toMatchObject({ requests: 19, read: 19 });
+    let active = 0,
+      peak = 0;
+    const get = bucket.getJson.bind(bucket);
+    const observed: typeof bucket.getJson = async (key, schema) => {
+      active++;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      try {
+        return await get(key, schema);
+      } finally {
+        active--;
+      }
+    };
+    const before = requests().length;
+    const again = await recoverFilingForms(
+      { ...ctx, bucket: { ...ctx.bucket, getJson: observed } },
+      facts,
+      all,
+      0,
+    );
+    expect(again.rows).toEqual(result.rows);
+    expect(again.counts).toMatchObject({ cached: 19, requests: 0, conflicts: 0, pending: 0 });
+    expect(requests()).toHaveLength(before);
+    expect(peak).toBe(8);
+  });
   it.each(['F3N', 'F3A', 'F3T', 'F3PN', 'F3PA', 'F3PT'])(
     'keeps the exact %s code without expanding transaction support',
     (code) => {

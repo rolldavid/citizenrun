@@ -115,6 +115,49 @@ describe('Colorado transparency notices', () => {
     expect(noticeName('District #4.2')).not.toBe(noticeName('District No. 42'));
     expect(noticeName('District 4 & 5')).not.toBe(noticeName('District 4'));
   });
+  it('checks a terminal short form against the unique inventory, directory and dated notice', async () => {
+    const short = 'Example Metro. Dist. #4';
+    for (const other of [short, 'Example Metropolitan Dist 4', 'Example Metro District Number 4'])
+      expect(noticeName(other)).toBe(noticeName(name));
+    for (const other of [
+      'The Example Metro District 4',
+      'Example Metro District 04',
+      'Example Metro Districts 4',
+      'Example Metro District 4A',
+      'Example Metro Dist 4.0',
+      'Example Dist 4',
+      'Example Metro District 4 & 5',
+    ])
+      expect(noticeName(other)).not.toBe(noticeName(name));
+    expect(noticeName('Metro Park District')).not.toBe(noticeName('Metropolitan Park District'));
+    expect(noticeName('Example Dist 4 West')).not.toBe(noticeName('Example District 4 West'));
+    expect(parseCoNoticeLinks(index(match + entry('B'.repeat(18), short)))).toEqual([]);
+    expect(
+      coloradoTargets({
+        ...input,
+        units: [unit, { ...unit, name: short, source_key: 'census:990105' }],
+      }).size,
+    ).toBe(0);
+    const { ctx } = harness({}, new Date(at));
+    const read: typeof readCoPage = (_, id) =>
+      Promise.resolve({ kind: 'ok', html: id === undefined ? large.replace(name, short) : notice });
+    const checked = await coloradoNotices(ctx, input, false, read);
+    expect(checked.counts).toMatchObject({ checked: 1, offices: 1, holders: 4 });
+    expect(checked.holdings[0]?.proof.quote).toContain(name);
+    const later = { ...ctx, now: new Date('2026-12-20T15:00:00Z') };
+    expect((await coloradoNotices(later, input, true, page(''))).counts).toMatchObject({
+      checked: 0,
+      prior: 1,
+      holders: 4,
+    });
+    const collision: typeof readCoPage = () =>
+      Promise.resolve({ kind: 'ok', html: large + entry('C'.repeat(18), short) });
+    expect((await coloradoNotices(ctx, input, true, collision)).holdings).toEqual([]);
+    expect(parseCoNotice(notice, { ...link, name: short }, 'Douglas', today).kind).not.toBe('ok');
+    expect(parseCoNotice(notice.replace(name, short + 'A'), link, 'Adams', today).kind).not.toBe(
+      'ok',
+    );
+  });
   it('refuses ambiguous or occupied boards, incorrect counties and template drift', () => {
     expect(coloradoTargets(input).size).toBe(1);
     for (const change of [

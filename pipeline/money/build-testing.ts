@@ -217,6 +217,37 @@ function filing(spec: BaseFixture['filings'][number]) {
   });
 }
 
+/**
+ * A synthetic, open race for worked financial examples. The link keys must also exist
+ * in the filing ledger. No legislator, current officeholder or result is implied.
+ */
+export async function writeCandidateRace(
+  ctx: RunContext,
+  candidates: readonly { key: string; candidateId: string }[],
+): Promise<void> {
+  const seat = 'zz-u-s-representative-district-1';
+  const date = '2026-11-03';
+  await writeStage(ctx, 's02-known', 'ZZ', {
+    offices: [office(seat, 'us-house', 'tiger:cd:9901')],
+    officeholders: [],
+  });
+  await writeStage(ctx, 's04-expand', 'ZZ', {
+    elections: [election('zz-e-house-2026', seat, date, 'midterm_general')],
+  });
+  await writeStage(ctx, 's07-results', 'ZZ', { results: [] });
+  await writeStage(ctx, 's08-filings', 'ZZ', {
+    fec: candidates.map((candidate, i) =>
+      filing({
+        ...candidate,
+        office: seat,
+        first: 'Fixture',
+        last: 'Zzmarker' + String.fromCharCode(97 + i),
+        electionDate: date,
+      }),
+    ),
+  });
+}
+
 /** The earlier stages' rows the money build reads: offices, holders, elections, filings, legislators. */
 export async function writeBaseInputs(ctx: RunContext): Promise<void> {
   const base = JSON.parse(

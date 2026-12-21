@@ -5,6 +5,7 @@ import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import { z } from 'zod';
 import { readRuleChecks } from '../templates/rule-checks.ts';
+import { calendarReceipts, CALENDAR_EVIDENCE_FILE } from '../templates/calendar-evidence.ts';
 import { EXTENDED_CHECKS_FILE } from '../templates/rule-extension.ts';
 import type { ExtendedCheck } from '../templates/rule-extension.ts';
 import { readStageMeta } from '../lib/runner.ts';
@@ -95,13 +96,24 @@ export function makeS05Deadlines(deps: S05Deps): StageModule {
         newestRetrievedOn,
       });
       const receipts: ExtendedCheck[] = [];
-      const output = draft.finish(
-        await readRuleChecks(ctx, state, { tracks: draft.tracks, receipts }),
-      );
+      const input: { sha256?: string } = {};
+      const checks = await readRuleChecks(ctx, state, { tracks: draft.tracks, receipts, input });
+      const output = draft.finish(checks);
+      const calendar = calendarReceipts({
+        state,
+        checks,
+        day: ctx.today,
+        now: ctx.now,
+        ...input,
+        refs: [...expandRefs, ...knownRefs],
+        elections,
+        tracks: output.tracks,
+      });
       const files = [
         await opts.out.writeRows(S05_FILES.filingTracks, output.tracks),
         await opts.out.writeRows(S05_FILES.facts, output.facts),
         await opts.out.writeRows(S05_FILES.certification, output.certification),
+        ...(calendar.length ? [await opts.out.writeRows(CALENDAR_EVIDENCE_FILE, calendar)] : []),
         ...(receipts.length ? [await opts.out.writeRows(EXTENDED_CHECKS_FILE, receipts)] : []),
       ];
       return {

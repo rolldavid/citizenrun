@@ -2525,7 +2525,8 @@ const payDiscoverCommand: Command = {
   },
 };
 
-const PAY_USAGE = 'pay [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+const PAY_USAGE =
+  'pay [--state <ST,ST|all>] [--fetch|--repair statutes] [--dry-run] [--plan-out <path>]';
 
 /**
  * `pay` (PIPE-pay, stage 3b): each state's register rows and grounded statute rows. With `--fetch`
@@ -2540,9 +2541,13 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
     needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
       const fetch = args.flags.get(FETCH_SWITCH);
+      const repair = args.flags.get('repair');
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
-        (fetch !== undefined && fetch !== SWITCH_ON)
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH && flag !== 'repair',
+        ) ||
+        (fetch !== undefined && fetch !== SWITCH_ON) ||
+        (repair !== undefined && (repair !== 'statutes' || args.flags.size !== 1))
       ) {
         console.error(`usage: pnpm run pipeline ${PAY_USAGE}`);
         return 2;
@@ -2563,9 +2568,65 @@ export function payCommand(module: S03PayModule = s03Pay): Command {
           stored: Object.values(fetched).filter((edition) => edition !== null).length,
         });
       }
-      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+      const target = repair === undefined ? module : { ...module, run: module.repair };
+      const { exitCode, summaries } = await runStage(target, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
       });
+      const retry = [];
+      const repaired: string[] = [];
+      for (const { state, status } of summaries) {
+        const counts = module.countsOf(state) ?? {};
+        const problems = Object.entries(counts).filter(
+          ([name, n]) =>
+            n > 0 &&
+            [
+              'repair_incomplete',
+              'repair_deferred',
+              'repair_raced',
+              'repair_carried',
+              'statute_unreachable',
+              'statute_quote_ungrounded',
+            ].includes(name),
+        );
+        if (status === 'failed' || problems.length) {
+          retry.push(state);
+          const detail = problems.map(([name, n]) => name + '=' + String(n)).join(' ');
+          ctx.log.warn('pay.review', { state, status, ...Object.fromEntries(problems) });
+          if (ctx.isCi)
+            console.warn(
+              '::warning::Pay evidence needs review in ' +
+                state +
+                ' (' +
+                status +
+                ' ' +
+                detail +
+                ')',
+            );
+        }
+        if (repair !== undefined && status === 'done') repaired.push(state);
+      }
+      if (ctx.isCi && !args.dryRun && (retry.length || repair !== undefined)) {
+        const lines = ['### Statutory pay evidence', ''];
+        if (repair !== undefined)
+          lines.push('States refreshed before expansion · ' + (repaired.join(', ') || 'none'));
+        if (retry.length) {
+          const states = retry.join(',');
+          const retryCommand =
+            'Review source warnings and rerun gh workflow run pipeline-base.yml --ref main -f command=pay -f states=' +
+            states +
+            ' then after verification gh workflow run pipeline-bundle.yml --ref main -f kind=full -f states=' +
+            states;
+          lines.push(retryCommand);
+          console.warn('::warning::' + retryCommand);
+        }
+        if (ctx.env.GITHUB_STEP_SUMMARY) {
+          try {
+            appendFileSync(ctx.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          } catch {
+            ctx.log.warn('pay.summary_unavailable', {});
+          }
+        }
+      }
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');

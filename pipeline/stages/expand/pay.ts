@@ -14,6 +14,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import { arkansasOffice } from '../../pay/arkansas-county.ts';
 import { ARIZONA_PAY, arizonaSalary } from '../../pay/arizona-salary.ts';
 import { membershipOnly, ordinaryBoardService } from '../../pay/board-service.ts';
+import { normalizePosition } from '../../pay/units.ts';
 import { registerPayInForce } from '../../pay/county-period.ts';
 import { KS_JUDICIARY, kansasJudicialCheck } from '../../pay/kansas-salary.ts';
 import { CO_PREVIOUS_COUNTIES, payInForce } from '../../pay/appropriations.ts';
@@ -348,10 +349,32 @@ function registerRowsFor(
 ): PayRegisterRow[] {
   const matched = matchedRegisterRows(rows, office).filter((row) => registerPayInForce(row, today));
   const newest = new Map<string, number>();
+  const observations: PayRegisterRow[] = [];
   for (const row of matched) {
+    if (row.pay === null && row.benefits === null) {
+      if (row.year <= Number(today.slice(0, 4))) observations.push(row);
+      continue;
+    }
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
   }
-  return matched.filter((row) => newest.get(row.register) === row.year);
+  const current = matched.filter((row) => newest.get(row.register) === row.year);
+  if (!observations.length) return current;
+  // Keep history and benefits intact. The newer group vetoes only the same
+  // register's earlier salary for this exact office definition.
+  return current.map((row) =>
+    row.pay?.kind === 'salary' &&
+    row.pay.period === 'year' &&
+    observations.some(
+      (newer) =>
+        newer.register === row.register &&
+        newer.title_contains === row.title_contains &&
+        normalizePosition(newer.position) === normalizePosition(row.position) &&
+        newer.rows_reported >= row.rows_reported &&
+        newer.year > row.year,
+    )
+      ? { ...row, pay: null }
+      : row,
+  );
 }
 
 /** One year of an office's pay as its source states it: a B-office_pay_years row without its keys. */
@@ -959,7 +982,9 @@ export function officePay(input: OfficePayInput): OfficePay {
   const fullTime = resolveComposite(
     'full_time',
     statute.flatMap((row) =>
-      row.full_time === null
+      row.full_time === null ||
+      (row.applies_to.template_key_pattern !== undefined &&
+        row.grounded.full_time?.grounded !== true)
         ? []
         : [
             {

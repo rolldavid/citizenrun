@@ -722,6 +722,69 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByText(english('run:forms.mnTownDates'))).toBeNull();
   });
 
+  it('labels the Missouri statutory example separately and opens the source only on request', () => {
+    const data = planOf(fixtures.runPlanOpen);
+    const { office } = data.declaration;
+    const { election, track } = data.plan;
+    if (!election || !track) throw Error('Missing filing route fixture');
+    const line = 'party:democratic' as const;
+    const declaration = {
+      ...data.declaration,
+      ballotLine: line,
+      office: {
+        ...office,
+        state: 'MO',
+        partisan: true,
+        officeTypeId: 'sheriff',
+        jurisdiction: { ...office.jurisdiction, state: 'MO', kind: 'county' as const },
+      },
+    };
+    const url = 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349';
+    const nomination = {
+      ...track,
+      track: 'party_primary' as const,
+      sourceUrl: url,
+      ruleCitation: 'RSMo 115.349.1',
+      whereToFile: 'County election authority',
+      opensOn: '2028-02-29',
+      closesOn: '2028-03-28',
+      closesTime: '17:00',
+    };
+    const plan = {
+      ...data.plan,
+      state: 'MO',
+      ballotLine: line,
+      ballotLineOptions: [{ line, electionId: election.id, available: true }],
+      track: nomination,
+      election: {
+        ...election,
+        kind: 'primary' as const,
+        party: 'democratic',
+        electionDate: '2028-08-08',
+        tracks: [nomination],
+      },
+    };
+    const onOpenSource = vi.fn();
+    const onOpenForm = vi.fn();
+    draw(
+      planWith(fixtures.runPlanOpen, { declaration, plan, onOpenSource, onOpenForm, forms: [] }),
+    );
+    expect(screen.getByText(english('run:forms.moExample'))).toBeTruthy();
+    expect(screen.getByText(english('run:forms.moSource'))).toBeTruthy();
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.mo-primary-example'));
+    expect(onOpenSource).toHaveBeenCalledWith(url);
+    expect(onOpenForm).not.toHaveBeenCalled();
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        declaration,
+        plan: { ...plan, phase: 'closed' },
+        forms: [],
+      }),
+    );
+    expect(screen.queryByTestId('run.mo-primary-example')).toBeNull();
+  });
+
   it('opens the Michigan write-in original on request without offering the ordinary affidavit', () => {
     const data = planOf(fixtures.runPlanOpen);
     const { office } = data.declaration;
