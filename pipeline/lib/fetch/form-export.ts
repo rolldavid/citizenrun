@@ -124,9 +124,26 @@ function isMainDocument(request: GateRequest): boolean {
   }
 }
 
+/** Analytics hosts aborted in every form session without contacting them or holding a slot. */
+export const BLOCKED_ANALYTICS_HOSTS: readonly string[] = [
+  'google-analytics.com',
+  'googletagmanager.com',
+  'analytics.google.com',
+  'doubleclick.net',
+];
+
+/** True when `host` is a blocked analytics host or a subdomain of one. */
+export function isAnalyticsHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return BLOCKED_ANALYTICS_HOSTS.some(
+    (blocked) => lower === blocked || lower.endsWith(`.${blocked}`),
+  );
+}
+
 /**
  * The handler every request of a form session passes. With `documentOnly`, any request that is not
- * the page's document is aborted at once. Otherwise `decideRoute` decides; a request it lets
+ * the page's document is aborted at once. Analytics hosts are aborted before robots or slot
+ * checks. Otherwise `decideRoute` decides; a request it lets
  * through is recorded (host, path without its query, time) before it continues, and holds its
  * host's slot until `releaseFor` is called for it (on `requestfinished` or `requestfailed`), or
  * until SLOT_HOLD_MAX_MS for a request the browser never reports finished.
@@ -150,6 +167,14 @@ export function makeRouteHandler(
     if (opts.documentOnly && request.resourceType() !== 'document') {
       await refuse('resource_type');
       return;
+    }
+    try {
+      if (isAnalyticsHost(new URL(request.url()).hostname)) {
+        await refuse('forbidden');
+        return;
+      }
+    } catch {
+      // Malformed URLs are refused by decideRoute below.
     }
     let decision;
     try {

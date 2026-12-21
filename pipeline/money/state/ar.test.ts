@@ -462,7 +462,7 @@ describe('the ar-sos parsers', () => {
     ]);
   });
 
-  it("a non-individual's name that reads as an address is withheld and never classified", async () => {
+  it("a non-individual's name that reads as an address or a person name is withheld and never classified", async () => {
     const template = rowWhere(
       (row) => kept(row) && arSosProfile.classes[classOf(row)] === 'organisation',
       "organisation's contribution",
@@ -470,15 +470,93 @@ describe('the ar-sos parsers', () => {
     const classifier = recordingClassifier();
     const table = {
       header: CONTRIBUTIONS.header,
-      rows: [{ ...template, 'Source Name': '123 Fixture St' }],
+      rows: [
+        { ...template, 'Transaction ID': 'P-1', 'Source Name': '123 Fixture St' },
+        { ...template, 'Transaction ID': 'P-2', 'Source Name': 'Smith, Jane' },
+        { ...template, 'Transaction ID': 'P-3', 'Source Name': "O'Neil, John A." },
+        { ...template, 'Transaction ID': 'P-4', 'Source Name': 'Smith Consulting, LLC' },
+      ],
     };
     const { rows } = await run({
       answers: { [FIXTURE_YEAR]: encodeCsv(table) },
       deps: { classifier },
     });
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.organisationName).toBeNull();
-    expect(classifier.texts).toEqual([]);
+    expect(rows.map((row) => row.organisationName)).toEqual([
+      null,
+      null,
+      null,
+      'Smith Consulting, LLC',
+    ]);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Smith Consulting, LLC', connectedOrg: null },
+    ]);
+  });
+
+  it("a candidate's own-committee balance transfer is dropped as transfer and not counted as an organisation gift", async () => {
+    const template = rowWhere(
+      (row) => kept(row) && arSosProfile.classes[classOf(row)] === 'organisation',
+      "organisation's contribution",
+    );
+    const entity = 'Shepard, Timothy  (Committee to Elect Tim Shepard )';
+    const classifier = recordingClassifier();
+    const table = {
+      header: CONTRIBUTIONS.header,
+      rows: [
+        {
+          ...template,
+          'Transaction ID': 'T-1',
+          'Entity Name': entity,
+          'Transaction Sub Type': 'Itemized Monetary',
+          'Funding Source / Loan Source Type': 'Business/Organization/Unlisted PAC',
+          'Source Name': 'Committee to Elect Tim Shepard',
+        },
+        {
+          ...template,
+          'Transaction ID': 'T-2',
+          'Entity Name': entity,
+          'Transaction Sub Type': 'Itemized Monetary',
+          'Funding Source / Loan Source Type': 'Political Action Committee',
+          'Source Name': 'Shepard for State Senate',
+        },
+        {
+          ...template,
+          'Transaction ID': 'T-3',
+          'Entity Name': entity,
+          'Transaction Sub Type': 'Itemized Monetary',
+          'Funding Source / Loan Source Type': 'Exploratory Committee',
+          'Source Name': 'Friends of Timothy Shepard',
+        },
+        {
+          ...template,
+          'Transaction ID': 'T-4',
+          'Entity Name': entity,
+          'Transaction Sub Type': 'Itemized Monetary',
+          'Funding Source / Loan Source Type': 'Business/Organization/Unlisted PAC',
+          'Source Name': 'Shepard & Associates LLC',
+        },
+        {
+          ...template,
+          'Transaction ID': 'T-5',
+          'Entity Name': entity,
+          'Transaction Sub Type': 'Itemized Monetary',
+          'Funding Source / Loan Source Type': 'Political Action Committee',
+          'Source Name': 'Truth in Politics #2',
+        },
+      ],
+    };
+    const { rows, report } = await run({
+      answers: { [FIXTURE_YEAR]: encodeCsv(table) },
+      deps: { classifier },
+    });
+    expect(rows.map((row) => row.organisationName)).toEqual([
+      'Shepard & Associates LLC',
+      'Truth in Politics #2',
+    ]);
+    expect(report.rowsDropped).toEqual([{ reason: 'transfer', count: 3 }]);
+    expect(classifier.texts).toEqual([
+      { kind: 'organisation', name: 'Shepard & Associates LLC', connectedOrg: null },
+      { kind: 'organisation', name: 'Truth in Politics #2', connectedOrg: null },
+    ]);
   });
 
   it("the file's amounts, dates and candidate names are read exactly", () => {

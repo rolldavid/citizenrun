@@ -16,6 +16,7 @@
 // the tender, the two amounts and the period are read; the contributor's columns are never read
 // (12b invariant 6; INV-75, INV-86). The export carries no report summary, so every person cycle
 // reads `no_second_source` (D-944), and no row carries a per-report link (D-583).
+import { createHash } from 'node:crypto';
 import { IsoDateSchema } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -168,13 +169,12 @@ export class KsSosError extends Error {
 
 export const ksSosProfile: StateAdapterProfile = {
   classes: CLASSES,
-  // The export names no office: full names only (every filer is a statewide candidate).
+  // The export names no office and covers statewide candidates only: legislators are excluded.
   tiers: ['full_name'],
   chamberOf: () => null,
   termYears: null,
-  // No filer's office is filed, so no office type is known: a statewide person is tried on
-  // full_name alone (PIPE-money-state step 2).
   statewideOfficeOf: () => null,
+  statewideOnly: true,
   // The export lists each item of each report as filed and marks no amendment.
   duplicateRule: 'none',
   reportUrl: () => null,
@@ -265,17 +265,24 @@ function centsOf(text: string): number | null {
 }
 
 /**
- * A candidate's filer id: the filed name's letters and digits in upper case, joined by hyphens,
- * so the spellings of one name that differ in case or spacing are one filer.
+ * A candidate's filer id: NFKD-normalised letters and digits in upper case, joined by hyphens,
+ * with a deterministic hash suffix when a name exceeds the 64-character bound so distinct names
+ * never collide.
  */
 export function ksFilerId(candidateName: string): string {
-  return candidateName
+  const raw = candidateName
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toUpperCase()
     .split(/[^A-Z0-9]+/u)
     .filter((part) => part !== '')
-    .join('-')
-    .slice(0, FILER_ID_MAX)
-    .replace(/-+$/u, '');
+    .join('-');
+  if (raw.length <= FILER_ID_MAX) {
+    return raw;
+  }
+  const hash = createHash('sha256').update(raw, 'utf8').digest('hex').slice(0, 8);
+  const prefix = raw.slice(0, FILER_ID_MAX - 9).replace(/-+$/u, '');
+  return `${prefix}-${hash}`;
 }
 
 /** The report a row was filed on, by the period it covers. */
@@ -400,6 +407,15 @@ export function parseKsRow(record: KsRecord): KsRowOutcome {
   const tender = oneSpace(record.TypeofTender);
   if (Object.hasOwn(KS_NOT_CONTRIBUTION, tender)) {
     return { kind: 'drop', reason: KS_NOT_CONTRIBUTION[tender] ?? 'not_contribution' };
+  }
+  if (/transfer/iu.test(tender)) {
+    return { kind: 'drop', reason: 'transfer' };
+  }
+  if (/interest/iu.test(tender)) {
+    return { kind: 'drop', reason: 'interest' };
+  }
+  if (!(KS_TENDERS as readonly string[]).includes(tender)) {
+    return { kind: 'drop', reason: 'tender_unknown' };
   }
   const candidateName = oneSpace(record.CandName);
   const filerId = ksFilerId(candidateName);

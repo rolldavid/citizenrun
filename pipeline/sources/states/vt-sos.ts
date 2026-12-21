@@ -24,7 +24,7 @@
 import { Readable, Transform, pipeline } from 'node:stream';
 import type { TransformCallback } from 'node:stream';
 import { parse } from 'csv-parse';
-import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import { IsoDateSchema, looksLikePersonName, looksPersonal } from '@citizenrun/shared';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { loadSources } from '../../lib/data-files.ts';
 import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
@@ -204,13 +204,11 @@ export class VtSosError extends Error {
 
 export const vtSosProfile: StateAdapterProfile = {
   classes: CLASSES,
-  // The file names no office: full names only (a candidate for any office is a filer).
+  // Vermont's bulk contributions download carries no office column: every filer has
+  // officeText: null and joins through full_name alone, with every proposal queued for review.
   tiers: ['full_name'],
   chamberOf: () => null,
   termYears: null,
-  // The file names no office, so no filer's office type is known: a statewide person is tried on
-  // full_name alone (PIPE-money-state step 2). Vermont's two-year statewide terms need nothing
-  // under two_year_dated.
   statewideOfficeOf: () => null,
   duplicateRule: 'superseded_original',
   reportUrl: () => null,
@@ -624,7 +622,7 @@ export function parseVtRow(
 export function vtOrganisationNamed(record: readonly string[], cols: Columns): boolean {
   const last = oneSpace(cell(record, cols.at('Contributor Last Name')));
   const first = oneSpace(cell(record, cols.at('Contributor First Name')));
-  if (last === '' || looksPersonal(last)) {
+  if (last === '' || looksPersonal(last) || looksLikePersonName(last)) {
     return false;
   }
   return first === '' || first.toUpperCase() === last.toUpperCase();
@@ -800,15 +798,8 @@ export function makeVtSosAdapter(deps: VtAdapterDeps = {}): VtSosAdapter {
             maxBytes: VT_MAX_BYTES,
           }));
         } catch (error) {
-          // The run's own year may have no file yet (the page listed none for 2026 in December):
-          // its rows are not yet offered.
-          if (
-            year === lastYear &&
-            error instanceof FormExportError &&
-            error.reason === 'control_missing'
-          ) {
-            ctx.log.info('vt_sos.year_not_offered', { datasetId: VT_DATASET_ID, year });
-            continue;
+          if (error instanceof FormExportError && error.reason === 'control_missing') {
+            ctx.log.warn('vt_sos.year_missing', { datasetId: VT_DATASET_ID, year });
           }
           throw adapterError(error);
         }
