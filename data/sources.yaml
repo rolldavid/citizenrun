@@ -6536,6 +6536,600 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
   recipe: wa-sos-export
 
+- id: wa-pierce-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Pierce County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=27&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53053'
+  notes: 'August 4, 2026 primary, selected county 27. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-thurston-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Thurston County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=31&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53067'
+  notes: 'August 4, 2026 primary, selected county 31. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-okanogan-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Okanogan County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=24&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53047'
+  notes: 'August 4, 2026 primary, selected county 24. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-benton-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Benton County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=03&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53005'
+  notes: 'August 4, 2026 primary, selected county 03. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-kitsap-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Kitsap County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=18&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53035'
+  notes: 'August 4, 2026 primary, selected county 18. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-yakima-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Yakima County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=39&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53077'
+  notes: 'August 4, 2026 primary, selected county 39. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-skagit-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Skagit County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=29&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53057'
+  notes: 'August 4, 2026 primary, selected county 29. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-franklin-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Franklin County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=11&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53021'
+  notes: 'August 4, 2026 primary, selected county 11. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-lewis-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Lewis County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=21&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53041'
+  notes: 'August 4, 2026 primary, selected county 21. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-chelan-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Chelan County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=04&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53007'
+  notes: 'August 4, 2026 primary, selected county 04. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-grant-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Grant County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=13&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53025'
+  notes: 'August 4, 2026 primary, selected county 13. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-cowlitz-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Cowlitz County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=08&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53015'
+  notes: 'August 4, 2026 primary, selected county 08. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-grays-harbor-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Grays Harbor County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=14&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53027'
+  notes: 'August 4, 2026 primary, selected county 14. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-whitman-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Whitman County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=38&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53075'
+  notes: 'August 4, 2026 primary, selected county 38. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-walla-walla-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Walla Walla County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=36&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53071'
+  notes: 'August 4, 2026 primary, selected county 36. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-kittitas-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Kittitas County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=19&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53037'
+  notes: 'August 4, 2026 primary, selected county 19. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-stevens-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Stevens County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=33&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53065'
+  notes: 'August 4, 2026 primary, selected county 33. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-island-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Island County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=15&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53029'
+  notes: 'August 4, 2026 primary, selected county 15. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-douglas-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Douglas County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=09&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53017'
+  notes: 'August 4, 2026 primary, selected county 09. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-lincoln-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Lincoln County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=22&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53043'
+  notes: 'August 4, 2026 primary, selected county 22. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-mason-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Mason County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=23&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53045'
+  notes: 'August 4, 2026 primary, selected county 23. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-jefferson-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Jefferson County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=16&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53031'
+  notes: 'August 4, 2026 primary, selected county 16. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-pacific-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Pacific County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=25&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53049'
+  notes: 'August 4, 2026 primary, selected county 25. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-adams-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Adams County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=01&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53001'
+  notes: 'August 4, 2026 primary, selected county 01. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-klickitat-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Klickitat County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=20&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53039'
+  notes: 'August 4, 2026 primary, selected county 20. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-pend-oreille-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Pend Oreille County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=26&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53051'
+  notes: 'August 4, 2026 primary, selected county 26. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-asotin-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Asotin County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=02&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53003'
+  notes: 'August 4, 2026 primary, selected county 02. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-skamania-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Skamania County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=30&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53059'
+  notes: 'August 4, 2026 primary, selected county 30. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-ferry-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Ferry County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=10&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53019'
+  notes: 'August 4, 2026 primary, selected county 10. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-san-juan-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in San Juan County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=28&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53055'
+  notes: 'August 4, 2026 primary, selected county 28. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-columbia-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Columbia County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=07&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53013'
+  notes: 'August 4, 2026 primary, selected county 07. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-garfield-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Garfield County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=12&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53023'
+  notes: 'August 4, 2026 primary, selected county 12. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-wahkiakum-elected-pcos
+  kind: adapter
+  name: VoteWA elected precinct committee officers in Wahkiakum County
+  publisher: Washington Secretary of State
+  url: 'https://voter.votewa.gov/CandidateList.aspx?c=35&e=898'
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-02
+  basis: 'Same public inspection and copying policy as wa-sos. Use the published county export in memory. Keep only elected office facts, never contacts or raw files.'
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-21
+  ci_status: unknown
+  state: WA
+  county_geoid: '53069'
+  notes: 'August 4, 2026 primary, selected county 35. Require Active and Elected on a regular two-year precinct office and a unique verified office in that party and county. The statutory term commences December 1 under RCW 29A.80.051. Withhold conflicts, vacancies and expired evidence.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: wa-scheduled-races
   kind: crawl_host
   name: Washington scheduled races (VoteWA)

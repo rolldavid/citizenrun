@@ -259,6 +259,13 @@ import {
 } from '../sources/state-local-rosters/il-kane.ts';
 import { savedSpokane, spokane } from '../sources/state-local-rosters/wa-spokane.ts';
 import { spokaneSeats } from './local/wa-spokane.ts';
+import {
+  waElectedSources,
+  waElectedSource,
+  waElectedPeriod,
+  readWaElected,
+} from '../sources/state-local-rosters/wa-elected.ts';
+import { waElectedSeats, waElectionFallback } from './local/wa-elected.ts';
 import { savedOhioReports } from '../sources/state-local-rosters/oh-committee-save.ts';
 import {
   NYC_BOE_ED,
@@ -1430,6 +1437,9 @@ export function placeDirectoryRows(input: {
   const northDakota = input.rows.some((row) => row.directory.startsWith('nd-'))
     ? ndSeats(input)
     : null;
+  const waWinners = input.rows.some((row) => waElectedSource(row.directory))
+    ? waElectedSeats(input)
+    : null;
   const texasCourts = input.rows.some((row) => row.directory === TX_COURTS)
     ? texasCourtSeats(input)
     : null;
@@ -1561,10 +1571,12 @@ export function placeDirectoryRows(input: {
       texasTax?.get(row) ??
       louisiana?.get(row) ??
       northDakota?.get(row) ??
+      waWinners?.get(row) ??
       texasCourts?.get(row);
     if (
       (row.directory === TX_STATUTORY ||
         row.directory === TX_DISTRICT ||
+        waElectedSource(row.directory) ||
         row.directory === TX_COURTS ||
         row.directory.startsWith('mi-mta-') ||
         singleCountySource(row.directory) ||
@@ -1750,6 +1762,7 @@ export function placeDirectoryRows(input: {
       texasTax?.has(row) === true ||
       louisiana?.has(row) === true ||
       northDakota?.has(row) === true ||
+      waWinners?.has(row) === true ||
       texasCourts?.has(row) === true;
     // The Maryland Manual, among others, lists school boards on the county's
     // own page. A district number there must never become a county commission
@@ -1891,6 +1904,7 @@ export function placeDirectoryRows(input: {
     const termEnd = verifiedTerm?.termEnd ?? fullDate(row.term_end);
     let rosterParty =
       nyc ||
+      waWinners?.has(row) ||
       row.directory === TWIN_FALLS.key ||
       divisions?.has(row) ||
       sussex?.has(row) ||
@@ -1944,7 +1958,9 @@ export function placeDirectoryRows(input: {
       seatLabel: nyc || anc || precinctCounty ? row.seat : (placement.seat ?? row.seat),
       since,
       termEnd,
-      proof,
+      proof: waWinners?.has(row)
+        ? { ...proof, rule_citation: 'RCW 29A.80.051, 29A.52.171' }
+        : proof,
       sinceProof: since === null ? null : proof,
       termEndProof: verifiedTerm
         ? medium(verifiedTerm.sourceUrl, verifiedTerm.quote, checkedAt)
@@ -1961,6 +1977,7 @@ export function placeDirectoryRows(input: {
 export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
   const party =
     row.directory === NYC_COUNCIL.key ||
+    waElectedSource(row.directory) ||
     row.directory === PHILADELPHIA_COMMITTEE.key ||
     row.directory === SUSSEX_COMMITTEE.key ||
     row.directory === ALLEGHENY_COMMITTEE.key ||
@@ -3006,6 +3023,9 @@ async function runRosters(
             stored.payload.outcomes[TX_DISTRICT] === undefined ||
             stored.payload.outcomes[TX_STATUTORY] === undefined)) ||
         (state === 'WA' &&
+          waElectedPeriod(ctx.today) &&
+          waElectedSources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'WA' &&
           inClallamTerm(ctx.today) &&
           stored?.payload.outcomes[WA_SOS_COUNTY_OFFICES.key] !== undefined &&
           (stored.payload.outcomes[CLALLAM_PCOS.key] === undefined ||
@@ -3477,7 +3497,9 @@ async function runRosters(
     holdings:
       state === 'IA' || state === 'SC'
         ? leagueFallback(holdings, officeholders, input.vacancies)
-        : holdings,
+        : state === 'WA'
+          ? waElectionFallback(holdings, officeholders, input.vacancies)
+          : holdings,
     seats,
     derived,
     vacancies: input.vacancies,
@@ -3703,6 +3725,7 @@ const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = 
     [CLALLAM_PCOS.key, readClallam],
     [CLARK_PCOS.key, readClark],
     [CLARK_DEMOCRATIC_PCOS.key, readClarkDemocratic],
+    ...waElectedSources.map((s): DirectoryReader => [s.key, (ctx) => readWaElected(ctx, s)]),
   ],
   WI: [
     [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
